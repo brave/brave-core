@@ -11,8 +11,8 @@
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/brave_shields/ad_block_service_browsertest.h"
 #include "brave/browser/ui/webui/brave_settings_ui.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/ad_block_custom_resource_provider.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "build/build_config.h"
@@ -20,7 +20,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/profiles/profile_test_util.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
@@ -464,7 +464,7 @@ IN_PROC_BROWSER_TEST_F(AdblockCustomResourcesTest, MAYBE_TwoProfiles) {
       profile_manager->GenerateNextProfileDirectoryPath();
   Profile& second_profile =
       profiles::testing::CreateProfileSync(profile_manager, profile_path);
-  Browser* second_browser = CreateBrowser(&second_profile);
+  BrowserWindowInterface* second_browser = CreateBrowser(&second_profile);
 
   auto* second_web_contents =
       second_browser->tab_strip_model()->GetActiveWebContents();

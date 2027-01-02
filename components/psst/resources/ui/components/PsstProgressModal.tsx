@@ -6,14 +6,15 @@
 import * as React from 'react'
 import styled from 'styled-components'
 
-import { color, font } from '@brave/leo/tokens/css/variables'
-import Button from '@brave/leo/react/button'
-import Icon from '@brave/leo/react/icon'
-import * as leo from '@brave/leo/tokens/css/variables'
+import { color, font } from '@brave/nala/tokens/css/variables'
+import Button from '@brave/nala/react/button'
+import Icon from '@brave/nala/react/icon'
+import * as leo from '@brave/nala/tokens/css/variables'
 
 import Flex from '$web-common/Flex'
 import { getLocale } from '$web-common/locale'
 import SettingsCard from './SettingsCard'
+import { PsstReportModal } from './PsstReportModal'
 import { Container, PsstDlgButton, RightAlignedItem } from './basic/structure'
 import { usePsstDialogAPI } from '../api/psst_dialog_api_context'
 
@@ -82,6 +83,7 @@ export const PsstProgressModal = () => {
 
   const { performPrivacyTuning } = api.usePerformPrivacyTuning()
 
+  const siteUrl = siteData ? siteData.siteUrl : ''
   const siteName = siteData ? siteData.siteName : ''
 
   React.useEffect(() => {
@@ -141,6 +143,8 @@ export const PsstProgressModal = () => {
     })
   })
 
+  const [showReportModal, setShowReportModal] = React.useState(false)
+
   const handleSettingItemCheck = React.useCallback(
     (uid: string, checked: boolean) => {
       updateAllMatchingOptionsStatuses((prevOptionsStatuses) => {
@@ -192,6 +196,16 @@ export const PsstProgressModal = () => {
 
   const isInProgress = commonState === SettingState.Progress
 
+  if (showReportModal) {
+    return (
+      <PsstReportModal
+        siteName={siteName}
+        optionsStatuses={optionsStatuses}
+        onBack={() => setShowReportModal(false)}
+      />
+    )
+  }
+
   return (
     <Container>
       <Flex
@@ -213,19 +227,19 @@ export const PsstProgressModal = () => {
       </Flex>
       <ModalTitleBody>{getLocale(S.PSST_CONSENT_DIALOG_BODY)}</ModalTitleBody>
       <SettingsCard
-        title={siteName}
+        url={siteUrl}
         progressModelState={{
           siteName,
           optionsStatuses,
         }}
         onItemChecked={handleSettingItemCheck}
       />
-      {commonState !== SettingState.Failed ? (
+      {commonState !== SettingState.Completed
+      && commonState !== SettingState.Failed ? (
         <RightAlignedItem>
           <PsstDlgButton
             kind='outline'
             size='medium'
-            isDisabled={isInProgress}
             onClick={api.closeDialog}
           >
             {getLocale(S.PSST_COMPLETE_CONSENT_DIALOG_CANCEL)}
@@ -243,15 +257,16 @@ export const PsstProgressModal = () => {
         </RightAlignedItem>
       ) : (
         <RightAlignedItem>
-          <PsstDlgButton
-            kind='outline'
-            size='medium'
-            isDisabled={isInProgress}
-            isLoading={isInProgress}
-            onClick={api.reportFailedContent}
-          >
-            {getLocale(S.PSST_COMPLETE_CONSENT_DIALOG_REPORT_FAILED)}
-          </PsstDlgButton>
+          {commonState !== SettingState.Completed && (
+            <PsstDlgButton
+              kind='outline'
+              size='medium'
+              isDisabled={isInProgress}
+              onClick={() => setShowReportModal(true)}
+            >
+              {getLocale(S.PSST_COMPLETE_CONSENT_DIALOG_REPORT_FAILED)}
+            </PsstDlgButton>
+          )}
           <PsstDlgButton
             kind='filled'
             size='medium'

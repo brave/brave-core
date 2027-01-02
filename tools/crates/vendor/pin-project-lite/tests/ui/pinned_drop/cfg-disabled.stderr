@@ -1,0 +1,33 @@
+error[E0277]: the trait bound `Enum<T>: pin_project_lite::__private::GeneratedDrop<_>` is not satisfied
+  --> tests/ui/pinned_drop/cfg-disabled.rs:5:1
+   |
+ 5 | / pin_project! { //~ ERROR E0277
+ 6 | |     enum Enum<T> {
+ 7 | |         Variant { #[pin] field: T },
+...  |
+14 | | }
+   | | ^
+   | | |
+   | |_unsatisfied trait bound
+   |   required by a bound introduced by this call
+   |
+help: the trait `pin_project_lite::__private::GeneratedDrop<_>` is not implemented for `Enum<T>`
+  --> tests/ui/pinned_drop/cfg-disabled.rs:5:1
+   |
+ 5 | / pin_project! { //~ ERROR E0277
+ 6 | |     enum Enum<T> {
+ 7 | |         Variant { #[pin] field: T },
+...  |
+14 | | }
+   | |_^
+help: the trait `pin_project_lite::__private::GeneratedDrop<()>` is implemented for `()`
+  --> src/lib.rs
+   |
+   |     unsafe impl GeneratedDrop<()> for () {}
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `pin_project_lite::__private::verify_drop`
+  --> src/lib.rs
+   |
+   |     pub fn verify_drop<T: ?Sized + GeneratedDrop<Marker>, Marker>(_: PhantomData<T>) {}
+   |                                    ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `verify_drop`
+   = note: this error originates in the macro `$crate::__pin_project_make_drop_impl` which comes from the expansion of the macro `pin_project` (in Nightly builds, run with -Z macro-backtrace for more info)

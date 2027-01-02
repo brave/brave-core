@@ -11,7 +11,8 @@
 #include "base/task/sequenced_task_runner.h"
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/ui/webui/webcompat_reporter/webcompat_reporter_dialog.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/webui/top_chrome/top_chrome_web_ui_controller.h"
 #include "components/favicon/core/favicon_service.h"
@@ -26,22 +27,21 @@ ShieldsPanelDataHandler::ShieldsPanelDataHandler(
         data_handler_receiver,
     TopChromeWebUIController* webui_controller,
     TabStripModel* tab_strip_model,
-    favicon::FaviconService* favicon_service)
+    favicon::FaviconService* favicon_service,
+    brave_shields::BraveShieldsSettingsService& brave_shields_settings)
     : data_handler_receiver_(this, std::move(data_handler_receiver)),
       webui_controller_(webui_controller),
-      favicon_service_(favicon_service) {
+      favicon_service_(favicon_service),
+      brave_shields_settings_(brave_shields_settings) {
   DCHECK(tab_strip_model);
   tab_strip_model->AddObserver(this);
 
-  auto* web_contents = tab_strip_model->GetActiveWebContents();
-  if (!web_contents) {
+  auto* shields_data_controller =
+      BraveShieldsTabHelper::From(tab_strip_model->GetActiveTab());
+  if (!shields_data_controller) {
     return;
   }
-  active_shields_data_controller_ =
-      BraveShieldsTabHelper::FromWebContents(web_contents);
-  if (!active_shields_data_controller_) {
-    return;
-  }
+  active_shields_data_controller_ = shields_data_controller->GetWeakPtr();
 
   UpdateSiteBlockInfo();
   active_shields_data_controller_->AddObserver(this);
@@ -78,21 +78,22 @@ void ShieldsPanelDataHandler::GetSiteSettings(
   }
 
   SiteSettings settings;
-  settings.ad_block_mode = active_shields_data_controller_->GetAdBlockMode();
+  const auto& site_url = active_shields_data_controller_->GetCurrentSiteURL();
+  settings.ad_block_mode = brave_shields_settings_->GetAdBlockMode(site_url);
   settings.fingerprint_mode =
-      active_shields_data_controller_->GetFingerprintMode();
+      brave_shields_settings_->GetFingerprintMode(site_url);
   settings.cookie_block_mode =
       active_shields_data_controller_->GetCookieBlockMode();
   settings.https_upgrade_mode =
       active_shields_data_controller_->GetHttpsUpgradeMode();
   settings.is_noscript_enabled =
-      active_shields_data_controller_->GetNoScriptEnabled();
+      brave_shields_settings_->IsNoScriptEnabled(site_url);
   settings.is_forget_first_party_storage_enabled =
-      active_shields_data_controller_->GetForgetFirstPartyStorageEnabled();
+      brave_shields_settings_->GetForgetFirstPartyStorageEnabled(site_url);
   settings.webcompat_settings =
       active_shields_data_controller_->GetWebcompatSettings();
   settings.scripts_blocked_override_status =
-      active_shields_data_controller_->GetJsContentSettingsOverriddenData();
+      brave_shields_settings_->GetJsContentSettingOverriddenData(site_url);
 
   std::move(callback).Run(settings.Clone());
 }
@@ -103,7 +104,9 @@ void ShieldsPanelDataHandler::SetAdBlockMode(
     return;
   }
 
-  active_shields_data_controller_->SetAdBlockMode(mode);
+  brave_shields_settings_->SetAdBlockMode(
+      mode, active_shields_data_controller_->GetCurrentSiteURL());
+  active_shields_data_controller_->ReloadWebContents();
 }
 
 void ShieldsPanelDataHandler::SetFingerprintMode(
@@ -112,7 +115,9 @@ void ShieldsPanelDataHandler::SetFingerprintMode(
     return;
   }
 
-  active_shields_data_controller_->SetFingerprintMode(mode);
+  brave_shields_settings_->SetFingerprintMode(
+      mode, active_shields_data_controller_->GetCurrentSiteURL());
+  active_shields_data_controller_->ReloadWebContents();
 }
 
 void ShieldsPanelDataHandler::SetCookieBlockMode(
@@ -138,7 +143,9 @@ void ShieldsPanelDataHandler::SetIsNoScriptsEnabled(bool is_enabled) {
     return;
   }
 
-  active_shields_data_controller_->SetIsNoScriptEnabled(is_enabled);
+  brave_shields_settings_->SetNoScriptEnabled(
+      is_enabled, active_shields_data_controller_->GetCurrentSiteURL());
+  active_shields_data_controller_->ReloadWebContents();
 }
 
 void ShieldsPanelDataHandler::AllowScriptsOnce(
@@ -194,8 +201,8 @@ void ShieldsPanelDataHandler::SetForgetFirstPartyStorageEnabled(
     return;
   }
 
-  active_shields_data_controller_->SetForgetFirstPartyStorageEnabled(
-      is_enabled);
+  brave_shields_settings_->SetForgetFirstPartyStorageEnabled(
+      is_enabled, active_shields_data_controller_->GetCurrentSiteURL());
 }
 
 void ShieldsPanelDataHandler::SetWebcompatEnabled(
@@ -286,8 +293,9 @@ void ShieldsPanelDataHandler::UpdateSiteBlockInfo() {
     return;
   }
 
-  site_block_info_.host =
-      active_shields_data_controller_->GetCurrentSiteURL().host();
+  const GURL current_site_url =
+      active_shields_data_controller_->GetCurrentSiteURL();
+  site_block_info_.host = current_site_url.host();
   site_block_info_.total_blocked_resources =
       active_shields_data_controller_->GetTotalBlockedCount();
   site_block_info_.ads_list =
@@ -301,14 +309,15 @@ void ShieldsPanelDataHandler::UpdateSiteBlockInfo() {
   site_block_info_.http_redirects_list =
       active_shields_data_controller_->GetHttpRedirectsList();
   site_block_info_.is_brave_shields_enabled =
-      active_shields_data_controller_->GetBraveShieldsEnabled();
+      brave_shields_settings_->IsBraveShieldsEnabled(
+          active_shields_data_controller_->GetCurrentSiteURL());
   site_block_info_.is_brave_shields_ad_block_only_mode_enabled =
       active_shields_data_controller_->IsBraveShieldsAdBlockOnlyModeEnabled();
   site_block_info_.show_shields_disabled_ad_block_only_mode_prompt =
       active_shields_data_controller_
           ->ShouldShowShieldsDisabledAdBlockOnlyModePrompt();
   site_block_info_.is_brave_shields_managed =
-      active_shields_data_controller_->IsBraveShieldsManaged();
+      brave_shields_settings_->IsBraveShieldsManaged(current_site_url);
   const auto& invoked_webcompat_set =
       active_shields_data_controller_->GetInvokedWebcompatFeatures();
   site_block_info_.invoked_webcompat_list = std::vector<ContentSettingsType>(
@@ -351,9 +360,9 @@ void ShieldsPanelDataHandler::OnTabStripModelChanged(
       active_shields_data_controller_ = nullptr;
     }
 
-    if (selection.new_contents) {
-      active_shields_data_controller_ =
-          BraveShieldsTabHelper::FromWebContents(selection.new_contents);
+    if (auto* shields_data_controller =
+            BraveShieldsTabHelper::From(selection.new_tab)) {
+      active_shields_data_controller_ = shields_data_controller->GetWeakPtr();
       active_shields_data_controller_->AddObserver(this);
 
       // OnResourcesChanged doesnt get triggered instantly on active tab change

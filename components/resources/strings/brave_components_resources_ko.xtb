@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">읽기 목록</translation>
 <translation id="4590997608186539865">재생목록</translation>
 <translation id="8027460023387054992">채팅 요약기</translation>
-<translation id="8730621377337864115">완료</translation>
-<translation id="730042046912793465">이것은</translation>
-<translation id="2055363275850890030">비공개 윈도우</translation>
-<translation id="9133213713928851646">Brave는 당신이 비공개 윈도우에서 하는 활동을 기억하지 않습니다. 방문한 사이트는 검색 내역에 나타나지 않으며, 검색을 끝내면 쿠기도 사라집니다. 비공개 윈도우는 온라인상에서 당신을 완벽한 익명으로 만들어 줍니다.</translation>
-<translation id="5280085559200511517">Brave는 비공개 창에서 사용자가 어떤 활동을 했는지 기억하지 않으며, 사용자가 방문한 사이트는 기록에 표시되지 않습니다. 열려 있는 모든 비공개 창을 닫으면 쿠키, 양식 데이터, 사이트 데이터가 사라집니다. 하지만, 인터넷 서비스 제공업체, 수동적 네트워크 관찰자 또는 고용주(업무용 컴퓨터나 네트워크를 사용하는 경우)의 경우 사용자의 활동을 계속 볼 수 있습니다.</translation>
-<translation id="2517912602053665378">프라이버시를 강화하려면 Tor로 비공개 창을 여세요.</translation>
-<translation id="8759753423332885148">더 알아보기.</translation>
-<translation id="8611976753572844841">Tor 연결이 제공되는 비공개 창</translation>
-<translation id="1645589858096839236">Brave 비공개 창에서는 어떠한 브라우징 활동도 저장되지 않습니다. Tor 연결을 사용하면 사이트가 사용자의 진짜 IP 주소를 파악하기도, 네트워크 감시자가 사용자가 방문한 사이트를 알아내기도 더욱 어려워집니다. 하지만 익명 유지가 개인의 안전에 절대적이라면 Tor 브라우저를 사용하는 것이 낫습니다.</translation>
-<translation id="7919374705736538787">다음으로 비공개 검색하기:</translation>
-<translation id="3135655280958284640">DuckDuckGo (덕덕고)</translation>
-<translation id="218839872518145456">비공개 검색에선, Brave가 검색을 위해 비공개 윈도우에서 DuckDuckGo를 사용합니다. DuckDuckGo는 검색 내역을 추적하지 않기에, 비공개로 검색할 수 있습니다.</translation>
-<translation id="1925197199485958903">Tor와 함께하는 비공개 윈도우에선, DuckDuckGo가 기본 설정 검색 엔진입니다. 기타 몇몇 인기 있는 검색 엔진은 Tor와 함께 사용하기가 더 어렵습니다. DuckDuckGo는 검색 내역을 추적하지 않습니다. Tor와 함께라면, IP 주소도 알 수 없습니다.</translation>
-<translation id="4371533307685765155">DuckDuckGo로 검색하기</translation>
-<translation id="548478195417408221">Private Windows에 대해 추가로 비공개로 설정</translation>
-<translation id="3294503279952534143">이 Private Window는 비공개에 더욱 철저합니다</translation>
-<translation id="6126226144537295436">Tor 연결 제공</translation>
-<translation id="8541421872680304667">Tor는 목적지에 도달하기 전에 여러 Tor 서버를 통해 브라우징을 라우팅하는 방식으로 방문하는 사이트에 대해 사용자의 IP 주소를 숨깁니다. Tor를 이용함으로써 브라우징 속도가 느려질 수 있으며, 일부 사이트는 전혀 동작하지 않을 수 있습니다.</translation>
-<translation id="8897548669448660973">시크릿 창을 사용하면 현재 사용 중인 기기에서의 Brave 동작 방식만 변화하며 다른 사용자의 동작 방식은 변화하지 않습니다. Tor는 방문한 사이트에서 IP 주소를 숨겨, 어떤 사이트를 방문했는지 ISP나 직장 상사가 파악하기 어려워집니다. Tor로 시크릿 창을 열려면 메뉴에서 찾아보거나 [[ key ]] 키를 누르세요.</translation>
-<translation id="6975708438781948564">Brave에서 Tor에 대해 더 알아보기</translation>
-<translation id="4712050378540986986">Tor 상태</translation>
-<translation id="1939334281379458295">Tor 연결 성공</translation>
+<translation id="1493864413507930903">Tor 연결됨</translation>
 <translation id="8030169304546394654">연결 해제됨</translation>
 <translation id="2701204441419443612">아직 연결 중...</translation>
 <translation id="8813986611396294203">Tor 네트워크 속도가 매우 느림</translation>
 <translation id="2795840524629682765">Tor 연결 실패</translation>
-<translation id="9102894004288640876">Tor 접속 중... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">연결에 문제가 있습니까? 설정에서 Tor를 적용한 비공개 창을 <ph name="BEGIN_LINK"/>끈<ph name="END_LINK"/> 다음 다시 켜보세요.</translation>
+<translation id="5156472750652749040">Tor 서비스 초기화 중 <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380"><ph name="BEGIN_LINK"/>Brave 설정<ph name="END_LINK"/>을 열고 Tor를 적용한 비공개 창을 비활성화한 다음, 다시 활성화해보세요.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>그래도 문제가 있습니까?<ph name="END_BOLD"/> <ph name="BEGIN_BRIDGES_LINK"/>브리지<ph name="END_BRIDGES_LINK"/>를 사용해보거나 <ph name="BEGIN_SUPPORT_LINK"/>지원팀에 문의<ph name="END_SUPPORT_LINK"/>하세요.</translation>
-<translation id="8388043004918289671">그러면 지원팀에 문의하세요.</translation>
+<translation id="408336132633586393">비공개 창</translation>
+<translation id="3536812033901548623">Tor 창</translation>
+<translation id="4005777494997050678">정보 숨기기</translation>
+<translation id="6907033119777296762">정보 표시</translation>
+<translation id="944340256927461196">기기에 흔적 남기지 않기</translation>
+<translation id="2063044449012253966">비공개 창에서 방문하는 사이트는 방문 기록에 표시되지 않습니다. 모든 비공개 창을 닫으면 쿠키와 양식 데이터, 사이트 데이터가 사라집니다.</translation>
+<translation id="7395764193745523646">검색 가시성</translation>
+<translation id="8435098045013317895">비공개(시크릿) 창에서도 ISP, 네트워크 관찰자 또는 고용주(업무용 기기/네트워크를 사용하는 경우)는 여전히 사용자의 검색 활동을 볼 수 있습니다.</translation>
+<translation id="809108739754887762">보안 및 익명성</translation>
+<translation id="2517912602053665378">프라이버시를 강화하려면 Tor로 비공개 창을 여세요.</translation>
+<translation id="3084785415910541247">Tor 창 정보</translation>
+<translation id="3834838357000243521">Tor로 연결하면 사이트에서 사용자의 실제 IP 주소를 확인하기 어려워지고, 네트워크 감시자가 사용자가 방문한 사이트를 확인하기도 어려워집니다.</translation>
+<translation id="198090922595821447">개인의 안전이 익명성 유지에 달려 있다면 Tor 브라우저를 사용하세요.</translation>
 <translation id="4272382368346338917">추가 필터</translation>
 <translation id="8949292968394988358">경고: 너무 많은 필터를 켜면 성능이 저하됩니다</translation>
 <translation id="8686201964111147748">차단된 총 광고 및 트래커 수:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">오류 페이지입니다. 깨진 사이트라고 신고할 수 없습니다.</translation>
 <translation id="6367576083705149078">연락처 정보를 제공하면 향후 보고서를 위해 저장됩니다.</translation>
 <translation id="6806248680442980382">모두를 위해 Brave 개선에 도움을 주셔서 감사합니다. 이 신고는 사이트 문제 해결에 필요한 정보만 포함합니다.</translation>
+<translation id="8759753423332885148">더 알아보기.</translation>
 <translation id="8731661215617360873">택일</translation>
 <translation id="2805770823691782631">추가 세부 정보</translation>
 <translation id="8447940165862889275">(선택사항)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900"><ph name="DATE"/>까지 보류 중</translation>
 <translation id="7849926087559412554">사용하고 계신 브라우저가 Brave 프라이빗 광고를 수신할 수 없습니다.</translation>
 <translation id="5177429570315095022">광고를 보려면 브라우저를 업데이트해야 합니다.</translation>
-<translation id="4593680147181354667">진단 ID</translation>
-<translation id="3995471429906554168">진단 정보</translation>
 <translation id="752216563428219524">광고가 시작되지 않았습니다. 이 페이지를 새로 고치세요.</translation>
 <translation id="7422678632904904341">금액:</translation>
 <translation id="6969783933307596818">5초마다 자동으로 새로 고침</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">리워드 국가:</translation>
 <translation id="2152423226436243241">자동 기부</translation>
 <translation id="7504352885209484360">정기 후원금</translation>
-<translation id="916115051162298064">광고 진단</translation>
 <translation id="7806880412350961625">이벤트 로그</translation>
 <translation id="4309915981827077375">일반 정보</translation>
 <translation id="3662406032239313663">로그</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">예치금</translation>
 <translation id="3866249974567520381">설명</translation>
 <translation id="8605272644314973683">브레이브 리워드란</translation>
+<translation id="8730621377337864115">완료</translation>
 <translation id="298067735430872465">광고 수입</translation>
 <translation id="1418534671788496616">예치금 내역 보기</translation>
 <translation id="3412655388715513818">이 사이트 제외하기</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">구성 요소를 다운로드하는 중...</translation>
 <translation id="4894106830958548828">이해했습니다</translation>
 <translation id="2729085694451916573"><ph name="PART_ONE"/>자리표시자<ph name="PART_ONE_END"/>테스트 문자열. <ph name="PART_TWO"/>자세히 알아보기<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">검색어 및 페이지 콘텐츠는 이 기기에서 처리됩니다. Brave로 전송되거나 사람이 검토하는 정보는 없습니다. 이 기능은 실험적 기능이며 항상 정확하지는 않을 수 있습니다.</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="4492298165410552103">Brave에서 Unstoppable Domains 지원을 활성화할까요?</translation>
 <translation id="5015092481905019948">Brave는 <ph name="PROVIDER_NAME"/>를 사용하여 <ph name="DOMAIN_PROVIDER_NAME"/>에 있는 <ph name="DOMAIN_LIST"/> 도메인 이름을 해석합니다. Brave는 귀하의 IP 주소를 숨깁니다. 이 기능을 활성화하면 누군가 이들 도메인을 방문하려고 한다는 사실을 <ph name="PROVIDER_NAME"/>가 볼 수 있지만 다른 정보는 볼 수 없습니다. <ph name="PROVIDER_NAME"/> <ph name="BEGIN_PROVIDER_TOU_LINK"/>이용 약관<ph name="END_PROVIDER_TOU_LINK"/> 및 <ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>개인정보 보호정책<ph name="END_PROVIDER_PRIVACY_LINK"/>을 참조하세요.</translation>
@@ -525,10 +513,9 @@
     }</translation>
 <translation id="3264975266761862670">받을 준비가 되셨나요?</translation>
 <translation id="2784412028126205842">결제 계정 연결</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-  =0 {이번 달에 본 <ph name="COUNT_BEGIN"/>광고 #개<ph name="COUNT_END"/>}
-  =1 {이번 달에 본 <ph name="COUNT_BEGIN"/>광고 #개<ph name="COUNT_END"/>에 대한 대가를 지급받을 수 있습니다.}
-  other {이번 달에 본 <ph name="COUNT_BEGIN"/>광고 #개<ph name="COUNT_END"/>에 대한 대가를 지급받을 수 있습니다.}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+  =1 {이번 달에 <ph name="COUNT_BEGIN"/>광고 #개<ph name="COUNT_END"/>를 보셨습니다}
+  other {이번 달에 <ph name="COUNT_BEGIN"/>광고 #개<ph name="COUNT_END"/>를 보셨습니다}
 }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
   =0 {이번 달에 본 <ph name="COUNT_BEGIN"/>광고 #개<ph name="COUNT_END"/>}
@@ -786,9 +773,7 @@
 <translation id="5486744676117070166">다음 논스 값 가져오기 실패</translation>
 <translation id="6180576227145734714">트랜잭션 데이터 'to'를 지정한 경우 유효한 주소여야 함</translation>
 <translation id="6688162556547723415">요청한 수단 및/또는 계정이 사용자의 승인을 받지 않았습니다.</translation>
-<translation id="8767749833522980474">암호화폐</translation>
 <translation id="6122742277607781713">포트폴리오</translation>
-<translation id="7020503656406658141">가격</translation>
 <translation id="3586775666459823714">NFT</translation>
 <translation id="1987317783729300807">계정</translation>
 <translation id="3567988240819868195">시장</translation>
@@ -815,8 +800,6 @@
 <translation id="223536150967420869">구매</translation>
 <translation id="538450413584738399">스왑(Swap)</translation>
 <translation id="6810855196544084176">브리지</translation>
-<translation id="3488255243387417752">판매</translation>
-<translation id="5223034545851554347">이 계정에 <ph name="TOKEN_SYMBOL"/>가 부족합니다.</translation>
 <translation id="6585419509320235293">보낼 자산 선택</translation>
 <translation id="1018742998826182079">스왑할 자산 선택</translation>
 <translation id="2791691551852500015">수신자 주소 입력</translation>
@@ -874,6 +857,7 @@
 <translation id="1114725160772317155">공급자 상태</translation>
 <translation id="2351357639951873714">쉴드 확인</translation>
 <translation id="7480044382160806610">쉴드 해제 확인</translation>
+<translation id="6830542010524256586">이전 확인</translation>
 <translation id="8332923694292360653">지출</translation>
 <translation id="3735740477244556633">정렬 기준</translation>
 <translation id="6484605214219822434">브리지 검토</translation>
@@ -912,7 +896,7 @@
 <translation id="1939235910515558387">Brave 월렛은 몇 분 만에 시작할 수 있습니다.</translation>
 <translation id="5844138175312846408">이미 월렛이 있으십니까?</translation>
 <translation id="772643556080081594">조회 전용 월렛</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave 및 Brave 로고는 Brave Software, Inc.의 등록 상표입니다. 기타 제품 명칭 및 로고는 해당 회사의 상표일 수 있습니다. 모든 권한 보유.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave 및 Brave 로고는 Brave Software, Inc.의 등록 상표입니다. 기타 제품 명칭 및 로고는 해당 회사의 상표일 수 있습니다. 모든 권한 보유.</translation>
 <translation id="7501957181231305652">또는</translation>
 <translation id="375882617301124395">암호화폐 월렛 백업</translation>
 <translation id="5024543173656851695">복구 단어를 잊어버리면 내 암호화폐 계정에 액세스할 수 없음을 이해합니다.</translation>
@@ -955,6 +939,11 @@
 <translation id="4362717653795263052">주사용 암호화폐 계정 복구</translation>
 <translation id="3038077262567136741">Brave 월렛 암호화폐 계정을 복구하려면 복구 문구를 입력하세요.</translation>
 <translation id="955918646509748368">입력한 복구 문구가 유효하지 않습니다.</translation>
+<translation id="7496330898672236908">이 복구 문구가 지갑과 일치하지 않습니다. 문구를 확인한 후 다시 시도해 주세요.</translation>
+<translation id="3798792138617904098">가져온 계정을 제거하시겠어요?</translation>
+<translation id="2960631345291747230">가져온 계정은 복구 문구로 백업되지 않습니다. 해당 계정은 Brave 지갑에서 제거되며, 개인 키를 백업해 두지 않았다면 해당 계정의 자금에 영구적으로 접근하지 못할 수 있습니다.</translation>
+<translation id="8898583604592472741">계정 제거</translation>
+<translation id="1577629163207045190">확인하려면 "<ph name="CONFIRMATION_PHRASE"/>"을(를) 입력하세요.</translation>
 <translation id="8107437138787377150">클립 보드에서 복구 문구 붙여넣기</translation>
 <translation id="4811736040444856406">복구 문구 표시</translation>
 <translation id="4359319875297001084">레거시 Brave 암호화폐 월렛에서 가져오시겠습니까?</translation>
@@ -1055,6 +1044,8 @@
 <translation id="42126664696688958">내보내기</translation>
 <translation id="1366855498335432549">입금</translation>
 <translation id="3852653589653889099">계정 숨기기</translation>
+<translation id="7894551779794125350">계정 숨김 해제</translation>
+<translation id="4905092798795191201">숨김 해제</translation>
 <translation id="790104325876206743">계정 설정</translation>
 <translation id="8856844353253421399">최근 업데이트 <ph name="TIME_AGO"/> 전</translation>
 <translation id="6322030314101903925">가능한 자산 없음</translation>
@@ -1076,7 +1067,6 @@
 <translation id="1530109021798294736">메인넷</translation>
 <translation id="1613627717923045622">네트워크 테스트</translation>
 <translation id="6742767287935968736">Sepolia</translation>
-<translation id="6749024162985917640">로컬호스트</translation>
 <translation id="3792938779249970121">계정 선택</translation>
 <translation id="6797737193502014008">계정 검색</translation>
 <translation id="3505920073976671674">네트워크 선택</translation>
@@ -1093,13 +1083,6 @@
 <translation id="3586931643579894722">세부정보 숨기기</translation>
 <translation id="7702907602086592255">도메인</translation>
 <translation id="3586752056660754651">서명</translation>
-<translation id="4217653732094303705">공개 암호화 키</translation>
-<translation id="3484981968509595506">DApp이 공개 암호화 키를 요청합니다.</translation>
-<translation id="2300240008330189182"><ph name="URL"/>에서 월렛 공개 암호화 키를 요청합니다. 키 제공에 동의하시면 이 사이트가 암호화된 메시지를 작성하여 보내드릴 수 있습니다.</translation>
-<translation id="3340247553212049934">제공</translation>
-<translation id="1619778919922494944">이 DApp이 이 메시지를 읽고 요청을 완료하고자 합니다.</translation>
-<translation id="714506544401754321">메시지 암호 해독</translation>
-<translation id="5039804452771397117">허용</translation>
 <translation id="9032898664193335413">이 앱이 회원님의 <ph name="TOKEN_SYMBOL"/>를 사용할 수 있게 허용하시겠습니까?</translation>
 <translation id="854606191596163710">이 권한을 부여하면, 이 앱이 귀하를 대신하여 <ph name="VALUE"/>를 인출하고 자동으로 거래를 처리할 수 있게 됩니다.</translation>
 <translation id="8786100550345425552">권한 편집</translation>
@@ -1137,6 +1120,7 @@
 <translation id="793994607260936590">처음</translation>
 <translation id="4709524402122994378">트랜잭션</translation>
 <translation id="4591079278963448049">아직 연결된 토큰 계정이 존재하지 않습니다. 계정을 만들고 자금을 입금하는 데 소액의 SOL가 지출됩니다.</translation>
+<translation id="1468846486094099016">예상 서명 페이로드</translation>
 <translation id="3240773103344793224">계정 소유자 변경 요청됨</translation>
 <translation id="8041423758956015568">이 트랜잭션은 계정이 소유권을 새 프로그램으로 재할당합니다. 이 액션은 번복할 수 없으며, 자금을 잃게 될 수 있습니다.</translation>
 <translation id="1426320910664514906">가스 한도</translation>
@@ -1145,8 +1129,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/>개의 계정 연결됨</translation>
 <translation id="4804818685124855865">연결 해제</translation>
 <translation id="4305817255990598646">전환</translation>
-<translation id="3423275441470187644">신뢰함</translation>
-<translation id="2391762656119864333">취소</translation>
 <translation id="9218424917282368512">네트워크 변경</translation>
 <translation id="7526139040829362392">계정 변경</translation>
 <translation id="5565735124758917034">활성</translation>
@@ -1307,6 +1289,12 @@
 <translation id="4642769870132666012">다음 트랜잭션</translation>
 <translation id="6917555475950364314">이전 트랜잭션</translation>
 <translation id="5305367377612487857"><ph name="QUEUE_LENGTH"/> 트랜잭션 거부</translation>
+<translation id="4710049353908799000">모두에 대한 승인 설정</translation>
+<translation id="2796975414977418832">이 설정을 승인하면 아래 사용 권한자가 이 컬렉션에서 사용자가 소유한 모든 NFT를 전송할 수 있습니다. 나중에 받게 되는 NFT도 포함됩니다.</translation>
+<translation id="1056898198331236512">경고</translation>
+<translation id="5152736799984934236">이 사이트에 내 모든 NFT에 대한 접근 권한을 부여하시겠습니까?</translation>
+<translation id="8574800409133185056"><ph name="ADDRESS"/>에서 이 지갑의 모든 NFT(나중에 받게 되는 NFT 포함)를 전송할 수 있도록 허용하려고 합니다.</translation>
+<translation id="6303123556343351243">그래도 확인</translation>
 <translation id="4378475168089649292">블록체인</translation>
 <translation id="1904295039023858291">토큰 표준</translation>
 <translation id="9033453977881595182">토큰 ID</translation>
@@ -1332,7 +1320,6 @@
 <translation id="4312994183947987913">구입/입금</translation>
 <translation id="5133421763709317473">검색어 또는 필터와 일치하는 자산 없음</translation>
 <translation id="6423985584914773314">유효한 FIL 주소 아님</translation>
-<translation id="6153197326949684688"><ph name="OFFRAMP_PROVIDER"/>로 판매</translation>
 <translation id="5795821518596541838">트랜잭션 파트너</translation>
 <translation id="1916136859742693273">Brave 월렛은 Meld.io를 사용하여 해당 지역의 다양한 암호화폐 공급자를 모아서 표시합니다. 당사는 월렛 주소와 국가 코드를 비롯하여 트랜잭션을 완료하기 위해 Meld.io와 정보를 공유합니다. 자세한 내용은 Meld의 이용약관을 참조하시기 바랍니다.</translation>
 <translation id="245827814248186739"><ph name="LINK_BEFORE"/>Meld의 이용약관<ph name="LINK_AFTER"/>을 읽었으며 이에 동의합니다</translation>
@@ -1412,8 +1399,10 @@
 <translation id="5503843345634715425">환불됨</translation>
 <translation id="1778601041100951971"><ph name="AMOUNT"/> 차단 중</translation>
 <translation id="6439110433198887239"><ph name="AMOUNT"/> 차단 해제 중</translation>
+<translation id="6022412719565214018"><ph name="AMOUNT"/> 이전 중</translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> 가 차단되었습니다</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> 가 차단 해제되었습니다</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> 가 이전되었습니다</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {보류 중인 트랜잭션 {PENDING_TRANSACTIONS}개 더 있음.}
       other {보류 중인 트랜잭션 {PENDING_TRANSACTIONS}개 더 있음.}
@@ -1461,6 +1450,12 @@
 <translation id="3009178788565917040">출력</translation>
 <translation id="7953669802889559161">입력</translation>
 <translation id="4554024082642878647">출력</translation>
+<translation id="5371133472668945195">Mint</translation>
+<translation id="6298850625966818206">인출</translation>
+<translation id="797064699579611882">스크립트 데이터 해시</translation>
+<translation id="2317256716536338565">담보</translation>
+<translation id="4739988172452238850">담보 반환</translation>
+<translation id="4695732358958704457">총 담보</translation>
 <translation id="1965889974717516497">보조 네트워크</translation>
 <translation id="7691821949666755802">테스트 네트워크</translation>
 <translation id="2816106784624007524">가스 한도는 0보다 큰 정수여야 합니다.</translation>
@@ -1520,7 +1515,6 @@
 <translation id="4100192671552260674">Frozen Account</translation>
 <translation id="1865659351831046902">Native Token Account</translation>
 <translation id="3430421677512658698">Token Mint</translation>
-<translation id="5371133472668945195">Mint</translation>
 <translation id="3591768665664470087">Signers</translation>
 <translation id="2761935211528145049">Delegate</translation>
 <translation id="5048094297412542354">Owner/Delegate</translation>
@@ -1606,6 +1600,13 @@
 <translation id="5333225216561354793">아래 항목에 동의해주셔야 합니다.</translation>
 <translation id="4284971227128011550">나는 이것이 자기 보호관리 월렛이므로 연결된 자금, 자산, 계좌에 대한 책임은 전적으로 내게 있고, 모든 적절한 조치를 강구해 월렛의 보안을 유지하고 보호하며 백업해야 한다는 사실을 이해합니다. 나는 Brave가 내 월렛에 액세스하거나 나를 대신하여 트랜잭션을 번복할 수 없고, 비밀번호 분실, 디바이스 도난 등의 상황에서 복구 문구가 월렛에 다시 액세스할 수 있는 '유일한' 수단임을 이해합니다.</translation>
 <translation id="3604445540387095708"><ph name="LINK_BEFORE"/>이용 약관<ph name="LINK_AFTER"/>을 읽었으며 이에 동의합니다.</translation>
+<translation id="7298195798382681320">추천</translation>
+<translation id="5261730884092815272">12단어</translation>
+<translation id="4937679440025366600">24단어</translation>
+<translation id="7875799385764282380">강력한 보안과 빠른 기록. 대부분의 지갑에서 사용됩니다.</translation>
+<translation id="8157829085295816223">최대 보안 여유. 다른 지갑(24단어 문구가 필요할 수 있음)에서 사용하기에 좋습니다.</translation>
+<translation id="4357180991717571915">복구 문구 길이 선택</translation>
+<translation id="8997001537838391693">복구 문구는 비밀번호를 잊어버리거나 기기를 분실한 경우 지갑 액세스를 복원합니다. 다음 단계에서 저장하게 됩니다.</translation>
 <translation id="1422451606553326863">암호화폐 구입</translation>
 <translation id="3887541341068007345">월렛 확장 프로그램 확인 중...</translation>
 <translation id="8407091560429310499">자산 선택</translation>
@@ -1634,7 +1635,7 @@
 <translation id="6646456430109279404">스물두 번째</translation>
 <translation id="1961743941324393172">스물세 번째</translation>
 <translation id="9079035825546416393">스물네 번째</translation>
-<translation id="1558531209852594808">비ASCII 문자가 감지되었습니다!</translation>
+<translation id="6980520267116175375">예기치 않은 문자가 감지되었습니다</translation>
 <translation id="442709594176931966">원본 메시지 보기</translation>
 <translation id="2239252396088484499">메시지를 ASCII 인코딩으로 보기</translation>
 <translation id="2894654529758326923">정보</translation>
@@ -1723,6 +1724,9 @@
 <translation id="2077392865355605472">토큰 기호는 필수</translation>
 <translation id="4636925020451566238">토큰 소수 자릿수 값은 필수</translation>
 <translation id="3797613444743816037">민트 주소</translation>
+<translation id="6571966497164575098">자산 ID</translation>
+<translation id="2110442566771571217">유효하지 않거나 빈 토큰 자산 ID</translation>
+<translation id="4170599358417498979">이 네트워크에는 커스텀 자산이 지원되지 않습니다</translation>
 <translation id="7951915459354237451">수수료 한도가 기본 수수료보다 낮게 설정되어 있습니다. 트랜잭션이 오래 걸리거나 실패할 수 있습니다.</translation>
 <translation id="2227702748249086756">예상 수수료를 가져올 수 없음</translation>
 <translation id="3225624966527491351">NFT 가져오기</translation>
@@ -1731,7 +1735,6 @@
 <translation id="9136462955850040542">Solana(SPL) 및 이더리움(ERC-721)상의 NFT와 호환.</translation>
 <translation id="137671950541962857">수집됨</translation>
 <translation id="8849001918648564819">숨김</translation>
-<translation id="4905092798795191201">숨김 해제</translation>
 <translation id="6167809958646114660">월렛 내에 표시하지 않음</translation>
 <translation id="6948667383954749033">정크 아님으로 표시</translation>
 <translation id="5810047320613496595">정크</translation>
@@ -1761,11 +1764,6 @@
 <translation id="5797060124625958778">속도 우선순위</translation>
 <translation id="6213230117190778270">받기</translation>
 <translation id="6748108480210050150">보내는 이</translation>
-<translation id="4875290286426670462">무제한 <ph name="ASSET_SYMBOL"/></translation>
-<translation id="6018568069962140636">검증되지 않은 토큰</translation>
-<translation id="8549067157732633185">검증된 토큰</translation>
-<translation id="2130170065617939165"><ph name="NUMBER_OF_LISTS"/> 목록상에서 검증된 토큰</translation>
-<translation id="1554316484739382186">출금 주소: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">제미니</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291"><ph name="PROVIDER"/> 계정</translation>
@@ -1782,11 +1780,6 @@
 <translation id="1531836666020185856">특선</translation>
 <translation id="3225021799163709119">인기</translation>
 <translation id="6854651431635060919">테스트 네트워크 계정</translation>
-<translation id="626850389704042219">트랜잭션 시뮬레이션 활성화</translation>
-<translation id="7414944309396133072">예상 잔액 변화 미리보기</translation>
-<translation id="2761574758015819991">잠재적인 악성 트랜잭션 식별</translation>
-<translation id="168533464844528463">피싱 시도 감지 지원</translation>
-<translation id="2410455471299328417">이 서비스는 <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/>가 제공하며, 제공자 측의 <ph name="TERMS_LINK_BEFORE"/>서비스 약관<ph name="TERMS_LINK_AFTER"/> 및 <ph name="PRIVACY_POLICY_LINK_BEFORE"/>개인정보 보호정책<ph name="PRIVACY_POLICY_LINK_AFTER"/>이 적용됩니다.</translation>
 <translation id="8688672835843460752">유효</translation>
 <translation id="5296640085393149413">사용하실 수 있는 자금입니다.</translation>
 <translation id="2515906149804238711">월렛 잔액의 예상 변화량입니다.</translation>
@@ -1814,15 +1807,8 @@
 <translation id="2454691116905703258">NFT의 토큰 이름이란 특정 컬렉션 또는 프로젝트 내부 대체 불가능 토큰에 부여된 구체적인 이름을 의미합니다. 이 이름은 동일한 컬렉션 내부 NFT를 서로 구분하는 데 사용됩니다.</translation>
 <translation id="3212749868469431851">NFT 기호란 NFT 컬렉션 또는 프로젝트를 구분하는 데 사용되는 고유 식별자를 일컫습니다.</translation>
 <translation id="8198838794018761504">조회 전용</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">찾은 DApp 없음</translation>
-<translation id="4864082959618144988">활성 월렛</translation>
-<translation id="5445224754926400848"><ph name="VALUE"/> 방문</translation>
-<translation id="8355371587927005068">필터</translation>
-<translation id="803703704549420287">필터 지우기</translation>
-<translation id="1472675084647422956">자세히 보기</translation>
 <translation id="4522570452068850558">세부정보</translation>
-<translation id="4583937519241190398">DappRadar에서 검증함</translation>
+<translation id="7417602392941345608">Brave는 현재 Zcash NU6.3으로 마이그레이션 중입니다. 이 마이그레이션 기간 동안 Zcash 기능은 unshielding 및 transparent-to-transparent 전송으로 제한됩니다.</translation>
 <translation id="8713438253026855351">보호 계정으로 전환</translation>
 <translation id="3526789880090101085">Shields 계정</translation>
 <translation id="3155166394760577549">트랜잭션 프라이버시를 강화하려면 보호를 활성화하세요.</translation>
@@ -1848,6 +1834,8 @@
 <translation id="7716113567047550378">동기화가 완료될 때까지 이 창을 닫지 마세요.</translation>
 <translation id="5123590959308755060">새 탭에서 지갑 계속 사용</translation>
 <translation id="4594014034647546191">차폐된 계정 생년월일 차단</translation>
+<translation id="2242190818083876475">계정 생년월일 재설정</translation>
+<translation id="5080237867196215050">계정 생년월일을 재설정하려면 전체 재동기화가 필요합니다. 새 생년월일 차단을 입력하고 "계정 생년월일 재설정"을 클릭하여 계속하세요.</translation>
 <translation id="6666784075827260119">계정 생년월일은 <ph name="BLOCK_NUMBER"/>보다 커야 합니다</translation>
 <translation id="3102477628835823956">계정 생년월일은 <ph name="BLOCK_NUMBER"/>보다 작아야 합니다</translation>
 <translation id="6850229669854962550">동기화되지 않은 블록 <ph name="BLOCKS"/>개</translation>
@@ -1855,50 +1843,19 @@
 <translation id="9086302186042011942">동기화하는 중</translation>
 <translation id="99991973626409495">쉴드 검토</translation>
 <translation id="6779429520470417361">쉴드 해제 검토</translation>
+<translation id="7861093868637278059">이전 검토</translation>
 <translation id="3114681061018999547">차폐</translation>
 <translation id="1564172583156967455">쉴드 해제 중</translation>
+<translation id="7040674372746105444">이전 중</translation>
 <translation id="8897189056319316783">ZEC 쉴드</translation>
 <translation id="508249542337194541">ZEC 쉴드 해제</translation>
+<translation id="3242332985109374549">ZEC 이전</translation>
 <translation id="3382275793825152362">자금 보호</translation>
 <translation id="617149752238892649">자금 보호 해제</translation>
 <translation id="8631765320256788981">투명 계정에서 차폐 계정으로 자금을 송금하는 중입니다.</translation>
 <translation id="3860364671495430495">쉴드된 계정에서 투명 계정으로 자금을 송금하는 중입니다.</translation>
+<translation id="9664108035970394">차폐 레거시 계정에서 차폐 계정으로 자금을 송금하는 중입니다.</translation>
 <translation id="7144878232160441200">재시도</translation>
-<translation id="9094621390791852268">트랜잭션 미리보기 실패.</translation>
-<translation id="4982713341035600933">예상 잔액 변화</translation>
-<translation id="7197388583016272600">승인 세부정보</translation>
-<translation id="3785613860627641047">오소리티 변화</translation>
-<translation id="5135378583369915147">트랜잭션 스캔 중</translation>
-<translation id="4744699166186440">스테이커</translation>
-<translation id="6313747204807079184">인출자</translation>
-<translation id="4312670848214406213">다른 사람이 귀하를 대신해 토큰을 전송할 권한을 부여하고 있습니다.</translation>
-<translation id="5465460394116463557">다수의 토큰을 전송할 권한을 요구하고 있는데, 흔한 절도 시도 수법입니다.</translation>
-<translation id="7315935420455987651">허위 사이트인 것 같습니다.</translation>
-<translation id="7772576967285233002">이 DApp이 나중에 귀하의 계정에서 토큰을 옮길 수 있게 됩니다.</translation>
-<translation id="438039795179295571">위험도가 높다고 플래깅된 사이트로, 귀하의 자금을 훔치려 할 가능성이 있습니다.</translation>
-<translation id="4852394547793286745">이 도메인은 아직 검증되지 않았습니다. 사이트를 신뢰할 경우에만 계속하세요.</translation>
-<translation id="5832443872711287128">귀하의 이전 연락처임을 가장한 것은 아닌지 주소를 꼼꼼히 확인하세요.</translation>
-<translation id="5317646355693663165">토큰 잔액의 소유권을 다른 사람에게 이전하게 됩니다.</translation>
-<translation id="3459325260212799301">이 사이트는 안전하지 않거나 악성인 것으로 플래깅되었습니다. 계속하면 손해를 볼 수 있습니다.</translation>
-<translation id="5409388443146954820">200개가 넘는 액션을 승인하게 됩니다. 의도한 것이 아니라면 악성일 수 있습니다.</translation>
-<translation id="6187462466381633445">200개가 넘는 승인을 요구합니다. 잔액을 빼내려는 시도인 경우가 많습니다.</translation>
-<translation id="3322526234603442338">받는 대가 없이 토큰을 거래하고 있습니다. 실수를 하신 것 같습니다.</translation>
-<translation id="4773052969794445878">다시는 되찾을 수 없는 토큰의 주소로 자금을 송금하려 합니다.</translation>
-<translation id="8144820760826901598">계정 및 잔액의 소유권을 다른 사람에게 이전하게 됩니다.</translation>
-<translation id="6023771436430346631">네트워크 가스비를 충당할 자금이 부족합ㄴ다.</translation>
-<translation id="4753738223346804632">트랜잭션을 완료할 자금이 부족합니다.</translation>
-<translation id="8661124952575076441">트랜잭션이 실패하여 되돌려진 것 같습니다. 시도하면 가스비가 발생합니다.</translation>
-<translation id="7660840414862537846">트랜잭션 미리보기에 예기치 않은 오류가 발생했습니다. 승인이 안전하지 않을 수 있습니다.</translation>
-<translation id="4683335916231560287">감지된 변화 없음</translation>
-<translation id="6769279318856228158">계정 소유권 변경</translation>
-<translation id="3200658657457611958">트랜잭션이 어떻게 진행되는지 시뮬레이션한 후 승인</translation>
-<translation id="8311005737513179222">이 네트워크에는 트랜잭션 미리보기가 지원되지 않습니다.</translation>
-<translation id="4282496974850444428">트랜잭션 미리보기 서비스에 옵트인하셨기 때문에 이 메시지가 표시되었습니다.</translation>
-<translation id="6094399032955582807">가능한 네트워크 보기</translation>
-<translation id="6644973832009582039">현재 EVM 메시지 스캐닝이 지원되지 않음</translation>
-<translation id="5222675470118670784">EVM 메시지 스캐닝이란 무엇인가요?</translation>
-<translation id="4085714860536252628">스마트 컨트랙트 등 각종 액션과 상호작용하는 이더리움 가상 머신에서 보낸 메시지를 검사하여 안전성과 정확성을 담보합니다.</translation>
-<translation id="7800112661494546348">마치 서명하기 전 편지 내용이 모두 맞는지 꼼꼼히 확인하는 것과 같습니다.</translation>
 <translation id="4750109510113597688">이 트랜잭션에는 계정 생성 수수료가 포함되었을 수 있음</translation>
 <translation id="6201709949885884577">이 액션을 하려면 비밀번호가 필요합니다.</translation>
 <translation id="3435015606307655951">안전한 전송</translation>
@@ -1915,6 +1872,55 @@
 <translation id="2737084171727561244">포트폴리오로 이동</translation>
 <translation id="3499452861061048987">토큰 추가</translation>
 <translation id="5046066249040287308">Brave 월렛 유틸리티 서비스</translation>
+<translation id="8767749833522980474">암호화폐</translation>
+<translation id="4509084261025090951">카드 받기</translation>
+<translation id="3624463584770657372">카드 번호를 확인하고 사용을 시작하려면 신원을 인증하세요.</translation>
+<translation id="2508337767012636987">탭하여 인증</translation>
+<translation id="703964541421486259">잔액 숨기기</translation>
+<translation id="302114796458112924">잔액 표시</translation>
+<translation id="9083210401924577263">Brave 리워드 카드</translation>
+<translation id="2433507940547922241">모양</translation>
+<translation id="3435738964857648380">보안</translation>
+<translation id="6700561332544287722">다음에 잠금 해제 필요</translation>
+<translation id="5605360570977617291">홈에서 <ph name="CARD_NAME"/>을(를) 숨기시겠어요?</translation>
+<translation id="2721464457853369512"><ph name="CARD_NAME"/> 잔액은 변경되지 않습니다. 이 작업은 홈에서 카드만 숨깁니다. 설정의 지갑에서 언제든지 다시 표시할 수 있습니다.</translation>
+<translation id="1543259266592091784">자금 추가</translation>
+<translation id="6202621179510403111">새 카드</translation>
+<translation id="2366365638711338487">수익 <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">이자 + <ph name="AMOUNT"/> BAT 캐시백</translation>
+<translation id="5124185664922725208">지출</translation>
+<translation id="1591562245178063882">이번 달</translation>
+<translation id="2781977263564899470">실물 카드 받기</translation>
+<translation id="3388543273143324626">매장 및 ATM에서 사용</translation>
+<translation id="1985213995572254005">카드 인증</translation>
+<translation id="2337014485668045971">Brave 리워드 카드 번호를 확인하거나 카드를 사용하려면 먼저 Brave에서 본인 확인을 해야 합니다. 약 2분 정도 걸립니다.</translation>
+<translation id="2132090614799678284">카드 발급에 필요</translation>
+<translation id="2354133342061642694">일반 체크카드와 동일한 본인 확인 절차로, 본인만 Brave 리워드 잔액을 사용할 수 있도록 합니다.</translation>
+<translation id="2340304584696196212">신분증 사진 및 셀카</translation>
+<translation id="7719863206024859058">몇 가지 정보를 입력하고, 여권 또는 운전면허증을 촬영한 후 셀카를 찍으세요.</translation>
+<translation id="7244819353903542664">새 탭에서 계속 진행됩니다</translation>
+<translation id="3250021779826199434">해당 탭에서 절차를 마친 후 Brave 지갑을 다시 여세요. 인증이 승인되면 이 카드의 카드 번호를 확인할 수 있습니다.</translation>
+<translation id="2605643000790781969">나의 브라우저. 나의 지갑. 나의 돈.</translation>
+<translation id="1926189282107219647">Brave 지갑에서 카드, 암호화폐, 리워드를 한곳에서 관리하세요. Brave 리워드 카드는 Mastercard를 사용할 수 있는 모든 곳에서 사용할 수 있습니다. 자체 보관형 지갑은 Ethereum, EVM 체인, Solana, Filecoin, Bitcoin 등을 지원합니다.</translation>
+<translation id="983684149370309991">새 계정으로 시작하기</translation>
+<translation id="4607493634052853691">몇 분 만에 Brave 지갑을 설정하세요.</translation>
+<translation id="7030074826345647106">모든 지갑에서 복구 문구를 가져오세요.</translation>
+<translation id="6049908226336744328"><ph name="TEXT_BEFORE"/>Brave 카드<ph name="TEXT_AFTER"/>를 만나보세요</translation>
+<translation id="2657721429706157462">지금 추가하면 지갑에서 첫날부터 적립이 시작됩니다. 건너뛰어도 되며, 원할 때 언제든지 지갑에서 켤 수 있습니다.</translation>
+<translation id="4392845893581178111">활성화할 준비가 된 카드</translation>
+<translation id="1343886829160211173">구매 시 1~5% BAT 적립</translation>
+<translation id="137730856121789363">탐색하면서 Brave 광고로 수익 얻기</translation>
+<translation id="9139933811754364594">잔액에 대해 연 4.5% APY 적립</translation>
+<translation id="8955879524711835843">월 회비 및 연회비 없음</translation>
+<translation id="7366202283814391889">Brave 카드 추가</translation>
+<translation id="7852701490970071991">지갑이 준비되었습니다</translation>
+<translation id="6898163064315484203">모든 설정이 끝났습니다. 지갑을 열어 Brave로 송금, 수신, 결제를 시작해 보세요.</translation>
+<translation id="8643021005896311803">지갑 열기</translation>
+<translation id="9153261564927493725">카드, 암호화폐, 리워드를 한곳에서</translation>
+<translation id="7322924119179955724">지갑을 설정하여 Brave 리워드 카드를 활성화하세요. 저장된 카드를 가져오고 BAT를 적립하세요.</translation>
+<translation id="4472575034687746823">시작하기</translation>
+<translation id="5137902393144339192">약 1분 소요</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor 런처</translation>
 <translation id="3745016858329272300">일반 정보</translation>
 <translation id="4045404575593562245">Tor 제어 이벤트</translation>
@@ -1925,10 +1931,9 @@
 <translation id="6024292492796847324">토르 초기화 진행률</translation>
 <translation id="8300751939969131609">Brave News를 켜고 스토리를 놓치지 마세요</translation>
 <translation id="7758665172236842395">좋아하는 소스를 피드 한 곳에서 팔로우하세요. Brave에서 탭을 열고 아래로 스크롤하면, 다 보이죠!</translation>
-<translation id="2376542729617592331">Brave News는 프라이버시를 보호하는 익명 광고의 도움으로 서비스가 유지됩니다. <ph name="LINK_START"/>자세히 알아보기<ph name="LINK_END"/></translation>
 <translation id="1765217911817124376">Brave News 켜기</translation>
 <translation id="1772301834467143364">Brave News</translation>
-<translation id="6265592479622441247"><ph name="BEGIN_BOLD"/>대시보드<ph name="END_BOLD"/>로 돌아가기</translation>
+<translation id="1717242776111689224">Brave 뉴스 사용</translation>
 <translation id="3169472444629675720">디스커버</translation>
 <translation id="8981973962043893066">사이트, 주제, RSS 피드 검색</translation>
 <translation id="1498364270401875204">채널</translation>
@@ -1963,8 +1968,10 @@
 <translation id="736592699917579616">푸드</translation>
 <translation id="5104499318017527547">재미</translation>
 <translation id="2228584369802328636">게임</translation>
+<translation id="1748819301509295490">정부</translation>
 <translation id="6941852195052765076">건강</translation>
 <translation id="2233040275795129413">라이프스타일</translation>
+<translation id="4102567721634170493">지역 뉴스</translation>
 <translation id="5178222043222938163">음악</translation>
 <translation id="1322083935398004629">정치</translation>
 <translation id="8739620487574841501">현지 뉴스</translation>
@@ -1993,6 +2000,10 @@
 <translation id="7948579849190819732">현재 탭</translation>
 <translation id="7056969230130642253">다 읽으셨습니다</translation>
 <translation id="7292242212818928219">새 콘텐츠가 있습니다. 새로 고칠까요?</translation>
+<translation id="6007028324976222777">OPML에서 가져오기</translation>
+<translation id="8871004282386501355">OPML로 내보내기</translation>
+<translation id="481478016164478903">퍼블리셔 <ph name="PUBLISHER_COUNT"/>개, 직접 피드 <ph name="FEED_COUNT"/>개, 채널 <ph name="CHANNEL_COUNT"/>개가 추가되었습니다. 이미 추가된 <ph name="SKIPPED_COUNT"/>개는 건너뛰었습니다.</translation>
+<translation id="5537748547202815718">해당 파일을 가져올 수 없습니다. 유효한 OPML 파일인지 확인하세요.</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">앞으로</translation>
 <translation id="1272079795634619415">중지</translation>
@@ -2000,6 +2011,9 @@
 <translation id="7211681214230730336">캐시를 삭제하고 새로고침</translation>
 <translation id="1779766957982586368">창 닫기</translation>
 <translation id="5210365745912300556">탭 닫기</translation>
+<translation id="8852436503814917529">다음 탭으로 순환</translation>
+<translation id="1543046737011894871">이전 탭으로 순환</translation>
+<translation id="8577900867298864393">중복된 모든 탭 닫기</translation>
 <translation id="2291643155573394834">다음 탭</translation>
 <translation id="7748528009589593815">이전 탭</translation>
 <translation id="3738690686686515962">탭 0 선택</translation>
@@ -2017,7 +2031,6 @@
 <translation id="4841735924729216702">창 메뉴</translation>
 <translation id="3649256019230929621">창 최소화</translation>
 <translation id="906458777597946297">창 최대화</translation>
-<translation id="2082612610620888017">모든 창 표시</translation>
 <translation id="1111843722790053332">PWA 창에서 열기</translation>
 <translation id="907981618023904259">웹 앱 설정</translation>
 <translation id="4138336125382947023">웹 앱 정보</translation>
@@ -2047,7 +2060,7 @@
 <translation id="418195046117003119">공유 허브 스크린샷</translation>
 <translation id="4712056949543885424">비밀번호 관리자 표시</translation>
 <translation id="8037472847879765671">결제 수단 표시</translation>
-<translation id="7269867954894010756">주소 표시</translation>
+<translation id="6262574309547773475">연락처 정보 표시</translation>
 <translation id="6799213269525079335">다음 찾기</translation>
 <translation id="8666632926482119393">이전 찾기</translation>
 <translation id="3567467864281922039">찾기 닫기 또는 중지</translation>
@@ -2076,7 +2089,6 @@
 <translation id="7012611213801651252">아바타 메뉴 표시</translation>
 <translation id="6263048902976129908">개발 도구 토글</translation>
 <translation id="1386786836007298307">전체화면 툴바 토글</translation>
-<translation id="461433814913785913">터치 바 커스터마이징</translation>
 <translation id="4722786500079380710">자바스크립트 Apple 이벤트 토글</translation>
 <translation id="5825969867518399495">PWA 설치</translation>
 <translation id="7888244262238732644">관리 페이지 표시</translation>
@@ -2116,19 +2128,24 @@
 <translation id="6332027154313182926">Brave VPN 토글</translation>
 <translation id="6539014233195996894">탭 음소거 토글</translation>
 <translation id="2682865834956428001">사이드바 위치 토글</translation>
-<translation id="6105745639559695088">사이드바 토글</translation>
+<translation id="7095235686444800565">현재 측면 패널 전환</translation>
+<translation id="6330741325040551950">북마크 측면 패널 전환</translation>
+<translation id="1973174482432326058">읽기 목록 측면 패널 전환</translation>
+<translation id="14910687022901840">플레이리스트 측면 패널 전환</translation>
+<translation id="3195191401552731345">Brave 뉴스 측면 패널 전환</translation>
 <translation id="3488252265135539275">세로 탭 토글</translation>
 <translation id="7134064542341959603">세로 탭 창 제목 토글</translation>
 <translation id="3067105725259639716">Brave News 구성</translation>
 <translation id="6286510487460330478">바로가기 구성</translation>
 <translation id="9214819486716388964">Brave Talk 표시</translation>
-<translation id="5950760360751948276">북마크바 항상 표시</translation>
-<translation id="2960757369920422313">NTP 위에 북마크바 표시</translation>
-<translation id="522953399371747698">북마크바 숨기기</translation>
 <translation id="9079813619990532635">모든 북마크 내보내기</translation>
 <translation id="134184943774258988">모든 북마크 버튼 표시 여부 토글</translation>
 <translation id="2158862020143233462">Shields 토글</translation>
 <translation id="3010280727642018218">자바스크립트 토글</translation>
+<translation id="8324318899000695659">요소 차단</translation>
+<translation id="1431178128425877663">선택한 영역 스크린샷</translation>
+<translation id="1996136784280719078">보이는 영역 스크린샷</translation>
+<translation id="8628246278890401031">전체 페이지 스크린샷</translation>
 <translation id="188822869499214197">재생목록 버블 표시</translation>
 <translation id="3202536111478033084">현재 출처상의 탭 그룹화</translation>
 <translation id="6002210667729577411">그룹을 새 창으로 이동</translation>
@@ -2171,7 +2188,18 @@
 <translation id="2367972762794486313">앱 표시</translation>
 <translation id="3142853026316054951">포커스 모드 토글</translation>
 <translation id="3468387898712904997">새 이메일 별명</translation>
+<translation id="4711475997833555304">받은 편지함으로 전달되는 임의 이메일을 만듭니다.</translation>
+<translation id="5663901348199429994">이메일 별명</translation>
 <translation id="2796584247246518451">새 임시 컨테이너</translation>
+<translation id="3245820442044726291">컨테이너 1에서 새 탭 열기</translation>
+<translation id="2334911887877544075">컨테이너 2에서 새 탭 열기</translation>
+<translation id="1602946385055480380">컨테이너 3에서 새 탭 열기</translation>
+<translation id="63388135083857943">컨테이너 4에서 새 탭 열기</translation>
+<translation id="3315024844132513863">컨테이너 5에서 새 탭 열기</translation>
+<translation id="7106865918745667398">컨테이너 6에서 새 탭 열기</translation>
+<translation id="1013900941967500002">컨테이너 7에서 새 탭 열기</translation>
+<translation id="6106988913692168608">컨테이너 8에서 새 탭</translation>
+<translation id="6193379559520495580">컨테이너 9에서 새 탭</translation>
 <translation id="8591883849678260674">원본 보기</translation>
 <translation id="1969654232209826429">읽기(분)</translation>
 <translation id="4101707289420716287">스피드리더 끄기</translation>
@@ -2230,28 +2258,28 @@
 <translation id="8743383817154663379">요청을 처리하는 동안 문제가 발생했습니다. 나중에 다시 시도해 주세요.</translation>
 <translation id="2712650703044366764">이 모델의 엔드포인트가 잘못되었습니다. 구성을 확인한 후 다시 시도하세요.</translation>
 <translation id="7092656392206649236">레오와 통신하는 중에 문제가 발생했습니다. 다시 시도하세요.</translation>
+<translation id="4539536233699928121">NEAR와 통신하는 중에 문제가 발생했습니다. 다시 시도하세요.</translation>
 <translation id="3552709750512842961">상태 코드: <ph name="STATUS_CODE"/>, 오류 코드: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">상태 코드: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">상태 코드: <ph name="STATUS_CODE"/>, 내부 상태 코드: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">프리미엄 답변 한도에 도달했습니다. 몇 시간 후 다시 시도해보세요.</translation>
+<translation id="6873128487002733717">이 모델의 프리미엄 한도에 도달했습니다. 다른 모델을 선택하거나 나중에 다시 시도해 주세요.</translation>
+<translation id="2688661132468689309">이 모델의 프리미엄 한도에 도달했습니다. 한도는 <ph name="RESET_DURATION"/> 후(<ph name="RESET_TIME"/>)에 재설정됩니다. 다른 모델을 선택하거나 그때 다시 시도해 주세요.</translation>
 <translation id="3683964919745779766">이 모델의 요청 한도에 도달했거나 크레딧이 부족합니다. 나중에 다시 시도해 주세요.</translation>
 <translation id="7692501701960747469">이 모델에 구성된 API 키가 잘못되었습니다. 구성을 확인한 후 다시 시도하세요.</translation>
 <translation id="7905602379229309187">현재 엔드포인트에 과부하가 걸렸습니다. 나중에 다시 시도하세요.</translation>
 <translation id="8151638057146502721">구성</translation>
 <translation id="999273441077650169">최고의 작업을 위해 동적으로 모델을 변경합니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 메타에서 개발한 라마 3.1 8B 모델을 기반으로 구동됩니다. 라마는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 알리바바 클라우드에서 개발한 Qwen VL 30B 모델을 기반으로 구동됩니다. Qwen은 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Zhipu AI에서 개발한 GLM-5 모델을 기반으로 구동됩니다. GLM-5는 자체 검증 가능한 안전한 인프라를 통해 NEAR에서 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">안녕하세요, 저는 레오예요. 저는 Brave가 제공하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Zhipu AI에서 개발한 GLM-5.1 모델을 기반으로 구동됩니다. GLM-5.1은 자체 검증 가능한 안전한 인프라를 통해 NEAR에서 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">안녕하세요, 저는 레오예요. 저는 Brave의 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 알리바바 클라우드에서 개발한 Qwen 3.6 35B 모델을 기반으로 구동됩니다. Qwen은 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">안녕하세요, 저는 레오예요. 저는 Brave가 제공하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Zhipu AI에서 개발한 GLM-5.3 Flash 모델을 기반으로 구동됩니다. GLM-5.3 Flash는 자체 검증 가능한 안전한 인프라를 통해 NEAR에서 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">안녕하세요, 저는 레오예요. 저는 Brave가 프록시하고, 대화문과 텍스트 처리 성능을 제공하기 위해 앤쓰라픽에서 개발한 클로드 인스턴트 모델을 기반으로 구동됩니다. 클로드 인스턴트는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">안녕하세요, 저는 레오예요. 저는 Brave가 프록시하고, 대화문과 텍스트 처리 성능을 제공하기 위해 앤쓰라픽에서 개발한 클로드 하이쿠 모델을 기반으로 구동됩니다. 클로드 하이쿠는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">안녕하세요, 저는 레오예요. 저는 Brave가 프록시하고, 대화문과 텍스트 처리 성능을 제공하기 위해 앤쓰라픽에서 개발한 클로드 소네트 모델을 기반으로 구동됩니다. 클로드 소네트는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Meta에서 개발한 Llama 4 Maverick 모델을 기반으로 구동됩니다. Llama 4 Maverick은 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 OpenAI에서 개발한 GPT OSS 20B 모델을 기반으로 구동됩니다. GPT OSS 20B는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 OpenAI에서 개발한 GPT OSS 120B 모델을 기반으로 구동됩니다. GPT OSS 120B는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Mistral에서 개발한 Mistral Large 모델을 기반으로 구동됩니다. Mistral Large는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Alibaba Cloud에서 개발한 Qwen 3 235B 모델을 기반으로 구동됩니다. Qwen 3 235B는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Deepseek에서 개발한 Deepseek V3.2 모델을 기반으로 구동됩니다. Deepseek V3.2은 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Alibaba Cloud에서 개발한 Qwen 3 Coder 480B 모델을 기반으로 구동됩니다. Qwen 3 Coder 480B는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">안녕하세요, 저는 레오예요. 저는 Brave의 AI 어시스턴트로, Amazon Bedrock에서 제공되는 xAI의 최첨단 추론 모델인 Grok 4.7을 기반으로 구동됩니다. Grok 4.7은 Brave의 안전한 AWS 인프라를 통해 제공됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">안녕하세요, 저는 레오예요. 저는 Brave의 AI 어시스턴트로, Amazon Bedrock에서 제공되는 OpenAI의 빠르고 낮은 지연 시간의 모델인 GPT Luna를 기반으로 구동됩니다. GPT Luna는 Brave의 안전한 AWS 인프라를 통해 제공됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">안녕하세요, 저는 레오예요. 저는 Brave의 AI 어시스턴트로, Amazon Bedrock Mantle에서 제공되는 OpenAI의 균형 잡힌 프로덕션 모델인 GPT 5.6 Terra를 기반으로 구동됩니다. GPT 5.6 Terra는 Brave의 안전한 AWS 인프라를 통해 제공됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">안녕하세요, 저는 레오예요. 저는 Brave가 프록시하고, 대화문과 텍스트 처리 성능을 제공하기 위해 앤쓰라픽에서 개발한 클로드 하이쿠 모델을 기반으로 구동됩니다. 클로드 하이쿠는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Alibaba Cloud에서 개발한 Qwen 3.8 Flash Next 모델을 기반으로 구동됩니다. Qwen 3.8 Flash Next는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">안녕하세요, 저는 레오예요. 저는 Brave의 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Z.ai에서 개발한 GLM 5.3 모델을 기반으로 구동됩니다. GLM 5.3은 Brave의 안전한 자체 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 대화문과 텍스트 처리 성능을 제공하기 위해 Anthropic에서 개발한 클로드 오퍼스 모델을 기반으로 구동됩니다. 클로드 오퍼스는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Zhipu AI에서 개발한 GLM-4-7-Flash 모델을 기반으로 구동됩니다. GLM-4-7-Flash는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">안녕하세요, 저는 레오예요. 저는 Brave가 완전히 자체 호스팅하는 AI 어시스턴트로, 다양한 활용 사례에 맞춰 높은 성능을 발휘하도록 Moonshot AI에서 개발한 Kimi K2.5 모델을 기반으로 구동됩니다. Kimi K2.5는 Brave의 안전한 인프라를 통해 호스팅됩니다.<ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
@@ -2262,7 +2290,6 @@
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">추천 모델</translation>
 <translation id="6568044140836233369">모든 모델 표시</translation>
-<translation id="6187065185557150870">채팅</translation>
 <translation id="4685048769603134644">전체 페이지 열기</translation>
 <translation id="2961040541145689181">새 채팅</translation>
 <translation id="7557539689487606886">프리미엄 가입</translation>
@@ -2274,20 +2301,15 @@
 <translation id="5543505256451301851">7일 무료 이용</translation>
 <translation id="849535826888024304">시간당 답변 한도 도달</translation>
 <translation id="2252128900328632803">레오 답변 한도에 도달했습니다. 프리미엄에 가입하여 시간당 답변 한도를 높이거나 잠시 후 다시 시도하세요.</translation>
-<translation id="4173478269537830374">다른 AI 모델 둘러보기</translation>
-<translation id="3245401959451976966">제한 없이 창의성 발휘</translation>
-<translation id="4165928407303989823">높은 주제 집중력</translation>
-<translation id="2389665228467129817">더 길게 채팅</translation>
+<translation id="8746303650199962589">Anthropic, OpenAI, DeepSeek 등의 최첨단 LLM에 액세스</translation>
+<translation id="4366237751405135351">코딩, 콘텐츠 생성 등을 위한 작업별 모델 찾기</translation>
+<translation id="7494418589245805538">대화에 대해 더 높은 응답률 얻기</translation>
 <translation id="8556044455877152001">USD $ <ph name="PRICE_VALUE"/> /월</translation>
 <translation id="9031958221569934724">USD $ <ph name="PRICE_VALUE"/>/년</translation>
-<translation id="1028627582482425924">1년</translation>
-<translation id="36366199652730057">최고의 가성비</translation>
+<translation id="4955814292505481804">연간</translation>
+<translation id="7724435637185902140">약 17% 절약</translation>
 <translation id="5151923271944811339">무료 모델로 전환</translation>
 <translation id="5474757891469990756">레오의 능력이 온전히 발휘되는 프리미엄:</translation>
-<translation id="3453542753968940696">여러 스킬을 갖춘 강력한 모델에 우선 액세스.</translation>
-<translation id="5031778211368112461">창의적인 작업 및 콘텐츠 제작에 적합한 더 나은 모델에 액세스.</translation>
-<translation id="298783097210745222">미묘한 대화 맥락을 이해하고 더 정확하게 답변.</translation>
-<translation id="4314705522985583059">매우 긴 대화에도 훨씬 높은 응답률.</translation>
 <translation id="1068954060985569277">Brave 계정 세션이 만료되었습니다. 계정 페이지를 방문하여 새로 고치고 돌아와 프리미엄 기능을 이용하세요.</translation>
 <translation id="94736968936709953">피드백 보내기 성공</translation>
 <translation id="9109355817507033196">답변에 싫어요함</translation>
@@ -2303,6 +2325,10 @@
 <translation id="3027575440738035995">레오 프리미엄은 더욱 다양한 언어 모델 세트를 활용하여 맥락을 더 잘 이해한 사람 같은 답변을 합니다. <ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">삭제</translation>
 <translation id="6574153208133461043">이 대화를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.</translation>
+<translation id="1020105790073039189">이미지를 읽을 수 있는 모델로 전환하시겠어요?</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/>은(는) 이미지를 읽을 수 없으며, 첨부 파일에는 이미지 처리가 필요합니다. 첨부 파일을 보내려면 이 대화를 <ph name="VISION_MODEL"/>(으)로 전환하세요. 이전 메시지를 포함한 전체 대화가 전달됩니다. 취소하고 이미지를 읽을 수 있는 다른 모델을 선택할 수도 있습니다. 이미지 없이 보내면 레오가 첨부 파일을 볼 수 없습니다.</translation>
+<translation id="830353068401992697">전환 후 보내기</translation>
+<translation id="369110003363071587">이미지 없이 보내기</translation>
 <translation id="7488762544858401571">편집됨</translation>
 <translation id="5604254791550001355">프롬프트 편집</translation>
 <translation id="8115786586976830777">프롬프트 복사</translation>
@@ -2337,6 +2363,17 @@
 <translation id="8742658901413346500">대화가 길어져서 오래된 내용은 레오가 잊어버릴 수 있습니다. 프리미엄 모델로 전환하여 긴 대화도 기억할 수 있게 도와주시거나 채팅을 초기화해 내역을 지워주세요.</translation>
 <translation id="6495402307502950726">대화 지우기</translation>
 <translation id="903201991022343217">새 대화 시작</translation>
+<translation id="8742207701089910775">이 대화 공유</translation>
+<translation id="4014016095804982975">대화는 암호화되어 업로드되며 생성된 링크로만 복호화할 수 있습니다. Brave는 대화를 볼 수 없습니다. 이 링크를 공유하는 본인과 상대방만이 공유된 대화를 복호화할 수 있습니다. 공유된 모든 대화는 7일 후에 만료됩니다.</translation>
+<translation id="2796028253343262770"><ph name="LINK_BEFORE"/>공유 항목을 관리<ph name="LINK_AFTER"/>하여 언제든 찾거나 삭제할 수 있습니다.</translation>
+<translation id="1390174375123434798">링크 생성</translation>
+<translation id="8904787158537906492">링크가 클립보드에 복사됨</translation>
+<translation id="8271640637943225289">공유된 대화 관리</translation>
+<translation id="8560840376878438871">만료되기 전까지 링크가 있는 사람은 누구나 이 대화를 볼 수 있습니다. 공유된 대화를 삭제하면 해당 링크가 작동하지 않게 됩니다.</translation>
+<translation id="4502471087710059721">공유한 대화가 없습니다.</translation>
+<translation id="6181755214951367004">공유된 대화 삭제</translation>
+<translation id="3987993985790029246">링크 복사</translation>
+<translation id="5621789433179102273">공유된 대화를 삭제할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요.</translation>
 <translation id="8171760814579050200">대화 이름 변경</translation>
 <translation id="402386227879573975">전체 대화 복사</translation>
 <translation id="5397794290049113714">나</translation>
@@ -2345,9 +2382,6 @@
 <translation id="4198859185714743678">추론 완료</translation>
 <translation id="6140948187512243695">세부 정보 표시</translation>
 <translation id="4881695831933465202">열기</translation>
-<translation id="1625889395409731085">외부 링크를 여셨나요?</translation>
-<translation id="4211063437291114749">레오 AI가 새 탭에서 웹사이트를 열려고 합니다. 계속하시겠습니까?</translation>
-<translation id="5526001300821542157">다시 묻지 않고 링크 열기</translation>
 <translation id="1243966363662220847">응답 피드백</translation>
 <translation id="7417895556119762861">답변에 '좋아요'나 '싫어요'를 누르면 레오를 개선하기 위해 등급, 대화, 모델, 언어, 버전, 프리미엄 상태가 Brave로 전송됩니다. <ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">레오에게 메시지 보내기</translation>
@@ -2361,6 +2395,8 @@
 <translation id="4370698775470316661">대화가 너무 길어 계속할 수 없습니다. 레오가 긴 대화에서도 정확성을 유지할 수 있게 해주는 다른 모델을 사용하실 수 있습니다.</translation>
 <translation id="4744144453035015075">웹 검색 중</translation>
 <translation id="8548351747582087191"><ph name="SEARCH_TERMS"/>에 대해 웹 검색 중입니다.</translation>
+<translation id="4395536726196773278">열려 있는 탭에서 "<ph name="QUERY"/>" 검색 중…</translation>
+<translation id="4724926708866789382">"<ph name="QUERY"/>"와 일치하는 열린 탭이 없습니다.</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/>개 더 보기…</translation>
 <translation id="8103700533980268469">이 알림 닫기</translation>
 <translation id="3417835166382867856">검색 탭</translation>
@@ -2380,13 +2416,13 @@
 <translation id="7821251979960635244">대화를 시작하면 여기에 대화 기록이 나타납니다.</translation>
 <translation id="887511360213807449">기록을 비활성화함</translation>
 <translation id="5380979378058584412">레오와의 이전 대화를 보려면 대화 기록을 활성화해야 합니다.</translation>
-<translation id="7348809809749151120">빠름 • 검색</translation>
 <translation id="3185367320601718531">대화 및 텍스트 생성</translation>
-<translation id="2793458212460902934">빠름 • 검색 • 도구</translation>
 <translation id="8506027496671575183">검색 • 비전 • 도구</translation>
 <translation id="3184606955650139158">빠름 • 검색 • 비전</translation>
 <translation id="7465032796278724624">NEAR AI TEE로 입증 가능한 개인 정보 보호</translation>
 <translation id="8782867266498869301">최고의 작업을 위해 동적으로 모델을 변경합니다</translation>
+<translation id="7348809809749151120">빠름 • 검색</translation>
+<translation id="7711013627639951065">빠른 속도 • 검색 • 비전 • 도구</translation>
 <translation id="3213834013136637671">검색 • 비전</translation>
 <translation id="5276681919620506371">검색 • 도구</translation>
 <translation id="7434375176361995333">요약 • 빠름</translation>
@@ -2405,6 +2441,14 @@
 <translation id="9051226419897869406">Brave 레오와 사적인 채팅하기</translation>
 <translation id="2414904697165579184">페이지 내용에 기반하여 새 답변 생성</translation>
 <translation id="8258324391302611485">메시지와 함께 이 페이지의 내용이 레오에게 전송됩니다.</translation>
+<translation id="443008484043213881">도구</translation>
+<translation id="4343623396828510727">이 사이트는 레오가 이 사이트로 데이터를 주고받는 데 사용할 수 있는 도구를 노출합니다. 이 대화에 이 사이트에 보여주고 싶지 않은 데이터가 포함되어 있다면 이 도구를 첨부하거나 승인하지 마세요.</translation>
+<translation id="5021823940147712387">도구 제거</translation>
+<translation id="8712279871321308580">사용 가능한 웹사이트 도구</translation>
+<translation id="3690996226559605619">사용 가능한 도구 (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">이 세션에서 허용함</translation>
+<translation id="6240821072888636753">매번 확인</translation>
+<translation id="4290920330097335010">허용 안 함</translation>
 <translation id="318819763888864209">모든 구독은 자동 갱신되지만, 갱신 전 언제든지 취소할 수 있습니다.</translation>
 <translation id="5091223967610958">현재 보고 있는 페이지의 호스트 이름(<ph name="HOST_NAME"/>)을 공유하여 레오 개선에 도움을 줍니다.</translation>
 <translation id="8732450785281947197">레오 AI 도구</translation>
@@ -2436,10 +2480,16 @@
 <translation id="9088751620363630236">사진 찍기...</translation>
 <translation id="4250229828105606438">스크린샷</translation>
 <translation id="7949596341600215809">전체 페이지 스크린샷</translation>
+<translation id="3024277805447899099">이미지 미리보기</translation>
+<translation id="6671495933530132209">이미지 복사</translation>
+<translation id="6864459304226931083">이미지 다운로드</translation>
+<translation id="6323406350879995440">탭에서 열기</translation>
+<translation id="7937103756031239024">모든 파일 다운로드</translation>
 <translation id="6332876390231524389">현재 탭 내용</translation>
 <translation id="6397861830483632092">탭 열기…</translation>
 <translation id="802080272588201037">북마크…</translation>
 <translation id="2716127283451902393">이력…</translation>
+<translation id="8888171900079152025">작업 공간 폴더</translation>
 <translation id="49269513399674318">마이크 사용</translation>
 <translation id="3895031624234442305">맞춤 모델</translation>
 <translation id="4572010449071015143">새 대화 시작</translation>
@@ -2447,6 +2497,13 @@
 <translation id="6287023598025162715">새 대화</translation>
 <translation id="7230502562132448519">대화 필터링</translation>
 <translation id="821070843380699990">다른 검색어를 시도해보세요</translation>
+<translation id="241415280196701326">최근 워크스페이스</translation>
+<translation id="5388053981690151266">이 워크스페이스에서 새 대화 시작</translation>
+<translation id="8859000010726406494">생성 중</translation>
+<translation id="9092594036947304891">응답 준비됨</translation>
+<translation id="6099995078885859116">승인을 기다리는 중</translation>
+<translation id="408134486121818409">레오 AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">응답이 준비되었습니다</translation>
 <translation id="7097822247923237815">임시 채팅</translation>
 <translation id="7481750859362986254">이 채팅은 기록에 저장되지 않으며, 레오의 사용자 지정이나 메모리를 사용하지 않습니다.</translation>
 <translation id="4238305333951712482">메모리 업데이트: <ph name="MEMORY_CONTENT"/></translation>
@@ -2471,10 +2528,16 @@
 <translation id="8266605059880650542">나중에 해당 페이지에 대한 몇 가지 정보를 기록해 두세요.</translation>
 <translation id="5103625298494362646">에이전트 모드는 도구 지원이 있는 모델과 함께 작동합니다. 호환되지 않는 모델은 목록에서 숨겨집니다.</translation>
 <translation id="3397808797783614750">AI가 자동으로 탐색하도록 허용하면 개인정보, 재정 및 온라인 통신과 관련하여 유해하거나 원치 않는 결과로 이어질 수 있습니다. <ph name="LINK_BEFORE"/>자세히 알아보기<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">레오 AI 브라우징</translation>
 <translation id="4522025297473237294">보안 경고</translation>
+<translation id="717245811623757038">도구 권한 요청</translation>
 <translation id="6077070599873946984">Brave AI에서 다음 작업에 대한 권한이 필요합니다: <ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI가 **<ph name="SITE_ORIGIN"/>**에서 **<ph name="TOOL_NAME"/>**을(를) 실행하려고 합니다</translation>
 <translation id="4163837693685963037">해당 작업이 귀하의 요청과 일치하지 않을 가능성이 있습니다:</translation>
+<translation id="5137568953923142260">한 번 허용함</translation>
 <translation id="3927932062596804919">거부</translation>
+<translation id="4191349941249805855">도구 인수 표시</translation>
+<translation id="7237059533128264835">도구 인수 숨기기</translation>
 <translation id="4569155249847375786">확인됨</translation>
 <translation id="8200772114523450471">재시작</translation>
 <translation id="7607002721634913082">중지됨</translation>
@@ -2483,10 +2546,16 @@
 <translation id="7918928051723770926">작업 완료</translation>
 <translation id="2113810663179257944">코드 실행</translation>
 <translation id="4838375634693651776">샌드박스에서 코드를 실행하여 쿼리를 지원하는 중</translation>
+<translation id="6990975553143971265">브라우저 기록에서 "<ph name="QUERY"/>" 검색 중</translation>
+<translation id="8302511726757276645">브라우저 기록 검색 중</translation>
+<translation id="6727762439034900202">워크스페이스 생성 중</translation>
+<translation id="261799307673205052">워크스페이스</translation>
+<translation id="8410699755320690690">Brave AI가 브라우징 기록을 검색하려고 합니다. 검색은 기기에서 로컬로 실행되므로 전체 기록이 어디에도 전송되지 않습니다. 일치하는 페이지의 제목, URL, 인덱싱된 텍스트 구절만 이 대화의 일부로 Brave AI에 전송됩니다.</translation>
 <translation id="4379566111233326721">코드:</translation>
 <translation id="3542130965673205258">출력:</translation>
 <translation id="6911817209337314910">선택할 수 있는 옵션을 생성하는 중</translation>
 <translation id="5382076391290708074">탭 이동 중</translation>
+<translation id="8717463977094156527">이 작업을 허용하면 모든 탭과 탭 그룹의 **URL**과 **제목**이 Brave AI로 전송되며, 시맨틱 기록 검색 색인에서 가능한 경우 탭 내 페이지 텍스트의 **짧은 발췌문**도 함께 전송되고, Brave AI가 탭을 이동할 수 있게 됩니다. 이 권한은 이 대화에만 적용됩니다.</translation>
 <translation id="3862123464576147769">이를 허용하면 모든 탭 및 탭 그룹의 <ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/>과 <ph name="TITLE_FORMAT_START"/>제목<ph name="TITLE_FORMAT_END"/>이 Brave AI로 전송되고 Brave AI가 탭을 이동할 수 있습니다. 이 권한은 이 대화에만 적용됩니다.</translation>
 <translation id="396165714586708444">심층 연구</translation>
 <translation id="577747221882855891">검색 중: "<ph name="QUERY"/>"</translation>
@@ -2511,10 +2580,10 @@
 <translation id="3486480638399578250">개인 이메일 주소 비공개 유지</translation>
 <translation id="7765422154906712751">고유하고 랜덤한 주소를 생성하여 Brave 계정 이메일로 전달하고 언제든지 삭제할 수 있습니다. 실제 이메일 주소가 광고주에게 공개되거나 사용되지 않도록 보호합니다.</translation>
 <translation id="71316462802471551">이메일 별명</translation>
+<translation id="7901376755618482277">이메일 필드에 "새 별칭" 힌트 표시</translation>
 <translation id="6002159997868894136">클릭하여 별명 복사</translation>
 <translation id="8105770564756958406"><ph name="DOMAINS"/> 에서 사용됨</translation>
-<translation id="5006956315579221642">실제 이메일 주소를 보호하기 위해 최대 5개의 무료 이메일 별명을 만드세요.</translation>
-<translation id="5663901348199429994">이메일 별명</translation>
+<translation id="6776324888261353420">실제 이메일 주소를 보호하기 위해 최대 <ph name="MAX_ALIASES"/>개의 무료 이메일 별명을 만드세요.</translation>
 <translation id="9046133327037621173">새 이메일 별명</translation>
 <translation id="3768606658230902536">개인 이메일을 비공개로 유지하면서 받은 편지함으로 전달되는 무작위 이메일 주소를 생성하세요.</translation>
 <translation id="4452721050684632493">별칭 한도 도달</translation>
@@ -2556,6 +2625,10 @@
 <translation id="367191282389216837">이메일 별칭 서비스의 잘못된 응답</translation>
 <translation id="7203490731644771170">이메일 별칭 서비스 오류: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">오류입니다: 별칭을 사용할 수 없습니다.</translation>
+<translation id="1706715315466634757">이메일 별칭</translation>
+<translation id="7087933122203937032">고유하고 랜덤한 주소를 생성하여 Brave 계정 이메일로 전달하고 언제든지 삭제할 수 있습니다. 실제 이메일 주소가 광고주에게 공개되거나 사용되지 않도록 보호합니다.</translation>
+<translation id="8057865981284642090">이메일 별칭을 사용하려면 Brave 계정에 로그인해야 합니다. 아래 버튼을 클릭하여 시작하세요.</translation>
+<translation id="3000160751117721864">스폰서 사이트란 무엇인가요?</translation>
 <translation id="8370801182970639038">자동(<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">검색 엔진 활성화됨</translation>
 <translation id="8285901519864208412">리워드 카드 숨기기</translation>
@@ -2571,20 +2644,26 @@
 <translation id="9173319813356700250">뉴스</translation>
 <translation id="6543799171249004861"><ph name="AUTHOR"/>의 사진</translation>
 <translation id="2361906291514218784">레오 AI</translation>
+<translation id="7978582287767542276">새 탭 페이지 광고 제거</translation>
 <translation id="466214682712474574"><ph name="PROVIDER"/> 계정에 로그인하여 잔액 보기</translation>
 <translation id="8332875111286275890">로그인하여 잔액 보기</translation>
 <translation id="5430001801813715388">보상</translation>
 <translation id="988042349921505128">검색 및 AI</translation>
 <translation id="2430295257226173518">무엇이든 물어보고 검색하세요…</translation>
-<translation id="167018310108390163">새 탭 페이지 맞춤 설정</translation>
+<translation id="4391352555758073798">배경 이미지 표시</translation>
 <translation id="3500134717967948757">새 탭에 Leo AI 위젯 표시</translation>
 <translation id="6851426306697017546">시계 표시</translation>
 <translation id="4844370919312937270">새 탭에 검색 위젯 표시</translation>
-<translation id="7328310113820087094"><ph name="LINK_BEGIN"/>Brave 리워드<ph name="LINK_END"/>를 통해, 새 탭 페이지 광고를 시청하여 수익을 올릴 수 있습니다.</translation>
-<translation id="4100520468072294616">새 탭 페이지 광고 표시</translation>
+<translation id="5088374130885640159"><ph name="REWARDS_LINK_BEGIN"/>Brave 리워드<ph name="REWARDS_LINK_END"/>를 통해, 새 탭 페이지 광고를 시청하여 수익을 올릴 수 있습니다. <ph name="LEARN_MORE_LINK_BEGIN"/>자세히 알아보기<ph name="LEARN_MORE_LINK_END"/>.</translation>
+<translation id="7020410251711260841">스폰서 광고 표시</translation>
+<translation id="4983925687993168579">통계</translation>
 <translation id="5009354496127441090">인기 사이트 표시</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">새 탭 페이지 광고는 Brave를 무료로 유지하는 데 도움이 됩니다. <ph name="SITE_NAME"/>을(를) 사용하면 Brave의 사명을 지원하는 것입니다. 언제든지 사용 중지할 수 있습니다. <ph name="LINK_BEGIN"/>자세히 알아보기<ph name="LINK_END"/>.</translation>
+<translation id="5810241219736298115">새 탭 페이지 광고는 Brave를 무료로 유지하는 데 도움이 됩니다. 이러한 광고를 사용하면 Brave의 사명을 지원하는 것입니다. <ph name="LINK_BEGIN"/>자세히 알아보기<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">통계</translation>
+<translation id="1368293912421988271">스폰서</translation>
+<translation id="149263073689134304">스폰서 광고로 독립적이고 사용자 우선의 웹을 구축하려는 Brave의 미션을 지원하세요. 저희는 광고 성과를 사용자를 식별하지 않고 비공개로 측정합니다. <ph name="LINK_BEGIN"/>자세히 알아보기/수신 거부 옵션<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Brave 토크로 암호화된 영상 통화</translation>
 <translation id="2671474274417808910">개인 정보 보호 중심의 통화</translation>
 <translation id="2100665198270190500">토크</translation>
@@ -2601,6 +2680,7 @@
 <translation id="8814357473522731680">제공 -</translation>
 <translation id="7143207342074048698">연결 중</translation>
 <translation id="1202549130170287307">연결 해제 중</translation>
+<translation id="4989542687859782284">사용 불가</translation>
 <translation id="8941703009412168350">BRAVE VPN</translation>
 <translation id="6303294677342628402">보호</translation>
 <translation id="8458987127502506209">Brave Shields 활성화</translation>
@@ -2634,9 +2714,9 @@
 <translation id="9204041448536398473">전역 Shield 설정</translation>
 <translation id="2108334320919763866">전역 기본값</translation>
 <translation id="1896472873031845605">모든 설정</translation>
-<translation id="8324318899000695659">요소 차단</translation>
 <translation id="7205939464631857223">차단된 모든 요소 지우기</translation>
 <translation id="3440043456924990296">조직이 관리하는 설정</translation>
+<translation id="5039804452771397117">허용</translation>
 <translation id="7053983685419859001">차단</translation>
 <translation id="5716230673298034837">모두 허용하기</translation>
 <translation id="5279600392753459966">모두 차단하기</translation>
@@ -2692,6 +2772,21 @@
 <translation id="7586067492365979844">Brave 쉴드가 새로운 홈과 디자인을 갖추었습니다. 이제 사이트 정보와 통합되어 원스톱 경험을 제공합니다.</translation>
 <translation id="9114542678887529043">Brave 쉴드가 새로운 홈과 디자인을 갖추었습니다. 주소 표시줄의 사이트 아이콘을 클릭하여 액세스하세요.</translation>
 <translation id="4242533952199664413">설정 열기</translation>
+<translation id="3616113530831147358">오디오</translation>
+<translation id="7972837668077967426">캔버스</translation>
+<translation id="2182250753201267390">기기 메모리</translation>
+<translation id="1217374757325197995">이벤트 소스 풀</translation>
+<translation id="1823768272150895732">글꼴</translation>
+<translation id="436315497893815819">하드웨어 동시성</translation>
+<translation id="7846634333498149051">키보드</translation>
+<translation id="5302048478445481009">언어</translation>
+<translation id="7986250835989845763">미디어 기기</translation>
+<translation id="4267171000817377500">플러그인</translation>
+<translation id="3441653493275994384">화면</translation>
+<translation id="1772612984983840854">음성 합성</translation>
+<translation id="1167475333911019229">USB 기기 일련번호</translation>
+<translation id="6897140037006041989">User Agent</translation>
+<translation id="6433005682384591812">웹 소켓 풀</translation>
 <translation id="6294662480095808915">프라이버시 보호가 기본.</translation>
 <translation id="4366423156486478559">클릭하는 모든 링크에서 Brave가 든든하게 보호해드립니다. Brave를 기본 브라우저로 설정하세요.</translation>
 <translation id="3830912418080848377">설정 가져오기</translation>
@@ -2720,38 +2815,87 @@
 <translation id="6764845498618413165">자세히 알아보기</translation>
 <translation id="7818938154803162778">좋아요, 도울게요</translation>
 <translation id="7207456302801184289">Brave에 오신걸 환영합니다</translation>
+<translation id="5341040774109629148">최고의 브라우징 경험을 준비하세요</translation>
+<translation id="6124979241984215095">감시받지 않고 웹을 경험하세요. Brave는 추적기, 광고, 핑거프린팅으로부터 자동으로 여러분을 보호합니다.</translation>
+<translation id="8722651357687610395">Brave를 기본으로 설정</translation>
+<translation id="6385063238068436833">처음부터 시작하기</translation>
+<translation id="2601678491007820794">이전 브라우저에서 모든 것을 가져와 원활하게 전환하세요.</translation>
+<translation id="5291297136536006359">나중에 Brave 설정에서도 이 작업을 할 수 있습니다.</translation>
+<translation id="701087249209337256">이전 브라우저 콘텐츠 가져오기</translation>
+<translation id="142389341645668510">Brave 맞춤 설정</translation>
+<translation id="112005628409144325">선호하는 탭 레이아웃과 색상 모드로 브라우징 환경을 개인화하세요.</translation>
+<translation id="4428982101636000516">Brave로 검색하거나 URL 입력</translation>
+<translation id="7376367936988732808">탭 레이아웃</translation>
+<translation id="4734965478015604180">가로</translation>
+<translation id="490375751687810070">세로</translation>
+<translation id="6278428485366576908">테마</translation>
+<translation id="6965978654500191972">기기</translation>
+<translation id="1807246157184219062">라이트</translation>
+<translation id="2414886740292270097">어두움</translation>
+<translation id="1297301331745007533">회색 (기본값)</translation>
+<translation id="7463724872882590240">이전 브라우저 선택</translation>
+<translation id="6091623542030502746">무엇을 가져오시겠습니까?</translation>
+<translation id="4740018245743691625">가져오기 결과</translation>
+<translation id="5418312173593538711">콘텐츠 가져오는 중</translation>
+<translation id="6865313869410766144">자동 완성 양식 데이터</translation>
+<translation id="6786747875388722282">확장 프로그램</translation>
+<translation id="5869522115854928033">저장된 비밀번호</translation>
+<translation id="4692623383562244444">검색 엔진</translation>
+<translation id="4820229477869533192">기본적으로 기본 도구 모음에 표시할 기능을 선택하세요. 나중에 설정에서 언제든지 표시하거나 숨길 수 있습니다.</translation>
+<translation id="3723975047960999626">브라우저에 바로 내장된 스마트 AI 어시스턴트입니다. 질문하고, 페이지를 요약하고, 새 콘텐츠를 만드는 등 다양한 작업을 할 수 있습니다.</translation>
+<translation id="108658397513441308">Web3 월렛</translation>
+<translation id="277626258870089521">Web3를 위해 브라우저를 강화하는 안전한 내장형 암호화폐 지갑입니다.</translation>
+<translation id="9019025288391074918">콘텐츠 크리에이터를 지원하고 Brave에서 보는 광고로 토큰을 획득하세요.</translation>
+<translation id="3163354572023395604">IP 주소를 숨기고, 위치를 마스킹하며, 이동 중에도 즐겨찾는 콘텐츠에 액세스하세요.</translation>
+<translation id="5561552922279152819">우리와 함께 더 나은 웹을 만드세요</translation>
+<translation id="2888496576732880897">Brave 검색 성장 지원</translation>
+<translation id="3929158593488526786">Web Discovery Project에 참여하여 색인을 확장하고 검색 결과를 개선하는 데 도움을 주세요.</translation>
+<translation id="3772776117136934611">브라우저 개선에 도움을 주세요</translation>
+<translation id="9171227192121024771">Brave 사용자가 사용하고 있는 기능에 대한 프라이빗 익명 제품 인사이트를 공유합니다</translation>
+<translation id="5298784657468199167">충돌 보고서 보내기</translation>
+<translation id="6718362830686703942">충돌 또는 프리징이 발생하면 진단 보고서를 보냅니다.</translation>
+<translation id="8012286900922253352">이러한 비공개 메트릭을 사용하여 Brave가 더 나아지고 더 나은 제품을 만드는 데 도움을 주세요.</translation>
+<translation id="6058364846991826201">이러한 선택 여부는 언제든 Brave에서 <ph name="SETTINGS_LINK"/> 페이지로 이동하여 변경할 수 있습니다. 전체 <ph name="PRIVACY_POLICY_LINK_BEGIN"/>개인정보 보호정책<ph name="PRIVACY_POLICY_LINK_END"/>을 읽어보세요.</translation>
+<translation id="6871397658902960384">브라우징 시작</translation>
 <translation id="4988030440045495002">울트라 다크 테마</translation>
 <translation id="2422927186524098759">사이드바</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">툴바</translation>
 <translation id="6225572914528673855">주소 표시줄</translation>
 <translation id="6821966107067356137">RSS 피드 추가</translation>
 <translation id="2478076885740497414">앱 설치</translation>
 <translation id="8293206222192510085">북마크 추가</translation>
-<translation id="1010029336854254368">공유 메뉴</translation>
 <translation id="7758460733045216901">북마크 패널</translation>
+<translation id="9124418807119853058">세로 탭 전환 버튼</translation>
 <translation id="958268166261124668">Brave VPN: 연결됨</translation>
 <translation id="6021669293402055982">Brave VPN: 연결 해제됨</translation>
 <translation id="3541307549916475335">Brave VPN 패널 UI</translation>
 <translation id="2325196879156848326">연결 실패</translation>
+<translation id="6246488334766115273">연결 사용 불가</translation>
 <translation id="745054660363064771">서버에 연결할 수 없음</translation>
 <translation id="3936826714240735937">다른 서버 선택</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/>이 <ph name="REGION_NAME"/> 서버에 연결할 수 없습니다. 다시 시도하거나 다른 국가를 선택하세요.</translation>
-<translation id="5753795690521538679">7일 무료 평가판 시작</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/>을(를) 사용할 수 없습니다. 문제가 지속되면 Brave를 다시 설치하거나 기술 지원팀에 문의하세요.</translation>
+<translation id="1776533911621317363">7일 무료 평가판 시작</translation>
 <translation id="3357036723290257445">Brave VPN을 이미 구매하셨습니까?</translation>
 <translation id="8652175077544655965">설정 닫기</translation>
 <translation id="5908163815855240493">메인으로 이동</translation>
 <translation id="7805768142964895445">상태</translation>
 <translation id="5747552184818312860">만료</translation>
 <translation id="8421945428836418371">자동으로 재연결</translation>
+<translation id="803155888130637182">LAN 트래픽 허용</translation>
+<translation id="312469806219696524">프린터나 공유 폴더 등 집이나 사무실 네트워크에 있는 기기에 접속할 수 있습니다.</translation>
 <translation id="1775187768313123375">스마트 프록시 라우팅</translation>
 <translation id="1729266073247927443">스마트 프록시 라우팅 사용 가능</translation>
 <translation id="8416695199565594645">전용 프록시 서버로 트래픽을 라우팅하시면 일반적으로는 제한돼 있는 콘텐츠/사이트 또는 타사 서비스에 액세스할 수 있습니다.</translation>
 <translation id="434523916398030617">기술 지원팀에 문의</translation>
 <translation id="1116694919640316211">정보</translation>
-<translation id="2044418816479192294">전 세계 수백 개의 서버</translation>
-<translation id="7410504850864021600">빛처럼 빠른 연결 속도</translation>
-<translation id="2422309687188612485">플랜 하나로 최대 10대의 기기 보호</translation>
+<translation id="8998067240267949220">제한 없이 좋아하는 콘텐츠에 접근하세요</translation>
+<translation id="8666111144393179185">전 세계 수백 개의 서버</translation>
+<translation id="8881997962573369342">손쉽게 IP를 숨기고 위치를 변경하세요</translation>
+<translation id="1513801084412881009">빛처럼 빠른 연결 속도</translation>
+<translation id="6434859410115379558">로그 기록 없음, 독립적으로 감사됨</translation>
+<translation id="4886431881864826294">하나의 구독으로 desktop, Android, iOS의 10개 기기를 이용할 수 있습니다</translation>
+<translation id="3649011006120934011">약정 없이 언제든지 취소 가능</translation>
 <translation id="1693568075761612600">지원 티켓 생성 실패. 연결 상태를 확인하세요.</translation>
 <translation id="1407707415819020643">서버 선택</translation>
 <translation id="7406947191797765434"><ph name="CITY_COUNT"/>개 도시 - <ph name="SERVER_COUNT"/>개 서버</translation>
@@ -2822,6 +2966,7 @@ Brave에는 VPN 연결에서 DNS 쿼리가 생성되는 방식을 필터링하�
 <translation id="8048263175525832621">Brave VPN - 연결 해제됨</translation>
 <translation id="1498770726476841108">계정 관리</translation>
 <translation id="6825718953004242472">아이콘 제거</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">더욱 든든한 온라인 프라이버시 및 보안.</translation>
 <translation id="3287942014983548982">여기서 열기</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/>, 현재 열려 있음,
@@ -2831,6 +2976,7 @@ Brave에는 VPN 연결에서 DNS 쿼리가 생성되는 방식을 필터링하�
 <translation id="451189393813405346">레오에게 묻기</translation>
 <translation id="1602850501393095406">↑ 키를 눌러 강조 표시하세요</translation>
 <translation id="8367705492654390392">무엇이든 질문하세요</translation>
+<translation id="7244061187185055290">찾고 있는 내용을 간단히 설명해 주세요</translation>
 <translation id="8525248723479742219">나중에 재생</translation>
 <translation id="1751249301761991853">개인</translation>
 <translation id="1122068467107743258">업무</translation>
@@ -2851,18 +2997,149 @@ Brave에는 VPN 연결에서 DNS 쿼리가 생성되는 방식을 필터링하�
 <translation id="5816720995022674532">Origin은 Linux 기기에서 무료로 사용할 수 있지만, Brave를 비즈니스로 지원하고 싶으시면 <ph name="BEGIN_LINK"/>구매 가능<ph name="END_LINK"/>합니다. 구매하시면 Android, iOS, macOS 및 Windows 기기에서도 Origin을 사용할 수 있습니다.</translation>
 <translation id="3065220545261045367">Brave 지원 시 Origin 구매</translation>
 <translation id="2069499076031488636">Linux에서 Origin을 무료로 계속 사용</translation>
+<translation id="6820590295368504396">SKU 서비스에 연결할 수 없음</translation>
+<translation id="2525146368601152300">구매 ID가 비어 있음</translation>
+<translation id="7858444547014304753">유효하지 않은 구매 ID</translation>
+<translation id="2016076837307423164">자격증명을 가져오지 못함</translation>
+<translation id="3890481923176188801">구매 없음</translation>
+<translation id="1597517810257794849">Brave 쉴드 요약</translation>
+<translation id="6527203443168158308">Brave 쉴드 요약이 도착했습니다!</translation>
+<translation id="7740269428140034641"><ph name="MONTH_YEAR"/>부터 Brave 쉴드는 서드파티 광고와 트래커를 차단하여 회원님을 안전하게 지켜왔습니다</translation>
+<translation id="4435992432129519269"><ph name="DAYS"/> 동안 안심하고 탐색하셨습니다!</translation>
+<translation id="2690057392846590355">Brave 쉴드는 서드파티 광고와 트래커를 차단하여 회원님을 안전하게 지켜줍니다</translation>
+<translation id="4884981877882378842">요약 데이터 정보</translation>
+<translation id="5115525904151228340">광고 및 트래커 차단됨</translation>
+<translation id="6324794422329272807">모두 회원님을 지켜보거나, 프로파일링하거나, 방해하려 했지만 어느 것도 성공하지 못했습니다</translation>
+<translation id="8907201353862732694">대기 시간 절약</translation>
+<translation id="7185713382620185902">원치 않는 것에 시간을 빼앗기지 않고, 원하는 것에 시간을 쓰세요</translation>
+<translation id="1751346303675532075">데이터 절약</translation>
+<translation id="2969277568375686523">광고 하나하나가 데이터를 소모하지만, 회원님의 데이터는 정말 원하는 곳에 쓰였습니다</translation>
+<translation id="607361999174882709">Brave는 회원님의 탐색 기록을 절대 볼 수 없습니다. 이 대략적인 수치는 회원님의 기기에만 저장됩니다.</translation>
+<translation id="231099825924183065">X에 게시</translation>
+<translation id="5917543368595659622">Reddit에 게시</translation>
+<translation id="7593571244416615643">이미지가 복사되므로 게시물에 붙여넣을 수 있습니다.</translation>
+<translation id="8539624905858785076">이미지를 복사할 수 없습니다. 대신 다운로드하세요.</translation>
+<translation id="6381093333392985514">Brave가 저를 위해 광고와 트래커 <ph name="BLOCKED"/>개를 차단했고, 시간 <ph name="TIME_SAVED"/>과 데이터 <ph name="DATA_SAVED"/>을(를) 절약해 주었습니다. <ph name="HASHTAG"/>. 직접 써 보세요:</translation>
+<translation id="6826437818303194402">Brave가 저를 위해 광고와 트래커 <ph name="BLOCKED"/>개를 차단했습니다</translation>
+<translation id="3981082468100234281">나의 Brave 리캡</translation>
+<translation id="7469812725309524274"><ph name="MONTH_YEAR"/>부터</translation>
+<translation id="1005486315445940267">brave.com에서 Brave 받기</translation>
+<translation id="2943400156390503548">슬라이드</translation>
+<translation id="6839011575209473747">슬라이드 <ph name="NUMBER"/>/<ph name="COUNT"/></translation>
+<translation id="1293859590569326814">아직 요약할 내용이 없습니다</translation>
+<translation id="8906328741446243630">Brave가 아직 차단한 항목이 많지 않습니다. 잠시 탐색한 후 다시 돌아와서 쉴드가 어떤 도움을 주었는지 확인해 보세요.</translation>
+<translation id="9045581292218513357">피아노 건반 수보다 더 많은 광고입니다</translation>
+<translation id="6974727000749313705">광고를 한 장에 하나씩 담으면 종이 한 연(500장)을 가득 채우는 양입니다</translation>
+<translation id="7846498484251570687">종이학 천 마리, 일본에서 소원 하나를 빌 수 있는 개수입니다</translation>
+<translation id="2434726204808465716">밤하늘에서 볼 수 있는 모든 별보다 더 많습니다</translation>
+<translation id="8677873140826691243">68년 인생의 하루하루마다 하나씩에 해당합니다</translation>
+<translation id="6227348687076790638">머리카락 한 올 한 올마다 하나씩에 해당합니다</translation>
+<translation id="3287289684488655844">세계에서 가장 큰 경기장의 거의 모든 좌석 수와 맞먹습니다</translation>
+<translation id="1966147410421897923">일주일 동안 쉬는 숨의 횟수쯤 됩니다</translation>
+<translation id="496758040773230218">지난 20년 동안의 매시간마다 하나씩에 해당합니다</translation>
+<translation id="4337152537854285085">핀란드의 모든 호수보다 더 많습니다 (핀란드는 호수가 정말 많은 나라인데도요)</translation>
+<translation id="4963019914165114841">5kg 쌀 한 포대에 든 쌀알 수와 같습니다</translation>
+<translation id="6348050699332696649">스웨덴의 모든 섬보다 더 많습니다 (스웨덴은 세계에서 섬이 가장 많은 나라인데도요)</translation>
+<translation id="3071610868903345321">세계 최대의 하루 스포츠 행사인 인디 500의 관중 전체와 맞먹습니다</translation>
+<translation id="3384736083564281908">지구상에 알려진 모든 식물 종마다 하나씩에 해당합니다</translation>
+<translation id="7743656085003222066">광고 하나당 1킬로미터입니다 (달까지 가고도 남는 거리예요)</translation>
+<translation id="7530730584118445417">광고 하나당 1킬로그램이니, 국제우주정거장보다 무거운 셈이에요</translation>
+<translation id="3939410155694318482">『전쟁과 평화』의 단어 수와 거의 맞먹는 양이에요</translation>
+<translation id="8358697632864452273">옥스퍼드 영어 사전에 실린 단어 수만큼이에요</translation>
+<translation id="5571305807913904637">일주일 동안 뛰는 심장 박동 수와 같아요</translation>
+<translation id="5579833340517085586">광고 하나당 1킬로미터이니, 달까지 왕복하고도 남는 거리예요</translation>
+<translation id="7501366198939721328">셰익스피어가 평생 쓴 단어 수에 가까운 양이에요</translation>
+<translation id="1456594665581376412">HD 화면의 픽셀 수와 거의 비슷해요</translation>
+<translation id="2525716261810784860">1초에 광고 하나씩, 11일 내내 세어야 하는 양이에요</translation>
+<translation id="602559126470298108">시드니 오페라 하우스 지붕 타일 수보다도 많아요</translation>
+<translation id="3153639327269683085">금문교 두 주탑에 박힌 리벳 수와 맞먹어요</translation>
+<translation id="5932641238617513772">역사상 가장 긴 소설인 『잃어버린 시간을 찾아서』의 단어 수와 같아요</translation>
+<translation id="4718975759821064361">세렝게티를 가로지르는 대이동에 참여하는 누 떼의 수와 같아요</translation>
+<translation id="603654778693895576">바르셀로나 시민 한 명당 하나씩이에요</translation>
+<translation id="5383502542328946675">기자의 대피라미드에 쓰인 돌의 개수와 거의 비슷해요</translation>
+<translation id="5005362119544844580">TV 광고 딱 한 편을 참고 보지 않아도 된 시간이에요</translation>
+<translation id="1693337562644712684">모처럼 양치질을 제대로 할 수 있는 시간이에요</translation>
+<translation id="1763815414430408209">프렌치 프레스로 커피를 내리는 데 걸리는 시간이에요</translation>
+<translation id="2407596578797740219">짧은 낮잠 한숨 잘 시간이에요. 어서 주무세요</translation>
+<translation id="8217725244629244987">뽀모도로 집중 시간 한 세트예요</translation>
+<translation id="6977838567113347038">1시간짜리 요가 수업 한 번이에요. 나마스테</translation>
+<translation id="4147038589415996449">90분짜리 축구 경기 한 판이에요</translation>
+<translation id="158321874624558225">엔딩 크레딧까지 영화 한 편을 다 볼 수 있어요</translation>
+<translation id="3171377253733315701">탑승구에서 탑승구까지 단거리 비행 한 번이에요</translation>
+<translation id="2827741487657810958">오래 끓여 만드는 스튜 한 냄비를 처음부터 끝까지 완성할 수 있어요</translation>
+<translation id="853295293393920685">발효 시간까지 포함해 처음부터 빵을 구울 수 있어요</translation>
+<translation id="1004485059175412945">골프 18홀을 꽉 채워서 칠 수 있는 시간이에요</translation>
+<translation id="5719123152692630672">평균 속도로 마라톤을 완주할 수 있는 시간이에요</translation>
+<translation id="1969185263998355368">역대 가장 긴 윔블던 결승전보다 더 긴 시간이에요</translation>
+<translation id="8684383984893273025">후지산 정상까지 오를 수 있는 시간이에요</translation>
+<translation id="5924289301323663242">뉴욕에서 런던까지 비행할 수 있는 시간이에요</translation>
+<translation id="220362675409106521">밤새 푹 잘 수 있는 시간이에요</translation>
+<translation id="3159531662395695204">반지의 제왕 3부작을 전부 볼 수 있는 시간이에요</translation>
+<translation id="5655594403778275903">오프닝 건너뛰기 없이 10부작 시즌 전체를 볼 수 있는 시간이에요</translation>
+<translation id="3388806602672635803">12시간 근무를 꽉 채울 수 있는 시간이에요</translation>
+<translation id="7830782014513518501">평균 속도로 아이언맨 트라이애슬론을 완주할 수 있는 시간이에요</translation>
+<translation id="8112693810624718176">고양이가 하루 동안 낮잠 자는 시간이에요</translation>
+<translation id="4668588238427629225">바그너의 '니벨룽의 반지' 오페라 4부작을 모두 감상할 수 있는 시간이에요</translation>
+<translation id="3704545821610725721">세계에서 가장 긴 무착륙 비행 시간이에요</translation>
+<translation id="8505035986259394626">새로운 기술의 기초를 익히기에 충분한 시간이에요</translation>
+<translation id="498694198994218935">코알라가 하루에 자는 시간이에요</translation>
+<translation id="5856080379736729049">무선 신호가 보이저 1호에 닿는 데 걸리는 시간이에요</translation>
+<translation id="5320160216816356177">화성에서 꼬박 하루를 보낼 수 있는 시간이에요</translation>
+<translation id="1483489262539510329">휴식 시간을 포함해 100km를 걷기에 충분한 시간이에요</translation>
+<translation id="6484843907796703401">반지의 제왕을 처음부터 끝까지 다 읽을 수 있는 시간이에요</translation>
+<translation id="4339304541896324729">인류를 달에 착륙시킨 컴퓨터의 메모리보다 더 많은 양이에요</translation>
+<translation id="8865135238581070775">플로피 디스크 한 장을 가득 채우는 양이에요 (부모님께 여쭤보세요)</translation>
+<translation id="1249722515253086408">노래 한 곡 분량이에요</translation>
+<translation id="3514591532903666971">건너뛰기 없이 듣는 앨범 한 장 분량이에요</translation>
+<translation id="4623094615984680179">CD-ROM 한 장을 가득 채우는 양이에요. 그때 굽던 거 기억나세요?</translation>
+<translation id="4907102046711959728">동영상 스트리밍 1시간 분량이에요</translation>
+<translation id="3274662616564832703">Windows XP를 설치하고도 남는 용량이에요</translation>
+<translation id="3287527818550171426">허블 우주 망원경이 하루 동안 수집하는 데이터와 맞먹는 양이에요</translation>
+<translation id="4829397751264656861">이메일로 끝낼 수 있었던 1시간짜리 HD 화상 통화와 맞먹는 양이에요</translation>
+<translation id="6655577269887585812">내 게놈 전체를 한 글자씩 적어 내려간 것과 맞먹는 양이에요</translation>
+<translation id="7945925231628802939">휴대폰 사진 약 1,000장, 정말 꼼꼼하게 다녀온 휴가 한 번이에요</translation>
+<translation id="1616594479194849858">영화 한 편 분량이에요. 팝콘은 직접 준비하세요</translation>
+<translation id="6802033850537993825">초대 iPod 한 대 분량이에요. 주머니 속에 노래 1,000곡이죠</translation>
+<translation id="620883899462257887">Linux 설치 이미지 하나 분량이에요</translation>
+<translation id="7054727553411890670">4K 스트리밍 1시간 분량이에요</translation>
+<translation id="5879182366165117173">초대 iPhone의 저장 공간을 전부 채우는 양이에요</translation>
+<translation id="2282875203981150280">SD 화질로 10부작 시즌 하나를 통째로 볼 수 있는 양이에요</translation>
+<translation id="7954562209409372211">한 곡도 반복하지 않고 일주일 동안 들을 수 있는 음악이에요</translation>
+<translation id="4205997318004479166">2시간짜리 4K 영화 한 편 분량이에요</translation>
+<translation id="5280088023831496157">무료 Google 계정에 담을 수 있는 전체 용량이에요</translation>
+<translation id="5526068413468035748">Kindle 한 대를 가득 채우는 수천 권의 책 분량이에요</translation>
+<translation id="4237446067413104917">일반적인 스마트폰이 한 달 동안 쓰는 모바일 데이터 양이에요</translation>
+<translation id="3331754555276848252">영어판 Wikipedia의 텍스트 전체와 대략 맞먹는 양이에요</translation>
+<translation id="2433789487830518533">반지의 제왕 영화 3부작을 HD로 스트리밍해서 모두 볼 수 있는 양이에요</translation>
+<translation id="4252804940910585434">최신 게임 업데이트 한 번 분량이에요, 진짜로요</translation>
+<translation id="8345870985050303223">초대 Nintendo Switch의 저장 공간을 전부 채우는 양이에요</translation>
+<translation id="1301385220243628108">HD로 12시간 몰아보기, 주말 계획 완성이에요</translation>
+<translation id="2887899798880693126">휴대폰 사진 약 10,000장, 수년 치 카메라 롤 분량이에요</translation>
+<translation id="1390316644084257473">액션캠으로 찍은 4K 원본 영상 1시간 분량이에요</translation>
+<translation id="6694790227880525876">제임스 웹 우주 망원경이 거의 하루 동안 보내오는 데이터와 맞먹는 양이에요</translation>
 <translation id="5713644099811900409">Brave 계정</translation>
 <translation id="2906576968270573525">Brave 계정에 로그인하거나 계정을 만드세요</translation>
 <translation id="6972754398087986839">시작하기</translation>
 <translation id="5378207817582281342">거의 다 왔어요!</translation>
 <translation id="3750210661641549834">계정을 만들려면 이메일 주소를 인증해 주세요.</translation>
-<translation id="4129813507847680661">등록 코드 입력</translation>
+<translation id="4351175281479794167">인증 코드 입력</translation>
 <translation id="1672793037892810340">입력해야 할 코드가 포함된 이메일을 받으셨을 것입니다.</translation>
-<translation id="4821255729182569254">확인 이메일 다시 보내기</translation>
 <translation id="5837679375142747484">이메일이 보이지 않습니까? 스팸 폴더를 확인하거나 <ph name="BEGIN_LINK"/>다시 전송<ph name="END_LINK"/>하세요.</translation>
-<translation id="1080588816740959885">이메일이 보이지 않습니까? 스팸 폴더를 확인하거나 다시 전송하세요.</translation>
 <translation id="1020730839570724178">등록 취소</translation>
+<translation id="7155125570724238786">비밀번호를 재설정하려면 이메일 주소를 인증해 주세요.</translation>
+<translation id="816074628631172140">이메일이 인증되었습니다. 비밀번호 재설정을 완료하려면 새 비밀번호를 설정하세요.</translation>
+<translation id="7543374051303238869">새 비밀번호 설정</translation>
+<translation id="8378209932853841849">비밀번호 재설정 취소</translation>
+<translation id="4405566535206792621">비밀번호를 변경하려면 이메일 주소를 인증해 주세요.</translation>
+<translation id="3135333563420939059">이메일이 인증되었습니다. 비밀번호 변경을 완료하려면 새 비밀번호를 설정하세요.</translation>
+<translation id="4227581348172626540">비밀번호 변경 취소</translation>
+<translation id="7967687455715421528">비밀번호를 변경할 수 없음</translation>
+<translation id="7413006094063730650">계정 삭제</translation>
 <translation id="4869737930995549965">로그아웃</translation>
+<translation id="4424262960694990728">조치 필요</translation>
+<translation id="847260521336960132">계정 세부정보</translation>
+<translation id="5399593843842221768">Brave 계정에 대한 개인 정보입니다.</translation>
+<translation id="3423244189894451567">시작하기 - 계정</translation>
 <translation id="5538654494923870167">Brave 계정으로 시작하기</translation>
 <translation id="1544145635547515689">Brave 계정 만들기</translation>
 <translation id="3828644479849256404">이미 계정이 있습니까? 로그인</translation>
@@ -2876,16 +3153,23 @@ Brave에는 VPN 연결에서 DNS 쿼리가 생성되는 방식을 필터링하�
 <translation id="5486261815000869482">비밀번호 재입력</translation>
 <translation id="7345706641791090287">비밀번호를 다시 입력하세요</translation>
 <translation id="7114054701490058191">비밀번호가 일치하지 않습니다</translation>
+<translation id="4277028893293644418">비밀번호 재설정</translation>
+<translation id="9033485352495162741">확인에 성공했습니다. 이제 원하는 새 비밀번호를 입력하세요:</translation>
+<translation id="808894953321890993">비밀번호 변경</translation>
 <translation id="1293857704520741614">계정에 로그인</translation>
 <translation id="118617366439356381">비밀번호를 잊으셨나요?</translation>
-<translation id="5183159033908953146">Brave 계정 이메일을 확인하시면 비밀번호를 재설정할 수 있는 링크를 받게 됩니다. 링크는 30분 동안만 유효합니다.</translation>
-<translation id="3997368361371298873">경고: 이 기기에 로그인되어 있지 않으므로 비밀번호를 재설정하면 서버의 <ph name="BEGIN_BOLD"/>모든 데이터가 삭제됩니다<ph name="END_BOLD"/>. 로그인되어 있는 다른 기기가 있다면, 비밀번호를 재설정하는 대신 해당 기기에서 비밀번호를 변경하세요.</translation>
+<translation id="5636406393070713097">Brave 계정 이메일을 확인하시면 비밀번호를 재설정할 수 있는 코드를 받게 됩니다. 코드는 15분 동안만 유효합니다.</translation>
 <translation id="3674472551471103443">비밀번호 재설정</translation>
 <translation id="2755539422340788311">이메일 인증</translation>
 <translation id="6641436078676327508">짧은 코드가 포함된 이메일을 받으셨을 것입니다. 계속하려면 여기에 입력해 주세요.</translation>
 <translation id="7228810962389847249">여기에 코드 입력</translation>
 <translation id="4683390091376980486">코드 확인</translation>
 <translation id="3970028678400797622">이메일 코드 다시 전송</translation>
+<translation id="3653907916071208187">Brave 계정을 삭제하시겠습니까?</translation>
+<translation id="8216839865292766307">Brave 계정을 삭제하면 해당 계정의 이메일 별칭도 함께 삭제됩니다. 가입 시 별칭을 사용한 온라인 서비스에 대한 액세스 권한을 잃을 수 있습니다. 이 작업은 되돌릴 수 없습니다.</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">계정 삭제를 활성화하려면 <ph name="KEYWORD"/>을(를) 입력하세요</translation>
+<translation id="536306385881145656">Brave 계정 삭제</translation>
 <translation id="2475982808118771221">오류가 발생했습니다</translation>
 <translation id="5430795854491041407">오류</translation>
 <translation id="2232323423357029857">브라우저에서 예기치 않은 오류가 발생했습니다<ph name="ERROR_CODE"/>. 브라우저를 다시 시작한 후 다시 시도해 주세요.</translation>
@@ -2896,10 +3180,13 @@ Brave에는 VPN 연결에서 DNS 쿼리가 생성되는 방식을 필터링하�
 <translation id="7144067487084094749">이 이메일 주소로 이미 계정이 존재합니다. 계정을 만드는 대신 로그인을 시도해 보세요.</translation>
 <translation id="5288951359968156008">이 이메일 주소의 도메인은 지원되지 않습니다. 다른 이메일 주소를 사용해 주세요.</translation>
 <translation id="7625678607509255072">이메일 인증 한도를 초과했습니다. 30분 후에 다시 시도해 주세요.</translation>
-<translation id="4582421696414628320">인증이 만료되었습니다. 등록 절차를 다시 시작해 주세요.</translation>
-<translation id="8439543211004394821">잘못된 코드를 너무 많이 입력했습니다. 등록 절차를 다시 시작해 주세요.</translation>
 <translation id="3229986152760633988">코드가 잘못되었습니다. 다시 시도해 주세요.</translation>
 <translation id="818783632689113711">이 이메일 주소로 이미 계정이 요청되었습니다. 이메일을 확인하거나 30분 후에 다시 시도하세요.</translation>
+<translation id="4776810543245166572">이 이메일 주소에 대한 계정이 없습니다.</translation>
+<translation id="1542836798393843657">이 이메일 주소에 대한 인증 시도가 너무 많습니다. 24시간 후에 다시 시도하세요.</translation>
+<translation id="7572012011062736429">내부 오류. 대화 상자를 닫고 인증을 취소한 후 다시 시도하세요.</translation>
+<translation id="7502408214945538786">Brave 계정을 사용하면 이메일 별칭을 생성하고 관리할 수 있습니다.</translation>
+<translation id="237081360011331787">Brave 계정을 사용하면 이메일 별칭을 생성하고 관리할 수 있습니다. <ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">Brave 계정을 사용하면 Brave 서비스에 쉽게 접근할 수 있습니다.</translation>
 <translation id="4902897635127068510"><ph name="SUGGESTION"/>을(를) 입력하려고 하셨나요?</translation>
 <translation id="8314772463905284467">Caps Lock이 켜져 있습니다</translation>
@@ -2908,9 +3195,17 @@ Brave에는 VPN 연결에서 DNS 쿼리가 생성되는 방식을 필터링하�
 <translation id="2112559299194052697">다시 전송 불가</translation>
 <translation id="7932611814134267012">이미 너무 많은 인증 이메일이 전송되었습니다. 스팸 폴더를 확인해 주세요.</translation>
 <translation id="1364223093800750401">이메일이 이미 인증되었습니다.</translation>
+<translation id="1054874027734589261">잘못된 코드를 너무 많이 입력했습니다. 인증을 취소하고 다시 시도하세요.</translation>
+<translation id="1353061468772282268">인증 코드가 만료되었습니다. 인증을 취소하고 다시 시도하세요.</translation>
 <translation id="3353844160742960162">개인정보 보호 설정 조정</translation>
 <translation id="528205534230423181">이 웹사이트는 Brave가 자동으로 조정할 수 있는 개인정보 보호 설정을 제공합니다. 다음과 같이 권장합니다:</translation>
 <translation id="1063227610401477317">변경사항 적용</translation>
 <translation id="5539769255716491933">실패한 단계 보고</translation>
 <translation id="7562163394445060270">작업 완료 실패</translation>
+<translation id="691082536326552372">실패한 단계 보고</translation>
+<translation id="2731141092023803480">실패한 단계에 대한 보고서를 Brave 팀에 보냅니다. 이 보고서에는 문제 해결에 필요한 정보가 포함됩니다. <ph name="LINK_BEFORE"/>자세히 알아보기.<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">현재 URL</translation>
+<translation id="4739707522207259415">실패한 단계</translation>
+<translation id="1767991048059195456">보고서 보내기</translation>
+<translation id="2168036794078614559">보고서 전송됨</translation>
 </translationbundle>

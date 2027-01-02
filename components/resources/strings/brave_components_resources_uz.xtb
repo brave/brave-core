@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Mutolaa roʻyxati</translation>
 <translation id="4590997608186539865">Pleylist</translation>
 <translation id="8027460023387054992">Chat Xulosa</translation>
-<translation id="8730621377337864115">Tayyor</translation>
-<translation id="730042046912793465">Bu</translation>
-<translation id="2055363275850890030">Maxfiy oyna</translation>
-<translation id="9133213713928851646">Brave Private oynada nima qilganlaringizni eslamaydi. Siz ko‘rgan saytlari tarixingizda ko'rsatilmaydi va cookie'lar yakunlangandan keyin yo'qoladi. Biroq, Private oynalar sizni butunlay anonim qilmaydi.</translation>
-<translation id="5280085559200511517">Brave shaxsiy oynada qilgan ishlaringizni hech qachon eslab qolmaydi. Tashrif buyurgan saytlaringiz tarix roʻyxatida koʻrinmaydi. Barcha ochiq shaxsiy oynalarni yopganingizdan soʻng, cookie fayllar, shakl maʼlumotlari va sayt maʼlumotlari oʻchib ketadi. Shuni yodda tutingki, faoliyatingiz hali ham internet provayderi, passiv tarmoq kuzatuvchilari yoki ish beruvchingizga koʻrinishi mumkin (agar ish kompyuteri yoki tarmogʻidan foydalanayotgan boʻlsangiz).</translation>
-<translation id="2517912602053665378">Maxfiylikni oshirish uchun Tor bilan shaxsiy oynani oching.</translation>
-<translation id="8759753423332885148">Batafsil.</translation>
-<translation id="8611976753572844841">Tor ulanishi bilan Private oyna</translation>
-<translation id="1645589858096839236">Brave Private oynadan surilishi ma'lumotlarini saqlamaydi. Tor ulanishi orqali saytlarga haqiqiy IP manzilingizni ko‘rishni qiyinlashtiradi va tarmoq kuzatuvchilarining ko'rayotgan saytlardan xabardor bo'lishini ham qiyinlashtiradi. Ammo, agar shaxsiy xavfsizligingiz anonim qolishingizga bog'liq bo'lsa, Tor Browser'dan foydalaning.</translation>
-<translation id="7919374705736538787">Privately qidirish uchun</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Xususiy qidiruv bilan, Brave Private oynalarda qidiruv qilish uchun DuckDuckGo'dan foydalanadi. DuckDuckGo qidiruv tarixingizni kuzatmaydi, shuning uchun siz xususiy qidirishingiz mumkin.</translation>
-<translation id="1925197199485958903">Tor orqali Private oynalarda, DuckDuckGo asosiy qidiruv tizimi hisoblanadi. Ba'zi boshqa mashhur qidiruv tizimlarini Tor bilan foydalanish qiyinroq. DuckDuckGo qidiruv tarixingizni kuzatmaydi; Tor bilan, ular sizning IP manzilingizni ham bilmaydi.</translation>
-<translation id="4371533307685765155">DuckDuckGo bilan qidirish</translation>
-<translation id="548478195417408221">Private oynani yanada maxfiy qiling</translation>
-<translation id="3294503279952534143">Bu Private oyna yanada maxfiy</translation>
-<translation id="6126226144537295436">Tor ulanishi bilan</translation>
-<translation id="8541421872680304667">Tor sizning IP manzilingizni siz borayotgan saytlardan yashiradi, saytlarga yetib borishdan oldin sizning brauzeringizni bir necha Tor serverlari orqali yo‘naltiradi. Tor qidirishni sekinlashtirishi mumkin va ba'zi saytlar butunlay ishlamasligi mumkin.</translation>
-<translation id="8897548669448660973">Private oynalardan foydalanish faqat Brave'ning qurilmangizdagi amallarini o'zgartiradi — bu hech qanday boshqa odamlarning harakatlarini o'zgartirmaydi. Tor sizning IP manzilingizni siz borayotgan saytlardan yashiradi va ISP (Internet xizmat ko'rsatuvchi provayder) yoki ish beruvchingizning (agar siz ish kompyutingiz yoki tarmog‘idan foydalanayotgan bo‘lsangiz) borayotgan saytingizni ko'rishini bir oz qiyinlashtiradi, lekin mumkin emas. Private oynani Tor bilan menyudan yoki [[ key ]] bilan oching.</translation>
-<translation id="6975708438781948564">Brave'dagi Tor haqida ko'proq bilib oling</translation>
-<translation id="4712050378540986986">Tor Holati</translation>
-<translation id="1939334281379458295">Tor muvaffaqiyatli ulanildi</translation>
+<translation id="1493864413507930903">Tor ulanishi o‘rnatildi</translation>
 <translation id="8030169304546394654">Uzilgan</translation>
 <translation id="2701204441419443612">Hali ulanish...</translation>
 <translation id="8813986611396294203">Tor tarmog'ida bir oz sekinlik bor</translation>
 <translation id="2795840524629682765">Tor ulanishi muvaffaqiyatsiz tugadi</translation>
-<translation id="9102894004288640876">Tor ulanmoqda... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Ulanish muammosi bormi? Sozlamalarda Private oynani Tor bilan <ph name="BEGIN_LINK"/>o‘chirish<ph name="END_LINK"/>niz va keyin yana yoqib ko‘ring.</translation>
+<translation id="5156472750652749040">Tor xizmati ishga tushirilmoqda <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Sozlamalar orqali Private oynani <ph name="BEGIN_LINK"/>o‘chirib<ph name="END_LINK"/>, keyin yana yoqing.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Hali ham muammo bormi?<ph name="END_BOLD"/> <ph name="BEGIN_BRIDGES_LINK"/>ko'priklardan<ph name="END_BRIDGES_LINK"/> yoki <ph name="BEGIN_SUPPORT_LINK"/>qo'llab-quvvatlash xizmatiga murojaat qiling<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Qo'llab-quvvatlash xizmatiga murojaat qiling.</translation>
+<translation id="408336132633586393">Maxfiy oyna</translation>
+<translation id="3536812033901548623">Tor oynasi</translation>
+<translation id="4005777494997050678">Maʼlumotni yashirish</translation>
+<translation id="6907033119777296762">Maʼlumotni ko‘rsatish</translation>
+<translation id="944340256927461196">Qurilmangizda hech qanday iz qoldirmang</translation>
+<translation id="2063044449012253966">Siz maxfiy oynada tashrif buyurgan saytlar tarixga saqlanmaydi. Cookie-fayllar, shakl va sayt maʼlumotlari barcha maxfiy oynalar yopilganidan keyin oʻchib ketadi.</translation>
+<translation id="7395764193745523646">Saytlarga tashriflar maxfiyligi</translation>
+<translation id="8435098045013317895">Esda tuting, hatto maxfiy oynalarda ham tashrif buyurilgan saytlar haqidagi axborotlar internet provayderingiz, tarmoq nazoratchilari yoki ish beruvchingizga (agar ishxonaga tegishli qurilma/tarmoqdan foydalansangiz) koʻrinishi mumkin.</translation>
+<translation id="809108739754887762">Xavfsizlik va anonimlik</translation>
+<translation id="2517912602053665378">Maxfiylikni oshirish uchun Tor bilan shaxsiy oynani oching.</translation>
+<translation id="3084785415910541247">Tor oynalari haqida</translation>
+<translation id="3834838357000243521">Tor ulanishi bilan saytlarning haqiqiy IP manzilingizni ko‘rishi va tarmoq kuzatuvchilarining qaysi saytlarga kirganingizni bilishi qiyinroq bo‘ladi.</translation>
+<translation id="198090922595821447">Agar shaxsiy xavfsizligingiz anonim qolishga bog‘liq bo‘lsa, Tor Browserdan foydalaning.</translation>
 <translation id="4272382368346338917">Qo'shimcha filtrlash</translation>
 <translation id="8949292968394988358">Ogohlantirish: Ko'plab filtrlarni yoqish ish faoliyatini susaytiradi</translation>
 <translation id="8686201964111147748">Jami bloklangan reklamalar va trekerlar:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Bu xatolik sahifasi. Uni nosoz sayt sifatida xabar qilib boʻlmaydi.</translation>
 <translation id="6367576083705149078">Agar aloqa ma’lumotlaringizni taqdim etsangiz, ular kelgusidagi hisobotlar uchun saqlanadi.</translation>
 <translation id="6806248680442980382">Braveni hammaga yaxshiroq qilishga yordam berganingiz uchun rahmat. Bu hisobot bizga ushbu saytni tuzatish uchun kerak bo'lgan ma'lumotlarni o'z ichiga oladi.</translation>
+<translation id="8759753423332885148">Batafsil.</translation>
 <translation id="8731661215617360873">Bitta variantni tanlang</translation>
 <translation id="2805770823691782631">Qo'shimcha tafsilotlar</translation>
 <translation id="8447940165862889275">(ixtiyoriy)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900">Kutilmoqda <ph name="DATE"/> gacha</translation>
 <translation id="7849926087559412554">Voy! Brauzeringiz Brave Maxfiy Reklamalarni qabul qila olmaydi.</translation>
 <translation id="5177429570315095022">Reklamalarni koʻrishda davom etish uchun brauzeringizni yangilash zarur.</translation>
-<translation id="4593680147181354667">Diagnostik ID</translation>
-<translation id="3995471429906554168">Diagnostik maʼlumot</translation>
 <translation id="752216563428219524">Reklamalar ishga tushirilmadi, sahifani yangilang.</translation>
 <translation id="7422678632904904341">Miqdor:</translation>
 <translation id="6969783933307596818">Avtomatik ravishda har 5 soniyada yangilang</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">Mukofotlar mamlakati:</translation>
 <translation id="2152423226436243241">Avtomatik Hissa</translation>
 <translation id="7504352885209484360">Takrorlanuvchi hissa</translation>
-<translation id="916115051162298064">Reklama diagnostikasi</translation>
 <translation id="7806880412350961625">Voqealar loglari</translation>
 <translation id="4309915981827077375">Umumiy ma'lumot</translation>
 <translation id="3662406032239313663">Jurnallar</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">Depozitlar</translation>
 <translation id="3866249974567520381">Tavsif</translation>
 <translation id="8605272644314973683">Brave Mukofotlari o'chirildi</translation>
+<translation id="8730621377337864115">Bajarildi</translation>
 <translation id="298067735430872465">Brave Ads'dan olingan daromadlar</translation>
 <translation id="1418534671788496616">Depozit tarixini ko'rish</translation>
 <translation id="3412655388715513818">Ushbu saytni istisno qilish</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">Komponent yuklab olinmoqda...</translation>
 <translation id="4894106830958548828">Tushunaman</translation>
 <translation id="2729085694451916573">Sahifaning joy to'ldiruvchilari uchun sinov qatori<ph name="PART_ONE"/> joylashtiruvchilar<ph name="PART_ONE_END"/>. <ph name="PART_TWO"/>Batafsil<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">Sizning qidiruvlaringiz va sahifa tarkibi ushbu qurilmada qayta ishlanadi. Brave-ga hech narsa yuborilmaydi va inson ko'rib chiquvchilari tomonidan ko'rilmaydi. Bu eksperimental funksiya bo'lib, har doim ham to'g'ri ishlamasligi mumkin.</translation>
 <translation id="7534079972563542000">Toʻxtatilmaydigan domenlar</translation>
 <translation id="4492298165410552103">Brave'da Unstoppable Domains qo'llab-quvvatlashni yoqish kerakmi?</translation>
 <translation id="5015092481905019948">Brave <ph name="PROVIDER_NAME"/> yordamida <ph name="DOMAIN_LIST"/> domen ismlarini hal qiladi <ph name="DOMAIN_PROVIDER_NAME"/>. Brave IP manzilingizni yashiradi. Agar buni yoqsangiz, <ph name="PROVIDER_NAME"/> bu domenlarni ko'rmoqchi ekanligingizni ko'radi, lekin boshqa hech nima emas. <ph name="PROVIDER_NAME"/> xizmat <ph name="BEGIN_PROVIDER_TOU_LINK"/>koʻrsatish shartlarini<ph name="END_PROVIDER_TOU_LINK"/> va <ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>maxfiylik siyosatini koʻring.<ph name="END_PROVIDER_PRIVACY_LINK"/></translation>
@@ -525,10 +513,9 @@
     }</translation>
 <translation id="3264975266761862670">Mukofotlar ishlab olishga tayyormisiz?</translation>
 <translation id="2784412028126205842">Toʻlov hisobini ulash</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-      =0 {Bu oyda siz <ph name="COUNT_BEGIN"/> # Ads<ph name="COUNT_END"/> ko‘rdingiz}
-      =1 {Bu oyda ko‘rganingiz uchun <ph name="COUNT_BEGIN"/> # Ad<ph name="COUNT_END"/> sizga to‘lanishi mumkin edi.}
-      other {Bu oyda ko‘rganingiz uchun <ph name="COUNT_BEGIN"/> # Ads<ph name="COUNT_END"/> sizga to‘lanishi mumkin edi.}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+      =1 {Siz bu oyda <ph name="COUNT_BEGIN"/> # Ad<ph name="COUNT_END"/> ko‘rdingiz}
+      other {Siz bu oyda <ph name="COUNT_BEGIN"/> # Ads<ph name="COUNT_END"/> ko‘rdingiz}
     }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
       =0 {Siz bu oyda <ph name="COUNT_BEGIN"/> # Ads<ph name="COUNT_END"/> ko‘rdingiz}
@@ -786,9 +773,7 @@
 <translation id="5486744676117070166">Keyingi nonce qiymatini olish muvaffaqiyatsiz</translation>
 <translation id="6180576227145734714">Tranzaksiya maʼlumotlari 'to' ko'rsatilgan bo'lsa, to'g'ri manzil bo'lishi kerak</translation>
 <translation id="6688162556547723415">So'ralgan usul yoki hisob foydalanuvchi tomonidan ruxsat berilmagan.</translation>
-<translation id="8767749833522980474">Kripto</translation>
 <translation id="6122742277607781713">Portfel</translation>
-<translation id="7020503656406658141">Narxlar</translation>
 <translation id="3586775666459823714">NFT'lar</translation>
 <translation id="1987317783729300807">Hisoblar</translation>
 <translation id="3567988240819868195">Bozor</translation>
@@ -815,8 +800,6 @@
 <translation id="223536150967420869">Sotib olish</translation>
 <translation id="538450413584738399">Almashtirish</translation>
 <translation id="6810855196544084176">Ko'prik</translation>
-<translation id="3488255243387417752">Sotish</translation>
-<translation id="5223034545851554347">Ushbu hisobda yetarli <ph name="TOKEN_SYMBOL"/> yo‘q.</translation>
 <translation id="6585419509320235293">Yuboriladigan aktivni tanlang</translation>
 <translation id="1018742998826182079">Swap qilinadigan aktivni tanlang</translation>
 <translation id="2791691551852500015">Qabul qiluvchining manzilini kiriting</translation>
@@ -871,6 +854,7 @@
 <translation id="1114725160772317155">Таqdim etuvchi holati</translation>
 <translation id="2351357639951873714">Himoyani tasdiqlang</translation>
 <translation id="7480044382160806610">Himoyani olib tashlashni tasdiqlang</translation>
+<translation id="6830542010524256586">Ko‘chirishni tasdiqlash</translation>
 <translation id="8332923694292360653">Xarajat</translation>
 <translation id="3735740477244556633">Saralash</translation>
 <translation id="6484605214219822434">Ko‘prikni ko‘rib chiqish</translation>
@@ -909,7 +893,7 @@
 <translation id="1939235910515558387">Brave Wallet bilan bir necha daqiqada boshlang.</translation>
 <translation id="5844138175312846408">Allaqachon hamyoningiz bormi?</translation>
 <translation id="772643556080081594">Faqat ko‘rib chiqish hamyoni kerak</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave va Brave logotipi Brave Software, Inc. kompaniyasining ro'yxatdan o'tgan savdo belgisidir. Boshqa mahsulot nomlari va logotiplari o'z tegishli kompaniyalarining savdo belgisi boʻlishi mumkin. Barcha huquqlar himoyalangan.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave va Brave logotipi Brave Software, Inc. kompaniyasining ro'yxatdan o'tgan savdo belgisidir. Boshqa mahsulot nomlari va logotiplari o'z tegishli kompaniyalarining savdo belgisi boʻlishi mumkin. Barcha huquqlar himoyalangan.</translation>
 <translation id="7501957181231305652">yoki</translation>
 <translation id="375882617301124395">Kripto hamyoningizni zaxiralang</translation>
 <translation id="5024543173656851695">Agar qayta tiklash iboralarimni yo‘qotsam, kripto hamyonimga kirish imkoni yo‘qligini tushunaman.</translation>
@@ -952,6 +936,11 @@
 <translation id="4362717653795263052">Asosiy kripto hisoblarini qayta tiklash</translation>
 <translation id="3038077262567136741">Brave hamyoningiz kripto hisobini qayta tiklash uchun qayta tiklash iborangizni kiriting.</translation>
 <translation id="955918646509748368">Kiritilgan qayta tiklash iborasi noto'g'ri.</translation>
+<translation id="7496330898672236908">Bu tiklash iborasi hamyoningizga mos kelmaydi. Iborani tekshirib, qaytadan urinib ko'ring.</translation>
+<translation id="3798792138617904098">Import qilingan hisoblar olib tashlansinmi?</translation>
+<translation id="2960631345291747230">Import qilingan hisoblar tiklash iborangiz orqali zaxiralanmaydi. Ular Brave Wallet'dan olib tashlanadi va agar ularning maxfiy kalitlarini zaxiralamagan bo'lsangiz, ulardagi mablag'larga kirish huquqini butunlay yo'qotishingiz mumkin.</translation>
+<translation id="8898583604592472741">Hisoblarni olib tashlash</translation>
+<translation id="1577629163207045190">Tasdiqlash uchun "<ph name="CONFIRMATION_PHRASE"/>" deb yozing.</translation>
 <translation id="8107437138787377150">Xotiradan qayta tiklash iborasini joylashtiring</translation>
 <translation id="4811736040444856406">Qayta tiklash iborasini koʻrsatish</translation>
 <translation id="4359319875297001084">Eski Brave kripto hamyonlaridan import qilinsinmi?</translation>
@@ -1052,6 +1041,8 @@
 <translation id="42126664696688958">Export</translation>
 <translation id="1366855498335432549">Depozit</translation>
 <translation id="3852653589653889099">Hisobni yashirish</translation>
+<translation id="7894551779794125350">Hisobni ko‘rsatish</translation>
+<translation id="4905092798795191201">Koʻrsatilmaydi</translation>
 <translation id="790104325876206743">Hisob sozlamalari</translation>
 <translation id="8856844353253421399">Oxirgi yangilanish <ph name="TIME_AGO"/> oldin</translation>
 <translation id="6322030314101903925">Mavjud aktivlar yo'q</translation>
@@ -1073,7 +1064,6 @@
 <translation id="1530109021798294736">Mainnet</translation>
 <translation id="1613627717923045622">Test Network</translation>
 <translation id="6742767287935968736">Sepolia</translation>
-<translation id="6749024162985917640">Localhost</translation>
 <translation id="3792938779249970121">Hisobni tanlang</translation>
 <translation id="6797737193502014008">Hisoblarni qidirish</translation>
 <translation id="3505920073976671674">Tarmoqni tanlang</translation>
@@ -1090,13 +1080,6 @@
 <translation id="3586931643579894722">Tafsilotlarni yashirish</translation>
 <translation id="7702907602086592255">Domen</translation>
 <translation id="3586752056660754651">Imzolash</translation>
-<translation id="4217653732094303705">Ommaviy shifrlash kaliti</translation>
-<translation id="3484981968509595506">DApp sizning ochiq shifrlash kalitingizni talab qilmoqda</translation>
-<translation id="2300240008330189182"><ph name="URL"/> sizning hamyoningizning umumiy shifrlash kalitini so'ramoqda. Agar siz bu kalitni taqdim etishga rozi bo'lsangiz, sayt siz uchun shifrlangan xabarlar tuza oladi.</translation>
-<translation id="3340247553212049934">Taqdim etish</translation>
-<translation id="1619778919922494944">Ushbu DApp iltimosingizni bajarish uchun bu xabarni oʻqishni xohlaydi</translation>
-<translation id="714506544401754321">Xabarni rasshifrovka qilish</translation>
-<translation id="5039804452771397117">Ruxsat</translation>
 <translation id="9032898664193335413">Bu ilovaga sizning <ph name="TOKEN_SYMBOL"/> mablagʻingizni sarflashga ruxsat berasizmi?</translation>
 <translation id="854606191596163710">Bu ruxsatni berish orqali siz ushbu ilovaga <ph name="VALUE"/> mablagʻingizni yechib olishga va tranzaksiyalarni avtomatlashtirishga ruxsat berasiz.</translation>
 <translation id="8786100550345425552">Ruxsatlarni tahrirlash</translation>
@@ -1134,6 +1117,7 @@
 <translation id="793994607260936590">birinchi</translation>
 <translation id="4709524402122994378">tranzaksiyalar</translation>
 <translation id="4591079278963448049">Bogʻlangan token hisob raqami hali mavjud emas. Uni yaratish va uni moliyalashtirish uchun kichik miqdorda SOL sarflanadi.</translation>
+<translation id="1468846486094099016">Taxminiy imzo yuki</translation>
 <translation id="3240773103344793224">Hisob egasini oʻzgartirish soʻraldi</translation>
 <translation id="8041423758956015568">Ushbu tranzaksiya hisob egaligini yangi dasturga oʻtkazadi. Bu amal qaytarib boʻlmaydi va mablagʻ yoʻqotilishiga olib kelishi mumkin.</translation>
 <translation id="1426320910664514906">Gaz limiti</translation>
@@ -1142,8 +1126,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> hisoblar ulandi</translation>
 <translation id="4804818685124855865">Uzish</translation>
 <translation id="4305817255990598646">Almashtirish</translation>
-<translation id="3423275441470187644">Ishonch</translation>
-<translation id="2391762656119864333">Bekor qilish</translation>
 <translation id="9218424917282368512">Tarmoqni oʻzgartirish</translation>
 <translation id="7526139040829362392">Hisobni oʻzgartirish</translation>
 <translation id="5565735124758917034">Faol</translation>
@@ -1304,6 +1286,12 @@
 <translation id="4642769870132666012">Keyingi tranzaksiya</translation>
 <translation id="6917555475950364314">Avvalgi tranzaksiya</translation>
 <translation id="5305367377612487857"><ph name="QUEUE_LENGTH"/> tranzaksiyalarini rad etish</translation>
+<translation id="4710049353908799000">Hammasi uchun ruxsat berish</translation>
+<translation id="2796975414977418832">Bu quyidagi sarflovchiga ushbu kolleksiyadagi barcha NFT’laringizni o‘tkazish imkonini beradi. Bunga keyinroq olgan NFT’laringiz ham kiradi.</translation>
+<translation id="1056898198331236512">Ogohlantirish</translation>
+<translation id="5152736799984934236">Bu saytga barcha NFT’laringizga kirish huquqini berasizmi?</translation>
+<translation id="8574800409133185056">Siz <ph name="ADDRESS"/> manziliga ushbu hamyondagi barcha NFT’larni, jumladan keyinroq olgan NFT’laringizni ham o‘tkazishga ruxsat bermoqchisiz.</translation>
+<translation id="6303123556343351243">Baribir tasdiqlash</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Token standarti</translation>
 <translation id="9033453977881595182">Token ID</translation>
@@ -1329,7 +1317,6 @@
 <translation id="4312994183947987913">Sotib olish/Depozit</translation>
 <translation id="5133421763709317473">Qidiruv yoki filtr uchun mos aktivlar topilmadi</translation>
 <translation id="6423985584914773314">Bu haqiqiy FIL manzili emas</translation>
-<translation id="6153197326949684688"><ph name="OFFRAMP_PROVIDER"/> bilan sotish</translation>
 <translation id="5795821518596541838">Tranzaksiyalar hamkori</translation>
 <translation id="1916136859742693273">Brave Hamyon sizning hududingiz uchun turli kripto provayderlarining ma'lumotlarini yig'ish va ko'rsatish uchun Meld.io'dan foydalanadi. Tranzaksiyani yakunlash uchun biz Meld.io bilan hamyon manzilingiz va mamlakat kodini baham ko'ramiz. Qo'shimcha ma'lumot olish uchun Meld'ning foydalanish shartlari bilan tanishing.</translation>
 <translation id="245827814248186739"><ph name="LINK_BEFORE"/>Men Meld'ning Foydalanish<ph name="LINK_AFTER"/> shartlarini o'qidim va rozi bo'ldim</translation>
@@ -1409,8 +1396,10 @@
 <translation id="5503843345634715425">Qaytarildi</translation>
 <translation id="1778601041100951971"><ph name="AMOUNT"/> miqdorini qo‘riqlash</translation>
 <translation id="6439110433198887239"><ph name="AMOUNT"/> summani himoyasizlantirish</translation>
+<translation id="6022412719565214018"><ph name="AMOUNT"/> ko‘chirilmoqda</translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> miqdori qo‘riqlandi</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> miqdori himoyasizlantirildi</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> miqdori ko‘chirildi</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {{PENDING_TRANSACTIONS} ta tranzaksiya kutilmoqda.}
       other {{PENDING_TRANSACTIONS} ta tranzaksiya kutilmoqda.}
@@ -1458,6 +1447,12 @@
 <translation id="3009178788565917040">Chiqish</translation>
 <translation id="7953669802889559161">Kiritmalar</translation>
 <translation id="4554024082642878647">Chiqarilmalar</translation>
+<translation id="5371133472668945195">Zarb</translation>
+<translation id="6298850625966818206">Yechib olishlar</translation>
+<translation id="797064699579611882">Skript maʼlumotlari xeshi</translation>
+<translation id="2317256716536338565">Garov</translation>
+<translation id="4739988172452238850">Garovni qaytarish</translation>
+<translation id="4695732358958704457">Umumiy garov</translation>
 <translation id="1965889974717516497">Ikkilamchi tarmoqlar</translation>
 <translation id="7691821949666755802">Sinov tarmoqlari</translation>
 <translation id="2816106784624007524">Gaz limiti 0 dan katta bo'lgan butun son bo'lishi kerak</translation>
@@ -1517,7 +1512,6 @@
 <translation id="4100192671552260674">Muzlatilgan hisob</translation>
 <translation id="1865659351831046902">Mahalliy token hisobi</translation>
 <translation id="3430421677512658698">Token zarb</translation>
-<translation id="5371133472668945195">Zarb</translation>
 <translation id="3591768665664470087">Imzolar</translation>
 <translation id="2761935211528145049">Vakil</translation>
 <translation id="5048094297412542354">Egalik qilish/Vakil</translation>
@@ -1603,6 +1597,13 @@
 <translation id="5333225216561354793">Quyidagi bandlar bilan tanishganligingizni tasdiqlashingiz talab qilinadi</translation>
 <translation id="4284971227128011550">Men bu oʻz-oʻzimga egalik qiluvchi hamyon ekanligini tushunaman va unga bogʻliq mablagʻlar, aktivlar yoki hisoblar uchun javobgar ekanligimni, shuningdek hamyonimni xavfsizligini ta’minlash uchun tegishli chora-tadbirlarni koʻrishim kerakligini bilaman. Brave mening hamyonimga kira olmasligi yoki mening nomimdan transaktsiyalarni qaytarib bera olmasligini tushunaman va qayta tiklash iborasi parol yoʻqotilganida, qurilma oʻgʻirlanganida yoki shunga oʻxshash holatda hamyonga kirishni tiklashning yagona yoʻli ekanligini bilaman.</translation>
 <translation id="3604445540387095708">Men <ph name="LINK_BEFORE"/>Foydalanish shartlari<ph name="LINK_AFTER"/> bilan tanishdim va roziman.</translation>
+<translation id="7298195798382681320">Tavsiya etilgan</translation>
+<translation id="5261730884092815272">12 so‘z</translation>
+<translation id="4937679440025366600">24 so‘z</translation>
+<translation id="7875799385764282380">Kuchli xavfsizlik va yozib olish tezroq. Ko‘pchilik hamyonlar tomonidan ishlatiladi.</translation>
+<translation id="8157829085295816223">Maksimal xavfsizlik chegarasi. Boshqa hamyonlarda ishlatish uchun mos (ular 24 so‘zli iborani talab qilishi mumkin).</translation>
+<translation id="4357180991717571915">Qayta tiklash iborasi uzunligini tanlang</translation>
+<translation id="8997001537838391693">Qayta tiklash iborangiz parolni unutsangiz yoki qurilmangizni yo‘qotsangiz hamyon kirishini tiklaydi. Uni keyingi qadamlarda saqlaysiz.</translation>
 <translation id="1422451606553326863">Kriptani sotib olish</translation>
 <translation id="3887541341068007345">Hamyon kengaytmalarni tekshirish...</translation>
 <translation id="8407091560429310499">Aktivni tanlang</translation>
@@ -1631,7 +1632,7 @@
 <translation id="6646456430109279404">Yigirma ikkinchi</translation>
 <translation id="1961743941324393172">Yigirma uchinchi</translation>
 <translation id="9079035825546416393">Yigirma to‘rtinchi</translation>
-<translation id="1558531209852594808">No-ASCII belgilar aniqlandi!</translation>
+<translation id="6980520267116175375">Kutilmagan belgilar aniqlandi</translation>
 <translation id="442709594176931966">Asl xabarni koʻrish</translation>
 <translation id="2239252396088484499">Xabarni ASCII kodlashda koʻrish</translation>
 <translation id="2894654529758326923">Ma'lumot</translation>
@@ -1720,6 +1721,9 @@
 <translation id="2077392865355605472">Token belgisi talab qilinadi</translation>
 <translation id="4636925020451566238">Token aniqlik qiymati uchun oʻnliklar majburiy</translation>
 <translation id="3797613444743816037">Mint manzili</translation>
+<translation id="6571966497164575098">Aktiv identifikatori</translation>
+<translation id="2110442566771571217">Yaroqsiz yoki bo'sh token aktiv identifikatori</translation>
+<translation id="4170599358417498979">Bu tarmoqda maxsus aktivlar qoʻllab-quvvatlanmaydi</translation>
 <translation id="7951915459354237451">Toʻlov limiti bazaviy toʻlovdan past belgilangan. Tranzaksiya uzoq vaqt davom etishi yoki muvaffaqiyatsiz boʻlishi mumkin.</translation>
 <translation id="2227702748249086756">Toʻlov baholarini olishning iloji yoʻq</translation>
 <translation id="3225624966527491351">NFT ni import qilish</translation>
@@ -1728,7 +1732,6 @@
 <translation id="9136462955850040542">Solana (SPL) va Ethereum (ERC-721) dagi NFT lar bilan mos keladi.</translation>
 <translation id="137671950541962857">Yigʻilgan</translation>
 <translation id="8849001918648564819">Yashirilgan</translation>
-<translation id="4905092798795191201">Koʻrsatilmaydi</translation>
 <translation id="6167809958646114660">Hamyonda koʻrsatilmasin</translation>
 <translation id="6948667383954749033">Axlat emas deb belgilash</translation>
 <translation id="5810047320613496595">Axlat</translation>
@@ -1758,11 +1761,6 @@
 <translation id="5797060124625958778">Tezlik ustuvorligi</translation>
 <translation id="6213230117190778270">Qabul qilish</translation>
 <translation id="6748108480210050150">From</translation>
-<translation id="4875290286426670462">Cheksiz <ph name="ASSET_SYMBOL"/></translation>
-<translation id="6018568069962140636">Bu token tasdiqlanmagan</translation>
-<translation id="8549067157732633185">Bu token tasdiqlangan</translation>
-<translation id="2130170065617939165">Bu token <ph name="NUMBER_OF_LISTS"/> ro'yxatlarda tasdiqlangan</translation>
-<translation id="1554316484739382186">Sarf qiluvchi: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291"><ph name="PROVIDER"/> hisob</translation>
@@ -1779,11 +1777,6 @@
 <translation id="1531836666020185856">Dolzarb</translation>
 <translation id="3225021799163709119">Mashhur</translation>
 <translation id="6854651431635060919">Sinov Tarmog'i Hisobi</translation>
-<translation id="626850389704042219">Tranzaksiya simulyatsiyasini yoqish</translation>
-<translation id="7414944309396133072">Taksimiy balans o'zgarishini oldindan koʻrish</translation>
-<translation id="2761574758015819991">Tahliliy tranzaksiyalarni aniqlash</translation>
-<translation id="168533464844528463">Fishing urinishlarini aniqlashda yordam bering</translation>
-<translation id="2410455471299328417">Ushbu xizmat <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> tomonidan taqdim etiladi va ularning <ph name="TERMS_LINK_BEFORE"/>Xizmat koʻrsatish shartlari<ph name="TERMS_LINK_AFTER"/> va <ph name="PRIVACY_POLICY_LINK_BEFORE"/>Maxfiylik siyosati<ph name="PRIVACY_POLICY_LINK_AFTER"/> ga bo'ysunadi</translation>
 <translation id="8688672835843460752">Mavjud</translation>
 <translation id="5296640085393149413">Siz foydalanishingiz uchun mavjud mablag'.</translation>
 <translation id="2515906149804238711">Hamyoningiz balansidagi kutilayotgan o’zgarish.</translation>
@@ -1811,15 +1804,8 @@
 <translation id="2454691116905703258">NFT uchun token nomi, muayyan kolleksiya yoki loyiha ichidagi nodir tokenning berilgan aniq nomiga ishora qiladi. Bu nom kolleksiya ichidagi bir NFT ni boshqasidan ajratib turadi.</translation>
 <translation id="3212749868469431851">NFT belgisi kolleksiya yoki loyihani ajratib turuvchi noyob identifikatorni anglatadi.</translation>
 <translation id="8198838794018761504">Faqat kuzatish</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">Hech qanday DApp topilmadi</translation>
-<translation id="4864082959618144988">Faol hamyonlar</translation>
-<translation id="5445224754926400848"><ph name="VALUE"/> saytga o'ting</translation>
-<translation id="8355371587927005068">Filtrlar</translation>
-<translation id="803703704549420287">Filtrlarni tozalash</translation>
-<translation id="1472675084647422956">Ko'proq ko'rsatish</translation>
 <translation id="4522570452068850558">Tafsilotlar</translation>
-<translation id="4583937519241190398">DappRadar tomonidan tasdiqlangan</translation>
+<translation id="7417602392941345608">Brave hozirda Zcash NU6.3 ga oʻtmoqda. Ushbu koʻchirish davomida Zcash funksiyalari himoyani olib tashlash va shaffofdan shaffofga yuborish bilan cheklanadi.</translation>
 <translation id="8713438253026855351">Qalqonli hisobga o'tish</translation>
 <translation id="3526789880090101085">Hisobni qalqonlash</translation>
 <translation id="3155166394760577549">Tranzaksiya maxfiyligini oshirish uchun himoyalashni yoqing.</translation>
@@ -1845,6 +1831,8 @@
 <translation id="7716113567047550378">Sinxronizatsiya tugaguncha ushbu oynani yopmang.</translation>
 <translation id="5123590959308755060">Yangi varaqda hamyonni ishlatishni davom eting</translation>
 <translation id="4594014034647546191">Qoplangan hisobning tug‘ilgan kun bloki</translation>
+<translation id="2242190818083876475">Hisob tug‘ilgan kunini tiklash</translation>
+<translation id="5080237867196215050">Hisob tug‘ilgan kunini tiklash to‘liq qayta sinxronizatsiyani talab qiladi. Davom etish uchun yangi tug‘ilgan kun blokini kiriting va "Hisob tug‘ilgan kunini tiklash" tugmasini bosing.</translation>
 <translation id="6666784075827260119">Hisob tug‘ilgan kuni <ph name="BLOCK_NUMBER"/> dan katta bo‘lishi kerak</translation>
 <translation id="3102477628835823956">Hisob tug‘ilgan kuni <ph name="BLOCK_NUMBER"/> dan kichik bo‘lishi kerak</translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> blok ortda</translation>
@@ -1852,50 +1840,19 @@
 <translation id="9086302186042011942">Sinxronlanmoqda</translation>
 <translation id="99991973626409495">Qalqonni ko'rib chiqish</translation>
 <translation id="6779429520470417361">Himoyani olishni ko‘rib chiqish</translation>
+<translation id="7861093868637278059">Ko‘chirishni ko‘rib chiqish</translation>
 <translation id="3114681061018999547">Qalqonlar</translation>
 <translation id="1564172583156967455">Himoyasizlantirish</translation>
+<translation id="7040674372746105444">Ko‘chirilmoqda</translation>
 <translation id="8897189056319316783">ZEC ni himoya qilish</translation>
 <translation id="508249542337194541">ZEC ni himoyasizlantirish</translation>
+<translation id="3242332985109374549">ZEC ni ko‘chirish</translation>
 <translation id="3382275793825152362">Mablagʻlarni himoyalash</translation>
 <translation id="617149752238892649">Mablagʻlarni himoyalash</translation>
 <translation id="8631765320256788981">Siz shaffof hisobingizdan himoyalangan hisobingizga mablagʻ oʻtkazyapsiz.</translation>
 <translation id="3860364671495430495">Siz mablag‘ni himoyalangan hisobingizdan shaffof hisobingizga yuboryapsiz.</translation>
+<translation id="9664108035970394">Siz mablag‘larni himoyalangan eski hisobingizdan himoyalangan hisobingizga o‘tkazyapsiz.</translation>
 <translation id="7144878232160441200">Qayta urinib koʻring</translation>
-<translation id="9094621390791852268">Tranzaksiya oldindan ko'rish muvaffaqiyatsiz.</translation>
-<translation id="4982713341035600933">Taxminiy balans o'zgarishi</translation>
-<translation id="7197388583016272600">Tasdiqlash tafsilotlari</translation>
-<translation id="3785613860627641047">Vakolat o'zgarishi</translation>
-<translation id="5135378583369915147">Tranzaksiya skan qilinmoqda</translation>
-<translation id="4744699166186440">Steyker</translation>
-<translation id="6313747204807079184">Pul yechuvchi</translation>
-<translation id="4312670848214406213">Siz boshqaga tokenlarni o'tkazishga ruxsat beryapsiz.</translation>
-<translation id="5465460394116463557">Bu ko'p tokenlarni o'tkazishga ruxsat so'raydi, odatda bu o'g'irlik urinishidir.</translation>
-<translation id="7315935420455987651">Bu sayt soxta bo'lishi mumkin.</translation>
-<translation id="7772576967285233002">Bu DApp kelajakda sizning hisobingizdan tokenlarni o'tkazishi mumkin.</translation>
-<translation id="438039795179295571">Bu sayt yuqori xavf sifatida belgilangan va ehtimol sizning pullaringizni o'g'irlashga harakat qiladi.</translation>
-<translation id="4852394547793286745">Bu domen hali tasdiqlanmagan. Faqat saytga ishonishingizga amin bo'lishingiz kerak bo'lsa, davom eting.</translation>
-<translation id="5832443872711287128">Ushbu manzil sizning oldingi kontaktingizni taqlid qilayotgan bo'lishi mumkin, uni ikki marta tekshiring.</translation>
-<translation id="5317646355693663165">Bu sizning token balansingizni boshqa biriga o'tkazadi.</translation>
-<translation id="3459325260212799301">Bu sayt xavfli va/yoki zararli deb belgilangan. Davom etish yo'qotishlarga olib kelishi mumkin.</translation>
-<translation id="5409388443146954820">Bu 200 dan ortiq harakatlarga ruxsat beradi. Rejalashtirilmagan bo'lsa, bu zararli bo'lishi mumkin.</translation>
-<translation id="6187462466381633445">Bu 200 dan ortiq ruxsat so'raydi; bu odatda balansingizni bo'shatishga urinishdir.</translation>
-<translation id="3322526234603442338">Siz tokenlarni hech narsa evaziga almashtiryapsiz. Bu ehtimol xatodir.</translation>
-<translation id="4773052969794445878">Siz mablagʻlaringizni tokenning oʻz manziliga yuboryapsiz, ular abadiy yoʻqoladi.</translation>
-<translation id="8144820760826901598">Bu sizning hisobingiz va balansingizni boshqa birovga o‘tkazadi.</translation>
-<translation id="6023771436430346631">Tarmoq gaz toʻlovini qoplash uchun mablagʻ yetarli emas.</translation>
-<translation id="4753738223346804632">Tranzaksiyani yakunlash uchun mablagʻ yetarli emas.</translation>
-<translation id="8661124952575076441">Tranzaksiya ehtimol muvaffaqiyatsiz tugaydi va bekor qilinadi. Harakat qilish gaz xarajatlarini olib keladi.</translation>
-<translation id="7660840414862537846">Tranzaksiya oldindan koʻrishda kutilmagan xato. Tasdiqlash xavfli boʻlishi mumkin.</translation>
-<translation id="4683335916231560287">Oʻzgarishlar aniqlanmadi</translation>
-<translation id="6769279318856228158">Hisob egasini oʻzgartirish</translation>
-<translation id="3200658657457611958">Tranzaksiyani tasdiqlashdan oldin uning qanday ishlashini simulyatsiya qiling</translation>
-<translation id="8311005737513179222">Tranzaksiya oldindan koʻrish ushbu tarmoqda qoʻllab-quvvatlanmaydi.</translation>
-<translation id="4282496974850444428">Siz ushbu xabarni koʻrayotganingiz sababi siz tranzaksiya oldindan koʻrish xizmatiga roʻyxatdan oʻtganligingiz.</translation>
-<translation id="6094399032955582807">Mavjud tarmoqlarni koʻrish</translation>
-<translation id="6644973832009582039">Hozirda EVM xabarlari skanerlash qo'llab-quvvatlanmaydi</translation>
-<translation id="5222675470118670784">EVM xabarlari skanerlash nima ekanligini bilmoqchimisiz?</translation>
-<translation id="4085714860536252628">Bu sizning aqlli kontraktingiz yoki har qanday harakatlar bilan o'zaro ta'sir qiladigan Ethereum Virtual Mashinasidan yuborilgan xabarlarni tekshirish orqali xavfsizlik va aniqlikni ta'minlaydi.</translation>
-<translation id="7800112661494546348">Bu xuddi maktubni imzolashdan oldin uni toʻgʻri ekanligiga ikki marta tekshirishga oʻxshaydi.</translation>
 <translation id="4750109510113597688">Ushbu tranzaksiya hisob yaratish toʻlovini oʻz ichiga olishi mumkin</translation>
 <translation id="6201709949885884577">Ushbu harakatni amalga oshirish uchun parol talab qilinadi.</translation>
 <translation id="3435015606307655951">Xavfsiz o'tkazma</translation>
@@ -1912,6 +1869,55 @@
 <translation id="2737084171727561244">Portfelingizga kiring</translation>
 <translation id="3499452861061048987">Token qo'shish</translation>
 <translation id="5046066249040287308">Brave Hamyon Kommunal Xizmati</translation>
+<translation id="8767749833522980474">Kripto</translation>
+<translation id="4509084261025090951">Kartangizni oling</translation>
+<translation id="3624463584770657372">Karta raqamlarini koʻrish va sarflashni boshlash uchun shaxsingizni tasdiqlang.</translation>
+<translation id="2508337767012636987">Tasdiqlash uchun bosing</translation>
+<translation id="703964541421486259">Balanslarni yashirish</translation>
+<translation id="302114796458112924">Balanslarni koʻrsatish</translation>
+<translation id="9083210401924577263">Brave Mukofotlar kartasi</translation>
+<translation id="2433507940547922241">Qiyofa</translation>
+<translation id="3435738964857648380">Xavfsizlik</translation>
+<translation id="6700561332544287722">Keyingi safar qulfdan chiqarishni talab qilish</translation>
+<translation id="5605360570977617291"><ph name="CARD_NAME"/> bosh sahifadan yashirilsinmi?</translation>
+<translation id="2721464457853369512"><ph name="CARD_NAME"/> balansingiz oʻzgarmaydi. Bu faqat kartani bosh sahifadan yashiradi. Uni istalgan vaqtda Sozlamalar &gt; Wallet boʻlimida qayta koʻrsatishingiz mumkin.</translation>
+<translation id="1543259266592091784">Mablagʻ qoʻshish</translation>
+<translation id="6202621179510403111">Yangi karta</translation>
+<translation id="2366365638711338487">Daromadlar <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">Foiz + <ph name="AMOUNT"/> BAT keshbek</translation>
+<translation id="5124185664922725208">Xarajatlar</translation>
+<translation id="1591562245178063882">Shu oy</translation>
+<translation id="2781977263564899470">Jismoniy kartani olish</translation>
+<translation id="3388543273143324626">Doʻkonlar va bankomatlarda foydalanish</translation>
+<translation id="1985213995572254005">Kartani tasdiqlash</translation>
+<translation id="2337014485668045971">Karta raqamlarini ko‘rishingiz yoki Brave Mukofotlar kartangiz bilan to‘lov qilishingiz uchun Brave sizning shaxsingizni tasdiqlashi kerak. Bu taxminan 2 daqiqa vaqt oladi.</translation>
+<translation id="2132090614799678284">Kartani chiqarish uchun talab qilinadi</translation>
+<translation id="2354133342061642694">Har qanday debet kartadagi kabi shaxsni tekshirish — Brave Mukofotlar balansingizdan faqat siz mablag‘ sarflay olishingiz uchun.</translation>
+<translation id="2340304584696196212">Fotosuratli guvohnoma va selfi</translation>
+<translation id="7719863206024859058">Bir necha maʼlumotni kiriting, pasport yoki haydovchilik guvohnomangizni suratga oling va selfi tushiring.</translation>
+<translation id="7244819353903542664">Yangi varaqda davom etadi</translation>
+<translation id="3250021779826199434">U yerda yakunlang, so‘ng Brave Wallet’ni qayta oching. Tasdiqlash maqullangach, ushbu kartaning raqamlari ochiladi.</translation>
+<translation id="2605643000790781969">Sizning brauzeringiz. Sizning hamyoningiz. Sizning pulingiz.</translation>
+<translation id="1926189282107219647">Brave Wallet kartalaringiz, kriptovalyutangiz va mukofotlaringizni bir joyda saqlaydi. Brave Mukofotlar kartangiz Mastercard qabul qilinadigan har qanday joyda ishlaydi. O‘zi saqlaydigan hamyon Ethereum, EVM zanjirlari, Solana, Filecoin, bitcoin va boshqalarni qo‘llab-quvvatlaydi.</translation>
+<translation id="983684149370309991">Yangi hisob bilan boshlang</translation>
+<translation id="4607493634052853691">Brave Wallet'ni bir necha daqiqada sozlang.</translation>
+<translation id="7030074826345647106">Istalgan hamyondan tiklash iborasini import qiling.</translation>
+<translation id="6049908226336744328"><ph name="TEXT_BEFORE"/>Brave Kartangiz<ph name="TEXT_AFTER"/> bilan tanishing</translation>
+<translation id="2657721429706157462">Hozir qo'shing va hamyoningiz birinchi kundanoq daromad keltira boshlaydi. O'tkazib yuborishingiz va xohlagan vaqtda hamyoningizdan yoqishingiz mumkin.</translation>
+<translation id="4392845893581178111">Kartangiz faollashtirishga tayyor</translation>
+<translation id="1343886829160211173">Xaridlardan 1–5% BAT keshbek oling</translation>
+<translation id="137730856121789363">Internetda kezish chog'ida Brave Ads orqali daromad oling</translation>
+<translation id="9139933811754364594">Balansingizdan yiliga 4,5% APY oling</translation>
+<translation id="8955879524711835843">Oylik yoki yillik to'lovlarsiz</translation>
+<translation id="7366202283814391889">Brave Kartasini qo'shish</translation>
+<translation id="7852701490970071991">Hamyoningiz tayyor</translation>
+<translation id="6898163064315484203">Hammasi tayyor. Brave orqali pul yuborish, qabul qilish va to'lash uchun hamyonni oching.</translation>
+<translation id="8643021005896311803">Hamyonni ochish</translation>
+<translation id="9153261564927493725">Kartalaringiz, kriptovalyutangiz va Mukofotlaringiz</translation>
+<translation id="7322924119179955724">Brave Mukofotlar Kartasini ochish uchun hamyoningizni sozlang. Saqlangan kartalarni import qiling va BAT ishlab oling.</translation>
+<translation id="4472575034687746823">Foydalanishni boshlash</translation>
+<translation id="5137902393144339192">Taxminan bir daqiqa oladi</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">Umumiy ma'lumotlar</translation>
 <translation id="4045404575593562245">Tor nazorat voqealari</translation>
@@ -1922,10 +1928,9 @@
 <translation id="6024292492796847324">Tor boshlang'ich jarayoni</translation>
 <translation id="8300751939969131609">Brave Yangiliklarini yoqing va hech bir yangilikni oʻtkazib yubormang</translation>
 <translation id="7758665172236842395">Sevimli manbalaringizni bitta lentada kuzatib boring. Faqat Brave’da yangi varaq oching, pastga siljiting va... voila!</translation>
-<translation id="2376542729617592331">Brave Yangiliklari maxfiy va anonimlashtirilgan reklamalar bilan dastaklanadi. <ph name="LINK_START"/>Batafsil.<ph name="LINK_END"/>.</translation>
 <translation id="1765217911817124376">Brave Yangiliklarini yoqish</translation>
 <translation id="1772301834467143364">Brave Yangiliklar</translation>
-<translation id="6265592479622441247">Orqaga <ph name="BEGIN_BOLD"/>Boshqaruv paneli<ph name="END_BOLD"/></translation>
+<translation id="1717242776111689224">Brave Yangiliklarini yoqing</translation>
 <translation id="3169472444629675720">Kashf eting</translation>
 <translation id="8981973962043893066">Sayt, mavzu yoki RSS tasmasini qidirish</translation>
 <translation id="1498364270401875204">Kanallar</translation>
@@ -1960,8 +1965,10 @@
 <translation id="736592699917579616">Ovqat</translation>
 <translation id="5104499318017527547">Qiziqarli</translation>
 <translation id="2228584369802328636">O‘yinlar</translation>
+<translation id="1748819301509295490">Hukumat</translation>
 <translation id="6941852195052765076">Salomatlik</translation>
 <translation id="2233040275795129413">Turmush tarzi</translation>
+<translation id="4102567721634170493">Mahalliy Yangiliklar</translation>
 <translation id="5178222043222938163">Musiqa</translation>
 <translation id="1322083935398004629">Siyosat</translation>
 <translation id="8739620487574841501">Hududiy Yangiliklar</translation>
@@ -1990,6 +1997,10 @@
 <translation id="7948579849190819732">Joriy varaq</translation>
 <translation id="7056969230130642253">Barchasini ko'rib chiqqaningiz</translation>
 <translation id="7292242212818928219">Yangi kontent mavjud. Qayta yuklansinmi?</translation>
+<translation id="6007028324976222777">OPML'dan import qilish</translation>
+<translation id="8871004282386501355">OPML'ga eksport qilish</translation>
+<translation id="481478016164478903"><ph name="PUBLISHER_COUNT"/> publisher, <ph name="FEED_COUNT"/> toʻgʻridan-toʻgʻri lenta va <ph name="CHANNEL_COUNT"/> kanal qoʻshildi. <ph name="SKIPPED_COUNT"/> ta allaqachon qoʻshilgani sababli oʻtkazib yuborildi.</translation>
+<translation id="5537748547202815718">Bu faylni import qilib bo‘lmadi. Uning yaroqli OPML fayl ekaniga ishonch hosil qiling.</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">Oldinga</translation>
 <translation id="1272079795634619415">To'xtatish</translation>
@@ -1997,6 +2008,9 @@
 <translation id="7211681214230730336">Keshni tozalab qayta yuklash</translation>
 <translation id="1779766957982586368">Oynani yopish</translation>
 <translation id="5210365745912300556">Varaqlarni yopish</translation>
+<translation id="8852436503814917529">Keyingi varaqqa oʻtish</translation>
+<translation id="1543046737011894871">Oldingi varaqqa oʻtish</translation>
+<translation id="8577900867298864393">Barcha takroriy varaqlarni yopish</translation>
 <translation id="2291643155573394834">Keyingi varaq</translation>
 <translation id="7748528009589593815">Oldingi varaq</translation>
 <translation id="3738690686686515962">Varaq 0 ni tanlang</translation>
@@ -2014,7 +2028,6 @@
 <translation id="4841735924729216702">Oynalar menyusi</translation>
 <translation id="3649256019230929621">Oynani minimallashtirish</translation>
 <translation id="906458777597946297">Oynani maksimallashtirish</translation>
-<translation id="2082612610620888017">Barcha oynalarni ko'rish</translation>
 <translation id="1111843722790053332">PWA oynasida ochish</translation>
 <translation id="907981618023904259">Web ilovalari sozlamalari</translation>
 <translation id="4138336125382947023">Web ilovalari haqida ma'lumot</translation>
@@ -2044,7 +2057,7 @@
 <translation id="418195046117003119">Skrinshot ulashish markazi</translation>
 <translation id="4712056949543885424">Parol boshqaruvchisini koʻrsatish</translation>
 <translation id="8037472847879765671">Toʻlov usullarini koʻrsatish</translation>
-<translation id="7269867954894010756">Manzillarni koʻrsatish</translation>
+<translation id="6262574309547773475">Aloqa maʼlumotlarini koʻrsatish</translation>
 <translation id="6799213269525079335">Keyingisini topish</translation>
 <translation id="8666632926482119393">Oldingisini topish</translation>
 <translation id="3567467864281922039">Qidirishni yopish yoki toʻxtatish</translation>
@@ -2073,7 +2086,6 @@
 <translation id="7012611213801651252">Avatar menyusini koʻrsatish</translation>
 <translation id="6263048902976129908">Dastur vositalarini almashtirish</translation>
 <translation id="1386786836007298307">Butun ekran asboblar panelini almashtirish</translation>
-<translation id="461433814913785913">Touch panelni moslashtirish</translation>
 <translation id="4722786500079380710">JavaScript Apple Event'larni almashtirish</translation>
 <translation id="5825969867518399495">PWA ni oʻrnatish</translation>
 <translation id="7888244262238732644">Boshqaruv sahifasini koʻrsatish</translation>
@@ -2113,19 +2125,24 @@
 <translation id="6332027154313182926">Brave VPN ni sozlash</translation>
 <translation id="6539014233195996894">Ovozini o'chirish/yoshirish</translation>
 <translation id="2682865834956428001">Yon panel joylashuvini sozlash</translation>
-<translation id="6105745639559695088">Yon panelni sozlash</translation>
+<translation id="7095235686444800565">Joriy yon panelni almashtirish</translation>
+<translation id="6330741325040551950">Bukmarklar yon panelini almashtirish</translation>
+<translation id="1973174482432326058">Reading List yon panelini almashtirish</translation>
+<translation id="14910687022901840">Pleylist yon panelini almashtirish</translation>
+<translation id="3195191401552731345">Brave Yangiliklar yon panelini almashtirish</translation>
 <translation id="3488252265135539275">Vertikal tablarni sozlash</translation>
 <translation id="7134064542341959603">Vertikal tab oyna sarlavhasini sozlash</translation>
 <translation id="3067105725259639716">Brave Yangiliklarini sozlash</translation>
 <translation id="6286510487460330478">Yorliq sozlamalari</translation>
 <translation id="9214819486716388964">Brave Talk ni ko'rsatish</translation>
-<translation id="5950760360751948276">Belgilamalar panelini har doim koʻrsatish</translation>
-<translation id="2960757369920422313">NTP da belgilamalar panelini koʻrsatish</translation>
-<translation id="522953399371747698">Belgilamalar panelini berkitish</translation>
 <translation id="9079813619990532635">Barcha xatcho‘plarni eksport qilish</translation>
 <translation id="134184943774258988">Belgilamalar tugmasi koʻrinishini sozlash</translation>
 <translation id="2158862020143233462">Qalqonni sozlash</translation>
 <translation id="3010280727642018218">JavaScript ni sozlash</translation>
+<translation id="8324318899000695659">Elementlarni bloklash</translation>
+<translation id="1431178128425877663">Tanlangan hududning skrinshoti</translation>
+<translation id="1996136784280719078">Ko'rinadigan hududning skrinshoti</translation>
+<translation id="8628246278890401031">To'liq sahifaning skrinshoti</translation>
 <translation id="188822869499214197">Pleylist pufagini ko'rsatish</translation>
 <translation id="3202536111478033084">Joriy manzilda tablarni guruhlash</translation>
 <translation id="6002210667729577411">Guruhni yangi oynaga ko'chirish</translation>
@@ -2168,7 +2185,18 @@
 <translation id="2367972762794486313">Dasturni ko‘rsatish</translation>
 <translation id="3142853026316054951">Focus rejimini almashtirish</translation>
 <translation id="3468387898712904997">Yangi email manzili</translation>
+<translation id="4711475997833555304">Pochtangizga yo'naltiriladigan tasodifiy email yarating.</translation>
+<translation id="5663901348199429994">Sizning email manzillaringiz</translation>
 <translation id="2796584247246518451">Yangi vaqtinchalik konteyner</translation>
+<translation id="3245820442044726291">1-konteynerda yangi varaq</translation>
+<translation id="2334911887877544075">2-konteynerda yangi varaq</translation>
+<translation id="1602946385055480380">3-konteynerda yangi varaq</translation>
+<translation id="63388135083857943">4-konteynerda yangi varaq</translation>
+<translation id="3315024844132513863">5-konteynerda yangi varaq</translation>
+<translation id="7106865918745667398">6-konteynerda yangi varaq</translation>
+<translation id="1013900941967500002">7-konteynerda yangi varaq</translation>
+<translation id="6106988913692168608">8-konteynerda yangi varaq</translation>
+<translation id="6193379559520495580">9-konteynerda yangi varaq</translation>
 <translation id="8591883849678260674">Aslni ko‘rish</translation>
 <translation id="1969654232209826429">min. o‘qish</translation>
 <translation id="4101707289420716287">Tezkor o'quvchini o'chirish</translation>
@@ -2227,28 +2255,28 @@
 <translation id="8743383817154663379">So'rovingizni qayta ishlashda xato yuz berdi. Iltimos, keyinroq qayta urinib ko'ring.</translation>
 <translation id="2712650703044366764">Ushbu model noto‘g‘ri endpointga ega. Iltimos, sozlashlaringizni tekshiring va qayta urinib ko‘ring.</translation>
 <translation id="7092656392206649236">Leo bilan aloqa qilishda xato yuz berdi. Iltimos, qayta urinib ko'ring.</translation>
+<translation id="4539536233699928121">NEAR bilan aloqa qilishda xato yuz berdi. Iltimos, qayta urinib ko'ring.</translation>
 <translation id="3552709750512842961">Holat kodi: <ph name="STATUS_CODE"/>, xato kodi: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">Holat kodi: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">Holat kodi: <ph name="STATUS_CODE"/>, ichki holat kodi: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">Siz premium chegara limitiga yetdingiz. Iltimos, bir necha soatdan so'ng qayta urinib ko'ring.</translation>
+<translation id="6873128487002733717">Siz ushbu model uchun premium limitiga yetib keldingiz. Boshqa modelni tanlang yoki keyinroq qayta urinib koʻring.</translation>
+<translation id="2688661132468689309">Siz ushbu model uchun premium limitiga yetib keldingiz. U <ph name="RESET_DURATION"/> dan soʻng (<ph name="RESET_TIME"/> da) tiklanadi. Boshqa modelni tanlang yoki oʻshanda qayta urinib koʻring.</translation>
 <translation id="3683964919745779766">Siz ushbu model uchun stavka limitiga yetib keldingiz yoki kreditlaringiz tugadi. Iltimos, keyinroq qayta urinib ko‘ring.</translation>
 <translation id="7692501701960747469">Ushbu model uchun sozlangan API kaliti yaroqsiz. Iltimos, sozlamalaringizni tekshiring va qayta urinib ko‘ring.</translation>
 <translation id="7905602379229309187">Ayni paytda endpoint yuklangan. Iltimos, keyinroq qayta urinib ko‘ring.</translation>
 <translation id="8151638057146502721">Sozlash</translation>
 <translation id="999273441077650169">Model vazifaga mos ravishda eng yaxshi variantni tanlab, dinamik tarzda oʻzgaradi. <ph name="LINK_BEFORE"/>Batafsil maʼlumot<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Meta tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan Llama 3.1 8B modeli ishlaydi. Llama Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Alibaba Cloud tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo‘lishi uchun yaratilgan Qwen VL 30B modeli ishlaydi. Qwen Brave tomonidan o‘z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko‘proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni DeepSeek tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lishi uchun yaratilgan DeepSeek V3.1 modeli ishlaydi. DeepSeek V3.1 NEAR tomonidan o'zining isbotli shaxsiy xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">Salom, men Leo. Men Brave kompaniyasining sun'iy intellekt yordamchisiman. Men GLM-5.1 modeli bilan quvvatlanaman, bu model Zhipu AI tomonidan ko'plab foydalanish holatlariga mos va samarali bo'lishi uchun yaratilgan. GLM-5.1 NEAR tomonidan o'zining tekshirilishi mumkin bo'lgan xususiy va xavfsiz infratuzilmasi orqali mezbonlik qilinadi.<ph name="LINK_BEFORE"/>Batafsil ma'lumot<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Alibaba Cloud tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo‘lishi uchun yaratilgan Qwen 3.6 35B modeli ishlaydi. Qwen Brave tomonidan o‘z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko‘proq bilib oling<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni GLM-5.3 Flash modeli ishlaydi, u Zhipu AI tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo‘lishi uchun yaratilgan. GLM-5.3 Flash Zhipu AI tomonidan o‘zining isbotli shaxsiy xavfsiz infratuzilmasi orqali NEAR tomonidan joylashtirilgan.<ph name="LINK_BEFORE"/>Ko‘proq bilib oling<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">Salom, men Leo. Men Brave tomonidan taqdim etilgan sunʼiy intellekt yordamchisiman. Meni Claude Instant ishlatadi — bu Antropic tomonidan muloqot va matnni qayta ishlash vazifalari uchun yaratilgan model. Claude Instant Brave’ning xavfsiz infratuzilmasida joylashgan.<ph name="LINK_BEFORE"/>Batafsil maʼlumot<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Anthropic tomonidan suhbat va matnni qayta ishlash vazifalarini bajarish uchun yaratilgan Claude Haiku modeli ishlaydi. Claude Haiku Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Anthropic tomonidan suhbat va matnni qayta ishlash vazifalarini bajarish uchun yaratilgan Claude Sonnet modeli ishlaydi. Claude Sonnet Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Meta tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan Llama 4 Maverick modeli ishlaydi. Llama 4 Maverick Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni OpenAI tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan GPT OSS 20B modeli ishlaydi. GPT OSS 20B Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni OpenAI tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan GPT OSS 120B modeli ishlaydi. GPT OSS 120B Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Mistral tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan Mistral Large modeli ishlaydi. Mistral Large Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Alibaba Cloud tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan Qwen 3 235B modeli ishlaydi. Qwen 3 235B Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Deepseek tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan Deepseek V3.2 modeli ishlaydi. Deepseek V3.2 Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Alibaba Cloud tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan Qwen 3 Coder 480B modeli ishlaydi. Qwen 3 Coder 480B Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Amazon Bedrock’dagi xAI’ning ilgʻor reasoning modeli Grok 4.7 ishlaydi. Grok 4.7 Brave’ning xavfsiz AWS infratuzilmasi orqali taqdim etiladi.<ph name="LINK_BEFORE"/>Koʻproq bilib oling<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Amazon Bedrock’dagi OpenAI’ning tez, past kechikishli modeli GPT Luna ishlaydi. GPT Luna Brave’ning xavfsiz AWS infratuzilmasi orqali taqdim etiladi.<ph name="LINK_BEFORE"/>Koʻproq bilib oling<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Amazon Bedrock Mantle’dagi OpenAI’ning muvozanatli ishlab chiqarish modeli GPT 5.6 Terra ishlaydi. GPT 5.6 Terra Brave’ning xavfsiz AWS infratuzilmasi orqali taqdim etiladi.<ph name="LINK_BEFORE"/>Koʻproq bilib oling<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Anthropic tomonidan suhbat va matnni qayta ishlash vazifalarini bajarish uchun yaratilgan Claude Haiku modeli ishlaydi. Claude Haiku Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Alibaba Cloud tomonidan turli xil foydalanish holatlariga mos va yuqori samarali boʻlish uchun yaratilgan Qwen 3.8 Flash Next modeli ishlaydi. Qwen 3.8 Flash Next Brave tomonidan oʻz xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Koʻproq bilib oling<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Z.ai tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan GLM 5.3 modeli ishlaydi. GLM 5.3 Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni Anthropic tomonidan suhbat va matnni qayta ishlash vazifalarini bajarish uchun yaratilgan Claude Opus modeli ishlaydi. Claude Opus Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni OpenAI tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan GPT OSS 20B modeli ishlaydi. GPT OSS 20B Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Salom, mening ismim Leo. Men Brave tomonidan taqdim etilgan AI yordamchisiman. Meni OpenAI tomonidan turli xil foydalanish holatlariga mos va yuqori samarali bo'lish uchun yaratilgan GPT OSS 120B modeli ishlaydi. GPT OSS 120B Brave tomonidan o'z xavfsiz infratuzilmasi orqali joylashtirilgan.<ph name="LINK_BEFORE"/>Ko'proq bilib oling<ph name="LINK_AFTER"/></translation>
@@ -2259,7 +2287,6 @@
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">Tavsiya etilgan modellar</translation>
 <translation id="6568044140836233369">Barcha modellarni koʻrsatish</translation>
-<translation id="6187065185557150870">Chat</translation>
 <translation id="4685048769603134644">To'liq sahifani oching</translation>
 <translation id="2961040541145689181">Yangi chat</translation>
 <translation id="7557539689487606886">Premium obuna qilish</translation>
@@ -2271,20 +2298,15 @@
 <translation id="5543505256451301851">7 kun bepul sinang</translation>
 <translation id="849535826888024304">Javob limiti yetdi</translation>
 <translation id="2252128900328632803">Siz Leo uchun chegara limitiga yetdingiz. Premiumga obuna bo'lib yuqori javob tezligini oching yoki tez orada qayta urinib ko'ring.</translation>
-<translation id="4173478269537830374">Turli AI modellar bilan tanishing</translation>
-<translation id="3245401959451976966">Ijodkorlikka erk bering</translation>
-<translation id="4165928407303989823">Mavzuni kuzatib boring</translation>
-<translation id="2389665228467129817">Chatda uzoqroq suhbatlashing</translation>
+<translation id="8746303650199962589">Anthropic, OpenAI, DeepSeek va boshqalardan eng zamonaviy LLM'larga kirish</translation>
+<translation id="4366237751405135351">Kodlash, kontent yaratish va boshqalar uchun vazifaga xos modellarni toping</translation>
+<translation id="7494418589245805538">Suhbatlaringiz uchun soʻrovlar soni limitini oshiring</translation>
 <translation id="8556044455877152001"><ph name="PRICE_VALUE"/> USD $/oy</translation>
 <translation id="9031958221569934724">USD $ <ph name="PRICE_VALUE"/> /yil</translation>
-<translation id="1028627582482425924">Bir yil</translation>
-<translation id="36366199652730057">Eng yaxshi narx</translation>
+<translation id="4955814292505481804">Yillik</translation>
+<translation id="7724435637185902140">~17% tejang</translation>
 <translation id="5151923271944811339">Bepul modelga o'ting</translation>
 <translation id="5474757891469990756">Premium obuna bilan Leo imkoniyatlaridan toʻliq foydalaning:</translation>
-<translation id="3453542753968940696">Turli tajribalarga ega kuchli modellardan ustuvor foydalaning.</translation>
-<translation id="5031778211368112461">Ijodiy vazifalar va kontent yaratishga yaxshiroq moslangan modellardan foydalaning.</translation>
-<translation id="298783097210745222">Batafsil suhbatlar uchun aniqroq javoblar oling.</translation>
-<translation id="4314705522985583059">Uzunroq suhbatlar uchun soʻrovlar soni limitini oshiring.</translation>
 <translation id="1068954060985569277">Sizning Brave hisob sessiyangiz muddati tugagan. Iltimos, hisob sahifangizga tashrif buyurib, yangilang, keyin premium funksiyalarni foydalanishga qayting.</translation>
 <translation id="94736968936709953">Fikr-mulohaza muvaffaqiyatli yuborildi</translation>
 <translation id="9109355817507033196">Javob yoqilmadi</translation>
@@ -2300,6 +2322,10 @@
 <translation id="3027575440738035995">Leo Premium sizga yanada chuqurroq xulosalar olish uchun kengaytirilgan til modellari to'plamiga kirishni ta'minlaydi. <ph name="LINK_BEFORE"/>Batafsil<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">Oʻchirish</translation>
 <translation id="6574153208133461043">Ushbu suhbatni o‘chirishni xohlaysizmi? Ushbu amalni qaytarib bo‘lmaydi.</translation>
+<translation id="1020105790073039189">Rasmlarni oʻqiy oladigan modelga oʻtasizmi?</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> rasmlarni oʻqiy olmaydi, biriktirilgan fayllaringiz esa rasmlarni qayta ishlashni talab qiladi. Ularni yuborish uchun bu suhbatni <ph name="VISION_MODEL"/> modeliga oʻtkazing. U butun suhbatni, jumladan oldingi xabarlarni ham oladi. Shuningdek, bekor qilib, rasmlarni oʻqiy oladigan boshqa modelni tanlashingiz mumkin. Agar rasmlarsiz yuborsangiz, Leo biriktirilgan fayllarni koʻra olmaydi.</translation>
+<translation id="830353068401992697">Oʻtish va yuborish</translation>
+<translation id="369110003363071587">Rasmlarsiz yuborish</translation>
 <translation id="7488762544858401571">Tahrirlangan</translation>
 <translation id="5604254791550001355">So'rovni tahrirlash</translation>
 <translation id="8115786586976830777">So'rovni nusxalash</translation>
@@ -2334,6 +2360,17 @@
 <translation id="8742658901413346500">Ushbu suhbat uzoq davom etdi va yaqinda Leo narsalarni unutishni boshlashi mumkin. Uzunroq suhbatlar uchun Premium modelga o'tishingiz mumkin yoki qayta tiklash uchun suhbatni tozalashingiz mumkin.</translation>
 <translation id="6495402307502950726">Suhbatni tozalash</translation>
 <translation id="903201991022343217">Yangi suhbat boshlash</translation>
+<translation id="8742207701089910775">Bu suhbatni ulashish</translation>
+<translation id="4014016095804982975">Suhbatingiz shifrlangan holda yuklanadi va faqat yaratilgan havola bilan shifrini yechish mumkin. Brave suhbatingizni ko‘ra olmaydi. Faqat siz va ushbu havolani ulashgan odamlaringiz ulashilgan suhbatingizning shifrini yechishi mumkin. Barcha ulashilgan suhbatlar 7 kundan so‘ng amal qilmaydi.</translation>
+<translation id="2796028253343262770">Ularni istalgan vaqtda topish yoki oʻchirish uchun <ph name="LINK_BEFORE"/>ulashishlaringizni boshqarishingiz<ph name="LINK_AFTER"/> mumkin.</translation>
+<translation id="1390174375123434798">Havola yaratish</translation>
+<translation id="8904787158537906492">Havola vaqtincha xotiraga nusxalandi</translation>
+<translation id="8271640637943225289">Ulashilgan suhbatlarni boshqarish</translation>
+<translation id="8560840376878438871">Havolaga ega boʻlgan har kim bu suhbatlarni ular muddati tugagunga qadar koʻrishi mumkin. Havola ishlamasligi uchun ulashilgan suhbatni oʻchiring.</translation>
+<translation id="4502471087710059721">Siz hech qanday suhbatni ulashmagansiz.</translation>
+<translation id="6181755214951367004">Ulashilgan suhbatni oʻchirish</translation>
+<translation id="3987993985790029246">Havolani nusxalash</translation>
+<translation id="5621789433179102273">Ulashilgan suhbatni oʻchirib boʻlmadi. Ulanishingizni tekshiring va qayta urinib koʻring.</translation>
 <translation id="8171760814579050200">Suhbatni qayta nomlash</translation>
 <translation id="402386227879573975">Butun suhbatni klipbordga nusxalash</translation>
 <translation id="5397794290049113714">Siz</translation>
@@ -2342,9 +2379,6 @@
 <translation id="4198859185714743678">Mantiqiy tahlil tugadi</translation>
 <translation id="6140948187512243695">Batafsil ma’lumotlarni ko‘rsatish</translation>
 <translation id="4881695831933465202">Ochish</translation>
-<translation id="1625889395409731085">Tashqi havola ochilsinmi?</translation>
-<translation id="4211063437291114749">Leo AI yangi varaqda veb-saytni ochmoqchi. Davom etishni xohlaysizmi?</translation>
-<translation id="5526001300821542157">Meni boshqa so'ramasdan havolalarni ochish</translation>
 <translation id="1243966363662220847">Javobga fikr bildirish</translation>
 <translation id="7417895556119762861">Javobni yoqtirish yoki yoqtirmaslik Leo'ni yaxshilash uchun Brave-ga reyting, suhbat, model, til, versiya va premium maqomini yuboradi. <ph name="LINK_BEFORE"/>Batafsil ma'lumot<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">Leo'ga xabar yuboring</translation>
@@ -2358,6 +2392,8 @@
 <translation id="4370698775470316661">Ushbu suhbat juda uzoq davom etdi va davom ettirilishi mumkin emas. Uzoq suhbatlar uchun aniqlikni saqlab qolishga imkon beradigan boshqa modellari mavjud bo'lishi mumkin.</translation>
 <translation id="4744144453035015075">Vebda qidirish</translation>
 <translation id="8548351747582087191">Uchun veb-qidiruv <ph name="SEARCH_TERMS"/>.</translation>
+<translation id="4395536726196773278">Ochilgan varaqlaringizda "<ph name="QUERY"/>" qidirilmoqda…</translation>
+<translation id="4724926708866789382">"<ph name="QUERY"/>" bo‘yicha hech qanday ochiq varaq mos kelmadi.</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/> yana…</translation>
 <translation id="8103700533980268469">Ushbu eslatmani yoping</translation>
 <translation id="3417835166382867856">Yorliqlarni qidirish</translation>
@@ -2377,13 +2413,13 @@
 <translation id="7821251979960635244">Siz suhbat boshlaganingizdan keyin suhbat tarixi bu yerda ko‘rinadi.</translation>
 <translation id="887511360213807449">Tarix o‘chirilgan</translation>
 <translation id="5380979378058584412">Leo bilan oldingi suhbatlaringizni ko‘rish uchun siz suhbat tarixini yoqishingiz kerak.</translation>
-<translation id="7348809809749151120">Tez • Qidiruv</translation>
 <translation id="3185367320601718531">Muloqot va matn yaratish</translation>
-<translation id="2793458212460902934">Tez • Qidiruv • Asboblar</translation>
 <translation id="8506027496671575183">Qidiruv • Ko‘rish • Asboblar</translation>
 <translation id="3184606955650139158">Tez • Qidiruv • Ko‘rish</translation>
 <translation id="7465032796278724624">NEAR AI TEE bilan tekshirilgan maxfiylik</translation>
 <translation id="8782867266498869301">Model vazifani bajarish uchun eng yaxshisiga o'zgartiriladi</translation>
+<translation id="7348809809749151120">Tez • Qidiruv</translation>
+<translation id="7711013627639951065">Tezkor • Qidiruv • Ko‘rish • Asboblar</translation>
 <translation id="3213834013136637671">Qidiruv • Ko‘rish</translation>
 <translation id="5276681919620506371">Qidiruv • Asboblar</translation>
 <translation id="7434375176361995333">Jami ma'lumotlar • Tez</translation>
@@ -2402,6 +2438,14 @@
 <translation id="9051226419897869406">Brave Leo bilan Maxfiy Suhbat</translation>
 <translation id="2414904697165579184">Javoblarni varaq(lar) kontenti asosida shakllantirish</translation>
 <translation id="8258324391302611485">Bu sahifa kontenti xabarlaringiz bilan birga Leo'ga yuboriladi.</translation>
+<translation id="443008484043213881">Vositalar</translation>
+<translation id="4343623396828510727">Bu saytlar Leo ushbu saytga va saytdan maʼlumot yuborish uchun foydalanishi mumkin boʻlgan vositalarni taqdim etadi. Agar bu suhbatda ushbu sayt koʻrishini istamaydigan maʼlumotlar boʻlsa, bu vositalarni biriktirmang yoki tasdiqlamang.</translation>
+<translation id="5021823940147712387">Vositalarni olib tashlash</translation>
+<translation id="8712279871321308580">Mavjud sayt vositalari</translation>
+<translation id="3690996226559605619">Mavjud vositalar (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">Ushbu sessiya uchun ruxsat berish</translation>
+<translation id="6240821072888636753">Har safar soʻrash</translation>
+<translation id="4290920330097335010">Hech qachon ruxsat berilmasin</translation>
 <translation id="318819763888864209">Barcha obunalar avtomatik yangilanadi, lekin yangilashdan oldinistalgan payt bekor qilinishi mumkin.</translation>
 <translation id="5091223967610958">Leo'ni yaxshilashga yordam berish uchun sahifada bo'lgan sahifa hosnamini (<ph name="HOST_NAME"/>) ulashing</translation>
 <translation id="8732450785281947197">Leo AI vositalari</translation>
@@ -2433,10 +2477,16 @@
 <translation id="9088751620363630236">Rasmga olish...</translation>
 <translation id="4250229828105606438">Skrinshot</translation>
 <translation id="7949596341600215809">Toʻliq sahifa skrinshoti</translation>
+<translation id="3024277805447899099">Rasmni oldindan koʻrish</translation>
+<translation id="6671495933530132209">Rasmni nusxalash</translation>
+<translation id="6864459304226931083">Rasmni yuklab olish</translation>
+<translation id="6323406350879995440">Varaqda ochish</translation>
+<translation id="7937103756031239024">Barcha fayllarni yuklab olish</translation>
 <translation id="6332876390231524389">Joriy varaq mazmuni</translation>
 <translation id="6397861830483632092">Ochiq varaqlar…</translation>
 <translation id="802080272588201037">Bukmarklar…</translation>
 <translation id="2716127283451902393">Tarix…</translation>
+<translation id="8888171900079152025">Ish maydoni papkasi</translation>
 <translation id="49269513399674318">Mikrofondan foydalanish</translation>
 <translation id="3895031624234442305">Moslashtirilgan modellari</translation>
 <translation id="4572010449071015143">Yangi suhbatni boshlash</translation>
@@ -2444,6 +2494,13 @@
 <translation id="6287023598025162715">Yangi suhbat</translation>
 <translation id="7230502562132448519">Suhbatlarni filtrlash</translation>
 <translation id="821070843380699990">Boshqa so'rov sinab ko'ring</translation>
+<translation id="241415280196701326">So‘nggi ish maydonlari</translation>
+<translation id="5388053981690151266">Ushbu ish maydonida yangi suhbat</translation>
+<translation id="8859000010726406494">Yaratilmoqda</translation>
+<translation id="9092594036947304891">Javob tayyor</translation>
+<translation id="6099995078885859116">Tasdiqlashingiz kutilmoqda</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Javobingiz tayyor</translation>
 <translation id="7097822247923237815">Vaqtinchalik chat</translation>
 <translation id="7481750859362986254">Ushbu suhbat tarixingizga saqlanmaydi va Leo'ning sozlamalari yoki eslab qolish funksiyalaridan foydalanilmaydi.</translation>
 <translation id="4238305333951712482">Xotira yangilandi: <ph name="MEMORY_CONTENT"/></translation>
@@ -2468,10 +2525,16 @@
 <translation id="8266605059880650542">Sahifaga oid baʼzi maʼlumotlarni keyinroq eslab qolish uchun yozib olish</translation>
 <translation id="5103625298494362646">Agent rejimi vosita qo‘llab-quvvatlaydigan modellar bilan ishlaydi. Mos bo‘lmagan modellar bu ro‘yxatdan yashiriladi.</translation>
 <translation id="3397808797783614750">AI avtomatik tarzda siz uchun saytlarni ko'rib chiqishini yoqish sizning maxfiyligingiz, moliyaviy holatingiz va onlayn aloqalaringiz uchun zararli va kutilmagan natijalarga olib kelishi mumkin. <ph name="LINK_BEFORE"/>Ko‘proq bilib oling<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI orqali ko'rish</translation>
 <translation id="4522025297473237294">Xavfsizlik ogohlantirishi</translation>
+<translation id="717245811623757038">Asbobdan foydalanish ruxsati so‘rovi</translation>
 <translation id="6077070599873946984">Brave AI uchun ruxsatingiz kerak: <ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI **<ph name="SITE_ORIGIN"/>** saytida **<ph name="TOOL_NAME"/>** ni bajarmoqchi</translation>
 <translation id="4163837693685963037">Ushbu operatsiya sizning so‘rovingizga nomuvofiq bo‘lishi mumkin deb baholandi:</translation>
+<translation id="5137568953923142260">Bir marta ruxsat berish</translation>
 <translation id="3927932062596804919">Rad etish</translation>
+<translation id="4191349941249805855">Vosita argumentlarini ko‘rsatish</translation>
+<translation id="7237059533128264835">Vosita argumentlarini berkitish</translation>
 <translation id="4569155249847375786">Tasdiqlangan</translation>
 <translation id="8200772114523450471">Davom etish</translation>
 <translation id="7607002721634913082">To‘xtatib qo‘yildi</translation>
@@ -2480,10 +2543,16 @@
 <translation id="7918928051723770926">Vazifa bajarildi</translation>
 <translation id="2113810663179257944">Kod bajarilishi</translation>
 <translation id="4838375634693651776">Sizning so'rovingizga yordam berish uchun kodni sandboxda ijro etish</translation>
+<translation id="6990975553143971265">Brauzer tarixingizda "<ph name="QUERY"/>" qidirilmoqda</translation>
+<translation id="8302511726757276645">Brauzer tarixingiz qidirilmoqda</translation>
+<translation id="6727762439034900202">Ish maydoni yaratilmoqda</translation>
+<translation id="261799307673205052">Ish maydoni</translation>
+<translation id="8410699755320690690">Brave AI brauzer tarixingizni qidirmoqchi. Qidiruv qurilmangizda mahalliy tarzda ishlaydi, shuning uchun toʻliq tarixingiz hech qayerga yuborilmaydi. Faqat mos keluvchi sahifalarning sarlavhalari, URL manzillari va indekslangan matn qismlari ushbu suhbatning bir qismi sifatida Brave AI ga yuboriladi.</translation>
 <translation id="4379566111233326721">Kod:</translation>
 <translation id="3542130965673205258">Chiqish:</translation>
 <translation id="6911817209337314910">Siz tanlashingiz uchun bir nechta variantlarni yaratmoqdaman</translation>
 <translation id="5382076391290708074">Varaqlaringizni atrofida o'tkazish</translation>
+<translation id="8717463977094156527">Bunga ruxsat berish barcha varaqlar va varaq guruhlaringizning **URL** va **Sarlavha**sini Brave AI’ga yuboradi, shuningdek Semantik tarix qidiruvi indeksingizda mavjud boʻlgan varaqlardagi **sahifa matnining qisqa parchalari**ni ham yuboradi hamda Brave AI’ga varaqlaringizni joylashtirishga ruxsat beradi. Bu ruxsat faqat ushbu suhbatga tegishli.</translation>
 <translation id="3862123464576147769">Buni tasdiqlash <ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/> va <ph name="TITLE_FORMAT_START"/>Sarlavha<ph name="TITLE_FORMAT_END"/>ni va barcha Varaqlar va Varaq Guruhlarining Sarlavhalarini Brave AI ga yuboring va Brave AI ni ularni atrofida o'tkazishga ruxsat berish. Ushbu ruxsat faqat ushbu suhbatga tegishli.</translation>
 <translation id="396165714586708444">Chuqur tadqiqot</translation>
 <translation id="577747221882855891">Qidiryapti: "<ph name="QUERY"/>"</translation>
@@ -2508,10 +2577,10 @@
 <translation id="3486480638399578250">Shaxsiy email manzilingizni maxfiy saqlang</translation>
 <translation id="7765422154906712751">Brave hisobingiz emailiga xabarlarni yuboradigan noyob va tasodifiy manzillar yarating hamda ularni istalgan vaqtda oʻchirib tashlang. Bu orqali haqiqiy email manzilingiz reklama beruvchilarga oshkor boʻlishining oldini olasiz.</translation>
 <translation id="71316462802471551">Elektron pochta taxalluslari</translation>
+<translation id="7901376755618482277">Email maydonlarida "Yangi taxallus" maslahatini koʻrsatish</translation>
 <translation id="6002159997868894136">Taxallusni nusxalash uchun bosing</translation>
 <translation id="8105770564756958406"><ph name="DOMAINS"/> tomonidan foydalanilgan</translation>
-<translation id="5006956315579221642">Haqiqiy email manzilingizni himoyalash uchun 5 tagacha shartli email yarating.</translation>
-<translation id="5663901348199429994">Sizning email manzillaringiz</translation>
+<translation id="6776324888261353420">Haqiqiy email manzilingizni himoyalash uchun <ph name="MAX_ALIASES"/> tagacha shartli email yarating.</translation>
 <translation id="9046133327037621173">Yangi email manzili</translation>
 <translation id="3768606658230902536">Shaxsiy emailingizni maxfiy saqlagan holda kiruvchi jildingizga yuboriladigan tasodifiy email manzilini yarating.</translation>
 <translation id="4452721050684632493">Taxallus chegarasiga yetildi</translation>
@@ -2553,6 +2622,10 @@
 <translation id="367191282389216837">Email Aliases xizmatidan noto‘g‘ri javob</translation>
 <translation id="7203490731644771170">Email Aliases xizmatida xato: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">Xatolik: Taxallus mavjud emas</translation>
+<translation id="1706715315466634757">Elektron pochta taxalluslari</translation>
+<translation id="7087933122203937032">Brave hisobingiz emailiga xabarlarni yuboradigan noyob va tasodifiy manzillar yarating hamda ularni istalgan vaqtda oʻchirib tashlang. Bu orqali haqiqiy email manzilingiz reklama beruvchilarga oshkor boʻlishining oldini olasiz.</translation>
+<translation id="8057865981284642090">Email taxalluslardan foydalanish uchun Brave hisobingizga kirgan boʻlishingiz kerak. Quyidagi tugmani bosib boshlang.</translation>
+<translation id="3000160751117721864">Homiylik qilingan saytlar nima?</translation>
 <translation id="8370801182970639038">Avtomatik (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Faol qidiruv tizimlari</translation>
 <translation id="8285901519864208412">Mukofotlar kartasini yashirish</translation>
@@ -2568,20 +2641,26 @@
 <translation id="9173319813356700250">YANGILIKLAR</translation>
 <translation id="6543799171249004861"><ph name="AUTHOR"/> surati</translation>
 <translation id="2361906291514218784">Leo AI</translation>
+<translation id="7978582287767542276">Yangi varaq sahifasidagi reklamalarni olib tashlash</translation>
 <translation id="466214682712474574">Balansingizni koʻrish uchun <ph name="PROVIDER"/> hisobingizga kiring.</translation>
 <translation id="8332875111286275890">Balansingizni koʻrish uchun tizimga kiring</translation>
 <translation id="5430001801813715388">MUKOFOTLAR</translation>
 <translation id="988042349921505128">Qidiruv va AI</translation>
 <translation id="2430295257226173518">Istalganini so'rang, hamma narsani toping...</translation>
-<translation id="167018310108390163">Yangi varaq sahifasini moslashtirish</translation>
+<translation id="4391352555758073798">Fon rasmlarini koʻrsatish</translation>
 <translation id="3500134717967948757">Yangi varaqlarda Leo AI vidjetini ko'rsatish</translation>
 <translation id="6851426306697017546">Soatni ko'rsatish</translation>
 <translation id="4844370919312937270">Yangi varaqlarda qidiruv vidjetini ko'rsatish</translation>
-<translation id="7328310113820087094"><ph name="LINK_BEGIN"/>Brave mukofotlari<ph name="LINK_END"/> orqali siz yangi varaq sahifasidagi reklamalarni koʻrib daromad olishingiz mumkin.</translation>
-<translation id="4100520468072294616">Yangi varaq sahifasidagi reklamalarni koʻrsatish</translation>
+<translation id="5088374130885640159"><ph name="REWARDS_LINK_BEGIN"/>Brave mukofotlari<ph name="REWARDS_LINK_END"/> orqali siz Yangi Varaq Sahifasidagi reklamalarni koʻrib daromad olishingiz mumkin. <ph name="LEARN_MORE_LINK_BEGIN"/>Batafsil<ph name="LEARN_MORE_LINK_END"/>.</translation>
+<translation id="7020410251711260841">Homiylik qilingan reklamalarni koʻrsatish</translation>
+<translation id="4983925687993168579">Statistika</translation>
 <translation id="5009354496127441090">Top saytlarni ko'rsatish</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">Yangi varaq sahifasidagi reklamalar Brave dan bepul foydalanishga yordam beradi. Agar siz <ph name="SITE_NAME"/> dan foydalansangiz, Brave missiyasini qoʻllab-quvvatlaysiz. Ularni istalgan vaqtda oʻchirib qoʻying. <ph name="LINK_BEGIN"/>Batafsil<ph name="LINK_END"/>.</translation>
+<translation id="5810241219736298115">Yangi varaq sahifasidagi reklamalar Brave dan bepul foydalanishga yordam beradi. Agar siz ulardan foydalansangiz, Brave missiyasini qoʻllab-quvvatlaysiz. <ph name="LINK_BEGIN"/>Batafsil<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIKA</translation>
+<translation id="1368293912421988271">Homiylik</translation>
+<translation id="149263073689134304">Homiylik reklamalari bilan Brave'ning mustaqil, foydalanuvchini birinchi o'ringa qo'yuvchi Web qurish missiyasini qo'llab-quvvatlashga yordam bering. Biz reklama samaradorligini sizni aniqlamasdan, maxfiy tarzda o'lchaymiz. <ph name="LINK_BEGIN"/>Batafsil/Voz kechish tanlovlari<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Brave Talk bilan shifrlangan video chaqiruvlar</translation>
 <translation id="2671474274417808910">Maxfiylik-birinchi qo'ng'iroqlar</translation>
 <translation id="2100665198270190500">SUHBAT</translation>
@@ -2598,6 +2677,7 @@
 <translation id="8814357473522731680">Texnologiya muallifi</translation>
 <translation id="7143207342074048698">Ulanmoqda</translation>
 <translation id="1202549130170287307">Ulanish uzilmoqda</translation>
+<translation id="4989542687859782284">Mavjud emas</translation>
 <translation id="8941703009412168350">BRAVE VPN</translation>
 <translation id="6303294677342628402">Qalqonlar</translation>
 <translation id="8458987127502506209">Brave Qalqon funksiyasini yoqish</translation>
@@ -2631,9 +2711,9 @@
 <translation id="9204041448536398473">Global Shield sozlamalari</translation>
 <translation id="2108334320919763866">Global standartlar</translation>
 <translation id="1896472873031845605">Global sozlamalar</translation>
-<translation id="8324318899000695659">Elementlarni bloklash</translation>
 <translation id="7205939464631857223">Bloklangan barcha elementlarni tozalash</translation>
 <translation id="3440043456924990296">Tashkilot tomonidan boshqariladigan sozlamalar</translation>
+<translation id="5039804452771397117">Ruxsat</translation>
 <translation id="7053983685419859001">Bloklash</translation>
 <translation id="5716230673298034837">Hammasiga ruxsat</translation>
 <translation id="5279600392753459966">Hammasini bloklash</translation>
@@ -2689,6 +2769,21 @@
 <translation id="7586067492365979844">Brave Qalqonlar yangi bosh va dizayniga ega. U sayt ma'lumotlari bilan birlashtirilgan bo'lib, bir masofani o'z ichiga oladi.</translation>
 <translation id="9114542678887529043">Brave Qalqonlar yangi bosh va dizayniga ega. Manzil satrida sayt belgisini bosish orqali unga kirish.</translation>
 <translation id="4242533952199664413">Sozlamalarni ochish</translation>
+<translation id="3616113530831147358">Audio</translation>
+<translation id="7972837668077967426">Canvas</translation>
+<translation id="2182250753201267390">Qurilma xotirasi</translation>
+<translation id="1217374757325197995">Event Source Pool</translation>
+<translation id="1823768272150895732">Shrift</translation>
+<translation id="436315497893815819">Hardware Concurrency</translation>
+<translation id="7846634333498149051">Klaviatura</translation>
+<translation id="5302048478445481009">Til</translation>
+<translation id="7986250835989845763">Media qurilmalar</translation>
+<translation id="4267171000817377500">Plaginlar</translation>
+<translation id="3441653493275994384">Ekran</translation>
+<translation id="1772612984983840854">Nutq sintezi</translation>
+<translation id="1167475333911019229">USB qurilma seriya raqami</translation>
+<translation id="6897140037006041989">User Agent</translation>
+<translation id="6433005682384591812">Web Sockets Pool</translation>
 <translation id="6294662480095808915">Maxfiylik. Standart orqali.</translation>
 <translation id="4366423156486478559">Har bir bosgan havolangizda Brave himoyasini oling. Faqat Brave'ni standart sifatida o'rnating va brauzer qiling. Xavfsiz.</translation>
 <translation id="3830912418080848377">Sozlamalarni import qilish</translation>
@@ -2717,38 +2812,87 @@
 <translation id="6764845498618413165">Batafsil.</translation>
 <translation id="7818938154803162778">Albatta, yordam beraman</translation>
 <translation id="7207456302801184289">Brave brauzeriga xush kelibsiz</translation>
+<translation id="5341040774109629148">Eng yaxshi brauzer tajribasiga tayyorlaning</translation>
+<translation id="6124979241984215095">Kuzatilmasdan internetdan foydalaning. Brave sizni trekerlar, reklamalar va fingerprintingdan avtomatik ravishda himoya qiladi.</translation>
+<translation id="8722651357687610395">Brave'ni birlamchi qilib sozlash</translation>
+<translation id="6385063238068436833">Boshidan boshlash</translation>
+<translation id="2601678491007820794">Eski brauzeringizdan hamma narsani import qiling va o‘tishni uzluksiz qiling.</translation>
+<translation id="5291297136536006359">Buni keyinroq Brave sozlamalarida ham qilishingiz mumkin.</translation>
+<translation id="701087249209337256">Eski brauzer kontentingizni olib keling</translation>
+<translation id="142389341645668510">Brave ni moslashtirish</translation>
+<translation id="112005628409144325">Oʻzingiz afzal koʻrgan varaq tartibi va rang rejimlari bilan brauzer tajribangizni shaxsiylashtiring.</translation>
+<translation id="4428982101636000516">Brave bilan qidiring yoki URL kiriting</translation>
+<translation id="7376367936988732808">Varaq tartibi</translation>
+<translation id="4734965478015604180">Gorizontal</translation>
+<translation id="490375751687810070">Vertikal</translation>
+<translation id="6278428485366576908">Mavzu</translation>
+<translation id="6965978654500191972">Qurilma</translation>
+<translation id="1807246157184219062">Yorug'</translation>
+<translation id="2414886740292270097">Qorong'u</translation>
+<translation id="1297301331745007533">Kulrang (Sukutboʻyi)</translation>
+<translation id="7463724872882590240">Oldingi brauzeringizni tanlang</translation>
+<translation id="6091623542030502746">Nimani import qilmoqchisiz?</translation>
+<translation id="4740018245743691625">Import natijalari</translation>
+<translation id="5418312173593538711">Kontentingiz import qilinmoqda</translation>
+<translation id="6865313869410766144">Avtomatik toʻldirish forma maʼlumotlari</translation>
+<translation id="6786747875388722282">Kengaytmalar</translation>
+<translation id="5869522115854928033">Saqlangan parollar</translation>
+<translation id="4692623383562244444">Qidiruv tizimlari</translation>
+<translation id="4820229477869533192">Asosiy asboblar panelida sukutboʻyi koʻrsatilishini istagan funksiyalarni tanlang. Ularni keyinroq har doim Sozlamalarda koʻrsatishingiz yoki yashirishingiz mumkin.</translation>
+<translation id="3723975047960999626">Brauzeringizga oʻrnatilgan aqlli AI yordamchisi. Savollar bering, sahifalarni qisqacha bayon qiling, yangi kontent yarating va koʻp narsalar.</translation>
+<translation id="108658397513441308">Web3 hamyoni</translation>
+<translation id="277626258870089521">Brauzeringizni Web3 uchun kuchaytiruvchi xavfsiz, oʻrnatilgan kripto hamyoni.</translation>
+<translation id="9019025288391074918">Kontent yaratuvchilarni qoʻllab-quvvatlang va Brave da koʻrgan reklamalaringiz uchun tokenlar oling.</translation>
+<translation id="3163354572023395604">IP manzilingizni yashiring, joylashuvingizni niqoblang va sevimli kontentingizga yoʻlda kirish imkoniga ega boʻling.</translation>
+<translation id="5561552922279152819">Biz bilan yaxshiroq internetni yarating</translation>
+<translation id="2888496576732880897">Brave Qidiruvining o‘sishiga yordam bering</translation>
+<translation id="3929158593488526786">Indeksni kengaytirish va qidiruv natijalarini yaxshilashga yordam berish uchun Web Discovery Project loyihasiga qoʻshiling.</translation>
+<translation id="3772776117136934611">Brauzerni yaxshilashimizga yordam bering</translation>
+<translation id="9171227192121024771">Brave foydalanuvchilarining qaysi funksiyalarni ishlatayotgani haqidagi maxfiy va anonim mahsulot axborotini yuborish</translation>
+<translation id="5298784657468199167">Xira hisobotlarini yuboring</translation>
+<translation id="6718362830686703942">Ilova ishdan chiqqan yoki qotib qolganida diagnostika hisobotlarini yuborish.</translation>
+<translation id="8012286900922253352">Bu shaxsiy koʻrsatkichlarni yoqib, Brave ni yaxshilashga va yaxshiroq mahsulotlar yaratishga yordam bering.</translation>
+<translation id="6058364846991826201">Bu tanlashlarni istalgan vaqtda Brave sozlamalarida <ph name="SETTINGS_LINK"/> da oʻzgartirishingiz mumkin. Bizning toʻliq <ph name="PRIVACY_POLICY_LINK_BEGIN"/>Maxfiylik Siyosatimizni<ph name="PRIVACY_POLICY_LINK_END"/> oʻqing.</translation>
+<translation id="6871397658902960384">Ko‘rishni boshlash</translation>
 <translation id="4988030440045495002">Ultra qorong‘i mavzu</translation>
 <translation id="2422927186524098759">Yon panel</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">Asboblar paneli</translation>
 <translation id="6225572914528673855">Manzil maydoni</translation>
 <translation id="6821966107067356137">RSS feed qo‘shish</translation>
 <translation id="2478076885740497414">Ilova o'rnatish</translation>
 <translation id="8293206222192510085">Xatcho‘p qo‘shish</translation>
-<translation id="1010029336854254368">Ulashish Menyusi</translation>
 <translation id="7758460733045216901">Bukmarklar paneli</translation>
+<translation id="9124418807119853058">Vertikal varaqlar almashtirish tugmasi</translation>
 <translation id="958268166261124668">Brave VPN: Ulandi</translation>
 <translation id="6021669293402055982">Brave VPN: Uzildi</translation>
 <translation id="3541307549916475335">Brave VPN Panel UI</translation>
 <translation id="2325196879156848326">Ulanmadi</translation>
+<translation id="6246488334766115273">Ulanish mavjud emas</translation>
 <translation id="745054660363064771">Serverga ulanib bo‘lmadi</translation>
 <translation id="3936826714240735937">Boshqa serverni tanlang</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> <ph name="REGION_NAME"/> serveriga ulana olmadi. Iltimos, qayta urinib koʻring yoki boshqa mamlakatni tanlang.</translation>
-<translation id="5753795690521538679">7 kunlik bepul sinovni boshlash</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> mavjud emas. Agar muammo davom etsa, Brave’ni qayta oʻrnating yoki texnik yordam jamoamizga murojaat qiling.</translation>
+<translation id="1776533911621317363">7 kunlik bepul sinovingizni boshlang</translation>
 <translation id="3357036723290257445">Allaqachon Brave VPN sotib olganmisiz?</translation>
 <translation id="8652175077544655965">Sozlamalarni yoping</translation>
 <translation id="5908163815855240493">Asosiyga o'tish</translation>
 <translation id="7805768142964895445">Holat</translation>
 <translation id="5747552184818312860">Muddati tugaydi</translation>
 <translation id="8421945428836418371">Avtomatik qayta ulanish</translation>
+<translation id="803155888130637182">LAN trafigiga ruxsat berish</translation>
+<translation id="312469806219696524">Uy yoki ofis tarmog'ingizdagi qurilmalarga, masalan, printerlar yoki umumiy papkalarga ulanish imkonini beradi.</translation>
 <translation id="1775187768313123375">Aqlli proksi marshrutlash</translation>
 <translation id="1729266073247927443">Aqlli proksi marshrutlash mavjud</translation>
 <translation id="8416695199565594645">Trafikni maxsus proksi serverlar orqali yo'naltirishni ta'minlaydi, bu esa odatda cheklangan tarkib/saytlarga yoki uchinchi tomon xizmatlariga kirish imkonini beradi.</translation>
 <translation id="434523916398030617">Texnik yordam bilan bogʻlanish</translation>
 <translation id="1116694919640316211">Haqida</translation>
-<translation id="2044418816479192294">Dunyoning turli joylaridagi yuzlab serverlar</translation>
-<translation id="7410504850864021600">Yuqori aloqa tezliklari</translation>
-<translation id="2422309687188612485">Bitta tarif bilan 10 tagacha qurilmani himoyalang</translation>
+<translation id="8998067240267949220">Sevimli kontentingizga cheklovlarsiz kiring</translation>
+<translation id="8666111144393179185">Dunyoning turli joylaridagi yuzlab serverlar</translation>
+<translation id="8881997962573369342">IP manzilingizni oson berkiting va joylashuvingizni almashtiring</translation>
+<translation id="1513801084412881009">Yuqori aloqa tezliklari</translation>
+<translation id="6434859410115379558">Jurnal saqlanmaydi, mustaqil auditdan o‘tgan</translation>
+<translation id="4886431881864826294">Bitta obuna desktop, Android va iOS bo‘yicha 10 ta qurilmani qamrab oladi</translation>
+<translation id="3649011006120934011">Majburiyatsiz, istalgan vaqtda bekor qiling</translation>
 <translation id="1693568075761612600">Yordam soʻrovi chiptasini yaratishda xatolik yuz berdi, ulanishni tekshiring.</translation>
 <translation id="1407707415819020643">Serveringizni tanlang</translation>
 <translation id="7406947191797765434"><ph name="CITY_COUNT"/> shahar - <ph name="SERVER_COUNT"/> server</translation>
@@ -2819,6 +2963,7 @@ Sizni ulanishga tayyorlaylik!</translation>
 <translation id="8048263175525832621">Brave VPN - Uzildi</translation>
 <translation id="1498770726476841108">Hisobni boshqarish</translation>
 <translation id="6825718953004242472">Belgini olib tashlash</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">Kuchaytirilgan maxfiylik va xavfsizlik.</translation>
 <translation id="3287942014983548982">Mana shu yerdan oching</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/>, hozirda ochiq,
@@ -2827,6 +2972,7 @@ Sizni ulanishga tayyorlaylik!</translation>
 <translation id="451189393813405346">Leo'dan soʻrang</translation>
 <translation id="1602850501393095406">Tanlang ↑ to'ldirish</translation>
 <translation id="8367705492654390392">Istalgan narsani so‘rang</translation>
+<translation id="7244061187185055290">Nimani qidirayotganingizni bir necha so'z bilan tasvirlab bering</translation>
 <translation id="8525248723479742219">Keyinroq ijro etish</translation>
 <translation id="1751249301761991853">Shaxsiy</translation>
 <translation id="1122068467107743258">Ish</translation>
@@ -2847,18 +2993,149 @@ Sizni ulanishga tayyorlaylik!</translation>
 <translation id="5816720995022674532">Origin Linux qurilmalarida bepul foydalanish uchun mavjud, lekin Brave-ni biznes sifatida qo'llab-quvvatlashni xohlasangiz <ph name="BEGIN_LINK"/>sotib olishga mumkin<ph name="END_LINK"/>. Sotib olish Android, iOS, macOS va Windows qurilmalarida Origin-dan foydalanish imkonini ham beradi.</translation>
 <translation id="3065220545261045367">Brave-ni Origin-ni sotib olish orqali qo'llab-quvvatlang</translation>
 <translation id="2069499076031488636">Linux-da Brave Origin bilan bepul davom etish</translation>
+<translation id="6820590295368504396">SKU xizmatiga ulanib boʻlmadi</translation>
+<translation id="2525146368601152300">Sotib olish IDsi boʻsh</translation>
+<translation id="7858444547014304753">Notoʻgʻri sotib olish IDsi</translation>
+<translation id="2016076837307423164">Maʼlumotlarni olib boʻlmadi</translation>
+<translation id="3890481923176188801">Sotib olish topilmadi</translation>
+<translation id="1597517810257794849">Brave Qalqonlar xulosasi</translation>
+<translation id="6527203443168158308">Brave Qalqonlar xulosangiz tayyor!</translation>
+<translation id="7740269428140034641"><ph name="MONTH_YEAR"/> dan beri Brave Qalqonlar uchinchi tomon reklamalari va kuzatuvchilarni bloklab, sizni himoya qilib kelmoqda</translation>
+<translation id="4435992432129519269">Bu <ph name="DAYS"/> davomida xotirjam brauzerdan foydalanish degani!</translation>
+<translation id="2690057392846590355">Brave Qalqonlar uchinchi tomon reklamalari va kuzatuvchilarni bloklab, sizni himoya qiladi</translation>
+<translation id="4884981877882378842">Xulosa ma'lumotlaringiz haqida</translation>
+<translation id="5115525904151228340">ta reklama va treker bloklandi</translation>
+<translation id="6324794422329272807">Ularning har biri sizni kuzatmoqchi, profilingizni tuzmoqchi yoki sizga xalaqit bermoqchi edi, lekin hech biri bunga erisha olmadi</translation>
+<translation id="8907201353862732694">kutish vaqti tejaldi</translation>
+<translation id="7185713382620185902">Vaqtingiz sizni qidirib kelganlarga emas, o'zingiz izlagan narsaga sarflandi</translation>
+<translation id="1751346303675532075">ma'lumot tejaldi</translation>
+<translation id="2969277568375686523">Har bir reklama trafik sarflaydi, sizning trafigingiz esa aynan o'zingiz xohlagan narsaga ketdi</translation>
+<translation id="607361999174882709">Brave brauzerda nimalar ko'rganingizni hech qachon bilmaydi. Bu taxminiy hisob-kitoblar faqat qurilmangizda saqlanadi.</translation>
+<translation id="231099825924183065">X da joylash</translation>
+<translation id="5917543368595659622">Reddit da joylash</translation>
+<translation id="7593571244416615643">Rasmingizni nusxalaymiz, uni postingizga qo'yishingiz mumkin bo'ladi.</translation>
+<translation id="8539624905858785076">Rasmni nusxalab bo'lmadi. Uning o'rniga yuklab oling.</translation>
+<translation id="6381093333392985514">Brave men uchun <ph name="BLOCKED"/> ta reklama va kuzatuvchini blokladi, bu <ph name="TIME_SAVED"/> vaqt va <ph name="DATA_SAVED"/> trafikni tejadi. <ph name="HASHTAG"/>. Siz ham sinab ko'ring:</translation>
+<translation id="6826437818303194402">Brave men uchun <ph name="BLOCKED"/> ta reklama va kuzatuvchini blokladi</translation>
+<translation id="3981082468100234281">Mening Brave xulosam</translation>
+<translation id="7469812725309524274"><ph name="MONTH_YEAR"/> dan beri</translation>
+<translation id="1005486315445940267">Brave'ni brave.com saytidan yuklab oling</translation>
+<translation id="2943400156390503548">Slaydlar</translation>
+<translation id="6839011575209473747"><ph name="COUNT"/> tadan <ph name="NUMBER"/>-slayd</translation>
+<translation id="1293859590569326814">Hozircha xulosa chiqarish uchun hech narsa yo'q</translation>
+<translation id="8906328741446243630">Brave hozircha ko'p narsani bloklagani yo'q. Bir muddat internetda kezing va Qalqonlar siz uchun nima qilganini ko'rish uchun qaytib keling.</translation>
+<translation id="9045581292218513357">Bu pianinodagi klavishlardan ko'proq reklama</translation>
+<translation id="6974727000749313705">Bu to'liq bir dasta qog'oz, har bir varaqda bittadan reklama</translation>
+<translation id="7846498484251570687">Bu ming dona qog'oz turna, Yaponiyada orzu qilish uchun yetarli</translation>
+<translation id="2434726204808465716">Bu tungi osmonda ko'ra oladigan barcha yulduzlardan ko'proq</translation>
+<translation id="8677873140826691243">Bu 68 yillik umrning har bir kuni uchun bittadan</translation>
+<translation id="6227348687076790638">Bu boshingizdagi har bir tola soch uchun bittadan</translation>
+<translation id="3287289684488655844">Bu dunyodagi eng katta stadionning deyarli barcha o'rindiqlari soniga teng</translation>
+<translation id="1966147410421897923">Bu taxminan bir haftalik nafaslar soniga teng</translation>
+<translation id="496758040773230218">Bu so'nggi 20 yilning har bir soati uchun bittadan</translation>
+<translation id="4337152537854285085">Bu Finlyandiyadagi barcha ko'llardan ko'proq (Finlyandiyada esa ko'llar juda ko'p)</translation>
+<translation id="4963019914165114841">Bu 5 kg li xaltadagi guruchning har bir donasiga teng</translation>
+<translation id="6348050699332696649">Bu Shvetsiyadagi barcha orollardan ko'proq (Shvetsiyada orollar yer yuzidagi boshqa har qanday davlatdagidan ko'p)</translation>
+<translation id="3071610868903345321">Bu Indy 500 tomoshabinlarining to'liq soni, dunyodagi eng katta bir kunlik sport tadbiri</translation>
+<translation id="3384736083564281908">Bu Yerdagi ma'lum bo'lgan har bir o'simlik turi uchun bittadan</translation>
+<translation id="7743656085003222066">Bu har bir reklama uchun bir kilometr (Oygacha yetib borish uchun yetarli)</translation>
+<translation id="7530730584118445417">Bu har bir reklama uchun bir kilogramm, Xalqaro kosmik stansiyadan ham og'irroq</translation>
+<translation id="3939410155694318482">Bu "Urush va tinchlik" asaridagi deyarli har bir so'zga to'g'ri keladi</translation>
+<translation id="8358697632864452273">Bu Oksford ingliz tili lug'atidagi so'zlar soniga teng</translation>
+<translation id="5571305807913904637">Bu bir haftadagi har bir yurak urishiga to'g'ri keladi</translation>
+<translation id="5579833340517085586">Bu har bir reklama uchun bir kilometr (Oygacha borib qaytishga yetadi)</translation>
+<translation id="7501366198939721328">Bu Shekspir yozgan har bir so'zga deyarli teng</translation>
+<translation id="1456594665581376412">Bu HD ekrandagi har bir pikselga deyarli teng</translation>
+<translation id="2525716261810784860">Bu soniyasiga bitta reklama hisobida ketma-ket 11 kun sanash degani</translation>
+<translation id="602559126470298108">Bu Sidney Opera teatri yelkanlaridagi barcha plitkalardan ham ko'p</translation>
+<translation id="3153639327269683085">Bu Golden Gate ko'prigining ikkala minorasidagi barcha parchin mixlar soniga teng</translation>
+<translation id="5932641238617513772">Bu eng uzun roman bo'lgan «Yo'qolgan vaqt izidan» asaridagi barcha so'zlar soniga teng</translation>
+<translation id="4718975759821064361">Bu Serengeti bo'ylab Buyuk ko'chishdagi barcha gnu antilopalari soniga teng</translation>
+<translation id="603654778693895576">Bu Barselonada yashovchi har bir kishiga bittadan to'g'ri keladi</translation>
+<translation id="5383502542328946675">Bu Gizadagi Buyuk piramidada ishlatilgan toshlar soniga deyarli teng</translation>
+<translation id="5005362119544844580">Bu aynan bitta televizion reklamani tomosha qilib o'tirishdan qutulganingiz demak</translation>
+<translation id="1693337562644712684">Bu hech bo'lmaganda bir marta tishlaringizni to'g'ri yuvishga yetadi</translation>
+<translation id="1763815414430408209">Bu french-press qahvasini boshidan oxirigacha tayyorlash vaqti</translation>
+<translation id="2407596578797740219">Bu qisqa uyqu uchun yetarli vaqt, boring, mizg'ib oling</translation>
+<translation id="8217725244629244987">Bu diqqatni jamlash uchun to'liq bitta Pomodoro sikli</translation>
+<translation id="6977838567113347038">Bu bir soatlik yoga mashg'uloti, namaste</translation>
+<translation id="4147038589415996449">Bu to'liq 90 daqiqalik futbol o'yini</translation>
+<translation id="158321874624558225">Bu titrlari bilan birga butun bir film</translation>
+<translation id="3171377253733315701">Bu qisqa masofali parvoz, bir aeroportdan ikkinchisigacha</translation>
+<translation id="2827741487657810958">Bu sekin pishirilgan sho'rvani boshidan oxirigacha tayyorlash vaqti</translation>
+<translation id="853295293393920685">Bu xamirturushdan non yopish, xamir ko'tarilish vaqti bilan birga</translation>
+<translation id="1004485059175412945">Bu to'liq 18 lunkali golf o'yini</translation>
+<translation id="5719123152692630672">Bu o'rtacha tezlikda marafon masofasini bosib o'tish vaqti</translation>
+<translation id="1969185263998355368">Bu Uimbldonning eng uzoq davom etgan finalidan ham uzoq</translation>
+<translation id="8684383984893273025">Bu Fuji tog'i cho'qqisiga chiqish vaqti</translation>
+<translation id="5924289301323663242">Bu Nyu-Yorkdan Londonga parvoz vaqti</translation>
+<translation id="220362675409106521">Bu to'yib uxlangan tun</translation>
+<translation id="3159531662395695204">Bu «Uzuklar hukmdori» kinotrilogiyasining barcha qismlari</translation>
+<translation id="5655594403778275903">Bu kirish qismlarini o'tkazib yubormasdan, 10 qismli to'liq bir mavsum</translation>
+<translation id="3388806602672635803">Bu 12 soatlik to'liq ish smenasi</translation>
+<translation id="7830782014513518501">Bu o'rtacha tezlikdagi Ironman triatloni</translation>
+<translation id="8112693810624718176">Bu mushukning kunlik uyqu jadvali</translation>
+<translation id="4668588238427629225">Bu Vagnerning «Nibelung uzugi» silsilasidagi to'rtala opera</translation>
+<translation id="3704545821610725721">Bu dunyodagi eng uzun to'xtovsiz parvoz</translation>
+<translation id="8505035986259394626">Bu yangi ko'nikmaning asoslarini o'rganish uchun yetarli</translation>
+<translation id="498694198994218935">Koala bir kunda shuncha uxlaydi</translation>
+<translation id="5856080379736729049">Radiosignal Voyager 1 ga shuncha vaqtda yetib boradi</translation>
+<translation id="5320160216816356177">Bu Marsdagi to'liq bir sutka</translation>
+<translation id="1483489262539510329">Bu dam olishlarni hisobga olganda ham 100 km piyoda yurish uchun yetarli</translation>
+<translation id="6484843907796703401">Bu «Uzuklar hukmdori»ni boshidan oxirigacha o'qib chiqish</translation>
+<translation id="4339304541896324729">Bu odamlarni Oyga qo'ndirgan kompyuterning xotirasidan ham ko'p</translation>
+<translation id="8865135238581070775">Bu to'liq bir disket (ota-onangizdan so'rang)</translation>
+<translation id="1249722515253086408">Bu butun bir qo'shiq</translation>
+<translation id="3514591532903666971">Bu to'liq albom, birortasini o'tkazmasdan</translation>
+<translation id="4623094615984680179">Bu to'liq bir CD-ROM, ularga yozganingiz esingizdami?</translation>
+<translation id="4907102046711959728">Bu bir soatlik striming video</translation>
+<translation id="3274662616564832703">Bu Windows XP ni o'rnatish uchun yetarli</translation>
+<translation id="3287527818550171426">Bu Habbl kosmik teleskopining bir kunlik ma'lumotlari</translation>
+<translation id="4829397751264656861">Bu bir soatlik HD video qo'ng'iroq, uni elektron xat bilan ham hal qilsa bo'lardi</translation>
+<translation id="6655577269887585812">Bu sizning butun genomingiz, harfma-harf yozilgan</translation>
+<translation id="7945925231628802939">Bu taxminan 1000 ta telefon surati, juda puxta o'tgan bir ta'til</translation>
+<translation id="1616594479194849858">Bu butun bir film, popkorn sizdan</translation>
+<translation id="6802033850537993825">Bu birinchi iPodning o'zi: cho'ntagingizda 1000 ta qo'shiq</translation>
+<translation id="620883899462257887">Bu butun bir Linux o'rnatish tasviriga teng</translation>
+<translation id="7054727553411890670">Bu bir soatlik 4K striming</translation>
+<translation id="5879182366165117173">Bu birinchi iPhone'dagi butun xotira hajmi</translation>
+<translation id="2282875203981150280">Bu SD sifatidagi 10 seriyali to'liq mavsum</translation>
+<translation id="7954562209409372211">Bu birorta ham takrorlanmaydigan bir haftalik musiqa</translation>
+<translation id="4205997318004479166">Bu 4K formatidagi ikki soatlik film</translation>
+<translation id="5280088023831496157">Bu bepul Google akkauntiga sig'adigan barcha narsa</translation>
+<translation id="5526068413468035748">Bu to'liq Kindle: minglab kitoblar</translation>
+<translation id="4237446067413104917">Bu o'rtacha smartfon uchun bir oylik mobil trafik</translation>
+<translation id="3331754555276848252">Bu inglizcha Vikipediyaning deyarli barcha matni</translation>
+<translation id="2433789487830518533">Bu HD sifatda striming qilingan to'liq "Uzuklar hukmdori" film trilogiyasi</translation>
+<translation id="4252804940910585434">Bu zamonaviy video o'yinning bor-yo'g'i bitta yangilanishi, jiddiy aytyapmiz</translation>
+<translation id="8345870985050303223">Bu birinchi Nintendo Switch'dagi butun xotira hajmi</translation>
+<translation id="1301385220243628108">Bu 12 soatlik HD marafon, dam olish kunlari rejasi tayyor</translation>
+<translation id="2887899798880693126">Bu taxminan 10 000 ta telefon surati, yillar davomidagi galereya</translation>
+<translation id="1390316644084257473">Bu ekstremal kameradan to'g'ridan-to'g'ri olingan bir soatlik 4K video</translation>
+<translation id="6694790227880525876">Bu Jeyms Uebb kosmik teleskopining deyarli bir kunlik ma'lumotlari</translation>
 <translation id="5713644099811900409">Brave hisob</translation>
 <translation id="2906576968270573525">Brave hisobiga kirish yoki uning ro'yxatdan o'tishni yarating</translation>
 <translation id="6972754398087986839">Boshlash</translation>
 <translation id="5378207817582281342">Deyarli tayyor!</translation>
 <translation id="3750210661641549834">Hisobingizni yaratish uchun email manzilingizni tasdiqlang.</translation>
-<translation id="4129813507847680661">Roʻyxatdan oʻtish kodini kiriting</translation>
+<translation id="4351175281479794167">Tasdiqlash kodini kiriting</translation>
 <translation id="1672793037892810340">Sizga kiritishingiz kerak boʻlgan kodli email yuborilgan boʻlishi kerak.</translation>
-<translation id="4821255729182569254">Tasdiqlash emailini qayta yuborish</translation>
 <translation id="5837679375142747484">Email koʻrinmayaptimi? Spam jildingizni tekshiring yoki uni <ph name="BEGIN_LINK"/>qayta yuboring<ph name="END_LINK"/>.</translation>
-<translation id="1080588816740959885">Email koʻrinmayaptimi? Spam jildingizni tekshiring yoki uni qayta yuboring.</translation>
 <translation id="1020730839570724178">Roʻyxatdan oʻtishni bekor qilish</translation>
+<translation id="7155125570724238786">Parolingizni tiklash uchun email manzilingizni tasdiqlang.</translation>
+<translation id="816074628631172140">Email manzilingiz tasdiqlandi. Parolni tiklashni yakunlash uchun yangi parol oʻrnating.</translation>
+<translation id="7543374051303238869">Yangi parol oʻrnatish</translation>
+<translation id="8378209932853841849">Parol tiklashni bekor qilish</translation>
+<translation id="4405566535206792621">Parolingizni oʻzgartirish uchun email manzilingizni tasdiqlang.</translation>
+<translation id="3135333563420939059">Email manzilingiz tasdiqlandi. Parolni oʻzgartirishni yakunlash uchun yangi parol oʻrnating.</translation>
+<translation id="4227581348172626540">Parol oʻzgartirishni bekor qilish</translation>
+<translation id="7967687455715421528">Parolni oʻzgartirib boʻlmadi</translation>
+<translation id="7413006094063730650">Hisobni oʻchirish</translation>
 <translation id="4869737930995549965">Chiqish</translation>
+<translation id="4424262960694990728">Harakat talab qilinadi</translation>
+<translation id="847260521336960132">Hisob maʼlumotlari</translation>
+<translation id="5399593843842221768">Brave hisobingiz haqidagi shaxsiy maʼlumotlar.</translation>
+<translation id="3423244189894451567">Boshlash - Akkaunt</translation>
 <translation id="5538654494923870167">Brave hisobingiz bilan ishni boshlang</translation>
 <translation id="1544145635547515689">Brave hisobini yaratish</translation>
 <translation id="3828644479849256404">Hisobingiz bormi? Kiring</translation>
@@ -2872,16 +3149,23 @@ Sizni ulanishga tayyorlaylik!</translation>
 <translation id="5486261815000869482">Parolni tasdiqlang</translation>
 <translation id="7345706641791090287">Parolingizni tasdiqlang</translation>
 <translation id="7114054701490058191">Parollar mos kelmadi</translation>
+<translation id="4277028893293644418">Parolni tiklash</translation>
+<translation id="9033485352495162741">Tasdiqlash muvaffaqiyatli. Endi istagan yangi parolingizni kiriting:</translation>
+<translation id="808894953321890993">Parolni oʻzgartirish</translation>
 <translation id="1293857704520741614">Hisobingizga kiring</translation>
 <translation id="118617366439356381">Parolingizni unutdingizmi?</translation>
-<translation id="5183159033908953146">Brave hisobi email manzilingizni tasdiqlang va parolingizni tiklash uchun havola olasiz. Havola faqat 30 daqiqa davomida amal qiladi.</translation>
-<translation id="3997368361371298873">Ogohlantirish: ushbu qurilmaga kirmaganingiz uchun parolni tiklash serverdagi <ph name="BEGIN_BOLD"/>barcha maʼlumotlaringizni oʻchiradi<ph name="END_BOLD"/>. Agar kirgan boshqa qurilmangiz boʻlsa, parolni tiklash oʻrniga oʻsha qurilmadan parolni oʻzgartiring.</translation>
+<translation id="5636406393070713097">Brave hisobi email manzilingizni tasdiqlang va parolingizni tiklash uchun kod olasiz. Kod faqat 15 daqiqa davomida amal qiladi.</translation>
 <translation id="3674472551471103443">Parolingizni tiklang</translation>
 <translation id="2755539422340788311">Emailingizni tasdiqlang</translation>
 <translation id="6641436078676327508">Sizga qisqa kodli email yuborilgan boʻlishi kerak. Davom etish uchun uni shu yerga kiriting.</translation>
 <translation id="7228810962389847249">Kodni shu yerga kiriting</translation>
 <translation id="4683390091376980486">Kodni tasdiqlash</translation>
 <translation id="3970028678400797622">Email kodini qayta yuborish</translation>
+<translation id="3653907916071208187">Brave hisobingizni oʻchirasizmi?</translation>
+<translation id="8216839865292766307">Brave hisobini oʻchirish uning email taxalluslarini ham oʻchiradi. Roʻyxatdan oʻtishda taxallusdan foydalangan onlayn xizmatlarga kirish imkoniyatini yoʻqotishingiz mumkin. Bu amalni bekor qilib boʻlmaydi.</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">Hisobni oʻchirishni yoqish uchun <ph name="KEYWORD"/> deb yozing</translation>
+<translation id="536306385881145656">Brave hisobini oʻchirish</translation>
 <translation id="2475982808118771221">Xato yuz berdi</translation>
 <translation id="5430795854491041407">xato</translation>
 <translation id="2232323423357029857">Brauzerda kutilmagan xatolik yuz berdi<ph name="ERROR_CODE"/>. Iltimos, brauzerni qayta ishga tushiring va qayta urinib koʻring.</translation>
@@ -2892,10 +3176,13 @@ Sizni ulanishga tayyorlaylik!</translation>
 <translation id="7144067487084094749">Bu email manzili uchun hisob allaqachon mavjud. Hisob yaratish oʻrniga tizimga kirib koʻring.</translation>
 <translation id="5288951359968156008">Bu email manzilining domeni qoʻllab-quvvatlanmaydi. Iltimos, boshqa email manzilidan foydalaning.</translation>
 <translation id="7625678607509255072">Email tasdiqlash chegarasi oshib ketdi. Iltimos, qayta urinishdan oldin 30 daqiqa kuting.</translation>
-<translation id="4582421696414628320">Tasdiqlash muddati tugadi. Roʻyxatdan oʻtish jarayonini qaytadan boshlang.</translation>
-<translation id="8439543211004394821">Juda koʻp notoʻgʻri kodlar kiritildi. Roʻyxatdan oʻtish jarayonini qaytadan boshlang.</translation>
 <translation id="3229986152760633988">Notoʻgʻri kod, iltimos qayta urinib koʻring.</translation>
 <translation id="818783632689113711">Ushbu elektron pochta manzili uchun allaqachon hisob so'ralgan. Iltimos, elektron pochtangizni tekshiring yoki 30 daqiqadan so'ng yana urinib ko'ring.</translation>
+<translation id="4776810543245166572">Bu email manzil uchun hech qanday hisob topilmadi.</translation>
+<translation id="1542836798393843657">Bu email manzil uchun juda koʻp tasdiqlash urinishlari boʻldi. 24 soatdan keyin qayta urinib koʻring.</translation>
+<translation id="7572012011062736429">Ichki xato. Dialogni yoping, tasdiqlashni bekor qiling va qayta urinib koʻring.</translation>
+<translation id="7502408214945538786">Brave hisobi email taxalluslaringizni yaratish va boshqarish imkonini beradi.</translation>
+<translation id="237081360011331787">Brave hisobi email taxalluslaringizni yaratish va boshqarish imkonini beradi. <ph name="BEGIN_LINK"/>Ko'proq bilib oling<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">Brave hisobi sizga Brave xizmatlaridan oson foydalanish imkonini beradi.</translation>
 <translation id="4902897635127068510"><ph name="SUGGESTION"/> ni nazarda tutdingizmi?</translation>
 <translation id="8314772463905284467">Caps Lock yoqilgan</translation>
@@ -2904,9 +3191,17 @@ Sizni ulanishga tayyorlaylik!</translation>
 <translation id="2112559299194052697">Qayta yuborib boʻlmadi</translation>
 <translation id="7932611814134267012">Juda koʻp tasdiqlash emaillari allaqachon yuborilgan. Iltimos, spam jildingizni tekshiring.</translation>
 <translation id="1364223093800750401">Email allaqachon tasdiqlangan.</translation>
+<translation id="1054874027734589261">Siz juda ko‘p noto‘g‘ri kodlar kiritdingiz. Tasdiqlashni bekor qiling va qayta urinib ko‘ring.</translation>
+<translation id="1353061468772282268">Tasdiqlash kodining muddati tugadi. Tasdiqlashni bekor qiling va qayta urinib koʻring.</translation>
 <translation id="3353844160742960162">Maxfiylik sozlamalarini sozlash</translation>
 <translation id="528205534230423181">Bu sayt Brave avtomatik ravishda siz uchun sozlay oladigan maxfiylik sozlamalarini taklif qiladi. Quyidagilarni tavsiya qilamiz:</translation>
 <translation id="1063227610401477317">Oʻzgarishlarni qoʻllash</translation>
 <translation id="5539769255716491933">Bajarilmagan qadamlarni xabar qilish</translation>
 <translation id="7562163394445060270">Vazifa bajarilishi muvaffaqiyatsiz tugadi</translation>
+<translation id="691082536326552372">Bajarilmagan qadamlarni xabar qilish</translation>
+<translation id="2731141092023803480">Bajarilmagan qadamlar boʻyicha hisobotni Brave jamoasiga yuboring. Ushbu hisobot muammoni bartaraf etishimiz uchun zarur boʻlgan maʼlumotlarni oʻz ichiga oladi. <ph name="LINK_BEFORE"/>Batafsil.<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">Joriy URL</translation>
+<translation id="4739707522207259415">Bajarilmagan qadam(lar)</translation>
+<translation id="1767991048059195456">Hisobotni yuborish</translation>
+<translation id="2168036794078614559">Hisobot yuborildi</translation>
 </translationbundle>

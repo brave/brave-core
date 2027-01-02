@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">Valuta Brave</translation>
 <translation id="4104400246019119780">Grazie!</translation>
 <translation id="5202255382948179481">Aggiungi i tuoi suggerimenti</translation>
-<translation id="7759809451544302770">Opzionale</translation>
 <translation id="4748689412569009273">Usando un’emoji, come descriveresti la tua esperienza con Brave?</translation>
 <translation id="7335142069363686805">Valuta ora</translation>
 <translation id="6681362094306959654">Ti piace Brave?</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">Triste</translation>
 <translation id="5488843227043643519">Vuoi lasciare una valutazione nel Play Store?</translation>
 <translation id="5867854497245948308">Grazie per il feedback!</translation>
-<translation id="4935400164159327304">Dicci come possiamo migliorare Brave.</translation>
+<translation id="5578122562331038807">Dicci come possiamo migliorare Brave</translation>
+<translation id="1483493594462132177">Invia</translation>
+<translation id="3889034478061064651">Aggiungi i tuoi suggerimenti (facoltativo)</translation>
+<translation id="1769154760586570836">Feedback inviato. Grazie!</translation>
+<translation id="4450893287417543264">Non mostrare più</translation>
 <translation id="8966035543003363155">Le notifiche di Brave ti semplificano la vita</translation>
 <translation id="7662771815233894695">Puoi gestire i download, guadagnare dei token, consultare le statistiche di utilizzo settimanali, e non solo.</translation>
 <translation id="4265429476391459783">Non stai ottenendo ricompense o report sulla privacy</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">Visita sempre gli URL originali (non AMP) delle pagine, invece delle versioni Accelerated Mobile Page di Google</translation>
 <translation id="920638232916443453">URL di tracciamento di reindirizzamento automatico</translation>
 <translation id="1118970888826017401">Attiva il supporto per bypassare gli URL di tracciamento di reindirizzamento di primo livello.</translation>
-<translation id="94154759592465111">Blocca gli Script</translation>
+<translation id="4824468494729001999">Blocco degli script</translation>
 <translation id="7714773920987474116">Blocca JavaScript (potrebbe non far funzionare alcuni siti)</translation>
 <translation id="2233004324252915283">Blocca i contenuti consigliati di YouTube</translation>
 <translation id="1005372663692637999">Blocca l’avvio del video successivo e le end card su youtube.com.</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">Mostra i suggerimenti del sito web in base ai tuoi preferiti e alla cronologia di navigazione.</translation>
 <translation id="924029461438529367">Mostra suggerimenti di ricerca</translation>
 <translation id="9148058034647219655">Esci</translation>
+<translation id="2139186145475833000">Aggiungi a schermata Home</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Applicazione di filtri ai contenuti</translation>
 <translation id="2398817776566547893">Attiva i filtri personalizzati che bloccano i tracker e gli elementi indesiderati specifici dell’area geografica o della lingua</translation>
@@ -107,9 +111,9 @@
 <translation id="4176463684765177261">Disabilitato</translation>
 <translation id="59174027418879706">Attiva</translation>
 <translation id="6920492760024499150">Le storie più interessanti di oggi solo per te, in un feed privato.</translation>
-<translation id="8300751939969131609">Attiva News Brave e non perderti neanche una notizia</translation>
+<translation id="3803728444598576153">Attiva News Brave e non perderti neanche una notizia</translation>
 <translation id="7627131190984957214">News Brave utilizza annunci privati e anonimi che variano a seconda del dispositivo.</translation>
-<translation id="7699565323725789472">Segui le tue fonti preferite in un unico feed. Ti basta aprire una scheda su Brave, scorrere verso il basso e… voilà!\nLe News di Brave usano annunci anonimi e rispettosi della privacy.</translation>
+<translation id="7897050360583141319">Segui le tue fonti preferite in un unico feed. Ti basta aprire una scheda su Brave, scorrere verso il basso e… voilà!</translation>
 <translation id="1765217911817124376">Attiva le Notizie di Brave</translation>
 <translation id="8981973962043893066">Cerca siti, argomenti o feed RSS</translation>
 <translation id="3225021799163709119">Popolari</translation>
@@ -151,7 +155,39 @@
 <translation id="6975864539539353406">Cancella i cookie e altri dati del sito quando chiudi un sito</translation>
 <translation id="7740929262043547697">Consenti il blocco di elementi nelle finestre private</translation>
 <translation id="1260864846935682371">Abilita la funzione "Blocca elementi" delle Protezioni nelle finestre private. Nota: gli elementi bloccati nelle finestre private saranno bloccati anche nelle finestre non private.</translation>
+<translation id="4021136205151368133">Nota: questo potrebbe ridurre le protezioni della privacy di Brave.</translation>
+<translation id="2876155735620608356">Protezioni attive per questo sito</translation>
+<translation id="8605306630462821888">Protezioni disattivate per questo sito</translation>
+<translation id="1574700443447059851">I tracker, gli annunci pubblicitari e altri sistemi sono bloccati.</translation>
+<translation id="4039014515785210563">Scegli come gestire tracker e annunci</translation>
+<translation id="8423733350479881051">Scegli come gestire i cookie</translation>
+<translation id="9064628362799094520">Cancellare i dati del sito</translation>
+<translation id="2862348905922940916">Ripristina le impostazioni predefinite delle Protezioni per questo sito</translation>
+<translation id="269939061709857874">Sito ripristinato alle impostazioni predefinite delle Protezioni</translation>
+<translation id="3623708006387030755">Impostazioni globali delle Protezioni</translation>
+<translation id="2387532482048804818">Segnalaci se il sito non funzionava correttamente con le Protezioni attive.</translation>
+<translation id="5412004902081180614">Segnala</translation>
+<translation id="1209739344687072997">Segnala un sito non funzionante</translation>
+<translation id="2606165159306988240">Comunica agli sviluppatori di Brave che questo sito non funziona correttamente con questo sito.</translation>
+<translation id="6806248680442980382">Grazie di averci aiutato a rendere Brave migliore per tutti. Questa segnalazione conterrà solo le informazioni che ci servono per sistemare il sito.</translation>
+<translation id="7549123865054511884">Cosa non funziona su questo sito?</translation>
+<translation id="9094461910562981998">Contattatemi via (facoltativo)</translation>
+<translation id="7645128170699559106">Email, nome utente X e altro</translation>
+<translation id="446579367766109694">Se fornisci i dati di contatto, questi saranno memorizzati per future segnalazioni</translation>
+<translation id="2653659639078652383">Invia</translation>
+<translation id="8459191579769999214">Visualizza screenshot</translation>
+<translation id="4530541918195747729">Segnalazione inviata. Grazie!</translation>
+<translation id="5528772406060281700">Cancella i dati del sito</translation>
+<translation id="6795622376590884449">Cancella automaticamente</translation>
+<translation id="3520341243738311408">Quando le schede del sito vengono chiuse</translation>
+<translation id="3559735673608367395">Quando l'app viene chiusa</translation>
+<translation id="9140049656798805345">Cancella i dati del sito ora</translation>
 <translation id="1680858055899097121">Non rimanere nelle schede tra una sessione di navigazione e l'altra</translation>
+<translation id="3640032588085310280">Blocco del browser</translation>
+<translation id="6801669043381499140">Schede private bloccate</translation>
+<translation id="3923670775625289769">Sblocca schede private</translation>
+<translation id="1898641817963032998">Apri schede normali</translation>
+<translation id="7948624720465979899">Blocca le schede private o l'intera app Brave con il blocco schermo del tuo dispositivo</translation>
 <translation id="7142548388914389999">Acconsenti all'analisi dei prodotti di tutela della privacy (P3A).</translation>
 <translation id="5254037869598726291">Le informazioni di analisi P3A rese anonime consentono a Brave di stimare l'utilizzo complessivo e ci aiutano a migliorare le funzioni più popolari.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -160,9 +196,9 @@
 <translation id="5987838417172370108">Contribuisci ad aumentare la stabilità di Brave inviando automaticamente i rapporti di diagnostica quando il browser di Brave si arresta in modo anomalo o resta bloccato.</translation>
 <translation id="7977176350719484850">Dati\nrisparmiati</translation>
 <translation id="9008534313521214777">Tempo stimato\nrisparmiato</translation>
-<translation id="8347743943525229984">Permetti i sondaggi di Brave</translation>
-<translation id="6022939994702081659">Permette a Brave di mostrare link a sondaggi anonimi nelle nuove schede. I sondaggi ci aiutano a migliorare le funzionalità del nostro browser e ci permettono di misurare l'efficacia delle nostre campagne pubblicitarie basate sui browser.</translation>
-<translation id="7746496306508543965">Scopri di più sui sondaggi di Brave</translation>
+<translation id="5668852698659986622">Attiva gli annunci sponsorizzati</translation>
+<translation id="431194936581466649">Aiuta a sostenere la missione di Brave di costruire un Web indipendente e incentrato sull'utente con gli annunci sponsorizzati. Misuriamo le prestazioni degli annunci in modo privato, senza identificarti.</translation>
+<translation id="1939813747486101115">Scopri di più sugli Annunci sponsorizzati</translation>
 <translation id="410351446219883937">Riproduzione automatica</translation>
 <translation id="7445411102860286510">Consenti ai siti di riprodurre automaticamente i video con audio disattivato (opzione consigliata)</translation>
 <translation id="7837721118676387834">Consenti la riproduzione automatica dei video con audio disattivato in un sito specifico.</translation>
@@ -175,6 +211,7 @@
 <translation id="8026334261755873520">Cancella dati di navigazione</translation>
 <translation id="1690924763769415936">Audio di sottofondo</translation>
 <translation id="6332924730165919598">La chiusura di tutte le schede chiude Brave</translation>
+<translation id="2557725907027944082">Gruppi</translation>
 <translation id="8308305244351876417">Consente la riproduzione dell’audio quando si passa a un’altra scheda di Brave o a un’altra app, o quando lo schermo del dispositivo è spento.</translation>
 <translation id="49147335255967913">Apri i link di YouTube su Brave</translation>
 <translation id="4150201353443180367">Display</translation>
@@ -185,9 +222,12 @@
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>Maggiori informazioni su Widevine<ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">Consenti (riavvia ora)</translation>
 <translation id="2433507940547922241">Aspetto</translation>
+<translation id="316542773973815724">Navigazione</translation>
 <translation id="9040069796107003510">Icona di Ricompense Brave</translation>
 <translation id="6333347122924254968">Mostra l'icona di Ricompense Brave nella barra dell'indirizzo</translation>
-<translation id="1215433243238902715">Attiva la barra di navigazione inferiore</translation>
+<translation id="4393974575368329991">Barra di navigazione inferiore</translation>
+<translation id="1834226716203076292">Mostra una barra inferiore per un rapido accesso a home, segnalibri e ricerca</translation>
+<translation id="4710427589850912983">Barra degli strumenti inferiore</translation>
 <translation id="1422686363939271829">Questa impostazione è disabilitata quando è selezionata l'impostazione della posizione della barra di navigazione inferiore</translation>
 <translation id="6587448235155023666">I tuoi cambiamenti entreranno in vigore la prossima volta che rilancerai Brave</translation>
 <translation id="8701563696941209024">RILANCIA ORA</translation>
@@ -198,42 +238,37 @@
 <translation id="7198716519700700181">Blocca le interruzioni mentre guardi in streaming</translation>
 <translation id="7095369065154683007">Partecipi al progetto Web Discovery per contribuire all’ampliamento dell’indice e al miglioramento dei risultati di ricerca. <ph name="LEARN_MORE_START"/>Per saperne di più<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Logo Brave</translation>
-<translation id="4767173360729868049">Illustrazione Aiuta Ricerca Brave</translation>
-<translation id="8241918461631453498">Illustrazione Blocca interruzioni</translation>
-<translation id="8213310572767907663">Illustrazione Rendi Brave migliore</translation>
 <translation id="2427917529469438577">Blocca quelle fastidiose interruzioni sui tuoi siti di streaming preferiti.</translation>
+<translation id="4449306641116952869">Fai tuo Brave</translation>
+<translation id="6277590914988156928">Personalizza il browser come preferisci: tema, posizione della barra degli indirizzi, scorciatoie e altro ancora.</translation>
+<translation id="7180865173735832675">Personalizza</translation>
+<translation id="4485415417734000333">Usa impostazioni predefinite</translation>
+<translation id="142389341645668510">Personalizza Brave</translation>
+<translation id="157768355422369573">Avanti: scorciatoia della barra degli strumenti</translation>
+<translation id="3267408532523306551">Avanti: personalizza menu</translation>
+<translation id="7192842096576108479">Avanti: tema</translation>
+<translation id="2453860139492968684">Termina</translation>
+<translation id="4869146460927742717">Posizione della barra degli indirizzi</translation>
+<translation id="8595331512840078460">Mostra la barra degli strumenti inferiore</translation>
 <translation id="7818938154803162778">Sì, partecipo</translation>
 <translation id="5298784657468199167">Invia report di arresto anomalo</translation>
 <translation id="6188781052835527980">In caso di arresto anomalo o blocco, invia dei resoconti diagnostici anonimi.</translation>
 <translation id="4780647518983772446">Condividi informazioni di prodotto totalmente private e anonime su quali funzioni di Brave vengono utilizzate.</translation>
 <translation id="5109496672133133896">Informazioni di prodotto private</translation>
-<translation id="3545804467215833536">Tocca per visualizzare le protezioni di Brave</translation>
-<translation id="1724327820822194498">Guarda tutti gli elementi indesiderati che Brave ha bloccato con le protezioni su ogni pagina.</translation>
-<translation id="5386259141409498372"><ph name="BIG_TECH"/> e altri <ph name="TRACKER"/> annunci e tracker bloccati</translation>
-<translation id="7256200875155794202"><ph name="BIG_TECH"/> e altri annunci e tracker bloccati</translation>
+<translation id="4340039903315468568">Guarda tutte le potenziali minacce bloccate da Brave in ogni singola pagina grazie alle Protezioni. Tocca per visualizzare</translation>
 <translation id="3092683655478890840"><ph name="TRACKER_COUNT"/> annunci e tracker bloccati</translation>
 <translation id="8281886186245836920">Salta</translation>
-<translation id="986879628471635371">Fase iniziale della risoluzione dei problemi</translation>
 <translation id="5806601733251372221">Scudi di Brave</translation>
-<translation id="8537217141725709400">Guadagna <ph name="TOKEN"/></translation>
-<translation id="3333887201479867589">Ricompense Brave</translation>
-<translation id="5870330605209713397">visualizzando annunci rispettosi della privacy e supportando i tuoi siti e creatori preferiti per impostazione predefinita.</translation>
-<translation id="5302488867897327287">Selezionando Inizia a usare Ricompense Brave, dai il tuo consenso a</translation>
 <translation id="4281844954008187215">Termini di Servizio</translation>
 <translation id="6871397658902960384">Comincia a navigare</translation>
-<translation id="454386012157232640">Non ho visto un annuncio</translation>
-<translation id="1448877943847791441">Brave mostrerà il tuo primo annuncio in</translation>
-<translation id="4410793187232041318">Ora guadagnerai token dagli annunci Brave.</translation>
 <translation id="6511854390690723657">Questo è il tuo primo annuncio di Brave. Tocca per saperne di più.</translation>
-<translation id="2070991379950719711">Inizia a usare Ricompense Brave</translation>
-<translation id="48520986898237073">Prosegui per il portafoglio</translation>
 <translation id="6213254277250932867">Ho una frase di recupero da 12 parole</translation>
 <translation id="4225265925807365011">Ho una frase di recupero da 24 parole</translation>
 <translation id="3570367516044491911">Imposta come browser predefinito</translation>
-<translation id="6800338374677644736">Imposta come browser predefinito</translation>
 <translation id="1545749641540134597">Scansiona Codice QR</translation>
 <translation id="5317781812114905957">Istruzioni</translation>
 <translation id="8515319483805157233">Per eseguire una ricerca con codice QR, allinea al centro il codice QR.</translation>
+<translation id="3333887201479867589">Ricompense Brave</translation>
 <translation id="7658239707568436148">Annulla</translation>
 <translation id="1201402288615127009">Avanti</translation>
 <translation id="8481779960444041069">Per migliorare la privacy, imposta Brave come browser predefinito</translation>
@@ -261,8 +296,6 @@
 <translation id="5582839680698949063">Menu principale</translation>
 <translation id="7002271985859760052">Azioni pagina</translation>
 <translation id="7104487676473617844">I seguenti elementi saranno visibili nel menu solo quando supportati dalla pagina web attualmente aperta.</translation>
-<translation id="4159764849281393303">WebApp</translation>
-<translation id="8428213095426709021">Impostazioni</translation>
 <translation id="8038539967102225446">Gli annunci Brave sono qui!</translation>
 <translation id="222883304157347087">(questo dispositivo)</translation>
 <translation id="4157741509680155021">CATENA DEI DISPOSITIVI IN SINCRONIZZAZIONE</translation>
@@ -271,7 +304,7 @@
 <translation id="2569646144216067185">Conteggio delle parole: <ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">Codice di sincronizzazione errato</translation>
 <translation id="8284063834901328650">Codice QR di sincronizzazione errato</translation>
-<translation id="859506441384380749">Questo codice è stato generato da una versione deprecata di Brave; per prima cosa aggiorna l’altro dispositivo</translation>
+<translation id="4002014583969312635">Sembra che questo codice sia stato creato su un dispositivo con una versione precedente di Brave. Aggiorna alla versione più recente di Brave sull’altro dispositivo e crea un nuovo codice di sincronizzazione.</translation>
 <translation id="3132642509209154999">Questo codice è scaduto. Generane uno nuovo sull’altro dispositivo e riprova.</translation>
 <translation id="2859229680945501779">Questo codice non è valido. Controlla che l’ora e il fuso orario siano impostati in modo corretto sul tuo dispositivo.</translation>
 <translation id="3149880132460839085">Brave Sync</translation>
@@ -317,8 +350,6 @@
 <translation id="8185825081026121627">Guadagna Basic Attention Token visualizzando gli annunci di Ricompense Brave, un tipo di pubblicità creato appositamente per rispettare la tua privacy.</translation>
 <translation id="5321518976657560663">Errore di ripristino</translation>
 <translation id="4114170343590425996">Si è verificato un errore di reimpostazione delle ricompense di Brave. Riavvia Brave e riprova.</translation>
-<translation id="6417420737057016607">Annunci Brave</translation>
-<translation id="5611966874859284786">Mostra gli annunci come notifiche quando Brave non è in uso</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>Ripristina i dati di Ricompense Brave…<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>Cancella i dati di Annunci Brave…<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">Aggiungi segnalibro</translation>
@@ -339,10 +370,11 @@
 <translation id="2803313416453193357">Apri cartella</translation>
 <translation id="8985635554450124959">Non è stato possibile impostare la sincronizzazione</translation>
 <translation id="7173114856073700355">Apri Impostazioni</translation>
-<translation id="496896260395129787">L’account di Sincronizzazione Brave è stato eliminato da un altro dispositivo. Se non avevi intenzione di disabilitare Sincronizzazione, <ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/>ricrea l’account</translation>
+<translation id="674078455841038219">L'account di Sincronizzazione Brave è stato eliminato da un altro dispositivo. Se non avevi intenzione di disabilitare Sincronizzazione, ricrea l'account.</translation>
+<translation id="8913415701676265311">Ricrea</translation>
 <translation id="4094590686212463338">Impossibile partecipare a questa catena di sincronizzazione. La catena è stata eliminata.</translation>
 <translation id="4908081302669157000">Numeri di telefono, email e indirizzi</translation>
+<translation id="1571419474754278280">Conversazioni di Leo AI</translation>
 <translation id="1056898198331236512">Attenzione</translation>
 <translation id="1426410128494586442">Sì</translation>
 <translation id="7811264919113243207">In questo modo condividerai i tuoi dati Brave, tra cui potenzialmente anche le password, con il dispositivo che ha generato questo codice QR.
@@ -366,10 +398,9 @@ Confermi di voler procedere?</translation>
 <translation id="1413177583895309156">Brave VPN cripta e protegge tutto ciò che fai online, anche all'esterno del browser Brave.</translation>
 <translation id="3974348661685061050">Prova gratis per 7 giorni</translation>
 <translation id="5789441016350810005">Brave Ads inviati quando il browser non è attivo</translation>
-<translation id="1486343603936278248">token</translation>
 <translation id="7781069478569868053">Nuova pagina</translation>
-<translation id="5927196110206824867">Le immagini di sfondo sponsorizzate supportano l'impegno di Brave nel creare un Web indipendente in cui l'utente sia al primo posto. Al contrario delle Big Tech, misuriamo le prestazioni degli annunci in modo anonimo, rispettando la tua privacy.</translation>
-<translation id="8748471354357836070">Scopri di più / Scelte di opt-out</translation>
+<translation id="1368293912421988271">Sponsorizzato</translation>
+<translation id="4087245663782762873">Aiuta a sostenere la missione di Brave di costruire un Web indipendente e incentrato sull'utente con gli annunci sponsorizzati. Misuriamo le prestazioni degli annunci in modo privato, senza identificarti. <ph name="BEGIN_LINK"/>Scopri di più/Opzioni di disattivazione<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Immagini di sfondo</translation>
 <translation id="8522669544471808198">Mostra immagini di sfondo</translation>
 <translation id="6258554626602400736">Mostra gli annunci nelle nuove schede</translation>
@@ -377,6 +408,14 @@ Confermi di voler procedere?</translation>
 <translation id="8793108040181436796">Widget</translation>
 <translation id="8643377320501056697">Mostra i Siti Principali</translation>
 <translation id="7275773481201277457">Mostra le Statistiche di Brave</translation>
+<translation id="8516804522688861636">Mostra i siti visitati di frequente</translation>
+<translation id="4546260624932151782">Mostra preferiti</translation>
+<translation id="5313967007315987356">Aggiungi sito</translation>
+<translation id="1773147648972887693">Mostra visitati di frequente</translation>
+<translation id="7241895942170201367">Tieni premuta un'icona per passare dai preferiti ai siti visitati di frequente e viceversa</translation>
+<translation id="7134741506051403308">Nascondi widget</translation>
+<translation id="1247759249260562308">Modifica preferito</translation>
+<translation id="7461924472993315131">Blocca</translation>
 <translation id="7462178177755090262">Schermata iniziale</translation>
 <translation id="5365434987337264071">Ultima scheda aperta</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Nuova scheda dopo <ph name="HOURS_ONE"/> ora di inattività} other {Nuova scheda dopo <ph name="HOURS_MANY"/> ore di inattività}}</translation>
@@ -397,7 +436,7 @@ Confermi di voler procedere?</translation>
 <translation id="7151914815476509258">Blocca tracker e annunci (standard)</translation>
 <translation id="7384778069178817075">Permetti tutti gli indicatori &amp; annunci</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>L'opzione "Blocca tutti i cookie" è stata rimossa. Per sapere come forzare l'attivazione di questa opzione, visita<ph name="END_LINK_0"/> <ph name="BEGIN_LINK_1"/>la nostra pagina di assistenza<ph name="END_LINK_1"/>.</translation>
-<translation id="3763681089644577874">Blocca i cookie</translation>
+<translation id="8823559166155093873">Blocca i cookie</translation>
 <translation id="614747795780742163">Impedisce ai siti web di memorizzare informazioni sulle visite precedenti</translation>
 <translation id="6883611015375728278">Blocca tutti i cookie</translation>
 <translation id="6196640612572343990">Blocca cookie di terze parti</translation>
@@ -408,7 +447,7 @@ Confermi di voler procedere?</translation>
 <translation id="1876882294512858963">Usa sempre la modalità confidenziale</translation>
 <translation id="554464532999080267">Chiedi prima di usare la modalità confidenziale (standard)</translation>
 <translation id="926857659063503456">Non usare mai la modalità confidenziale</translation>
-<translation id="3895527457258986253">Blocca le impronte digitali</translation>
+<translation id="6531019308847917584">Blocca il fingerprinting</translation>
 <translation id="7854108565842971747">Queste sono le impostazioni predefinite di Shields per i nuovi siti. La loro modifica non influirà sulle tue impostazioni esistenti per sito.</translation>
 <translation id="218587021686734263">Impedisci il fingerprinting tramite le impostazioni della lingua</translation>
 <translation id="1706099589708266367">Riduce la quantità di informazioni che i siti web possono acquisire sull’utente in base alle impostazioni della lingua del browser.</translation>
@@ -418,22 +457,13 @@ Confermi di voler procedere?</translation>
 <translation id="7445306466605902444">Fingerprinting bloccato (rigido, potrebbe non far funzionare alcuni siti)</translation>
 <translation id="5582686930349810484">Fingerprinting bloccato (standard)</translation>
 <translation id="769702552748212954">Consenti tutte le impronte digitali</translation>
-<translation id="876424292214881779">annunci pubblicitari o elementi indesiderati bloccati</translation>
-<translation id="6849027612978668678">Spesso sui siti sono presenti cookie e script che cercano di identificare te e il tuo dispositivo; il loro obiettivo è scoprire chi sei e seguirti durante la navigazione, tenendo traccia di tutto ciò che fai sui siti web.\n\nBrave li blocca per permetterti di navigare senza che nessuno ti segua.</translation>
-<translation id="8553998445606452168">Su Brave Shields</translation>
-<translation id="8912304686498704084">SU</translation>
-<translation id="4963218453264888510">GIÙ</translation>
-<translation id="7474113515179313724">Stai navigando su questo sito senza le protezioni della privacy di Brave. Non funziona correttamente con Shields alzati?</translation>
 <translation id="4226543734057230801">Reti Ethereum</translation>
 <translation id="3504157706952484145">Reti Filecoin</translation>
 <translation id="1561541094377237745">Reti Solana</translation>
 <translation id="7141438739990875547">Reti Bitcoin</translation>
 <translation id="9055546041146396417">Se il sito appare malfunzionante, prova ad abbassare Shields.</translation>
 <translation id="7898672232170410330">Blocca elemento</translation>
-<translation id="9064628362799094520">Cancellare i dati del sito</translation>
-<translation id="8949611615512336262">Cancella automaticamente: <ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">Cancella i dati del sito ora</translation>
-<translation id="6795622376590884449">Cancella automaticamente</translation>
+<translation id="7205939464631857223">Cancella tutti gli elementi bloccati</translation>
 <translation id="7961015016161918242">Mai</translation>
 <translation id="3200744626782631683">I dati di navigazione non vengono mai eliminati automaticamente</translation>
 <translation id="1991004083507807299">Schede del sito chiuse</translation>
@@ -444,23 +474,11 @@ Confermi di voler procedere?</translation>
 <translation id="2997451887458851244">Aggiornare la funzione di distruzione automatica e impostare quali dati devono essere distrutti</translation>
 <translation id="363903976200491771">Cancellazione automatica dei dati di navigazione</translation>
 <translation id="1028873002018537235">Cancellare definitivamente la cronologia di navigazione</translation>
-<translation id="1209739344687072997">Segnala un sito non funzionante</translation>
-<translation id="8510478288840333677">Segnala agli sviluppatori di Brave che questo sito non funziona bene con gli Scudi:</translation>
-<translation id="1653405824851871276">Grazie di averci aiutato a rendere Brave migliore per tutti. Questa segnalazione conterrà solo le informazioni che ci servono per sistemare il sito. <ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">Scopri di più.</translation>
-<translation id="8740275226259417070">Questa è una pagina di errore. Non è segnalabile come sito non funzionante.</translation>
 <translation id="721949491455392748">Allega uno screenshot della pagina attuale</translation>
-<translation id="8459191579769999214">Visualizza screenshot</translation>
 <translation id="6476216365964140603">Dettagli aggiuntivi (facoltativo)</translation>
-<translation id="6145852496180774737">Contattatemi via: (facoltativo)</translation>
-<translation id="6367576083705149078">Se fornisci i dati di contatto, questi saranno memorizzati per future segnalazioni.</translation>
-<translation id="7616645803364270729">Email, Twitter ecc.</translation>
-<translation id="5299848999918506028">Grazie!</translation>
-<translation id="76550953340008122">Grazie, hai fatto notare agli sviluppatori di Brave che qualcosa non va su questo sito. Faremo del nostro meglio per rimediare!</translation>
 <translation id="3037432377946455872">Quale problema si verifica?</translation>
 <translation id="8731661215617360873">Seleziona un'opzione</translation>
 <translation id="650318023204990401">Controlli avanzati</translation>
-<translation id="7205939464631857223">Cancella tutti gli elementi bloccati</translation>
 <translation id="5370478469168390143">Salva dati online</translation>
 <translation id="1118508688433541158">Naviga più velocemente e blocca gli annunci con Brave</translation>
 <translation id="7427391215172269363">Ogni giorno navigando con Brave risparmio sul traffico dati.</translation>
@@ -477,7 +495,6 @@ Confermi di voler procedere?</translation>
 <translation id="8903462729414407077">Ricevi aggiornamenti settimanali</translation>
 <translation id="7450323860390658083">Informati su quali sono i siti che invadono di più la tua privacy tra quelli che visiti.\n\nSolo tu puoi vedere le statistiche sulla privacy. Ogni dato personale e la cronologia delle pagine visitate rimangono sempre e solo nel browser Brave sul tuo dispositivo.</translation>
 <translation id="6170159749517116894">Attiva report privacy</translation>
-<translation id="1669047024429367828">Visibilità</translation>
 <translation id="5966707198760109579">Settimana</translation>
 <translation id="8987927404178983737">Mese</translation>
 <translation id="4302754476737420523">3 Mesi</translation>
@@ -508,19 +525,29 @@ Confermi di voler procedere?</translation>
 <translation id="3980704343258720102">Cancella tutti i dati di navigazione</translation>
 <translation id="8089997572759938512">Resetta a zero i report sulla privacy</translation>
 <translation id="2718046830255553131">Il resoconto dati privacy è stato cancellato.</translation>
-<translation id="8376263745431603066">Abilita "Modalità Notturna" (Sperimentale)</translation>
+<translation id="3623948252408240879">Modalità notturna</translation>
+<translation id="1257950165130031194">Forza la modalità scura per i contenuti web</translation>
+<translation id="8710601165725654801">Colori dinamici</translation>
+<translation id="7865194971711852999">Il tema dell'app corrisponde ai colori dello sfondo</translation>
 <translation id="1383876407941801731">Ricerca</translation>
 <translation id="6165508094623778733">Scopri di più</translation>
 <translation id="13296465911709339">Il tuo testo è stato copiato negli appunti.</translation>
 <translation id="2735834606413553397">L’indirizzo pubblico è stato copiato negli appunti.</translation>
 <translation id="2977461003134694205">Statistiche sulla privacy</translation>
+<translation id="5596627076506792578">Altre opzioni</translation>
+<translation id="3679710115586761518">Report Privacy</translation>
+<translation id="1339885674700561397">Avvia il riepilogo di Brave</translation>
+<translation id="8967142489858814610">Nascondi statistiche sulla privacy</translation>
+<translation id="2600529277811550000">Il riepilogo delle Protezioni è pronto</translation>
+<translation id="8429031532928230614">Brave è stato impegnato a bloccare le cose indesiderate per te! <ph name="BEGIN_LINK"/>Vedi il tuo riepilogo<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Politica sulla Privacy</translation>
 <translation id="5705882733397021510">Vai indietro</translation>
+<translation id="8450375131309292971">Scorri per aggiornare</translation>
+<translation id="880475987868032564">Abilita il gesto di scorrimento per aggiornare. Scorrendo verso il basso dalla parte superiore di una pagina, la pagina si aggiornerà.</translation>
 <translation id="7889432931837317731">Apri automaticamente quando possibile</translation>
 <translation id="1029304566263314007">Mostra le notifiche di avanzamento del download</translation>
 <translation id="2977501775944575564">Download parallelo</translation>
 <translation id="6224180438946945617">Abilita il download parallelo per accelerare la velocità di download</translation>
-<translation id="8967385052772844086">Visualizza il rapporto completo sulla privacy</translation>
 <translation id="3479552764303398839">Non adesso</translation>
 <translation id="7138272885617540195">Consenti ai link alle app di aprirsi nelle app al di fuori di Brave</translation>
 <translation id="4954512758656527938">Wallet Ethereum predefinito</translation>
@@ -532,7 +559,6 @@ Confermi di voler procedere?</translation>
 <translation id="1822560017823072927">Interfacce pubbliche e private predefinite</translation>
 <translation id="5825943197137337319">Solamente l'interfaccia pubblica predefinita</translation>
 <translation id="1689062823386843231">Disabilita UDP senza proxy</translation>
-<translation id="1483493594462132177">Invia</translation>
 <translation id="538450413584738399">Swap</translation>
 <translation id="4556086616242530072">Nativo per browser.\nSelf-custody.\nE multi-chain.</translation>
 <translation id="7909462264772842773">Assumi il controllo delle tue criptovalute e dei tuoi NFT. Portafoglio Brave supporta Ethereum, catene EVM, Solana, Filecoin e altro ancora.</translation>
@@ -608,7 +634,6 @@ Confermi di voler procedere?</translation>
 <translation id="569068482611873351">Importazione...</translation>
 <translation id="4522570452068850558">Dettagli</translation>
 <translation id="3114681061018999547">Importo protetto:</translation>
-<translation id="3784455785234192852">Blocca</translation>
 <translation id="4412698727486357573">Centro assistenza</translation>
 <translation id="8239147115686034860">Blocca automaticamente il portafoglio Brave</translation>
 <translation id="414639769490080648">Il numero di minuti di attesa per il blocco automatico del portafoglio Brave</translation>
@@ -720,6 +745,8 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="1634828734222219955">Totale</translation>
 <translation id="7995708795274219641">Importo + Gas</translation>
 <translation id="2186011161688824046">Importo + commissioni</translation>
+<translation id="1118876217803190221">Saldo insufficiente</translation>
+<translation id="275990379543116961">Fondi insufficienti per il gas</translation>
 <translation id="1950052789869821983">Transazione</translation>
 <translation id="2304783958703511257">Impostazioni avanzate</translation>
 <translation id="4220062530885628403">Nonce</translation>
@@ -728,7 +755,7 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="4979796155378508955">La transazione potrebbe non essere propagata nella rete se il valore nonce non è sequenziale o se contiene altri errori.</translation>
 <translation id="750843150060816463">Prezzo del Gas (Gwei)</translation>
 <translation id="1426320910664514906">Gas Limite</translation>
-<translation id="6389441740143786465">Disattiva hub di condivisione</translation>
+<translation id="1784950057929740513">Hub di condivisione</translation>
 <translation id="473775607612524610">Aggiorna</translation>
 <translation id="479795390141144417">Aggiornamento dell'account non riuscito.</translation>
 <translation id="8084782383392198011">Il nome dell'account non può essere vuoto.</translation>
@@ -784,13 +811,9 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="2156993118928861787">Indirizzo non valido</translation>
 <translation id="7791543448312431591">Aggiungi</translation>
 <translation id="6889920539620318793">Imposta come attivo</translation>
-<translation id="2653659639078652383">Invia</translation>
 <translation id="4945690646623486292">Seleziona la rete</translation>
 <translation id="8006088103295786154">Accedi al portafoglio di Brave</translation>
 <translation id="5308380583665731573">Connettiti</translation>
-<translation id="8030169304546394654">Disconnesso</translation>
-<translation id="3423275441470187644">Mi fido</translation>
-<translation id="2391762656119864333">Revoca</translation>
 <translation id="3432029672560911238">Account utente</translation>
 <translation id="5753378322046059140">Cambia account</translation>
 <translation id="3897092660631435901">Menu</translation>
@@ -804,10 +827,19 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="1060221736464994328">Consentire a questo sito di cambiare la rete?</translation>
 <translation id="2478788592457735063">Cambia la rete con una rete aggiunta in precedenza</translation>
 <translation id="8756686998207163764">Cambia rete</translation>
+<translation id="8905793906896555159">Abilita gruppi di schede</translation>
+<translation id="6735749683447943955">Disabilitare i gruppi di schede?</translation>
+<translation id="4616687974503500682">Eventuali gruppi esistenti verranno eliminati e le schede al loro interno diventeranno schede aperte e non raggruppate nella finestra del browser. Vuoi davvero continuare?</translation>
+<translation id="4394049700291259645">Disabilita</translation>
+<translation id="3859027502409073633">Mostra gruppi di schede sincronizzati</translation>
+<translation id="7632160823264702523">Barra dei gruppi di schede</translation>
+<translation id="2477807195394450274">Mostra una barra inferiore per un rapido accesso alle schede nel gruppo di schede attualmente aperto</translation>
+<translation id="8374720587111523381">Apri i link nel gruppo di schede corrente</translation>
 <translation id="5324095733417835490">Apri i link solo nel gruppo di schede corrente</translation>
-<translation id="2620277345862119868">Apre automaticamente tutti i link nel gruppo di schede corrente</translation>
+<translation id="1227658541937938697">Apri automaticamente tutti i link nel gruppo di schede corrente</translation>
 <translation id="5242300593039211344">Blocca il portafoglio</translation>
 <translation id="1108298724135935307">Siti connessi</translation>
+<translation id="8428213095426709021">Impostazioni</translation>
 <translation id="4255623233927788178">Visualizza sull'esploratore di blocchi</translation>
 <translation id="8274201358637112807">Questa pagina vuole interagire con il portafoglio di Brave</translation>
 <translation id="3355936511340229503">Errore di connessione</translation>
@@ -825,9 +857,6 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="4305817255990598646">Cambia</translation>
 <translation id="4804818685124855865">Scollegati</translation>
 <translation id="8009571545960303544">E' richiesta la tua firma</translation>
-<translation id="3484981968509595506">Una DApp richiede la tua chiave di crittografia pubblica</translation>
-<translation id="2300240008330189182"><ph name="URL"/> richiede la chiave crittografica pubblica del tuo portafoglio. Se accetti di fornire questa chiave, il sito potrà scriverti messaggi cifrati.</translation>
-<translation id="3340247553212049934">Fornisci</translation>
 <translation id="1982257600591932657">Nome della rete</translation>
 <translation id="5052727830821470769">URL della rete</translation>
 <translation id="4822132585477111396">Chain ID</translation>
@@ -835,9 +864,6 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="7982789257301363584">Rete</translation>
 <translation id="6936860995365507185">In questo modo la rete potrà essere usata nel Portafoglio Brave. <ph name="CLICK_START"/>Scopri di più<ph name="CLICK_END"/></translation>
 <translation id="4717431746210146708">Consentire a questo sito di aggiungere una rete?</translation>
-<translation id="4857321293515555666">Per completare la tua richiesta, questa DApp desidera leggere questo messaggio.</translation>
-<translation id="714506544401754321">Decripta il messaggio</translation>
-<translation id="5039804452771397117">Permetti</translation>
 <translation id="3378339846292573874">Aggiungi il token suggerito</translation>
 <translation id="2322227405137827074">Vuoi importare questo token?</translation>
 <translation id="1324417023773393937">Browser Brave</translation>
@@ -849,7 +875,6 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="6458565248779152483">Disattiva Brave VPN</translation>
 <translation id="9080536793704001825">Metti in pausa per 15 minuti</translation>
 <translation id="803706420145725977">Metti in pausa per 1 ora</translation>
-<translation id="4394049700291259645">Disabilita</translation>
 <translation id="7733890291091968191">Visualizza le notifiche Web3</translation>
 <translation id="1371627247679035769">\n\n\n\n#### Brave non tiene traccia dei tuoi comportamenti né sa come usi la nostra app, quindi non sappiamo come hai configurato la VPN. Condividi le informazioni sul problema che stai riscontrando e faremo del nostro meglio per risolverlo il prima possibile. ####\n\n</translation>
 <translation id="3367162038532116157">\n\nNome host VPN\n <ph name="VALUE"/></translation>
@@ -912,6 +937,7 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="616021855350068202">Inizializza minting</translation>
 <translation id="4377316227435786423">Inizializza account</translation>
 <translation id="7474306790151660826">Inizializza multifirma</translation>
+<translation id="2391762656119864333">Revoca</translation>
 <translation id="363258595406850968">Imposta autorità</translation>
 <translation id="2091563464450586155">Minting in</translation>
 <translation id="1252941298291625577">Brucia</translation>
@@ -944,7 +970,7 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="7751715172931488388">Aggiungi widget</translation>
 <translation id="7285167584112910782">Ricerca rapida di Brave</translation>
 <translation id="2326703104633309781">Usa il Traduttore di Brave</translation>
-<translation id="5802752138057422257">È stata rilevata la presenza di caratteri NON-ASCII!</translation>
+<translation id="6980520267116175375">Caratteri imprevisti rilevati</translation>
 <translation id="442709594176931966">Visualizza messaggio originale</translation>
 <translation id="2239252396088484499">Visualizza messaggio con codifica ASCII</translation>
 <translation id="4530494379350999373">Origine</translation>
@@ -962,6 +988,7 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="6365389672683343144">L’abbonamento alla VPN di Brave è in grado di proteggere fino a 5 dispositivi su Android, iOS e desktop. Collega a Brave l’abbonamento sottoscritto su Google Play.</translation>
 <translation id="6610899852831463073">Impossibile attivare la navigazione sicura</translation>
 <translation id="7954263306665462056">Sul tuo dispositivo la navigazione sicura è stata disattivata. Per attivarla, controlla che Google Play Services sia installato e aggiornato.</translation>
+<translation id="6417420737057016607">Annunci Brave</translation>
 <translation id="7748944510530490017">Reti principali</translation>
 <translation id="2781668117338732220">Reti secondarie</translation>
 <translation id="282560918037172384">Reti di prova</translation>
@@ -988,6 +1015,13 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="7530313002494358590">L'abilitazione o la disabilitazione di una funzione di Brave richiede il riavvio del browser per applicare le modifiche. Tocca <ph name="BEGIN_BOLD"/>Riavvia ora<ph name="END_BOLD"/> una volta che Brave Origin ha terminato l'aggiornamento.</translation>
 <translation id="1028940738207645746">Vuoi davvero reimpostare tutte le impostazioni su quelle predefinite?</translation>
 <translation id="5939518447894949180">Reimposta</translation>
+<translation id="3222790865318305905">Limite di attivazione raggiunto</translation>
+<translation id="3787857711016546034">Per prevenire le frodi, le attivazioni di Origin sono soggette a limitazioni. Ma puoi sempre richiedere più attivazioni per utilizzare la tua licenza Origin su più dispositivi. Basta fare clic sull'opzione Richiedi più attivazioni, oppure <ph name="CONTACT_SUPPORT"/> per assistenza.</translation>
+<translation id="6760819753412779585">contatta l’assistenza</translation>
+<translation id="571697836019670200">Richiedi più attivazioni</translation>
+<translation id="9019545131475425538">Elaborazione…</translation>
+<translation id="7242700630179071243">Pronto per l'attivazione</translation>
+<translation id="5463918917265356202">Brave Origin è ora attivo su questo dispositivo. Per iniziare a utilizzare la funzione, devi riavviare il browser. Vuoi riavviare ora?</translation>
 <translation id="8554205386170195281">Acquista</translation>
 <translation id="8613144770663526433">Accedi con il Portafoglio Brave</translation>
 <translation id="3696514931437952995">Stai eseguendo l’accesso a <ph name="ORIGIN"/>. Portafoglio Brave condividerà l’indirizzo del tuo portafoglio con <ph name="ORIGIN"/>.</translation>
@@ -1084,7 +1118,7 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="6393423486818299209">Utilizza il tuo provider di servizi attuale o Wikimedia DNS</translation>
 <translation id="3401384982562827787">Utilizza il tuo provider di servizi attuale o Cloudflare</translation>
 <translation id="8812367543786936496">Se il tuo provider di servizi attuale non è sicuro, Brave utilizza un provider DNS alternativo sicuro</translation>
-<translation id="1381108437654541567">Abilita finestre multiple</translation>
+<translation id="750538469281113679">Finestre multiple</translation>
 <translation id="6167344249617630304">Apri fino a 5 finestre alla volta e sposta le schede da una finestra all’altra</translation>
 <translation id="1063948063403254568">Finestre multiple rilevate</translation>
 <translation id="4661882208707630158">Unisci le schede in un’altra finestra Brave, oppure chiudi altre finestre Brave, prima di disabilitare la funzione finestre multiple.</translation>
@@ -1105,12 +1139,18 @@ Se non accetti questa richiesta, la VPN non si riconnetterà e la tua connession
 <translation id="1336494649091412226">Vuoi davvero uscire da Brave?</translation>
 <translation id="6061635824229591714">Cancellare i dati del sito?</translation>
 <translation id="1265051174491933207">La cancellazione eliminerà i dati del sito e chiuderà tutte le schede di '<ph name="SITE_NAME"/>'. L’azione non può essere annullata.</translation>
-<translation id="5528772406060281700">Cancella i dati del sito</translation>
+<translation id="6723018374385654082">Le estensioni non sono disponibili nelle pagine interne</translation>
+<translation id="7139930474949607640">Estensioni installate</translation>
+<translation id="5734827796031203983">Impostazioni delle estensioni</translation>
+<translation id="4477067049793511066">Impostazioni dell'estensione</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> non può essere eseguita in questa pagina</translation>
+<translation id="2695943520968279338">Scopri le estensioni</translation>
+<translation id="5600670687554041027">Il supporto alle estensioni è ancora sperimentale. Alcune estensioni non sono pensate per i dispositivi mobili, quindi potrebbero non funzionare come previsto.</translation>
+<translation id="8429928917752180743">Altre opzioni per <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Bloccata</translation>
 <translation id="4426990318287827331">Cancella i dati</translation>
 <translation id="7942415993090181327">Cronologia delle chat</translation>
 <translation id="6859935199732075666">Mostra gli errori di Navigazione Sicura</translation>
-<translation id="2735247450315842119">Consenti gli screenshot nelle finestre private</translation>
-<translation id="8420414929552321089">Se abilitata, questa opzione rende visibili le finestre private anche quando vengono aperte altre app.</translation>
 <translation id="7956713633345437162">Segnalibri mobili</translation>
 <translation id="7984508421152399880">Acquista ora</translation>
 <translation id="6261139507111008244">Sostenere la nostra missione &amp; lavoro open-source</translation>

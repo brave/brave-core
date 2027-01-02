@@ -7,6 +7,7 @@
 #define BRAVE_IOS_BROWSER_BRAVE_ADS_ADS_SERVICE_IMPL_IOS_H_
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,6 +20,7 @@
 #include "brave/components/brave_ads/core/public/ads_callback.h"
 #include "brave/components/brave_ads/core/public/ads_client/ads_client_notifier.h"
 #include "brave/components/brave_ads/core/public/common/functional/once_closure_task_queue.h"
+#include "components/prefs/pref_change_registrar.h"
 
 class PrefService;
 
@@ -30,16 +32,19 @@ namespace brave_ads {
 
 class Ads;
 class AdsClient;
+class AdsFactory;
+
 class AdsServiceImplIOS : public AdsService {
  public:
-  explicit AdsServiceImplIOS(PrefService& prefs);
-
-  AdsClientNotifier* GetAdsClientNotifier();
+  AdsServiceImplIOS(PrefService& prefs,
+                    std::unique_ptr<AdsFactory> ads_factory);
 
   AdsServiceImplIOS(const AdsServiceImplIOS&) = delete;
   AdsServiceImplIOS& operator=(const AdsServiceImplIOS&) = delete;
 
   ~AdsServiceImplIOS() override;
+
+  AdsClientNotifier* GetAdsClientNotifier();
 
   void InitializeAds(const std::string& storage_path,
                      std::unique_ptr<AdsClient> ads_client,
@@ -60,7 +65,10 @@ class AdsServiceImplIOS : public AdsService {
   void NotifyDidShutdownAdsService() const;
   void NotifyDidClearAdsServiceData() const;
 
+  bool IsNetworkConnectionAvailable() const;
+
   // AdsService:
+  base::WeakPtr<AdsService> GetWeakPtr() override;
   bool IsIneligibleToStart() const override;
   bool IsInitialized() const override;
 
@@ -82,6 +90,12 @@ class AdsServiceImplIOS : public AdsService {
 
   void GetDiagnostics(GetDiagnosticsCallback callback) override;
 
+  void EvaluateConditionMatcher(
+      const std::string& pref_path,
+      const std::string& condition,
+      std::optional<std::string> test_value,
+      EvaluateConditionMatcherCallback callback) override;
+
   void GetStatementOfAccounts(GetStatementOfAccountsCallback callback) override;
 
   void ParseAndSaveNewTabPageAds(base::DictValue dict,
@@ -101,6 +115,11 @@ class AdsServiceImplIOS : public AdsService {
       mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
       mojom::SearchResultAdEventType mojom_ad_event_type,
       ResultCallback callback) override;
+
+  void MaybeGetOrderPatterns(int32_t tab_id,
+                             const GURL& url,
+                             std::optional<std::string> detected_language,
+                             MaybeGetOrderPatternsCallback callback) override;
 
   void PurgeOrphanedAdEventsForType(mojom::AdType mojom_ad_type,
                                     ResultCallback callback) override;
@@ -133,7 +152,20 @@ class AdsServiceImplIOS : public AdsService {
                           bool is_restoring,
                           bool is_visible) override;
   void NotifyTabDidLoad(int32_t tab_id, int http_status_code) override;
+  void NotifyTabDidFailToLoad(int32_t tab_id) override;
   void NotifyDidCloseTab(int32_t tab_id) override;
+
+  void NotifyOrderExtractionHasResolved(
+      int32_t tab_id,
+      const GURL& extracted_for_url,
+      std::vector<std::string> id_extraction_campaign_ids,
+      std::vector<std::string> value_extraction_campaign_ids,
+      bool id_requested,
+      std::optional<std::string> id,
+      bool value_requested,
+      std::optional<std::string> value,
+      std::optional<std::string> currency) override;
+  void NotifyOrderExtractionWillNotResolve(int32_t tab_id) override;
 
   void NotifyUserGestureEventTriggered(int32_t page_transition) override;
 
@@ -147,15 +179,26 @@ class AdsServiceImplIOS : public AdsService {
   void Shutdown() override;
 
   bool CanStartBatAdsService() const;
-  void InitializeAds(ResultCallback callback);
-  void InitializeAdsCallback(ResultCallback callback, bool success);
+  bool UserHasJoinedBraveRewards() const;
+  void InitializeBatAds(ResultCallback callback);
+  void InitializeBatAdsCallback(ResultCallback callback, bool success);
 
   void ShutdownAdsCallback(ResultCallback callback, bool success);
 
-  void ClearAdsData(ResultCallback callback, bool success);
-  void ClearAdsDataCallback(ResultCallback callback);
+  void ClearAdsData(ResultCallback callback, bool was_running, bool success);
+  void ClearAdsPrefs();
+  void ClearAdsDataCallback(ResultCallback callback, bool was_running);
+
+  void InitializePrefChangeRegistrar();
+  void OnAdsPrefChanged(const std::string& path);
+  bool ShouldClearAdsData(const std::string& path) const;
+  void MaybeClearAdsData(const std::string& path);
 
   const raw_ref<PrefService> prefs_;
+
+  const std::unique_ptr<AdsFactory> ads_factory_;
+
+  PrefChangeRegistrar pref_change_registrar_;
 
   const scoped_refptr<base::SequencedTaskRunner> file_task_runner_;
 

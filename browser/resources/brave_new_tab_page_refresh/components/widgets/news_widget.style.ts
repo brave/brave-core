@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, font } from '@brave/leo/tokens/css/variables'
+import { color, font } from '@brave/nala/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 import newsGraphic from '../../assets/news_graphic.svg'
@@ -27,9 +27,11 @@ export const style = scoped.css`
 
     .graphic {
       background-image: url(${newsGraphic});
+      background-position: center;
       background-repeat: no-repeat;
       background-size: contain;
       width: 64px;
+      height: 64px;
     }
 
     .text {

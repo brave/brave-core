@@ -21,11 +21,14 @@ extension TabDataValues {
 public class RequestBlockingTabHelper: TabObserver {
 
   private weak var tab: (any TabState)?
+  private let shieldStats: BraveGlobalShieldStats
 
   public init(
-    tab: some TabState
+    tab: some TabState,
+    shieldStats: BraveGlobalShieldStats
   ) {
     self.tab = tab
+    self.shieldStats = shieldStats
     tab.addObserver(self)
   }
 
@@ -40,13 +43,14 @@ public class RequestBlockingTabHelper: TabObserver {
   }
 }
 
-@MainActor extension RequestBlockingTabHelper: RequestBlockingTabHelperBridge {
+extension RequestBlockingTabHelper: RequestBlockingTabHelperBridge {
 
+  @MainActor
   public func shouldBlock(requestURL: URL, sourceURL: URL, resourceType: String) async -> Bool {
     guard let tab,
-      let resourceType = AdblockEngine.ResourceType(rawValue: resourceType),
+      let resourceType = AdblockResourceType(rawValue: resourceType),
       let adblockMode = tab.braveShieldsHelper?.shieldLevel(
-        for: sourceURL,
+        for: tab.lastCommittedURL,
         considerAllShieldsOption: true
       ).adBlockMode
     else {
@@ -65,7 +69,7 @@ public class RequestBlockingTabHelper: TabObserver {
     // so we check the source etld+1 agains the tab url etld+1
     // For subframes which may use different etld+1 than the main frame (example `reddit.com` and `redditmedia.com`)
     // We simply check the known subframeURLs on this page.
-    guard let currentTabURL = tab.visibleURL,
+    guard let currentTabURL = tab.lastCommittedURL,
       currentTabURL.baseDomain == sourceURL.baseDomain
         || tab.currentPageData?.allSubframeURLs.contains(sourceURL) == true
     else {
@@ -87,7 +91,7 @@ public class RequestBlockingTabHelper: TabObserver {
           $0.requestURL == requestURL
         })
     {
-      BraveGlobalShieldStats.shared.adblock += 1
+      shieldStats.adblock += 1
       let stats = tabData.contentBlocker.stats
       tab.contentBlocker?.stats = stats.adding(adCount: 1)
       tab.contentBlocker?.blockedRequests.append(

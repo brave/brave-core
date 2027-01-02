@@ -4,9 +4,168 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/brave_ads/buildflags/buildflags.gni")
+import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+import("//brave/components/containers/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
 import("//build/config/features.gni")
 import("//extensions/buildflags/buildflags.gni")
+
+source_set("net") {
+  sources = [
+    "brave_ad_block_tp_network_delegate_helper.h",
+    "brave_block_safebrowsing_urls.h",
+    "brave_common_static_redirect_network_delegate_helper.h",
+    "brave_proxying_url_loader_factory.h",
+    "brave_proxying_web_socket.h",
+    "brave_request_handler.h",
+    "brave_site_hacks_network_delegate_helper.h",
+    "brave_static_redirect_network_delegate_helper.h",
+    "brave_stp_util.h",
+    "brave_system_request_handler.h",
+    "brave_user_agent_network_delegate_helper.h",
+    "resource_context_data.h",
+    "url_context.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/components/brave_wallet/common/buildflags",
+    "//content/public/browser",
+    "//mojo/public/cpp/bindings",
+    "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//third_party/blink/public/mojom:mojom_platform_headers",
+    "//url",
+  ]
+
+  if (enable_brave_wallet) {
+    sources += [ "decentralized_dns_network_delegate_helper.h" ]
+    public_deps += [ "//brave/components/brave_wallet/common:mojom" ]
+  }
+
+  if (enable_tor) {
+    sources += [ "onion_origin_header_client.h" ]
+  }
+
+  if (enable_brave_ads) {
+    sources += [ "search_ads_header_network_delegate_helper.h" ]
+  }
+}
+
+source_set("impl") {
+  visibility = [ "//brave/browser:*" ]
+
+  sources = [
+    "brave_ad_block_csp_network_delegate_helper.cc",
+    "brave_ad_block_csp_network_delegate_helper.h",
+    "brave_ad_block_tp_network_delegate_helper.cc",
+    "brave_block_safebrowsing_urls.cc",
+    "brave_common_static_redirect_network_delegate_helper.cc",
+    "brave_proxying_url_loader_factory.cc",
+    "brave_proxying_web_socket.cc",
+    "brave_reduce_language_network_delegate_helper.cc",
+    "brave_reduce_language_network_delegate_helper.h",
+    "brave_request_handler_impl.cc",
+    "brave_request_handler_impl.h",
+    "brave_service_key_network_delegate_helper.cc",
+    "brave_service_key_network_delegate_helper.h",
+    "brave_site_hacks_network_delegate_helper.cc",
+    "brave_speech_to_text_network_delegate_helper.cc",
+    "brave_speech_to_text_network_delegate_helper.h",
+    "brave_static_redirect_network_delegate_helper.cc",
+    "brave_stp_util.cc",
+    "brave_system_request_handler.cc",
+    "brave_user_agent_network_delegate_helper.cc",
+    "global_privacy_control_network_delegate_helper.cc",
+    "global_privacy_control_network_delegate_helper.h",
+    "resource_context_data.cc",
+    "url_context.cc",
+  ]
+
+  deps = [
+    ":net",
+    "//base",
+    "//brave/browser:browser_process",
+    "//brave/browser/brave_shields",
+    "//brave/components/brave_ads/buildflags",
+    "//brave/components/brave_domains:urls",
+    "//brave/components/brave_rewards/core",
+    "//brave/components/brave_rewards/core/buildflags",
+    "//brave/components/brave_search/common",
+    "//brave/components/brave_search/common/buildflags",
+    "//brave/components/brave_service_keys",
+    "//brave/components/brave_shields/content/browser",
+    "//brave/components/brave_shields/core/browser",
+    "//brave/components/brave_shields/core/common",
+    "//brave/components/brave_user_agent/browser",
+    "//brave/components/brave_user_agent/common",
+    "//brave/components/brave_wallet/common/buildflags",
+    "//brave/components/constants",
+    "//brave/components/constants:brave_service_key_helper",
+    "//brave/components/containers/buildflags",
+    "//brave/components/global_privacy_control",
+    "//brave/components/query_filter/browser",
+    "//brave/components/query_filter/common",
+    "//brave/components/speech_to_text",
+    "//brave/components/speech_to_text:buildflags",
+    "//brave/components/static_redirect_helper",
+    "//brave/components/update_client:buildflags",
+    "//brave/extensions:common",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/net",
+    "//chrome/browser/profiles:profile",
+    "//components/content_settings/core/browser",
+    "//components/language/core/browser",
+    "//components/prefs",
+    "//components/user_prefs",
+    "//content/public/browser",
+    "//content/public/common",
+    "//extensions/buildflags",
+    "//mojo/public/cpp/bindings",
+    "//mojo/public/cpp/system",
+    "//net",
+    "//services/network:network_service",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//third_party/abseil-cpp:absl",
+    "//third_party/blink/public/common",
+    "//third_party/blink/public/mojom:mojom_platform_headers",
+    "//url",
+  ]
+
+  if (enable_brave_wallet) {
+    sources += [ "decentralized_dns_network_delegate_helper.cc" ]
+    deps += [
+      "//brave/browser/brave_wallet",
+      "//brave/components/brave_wallet/browser",
+      "//brave/components/brave_wallet/common",
+      "//brave/components/brave_wallet/common:mojom",
+      "//brave/components/decentralized_dns/core",
+      "//brave/components/ipfs",
+    ]
+  }
+
+  if (enable_tor) {
+    sources += [ "onion_origin_header_client.cc" ]
+  }
+
+  if (enable_brave_ads) {
+    sources += [ "search_ads_header_network_delegate_helper.cc" ]
+  }
+
+  if (enable_extensions) {
+    deps += [ "//extensions/common:common_constants" ]
+  }
+
+  if (enable_containers) {
+    deps += [
+      "//brave/components/containers/content/browser",
+      "//brave/components/containers/core/common",
+    ]
+  }
+}
 
 source_set("features") {
   sources = [
@@ -22,6 +181,7 @@ source_set("browser_tests") {
 
   sources = [
     "brave_accept_header_browsertest.cc",
+    "brave_net_error_tab_helper_browsertest.cc",
     "brave_network_delegate_browsertest.cc",
     "brave_network_delegate_hsts_fingerprinting_browsertest.cc",
     "brave_proxying_url_loader_factory_browsertest.cc",
@@ -29,8 +189,12 @@ source_set("browser_tests") {
     "brave_site_hacks_network_delegate_helper_browsertest.cc",
     "brave_system_request_handler_browsertest.cc",
     "brave_user_agent_network_delegate_helper_browsertest.cc",
+    "off_the_record_network_context_browsertest.cc",
+    "query_filter_service_worker_browsertest.cc",
   ]
   deps = [
+    ":net",
+    "//brave/browser:brave_browser_features",
     "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
     "//brave/components/brave_user_agent/browser",
@@ -44,27 +208,42 @@ source_set("browser_tests") {
     "//chrome/browser",
     "//chrome/browser:browser_process",
     "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/image_fetcher",
+    "//chrome/browser/net",
     "//chrome/browser/profiles:profile",
-    "//chrome/browser/ui",
     "//chrome/browser/ui/navigator",
+    "//chrome/common",
     "//chrome/test:test_support",
+    "//chrome/test/base:chrome_test_utils",
+    "//chrome/test/base:platform_browser_test",
+    "//chrome/test/base:profile_lifecycle_test_utils",
     "//components/content_settings/core/browser",
     "//components/content_settings/core/browser:cookie_settings",
+    "//components/embedder_support",
+    "//components/error_page/common",
+    "//components/image_fetcher/core",
     "//components/prefs",
+    "//components/proxy_config",
+    "//components/tabs:public",
+    "//content/test:test_support",
+    "//net",
+    "//net:test_support",
     "//services/network/public/cpp",
     "//testing/gmock",
   ]
   if (!is_android) {
-    deps += [ "//chrome/test:test_support_ui" ]
+    deps += [
+      "//chrome/test/base:in_process_browser_test",
+      "//chrome/test/base:ui_test_utils",
+    ]
   }
   if (is_android) {
     deps += [
       "//chrome/test:test_support_ui_android",
-      "//net:test_support",
       "//net/traffic_annotation:test_support",
     ]
   }
-  if (enable_extensions) {
+  if (enable_extensions_core) {
     deps += [
       "//chrome/browser/extensions:test_support",
       "//extensions:test_support",
@@ -89,20 +268,29 @@ source_set("unit_tests") {
     "brave_block_safebrowsing_urls_unittest.cc",
     "brave_common_static_redirect_network_delegate_helper_unittest.cc",
     "brave_network_delegate_base_unittest.cc",
+    "brave_proxying_url_loader_factory_unittest.cc",
+    "brave_proxying_web_socket_unittest.cc",
     "brave_site_hacks_network_delegate_helper_unittest.cc",
     "brave_static_redirect_network_delegate_helper_unittest.cc",
     "brave_system_request_handler_unittest.cc",
     "brave_user_agent_network_delegate_helper_unittest.cc",
+    "fake_brave_request_handler.h",
+    "url_context_unittest.cc",
   ]
 
   deps = [
     ":features",
+    ":net",
+    "//base/test:test_support",
+    "//brave/browser:browser_process",
     "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_component_updater/browser",
     "//brave/components/brave_rewards/core",
     "//brave/components/brave_rewards/core:features",
     "//brave/components/brave_shields/content/browser",
-    "//brave/components/brave_shields/content/test:test_support",
+    "//brave/components/brave_shields/core/browser",
+    "//brave/components/brave_shields/core/common",
+    "//brave/components/brave_shields/core/test:test_support",
     "//brave/components/brave_user_agent/browser",
     "//brave/components/brave_user_agent/common",
     "//brave/components/geolocation",
@@ -110,13 +298,18 @@ source_set("unit_tests") {
     "//brave/components/query_filter/browser/test_support",
     "//brave/components/query_filter/common",
     "//brave/components/static_redirect_helper",
+    "//chrome/browser/net",
     "//chrome/browser/prefs",
     "//chrome/test:test_support",
+    "//chrome/test/base:chrome_render_view_host_test_harness",
+    "//chrome/test/base:testing_browser_process",
     "//components/sync_preferences:test_support",
     "//content/test:test_support",
+    "//crypto",
     "//net",
     "//net:test_support",
     "//services/network:network_service",
+    "//services/network:test_support",
     "//testing/gmock",
     "//testing/gtest",
     "//third_party/abseil-cpp:absl",
@@ -124,6 +317,9 @@ source_set("unit_tests") {
 
   if (enable_brave_ads) {
     sources += [ "search_ads_header_network_delegate_helper_unittest.cc" ]
-    deps += [ "//brave/components/brave_ads/core" ]
+  }
+
+  if (enable_tor) {
+    sources += [ "onion_origin_header_client_unittest.cc" ]
   }
 }

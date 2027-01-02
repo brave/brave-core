@@ -8,8 +8,10 @@ import { mockRegionList } from './region-list'
 
 const doNothing = () => {}
 
-const loadingState = new PurchasedInfo();
-loadingState.state = BraveVPN.PurchasedState.LOADING;
+const loadingState: PurchasedInfo = {
+  state: BraveVPN.PurchasedState.LOADING,
+  description: null,
+}
 
 BraveVPN.setPanelBrowserApiForTesting({
   pageCallbackRouter: {
@@ -52,10 +54,16 @@ BraveVPN.setPanelBrowserApiForTesting({
       enabled: true
     }),
     enableSmartProxyRouting: (enable: boolean) => {},
-    getOnDemandState: () => Promise.resolve({
+    getAllowLanTraffic: () => Promise.resolve({
+      available: true,
+      allowed: true
+    }),
+    allowLanTraffic: (allow: boolean) => {},
+    getAutoReconnectState: () => Promise.resolve({
       available: true,
       enabled: false
     }),
-    enableOnDemand: (enable: boolean) => {}
+    enableAutoReconnect: (enable: boolean) => {},
+    reconnectToAgent: doNothing
   }
 })

@@ -13,7 +13,6 @@ mojom_component("mojom") {
   output_prefix = "email_aliases_mojom"
   macro_prefix = "EMAIL_ALIASES_MOJOM"
 
-  generate_legacy_js_bindings = true
   webui_module_path = "/"
 
   sources = [ "email_aliases.mojom" ]
@@ -22,7 +21,7 @@ mojom_component("mojom") {
 }
 
 generated_types("email_aliases_api_types") {
-  sources = [ "email_aliases_api.idl" ]
+  sources = [ "email_aliases_api.webidl" ]
   root_namespace = "email_aliases"
 }
 
@@ -62,13 +61,14 @@ static_library("service") {
     ":mojom",
     ":pref_names",
     "//base",
-    "//brave/brave_domains",
     "//brave/components/brave_account",
     "//brave/components/brave_account:internal",
-    "//brave/components/brave_account/endpoint_client",
     "//brave/components/brave_account/mojom",
+    "//brave/components/brave_domains",
     "//brave/components/constants",
     "//brave/components/email_aliases:features",
+    "//brave/components/endpoint_client",
+    "//brave/components/endpoint_client:brave_endpoint",
     "//brave/components/p3a_utils",
     "//brave/components/resources:strings_grit",
     "//brave/components/time_period_storage",
@@ -91,13 +91,7 @@ source_set("test_utils") {
   ]
 
   deps = [
-    ":email_aliases_api_types",
     ":service",
-    "//base/test:test_support",
-    "//brave/components/brave_account/endpoint_client",
-    "//brave/components/email_aliases:mojom",
-    "//mojo/public/cpp/bindings",
-    "//testing/gtest",
     "//url",
   ]
 }
@@ -118,6 +112,7 @@ source_set("unit_tests") {
     "//brave/components/brave_account",
     "//brave/components/brave_account:features",
     "//brave/components/brave_account:test_support",
+    "//brave/components/brave_account/mojom",
     "//brave/components/constants",
     "//brave/components/resources:strings_grit",
     "//components/os_crypt/async/browser:test_support",

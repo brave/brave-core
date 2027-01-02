@@ -8,7 +8,6 @@
 #include <utility>
 
 #include "base/check.h"
-#include "base/functional/callback.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "third_party/abseil-cpp/absl/functional/overload.h"
@@ -51,10 +50,10 @@ void PlaylistMediaHandler::OnMediaDetected(
   CHECK(!items.empty())
       << "This invariant should be maintained by the renderer!";
 
-  auto* render_frame_host = media_responder_receivers_.GetCurrentTargetFrame();
+  auto& render_frame_host = media_responder_receivers_.CurrentTargetFrame();
 
   auto* web_contents =
-      content::WebContents::FromRenderFrameHost(render_frame_host);
+      content::WebContents::FromRenderFrameHost(&render_frame_host);
   if (!web_contents) {
     return;
   }

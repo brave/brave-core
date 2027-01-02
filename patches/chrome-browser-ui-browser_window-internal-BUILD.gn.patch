@@ -1,12 +1,20 @@
 diff --git a/chrome/browser/ui/browser_window/internal/BUILD.gn b/chrome/browser/ui/browser_window/internal/BUILD.gn
-index bfaa16fd59f8a017470297934e5d053b02f0021a..78eb807f046eefed472ead7fbd90350de68d369f 100644
+index 1168a108e283a53a2894c4203a71629fd01b75ee..f3d592b852d5a4dc133f39c78c2ee49d195e8736 100644
 --- a/chrome/browser/ui/browser_window/internal/BUILD.gn
 +++ b/chrome/browser/ui/browser_window/internal/BUILD.gn
-@@ -175,6 +175,7 @@ source_set("internal") {
-   if (enable_extensions_core) {
-     deps += [ "//chrome/browser/extensions" ]
-   }
-+  import("//brave/browser/ui/browser_window/internal/sources.gni") deps += brave_browser_window_internal_deps
- }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
- source_set("unit_tests") {
++import("//brave/browser/ui/browser_window/internal/sources.gni")
+ import("//build/config/chrome_build.gni")
+ import("//chrome/common/features.gni")
+ import("//services/on_device_model/on_device_model.gni")
+@@ -28,6 +29,7 @@ source_set("internal") {
+     "//ui/base",
+     "//ui/base/unowned_user_data",
+   ]
++  deps += brave_browser_window_internal_deps
+ 
+   if (is_android) {
+     # On Android, this target shouldn't be used by anything outside this

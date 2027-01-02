@@ -7,7 +7,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <map>
 #include <utility>
 #include <vector>
 
@@ -19,7 +18,6 @@
 #include "brave/components/brave_ads/core/internal/common/algorithm/split_vector_util.h"
 #include "brave/components/brave_ads/core/internal/common/database/database_column_util.h"
 #include "brave/components/brave_ads/core/internal/common/database/database_statement_util.h"
-#include "brave/components/brave_ads/core/internal/common/database/database_table_util.h"
 #include "brave/components/brave_ads/core/internal/common/database/database_transaction_util.h"
 #include "brave/components/brave_ads/core/internal/common/logging_util.h"
 #include "brave/components/brave_ads/core/internal/common/time/time_util.h"
@@ -29,6 +27,7 @@
 #include "brave/components/brave_ads/core/internal/creatives/notification_ads/creative_notification_ads_database_table_util.h"
 #include "brave/components/brave_ads/core/internal/segments/segment_util.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
+#include "third_party/abseil-cpp/absl/container/flat_hash_map.h"
 
 namespace brave_ads::database::table {
 
@@ -45,6 +44,7 @@ void BindColumnTypes(const mojom::DBActionInfoPtr& mojom_db_action) {
       mojom::DBBindColumnType::kString,  // creative_instance_id
       mojom::DBBindColumnType::kString,  // creative_set_id
       mojom::DBBindColumnType::kString,  // campaign_id
+      mojom::DBBindColumnType::kString,  // campaign_type
       mojom::DBBindColumnType::kString,  // metric_type
       mojom::DBBindColumnType::kTime,    // start_at
       mojom::DBBindColumnType::kTime,    // end_at
@@ -95,7 +95,7 @@ CreativeNotificationAdList GetCreativeAdsFromResponse(
   CHECK(mojom_db_transaction_result);
   CHECK(mojom_db_transaction_result->rows_union);
 
-  std::map<std::string, CreativeNotificationAdInfo> creative_ads;
+  absl::flat_hash_map<std::string, CreativeNotificationAdInfo> creative_ads;
 
   for (const auto& mojom_db_row :
        mojom_db_transaction_result->rows_union->get_rows()) {
@@ -241,6 +241,7 @@ void CreativeNotificationAds::GetForSegments(
             creative_notification_ad.creative_instance_id,
             creative_notification_ad.creative_set_id,
             creative_notification_ad.campaign_id,
+            campaigns.type,
             campaigns.metric_type,
             campaigns.start_at,
             campaigns.end_at,
@@ -301,6 +302,7 @@ void CreativeNotificationAds::GetForActiveCampaigns(
             creative_notification_ad.creative_instance_id,
             creative_notification_ad.creative_set_id,
             creative_notification_ad.campaign_id,
+            campaigns.type,
             campaigns.metric_type,
             campaigns.start_at,
             campaigns.end_at,
@@ -338,6 +340,54 @@ void CreativeNotificationAds::GetForActiveCampaigns(
                  base::BindOnce(&GetAllCallback, std::move(callback)));
 }
 
+void CreativeNotificationAds::GetAll(
+    GetCreativeNotificationAdsCallback callback) const {
+  mojom::DBTransactionInfoPtr mojom_db_transaction =
+      mojom::DBTransactionInfo::New();
+  mojom::DBActionInfoPtr mojom_db_action = mojom::DBActionInfo::New();
+  mojom_db_action->type = mojom::DBActionInfo::Type::kExecuteQueryWithBindings;
+  mojom_db_action->sql = base::ReplaceStringPlaceholders(
+      R"(
+          SELECT
+            creative_notification_ad.creative_instance_id,
+            creative_notification_ad.creative_set_id,
+            creative_notification_ad.campaign_id,
+            campaigns.type,
+            campaigns.metric_type,
+            campaigns.start_at,
+            campaigns.end_at,
+            campaigns.daily_cap,
+            campaigns.advertiser_id,
+            campaigns.priority,
+            creative_ads.per_day,
+            creative_ads.per_week,
+            creative_ads.per_month,
+            creative_ads.total_max,
+            creative_ads.value,
+            segments.segment,
+            geo_targets.geo_target,
+            creative_ads.target_url,
+            creative_notification_ad.title,
+            creative_notification_ad.body,
+            campaigns.ptr,
+            dayparts.days_of_week,
+            dayparts.start_minute,
+            dayparts.end_minute
+          FROM
+            $1 AS creative_notification_ad
+            INNER JOIN campaigns ON campaigns.id = creative_notification_ad.campaign_id
+            INNER JOIN creative_ads ON creative_ads.creative_instance_id = creative_notification_ad.creative_instance_id
+            INNER JOIN dayparts ON dayparts.campaign_id = creative_notification_ad.campaign_id
+            INNER JOIN geo_targets ON geo_targets.campaign_id = creative_notification_ad.campaign_id
+            INNER JOIN segments ON segments.creative_set_id = creative_notification_ad.creative_set_id)",
+      {kTableName}, nullptr);
+  BindColumnTypes(mojom_db_action);
+  mojom_db_transaction->actions.push_back(std::move(mojom_db_action));
+
+  RunTransaction(FROM_HERE, std::move(mojom_db_transaction),
+                 base::BindOnce(&GetAllCallback, std::move(callback)));
+}
+
 void CreativeNotificationAds::Create(
     const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
   CHECK(mojom_db_transaction);
@@ -358,41 +408,11 @@ void CreativeNotificationAds::Migrate(
   CHECK(mojom_db_transaction);
 
   switch (to_version) {
-    case 48: {
-      MigrateToV48(mojom_db_transaction);
-      break;
-    }
-
     default: {
       // No migration needed.
       break;
     }
   }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-
-void CreativeNotificationAds::MigrateToV48(
-    const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
-  CHECK(mojom_db_transaction);
-
-  // Embeddings are deprecated.
-  DropTable(mojom_db_transaction, "embeddings");
-  DropTable(mojom_db_transaction, "text_embedding_html_events");
-
-  // It is safe to recreate the table because it will be repopulated after
-  // downloading the catalog post-migration. However, after this migration, we
-  // should not drop the table as it will store catalog and non-catalog ad units
-  // and maintain relationships with other tables.
-  DropTable(mojom_db_transaction, "creative_ad_notifications");
-  Execute(mojom_db_transaction, R"(
-      CREATE TABLE creative_ad_notifications (
-        creative_instance_id TEXT NOT NULL PRIMARY KEY ON CONFLICT REPLACE,
-        creative_set_id TEXT NOT NULL,
-        campaign_id TEXT NOT NULL,
-        title TEXT NOT NULL,
-        body TEXT NOT NULL
-      ))");
 }
 
 }  // namespace brave_ads::database::table

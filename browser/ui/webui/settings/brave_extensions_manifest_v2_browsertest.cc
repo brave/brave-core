@@ -6,14 +6,16 @@
 #include "base/files/file_util.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/path_service.h"
-#include "base/test/bind.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/test_future.h"
+#include "base/test/test_timeouts.h"
 #include "base/time/time.h"
 #include "brave/browser/ui/webui/brave_settings_ui.h"
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/browser/extensions/chrome_content_verifier_delegate.h"
 #include "chrome/browser/extensions/extension_service.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/extensions/scoped_test_mv2_enabler.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/component_updater/component_updater_switches.h"
@@ -34,24 +36,25 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "services/network/public/cpp/network_switches.h"
+#include "testing/gtest/include/gtest/gtest.h"
 
 namespace {
 
 constexpr char kExtensionId[] = "bgkmgpgeempochogfoddiobpbhdfgkdi";  // NoScript
 
-bool ClickExtensionToggle(content::WebContents* web_contents) {
-  return EvalJs(web_contents,
-                "window.testing.extensionsV2Subpage.getElementById('"
-                "bgkmgpgeempochogfoddiobpbhdfgkdi').click()")
-      .is_ok();
+[[nodiscard]] testing::AssertionResult ClickExtensionToggle(
+    content::WebContents* web_contents) {
+  return content::ExecJs(web_contents,
+                         "window.testing.extensionsV2Subpage.getElementById('"
+                         "bgkmgpgeempochogfoddiobpbhdfgkdi').click()");
 }
 
-bool ClickExtensionRemove(content::WebContents* web_contents) {
-  return EvalJs(web_contents,
-                "window.testing.extensionsV2Subpage.getElementById('"
-                "bgkmgpgeempochogfoddiobpbhdfgkdi').querySelector('#"
-                "bgkmgpgeempochogfoddiobpbhdfgkdi').click()")
-      .is_ok();
+[[nodiscard]] testing::AssertionResult ClickExtensionRemove(
+    content::WebContents* web_contents) {
+  return content::ExecJs(web_contents,
+                         "window.testing.extensionsV2Subpage.getElementById('"
+                         "bgkmgpgeempochogfoddiobpbhdfgkdi').querySelector('#"
+                         "bgkmgpgeempochogfoddiobpbhdfgkdi').click()");
 }
 
 bool IsExtensionToggled(content::WebContents* web_contents) {
@@ -74,6 +77,19 @@ void NonBlockingDelay(base::TimeDelta delay) {
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
       FROM_HERE, run_loop.QuitWhenIdleClosure(), delay);
   run_loop.Run();
+}
+
+// The toggle state lives in the settings page, so it can only be read via JS.
+// Poll with a deadline so a missed state change fails instead of hanging.
+void WaitForExtensionToggled(content::WebContents* web_contents, bool toggled) {
+  const base::TimeTicks deadline =
+      base::TimeTicks::Now() + TestTimeouts::action_max_timeout();
+  while (IsExtensionToggled(web_contents) != toggled) {
+    if (base::TimeTicks::Now() >= deadline) {
+      FAIL() << "Timeout waiting for extension toggle to become " << toggled;
+    }
+    NonBlockingDelay(base::Milliseconds(10));
+  }
 }
 
 std::string GupdateResponse() {
@@ -111,44 +127,39 @@ class BraveExtensionsManifestV2BrowserTest : public InProcessBrowserTest {
   void SimulateInstall() {
     scoped_refptr<const extensions::Extension> extension(
         extensions::ExtensionBuilder("extension").SetID(kExtensionId).Build());
-    extensions::ExtensionRegistrar::Get(browser()->profile())
+    extensions::ExtensionRegistrar::Get(browser()->GetProfile())
         ->AddExtension(extension);
   }
 
   void EnableExtension(bool enable) {
     if (enable) {
-      extensions::ExtensionRegistrar::Get(browser()->profile())
+      extensions::ExtensionRegistrar::Get(browser()->GetProfile())
           ->EnableExtension(kExtensionId);
     } else {
-      extensions::ExtensionRegistrar::Get(browser()->profile())
+      extensions::ExtensionRegistrar::Get(browser()->GetProfile())
           ->DisableExtension(kExtensionId,
                              {extensions::disable_reason::DISABLE_USER_ACTION});
     }
   }
 
   bool IsExtensionEnabled() {
-    return extensions::ExtensionRegistry::Get(browser()->profile())
+    return extensions::ExtensionRegistry::Get(browser()->GetProfile())
         ->enabled_extensions()
         .Contains(kExtensionId);
   }
 
   bool IsExtensionInstalled() {
-    return extensions::ExtensionRegistry::Get(browser()->profile())
+    return extensions::ExtensionRegistry::Get(browser()->GetProfile())
         ->GetInstalledExtension(kExtensionId);
   }
 
   void WaitExtensionToggled(bool toggled) {
-    while (IsExtensionToggled(
-               browser()->tab_strip_model()->GetActiveWebContents()) !=
-           toggled) {
-      NonBlockingDelay(base::Milliseconds(10));
-    }
+    WaitForExtensionToggled(
+        browser()->tab_strip_model()->GetActiveWebContents(), toggled);
   }
 
   void WaitExtensionInstalled() {
-    while (!IsExtensionInstalled()) {
-      NonBlockingDelay(base::Milliseconds(10));
-    }
+    ASSERT_TRUE(base::test::RunUntil([&]() { return IsExtensionInstalled(); }));
   }
 
  private:
@@ -161,12 +172,10 @@ IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2BrowserTest, InstallFail) {
   auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
   content::WebContentsConsoleObserver console_observer(web_contents);
   console_observer.SetPattern("Failed to download extension manifest.");
-  ClickExtensionToggle(web_contents);
+  ASSERT_TRUE(ClickExtensionToggle(web_contents));
   ASSERT_TRUE(console_observer.Wait());
 
-  while (IsExtensionToggled(web_contents)) {
-    NonBlockingDelay(base::Milliseconds(10));
-  }
+  WaitForExtensionToggled(web_contents, false);
   EXPECT_TRUE(IsExtensionToggleEnabled(web_contents));
 }
 
@@ -196,19 +205,19 @@ IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2BrowserTest,
   }
 
   // enable from settings.
-  ClickExtensionToggle(web_contents);
+  ASSERT_TRUE(ClickExtensionToggle(web_contents));
   WaitExtensionToggled(true);
   EXPECT_TRUE(IsExtensionInstalled());
   EXPECT_TRUE(IsExtensionEnabled());
 
   // disabled from settings.
-  ClickExtensionToggle(web_contents);
+  ASSERT_TRUE(ClickExtensionToggle(web_contents));
   WaitExtensionToggled(false);
   EXPECT_TRUE(IsExtensionInstalled());
   EXPECT_FALSE(IsExtensionEnabled());
 
   // remove from settings.
-  ClickExtensionRemove(web_contents);
+  ASSERT_TRUE(ClickExtensionRemove(web_contents));
   EXPECT_FALSE(IsExtensionInstalled());
   EXPECT_FALSE(IsExtensionEnabled());
 }
@@ -288,7 +297,7 @@ IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2InstallerBrowserTest,
       extensions::ScopedTestDialogAutoConfirm::ACCEPT);
 
   // enable from settings.
-  ClickExtensionToggle(web_contents);
+  ASSERT_TRUE(ClickExtensionToggle(web_contents));
 
   WaitExtensionToggled(true);
   WaitExtensionInstalled();
@@ -312,14 +321,14 @@ IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2InstallerBrowserTest,
       extensions::ScopedTestDialogAutoConfirm::CANCEL);
 
   // enable from settings.
-  ClickExtensionToggle(web_contents);
+  ASSERT_TRUE(ClickExtensionToggle(web_contents));
 
   WaitExtensionToggled(false);
   EXPECT_FALSE(IsExtensionInstalled());
   EXPECT_FALSE(IsExtensionEnabled());
 
   auto* extension =
-      extensions::ExtensionRegistry::Get(browser()->profile())
+      extensions::ExtensionRegistry::Get(browser()->GetProfile())
           ->GetExtensionById(kExtensionId,
                              extensions::ExtensionRegistry::EVERYTHING);
   EXPECT_FALSE(extension);
@@ -328,6 +337,7 @@ IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2InstallerBrowserTest,
 IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2InstallerBrowserTest,
                        ExtensionWorks) {
   base::ScopedAllowBlockingForTesting allow_blocking;
+  extensions::ScopedTestMV2Enabler mv2_enabler;
 
   constexpr char kTestExtension[] =
       "eedcldngdlcmkjdcdlffmjhpbfdcmkce";  // test/data/manifest_v2
@@ -337,16 +347,14 @@ IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2InstallerBrowserTest,
   test_extension = test_extension.AppendASCII(
       "manifest_v2/eedcldngdlcmkjdcdlffmjhpbfdcmkce.crx");
 
-  auto installer = extensions::CrxInstaller::CreateSilent(browser()->profile());
+  auto installer =
+      extensions::CrxInstaller::CreateSilent(browser()->GetProfile());
   installer->set_allow_silent_install(true);
   installer->set_is_gallery_install(true);
 
-  base::RunLoop run_loop;
-  installer->AddInstallerCallback(base::BindLambdaForTesting(
-      [&run_loop](const std::optional<extensions::CrxInstallError>& result) {
-        EXPECT_FALSE(result.has_value());
-        run_loop.Quit();
-      }));
+  base::test::TestFuture<std::optional<extensions::CrxInstallError>> future;
+  installer->AddInstallerCallback(
+      future.GetCallback<const std::optional<extensions::CrxInstallError>&>());
 
   ui_test_utils::TabAddedWaiter tab_waiter(browser());
 
@@ -355,14 +363,14 @@ IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2InstallerBrowserTest,
   crx.required_format = crx_file::VerifierFormat::CRX3;
   installer->InstallCrxFile(crx);
 
-  run_loop.Run();
+  EXPECT_FALSE(future.Get().has_value());
 
   content::WebContents* web_contents = tab_waiter.Wait();
   content::WaitForLoadStop(web_contents);
   EXPECT_EQ(u"Extension v2", web_contents->GetTitle());
 
   const auto* extension =
-      extensions::ExtensionRegistry::Get(browser()->profile())
+      extensions::ExtensionRegistry::Get(browser()->GetProfile())
           ->GetInstalledExtension(kTestExtension);
   EXPECT_TRUE(extension->from_webstore());
   EXPECT_TRUE(base::PathExists(extension->path()
@@ -392,21 +400,23 @@ IN_PROC_BROWSER_TEST_F(BraveExtensionsManifestV2ReplaceBrowserTest,
                        AutoReplaceWithBraveHosted) {
   auto extension =
       extensions::ExtensionBuilder("test")
+          .SetManifestVersion(2)
           .SetID(extensions_mv2::kWebStoreNoScriptId)
           .AddFlags(extensions::Extension::FROM_WEBSTORE)
           .SetLocation(extensions::mojom::ManifestLocation::kExternalPolicy)
           .Build();
 
-  auto* registrar = extensions::ExtensionRegistrar::Get(browser()->profile());
+  auto* registrar =
+      extensions::ExtensionRegistrar::Get(browser()->GetProfile());
   registrar->AddExtension(extension);
-  extensions::ExtensionRegistry::Get(browser()->profile())
+  extensions::ExtensionRegistry::Get(browser()->GetProfile())
       ->TriggerOnInstalled(extension.get(), false);
   registrar->DisableExtension(
       extensions_mv2::kWebStoreNoScriptId,
       {extensions::disable_reason::DISABLE_UNSUPPORTED_MANIFEST_VERSION});
   WaitExtensionInstalled();
 
-  auto* registry = extensions::ExtensionRegistry::Get(browser()->profile());
+  auto* registry = extensions::ExtensionRegistry::Get(browser()->GetProfile());
   EXPECT_FALSE(
       registry->GetInstalledExtension(extensions_mv2::kWebStoreNoScriptId));
   EXPECT_TRUE(registry->GetInstalledExtension(extensions_mv2::kNoScriptId));

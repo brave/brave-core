@@ -7,15 +7,26 @@
 #define BRAVE_BROWSER_UI_WEBUI_BRAVE_WALLET_WALLET_PANEL_WALLET_PANEL_HANDLER_H_
 
 #include <string>
-#include <vector>
 
 #include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
+#include "base/types/expected.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/brave_wallet_types.h"
+#include "brave/components/brave_wallet/common/polkadot_bridge.mojom-forward.h"
 #include "chrome/browser/ui/webui/top_chrome/top_chrome_web_ui_controller.h"
+#include "content/public/browser/web_contents_observer.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
+#include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
+#include "mojo/public/cpp/bindings/remote_set.h"
 
-class WalletPanelHandler : public brave_wallet::mojom::PanelHandler {
+namespace brave_wallet {
+class PolkadotWalletService;
+}  // namespace brave_wallet
+
+class WalletPanelHandler : public brave_wallet::mojom::PanelHandler,
+                           public content::WebContentsObserver {
  public:
   using PanelCloseOnDeactivationCallback = base::RepeatingCallback<void(bool)>;
   WalletPanelHandler(
@@ -28,23 +39,58 @@ class WalletPanelHandler : public brave_wallet::mojom::PanelHandler {
   ~WalletPanelHandler() override;
 
   // brave_wallet::mojom::PanelHandler:
+  void AddObserver(
+      mojo::PendingRemote<brave_wallet::mojom::PanelHandlerObserver> observer)
+      override;
+  void GetActivePanelOrigin(GetActivePanelOriginCallback callback) override;
   void ShowUI() override;
   void CloseUI() override;
+  void CloseSidePanel() override;
+  void OpenCrossSiteUrl(const GURL& url) override;
   void ConnectToSite(
-      const std::vector<std::string>& accounts,
+      brave_wallet::mojom::AccountIdPtr account_id,
       brave_wallet::mojom::PermissionLifetimeOption option) override;
   void CancelConnectToSite() override;
+  void GetPendingPermissionRequest(
+      GetPendingPermissionRequestCallback callback) override;
   void Focus() override;
-  void IsSolanaAccountConnected(
-      const std::string& account,
-      IsSolanaAccountConnectedCallback callback) override;
   void RequestPermission(brave_wallet::mojom::AccountIdPtr account_id,
                          RequestPermissionCallback callback) override;
+  void GetPolkadotSignRequestDetails(
+      int32_t request_id,
+      GetPolkadotSignRequestDetailsCallback callback) override;
+
+  // Tells the WebUI that another window started or stopped covering the panel.
+  void OnOccludedChanged(bool occluded);
 
  private:
+  // content::WebContentsObserver:
+  void PrimaryPageChanged(content::Page& page) override;
+
+  // Null when the webui controller is absent or when Polkadot is disabled.
+  brave_wallet::PolkadotWalletService* GetPolkadotWalletService();
+
+  void DescribePolkadotSignRequest(
+      int32_t request_id,
+      GetPolkadotSignRequestDetailsCallback callback,
+      bool bridge_ready);
+
+  void OnPolkadotPayloadDecoded(
+      int32_t request_id,
+      GetPolkadotSignRequestDetailsCallback callback,
+      brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded,
+      const std::optional<std::string>& error);
+
+  void OnPolkadotFeeEstimated(
+      std::string as_human,
+      brave_wallet::mojom::uint128Ptr tip,
+      GetPolkadotSignRequestDetailsCallback callback,
+      base::expected<brave_wallet::uint128_t, std::string> partial_fee);
+
   mojo::Receiver<brave_wallet::mojom::PanelHandler> receiver_;
   const raw_ptr<TopChromeWebUIController> webui_controller_;
-  raw_ptr<content::WebContents> active_web_contents_ = nullptr;
+  mojo::RemoteSet<brave_wallet::mojom::PanelHandlerObserver> observers_;
+  base::WeakPtrFactory<WalletPanelHandler> weak_ptr_factory_{this};
 };
 
 #endif  // BRAVE_BROWSER_UI_WEBUI_BRAVE_WALLET_WALLET_PANEL_WALLET_PANEL_HANDLER_H_

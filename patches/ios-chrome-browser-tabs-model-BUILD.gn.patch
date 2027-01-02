@@ -1,0 +1,12 @@
+diff --git a/ios/chrome/browser/tabs/model/BUILD.gn b/ios/chrome/browser/tabs/model/BUILD.gn
+index bf438199480a65a8253781fa76a814911b08b78c..79cfdd2d42eb88be7f8c11927178dcb7e9bc3f24 100644
+--- a/ios/chrome/browser/tabs/model/BUILD.gn
++++ b/ios/chrome/browser/tabs/model/BUILD.gn
+@@ -48,6 +48,7 @@ source_set("tabs_internal") {
+     ":synced_tabs",
+     ":tab_helper_attacher",
+     "//base",
++    "//brave/components/brave_shields/core/common",
+     "//components/autofill/ios/form_util",
+     "//components/breadcrumbs/core:status",
+     "//components/commerce/ios/browser",

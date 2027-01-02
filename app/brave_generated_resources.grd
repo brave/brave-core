@@ -180,6 +180,12 @@
       <!-- Brave App Management strings -->
       <part file="brave_app_management.grdp" />
 
+      <!-- Custom profile image strings -->
+      <part file="custom_profile_image_strings.grdp" />
+
+      <!-- brave://history semantic search strings -->
+      <part file="brave_history_embeddings_strings.grdp" />
+
       <!--Add new items to the appropriate sections below -->
 
       <!-- Profile menu -->
@@ -190,12 +196,6 @@
       <!-- App Menu -->
       <message name="IDS_SHOW_BRAVE_REWARDS" desc="The show Brave Rewards menu in the app menu">
         Brave Rewards
-      </message>
-      <message name="IDS_BOOKMAR_BAR_MENU_SHOW_ALWAYS" desc="The name of the context menu item to always show bookmark bar">
-        Always
-      </message>
-      <message name="IDS_BOOKMAR_BAR_MENU_SHOW_NEVER" desc="The name of the context menu item to never show bookmark bar">
-        Never
       </message>
       <if expr="use_titlecase">
         <message name="IDS_SHOW_ALL_BOOKMARKS_BUTTON" desc="The name of an checked menu item to toggle visibility of All Bookmarks button on the bookmarks bar">
@@ -220,9 +220,6 @@
         <message name="IDS_COPY_CLEAN_LINK" desc="The name of the context menu item to copy clean link">
           Copy Clean Link
         </message>
-        <message name="IDS_BOOKMAR_BAR_MENU_SHOW_NTP" desc="The name of the context menu item to show bookmark bar on ntp only">
-          Only On the New Tab Page
-        </message>
       </if>
       <if expr="not use_titlecase">
         <message name="IDS_BRAVE_NEW_INCOGNITO_WINDOW" desc="The text label of a menu item for opening a new Private window">
@@ -233,9 +230,6 @@
         </message>
         <message name="IDS_COPY_CLEAN_LINK" desc="The name of the context menu item to copy clean link">
           Copy clean link
-        </message>
-        <message name="IDS_BOOKMAR_BAR_MENU_SHOW_NTP" desc="The name of the context menu item to show bookmark bar on ntp only">
-           Only on the new tab page
         </message>
       </if>
       <message name="IDS_SHOW_BRAVE_SYNC" desc="The show brave sync menu in the app menu">
@@ -256,26 +250,35 @@
 
       <!-- Workspaces -->
       <if expr="use_titlecase">
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_TITLE" desc="Title of the dialog asking the user to name a workspace">
-          Save Current Windows and Tabs as Space
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_TITLE" desc="Title of the dialog asking the user to name a new workspace">
+          Create a New Space
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_NAME_LABEL" desc="Label for the workspace name text input in the save dialog">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_NAME_LABEL" desc="Label for the workspace name text input in the new space dialog">
           Name
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_NAME_PLACEHOLDER" desc="Placeholder text for the workspace name input field">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_NAME_PLACEHOLDER" desc="Placeholder text for the workspace name input field">
           Enter Your Space Name
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_DEFAULT_NAME" desc="Default workspace name pre-filled in the save dialog">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_DEFAULT_NAME" desc="Default workspace name pre-filled in the new space dialog">
           My Space
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_SAVE_BUTTON" desc="Accept button label in the save workspace dialog">
-          Save
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_CREATE_BUTTON" desc="Accept button label in the new space dialog">
+          Create
         </message>
         <message name="IDS_WORKSPACE_DIALOG_CANCEL_BUTTON" desc="Cancel button label shared by workspace dialogs">
           Cancel
         </message>
+        <message name="IDS_WORKSPACE_SETTINGS_DIALOG_TITLE" desc="Title of the dialog for changing the settings of the space the window currently has open">
+          Space Settings
+        </message>
+        <message name="IDS_WORKSPACE_SETTINGS_DIALOG_SAVE_BUTTON" desc="Accept button label in the space settings dialog">
+          Save
+        </message>
         <message name="IDS_WORKSPACE_ROW_MORE_BUTTON_TOOLTIP" desc="Tooltip for the per-row button that opens the workspace's options menu">
           Space Options
+        </message>
+        <message name="IDS_WORKSPACE_ROW_OPEN_IN_ANOTHER_WINDOW_TOOLTIP" desc="Tooltip on a space in the list that cannot be chosen because a different browser window currently has it open">
+          Already Open in Another Window
         </message>
         <message name="IDS_WORKSPACE_ROW_MENU_DELETE_WORKSPACE" desc="Context menu item that deletes the workspace shown in this row">
           Delete Space
@@ -292,43 +295,49 @@
         <message name="IDS_WORKSPACES_BUBBLE_SETTINGS_BUTTON" desc="Button in the workspaces bubble that opens workspaces settings">
           Settings
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_SAVE_BUTTON" desc="Button in the workspaces bubble that saves the current windows and tabs as a new workspace">
-          Save
+        <message name="IDS_WORKSPACES_BUBBLE_NEW_SPACE_BUTTON" desc="Button in the workspaces bubble that creates a new, empty workspace">
+          New Space
         </message>
         <message name="IDS_WORKSPACES_BUBBLE_EMPTY_TITLE" desc="Title shown in the workspaces bubble when the user has not yet created any workspaces">
           No Spaces Created
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
-          Create Your First Space by Clicking the Save Button Below.
-        </message>
-        <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row when the workspace contains one window">
+        <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row, giving the number of tabs in that workspace">
           {TAB_COUNT, plural, =1 {1 Tab} other {# Tabs}}
         </message>
-        <message name="IDS_WORKSPACE_ROW_STATS_WINDOWS" desc="Stats label shown on a workspace row when the workspace contains multiple windows">
-          <ph name="WINDOW_COUNT">$1<ex>2</ex></ph> Windows
+        <message name="IDS_WORKSPACE_UNMANAGED_SPACE_NAME" desc="Name of the implicit space holding the tabs of a window that is not in a named space. Shown as the first row of the workspaces bubble.">
+          Unmanaged Space
         </message>
       </if>
       <if expr="not use_titlecase">
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_TITLE" desc="Title of the dialog asking the user to name a workspace">
-          Save current windows and tabs as space
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_TITLE" desc="Title of the dialog asking the user to name a new workspace">
+          Create a new space
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_NAME_LABEL" desc="Label for the workspace name text input in the save dialog">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_NAME_LABEL" desc="Label for the workspace name text input in the new space dialog">
           Name
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_NAME_PLACEHOLDER" desc="Placeholder text for the workspace name input field">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_NAME_PLACEHOLDER" desc="Placeholder text for the workspace name input field">
           Enter your space name
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_DEFAULT_NAME" desc="Default workspace name pre-filled in the save dialog">
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_DEFAULT_NAME" desc="Default workspace name pre-filled in the new space dialog">
           My Space
         </message>
-        <message name="IDS_WORKSPACE_SAVE_DIALOG_SAVE_BUTTON" desc="Accept button label in the save workspace dialog">
-          Save
+        <message name="IDS_WORKSPACE_CREATE_DIALOG_CREATE_BUTTON" desc="Accept button label in the new space dialog">
+          Create
         </message>
         <message name="IDS_WORKSPACE_DIALOG_CANCEL_BUTTON" desc="Cancel button label shared by workspace dialogs">
           Cancel
         </message>
+        <message name="IDS_WORKSPACE_SETTINGS_DIALOG_TITLE" desc="Title of the dialog for changing the settings of the space the window currently has open">
+          Space settings
+        </message>
+        <message name="IDS_WORKSPACE_SETTINGS_DIALOG_SAVE_BUTTON" desc="Accept button label in the space settings dialog">
+          Save
+        </message>
         <message name="IDS_WORKSPACE_ROW_MORE_BUTTON_TOOLTIP" desc="Tooltip for the per-row button that opens the workspace's options menu">
           Space options
+        </message>
+        <message name="IDS_WORKSPACE_ROW_OPEN_IN_ANOTHER_WINDOW_TOOLTIP" desc="Tooltip on a space in the list that cannot be chosen because a different browser window currently has it open">
+          Already open in another window
         </message>
         <message name="IDS_WORKSPACE_ROW_MENU_DELETE_WORKSPACE" desc="Context menu item that deletes the workspace shown in this row">
           Delete space
@@ -345,22 +354,22 @@
         <message name="IDS_WORKSPACES_BUBBLE_SETTINGS_BUTTON" desc="Button in the workspaces bubble that opens workspaces settings">
           Settings
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_SAVE_BUTTON" desc="Button in the workspaces bubble that saves the current windows and tabs as a new workspace">
-          Save
+        <message name="IDS_WORKSPACES_BUBBLE_NEW_SPACE_BUTTON" desc="Button in the workspaces bubble that creates a new, empty workspace">
+          New Space
         </message>
         <message name="IDS_WORKSPACES_BUBBLE_EMPTY_TITLE" desc="Title shown in the workspaces bubble when the user has not yet created any workspaces">
           No spaces created
         </message>
-        <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
-          Create your first space by clicking the Save button below.
-        </message>
-        <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row when the workspace contains one window">
+        <message name="IDS_WORKSPACE_ROW_STATS_TABS" desc="Stats label shown on a workspace row, giving the number of tabs in that workspace">
           {TAB_COUNT, plural, =1 {1 tab} other {# tabs}}
         </message>
-        <message name="IDS_WORKSPACE_ROW_STATS_WINDOWS" desc="Stats label shown on a workspace row when the workspace contains multiple windows">
-          <ph name="WINDOW_COUNT">$1<ex>2</ex></ph> windows
+        <message name="IDS_WORKSPACE_UNMANAGED_SPACE_NAME" desc="Name of the implicit space holding the tabs of a window that is not in a named space. Shown as the first row of the workspaces bubble.">
+          Unmanaged space
         </message>
       </if>
+      <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
+        Create your first space by clicking the New Space button below.
+      </message>
       <message name="IDS_TOOLTIP_WORKSPACES_BUTTON" desc="The tooltip for the workspaces button in the tab strip">
         Spaces
       </message>
@@ -372,7 +381,7 @@
       <message name="IDS_WIDEVINE_PERMISSION_REQUEST_TEXT_FRAGMENT" desc="Text fragment for Widevine permission request. 'Widevine' is the name of a plugin and should not be translated.">
           Install and run Google Widevine
       </message>
-      <message name="IDS_WIDEVINE_DONT_ASK_AGAIN_CHECKBOX" desc="Checkbox for prevent showing widevine install prompt">
+      <message name="IDS_PERMISSIONS_BUBBLE_DONT_ASK_AGAIN_CHECKBOX" desc="Checkbox in a permission prompt that has no site setting to remember a block in, to stop the prompt from being shown again.">
         Don't ask again
       </message>
       <if expr="is_linux">
@@ -401,6 +410,13 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       <message name="IDS_PERMISSIONS_BUBBLE_SETTINGS_EXTENSIONS_LINK" desc="Settings extenions link in the widevine permission bubble footnote description." translateable="false">
         brave://settings/extensions
       </message>
+      <!-- On-device speech recognition -->
+      <message name="IDS_ON_DEVICE_SPEECH_MODEL_PERMISSION_FRAGMENT" desc="Text fragment of the permission prompt that asks to download one of Brave's on-device speech recognition models. The size is the approximate download size of each model. It follows 'example.com wants to'.">
+        Download a speech recognition model (about 700 MB) to process speech on this device
+      </message>
+      <message name="IDS_ON_DEVICE_SPEECH_MULTILINGUAL_MODEL_REPLACES_ENGLISH_PERMISSION_FRAGMENT" desc="Text fragment of the permission prompt that asks to download Brave's on-device speech recognition model for English and other languages, when the model for English only is enabled. Allowing removes the English model. The size is the approximate download size of the model. It follows 'example.com wants to'.">
+        Replace the English speech recognition model with a model for English and other languages (about 700 MB) to process speech on this device
+      </message>
       <message name="IDS_BRAVE_PERMISSIONS_BUBBLE_PROMPT" desc="The label that is used to introduce permission request details to the user in a popup.">
         <ph name="SITE_NAME">$1<ex>google.com</ex></ph> is asking you to
       </message>
@@ -418,7 +434,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
 
       <!-- Extensions -->
       <message name="IDS_UNVETTED_EXTENSION_INSTALL_PROMPT_TITLE" desc="Titlebar of the extension or app installation prompt which was not vetted by Brave. Asks the user if they want to install a particular extension or app.">
-        Brave does not review extensions for security and safety. Install this extension only if you trust the developer.
+        Brave does not review extensions for security and safety. Install "<ph name="EXTENSION_NAME">$1<ex>Gmail Checker</ex></ph>" only if you trust the developer.
       </message>
 
       <!-- Permissions -->
@@ -554,6 +570,19 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         </message>
       </if>
 
+      <!-- Mac updater -->
+      <if expr="is_macosx">
+        <message name="IDS_PROMOTE_PREFLIGHT_LAUNCH_ERROR" desc="Status label shown when an administrator user requested automatic updates for all users, but the OS failed to start the pre-flight process.  Mac-only.">
+          Failed to set up automatic updates for all users (preflight launch error: <ph name="ERROR_NUMBER">$1<ex>1</ex></ph>)
+        </message>
+        <message name="IDS_PROMOTE_PREFLIGHT_SCRIPT_ERROR" desc="Status label shown when an administrator user requested automatic updates for all users, but the pre-flight process reported an error.  Mac-only.">
+          Failed to set up automatic updates for all users (preflight execution error: <ph name="ERROR_NUMBER">$1<ex>1</ex></ph>)
+        </message>
+        <message name="IDS_UPGRADE_ERROR_DETAILS" desc="Status label optionally shown when an error occurred during upgrade. The upgrade daemon may optionally send supplemental error messages; if they're available, we append them after this message in an HTML pre block.">
+          Error details:
+        </message>
+      </if>
+
       <!-- Brave Rewards Extension -->
       <if expr="use_titlecase">
         <message name="IDS_HIDE_BRAVE_REWARDS_ACTION_ICON" desc="The menu item to hide the Brave Rewards icon on the location bar">
@@ -629,6 +658,15 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       <message name="IDS_BRAVE_SCREENSHOT_SELECTED_AREA" desc="Label for the screenshot action that lets the user drag to select a region of the page">
         Selected area
       </message>
+      <message name="IDS_BRAVE_SCREENSHOT_PREVIEW_DIALOG_TITLE" desc="Title of the dialog that previews a captured screenshot before it is saved">
+        Screenshot preview
+      </message>
+      <message name="IDS_BRAVE_SCREENSHOT_PREVIEW_DIALOG_DOWNLOAD_BUTTON" desc="Label of the button in the screenshot preview dialog that proceeds to save the screenshot">
+        Download
+      </message>
+      <message name="IDS_BRAVE_SCREENSHOT_PREVIEW_DIALOG_COPY_BUTTON" desc="Label of the button in the screenshot preview dialog that copies the screenshot to clipboard">
+        Copy to clipboard
+      </message>
 
       <!-- Extensions page strings -->
       <message name="IDS_EXTENSIONS_BRAVE_ITEM_SOURCE_WEBSTORE" desc="The text to indicate that an extension is from the Web Extensions Store.">
@@ -648,6 +686,12 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       </message>
       <message name="IDS_EXTENSIONS_BRAVE_HOSTED" desc="Displayed in extensions management UI if an extension is hosted on the Brave server.">
         Brave-hosted
+      </message>
+      <message name="IDS_BRAVE_EXTENSIONS_BLOCKLISTED_MALWARE" desc="Shown on the extensions page when an extension has been disabled because it appears on Brave's malicious-extension list, which is sourced from Socket.">
+        Flagged as malware by Socket.
+      </message>
+      <message name="IDS_BRAVE_EXTENSIONS_BLOCKLISTED_MALWARE_LEARN_MORE" desc="Accessible label for the 'Learn more' link shown when Socket flags an extension as malware.">
+        Learn more about how Socket in Brave protects you
       </message>
 
       <!-- App shortcuts -->
@@ -803,7 +847,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         </if>
         <if expr="is_win">
           <message name="IDS_OBSOLETE_SYSTEM_CONFIRM_DIALOG_CONTENT" desc="The text for obsolete system confirm dialog">
-            By clicking OK, you acknowledge that your installation of Brave will NOT receive critical security fixes until you update to Windows 10 or later. This warning will NOT show again.
+            By clicking OK, you acknowledge that your installation of Brave will NOT receive critical security fixes until you update to Windows 10 version 1809 or later. This warning will NOT show again.
           </message>
         </if>
         <if expr="is_macosx">
@@ -823,6 +867,17 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         <!-- Split View -->
         <message name="IDS_SPLIT_VIEW_A11Y_SEPARATOR_MENU_BUTTON" desc="The a11y text for the separator menu button in split view">
           Split view menu button
+        </message>
+
+        <!-- Peek -->
+        <message name="IDS_PEEK_ACCESSIBLE_NAME" desc="The accessible name of the floating preview shown over the current tab. &quot;Peek&quot; is the name of this browser feature.">
+          Peek preview of a Link
+        </message>
+        <message name="IDS_PEEK_OPEN_AS_TAB" desc="Tooltip and accessible name of the button that moves the floating preview into a regular tab">
+          Open as tab
+        </message>
+        <message name="IDS_PEEK_OPEN_IN_SPLIT_VIEW" desc="Tooltip and accessible name of the button that moves the floating preview into a regular tab shown in split view next to the current tab">
+          Open in split view
         </message>
       </if>
 
@@ -871,6 +926,18 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
           <message name="IDS_TOOLTIP_SIDEBAR_SHOW" desc="The tooltip for the sidebar button, when closed">
             Show sidebar
           </message>
+          <message name="IDS_SIDEBAR_ITEM_CONTEXT_MENU_SHOW_MOBILE_VERSION" desc="Menu item to switch a sidebar web panel to load the mobile version of the site">
+            Show mobile version
+          </message>
+          <message name="IDS_SIDEBAR_ITEM_CONTEXT_MENU_SHOW_DESKTOP_VERSION" desc="Menu item to switch a sidebar web panel to load the desktop version of the site">
+            Show desktop version
+          </message>
+          <message name="IDS_SIDEBAR_ITEM_CONTEXT_MENU_OPEN_IN_PANEL" desc="Menu item to switch a sidebar item to open in the panel instead of a tab">
+            Open in panel
+          </message>
+          <message name="IDS_SIDEBAR_ITEM_CONTEXT_MENU_OPEN_IN_TAB" desc="Menu item to switch a sidebar item to open in a tab instead of the panel">
+            Open in tab
+          </message>
         </if>
         <if expr="use_titlecase">
           <message name="IDS_HIDE_SIDE_PANEL_TOOLBAR_BUTTON" desc="The menu item to hide the side panel icon on the toolbar">
@@ -881,6 +948,18 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
           </message>
           <message name="IDS_TOOLTIP_SIDEBAR_SHOW" desc="The tooltip for the sidebar button, when closed">
             Show Sidebar
+          </message>
+          <message name="IDS_SIDEBAR_ITEM_CONTEXT_MENU_SHOW_MOBILE_VERSION" desc="Menu item to switch a sidebar web panel to load the mobile version of the site">
+            Show Mobile Version
+          </message>
+          <message name="IDS_SIDEBAR_ITEM_CONTEXT_MENU_SHOW_DESKTOP_VERSION" desc="Menu item to switch a sidebar web panel to load the desktop version of the site">
+            Show Desktop Version
+          </message>
+          <message name="IDS_SIDEBAR_ITEM_CONTEXT_MENU_OPEN_IN_PANEL" desc="Menu item to switch a sidebar item to open in the panel instead of a tab">
+            Open in Panel
+          </message>
+          <message name="IDS_SIDEBAR_ITEM_CONTEXT_MENU_OPEN_IN_TAB" desc="Menu item to switch a sidebar item to open in a tab instead of the panel">
+            Open in Tab
           </message>
         </if>
         <message name="IDS_SIDEBAR_ITEM_CONTEXT_MENU_EDIT" desc="Menu for editing an existing item from sidebar">
@@ -1021,23 +1100,50 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         Web3 Domains
       </message>
       <!-- Brave Wayback Machine -->
-      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_SORRY_HEADER_TEXT" desc="The label for sorry message when page is not available on bubble">
-        Sorry, that page is missing.
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_ICON_TOOLTIP" desc="Tooltip and accessible name for the Wayback Machine page action icon">
+        Wayback Machine
       </message>
-      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_CANT_FIND_HEADER_TEXT" desc="The label for sorry message when page is not available on bubble">
-        Couldn't load saved version
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_SORRY_HEADER_TEXT" desc="Title on the Wayback Machine bubble when the page returned an error">
+        The page is missing
       </message>
-      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_ASK_ABOUT_CHECK_TEXT" desc="The label for asking to check from wayback machine">
-        Do you want to check if a saved version is available on the Wayback Machine?
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_CANT_FIND_HEADER_TEXT" desc="Title on the Wayback Machine bubble when no archived version exists">
+        No archived version is available
       </message>
-      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_NOT_AVAILABLE_TEXT" desc="The label for wayback machine doesn't have saved version">
-        Wayback Machine couldn't find a saved version of this site.
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_ASK_ABOUT_CHECK_TEXT" desc="Body text on the Wayback Machine bubble asking whether to search the Internet Archive">
+        The Internet Archive saves past versions of many web pages. Do you want to look for this page in the Archive?
       </message>
-      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_CHECK_BUTTON_TEXT" desc="The label for check button on wayback infobar">
-        Check saved version
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_NOT_AVAILABLE_TEXT" desc="Body text on the Wayback Machine bubble when the Internet Archive has no copy of this page">
+        Sorry, we checked the Internet Archive and it doesn't have an archived version of this page.
       </message>
-      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_DISMISS_BUTTON_TEXT" desc="Text to show for the no thanks button.">
-        Dismiss
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_FOUND_TEXT" desc="Body text on the Wayback Machine bubble when the Internet Archive has a copy of this page">
+        The Internet Archive has an archived version of this page.
+      </message>
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_LOAD_BUTTON_TEXT" desc="Button label that loads the archived version of the page from the Internet Archive">
+        Go to archived version
+      </message>
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_CHECK_BUTTON_TEXT" desc="Button label that searches the Internet Archive for a saved copy of the page">
+        Look in the Archive
+      </message>
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_DISMISS_BUTTON_TEXT" desc="Button label that closes the Wayback Machine bubble without searching the Internet Archive or loading the archived version of the page">
+        Cancel
+      </message>
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_DONT_ASK_AGAIN_TEXT" desc="Button label that disables the Wayback Machine feature and closes the bubble">
+        Don't ask again
+      </message>
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_BUBBLE_CHECKING_ACCESSIBLE_NAME" desc="Screen reader announcement while the Wayback Machine bubble is searching the Internet Archive">
+        Looking in the Archive
+      </message>
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_TITLE" desc="Heading on the infobar shown when the Internet Archive has an archived version of a missing page">
+        This page is missing. A snapshot is available on archive.org
+      </message>
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_DESCRIPTION" desc="Body text on the infobar shown before automatically loading the archived version of a missing page from the Internet Archive">
+        Taking you to archive.org (external site) for the version from <ph name="DATE">$1<ex>Feb 26, 2024</ex></ph> (<ph name="TIME_AGO">$2<ex>1 year ago</ex></ph>).
+      </message>
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_DESCRIPTION_NO_DATE" desc="Body text on the infobar shown before automatically loading the archived version of a missing page from the Internet Archive, when the date of the archived version is unknown">
+        Taking you to archive.org (external site).
+      </message>
+      <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_REDIRECT_BUTTON" desc="Label of the infobar button that counts down the seconds until the archived version of the missing page is loaded, or loads it immediately when clicked">
+        Redirecting in <ph name="SECONDS">$1<ex>5</ex></ph>…
       </message>
 
       <!-- Brave's copyright statement -->
@@ -1075,21 +1181,23 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         <message name="IDS_TAB_CXMENU_CLOSE_DUPLICATE_TABS" desc="The label of the 'Close duplicate tabs' tab context menu item">
           Close duplicate tabs
         </message>
-        <message name="IDS_CXMENU_NO_CONTAINER" desc="The label of the 'No container' context menu item, indicating that the tab is not in any container">
-          No container
-        </message>
-        <message name="IDS_CXMENU_OPEN_IN_CONTAINER" desc="The label of the 'Open in Container' context menu item">
-          Open in container
-        </message>
-        <message name="IDS_CXMENU_OPEN_LINK_IN_CONTAINER" desc="The label of the 'Open link in container' context menu item">
-          Open link in container
-        </message>
-        <message name="IDS_CXMENU_OPEN_CONTAINERS_SETTINGS" desc="The label of the context menu item for opening the Containers settings page.">
-          Manage containers
-        </message>
-        <message name="IDS_CXMENU_NEW_TEMPORARY_CONTAINER" desc="Creates a new local-only temporary container and opens the URL in it.">
-          New temporary container
-        </message>
+        <if expr="enable_containers">
+          <message name="IDS_CXMENU_NO_CONTAINER" desc="The label of the 'No container' context menu item, indicating that the tab is not in any container" formatter_data="webui=Containers">
+            No container
+          </message>
+          <message name="IDS_CXMENU_OPEN_IN_CONTAINER" desc="The label of the 'Open in Container' context menu item">
+            Open in container
+          </message>
+          <message name="IDS_CXMENU_OPEN_LINK_IN_CONTAINER" desc="The label of the 'Open link in container' context menu item">
+            Open link in container
+          </message>
+          <message name="IDS_CXMENU_OPEN_CONTAINERS_SETTINGS" desc="The label of the context menu item for opening the Containers settings page.">
+            Manage containers
+          </message>
+          <message name="IDS_CXMENU_NEW_TEMPORARY_CONTAINER" desc="Creates a new local-only temporary container and opens the URL in it." formatter_data="webui=Containers">
+            New temporary container
+          </message>
+        </if>
       </if>
       <if expr="use_titlecase">
         <message name="IDS_TAB_CXMENU_BOOKMARK_ALL_TABS" desc="In Title Case: The label of the tab context menu item for creating a bookmark folder containing an entry for each open tab.">
@@ -1119,20 +1227,29 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         <message name="IDS_TAB_CXMENU_CLOSE_DUPLICATE_TABS" desc="The label of the 'Close duplicate tabs' tab context menu item">
           Close Duplicate Tabs
         </message>
-        <message name="IDS_CXMENU_NO_CONTAINER" desc="The label of the 'No container' context menu item, indicating that the tab is not in any container">
-          No Container
-        </message>
-        <message name="IDS_CXMENU_OPEN_IN_CONTAINER" desc="The label of the 'Open in Container' context menu item">
-          Open in Container
-        </message>
-        <message name="IDS_CXMENU_OPEN_LINK_IN_CONTAINER" desc="The label of the 'Open link in container' context menu item">
-          Open Link in Container
-        </message>
-        <message name="IDS_CXMENU_OPEN_CONTAINERS_SETTINGS" desc="The label of the tab context menu item for opening the Containers settings page.">
-          Manage Containers
-        </message>
-        <message name="IDS_CXMENU_NEW_TEMPORARY_CONTAINER" desc="Creates a new local-only temporary container and opens the URL in it.">
-          New Temporary Container
+        <if expr="enable_containers">
+          <message name="IDS_CXMENU_NO_CONTAINER" desc="The label of the 'No container' context menu item, indicating that the tab is not in any container" formatter_data="webui=Containers">
+            No Container
+          </message>
+          <message name="IDS_CXMENU_OPEN_IN_CONTAINER" desc="The label of the 'Open in Container' context menu item">
+            Open in Container
+          </message>
+          <message name="IDS_CXMENU_OPEN_LINK_IN_CONTAINER" desc="The label of the 'Open link in container' context menu item">
+            Open Link in Container
+          </message>
+          <message name="IDS_CXMENU_OPEN_CONTAINERS_SETTINGS" desc="The label of the tab context menu item for opening the Containers settings page.">
+            Manage Containers
+          </message>
+          <message name="IDS_CXMENU_NEW_TEMPORARY_CONTAINER" desc="Creates a new local-only temporary container and opens the URL in it." formatter_data="webui=Containers">
+            New Temporary Container
+          </message>
+        </if>
+      </if>
+
+      <!-- Extra tab tooltip-->
+      <if expr="enable_containers">
+        <message name="IDS_TOOLTIP_TAB_IN_CONTAINER" desc="Tab tooltip text when the tab is in a container. TOOLTIP is the regular tab tooltip text and CONTAINER_NAME is the name of the container.">
+          <ph name="TOOLTIP">$1<ex>New Tab</ex></ph> - <ph name="CONTAINER_NAME">$2<ex>Work</ex></ph> container
         </message>
       </if>
 
@@ -1311,6 +1428,12 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
             Minimize tabs
           </message>
         </if>
+        <message name="IDS_TREE_TAB_EXPAND_BUTTON" desc="The tooltip and accessible name of the button on a tab that shows the tabs opened from it in the tab tree">
+          Expand tab tree
+        </message>
+        <message name="IDS_TREE_TAB_COLLAPSE_BUTTON" desc="The tooltip and accessible name of the button on a tab that hides the tabs opened from it in the tab tree">
+          Collapse tab tree
+        </message>
       </if>
 
       <message name="IDS_BOOKMARKS_SORT_CUSTOM" desc="Label for the custom order sort type">
@@ -1562,6 +1685,9 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       <message name="IDS_BRAVE_ORGANIZE_TAB_WINDOW_CREATED_MESSAGE" desc="Message shown when a new window is created">
         New window created for <ph name="TOPIC">$1<ex>Social media</ex></ph>
       </message>
+      <message name="IDS_BRAVE_ORGANIZE_TAB_NO_MATCHING_TABS_MESSAGE" desc="Message shown when no open tab matches the topic the user asked for">
+        No tabs matched that topic. Try describing it differently.
+      </message>
       <message name="IDS_BRAVE_ORGANIZE_TAB_SEND_TAB_DATA_MESSAGE" desc="Description of how tab data is shared with Leo">
         This feature sends data about your open tabs to Leo, Brave's AI-powered browser assistant.
       </message>
@@ -1575,7 +1701,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         Dismiss
       </message>
       <message name="IDS_BRAVE_ORGANIZE_TAB_PRIVACY_DISCLAIMER" desc="Disclaimer text for enabling the tab focus feature">
-        When opened, this will automatically send the titles and origin of all non-private tabs to Leo to classify them.
+        When opened, this will automatically send the titles and origin of all non-private tabs to Leo to classify them. If you also turn on sending page content, short excerpts of the text of each tab are sent too.
       </message>
       <message name="IDS_BRAVE_ORGANIZE_TAB_ENABLE_BUTTON_LABEL" desc="Text of enable tab focus button">
         Enable
@@ -1584,6 +1710,12 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       <!--PSST -->
       <message name="IDS_BRAVE_PSST_INFOBAR_MESSAGE" desc="Infobar message body informing the user that Brave's Privacy Settings Suggestion Tool (PSST) can optimize their privacy settings on this site.">
         Brave can help you optimize this site's privacy settings. Would you like to review Brave's suggestions?
+      </message>
+      <message name="IDS_BRAVE_PSST_INFOBAR_SUBTITLE" desc="Infobar subtitle text shown below the title, explaining that Brave's Privacy Settings Suggestion Tool (PSST) can automatically adjust privacy settings on supported sites.">
+        Brave can auto-adjust privacy settings on compatible sites for maximum protection.
+      </message>
+      <message name="IDS_BRAVE_PSST_INFOBAR_LEARN_MORE" desc="Text of the clickable 'Learn more' link shown at the end of the Privacy Settings Suggestion Tool (PSST) infobar's subtitle text.">
+        Learn more
       </message>
       <message name="IDS_BRAVE_PSST_INFO_BAR_REVIEW_SUGGESTIONS" desc="Button label for the infobar action that starts the review of Privacy Settings Suggestion Tool (PSST) recommendations.">
         Review Suggestions
@@ -1618,8 +1750,17 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       <message name="IDS_BRAVE_PASSWORD_MANAGER_UI_IMPORT_DESCRIPTION_SIGNEDOUT_USERS" desc="The description for the password import banner in Password Manager settings.">
         To import passwords to <ph name="BRAND">$1<ex>Brave Password Manager</ex></ph> on this device, select a CSV file
       </message>
-      <message name="IDS_LOCAL_AI_TASK_MANAGER_TITLE" desc="The label for the on-device AI background process in the Task Manager.">
-        On-Device AI
+      <message name="IDS_BRAVE_PASSWORD_MANAGER_UI_FILL_LABEL" desc="Label for the toggle in Password Manager settings that enables or disables Brave's built-in password autofill.">
+        Autofill passwords using Brave
+      </message>
+      <message name="IDS_BRAVE_PASSWORD_MANAGER_UI_FILL_SUB_LABEL" desc="Sub-label explaining what the built-in password autofill toggle does. Shown beneath the toggle label.">
+        Turn this off to stop Brave from filling and saving passwords (for example when you use a third-party password manager).
+      </message>
+      <message name="IDS_ON_DEVICE_SPEECH_RECOGNITION_TASK_MANAGER_TITLE" desc="The label for the on-device speech recognition background process in the Task Manager.">
+        On-Device Speech Recognition
+      </message>
+      <message name="IDS_ZCASH_CORE_TASK_MANAGER_TITLE" desc="The label for the ZCash wallet core background process in the Task Manager.">
+        ZCash Core
       </message>
 
       <!-- History semantic search disclaimer. Upstream's text implies a
@@ -1629,14 +1770,6 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
            string and swap the IDS in chromium_src overrides. -->
       <message name="IDS_BRAVE_HISTORY_EMBEDDINGS_DISCLAIMER" desc="Disclaimer shown on chrome://history and in the history search IPH promo, indicating that history semantic search runs entirely on-device.">
         Your searches and page contents are processed on this device. Nothing is sent to Brave or seen by human reviewers.
-      </message>
-
-      <!-- Semantic History Search toggle in the chrome://history side bar. -->
-      <message name="IDS_BRAVE_HISTORY_EMBEDDINGS_TOGGLE_LABEL" desc="Label for the toggle on chrome://history that turns Semantic History Search on or off.">
-        Semantic History Search
-      </message>
-      <message name="IDS_BRAVE_HISTORY_EMBEDDINGS_TOGGLE_DESCRIPTION" desc="One-line explainer below the Semantic History Search toggle on chrome://history.">
-        Index pages you visit locally so you can search your history by meaning. All processing stays on this device.
       </message>
       <!--Add new items to the appropriate sections above -->
     </messages>

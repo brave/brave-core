@@ -13,22 +13,23 @@
 #include "brave/browser/brave_content_browser_client.h"
 #include "brave/browser/brave_shields/ad_block_browser_test_helper.h"
 #include "brave/browser/extensions/brave_base_local_data_files_browsertest.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
-#include "brave/components/brave_shields/content/test/ad_block_service_test_observer.h"
-#include "brave/components/brave_shields/content/test/test_filters_provider.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
+#include "brave/components/brave_shields/core/test/ad_block_service_test_observer.h"
+#include "brave/components/brave_shields/core/test/test_filters_provider.h"
 #include "brave/components/debounce/core/browser/debounce_component_installer.h"
 #include "brave/components/debounce/core/common/features.h"
 #include "brave/components/debounce/core/common/pref_names.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/interstitials/security_interstitial_page_test_utils.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/common/content_client.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "net/base/url_util.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
@@ -137,7 +138,7 @@ class DebounceBrowserTest : public BaseLocalDataFilesBrowserTest {
   }
 
   void ToggleDebouncePref(bool on) {
-    browser()->profile()->GetPrefs()->SetBoolean(
+    browser()->GetProfile()->GetPrefs()->SetBoolean(
         debounce::prefs::kDebounceEnabled, on);
   }
 
@@ -148,10 +149,8 @@ class DebounceBrowserTest : public BaseLocalDataFilesBrowserTest {
 
   GURL add_base64_redirect_param(const GURL& original_url,
                                  const GURL& landing_url) {
-    std::string encoded_destination;
-    base::Base64UrlEncode(landing_url.spec(),
-                          base::Base64UrlEncodePolicy::OMIT_PADDING,
-                          &encoded_destination);
+    const std::string encoded_destination = base::Base64UrlEncode(
+        landing_url.spec(), base::Base64UrlEncodePolicy::OMIT_PADDING);
     const std::string query = absl::StrFormat("url=%s", encoded_destination);
     GURL::Replacements replacement;
     replacement.SetQueryStr(query);
@@ -163,7 +162,8 @@ class DebounceBrowserTest : public BaseLocalDataFilesBrowserTest {
   }
 
   HostContentSettingsMap* content_settings() {
-    return HostContentSettingsMapFactory::GetForProfile(browser()->profile());
+    return HostContentSettingsMapFactory::GetForProfile(
+        browser()->GetProfile());
   }
 
   bool IsShowingInterstitial() {
@@ -273,6 +273,50 @@ IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, BackForward) {
   web_contents()->GetController().GoForward();
   WaitForLoadStop(web_contents());
   EXPECT_EQ(web_contents()->GetLastCommittedURL(), landing_url);
+}
+
+// A history traversal has no initiator, but the debounced navigation must not
+// become a visible pending entry (address bar spoofing).
+IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, BackDebouncedDoesNotSpoofOmnibox) {
+  ASSERT_TRUE(InstallMockExtension());
+  GURL base_url = embedded_test_server()->GetURL("simple.a.com", "/");
+  GURL landing_url = embedded_test_server()->GetURL("simple.b.com", "/");
+  GURL original_url = add_redirect_param(base_url, landing_url);
+  GURL start_url = embedded_test_server()->GetURL("z.com", "/");
+
+  // Commit the debounceable URL while debouncing is off.
+  ToggleDebouncePref(false);
+  NavigateToURLAndWaitForRedirects(original_url, original_url);
+  ToggleDebouncePref(true);
+  NavigateToURLAndWaitForRedirects(start_url, start_url);
+
+  content::TestNavigationManager landing_manager(web_contents(), landing_url);
+  web_contents()->GetController().GoBack();
+  ASSERT_TRUE(landing_manager.WaitForRequestStart());
+
+  EXPECT_EQ(web_contents()->GetLastCommittedURL(), start_url);
+  EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(),
+            start_url);
+}
+
+IN_PROC_BROWSER_TEST_F(DebounceBrowserTest,
+                       ReloadDebouncedDoesNotSpoofOmnibox) {
+  ASSERT_TRUE(InstallMockExtension());
+  GURL base_url = embedded_test_server()->GetURL("simple.a.com", "/");
+  GURL landing_url = embedded_test_server()->GetURL("simple.b.com", "/");
+  GURL original_url = add_redirect_param(base_url, landing_url);
+
+  ToggleDebouncePref(false);
+  NavigateToURLAndWaitForRedirects(original_url, original_url);
+  ToggleDebouncePref(true);
+
+  content::TestNavigationManager landing_manager(web_contents(), landing_url);
+  web_contents()->GetController().Reload(content::ReloadType::NORMAL, false);
+  ASSERT_TRUE(landing_manager.WaitForRequestStart());
+
+  EXPECT_EQ(web_contents()->GetLastCommittedURL(), original_url);
+  EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(),
+            original_url);
 }
 
 // Test base64-encoded redirection by query parameter.

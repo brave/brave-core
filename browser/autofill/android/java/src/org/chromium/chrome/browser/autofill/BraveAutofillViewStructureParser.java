@@ -72,6 +72,16 @@ public class BraveAutofillViewStructureParser {
     private static final String HTML_ATTR_NAME = "name";
     private static final String HTML_ATTR_LABEL = "label";
 
+    // Chromium's own visibility signal (kAndroidAutofillImprovedVisibilityDetection, enabled by
+    // default), computed natively from focusability + a minimum size. See isMarkedInvisibleByHtml.
+    private static final String HTML_ATTR_VISIBILITY = "visibility";
+    private static final String HTML_VALUE_INVISIBLE = "invisible";
+
+    // Fields smaller than this in either dimension are presumed to be a hidden-field trick rather
+    // than a real input. Matches the threshold Chromium's own IsWebElementVisible() uses, so this
+    // stays consistent with the HTML_ATTR_VISIBILITY signal above.
+    private static final int MIN_VISIBLE_SIZE_PX = 10;
+
     // Android class name used to identify EditText nodes for Layer 2 text content matching.
     private static final String EDIT_TEXT_CLASS = "EditText";
 
@@ -173,8 +183,14 @@ public class BraveAutofillViewStructureParser {
         Map<String, AutofillId> fields = new ArrayMap<>();
         int nodes = structure.getWindowNodeCount();
         for (int i = 0; i < nodes; i++) {
-            ViewNode node = structure.getWindowNodeAt(i).getRootViewNode();
-            addAutofillableFields(fields, node);
+            AssistStructure.WindowNode windowNode = structure.getWindowNodeAt(i);
+            addAutofillableFields(
+                    fields,
+                    windowNode.getRootViewNode(),
+                    0,
+                    0,
+                    windowNode.getWidth(),
+                    windowNode.getHeight());
         }
         return fields;
     }
@@ -194,10 +210,61 @@ public class BraveAutofillViewStructureParser {
         Map<String, AutofillId> fields = new ArrayMap<>();
         int nodes = structure.getWindowNodeCount();
         for (int i = 0; i < nodes; i++) {
-            ViewNode node = structure.getWindowNodeAt(i).getRootViewNode();
-            addAutofillableFieldsWithNodes(fields, node, nodesMap);
+            AssistStructure.WindowNode windowNode = structure.getWindowNodeAt(i);
+            addAutofillableFieldsWithNodes(
+                    fields,
+                    windowNode.getRootViewNode(),
+                    nodesMap,
+                    0,
+                    0,
+                    windowNode.getWidth(),
+                    windowNode.getHeight());
         }
         return fields;
+    }
+
+    /**
+     * Finds the currently focused node anywhere in the structure, independent of whether it was
+     * classified as an autofillable field.
+     *
+     * <p>A node can fail classification in {@link #getHint} even though it's real and currently
+     * focused — e.g. a same-origin confirmation field, or a cross-origin field, that happens to
+     * share a hint with an earlier-seen node loses that hint (see the {@code existingFields} checks
+     * throughout {@link #getHint}) and is never recorded by {@link
+     * #addAutofillableFieldsWithNodes}. Looking up focus through the classified-fields map instead
+     * of the raw structure would silently miss those nodes. See {@link
+     * BraveAutofillServiceImpl#restrictToFocusedOrigin}.
+     *
+     * <p>Checks descendants before the node itself: a WebView's outer container {@code View} can
+     * report {@code isFocused() == true} simply because it holds real Android input focus, while
+     * the specific virtual child node representing the actually-focused HTML field — the one whose
+     * {@link AutofillId} matches a classified field — is a descendant of it. Returning on the first
+     * match in a parent-first walk would stop at that outer container and never reach the real
+     * field.
+     *
+     * @param structure The assist structure to search.
+     * @return The most specific focused node, or null if no node in the structure is focused.
+     */
+    public static @Nullable ViewNode findFocusedNode(AssistStructure structure) {
+        int nodes = structure.getWindowNodeCount();
+        for (int i = 0; i < nodes; i++) {
+            ViewNode focused = findFocusedNode(structure.getWindowNodeAt(i).getRootViewNode());
+            if (focused != null) {
+                return focused;
+            }
+        }
+        return null;
+    }
+
+    private static @Nullable ViewNode findFocusedNode(ViewNode node) {
+        int childrenSize = node.getChildCount();
+        for (int i = 0; i < childrenSize; i++) {
+            ViewNode focused = findFocusedNode(node.getChildAt(i));
+            if (focused != null) {
+                return focused;
+            }
+        }
+        return node.isFocused() ? node : null;
     }
 
     /**
@@ -218,36 +285,166 @@ public class BraveAutofillViewStructureParser {
                 || fields.containsKey(HINT_COMPANY);
     }
 
+    // Postal components — the fields that make a form an actual address form, as opposed to
+    // the personal details (name, email, phone) that any form may collect.
+    private static final String[] ADDRESS_COMPONENTS = {
+        View.AUTOFILL_HINT_POSTAL_ADDRESS,
+        HINT_ADDRESS_LINE2,
+        View.AUTOFILL_HINT_POSTAL_CODE,
+        HINT_CITY,
+        HINT_STATE,
+        HINT_COUNTRY,
+    };
+
+    /**
+     * Returns true if the detected fields look like an address form worth offering to save.
+     *
+     * <p>Deliberately stricter than {@link #hasAddressFields}, which gates whether we offer to
+     * fill: the system save prompt reads "Save address to Brave?", so a lone name, email or phone
+     * field must not arm it — otherwise every sign-in screen asks the user to save an address. A
+     * single heuristically matched component is not enough either, since substring matching in
+     * {@link #inferHint} classifies resource ids like {@code empty_state_text} as a state field.
+     */
+    public static boolean isSaveableAddressForm(Map<String, AutofillId> fields) {
+        int components = 0;
+        for (String component : ADDRESS_COMPONENTS) {
+            if (fields.containsKey(component)) {
+                components++;
+            }
+        }
+        // Two components (street + city, zip + state, ...) is a real address form — offer to
+        // save it even on a registration screen that also asks for a password.
+        if (components >= 2) {
+            return true;
+        }
+        if (components == 0) {
+            return false;
+        }
+        // A single component needs corroboration: a name, and no sign-in fields.
+        if (fields.containsKey(View.AUTOFILL_HINT_PASSWORD)
+                || fields.containsKey(View.AUTOFILL_HINT_USERNAME)) {
+            return false;
+        }
+        return fields.containsKey(View.AUTOFILL_HINT_NAME) || fields.containsKey(HINT_FIRST_NAME);
+    }
+
     /** Recursively walks the view tree, classifying each node and collecting autofillable ones. */
-    private static void addAutofillableFields(Map<String, AutofillId> fields, ViewNode node) {
-        String hint = getHint(node, fields);
-        if (hint != null) {
-            AutofillId id = node.getAutofillId();
-            if (!fields.containsKey(hint)) {
-                fields.put(hint, id);
+    private static void addAutofillableFields(
+            Map<String, AutofillId> fields,
+            ViewNode node,
+            int left,
+            int top,
+            int windowWidth,
+            int windowHeight) {
+        // Android renders nothing below a hidden view, so neither is any descendant fillable.
+        if (node.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        int nodeLeft = left + node.getLeft();
+        int nodeTop = top + node.getTop();
+        if (isNodeVisible(node, nodeLeft, nodeTop, windowWidth, windowHeight)) {
+            String hint = getHint(node, fields);
+            if (hint != null) {
+                AutofillId id = node.getAutofillId();
+                if (!fields.containsKey(hint)) {
+                    fields.put(hint, id);
+                }
             }
         }
         int childrenSize = node.getChildCount();
         for (int i = 0; i < childrenSize; i++) {
-            addAutofillableFields(fields, node.getChildAt(i));
+            addAutofillableFields(
+                    fields, node.getChildAt(i), nodeLeft, nodeTop, windowWidth, windowHeight);
         }
     }
 
     /** Same as {@link #addAutofillableFields} but also records ViewNode references. */
     private static void addAutofillableFieldsWithNodes(
-            Map<String, AutofillId> fields, ViewNode node, Map<AutofillId, ViewNode> nodesMap) {
-        String hint = getHint(node, fields);
-        if (hint != null) {
-            AutofillId id = node.getAutofillId();
-            if (!fields.containsKey(hint)) {
-                fields.put(hint, id);
-                nodesMap.put(id, node);
+            Map<String, AutofillId> fields,
+            ViewNode node,
+            Map<AutofillId, ViewNode> nodesMap,
+            int left,
+            int top,
+            int windowWidth,
+            int windowHeight) {
+        if (node.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        int nodeLeft = left + node.getLeft();
+        int nodeTop = top + node.getTop();
+        if (isNodeVisible(node, nodeLeft, nodeTop, windowWidth, windowHeight)) {
+            String hint = getHint(node, fields);
+            if (hint != null) {
+                AutofillId id = node.getAutofillId();
+                if (!fields.containsKey(hint)) {
+                    fields.put(hint, id);
+                    nodesMap.put(id, node);
+                }
             }
         }
         int childrenSize = node.getChildCount();
         for (int i = 0; i < childrenSize; i++) {
-            addAutofillableFieldsWithNodes(fields, node.getChildAt(i), nodesMap);
+            addAutofillableFieldsWithNodes(
+                    fields,
+                    node.getChildAt(i),
+                    nodesMap,
+                    nodeLeft,
+                    nodeTop,
+                    windowWidth,
+                    windowHeight);
         }
+    }
+
+    /**
+     * Returns false if {@code node} looks like a hidden-field trick rather than a real input the
+     * user can see and tap: not {@link View#VISIBLE}, smaller than {@link #MIN_VISIBLE_SIZE_PX} in
+     * either dimension, entirely outside the window's bounds, or marked invisible by Chromium's own
+     * {@code visibility} HtmlInfo attribute (see {@link #isMarkedInvisibleByHtml}).
+     *
+     * <p>{@code left}/{@code top} are this node's bounds in window coordinates — {@link
+     * ViewNode#getLeft}/{@link ViewNode#getTop} are parent-relative, so callers accumulate them
+     * while recursing. {@code windowWidth}/{@code windowHeight} of 0 (unknown) skips the off-window
+     * check, since a 0x0 window bounds every node out.
+     */
+    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    static boolean isNodeVisible(
+            ViewNode node, int left, int top, int windowWidth, int windowHeight) {
+        if (node.getVisibility() != View.VISIBLE) {
+            return false;
+        }
+        int width = node.getWidth();
+        int height = node.getHeight();
+        if (width < MIN_VISIBLE_SIZE_PX || height < MIN_VISIBLE_SIZE_PX) {
+            return false;
+        }
+        if (windowWidth > 0 && windowHeight > 0) {
+            if (left + width <= 0 || top + height <= 0) {
+                return false;
+            }
+            if (left >= windowWidth || top >= windowHeight) {
+                return false;
+            }
+        }
+        return !isMarkedInvisibleByHtml(node);
+    }
+
+    /**
+     * Reads Chromium's own {@code visibility} HtmlInfo attribute, set by {@code
+     * kAndroidAutofillImprovedVisibilityDetection} (enabled by default) from the renderer's {@code
+     * IsWebElementVisible()}. This catches cases {@link #isNodeVisible}'s own bounds check can't,
+     * e.g. elements Chromium already determined are too small, without duplicating that heuristic.
+     */
+    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    static boolean isMarkedInvisibleByHtml(ViewNode node) {
+        if (node.getHtmlInfo() == null || node.getHtmlInfo().getAttributes() == null) {
+            return false;
+        }
+        for (android.util.Pair<String, String> attr : node.getHtmlInfo().getAttributes()) {
+            if (HTML_ATTR_VISIBILITY.equals(attr.first)) {
+                return HTML_VALUE_INVISIBLE.equals(attr.second);
+            }
+        }
+        return false;
     }
 
     /**
@@ -276,17 +473,17 @@ public class BraveAutofillViewStructureParser {
         // Skip hints already taken — e.g. id="address-line1" matches "address" but that
         // slot may already be filled by the actual street address field.
         String viewHint = node.getHint();
-        String hint = inferHint(node, viewHint);
+        String hint = inferHint(node.getInputType(), viewHint);
         if (hint != null && !existingFields.containsKey(hint)) return hint;
 
         String resourceId = node.getIdEntry();
-        hint = inferHint(node, resourceId);
+        hint = inferHint(node.getInputType(), resourceId);
         if (hint != null && !existingFields.containsKey(hint)) return hint;
 
         CharSequence text = node.getText();
         CharSequence className = node.getClassName();
         if (text != null && className != null && className.toString().contains(EDIT_TEXT_CLASS)) {
-            hint = inferHint(node, text.toString());
+            hint = inferHint(node.getInputType(), text.toString());
             if (hint != null && !existingFields.containsKey(hint)) return hint;
         }
 
@@ -336,10 +533,10 @@ public class BraveAutofillViewStructureParser {
         String hint = mapComputedAutofillHint(computedHints);
         if (hint != null && !existingFields.containsKey(hint)) return hint;
 
-        hint = inferHint(node, nameAttr);
+        hint = inferHint(node.getInputType(), nameAttr);
         if (hint != null && !existingFields.containsKey(hint)) return hint;
 
-        hint = inferHint(node, labelAttr);
+        hint = inferHint(node.getInputType(), labelAttr);
         if (hint != null && !existingFields.containsKey(hint)) return hint;
 
         return null;
@@ -409,11 +606,11 @@ public class BraveAutofillViewStructureParser {
      * <p>Skips nodes that look like labels/containers (not actual input fields) and omnibox fields
      * (URL bars should not trigger autofill).
      *
-     * <p>As a fallback, returns the raw lowercased hint for any enabled autofillable field that
-     * didn't match a known keyword. This ensures we don't silently ignore fields — they'll appear
-     * in the detected fields map but won't match any profile data.
+     * @return A canonical hint key, or null if nothing matched — callers fall through to the next
+     *     detection layer.
      */
-    private static @Nullable String inferHint(ViewNode node, @Nullable String actualHint) {
+    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    static @Nullable String inferHint(int inputType, @Nullable String actualHint) {
         if (actualHint == null || actualHint.isEmpty()) return null;
 
         String hint = actualHint.toLowerCase(Locale.getDefault());
@@ -424,7 +621,7 @@ public class BraveAutofillViewStructureParser {
         }
 
         // Skip the browser's URL bar.
-        if (isOmnibox(node)) {
+        if (isOmnibox(inputType)) {
             return null;
         }
 
@@ -471,20 +668,23 @@ public class BraveAutofillViewStructureParser {
             return HINT_COUNTRY;
         }
 
-        // Fallback: return the raw hint for any enabled autofillable field. These won't match
-        // any profile data in BraveAutofillServiceImpl, but they'll be included in the field
-        // map so SaveInfo can track them.
-        if (node.isEnabled() && node.getAutofillType() != View.AUTOFILL_TYPE_NONE) {
-            return hint;
-        }
         return null;
     }
 
-    /** Detects the browser's URL bar by checking for URI input type. */
-    private static boolean isOmnibox(ViewNode node) {
-        int inputType = node.getInputType();
-        return (inputType & EditorInfo.TYPE_TEXT_VARIATION_URI)
-                == EditorInfo.TYPE_TEXT_VARIATION_URI;
+    /**
+     * Detects the browser's URL bar by checking for URI input type.
+     *
+     * <p>Input type variations are values within {@link EditorInfo#TYPE_MASK_VARIATION}, not
+     * individual flags, so they must be compared after masking: {@code TYPE_TEXT_VARIATION_URI}
+     * (0x10) is a subset of the bits of {@code TYPE_TEXT_VARIATION_POSTAL_ADDRESS} (0x70) and
+     * {@code TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS} (0xD0), and a bare bit test would discard those
+     * real address and email fields as URL bars.
+     */
+    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    static boolean isOmnibox(int inputType) {
+        return (inputType & EditorInfo.TYPE_MASK_CLASS) == EditorInfo.TYPE_CLASS_TEXT
+                && (inputType & EditorInfo.TYPE_MASK_VARIATION)
+                        == EditorInfo.TYPE_TEXT_VARIATION_URI;
     }
 
     /**

@@ -43,7 +43,11 @@
 #include "brave/ios/components/prefs/pref_service_bridge_impl.h"
 #import "build/blink_buildflags.h"
 #include "components/component_updater/component_updater_paths.h"
+#include "components/metrics/metrics_pref_names.h"
+#include "components/prefs/pref_change_registrar.h"
+#include "components/prefs/pref_service.h"
 #include "ios/chrome/app/startup/provider_registration.h"
+#include "ios/chrome/browser/crash_report/model/crash_helper.h"
 #include "ios/chrome/browser/shared/model/application_context/application_context.h"
 #include "ios/chrome/browser/shared/model/paths/paths.h"
 #include "ios/chrome/browser/shared/model/prefs/pref_names.h"
@@ -74,8 +78,10 @@ const BraveCoreLogSeverity BraveCoreLogSeverityVerbose =
   std::unique_ptr<BraveWebClient> _webClient;
   std::unique_ptr<BraveMainDelegate> _delegate;
   std::unique_ptr<web::WebMain> _webMain;
+  std::unique_ptr<base::AtExitManager> _exitManager;
   scoped_refptr<p3a::P3AService> _p3a_service;
   scoped_refptr<p3a::HistogramsBraveizer> _histogram_braveizer;
+  PrefChangeRegistrar _localStatePrefChangeRegistrar;
 }
 @property(nonatomic) BraveProfileController* profileController;
 @property(nonatomic) BraveP3AUtils* p3aUtils;
@@ -93,6 +99,11 @@ const BraveCoreLogSeverity BraveCoreLogSeverityVerbose =
 - (instancetype)initWithAdditionalSwitches:
     (NSArray<BraveCoreSwitch*>*)additionalSwitches {
   if ((self = [super init])) {
+    _exitManager = std::make_unique<base::AtExitManager>();
+    @autoreleasepool {
+      crash_helper::Start();
+    }
+
     [[NSNotificationCenter defaultCenter]
         addObserver:self
            selector:@selector(onAppEnterBackground:)
@@ -102,6 +113,11 @@ const BraveCoreLogSeverity BraveCoreLogSeverityVerbose =
         addObserver:self
            selector:@selector(onAppEnterForeground:)
                name:UIApplicationWillEnterForegroundNotification
+             object:nil];
+    [[NSNotificationCenter defaultCenter]
+        addObserver:self
+           selector:@selector(onAppDidBecomeActive:)
+               name:UIApplicationDidBecomeActiveNotification
              object:nil];
     [[NSNotificationCenter defaultCenter]
         addObserver:self
@@ -138,6 +154,10 @@ const BraveCoreLogSeverity BraveCoreLogSeverityVerbose =
 
     // Start Main ([ChromeMainStarter startChromeMain])
     web::WebMainParams params(_delegate.get());
+
+    // We create a `base::AtExitManager` already so we can enable the crash
+    // reporter early so prevent WebMainRunner from registering a second one.
+    params.register_exit_manager = false;
 
     // Parse Switches, Features, Arguments (Command-Line Arguments)
     NSMutableArray* arguments =
@@ -178,6 +198,19 @@ const BraveCoreLogSeverity BraveCoreLogSeverityVerbose =
         GetApplicationContext()->GetComponentUpdateService();
 
     _adblockService = [[AdblockService alloc] initWithComponentUpdater:cus];
+
+    // Keeps crash helper enabled in sync with the pref for the rest of the
+    // process lifetime (e.g. when changed from Settings).
+    PrefService* localState = GetApplicationContext()->GetLocalState();
+    _localStatePrefChangeRegistrar.Init(localState);
+    _localStatePrefChangeRegistrar.Add(
+        metrics::prefs::kMetricsReportingEnabled,
+        base::BindRepeating(
+            [](PrefService* prefService) {
+              crash_helper::SetEnabled(prefService->GetBoolean(
+                  metrics::prefs::kMetricsReportingEnabled));
+            },
+            localState));
   }
   return self;
 }
@@ -188,6 +221,8 @@ const BraveCoreLogSeverity BraveCoreLogSeverityVerbose =
   _webMain.reset();
   _delegate.reset();
   _webClient.reset();
+
+  _exitManager.reset();
 }
 
 - (void)onAppEnterBackground:(NSNotification*)notification {
@@ -198,6 +233,15 @@ const BraveCoreLogSeverity BraveCoreLogSeverityVerbose =
     // on app background
     context->GetLocalState()->CommitPendingWrite();
   }
+}
+
+- (void)onAppDidBecomeActive:(NSNotification*)notification {
+  // We need to wait until the application is active to actual set this value
+  // or it wont be written to the app group prefs.
+  crash_helper::SetEnabled(GetApplicationContext()->GetLocalState()->GetBoolean(
+      metrics::prefs::kMetricsReportingEnabled));
+  // This is a no-op if reports are already uploading
+  crash_helper::UploadCrashReports();
 }
 
 - (void)onAppEnterForeground:(NSNotification*)notification {
@@ -211,6 +255,15 @@ const BraveCoreLogSeverity BraveCoreLogSeverityVerbose =
   // ApplicationContextImpl doesn't get teardown call at the moment because we
   // cannot dealloc this class yet without crashing.
   GetApplicationContext()->GetLocalState()->CommitPendingWrite();
+
+  ProfileManagerIOS* profile_manager =
+      GetApplicationContext()->GetProfileManager();
+  if (profile_manager) {
+    for (ProfileIOS* profile : profile_manager->GetLoadedProfiles()) {
+      profile->GetPrefs()->CommitPendingWrite();
+    }
+  }
+
   [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
@@ -225,6 +278,9 @@ const BraveCoreLogSeverity BraveCoreLogSeverityVerbose =
   // Make sure the system url request getter is called at least once during
   // startup in case cleanup is done early before first network request
   GetApplicationContext()->GetSystemURLRequestContext();
+
+  // Upload any pending crash reports if crash reporting is allowed
+  crash_helper::UploadCrashReports();
 }
 
 + (void)setLogHandler:(BraveCoreLogHandler)logHandler {

@@ -1,0 +1,98 @@
+# Sweep d: WebUI. See tools/cr/codehealth/scripts/knowledge_base.py for the
+# fields.
+agentic_review {
+  # Struct fields added to mojom files whose name Brave's sources spell (its TS
+  # imports `<name>.mojom-webui.js`).
+  capability_groups {
+    path_expression: ".*\\.mojom"
+    path_expression_exclusion: ".*/test/.*"
+    diff_patterns: "^\\+\\s+[\\w.]+(?:<[^>]*>)?\\??\\s+\\w+\\s*(?:=[^;]*)?;"
+    brave_mentions: "/(\\w+)\\.mojom$"
+    rules: "tools/cr/codehealth/rules/webui/mojom-struct-fields-in-hand-built-ts.md"
+  }
+  capability_groups {
+    path_expression: "chrome/browser/resources/.*\\.(?:ts|html)"
+    path_expression_exclusion: ".*(?:_test\\.ts|/test/.*)"
+    diff_patterns: "^[-+].*(?:\\bPrefsMixin\\b|prefs=\"\\{\\{prefs\\}\\}\")"
+    rules: "tools/cr/codehealth/rules/webui/prefs-bindings-on-migrated-elements.md"
+  }
+  capability_groups {
+    path_expression: "chrome/browser/resources/.*\\.(?:ts|html)"
+    path_expression_exclusion: ".*(?:_test\\.ts|/test/.*)"
+    diff_patterns: "^-.*(?:<settings-prefs\\b|getPrefsElement\\(|\\bCrSettingsPrefs\\b|'settings-prefs')"
+    rules: "tools/cr/codehealth/rules/webui/removed-ancestor-prefs.md"
+  }
+  capability_groups {
+    path_expression: "chrome/browser/resources/.*\\.ts"
+    path_expression_exclusion: ".*(?:_test\\.ts|/test/.*)"
+    diff_patterns: "PrefKeyObserverMixinLit\\("
+    rules: "tools/cr/codehealth/rules/webui/lit-controls-take-only-pref-key.md"
+  }
+  # Announcements: their diffs only move clients to `prefKey`.
+  capability_groups {
+    subject_patterns: "(?i)in preparation for (?:the )?migrat|remove (?:legacy )?pref support|support for legacy prefs"
+    path_expression: "chrome/browser/resources/.*"
+    rules: "tools/cr/codehealth/rules/webui/lit-controls-take-only-pref-key.md"
+  }
+  # Added constant lists in shared WebUI code.
+  capability_groups {
+    path_expression: "(?:chrome/browser/resources|ui/webui/resources)/.*\\.ts"
+    path_expression_exclusion: ".*(?:_test\\.ts|/test/.*)"
+    diff_patterns: "^\\+\\s*(?:export\\s+)?const\\s+[A-Z][A-Z0-9_]+\\s*(?::[^=]*)?=\\s*(?:new\\s+(?:Set|Map)\\b|\\[)"
+    rules: "tools/cr/codehealth/rules/webui/allowlists-in-shared-webui-code.md"
+  }
+  # A new or moved file adds its copyright line. Only Lit copies of files
+  # whose name Brave spells (in its patches and overrides) count.
+  capability_groups {
+    path_expression: "(?:chrome/browser/resources|ui/webui/resources)/.*_lit\\.ts"
+    path_expression_exclusion: ".*(?:_test\\.ts|/test/.*)"
+    diff_patterns: "^\\+(?://|/\\*) Copyright"
+    brave_mentions: "/(\\w+)_lit\\.ts$"
+    rules: "tools/cr/codehealth/rules/webui/lit-siblings-of-patched-mixins.md"
+  }
+  # An element moving onto an existing Lit twin imports its `*MixinLit`. Only
+  # twins whose Polymer name Brave spells count.
+  capability_groups {
+    path_expression: "chrome/browser/resources/.*\\.ts"
+    path_expression_exclusion: ".*(?:_test\\.ts|/test/.*|_lit\\.ts)"
+    diff_patterns: "^\\+import \\{\\w*MixinLit\\} from '[^']*_lit\\.js'"
+    brave_mentions: "/(\\w+_mixin)_lit\\.js'"
+    rules: "tools/cr/codehealth/rules/webui/lit-siblings-of-patched-mixins.md"
+  }
+  # A deleted or moved file removes its copyright line. Brave's override has
+  # often moved along during the rebase, so match the files whose name Brave
+  # spells rather than the ones it overrides now. A rename lists only the new
+  # path: only deletions and copy-then-delete moves are found.
+  capability_groups {
+    path_expression: "(?:chrome/browser/resources|ui/webui/resources)/.*\\.(?:css|ts|html)"
+    path_expression_exclusion: ".*(?:_test\\.ts|/test/.*)"
+    diff_patterns: "^-(?://|/\\*) Copyright"
+    brave_mentions: "/(\\w+)\\.(?:css|ts|html)$"
+    rules: "tools/cr/codehealth/rules/webui/polymer-files-no-longer-generated-from-lit.md"
+  }
+  # WebUI feature flips.
+  capability_groups {
+    path_expression: ".*\\.cc"
+    diff_patterns: "^-BASE_FEATURE\\(kWebU[Ii]\\w*"
+    required_diff_patterns: "^\\+BASE_FEATURE\\(kWebU[Ii]\\w*"
+    rules: "tools/cr/codehealth/rules/webui/flags-switching-shared-css.md"
+  }
+  capability_groups {
+    path_expression: "(?:chrome/browser/resources|ui/webui/resources)/.*\\.(?:css|ts)"
+    overridden_by_brave: true
+    diff_patterns: ":host-context\\(\\["
+    rules: "tools/cr/codehealth/rules/webui/flags-switching-shared-css.md"
+  }
+  # Templates a lit_mangler targets.
+  capability_groups {
+    path_expression: ".*\\.html\\.ts"
+    overridden_by_brave: true
+    rules: "tools/cr/codehealth/rules/webui/lit-mangler-guards.md"
+  }
+  # Keys added to the settings `PageVisibility` interface.
+  capability_groups {
+    path_expression: "chrome/browser/resources/settings/page_visibility\\.ts"
+    diff_patterns: "^\\+\\s*\\w+\\?:\\s*(?:boolean|\\w+PageVisibility)\\b"
+    rules: "tools/cr/codehealth/rules/webui/new-page-visibility-keys.md"
+  }
+}

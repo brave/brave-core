@@ -19,10 +19,20 @@ substitutions:
       following `switch (permission.type)` to single out the fallback
       switch (the function also has an earlier switch on the same
       variable).
-    re_pattern:
-      '(icon = &gfx::VectorIcon::EmptyIcon\(\);\s+switch \(permission\.type\)
-      \{\n)'
-    replace: |
-      \1    case ContentSettingsType::AUTOPLAY:
-            icon = &kAutoplayStatusIcon;
-            break;
+    regex:
+      re_pattern:
+        '(icon = &gfx::VectorIcon::EmptyIcon\(\);\s+switch \(permission\.type\)
+        \{\n)'
+      replace: |
+        \1    case ContentSettingsType::AUTOPLAY:
+              icon = &kAutoplayStatusIcon;
+              break;
+
+  - description: |-
+      Include what the substitutions above use
+
+      It declares `kAutoplayStatusIcon`, used in
+      `PageInfoViewFactory::GetPermissionIcon()`.
+    add_include:
+      header:
+        - brave/components/vector_icons/vector_icons.h

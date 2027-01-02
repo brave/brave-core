@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">ब्रेव्हला रेटिंग द्या</translation>
 <translation id="4104400246019119780">धन्यवाद!</translation>
 <translation id="5202255382948179481">तुम्हाला सूचना जोडा</translation>
-<translation id="7759809451544302770">पर्यायी</translation>
 <translation id="4748689412569009273">एका ईमोजीत सांगा, तुमचा ब्रेव्ह अनुभव कसा आहे?</translation>
 <translation id="7335142069363686805">आता रेट करा</translation>
 <translation id="6681362094306959654">ब्रेव्ह आवडतोय?</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">दुःखी</translation>
 <translation id="5488843227043643519">प्ले स्टोरवर रेटिंग द्याल?</translation>
 <translation id="5867854497245948308">तुमच्या अभिप्रायाबद्दल धन्यवाद!</translation>
-<translation id="4935400164159327304">Brave मध्ये आम्ही कसे सुधारू शकतो ते आम्हाला कळवा.</translation>
+<translation id="5578122562331038807">Brave मध्ये आम्ही कसे सुधारू शकतो ते आम्हाला कळवा</translation>
+<translation id="1483493594462132177">पाठवा</translation>
+<translation id="3889034478061064651">तुमच्या सूचना जोडा (पर्यायी)</translation>
+<translation id="1769154760586570836">अभिप्राय पाठवला. धन्यवाद!</translation>
+<translation id="4450893287417543264">पुन्हा दाखवू नका</translation>
 <translation id="8966035543003363155">Brave सूचना सुलभ करतात</translation>
 <translation id="7662771815233894695">डाउनलोड व्यवस्थापित करा, टोकन्स मिळवा, साप्ताहिक वापर आकडेवारी पहा आणि बरेच काही.</translation>
 <translation id="4265429476391459783">आपण रिवार्ड्स कमवत नाही किंवा गोपनीयतेचे रिपोर्ट प्राप्त करीत नाही आहात</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">गुगलच्या वेगाने लोड होणाऱ्या मोबाइल पेज (AMP) आवृत्ती ऐवजी नेहमी मूळ (नॉन-AMP) पेज URL ला भेट द्या</translation>
 <translation id="920638232916443453">ट्रॅकिंग URLs ऑटो-रिडायरेक्ट</translation>
 <translation id="1118970888826017401">वरच्या स्तरावरील रीडायरेक्ट ट्रॅकिंग URLs वगळण्यासाठी समर्थन चालू करा.</translation>
-<translation id="94154759592465111">स्क्रिप्ट्स ब्लॉक करा</translation>
+<translation id="4824468494729001999">स्क्रिप्ट्स ब्लॉक करा</translation>
 <translation id="7714773920987474116">JavaScript ब्लॉक करा (काही साइट्स कार्य करत नाहीत)</translation>
 <translation id="2233004324252915283">YouTube ने सुचवलेला काँटेंट ब्लॉक करा</translation>
 <translation id="1005372663692637999">youtube.com वरील पुढील आणि समाप्ती पत्रकामधील मजकूर ब्लॉक करते.</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">तुमच्या बुकमार्क आणि ब्राउझिंग इतिहासावर आधारित वेबसाइट सूचना दर्शवते.</translation>
 <translation id="924029461438529367">शोध सूचना दाखवा</translation>
 <translation id="9148058034647219655">निर्गमन</translation>
+<translation id="2139186145475833000">होम स्क्रीनवर जोडा</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">सामग्री फिल्टरिंग</translation>
 <translation id="2398817776566547893">प्रादेशिक आणि भाषा-विशिष्ट ट्रॅकर्स आणि त्रासदायक गोष्टी ब्लॉक करणारे सानुकूल फिल्टर्स सक्षम करा</translation>
@@ -107,10 +111,9 @@
 <translation id="4176463684765177261">अक्षम</translation>
 <translation id="59174027418879706">सक्षम केलेले</translation>
 <translation id="6920492760024499150">आजच्या सर्वोत्तम कथा एका खासगी फीडमध्ये, खास तुमच्यासाठी.</translation>
-<translation id="8300751939969131609">Brave News चालू करा, आणि कधीही बातम्या चुकवू नका</translation>
+<translation id="3803728444598576153">Brave News चालू करा आणि कधीही बातम्या चुकवू नका</translation>
 <translation id="7627131190984957214">ब्रेव्ह न्यूज जाहिरातीने समर्थित असते ज्यामध्ये गोपनीय आणि निनावी जाहिराती तुमच्या डिव्हाइसवर जोडल्या जातात.</translation>
-<translation id="7699565323725789472">नवीन टॅब मध्ये सर्व आवडते स्रोत पहा. फक्त Brave मध्ये एक टॅब उघडा, स्क्रोल करा, आणि... Voilà!
-Brave News गोपनीय आणि अनामिक जाहिरातींसह असते.</translation>
+<translation id="7897050360583141319">तुमच्या आवडत्या स्रोतांचे अनुसरण करा, एका फीडमध्ये. फक्त Brave मध्ये एक टॅब उघडा, खाली स्क्रोल करा, आणि… वॉला!</translation>
 <translation id="1765217911817124376">Brave News चालू करा</translation>
 <translation id="8981973962043893066">साइट, विषय, किंवा RSS फीड शोधा</translation>
 <translation id="3225021799163709119">लोकप्रिय</translation>
@@ -152,7 +155,39 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="6975864539539353406">तुम्ही साइट बंद करता तेव्हा कुकीज आणि इतर साइट डेटा साफ करतो</translation>
 <translation id="7740929262043547697">प्रायव्हेट Windows मध्ये घटक ब्लॉकिंगला परवानगी द्या</translation>
 <translation id="1260864846935682371">प्रायव्हेट Windows मध्ये शील्ड्स ब्लॉक घटक वैशिष्ट्य सक्षम करते. लक्षात ठेवा की प्रायव्हेट Windows मध्ये ब्लॉक केलेले घटक नॉन-प्रायव्हेट Windows मध्ये देखील ब्लॉक केले जातील.</translation>
+<translation id="4021136205151368133">टीप: यामुळे Brave चे गोपनीयता संरक्षण कमी होऊ शकते.</translation>
+<translation id="2876155735620608356">या साइटसाठी शील्ड्स वर आहेत</translation>
+<translation id="8605306630462821888">या साइटसाठी शील्ड्स खाली आहेत</translation>
+<translation id="1574700443447059851">ट्रॅकर्स, ॲड्स आणि इतर गोष्टी ब्लॉक केल्या.</translation>
+<translation id="4039014515785210563">ट्रॅकर्स आणि ॲड्स कसे हाताळायचे ते निवडा</translation>
+<translation id="8423733350479881051">कुकीज कसे हाताळायचे ते निवडा</translation>
+<translation id="9064628362799094520">साइटचा डेटा नष्ट करा</translation>
+<translation id="2862348905922940916">ही साइट शील्ड्स डीफॉल्ट्सवर रीसेट करा</translation>
+<translation id="269939061709857874">साइट शील्ड्स डीफॉल्ट्सवर रीसेट झाली</translation>
+<translation id="3623708006387030755">शील्ड्स ग्लोबल सेटिंग्ज</translation>
+<translation id="2387532482048804818">दिलेल्या साइटने शील्ड्ससह योग्यरित्या काम करत नसल्यास आम्हाला कळवा.</translation>
+<translation id="5412004902081180614">अहवाल द्या</translation>
+<translation id="1209739344687072997">बिघडलेल्या साइटची माहिती द्या</translation>
+<translation id="2606165159306988240">शिल्ड्ससह ही साइट योग्यरीत्या कार्य करत नाही हे Brave च्या विकासकांना कळवा.</translation>
+<translation id="6806248680442980382">सर्वांसाठी Brave ला उत्तम बनवण्यात मदत केल्याबद्दल धन्यवाद. या रिपोर्टमध्ये आम्हाला या साइटचे निराकरण करण्यासाठी आवश्यक असलेली माहितीच समाविष्ट असेल.</translation>
+<translation id="7549123865054511884">या साइटवर काय कार्य करत नाही?</translation>
+<translation id="9094461910562981998">माझ्याशी येथे संपर्क साधा (पर्यायी)</translation>
+<translation id="7645128170699559106">ईमेल, X वापरकर्तानाव, आणि बरेच काही</translation>
+<translation id="446579367766109694">आपण संपर्क माहिती दिल्यास ती भविष्यातील अहवालांसाठी संग्रहित केली जाईल</translation>
+<translation id="2653659639078652383">सबमिट करा</translation>
+<translation id="8459191579769999214">स्क्रीनशॉट पाहा</translation>
+<translation id="4530541918195747729">अहवाल सादर केला. धन्यवाद!</translation>
+<translation id="5528772406060281700">साइट डेटा नष्ट करा</translation>
+<translation id="6795622376590884449">ऑटो नष्ट</translation>
+<translation id="3520341243738311408">साइट टॅब बंद केल्यावर</translation>
+<translation id="3559735673608367395">ॲप बंद केल्यावर</translation>
+<translation id="9140049656798805345">आता साइट डेटा नष्ट करा</translation>
 <translation id="1680858055899097121">ब्राउझिंग सत्र दरम्यान टॅब टिकवून ठेवू नका</translation>
+<translation id="3640032588085310280">ब्राउझर लॉक</translation>
+<translation id="6801669043381499140">गुप्त टॅब लॉक केले आहेत</translation>
+<translation id="3923670775625289769">गुप्त टॅब अनलॉक करा</translation>
+<translation id="1898641817963032998">सामान्य टॅब उघडा</translation>
+<translation id="7948624720465979899">तुमच्या डिव्हाइसच्या स्क्रीन लॉकद्वारे गुप्त टॅब किंवा संपूर्ण Brave ॲप लॉक करा</translation>
 <translation id="7142548388914389999">गोपनीयता-जपणाऱ्या-प्रॉडक्ट ॲनालिटिक्सला (P3A) अनुमती द्या</translation>
 <translation id="5254037869598726291">अज्ञात P3A माहिती Brave ला एकूण वापराचा अंदाज लावायला मदत करते आणि लोकप्रिय वैशिष्ट्ये सुधारण्याची खात्री देते.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -161,9 +196,9 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="5987838417172370108">Brave ब्राउझर क्रॅश किंवा फ्रीज होतो तेव्हा ऑटोमॅटिकली निदान अहवाल पाठवून Brave च्या उत्पादन स्थिरतेत सुधारण्यास मदत करा.</translation>
 <translation id="7977176350719484850">अंदाजे डेटा\nबचत</translation>
 <translation id="9008534313521214777">अंदाजे वेळेची\nबचत</translation>
-<translation id="8347743943525229984">Brave सर्वेक्षणांना अनुमती द्या</translation>
-<translation id="6022939994702081659">Braveला नवीन टॅबच्या पानावर गोपनीय सर्वेक्षणांच्या लिंक्स दाखवण्याची अनुमती द्या. सर्वेक्षणांमधून आम्हाला जास्त चांगली वैशिष्ट्ये उभारण्यास आणि ब्राऊझर वर आधारित जाहिरात मोहिमांचा प्रभावीपणा मोजण्यास मदत होते.</translation>
-<translation id="7746496306508543965">Brave सर्वेक्षणांविषयी अधिक जाणून घ्या</translation>
+<translation id="5668852698659986622">प्रायोजित ॲड्स सक्षम करा</translation>
+<translation id="431194936581466649">प्रायोजित ॲड्ससह स्वतंत्र, वापरकर्ता-प्रथम वेब तयार करण्याच्या Brave च्या ध्येयाला समर्थन देण्यास मदत करा. तुमची ओळख न पटवता आम्ही ॲडच्या कामगिरीचे मोजमाप खासगीरित्या करतो.</translation>
+<translation id="1939813747486101115">स्पॉन्सर्ड ॲड्सबद्दल अधिक जाणून घ्या</translation>
 <translation id="410351446219883937">ऑटोप्ले</translation>
 <translation id="7445411102860286510">साइटना स्वयंचलितपणे नि:शब्द केलेले व्हिडिओ प्ले करण्याची अनुमती द्या (शिफारस केलेले)</translation>
 <translation id="7837721118676387834">एका विशिष्ट साइटकरिता नि:शब्द केलेल्या व्हिडिओंच्या ऑटोप्ले ला अनुमती द्या.</translation>
@@ -176,6 +211,7 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="8026334261755873520">ब्राउझिंग डेटा साफ करा</translation>
 <translation id="1690924763769415936">बॅकग्राऊंड प्ले</translation>
 <translation id="6332924730165919598">सर्व टॅब बंद केल्यावर ब्रेव्ह बंद होतो</translation>
+<translation id="2557725907027944082">गट</translation>
 <translation id="8308305244351876417">यामुळे तुम्ही Brave च्या दुसऱ्या टॅबमध्ये गेलात, किंवा दुसऱ्या ॲपमध्ये गेलात किंवा डिव्हाईसची स्क्रीन बंद केलीत तरी ऑडिओ प्ले होत राहतो.</translation>
 <translation id="49147335255967913">YouTube लिंक्स Brave मध्ये उघडा</translation>
 <translation id="4150201353443180367">डिस्प्ले करा</translation>
@@ -186,9 +222,12 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>वाइडवाइन विषयी अधिक जाणून घ्या<ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">परवानगी द्या (आता री लॉन्च करा)</translation>
 <translation id="2433507940547922241">स्वरूप</translation>
+<translation id="316542773973815724">नेव्हिगेशन</translation>
 <translation id="9040069796107003510">Brave रीवॉर्ड्स आयकॉन</translation>
 <translation id="6333347122924254968">पत्रव्यतिरिक्त Brave रीवॉर्ड्स आयकॉन दाखवा</translation>
-<translation id="1215433243238902715">खालचा नेव्हिगेशन टूलबार सक्षम करा</translation>
+<translation id="4393974575368329991">खालचा नेव्हिगेशन टूलबार</translation>
+<translation id="1834226716203076292">होम, बुकमार्क आणि शोध यांच्या जलद ऍक्सेससाठी खालचा बार दाखवा</translation>
+<translation id="4710427589850912983">तळाचा टूलबार</translation>
 <translation id="1422686363939271829">तळाचा अ‍ॅड्रेस बार निवडला असताना हे सेटिंग अक्षम आहे</translation>
 <translation id="6587448235155023666">तुम्ही पुढल्या वेळी Brave रीलाँच कराल तोपर्यंत तुमचे बदल प्रभावी होतील</translation>
 <translation id="8701563696941209024">आता री लॉन्च करा</translation>
@@ -199,42 +238,37 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="7198716519700700181">स्ट्रीम करताना व्यत्यय अवरोधित करा</translation>
 <translation id="7095369065154683007">इंडेक्स वाढविण्यात आणि शोध परिणाम सुधारण्यात मदत करण्यासाठी वेब डिस्कव्हरी प्रकल्पात सहभागी व्हा. <ph name="LEARN_MORE_START"/>अधिक जाणून घ्या<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave लोगो</translation>
-<translation id="4767173360729868049">Brave शोध समर्थन चित्र</translation>
-<translation id="8241918461631453498">व्यत्यय अवरोधित करा समर्थन चित्र</translation>
-<translation id="8213310572767907663">Brave चे सुधार करा समर्थन चित्र</translation>
 <translation id="2427917529469438577">आपल्या आवडीचे स्ट्रीमिंग साइटवरील कष्टप्रद व्यत्यय अवरोधित करा.</translation>
+<translation id="4449306641116952869">Brave ला तुमच्या आवडीनुसार बनवा</translation>
+<translation id="6277590914988156928">ब्राउझर तुमच्या आवडीनुसार सानुकूल करा: थीम, अ‍ॅड्रेस बारची जागा, शॉर्टकट आणि बरेच काही.</translation>
+<translation id="7180865173735832675">सानुकूल करा</translation>
+<translation id="4485415417734000333">डीफॉल्ट वापरा</translation>
+<translation id="142389341645668510">Brave सानुकूल करा</translation>
+<translation id="157768355422369573">पुढे: टूलबार शॉर्टकट</translation>
+<translation id="3267408532523306551">पुढे: मेनू सानुकूलित करा</translation>
+<translation id="7192842096576108479">पुढे: थीम</translation>
+<translation id="2453860139492968684">समाप्त</translation>
+<translation id="4869146460927742717">अ‍ॅड्रेस बारची स्थिती</translation>
+<translation id="8595331512840078460">तळाचा टूलबार दाखवा</translation>
 <translation id="7818938154803162778">हो, मी नक्की मदत करेन</translation>
 <translation id="5298784657468199167">क्रॅश अहवाल पाठवा</translation>
 <translation id="6188781052835527980">तुम्ही क्रॅश किंवा फ्रीझ अनुभवलात तर निदानाचे अहवाल पाठवा.</translation>
 <translation id="4780647518983772446">ब्रेव्हची कोणती वैशिष्ट्ये वापरली जात आहेत याविषयीची गोपनीय आणि निनावी उत्पादन माहिती सांगा.</translation>
 <translation id="5109496672133133896">खाजगी उत्पादन अंतर्दृष्टी</translation>
-<translation id="3545804467215833536">Brave शील्ड्स पाहण्यासाठी टॅप करा</translation>
-<translation id="1724327820822194498">प्रत्येक पृष्ठावर Brave कडून अवरोधित केलेली सर्व वाईट गोष्टी पहा, शील्ड्ससह.</translation>
-<translation id="5386259141409498372"><ph name="BIG_TECH"/> आणि <ph name="TRACKER"/> इतर ॲड्स &amp; ट्रॅकर्स अवरोधित केलेले</translation>
-<translation id="7256200875155794202"><ph name="BIG_TECH"/> आणि इतर ॲड्स &amp; ट्रॅकर्स अवरोधित केलेले</translation>
+<translation id="4340039903315468568">प्रत्येक पृष्ठावर Brave कडून अवरोधित केलेली सर्व वाईट गोष्टी शील्ड्ससह पहा. पाहण्यासाठी टॅप करा</translation>
 <translation id="3092683655478890840"><ph name="TRACKER_COUNT"/> ॲड्स &amp; ट्रॅकर्स ब्लॉक केले</translation>
 <translation id="8281886186245836920">वगळा</translation>
-<translation id="986879628471635371">ऑनबोर्डिंग समस्यांचे निराकरण</translation>
 <translation id="5806601733251372221">ब्रेव्ह शील्ड्स</translation>
-<translation id="8537217141725709400"><ph name="TOKEN"/> मिळवा</translation>
-<translation id="3333887201479867589">ब्रेव्ह बक्षिसे</translation>
-<translation id="5870330605209713397">गोपनीयतेचा सन्मान करणाऱ्या ॲड्स पाहून, तुमच्या आवडत्या साइट्स आणि क्रिएटर्सना मूळतः समर्थन द्या.</translation>
-<translation id="5302488867897327287">Brave रीवॉर्ड्स वापरणे प्रारंभ करून, तुम्ही सहमती दर्शवता त्यासंबंधित</translation>
 <translation id="4281844954008187215">सेवेची अटीं</translation>
 <translation id="6871397658902960384">ब्राउझिंग सुरू करा</translation>
-<translation id="454386012157232640">मला जाहिरात दिसली नाही</translation>
-<translation id="1448877943847791441">Brave आपली पहिली जाहिरात दाखवेल</translation>
-<translation id="4410793187232041318">आता तुम्ही Brave ॲड्स मधून टोकन्स प्राप्त कराल.</translation>
 <translation id="6511854390690723657">ही तुमची पहिली Brave जाहिरात आहे. अधिक माहितीसाठी टॅप करा.</translation>
-<translation id="2070991379950719711">Brave रिवार्ड्स वापरण्यास प्रारंभ करा</translation>
-<translation id="48520986898237073">वॉलेटमध्ये सुरू ठेवा</translation>
 <translation id="6213254277250932867">माझ्याकडे 12-शब्द पुनर्प्राप्ती वाक्य आहे</translation>
 <translation id="4225265925807365011">माझ्याकडे 24-शब्द पुनर्प्राप्ती वाक्य आहे</translation>
 <translation id="3570367516044491911">डीफॉल्ट ब्राऊझर करा</translation>
-<translation id="6800338374677644736">मूलभूत ब्राउझर म्हणून सेट करा</translation>
 <translation id="1545749641540134597">QR कोड स्कॅन करा</translation>
 <translation id="5317781812114905957">सूचना</translation>
 <translation id="8515319483805157233">QR कोडने शोधण्यासाठी, फ्रेमच्या मध्यभागी QR कोडमध्ये संरेखित करा.</translation>
+<translation id="3333887201479867589">ब्रेव्ह बक्षिसे</translation>
 <translation id="7658239707568436148">रद्द करा</translation>
 <translation id="1201402288615127009">पुढील</translation>
 <translation id="8481779960444041069">तुमची गोपनीयता सुधारण्यासाठी, Brave तुमच्या डीफॉल्ट ब्राउझर म्हणून सेट करा</translation>
@@ -262,8 +296,6 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="5582839680698949063">मुख्य मेनू</translation>
 <translation id="7002271985859760052">पृष्ठ क्रिया</translation>
 <translation id="7104487676473617844">खालील आयटम फक्त तेव्हा मेनूमध्ये दिसतील जेव्हा चालू वेबपृष्ठ त्यांना समर्थन देईल.</translation>
-<translation id="4159764849281393303">वेबऍप</translation>
-<translation id="8428213095426709021">सेटिंग्ज</translation>
 <translation id="8038539967102225446">Brave ॲड्स येथे आहेत!</translation>
 <translation id="222883304157347087">(हा डिव्हाइस)</translation>
 <translation id="4157741509680155021">SYNC चेनवर डिव्हाइस</translation>
@@ -272,7 +304,7 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="2569646144216067185">शब्द गणना: <ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">चुकीचा SYNC कोड</translation>
 <translation id="8284063834901328650">चुकीचा SYNC QR कोड</translation>
-<translation id="859506441384380749">हा कोड Brave च्या जुन्या आवृत्तीद्वारे तयार केला गेला आहे, कृपया तुमचे दुसरे डिव्हाइस अपग्रेड करा</translation>
+<translation id="4002014583969312635">असे दिसते की हा कोड जुन्या आवृत्तीच्या Brave वर चालणाऱ्या डिव्हाइसवर तयार करण्यात आला होता. कृपया तुमच्या दुसऱ्या डिव्हाइसवर Brave च्या नवीनतम आवृत्तीवर अपडेट करा आणि नंतर नवीन सिंक कोड तयार करा.</translation>
 <translation id="3132642509209154999">हा कोड कालबाह्य झाला आहे. कृपया तुमच्या दुसर्‍या डिव्हाइसवर नवीन तयार करा आणि पुन्हा प्रयत्न करा.</translation>
 <translation id="2859229680945501779">हा कोड अमान्य आहे. कृपया डिव्हाइसवरील वेळ आणि टाइमझोन योग्यरीत्या सेट केले आहेत याची खात्री करा.</translation>
 <translation id="3149880132460839085">Brave Sync</translation>
@@ -322,8 +354,6 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="8185825081026121627">गोपनीयता राखणाऱ्या Brave रीवॉर्ड्स ॲड्स पाहण्यासाठी बेसिक अटेन्शन टोकन मिळवा.</translation>
 <translation id="5321518976657560663">रीसेट एरर</translation>
 <translation id="4114170343590425996">ब्रेव्ह रीवॉर्ड्स रीसेट करताना त्रुटी आली. कृपया ब्रेव्ह पुन्हा सुरू करा आणि पुन्हा प्रयत्न करा.</translation>
-<translation id="6417420737057016607">Brave Ads</translation>
-<translation id="5611966874859284786">Brave वापरत असताना ॲड्स नोटिफिकेशन दाखवा</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>Brave रीवॉर्ड्स डेटा रीसेट करा…<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>Brave ॲड्स डेटा क्लिअर करा…<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">बुकमार्क जोडा</translation>
@@ -344,10 +374,11 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="2803313416453193357">फोल्डर उघडा</translation>
 <translation id="8985635554450124959">सिंक सेट अप केला जाऊ शकला नाही</translation>
 <translation id="7173114856073700355">सेटिंग्ज उघडा</translation>
-<translation id="496896260395129787">हे Brave सिंक खाते दुसऱ्या डिव्हाइसवरून हटवले गेले आहे. जर तुम्हाला सिंक बंद करायचे नव्हते, तर <ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/> खाते पुन्हा तयार करा</translation>
+<translation id="674078455841038219">हे Brave सिंक खाते दुसऱ्या डिव्हाइसवरून हटवले गेले आहे. जर तुम्हाला सिंक बंद करायचे नव्हते, तर खाते पुन्हा तयार करा.</translation>
+<translation id="8913415701676265311">पुन्हा तयार करा</translation>
 <translation id="4094590686212463338">या सिंक चेनमध्ये सामील होऊ शकलो नाही. सिंक चेन हटवली गेली.</translation>
 <translation id="4908081302669157000">फोन नंबर, ईमेल, आणि पत्ते</translation>
+<translation id="1571419474754278280">Leo AI संभाषणे</translation>
 <translation id="1056898198331236512">चेतावणी</translation>
 <translation id="1426410128494586442">होय</translation>
 <translation id="7811264919113243207">हा Brave डेटा शेअर करेल, ज्यात तुमचे पासवर्ड असण्याची शक्यता आहे, त्यासोबतच जेव्हा हा QR कोड बनवला त्यावेळच डिव्हाइसशी. कृपया तपासा की हा QR कोड तुमच्या डिव्हाइसने बनवला आहे. आपण हे करण्यास नक्की तयार आहात का?</translation>
@@ -367,10 +398,9 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="1413177583895309156">तुम्ही ऑनलाईन जे काही करता ते Brave VPN एन्क्रिप्ट करतो आणि त्याचे रक्षण करतो, अगदी Brave ब्राऊझर बाहेरसुद्धा.</translation>
 <translation id="3974348661685061050">7 दिवस विनामूल्य वापरून पाहा</translation>
 <translation id="5789441016350810005">ब्राउझर पार्श्वभूमीत असताना Brave ॲड्स पाठवले</translation>
-<translation id="1486343603936278248">टोकन</translation>
 <translation id="7781069478569868053">नवीन टॅबचे पान</translation>
-<translation id="5927196110206824867">प्रायोजित पार्श्वभूमी प्रतिमा स्वतंत्र, वापरकर्ताभिमुख वेब तयार करण्याच्या Braveच्या उद्दिष्टास बळ देतात. आम्ही बिग टेकसारखे नाही, आम्ही तुमची गोपनीयता जपण्यासाठी तुमच्या जाहिरात कामगिरीची गणना निनावीपणे करतो.</translation>
-<translation id="8748471354357836070">अधिक जाणून घ्या / ऑप्ट आउट पर्याय</translation>
+<translation id="1368293912421988271">प्रायोजित</translation>
+<translation id="4087245663782762873">प्रायोजित ॲड्ससह स्वतंत्र, वापरकर्ता-प्रथम वेब तयार करण्याच्या Brave च्या ध्येयाला समर्थन देण्यास मदत करा. तुमची ओळख न पटवता आम्ही ॲडच्या कामगिरीचे मोजमाप खासगीरित्या करतो. <ph name="BEGIN_LINK"/>अधिक जाणून घ्या/ऑप्ट-आउट पर्याय<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">पार्श्वभूमी प्रतिमा</translation>
 <translation id="8522669544471808198">पार्श्वभूमीतील प्रतिमा दाखवा</translation>
 <translation id="6258554626602400736">नवीन टॅब पृष्ठ जाहिराती दाखवा</translation>
@@ -378,6 +408,14 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="8793108040181436796">विजेट्स</translation>
 <translation id="8643377320501056697">शीर्ष साइट्स दर्शवा</translation>
 <translation id="7275773481201277457">Brave आकडेवारी दाखवा</translation>
+<translation id="8516804522688861636">वारंवार भेट दिलेल्या साइट्स दाखवा</translation>
+<translation id="4546260624932151782">आवडीचे दाखवा</translation>
+<translation id="5313967007315987356">साइट जोडा</translation>
+<translation id="1773147648972887693">वारंवार भेट दिलेल्या साइट्स दाखवा</translation>
+<translation id="7241895942170201367">तुमच्या आवडत्या आणि वारंवार भेट दिलेल्या साइट्स दरम्यान स्विच करण्यासाठी आयकॉनवर दीर्घकाळ दाबा</translation>
+<translation id="7134741506051403308">विजेट लपवा</translation>
+<translation id="1247759249260562308">आवडीचे संपादित करा</translation>
+<translation id="7461924472993315131">पिन</translation>
 <translation id="7462178177755090262">प्रारंभिक स्क्रीन</translation>
 <translation id="5365434987337264071">शेवटी उघडलेली टॅब</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {अक्रियतेनंतर <ph name="HOURS_ONE"/> तासाने नवीन टॅब} other {अक्रियतेनंतर <ph name="HOURS_MANY"/> तासांनी नवीन टॅब}}</translation>
@@ -398,7 +436,7 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="7151914815476509258">ट्रॅकर्स आणि ॲड्स ब्लॉक करा (मानक)</translation>
 <translation id="7384778069178817075">सर्व ट्रॅकर्स आणि &amp; जाहिरातींना अनुमती द्या</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>"सर्व कुकीज ब्लॉक करा" पर्याय कालबाह्य झाला आहे. हा पर्याय शक्तीने सक्षम करण्याचे कसे शिकावे, पहा <ph name="END_LINK_0"/> <ph name="BEGIN_LINK_1"/>आमचे मदत पृष्ठ<ph name="END_LINK_1"/></translation>
-<translation id="3763681089644577874">कुकीज ब्लॉक करा</translation>
+<translation id="8823559166155093873">कुकीज् ब्लॉक करा</translation>
 <translation id="614747795780742163">कुकीज ब्लॉक करण्याची मजकूर सेटिंग्ज</translation>
 <translation id="6883611015375728278">सर्व कुकीज ब्लॉक करा</translation>
 <translation id="6196640612572343990">तृतीय-पक्ष कुकीज अवरोधित करा</translation>
@@ -409,7 +447,7 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="1876882294512858963">नेहमी ऑफ-द-रेकॉर्ड जावे</translation>
 <translation id="554464532999080267">ऑफ-द-रेकॉर्ड जाण्यापूर्वी विचारा (सामान्य)</translation>
 <translation id="926857659063503456">कधीच ऑफ-द-रेकॉर्ड जाऊ नये</translation>
-<translation id="3895527457258986253">फिंगरप्रिंटिंग अवरोधित करा</translation>
+<translation id="6531019308847917584">फिंगरप्रिंटिंग ब्लॉक करा</translation>
 <translation id="7854108565842971747">नवीन साइट्ससाठी हे डिफॉल्ट शील्ड सेटिंग्ज आहेत. हे बदलल्यास तुमच्या विद्यमान प्रति-साइट सेटिंग्जवर परिणाम होणार नाही.</translation>
 <translation id="218587021686734263">भाषा सेटिंग्जद्वारे फिंगरप्रिंटिंग प्रतिबंधित करा</translation>
 <translation id="1706099589708266367">तुमच्या ब्राउझरच्या भाषा सेटिंग्जवर आधारित वेबसाइट्स तुम्हाला किती जाणून घेऊ शकतात हे कमी करते.</translation>
@@ -419,22 +457,13 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="7445306466605902444">फिंगरप्रिंटिंग ब्लॉक केले (कडक, साइट्स बिघडू शकतात)</translation>
 <translation id="5582686930349810484">फिंगरप्रिंटिंग ब्लॉक केले (सामान्य)</translation>
 <translation id="769702552748212954">सर्व फिंगरप्रिंटिंगला अनुमती द्या</translation>
-<translation id="876424292214881779">जाहिराती आणि इतर विकृत गोष्टी ब्लॉक केल्या</translation>
-<translation id="6849027612978668678">साइट्समध्ये कुकीज आणि स्क्रिप्ट्स असतात ज्या तुमचा आणि तुमच्या डिव्हाइस ओळखण्याचा प्रयत्न करतात. ते कोण तुम्ही आहात ते शोधण्याचा आणि वेबवर तुम्हाला ट्रॅक करण्याचा प्रयत्न करतात, तुम्ही प्रत्येक साइटवर काय करता ते ट्रॅक करतात.\n\nBrave हे अवरोधित करते जेणेकरून तुम्ही ट्रॅक न करता ब्राउझ करू शकता.</translation>
-<translation id="8553998445606452168">Brave शील्ड्सबद्दल</translation>
-<translation id="8912304686498704084">चालू</translation>
-<translation id="4963218453264888510">बंद</translation>
-<translation id="7474113515179313724">तुम्ही ही साइट ब्रेव्हच्या गोपनीयता संरक्षणांशिवाय ब्राऊझ करत आहात. शील्ड्स चालू असताना ही नीट चालत नाही का?</translation>
 <translation id="4226543734057230801">Ethereum नेटवर्क्स</translation>
 <translation id="3504157706952484145">Filecoin नेटवर्क्स</translation>
 <translation id="1561541094377237745">Solana नेटवर्क्स</translation>
 <translation id="7141438739990875547">Bitcoin नेटवर्क्स</translation>
 <translation id="9055546041146396417">ही साइट बिघडलेली वाटत असेल, तर शील्ड्स बंद करून पाहा.</translation>
 <translation id="7898672232170410330">घटक अवरोधित करा</translation>
-<translation id="9064628362799094520">साइट डेटा नष्ट करायचा?</translation>
-<translation id="8949611615512336262">ऑटो नष्ट: <ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">साइट डेटा आता नष्ट करा</translation>
-<translation id="6795622376590884449">ऑटो नष्ट</translation>
+<translation id="7205939464631857223">सर्व अवरोधित केलेले घटक साफ करा</translation>
 <translation id="7961015016161918242">कधीही नाही</translation>
 <translation id="3200744626782631683">ब्राउझिंग डेटा कधीही स्वयंचलितपणे नष्ट केला जात नाही.</translation>
 <translation id="1991004083507807299">साइट टॅब बंद केले</translation>
@@ -445,23 +474,11 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="2997451887458851244">ऑटो श्रेड अद्ययावत करा आणि कोणती माहिती श्रेड केली जाईल ते समायोजित करा</translation>
 <translation id="363903976200491771">ब्राउझिंग डेटा आपोआप तुकडे करा</translation>
 <translation id="1028873002018537235">ब्राउझिंग इतिहास तुकडे करून हटवा</translation>
-<translation id="1209739344687072997">बिघडलेल्या साइटची माहिती द्या</translation>
-<translation id="8510478288840333677">शिल्ड्ससह ही साइट योग्यरीत्या कार्य करत नाही हे Brave च्या विकासकांना कळवा:</translation>
-<translation id="1653405824851871276">Brave ला सर्वांसाठी चांगले बनविण्याच्या मदतीबद्दल धन्यवाद. हा अहवाल फक्त या साइटची दुरुस्ती करण्यासाठी आवश्यक असलेली माहिती समाविष्ट करेल. <ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">आणखी जाणून घ्या.</translation>
-<translation id="8740275226259417070">हे एक त्रुटी पृष्ठ आहे. याला बिघडलेली साइट म्हणून रिपोर्ट करता येणार नाही.</translation>
 <translation id="721949491455392748">चालू पृष्ठाचा स्क्रीनशॉट समाविष्ट करा</translation>
-<translation id="8459191579769999214">स्क्रीनशॉट पाहा</translation>
 <translation id="6476216365964140603">अतिरिक्त तपशील (पर्यायी)</translation>
-<translation id="6145852496180774737">माझ्याशी येथे संपर्क साधा: (पर्यायी)</translation>
-<translation id="6367576083705149078">आपण संपर्क माहिती दिल्यास ती भविष्यातील अहवालांसाठी संग्रहित केली जाईल.</translation>
-<translation id="7616645803364270729">ईमेल, ट्विटर, इ.</translation>
-<translation id="5299848999918506028">धन्यवाद!</translation>
-<translation id="76550953340008122">साइटबद्दल काहीतरी चुकीचे असल्याचे Brave च्या विकासकांना कळवल्याबद्दल धन्यवाद. आम्ही आमच्या परीने ते दुरुस्त करण्याचा सर्वोत्तम प्रयत्न करू!</translation>
 <translation id="3037432377946455872">तुम्हाला कोणती मुख्य समस्या दिसत आहे?</translation>
 <translation id="8731661215617360873">एक पर्याय निवडा</translation>
 <translation id="650318023204990401">प्रगत नियंत्रणे</translation>
-<translation id="7205939464631857223">सर्व अवरोधित केलेले घटक साफ करा</translation>
 <translation id="5370478469168390143">डेटा ऑनलाइन जतन करा</translation>
 <translation id="1118508688433541158">Brave सोबत ब्राउझिंग करून जास्त जलद ब्राउझ करा आणि ॲड्स अवरोधित करा</translation>
 <translation id="7427391215172269363">दररोज मी वेब ब्राउझिंग करून डेटा जतन करतो.</translation>
@@ -478,7 +495,6 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="8903462729414407077">साप्ताहिक अपडेट्स मिळवा</translation>
 <translation id="7450323860390658083">तुम्ही भेट देता त्यांपैकी कोणत्या वेबसाईट्स गोपनीयतेवर सर्वाधिक आक्रमण करतात याची माहिती मिळवा.\n\n फक्त तुम्हालाच ही गोपनीयतेविषयीची आकडेवारी दिसते. कोणताही वैयक्तिक डेटा किंवा ब्राऊझिंग इतिहास कधीही तुमच्या डिव्हाइसवरील ब्रेव्ह ब्राऊझर पलीकडे जात नाही.</translation>
 <translation id="6170159749517116894">गोपनीयता अहवाल चालू करा</translation>
-<translation id="1669047024429367828">दृश्यता</translation>
 <translation id="5966707198760109579">आठवडा</translation>
 <translation id="8987927404178983737">महिना</translation>
 <translation id="4302754476737420523">3 महिने</translation>
@@ -509,19 +525,29 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="3980704343258720102">बाहेर पडताना सर्व ब्राउझिंग डेटा क्लियर करते</translation>
 <translation id="8089997572759938512">तुमच्या गुप्तता अहवालांना शून्य करत आहे</translation>
 <translation id="2718046830255553131">गोपनीयता अहवाल डेटा साफ करण्यात आला आहे.</translation>
-<translation id="8376263745431603066">"रात्रीचा मोड" सक्षम करा (प्रायोगिक)</translation>
+<translation id="3623948252408240879">नाइट मोड</translation>
+<translation id="1257950165130031194">वेब सामग्रीसाठी डार्क मोड सक्ती करा</translation>
+<translation id="8710601165725654801">डायनॅमिक रंग</translation>
+<translation id="7865194971711852999">अ‍ॅप थीम वॉलपेपर रंगांशी जुळते</translation>
 <translation id="1383876407941801731">शोधा</translation>
 <translation id="6165508094623778733">अधिक जाणून घ्या</translation>
 <translation id="13296465911709339">तुमचा मजकूर क्लिपबोर्डवर कॉपी केला आहे.</translation>
 <translation id="2735834606413553397">सार्वजनिक पत्ता क्लिपबोर्डवर कॉपी केला आहे.</translation>
 <translation id="2977461003134694205">गोपनीयता आकडेवारी</translation>
+<translation id="5596627076506792578">अधिक पर्याय</translation>
+<translation id="3679710115586761518">गोपनीयता अहवाल</translation>
+<translation id="1339885674700561397">Brave रिकॅप सुरू करा</translation>
+<translation id="8967142489858814610">गोपनीयता आकडेवारी लपवा</translation>
+<translation id="2600529277811550000">तुमचा शील्ड्स रिकॅप तयार आहे</translation>
+<translation id="8429031532928230614">Brave तुमच्यासाठी वाईट गोष्टी ब्लॉक करण्यात व्यस्त आहे! <ph name="BEGIN_LINK"/>तुमचा रिकॅप पहा<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">गोपनीयता धोरण</translation>
 <translation id="5705882733397021510">मागे जा</translation>
+<translation id="8450375131309292971">रिफ्रेश करण्यासाठी खेचा</translation>
+<translation id="880475987868032564">रिफ्रेश करण्यासाठी खेचण्याचा हावभाव सक्षम करते. पृष्ठाच्या वरून खाली स्वाइप केल्याने पृष्ठ रिफ्रेश होईल.</translation>
 <translation id="7889432931837317731">शक्य असेल तेव्हा आपोआप उघडा</translation>
 <translation id="1029304566263314007">डाउनलोड प्रगतीच्या नोटिफिकेशन्स दाखवा</translation>
 <translation id="2977501775944575564">समांतर डाउनलोडिंग</translation>
 <translation id="6224180438946945617">डाउनलोड गती वाढवण्यासाठी समांतर डाउनलोडिंग सक्षम करा.</translation>
-<translation id="8967385052772844086">पूर्ण गोपनीयता अहवाल पाहा</translation>
 <translation id="3479552764303398839">सध्या नाही</translation>
 <translation id="7138272885617540195">apps बाहेरील ॲप लिंक उघडण्याची परवानगी द्या</translation>
 <translation id="4954512758656527938">डीफॉल्ट Ethereum वॉलेट</translation>
@@ -533,7 +559,6 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="1822560017823072927">डीफॉल्ट सार्वजनिक आणि खासगी इंटरफेस</translation>
 <translation id="5825943197137337319">फक्त डीफॉल्ट सार्वजनिक इंटरफेस</translation>
 <translation id="1689062823386843231">नॉन-प्रॉक्सिड UDP बंद करा</translation>
-<translation id="1483493594462132177">पाठवा</translation>
 <translation id="538450413584738399">स्वॅप</translation>
 <translation id="4556086616242530072">ब्राउझर नेटिव. स्वयं-कस्टडी. आणि बहु-चेन.</translation>
 <translation id="7909462264772842773">तुमच्या क्रिप्टो आणि NFTs वर नियंत्रण ठेवा. Brave वॉलेट Ethereum, EVM चेन, Solana, Filecoin, आणि आणखी बरेच काही समर्थन करते.</translation>
@@ -609,7 +634,6 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="569068482611873351">आयात...</translation>
 <translation id="4522570452068850558">तपशील</translation>
 <translation id="3114681061018999547">शिल्डिंग</translation>
-<translation id="3784455785234192852">लॉक</translation>
 <translation id="4412698727486357573">मदत केंद्र</translation>
 <translation id="8239147115686034860">Brave वॉलेट आपोआप लॉक करा</translation>
 <translation id="414639769490080648">Brave वॉलेट आपोआप लॉक होईपर्यंत किती मिनिटे वाट पाहायची</translation>
@@ -713,6 +737,8 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="1634828734222219955">एकूण</translation>
 <translation id="7995708795274219641">रक्कम + गॅस</translation>
 <translation id="2186011161688824046">रक्कम + फी</translation>
+<translation id="1118876217803190221">अपुरी शिल्लक</translation>
+<translation id="275990379543116961">गॅससाठी अपुरी शिल्लक</translation>
 <translation id="1950052789869821983">व्यवहार</translation>
 <translation id="2304783958703511257">प्रगत सेटिंग्स</translation>
 <translation id="4220062530885628403">नॉन्स</translation>
@@ -721,7 +747,7 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="4979796155378508955">कस्टम नॉन-सीक्वेंशल असलेले किंवा इतर त्रुटी असलेले नॉन सेन्स व्हॅल्यू असल्यास व्यवहार नेटवर्कवर प्रसारित होणार नाही.</translation>
 <translation id="750843150060816463">गॅस किंमत (Gwei)</translation>
 <translation id="1426320910664514906">गॅस लिमिट</translation>
-<translation id="6389441740143786465">शेअरिंग हब अक्षम करा</translation>
+<translation id="1784950057929740513">शेअरिंग हब</translation>
 <translation id="473775607612524610">अपडेट करा</translation>
 <translation id="479795390141144417">खाते अद्यतन करणे अयशस्वी.</translation>
 <translation id="8084782383392198011">खाते नाव रिकामे ठेवता येणार नाही.</translation>
@@ -777,13 +803,9 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="2156993118928861787">अवैध पत्ता</translation>
 <translation id="7791543448312431591">जोडा</translation>
 <translation id="6889920539620318793">सक्रिय म्हणून सेट करा</translation>
-<translation id="2653659639078652383">सबमिट करा</translation>
 <translation id="4945690646623486292">नेटवर्क निवडा</translation>
 <translation id="8006088103295786154">Brave वॉलेटमध्ये प्रवेश</translation>
 <translation id="5308380583665731573">कनेक्‍ट करा</translation>
-<translation id="8030169304546394654">डिस्कनेक्टेड</translation>
-<translation id="3423275441470187644">विश्वास ठेवा</translation>
-<translation id="2391762656119864333">मागे घ्या</translation>
 <translation id="3432029672560911238">वापरकर्ता खाते</translation>
 <translation id="5753378322046059140">खाते बदला</translation>
 <translation id="3897092660631435901">मेनू</translation>
@@ -797,10 +819,19 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="1060221736464994328">या साइटला नेटवर्क बदलण्यास अनुमती द्यायची का?</translation>
 <translation id="2478788592457735063">यामुळे पूर्वी जोडलेले एक नेटवर्क चालू होईल.</translation>
 <translation id="8756686998207163764">नेटवर्क बदला</translation>
+<translation id="8905793906896555159">टॅब गट सक्षम करा</translation>
+<translation id="6735749683447943955">टॅब गट अक्षम करायचे?</translation>
+<translation id="4616687974503500682">कोणतेही अस्तित्वात असलेले गट हटवले जातील आणि त्या गटांमधील टॅब तुमच्या ब्राउझर विंडोमध्ये उघडे, गटरहित टॅब बनतील. तुम्हाला खात्री आहे की तुम्ही पुढे सुरू ठेवू इच्छिता?</translation>
+<translation id="4394049700291259645">अक्षम करा</translation>
+<translation id="3859027502409073633">सिंक केलेले टॅब गट दाखवा</translation>
+<translation id="7632160823264702523">टॅब गट बार</translation>
+<translation id="2477807195394450274">सध्या उघडलेल्या टॅब गटातील टॅबच्या जलद ऍक्सेससाठी खालचा बार दाखवा</translation>
+<translation id="8374720587111523381">सध्याच्या टॅब गटामध्ये लिंक उघडा</translation>
 <translation id="5324095733417835490">सध्याच्या टॅब गटामध्ये फक्त लिंक उघडा</translation>
-<translation id="2620277345862119868">स्वयंचलितपणे सर्व लिंक सध्याच्या टॅब गटात उघडते</translation>
+<translation id="1227658541937938697">स्वयंचलितपणे सर्व लिंक सध्याच्या टॅब गटात उघडा</translation>
 <translation id="5242300593039211344">वॉलेट लॉक करा</translation>
 <translation id="1108298724135935307">कनेक्ट केलेल्या साइट्स</translation>
+<translation id="8428213095426709021">सेटिंग्ज</translation>
 <translation id="4255623233927788178">ब्लॉक एक्सप्लोररवर पाहा</translation>
 <translation id="8274201358637112807">हे पृष्ठ Brave Wallet सह संवाद साधू इच्छित आहे</translation>
 <translation id="3355936511340229503">कनेक्शन एरर</translation>
@@ -818,9 +849,6 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="4305817255990598646">स्विच</translation>
 <translation id="4804818685124855865">‍डिस्कनेक्ट</translation>
 <translation id="8009571545960303544">तुमच्या स्वाक्षरीची विनंती केली जात आहे</translation>
-<translation id="3484981968509595506">एक DApp तुमची सार्वजनिक एन्क्रिप्शन की विचारत आहे</translation>
-<translation id="2300240008330189182"><ph name="URL"/> तुमच्या वॉलेटची सार्वजनिक एन्क्रिप्शन की मागत आहे. जर तुम्ही ही की पुरविण्यास मान्यता दिली तर, साईटला आपल्याला पाठवायचे एन्क्रिप्टेड संदेश तयार करता येतील.</translation>
-<translation id="3340247553212049934">प्रदान करा</translation>
 <translation id="1982257600591932657">नेटवर्क नाव</translation>
 <translation id="5052727830821470769">नेटवर्क URL</translation>
 <translation id="4822132585477111396">चेन ID</translation>
@@ -828,9 +856,6 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="7982789257301363584">नेटवर्क</translation>
 <translation id="6936860995365507185">हे नेटवर्क Brave Wallet मध्ये वापरण्यास अनुमती द्या. <ph name="CLICK_START"/>अधिक जाणून घ्या<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">या साइटला एक नेटवर्क जोडण्यास अनुमती द्यायची?</translation>
-<translation id="4857321293515555666">हा DApp तुमच्या विनंतीची पूर्तता करण्यासाठी हे संदेश वाचू इच्छित आहे.</translation>
-<translation id="714506544401754321">संदेश डीक्रिप्ट करा</translation>
-<translation id="5039804452771397117">परवानगी द्या</translation>
 <translation id="3378339846292573874">सूचित टोकन जोडा</translation>
 <translation id="2322227405137827074">तुम्हाला हे टोकन आयात करायचे आहे का?</translation>
 <translation id="1324417023773393937">Brave ब्राऊझर</translation>
@@ -842,7 +867,6 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="6458565248779152483">Brave VPN अक्षम करा</translation>
 <translation id="9080536793704001825">15 मिनिटांपर्यंत स्थगित करा</translation>
 <translation id="803706420145725977">1 तासासाठी विराम द्या</translation>
-<translation id="4394049700291259645">अक्षम करा</translation>
 <translation id="7733890291091968191">Web3 सूचना दाखवा</translation>
 <translation id="1371627247679035769">\n\n\n\n#### Brave तुम्हाला ट्रॅक करत नाही आणि तुम्ही आमचा अ‍ॅप कसा वापरत आहात ते कळत नाही, त्यामुळे तुम्ही VPN कसे सेट अप केले आहे ते आम्हाला माहीत नाही. कृपया तुम्ही अनुभवत असलेल्या समस्येची माहिती सांगा आणि आम्ही ती लवकरात लवकर सोडवण्यासाठी प्रयत्न करू. ####\n\n</translation>
 <translation id="3367162038532116157">\n\nVPN Hostname\n <ph name="VALUE"/></translation>
@@ -905,6 +929,7 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="616021855350068202">मिंट प्रारंभ करा</translation>
 <translation id="4377316227435786423">खाते प्रारंभ करा</translation>
 <translation id="7474306790151660826">मल्टिसिग प्रारंभ करा</translation>
+<translation id="2391762656119864333">मागे घ्या</translation>
 <translation id="363258595406850968">प्राधिकरण सेट करा</translation>
 <translation id="2091563464450586155">टोकनमध्ये मिंट</translation>
 <translation id="1252941298291625577">बर्न</translation>
@@ -937,7 +962,7 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="7751715172931488388">विजेट जोडा</translation>
 <translation id="7285167584112910782">Brave त्वरीत क्रिया शोध</translation>
 <translation id="2326703104633309781">Brave ट्रान्सलेट वापरा</translation>
-<translation id="5802752138057422257">NON-ASCII वर्ण आढळले!</translation>
+<translation id="6980520267116175375">अनपेक्षित वर्ण आढळले</translation>
 <translation id="442709594176931966">मूळ संदेश पहा</translation>
 <translation id="2239252396088484499">संदेश ASCII एन्कोडिंगमध्ये पहा</translation>
 <translation id="4530494379350999373">मूळ</translation>
@@ -955,6 +980,7 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="6365389672683343144">तुमचे Brave VPN सबस्क्रिप्शन अँड्रॉइड, iOS आणि डेस्कटॉपवर 5 डिव्हाइसपर्यंत संरक्षित करू शकते. फक्त तुमचे Google Play सबस्क्रिप्शन तुमच्या Brave खात्याशी जोडा.</translation>
 <translation id="6610899852831463073">सेफ ब्राउझिंग सक्षम करू शकत नाही</translation>
 <translation id="7954263306665462056">सेफ ब्राउझिंग तुमच्या डिव्हाइसवर डिसेबल केले गेले आहे. हे सक्षम करण्यासाठी, Google Play सर्व्हिसेस इन्स्टॉल केले आहे आणि ते अद्ययावत असल्याची खात्री करा.</translation>
+<translation id="6417420737057016607">Brave Ads</translation>
 <translation id="7748944510530490017">प्राथमिक नेटवर्क्स</translation>
 <translation id="2781668117338732220">द्वितीयक नेटवर्क्स</translation>
 <translation id="282560918037172384">टेस्ट नेटवर्क्स</translation>
@@ -981,6 +1007,13 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="7530313002494358590">Brave वैशिष्ट्य सक्षम किंवा अक्षम करण्यासाठी ब्राउझर पुनः सुरू करणे आवश्यक आहे. कृपया Brave Origin अपडेट पूर्ण करल्यानंतर <ph name="BEGIN_BOLD"/>आता पुनः सुरू करा<ph name="END_BOLD"/> टॅप करा.</translation>
 <translation id="1028940738207645746">तुम्हाला सर्व सेटिंग्ज डीफॉल्टला रीसेट करायचे आहे याची तुम्हाला खात्री आहे का?</translation>
 <translation id="5939518447894949180">रीसेट करा</translation>
+<translation id="3222790865318305905">सक्रियकरण मर्यादा गाठली</translation>
+<translation id="3787857711016546034">फसवणूक रोखण्यासाठी, Origin सक्रियकरणांवर दर मर्यादा आहेत. परंतु तुमचा Origin परवाना अधिक डिव्हाइसवर वापरण्यासाठी तुम्ही नेहमी अधिक सक्रियकरणांची विनंती करू शकता. फक्त अधिक सक्रियकरणांची विनंती करा पर्यायावर क्लिक करा, किंवा मदतीसाठी <ph name="CONTACT_SUPPORT"/>.</translation>
+<translation id="6760819753412779585">समर्थनाशी संपर्क साधा</translation>
+<translation id="571697836019670200">अधिक सक्रियकरणांची विनंती करा</translation>
+<translation id="9019545131475425538">प्रक्रिया करत आहे…</translation>
+<translation id="7242700630179071243">सक्रिय करण्यासाठी तयार</translation>
+<translation id="5463918917265356202">Brave Origin आता या डिव्हाइसवर सक्रिय आहे. हे वैशिष्ट्य वापरण्यास सुरुवात करण्यासाठी, तुम्हाला ब्राउझर पुन्हा सुरू करावा लागेल. तुम्हाला आता पुन्हा सुरू करायचे आहे का?</translation>
 <translation id="8554205386170195281">खरेदी</translation>
 <translation id="8613144770663526433">Brave वॉलेटसह साइन इन करा</translation>
 <translation id="3696514931437952995">तुम्ही <ph name="ORIGIN"/> मध्ये साइन इन करता आहात. Brave वॉलेट <ph name="ORIGIN"/> सह तुमच्या वॉलेट पत्त्याचा शेअर करेल.</translation>
@@ -1077,7 +1110,7 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="6393423486818299209">तुमचा चालू सेवा पुरवठादार किंवा Wikimedia DNS वापरा</translation>
 <translation id="3401384982562827787">तुमचा चालू सेवा पुरवठादार किंवा Cloudflare वापरा</translation>
 <translation id="8812367543786936496">तुमचा चालू सेवा पुरवठादार असुरक्षित असल्यास, Brave सुरक्षित पर्यायी DNS पुरवठादार वापरेल</translation>
-<translation id="1381108437654541567">अनेक विंडो सक्षम करा</translation>
+<translation id="750538469281113679">अनेक विंडो</translation>
 <translation id="6167344249617630304">साथीचेजोडीने एकावेळी 5 पर्यंत विंडो उघडा आणि एकाच विंडोमधून दुसऱ्या विंडोत शिफ्ट करा</translation>
 <translation id="1063948063403254568">अनेक विंडो शोधल्या</translation>
 <translation id="4661882208707630158">एकाच विंडोमधील टॅबमध्ये मिक्स करा किंवा अन्य विंडोज बंद करा आणि अक्षम करण्यापूर्वी अनेक विंडो वैशिष्ट्य बंद करा.</translation>
@@ -1098,12 +1131,18 @@ Brave News गोपनीय आणि अनामिक जाहिरात
 <translation id="1336494649091412226">आपल्याला खात्री आहे की आपण Brave बंद करायचे आहे?</translation>
 <translation id="6061635824229591714">साइट डेटा नष्ट करायचा?</translation>
 <translation id="1265051174491933207">नष्ट केल्यास साइट डेटा हटवला जाईल आणि '<ph name="SITE_NAME"/>' या सर्व टॅब्स बंद केले जातील. हे कृती पूर्ववत करता येणार नाही.</translation>
-<translation id="5528772406060281700">साइट डेटा नष्ट करा</translation>
+<translation id="6723018374385654082">अंतर्गत पेजेसवर एक्स्टेंशन उपलब्ध नाहीत</translation>
+<translation id="7139930474949607640">इन्स्टॉल केलेले एक्स्टेंशन</translation>
+<translation id="5734827796031203983">एक्स्टेंशन सेटिंग्ज</translation>
+<translation id="4477067049793511066">एक्स्टेंशन सेटिंग्ज</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> या पेजवर चालू शकत नाही</translation>
+<translation id="2695943520968279338">एक्स्टेंशन शोधा</translation>
+<translation id="5600670687554041027">एक्स्टेंशन समर्थन अजूनही प्रायोगिक आहे. काही एक्स्टेंशन मोबाइलसाठी तयार केलेली नसतात, त्यामुळे ती कदाचित अपेक्षेप्रमाणे काम करणार नाहीत.</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> साठी अधिक पर्याय</translation>
+<translation id="4350065043422286972">पिन केलेले</translation>
 <translation id="4426990318287827331">डेटा नष्ट करा</translation>
 <translation id="7942415993090181327">गप्पांचा इतिहास</translation>
 <translation id="6859935199732075666">सेफ ब्राउजिंग त्रुटी दाखवा</translation>
-<translation id="2735247450315842119">खाजगी टॅबमध्ये स्क्रीनशॉट्स सक्षम करा</translation>
-<translation id="8420414929552321089">जर अनुमती दिली गेल्यास, विविध अ‍ॅप्स उघडल्यावर खाजगी टॅब्स देखील दिसतील.</translation>
 <translation id="7956713633345437162">मोबाईल बुकमार्क्स</translation>
 <translation id="7984508421152399880">आत्ताच खरेदी करा</translation>
 <translation id="6261139507111008244">आमच्या मोहीम व ओपन-सोर्स कार्यास समर्थन द्या</translation>

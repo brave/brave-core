@@ -27,12 +27,15 @@ import org.junit.runner.RunWith;
 
 import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
+import org.chromium.base.ContextUtils;
+import org.chromium.base.ThreadUtils;
 import org.chromium.base.test.util.CriteriaHelper;
 import org.chromium.base.test.util.DoNotBatch;
 import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.base.test.util.Features.EnableFeatures;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.policy.PolicyServiceFactory;
+import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.tasks.tab_management.TabsSettings;
 import org.chromium.chrome.browser.tracing.settings.DeveloperSettings;
@@ -74,6 +77,24 @@ public class BraveMainSettingsFragmentTest {
         DeveloperSettings.setIsEnabledForTests(true);
     }
 
+    @Test
+    @SmallTest
+    @EnableFeatures(BraveFeatureList.EMAIL_ALIASES)
+    public void testEmailAliasesPreferenceFollowsAutofill() {
+        // Enable the email aliases user preference so the preference is visible
+        ChromeSharedPreferences.getInstance().writeBoolean("brave.email_aliases.enabled", true);
+
+        startSettings();
+
+        Preference autofillPreference = mMainSettings.findPreference("autofill_and_passwords");
+        Preference emailAliasesPreference = mMainSettings.findPreference("email_aliases");
+
+        assertNotNull(autofillPreference);
+        assertNotNull(emailAliasesPreference);
+        assertTrue(emailAliasesPreference.isVisible());
+        assertEquals(autofillPreference.getOrder() + 1, emailAliasesPreference.getOrder());
+    }
+
     @After
     public void tearDown() {
         // Undo the per-test PolicyService injection and Origin-active cache so they don't leak
@@ -82,6 +103,7 @@ public class BraveMainSettingsFragmentTest {
         PolicyServiceFactory.setPolicyServiceForTest(null);
         ChromeSharedPreferences.getInstance()
                 .removeKey(BravePreferenceKeys.BRAVE_ORIGIN_CREDENTIAL_SUMMARY_CACHED);
+        ChromeSharedPreferences.getInstance().removeKey("brave.email_aliases.enabled");
     }
 
     private static final String[] sSortedPrefKeys = {
@@ -98,19 +120,18 @@ public class BraveMainSettingsFragmentTest {
         "brave_stats",
         "content_settings",
         "brave_downloads",
+        "brave_browser_lock",
         "closing_all_tabs_closes_brave",
+        "default_browser",
         "display_section",
         "tabs",
         "media",
         "brave_appearance",
+        "app_icon",
         "background_images",
         "accessibility",
         "brave_languages",
-        "autofill_section",
-        "passwords",
-        "autofill_options",
-        "autofill_payment_methods",
-        "autofill_addresses",
+        "autofill_and_passwords",
         "support_section",
         "rate_brave",
         "about_section",
@@ -254,6 +275,14 @@ public class BraveMainSettingsFragmentTest {
                                                 && !p.getKey().equals("pref_vpn_callout"))
                         .count();
 
+        // "closing_all_tabs_closes_brave" moves into the Brave "Tabs and tab groups" settings
+        // screen when kBraveAndroidTabGroupsSettings is enabled, so it is removed from the main
+        // settings screen in that case.
+        int expectedCount =
+                ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_TAB_GROUPS_SETTINGS)
+                        ? 31
+                        : 32;
+
         assertEquals(
                 "Number of preferences has changed, please check and update preferenceCount"
                     + " expectation here or modify BraveMainPreferencesBase.updateBravePreferences"
@@ -262,8 +291,32 @@ public class BraveMainSettingsFragmentTest {
                         // check
                         + "INDEX_DATA_PROVIDER.updateDynamicPreferences"
                         + " to exclude new from indexing.",
-                33,
+                expectedCount,
                 nonVpnCount);
+    }
+
+    // Brave shows the address bar preference in its own Appearance settings. Upstream re-adds it to
+    // the main list on a configuration change and on a toolbar position change, neither of which
+    // goes through onResume, so both paths must stay covered.
+    @Test
+    @SmallTest
+    public void testAddressBarPrefNeverShown() {
+        startSettings();
+
+        assertAddressBarPrefAbsent("on start");
+
+        ThreadUtils.runOnUiThreadBlocking(
+                () ->
+                        mMainSettings.onConfigurationChanged(
+                                mMainSettings.getResources().getConfiguration()));
+        assertAddressBarPrefAbsent("after a configuration change");
+
+        ThreadUtils.runOnUiThreadBlocking(
+                () ->
+                        mMainSettings.onSharedPreferenceChanged(
+                                ContextUtils.getAppSharedPreferences(),
+                                ChromePreferenceKeys.TOOLBAR_TOP_ANCHORED));
+        assertAddressBarPrefAbsent("after a toolbar position change");
     }
 
     // For a Brave Origin subscriber, the policy-controlled feature rows must stay hidden until the
@@ -350,6 +403,14 @@ public class BraveMainSettingsFragmentTest {
     private boolean isPrefHidden(String key) {
         Preference pref = mMainSettings.getPreferenceScreen().findPreference(key);
         return pref != null && !pref.isVisible();
+    }
+
+    private void assertAddressBarPrefAbsent(String when) {
+        // getPreferenceScreen() is checked directly, as BraveMainPreferencesBase.findPreference()
+        // also returns removed preferences.
+        assertNull(
+                MainSettings.PREF_ADDRESS_BAR + " should not be in the main settings " + when,
+                mMainSettings.getPreferenceScreen().findPreference(MainSettings.PREF_ADDRESS_BAR));
     }
 
     private void startSettings() {

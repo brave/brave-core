@@ -1,10 +1,28 @@
 diff --git a/content/browser/renderer_host/navigation_request.cc b/content/browser/renderer_host/navigation_request.cc
-index 20c86f039d768dfaf060e5a24b9b6f8cdb5d5e0a..ae23e7ca5c61bc88a4cf598b7c4bc3593423ea30 100644
+index 40d64434e95d71add7e8c9c0257aff8e133346b6..67d1a1f9a1cf612f5834970436dc9a248350444f 100644
 --- a/content/browser/renderer_host/navigation_request.cc
 +++ b/content/browser/renderer_host/navigation_request.cc
-@@ -3938,6 +3938,9 @@ void NavigationRequest::OnRequestRedirected(
-   common_params_->url = redirect_info.new_url;
-   common_params_->method = redirect_info.new_method;
+@@ -1806,6 +1806,7 @@ NavigationRequest::NavigationRequest(
+       initiator_navigation_state_(initiator_navigation_state),
+       should_ignore_initiator_policies_for_inheritance_(
+           should_ignore_initiator_policies_for_inheritance) {
++  [&]() -> void {
+   TRACE_EVENT("navigation", "NavigationRequest::NavigationRequest",
+               perfetto::Flow::FromPointer(this),
+               perfetto::protos::pbzero::ChromeTrackEvent::kNavigation, this);
+@@ -2363,6 +2364,9 @@ NavigationRequest::NavigationRequest(
+   }
+ 
+   UpdateNavigationHandleTimingsOnCreated();
++  }();
++  GetContentClient()->browser()->OnNavigationCreated(
++      *this, *frame_tree_node_->current_frame_host());
+ }
+ 
+ NavigationRequest::~NavigationRequest() {
+@@ -4198,6 +4202,9 @@ void NavigationRequest::OnRequestRedirected(
+   }
+ 
    common_params_->referrer->url = GURL(redirect_info.new_referrer);
 +  GetContentClient()->browser()->MaybeHideReferrer(
 +      browser_context, common_params_->url,
@@ -12,14 +30,15 @@ index 20c86f039d768dfaf060e5a24b9b6f8cdb5d5e0a..ae23e7ca5c61bc88a4cf598b7c4bc359
    common_params_->referrer = Referrer::SanitizeForRequest(
        common_params_->url, *common_params_->referrer);
  
-@@ -5859,6 +5862,10 @@ void NavigationRequest::OnStartChecksComplete(
-     begin_params_->headers = headers.ToString();
-   }
+@@ -6641,7 +6648,10 @@ void NavigationRequest::OnStartChecksComplete(
+   bool is_visible = GetWebContents() &&
+                     GetWebContents()->GetVisibility() == Visibility::VISIBLE;
  
+-  loader_ = NavigationURLLoader::Create(
 +  GetContentClient()->browser()->MaybeHideReferrer(
-+      frame_tree_node_->navigator().controller().GetBrowserContext(),
-+      common_params_->url, GetTopDocumentGURL(frame_tree_node_),
-+      &common_params_->referrer);
-   // TODO(clamy): Avoid cloning the navigation params and create the
-   // ResourceRequest directly here.
-   std::vector<std::unique_ptr<NavigationLoaderInterceptor>> interceptor;
++    browser_context, common_params_->url,
++    GetTopDocumentGURL(frame_tree_node_), &common_params_->referrer);
++loader_ = NavigationURLLoader::Create(
+       browser_context, partition,
+       std::make_unique<NavigationRequestInfo>(
+           common_params_->Clone(), begin_params_.Clone(), sandbox_flags,

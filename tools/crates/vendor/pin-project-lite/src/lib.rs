@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 /*!
-<!-- tidy:crate-doc:start -->
+<!-- Note: Document from sync-markdown-to-rustdoc:start through sync-markdown-to-rustdoc:end
+     is synchronized from README.md. Any changes to that range are not preserved. -->
+<!-- tidy:sync-markdown-to-rustdoc:start -->
+
 A lightweight version of [pin-project] written with declarative macros.
 
 ## Usage
@@ -18,7 +21,7 @@ pin-project-lite = "0.2"
 [`pin_project!`] macro creates a projection type covering all the fields of
 struct.
 
-```rust
+```
 use std::pin::Pin;
 
 use pin_project_lite::pin_project;
@@ -43,7 +46,7 @@ impl<T, U> Struct<T, U> {
 To use [`pin_project!`] on enums, you need to name the projection type
 returned from the method.
 
-```rust
+```
 use std::pin::Pin;
 
 use pin_project_lite::pin_project;
@@ -108,7 +111,7 @@ pin-project supports this.
 [pin-project]: https://github.com/taiki-e/pin-project
 [unsafe-unpin]: https://docs.rs/pin-project/latest/pin_project/attr.pin_project.html#unsafeunpin
 
-<!-- tidy:crate-doc:end -->
+<!-- tidy:sync-markdown-to-rustdoc:end -->
 
 [not-unpin-lite]: pin_project#unpin
 */
@@ -116,10 +119,12 @@ pin-project supports this.
 #![no_std]
 #![doc(test(
     no_crate_inject,
-    attr(
-        deny(warnings, rust_2018_idioms, single_use_lifetimes),
-        allow(dead_code, unused_variables)
-    )
+    attr(allow(
+        dead_code,
+        unused_variables,
+        clippy::undocumented_unsafe_blocks,
+        clippy::unused_trait_names,
+    ))
 ))]
 // #![warn(unsafe_op_in_unsafe_fn)] // requires Rust 1.52
 #![warn(
@@ -130,9 +135,9 @@ pin-project supports this.
     clippy::exhaustive_enums,
     clippy::exhaustive_structs,
     clippy::impl_trait_in_params,
-    // clippy::missing_inline_in_public_items,
     clippy::std_instead_of_alloc,
     clippy::std_instead_of_core,
+    // clippy::missing_inline_in_public_items,
 )]
 
 /// A macro that creates a projection type covering all the fields of struct.
@@ -191,6 +196,12 @@ pin-project supports this.
 /// fn project_replace(self: Pin<&mut Self>, replacement: Self) -> MyProjReplace;
 /// # }
 /// ```
+///
+/// The `MyProjReplace` type is identical to the `Self` type, except that
+/// all pinned fields have been replaced by equivalent [`PhantomData`] types.
+///
+/// This method is opt-in, because it is only supported for [`Sized`] types, and
+/// because it is incompatible with the [`PinnedDrop`](#pinned-drop).
 ///
 /// Also, note that the projection types returned by `project` and `project_ref` have
 /// an additional lifetime at the beginning of generics.
@@ -330,14 +341,13 @@ pin-project supports this.
 ///
 /// # Pinned Drop
 ///
-/// In order to correctly implement pin projections, a type’s [`Drop`] impl must not move out of any
-/// structurally pinned fields. Unfortunately, [`Drop::drop`] takes `&mut Self`, not `Pin<&mut
-/// Self>`.
+/// In order to correctly implement pin projections, a type's [`Drop`] impl must not move out of any
+/// structurally pinned fields. Unfortunately, [`Drop::drop`] takes `&mut Self`, not `Pin<&mut Self>`.
 ///
 /// To implement [`Drop`] for type that has pin, add an `impl PinnedDrop` block at the end of the
 /// [`pin_project`] macro block. PinnedDrop has the following interface:
 ///
-/// ```rust
+/// ```
 /// # use std::pin::Pin;
 /// trait PinnedDrop {
 ///     fn drop(this: Pin<&mut Self>);
@@ -352,7 +362,7 @@ pin-project supports this.
 ///
 /// `PinnedDrop::drop` will never be called more than once, just like [`Drop::drop`].
 ///
-/// ```rust
+/// ```
 /// use pin_project_lite::pin_project;
 ///
 /// pin_project! {
@@ -374,6 +384,7 @@ pin-project supports this.
 /// assert!(was_dropped);
 /// ```
 ///
+/// [`PhantomData`]: core::marker::PhantomData
 /// [`PhantomPinned`]: core::marker::PhantomPinned
 /// [`Pin::as_mut`]: core::pin::Pin::as_mut
 /// [`Pin`]: core::pin::Pin
@@ -579,6 +590,7 @@ macro_rules! __pin_project_constant {
                 [$ident]
                 [$($impl_generics)*] [$($ty_generics)*] [$(where $($where_clause)*)?]
                 $($(#[$drop_impl_attrs])* impl $($pinned_drop)*)?
+                [$($proj_replace_ident)?]
             }
 
             // Ensure that it's impossible to use pin projections on a #[repr(packed)] struct.
@@ -596,6 +608,8 @@ macro_rules! __pin_project_constant {
             // Note:
             // - Lint-based tricks aren't perfect, but they're much better than nothing:
             //   https://github.com/taiki-e/pin-project-lite/issues/26
+            //   Since Rust 1.69, unaligned_references is a hard error, so this issue only
+            //   affects projects that using only very old compilers.
             //
             // - Enable both unaligned_references and safe_packed_borrows lints
             //   because unaligned_references lint does not exist in older compilers:
@@ -715,6 +729,7 @@ macro_rules! __pin_project_constant {
                 [$ident]
                 [$($impl_generics)*] [$($ty_generics)*] [$(where $($where_clause)*)?]
                 $($(#[$drop_impl_attrs])* impl $($pinned_drop)*)?
+                [$($proj_replace_ident)?]
             }
 
             // We don't need to check for '#[repr(packed)]',
@@ -1260,7 +1275,7 @@ macro_rules! __pin_project_make_unpin_impl {
         }
     };
     (
-        [$proj_not_unpin_mark:ident]
+        [Unpin]
         [$vis:vis $ident:ident]
         [$($impl_generics:tt)*] [$($ty_generics:tt)*] [$(where $($where_clause:tt)*)?]
         $($field:tt)*
@@ -1283,9 +1298,11 @@ macro_rules! __pin_project_make_unpin_impl {
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __pin_project_make_drop_impl {
+    (@has_attrs [] { $($check:tt)* }) => { /* already conflicts with handwritten Drop */ };
+    (@has_attrs [$(#[$attr:meta])+] { $($check:tt)* }) => { $($check)* };
     (
-        [$_ident:ident]
-        [$($_impl_generics:tt)*] [$($_ty_generics:tt)*] [$(where $($_where_clause:tt)*)?]
+        [$ident:ident]
+        [$($impl_generics:tt)*] [$($ty_generics:tt)*] [$(where $($where_clause:tt)*)?]
         $(#[$drop_impl_attrs:meta])*
         impl $(<
             $( $lifetime:lifetime $(: $lifetime_bound:lifetime)? ),* $(,)?
@@ -1308,72 +1325,104 @@ macro_rules! __pin_project_make_drop_impl {
                 $($tt:tt)*
             }
         }
+        [] // PinnedDrop is incompatible with project_replace.
     ) => {
+        $crate::__pin_project_make_drop_impl! {
+            @pinned [$ident] [$($impl_generics)*] [$($ty_generics)*] [$(where $($where_clause)*)?]
+            [$(#[$drop_impl_attrs])*]
+            [$(<
+                $( $lifetime $(: $lifetime_bound)? ,)*
+                $( $generics
+                    $(: $generics_bound)?
+                    $(: ?$generics_unsized_bound)?
+                    $(: $generics_lifetime_bound)?
+                ),*
+            >)?] [$self_ty]
+            [$(where
+                $( $where_clause_ty
+                    $(: $where_clause_bound)?
+                    $(: ?$where_clause_unsized_bound)?
+                    $(: $where_clause_lifetime_bound)?
+                ),*
+            )?]
+            [$(#[$drop_fn_attrs])*] [$($arg)+] { $($tt)* }
+        }
+    };
+    (
+        @pinned [$ident:ident]
+        [$($impl_generics:tt)*] [$($ty_generics:tt)*] [$($where_clause:tt)*]
+        [$(#[$drop_impl_attrs:meta])*] [$($drop_generics:tt)*] [$self_ty:ty]
+        [$($drop_where_clause:tt)*]
+        [$(#[$drop_fn_attrs:meta])*] [$($arg:ident)+] { $($tt:tt)* }
+    ) => {
+        fn __drop_inner<$($impl_generics)*>(_: &mut *mut $ident<$($ty_generics)*>)
+        $($where_clause)*
+        {
+            $crate::__pin_project_make_drop_impl! { @has_attrs [$(#[$drop_impl_attrs])*] {
+                $crate::__private::verify_drop(
+                    $crate::__private::DetectDrop::<$ident<$($ty_generics)*>>::NEW[0_usize],
+                );
+            } }
+        }
+
         $(#[$drop_impl_attrs])*
-        impl $(<
-            $( $lifetime $(: $lifetime_bound)? ,)*
-            $( $generics
-                $(: $generics_bound)?
-                $(: ?$generics_unsized_bound)?
-                $(: $generics_lifetime_bound)?
-            ),*
-        >)? $crate::__private::Drop for $self_ty
-        $(where
-            $( $where_clause_ty
-                $(: $where_clause_bound)?
-                $(: ?$where_clause_unsized_bound)?
-                $(: $where_clause_lifetime_bound)?
-            ),*
-        )?
+        impl $($drop_generics)* $crate::__private::Drop for $self_ty
+        $($drop_where_clause)*
         {
             $(#[$drop_fn_attrs])*
             fn drop(&mut self) {
-                // Implementing `__DropInner::__drop_inner` is safe, but calling it is not safe.
-                // This is because destructors can be called multiple times in safe code and
-                // [double dropping is unsound](https://github.com/rust-lang/rust/pull/62360).
-                //
-                // `__drop_inner` is defined as a safe method, but this is fine since
-                // `__drop_inner` is not accessible by the users and we call `__drop_inner` only
-                // once.
-                //
-                // Users can implement [`Drop`] safely using `pin_project!` and can drop a
-                // type that implements `PinnedDrop` using the [`drop`] function safely.
-                fn __drop_inner $(<
-                    $( $lifetime $(: $lifetime_bound)? ,)*
-                    $( $generics
-                        $(: $generics_bound)?
-                        $(: ?$generics_unsized_bound)?
-                        $(: $generics_lifetime_bound)?
-                    ),*
-                >)? (
-                    $($arg)+: $crate::__private::Pin<&mut $self_ty>,
-                )
-                $(where
-                    $( $where_clause_ty
-                        $(: $where_clause_bound)?
-                        $(: ?$where_clause_unsized_bound)?
-                        $(: $where_clause_lifetime_bound)?
-                    ),*
-                )?
-                {
-                    // A dummy `__drop_inner` function to prevent users call outer `__drop_inner`.
-                    fn __drop_inner() {}
-                    $($tt)*
-                }
+                $crate::__pin_project_make_drop_impl! { @has_attrs [$(#[$drop_impl_attrs])*] {
+                    {
+                        mod __pin_project_has_pinned_drop {
+                            pub(super) struct Marker;
+                        }
+                        // SAFETY: the generated destructor pins its receiver below.
+                        unsafe impl $($drop_generics)*
+                            $crate::__private::GeneratedDrop<__pin_project_has_pinned_drop::Marker>
+                            for $self_ty
+                        $($drop_where_clause)*
+                        {}
+                    }
+                } }
+                // The outer &mut makes the pointee type invariant, preventing implicit coercions.
+                let _ = || __drop_inner(&mut (self as *mut Self));
 
-                // Safety - we're in 'drop', so we know that 'self' will
-                // never move again.
-                let pinned_self: $crate::__private::Pin<&mut Self>
-                    = unsafe { $crate::__private::Pin::new_unchecked(self) };
-                // We call `__drop_inner` only once. Since `__DropInner::__drop_inner`
-                // is not accessible by the users, it is never called again.
-                __drop_inner(pinned_self);
+                {
+                    // Implementing `__DropInner::__drop_inner` is safe, but calling it is not safe.
+                    // This is because if calling it is safe destructors can be called multiple times in safe code and
+                    // [double dropping is unsound](https://github.com/rust-lang/rust/pull/62360).
+                    //
+                    // `__drop_inner` is defined as a safe method, but this is fine since
+                    // `__drop_inner` is not accessible by the users and we call `__drop_inner` only
+                    // once.
+                    //
+                    // Users can implement [`Drop`] safely using `pin_project!` and can drop a
+                    // type that implements `PinnedDrop` using the [`drop`] function safely.
+                    fn __drop_inner $($drop_generics)* (
+                        $($arg)+: $crate::__private::Pin<&mut $self_ty>,
+                    )
+                    $($drop_where_clause)*
+                    {
+                        // A dummy `__drop_inner` function to prevent users call outer `__drop_inner`.
+                        fn __drop_inner() {}
+                        $($tt)*
+                    }
+
+                    // Safety - we're in 'drop', so we know that 'self' will
+                    // never move again.
+                    let pinned_self: $crate::__private::Pin<&mut Self>
+                        = unsafe { $crate::__private::Pin::new_unchecked(self) };
+                    // We call `__drop_inner` only once. Since `__DropInner::__drop_inner`
+                    // is not accessible by the users, it is never called again.
+                    __drop_inner(pinned_self);
+                }
             }
         }
     };
     (
         [$ident:ident]
-        [$($impl_generics:tt)*] [$($ty_generics:tt)*] [$(where $($where_clause:tt)*)?]
+        [$($impl_generics:tt)*] [$($ty_generics:tt)*] [$($where_clause:tt)*]
+        [$($_proj_replace_ident:ident)?]
     ) => {
         // Ensure that struct does not implement `Drop`.
         //
@@ -1386,10 +1435,9 @@ macro_rules! __pin_project_make_drop_impl {
         // This will result in a compilation error, which is exactly what we want.
         trait MustNotImplDrop {}
         #[allow(clippy::drop_bounds, drop_bounds)]
-        impl<T: $crate::__private::Drop> MustNotImplDrop for T {}
+        impl<T: ?$crate::__private::Sized + $crate::__private::Drop> MustNotImplDrop for T {}
         impl<$($impl_generics)*> MustNotImplDrop for $ident <$($ty_generics)*>
-        $(where
-            $($where_clause)*)?
+        $($where_clause)*
         {
         }
     };
@@ -1694,11 +1742,43 @@ pub mod __private {
     use core::mem::ManuallyDrop;
     #[doc(hidden)]
     pub use core::{
-        marker::{PhantomData, PhantomPinned, Unpin},
+        marker::{PhantomData, PhantomPinned, Sized, Unpin},
         ops::Drop,
         pin::Pin,
         ptr,
     };
+
+    /// # Safety
+    ///
+    /// Except for the unit fallback below, only the generated pinned destructor
+    /// can implement this trait.
+    #[doc(hidden)]
+    pub unsafe trait GeneratedDrop<Marker> {}
+    // SAFETY: () is the fallback for types without a destructor.
+    unsafe impl GeneratedDrop<()> for () {}
+
+    #[doc(hidden)]
+    pub struct DetectDrop<T: ?Sized>(PhantomData<T>);
+    impl<T: ?Sized> DetectDrop<T> {
+        pub const NEW: Self = Self(PhantomData);
+    }
+    // When T implements Drop, indexing picks PhantomData<T>, otherwise indexing via deref
+    // picks PhantomData<()>.
+    #[allow(unknown_lints, drop_bounds)]
+    impl<T: ?Sized + Drop> core::ops::Index<usize> for DetectDrop<T> {
+        type Output = PhantomData<T>;
+        fn index(&self, _: usize) -> &Self::Output {
+            &self.0
+        }
+    }
+    impl<T: ?Sized> core::ops::Deref for DetectDrop<T> {
+        type Target = [PhantomData<()>; 1];
+        fn deref(&self) -> &Self::Target {
+            &[PhantomData]
+        }
+    }
+    #[doc(hidden)]
+    pub fn verify_drop<T: ?Sized + GeneratedDrop<Marker>, Marker>(_: PhantomData<T>) {}
 
     // Workaround for issue on unstable negative_impls feature that allows unsound overlapping Unpin
     // implementations and rustc bug that leaks unstable negative_impls into stable.

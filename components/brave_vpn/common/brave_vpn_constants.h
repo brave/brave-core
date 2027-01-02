@@ -6,6 +6,7 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_VPN_COMMON_BRAVE_VPN_CONSTANTS_H_
 #define BRAVE_COMPONENTS_BRAVE_VPN_COMMON_BRAVE_VPN_CONSTANTS_H_
 
+#include "build/build_config.h"
 #include "build/buildflag.h"
 
 namespace brave_vpn {
@@ -20,26 +21,20 @@ inline constexpr char kManageUrlDev[] =
 inline constexpr char kFeedbackUrl[] = "https://support.brave.app/";
 inline constexpr char kAboutUrl[] = "https://brave.com/firewall-vpn/";
 
-inline constexpr char kRegionNameKey[] = "name";
-inline constexpr char kRegionNamePrettyKey[] = "name-pretty";
-inline constexpr char kRegionCountryKey[] = "country";
-inline constexpr char kRegionContinentKey[] = "continent";
-inline constexpr char kRegionCountryIsoCodeKey[] = "country-iso-code";
-inline constexpr char kRegionPrecisionKey[] = "region-precision";
-inline constexpr char kRegionCitiesKey[] = "cities";
-inline constexpr char kRegionLatitudeKey[] = "latitude";
-inline constexpr char kRegionLongitudeKey[] = "longitude";
-inline constexpr char kRegionServerCountKey[] = "server-count";
-inline constexpr char kRegionSmartRoutingProxyStateKey[] =
-    "smart-routing-proxy-state";
-
+// TODO(https://github.com/brave/brave-browser/issues/54596)
+// Remove everything under v1::endpoints namespace, as this is now deprecated
+// and only used in BraveVPN V1 code.
+namespace v1::endpoints {
 inline constexpr char kCreateSupportTicket[] =
     "api/v1.2/partners/support-ticket";
 inline constexpr char kSupportTicketEmailKey[] = "email";
 inline constexpr char kSupportTicketSubjectKey[] = "subject";
 inline constexpr char kSupportTicketSupportTicketKey[] = "support-ticket";
 inline constexpr char kSupportTicketPartnerClientIdKey[] = "partner-client-id";
-inline constexpr char kSupportTicketTimezoneKey[] = "timezone";
+inline constexpr char kSupportTicketSubscriberCredential[] =
+    "subscriber-credential";
+inline constexpr char kSupportTicketPaymentValidationMethodKey[] =
+    "payment-validation-method";
 
 inline constexpr char kVpnHost[] = "connect-api.guardianapp.com";
 inline constexpr char kServerRegionsWithCities[] =
@@ -54,7 +49,7 @@ inline constexpr char kVerifyPurchaseToken[] = "api/v1.1/verify-purchase-token";
 inline constexpr char kCreateSubscriberCredentialV12[] =
     "api/v1.2/subscriber-credential/create";
 inline constexpr char kServerStatus[] = "api/v1.3/server-status";
-inline constexpr int kP3AIntervalHours = 24;
+}  // namespace v1::endpoints
 
 inline constexpr char kSubscriberCredentialKey[] = "credential";
 inline constexpr char kSkusCredentialKey[] = "skus_credential";
@@ -63,9 +58,12 @@ inline constexpr char kSubscriberCredentialExpirationKey[] = "expiration";
 inline constexpr char kProxyUrl[] =
     "https://connect-api.guardianapp.com/api/v1/smart-proxy-routing/static-pac";
 
-#if !BUILDFLAG(IS_ANDROID)
+// Keys of the SKUS credential-summary JSON response.
+inline constexpr char kCredentialSummaryActiveKey[] = "active";
+inline constexpr char kCredentialSummaryRemainingCredentialCountKey[] =
+    "remaining_credential_count";
+
 inline constexpr char kTokenNoLongerValid[] = "Token No Longer Valid";
-#endif  // !BUILDFLAG(IS_ANDROID)
 
 }  // namespace brave_vpn
 

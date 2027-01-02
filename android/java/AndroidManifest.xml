@@ -13,6 +13,12 @@
     android:exported="false"/>
 
 <activity
+    android:name="org.chromium.chrome.browser.customtabs.BraveEmailAliasesCustomTabActivity"
+    android:configChanges="orientation|keyboardHidden|keyboard|screenSize|mcc|mnc|screenLayout|smallestScreenSize|uiMode|navigation"
+    android:theme="@style/EmailAliasesTheme"
+    android:exported="false"/>
+
+<activity
     android:name="org.chromium.chrome.browser.customtabs.FullScreenCustomTabActivity"
     android:configChanges="orientation|keyboardHidden|keyboard|screenSize|mcc|mnc|screenLayout|smallestScreenSize|uiMode|navigation"
     android:theme="@style/BottomSheetActivityTheme"
@@ -31,37 +37,31 @@
 
 <activity
     android:name="org.chromium.chrome.browser.firstrun.WelcomeOnboardingActivity"
+    android:configChanges="uiMode"
     android:theme="@style/Theme.Brave.WelcomeOnboarding"/>
 
+<activity
+    android:name="org.chromium.chrome.browser.firstrun.BraveAppearanceCustomizerActivity"
+    android:configChanges="uiMode"
+    android:theme="@style/Theme.Chromium.Activity.Fullscreen"/>
+
 <activity android:name="org.chromium.chrome.browser.crypto_wallet.activities.BraveWalletActivity"
-    android:theme="@style/Theme.Chromium.Activity"
-    android:screenOrientation="sensorPortrait"
-    tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+    android:theme="@style/Theme.Chromium.Activity" />
 
 <activity android:name="org.chromium.chrome.browser.crypto_wallet.activities.AddAccountActivity"
-    android:theme="@style/Theme.Chromium.Activity"
-    android:screenOrientation="sensorPortrait"
-    tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+    android:theme="@style/Theme.Chromium.Activity"/>
 
 <activity android:name="org.chromium.chrome.browser.crypto_wallet.activities.NetworkSelectorActivity"
-    android:theme="@style/Theme.Chromium.Activity"
-    android:screenOrientation="sensorPortrait"
-    tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+    android:theme="@style/Theme.Chromium.Activity" />
 
 <activity android:name="org.chromium.chrome.browser.crypto_wallet.activities.AccountSelectorActivity"
-    android:theme="@style/Theme.Chromium.Activity"
-    android:screenOrientation="sensorPortrait"
-    tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+    android:theme="@style/Theme.Chromium.Activity" />
 
 <activity android:name="org.chromium.chrome.browser.crypto_wallet.activities.AdvanceTxSettingActivity"
-    android:theme="@style/Theme.Chromium.Activity"
-    android:screenOrientation="sensorPortrait"
-    tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+    android:theme="@style/Theme.Chromium.Activity" />
 
 <activity android:name="org.chromium.chrome.browser.crypto_wallet.activities.BraveWalletDAppsActivity"
-    android:theme="@style/Theme.Chromium.Activity.FakeTranslucent"
-    android:screenOrientation="sensorPortrait"
-    tools:ignore="LockedOrientationActivity,DiscouragedApi"/>
+    android:theme="@style/Theme.Chromium.Activity.FakeTranslucent" />
 
 <activity
     android:name="org.chromium.chrome.browser.vpn.split_tunnel.SplitTunnelActivity"
@@ -111,7 +111,7 @@
 
 <activity android:name="org.chromium.chrome.browser.settings.BraveSettingsActivity"
     android:theme="@style/Theme.Chromium.Settings"
-    android:configChanges="orientation|keyboardHidden|keyboard|screenSize|mcc|mnc|screenLayout|smallestScreenSize"
+    android:configChanges="orientation|keyboardHidden|keyboard|screenSize|mcc|mnc|screenLayout|smallestScreenSize|uiMode"
     android:label="@string/settings"
     android:exported="false">
 </activity>
@@ -142,23 +142,6 @@
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
     </intent-filter>
 </receiver>
-
-<receiver
-    android:name="org.chromium.chrome.browser.widget.quickactionsearchandbookmark.QuickActionSearchAndBookmarkWidgetProvider"
-    android:exported="false">
-    <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-    </intent-filter>
-
-    <meta-data
-        android:name="android.appwidget.provider"
-        android:resource="@xml/quick_action_search_and_bookmark_widget_info" />
-</receiver>
-
-<service
-    android:name="org.chromium.chrome.browser.widget.quickactionsearchandbookmark.QuickActionSearchAndBookmarkWidgetService"
-    android:permission="android.permission.BIND_REMOTEVIEWS"
-    android:exported="false" />
 
 <service
     android:name="org.chromium.chrome.browser.autofill.BraveAutofillService"
@@ -220,3 +203,45 @@
 <activity android:name="org.chromium.chrome.browser.searchwidget.SearchWidgetProviderActivity"
     android:theme="@style/Theme.Chromium.SearchActivity"
     android:exported="true"/>
+
+<!-- Launcher entries with alternative app icons. BraveAppIconManager enables
+     one in place of the upstream .Main alias. Each mirrors .Main except for its
+     legacy VR intent filter. Keep in sync with BraveAppIconManager.AppIcon.
+     Only the Chrome manifest defines `channel` and ChromeTabbedActivity; other
+     manifests that include this file, such as brave_browser_tests, skip them. -->
+{% if channel is defined %}
+{% for alias, icon in [('ThreeDLauncherAlias', 'ic_launcher_3d'),
+                       ('EightiesLauncherAlias', 'ic_launcher_80s'),
+                       ('AquaLauncherAlias', 'ic_launcher_aqua'),
+                       ('BatLauncherAlias', 'ic_launcher_bat'),
+                       ('HoloLauncherAlias', 'ic_launcher_holo'),
+                       ('NeonLauncherAlias', 'ic_launcher_neon'),
+                       ('NetscapeLauncherAlias', 'ic_launcher_netscape'),
+                       ('OriginLightLauncherAlias', 'ic_launcher_origin_light'),
+                       ('OriginDarkLauncherAlias', 'ic_launcher_origin_dark'),
+                       ('SupernovaLauncherAlias', 'ic_launcher_supernova'),
+                       ('TerminalLauncherAlias', 'ic_launcher_terminal'),
+                       ('WindowsLauncherAlias', 'ic_launcher_windows')] %}
+<activity-alias android:name="org.chromium.chrome.browser.{{ alias }}"
+    android:targetActivity="org.chromium.chrome.browser.ChromeTabbedActivity"
+    android:icon="@drawable/{{ icon }}"
+    android:roundIcon="@drawable/{{ icon }}"
+    android:enabled="false"
+    android:exported="true">
+    <property android:name="android.window.PROPERTY_SUPPORTS_MULTI_INSTANCE_SYSTEM_UI"
+        android:value="true" />
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.LAUNCHER" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <category android:name="android.intent.category.APP_BROWSER" />
+        {% if channel in ['dev', 'canary', 'default'] %}
+        <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
+        {% endif %}
+    </intent-filter>
+    <meta-data android:name="android.app.shortcuts"
+        android:resource="@xml/launchershortcuts" />
+</activity-alias>
+{% endfor %}
+{% endif %}

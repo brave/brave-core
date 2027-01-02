@@ -10,6 +10,7 @@
 #include <string_view>
 #include <utility>
 
+#include "base/byte_size.h"
 #include "base/check.h"
 #include "base/check_op.h"
 #include "base/feature_list.h"
@@ -57,9 +58,9 @@ void OnWrite(std::unique_ptr<WriteData> write_data, MojoResult result) {
   }
 
   network::URLLoaderCompletionStatus status(net::OK);
-  status.encoded_data_length = write_data->data.size();
-  status.encoded_body_length = write_data->data.size();
-  status.decoded_body_length = write_data->data.size();
+  status.encoded_data_length = base::ByteSize(write_data->data.size());
+  status.encoded_body_length = base::ByteSize(write_data->data.size());
+  status.decoded_body_length = base::ByteSize(write_data->data.size());
   write_data->client->OnComplete(status);
 }
 
@@ -70,17 +71,10 @@ net::RedirectInfo CreateRedirectInfo(
     const GURL& new_url,
     int response_code,
     const std::optional<std::string>& referrer_policy_header) {
-  // Workaround for a bug in Chromium (crbug.com/1097681).
-  // download_utils.cc do not set update_first_party_url_on_redirect to true
-  // for new ResourceRequests, but we can mitigate it by looking at
-  // |is_outermost_main_frame| which is true for navigations and downloads.
-  const bool update_first_party_url_on_redirect =
-      (original_request.update_first_party_url_on_redirect ||
-       original_request.is_outermost_main_frame);
   return net::RedirectInfo::ComputeRedirectInfo(
       original_request.method, original_request.url,
       original_request.site_for_cookies,
-      update_first_party_url_on_redirect
+      original_request.update_first_party_url_on_redirect
           ? net::RedirectInfo::FirstPartyURLPolicy::UPDATE_URL_ON_REDIRECT
           : net::RedirectInfo::FirstPartyURLPolicy::NEVER_CHANGE_URL,
       original_request.referrer_policy, original_request.referrer.spec(),
@@ -116,6 +110,7 @@ BraveProxyingURLLoaderFactory<T>::InProgressRequest::InProgressRequest(
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner)
     : factory_(factory),
       request_(request),
+      original_initiator_(request.request_initiator),
       request_id_(request_id),
       network_service_request_id_(network_service_request_id),
       render_frame_token_(render_frame_token),
@@ -181,7 +176,9 @@ template <>
 void BraveProxyingURLLoaderFactory<
     std::shared_ptr>::InProgressRequest::CreateBraveRequestInfo() {
   ctx_ = brave::BraveRequestInfo::MakeCTX(
-      request_, render_frame_token_, request_id_, browser_context_, ctx_.get());
+      request_, render_frame_token_, request_id_, browser_context_, ctx_.get(),
+      original_initiator_, factory_->url_loader_factory_type_,
+      factory_->request_initiator_, factory_->isolation_info_);
 }
 
 template <>
@@ -190,15 +187,15 @@ void BraveProxyingURLLoaderFactory<
   if (ctx_) {
     factory_->request_handler_->OnURLRequestDestroyed(ctx_);
   }
-  ctx_owned_ = brave::BraveRequestInfo::MakeCTX(request_, render_frame_token_,
-                                                request_id_, browser_context_,
-                                                ctx_owned_.get());
+  ctx_owned_ = brave::BraveRequestInfo::MakeCTX(
+      request_, render_frame_token_, request_id_, browser_context_,
+      ctx_owned_.get(), original_initiator_, factory_->url_loader_factory_type_,
+      factory_->request_initiator_, factory_->isolation_info_);
   ctx_ = ctx_owned_->AsWeakPtr();
 }
 
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::RestartInternal() {
-  request_completed_ = false;
   elapsed_timer_ = {};
 
   base::RepeatingCallback<void(int)> continuation =
@@ -238,6 +235,34 @@ template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::FollowRedirect(
     network::HttpRequestHeadersUpdateParams headers_update_params,
     const std::optional<GURL>& new_url) {
+  // Only follow a redirect this class actually forwarded to the client. A
+  // compromised renderer could send an unexpected "FollowRedirect()", which
+  // would otherwise swap `request_.url` for the new URL. See
+  // crbug.com/497494634.
+  //
+  // NOTE: RejectFollowRedirect() deletes `this`, so every call site below must
+  // return immediately without touching any member state.
+  if (!deferred_redirect_url_) {
+    RejectFollowRedirect("Unexpected FollowRedirect");
+    return;
+  }
+
+  // `new_url` lets throttles adjust the redirect destination, but per the
+  // network::mojom::URLLoader contract it must be same-origin, same-scheme and
+  // credential-free. Kept in sync with CorsURLLoader::FollowRedirect().
+  if (new_url && (!new_url->is_valid() ||
+                  new_url->scheme() != deferred_redirect_url_->scheme() ||
+                  !url::IsSameOriginWith(*new_url, *deferred_redirect_url_))) {
+    RejectFollowRedirect("Unexpected new_url in FollowRedirect");
+    return;
+  }
+  if (new_url && (new_url->has_username() || new_url->has_password())) {
+    RejectFollowRedirect("new_url with credentials in FollowRedirect");
+    return;
+  }
+
+  deferred_redirect_url_.reset();
+
   if (new_url) {
     request_.url = new_url.value();
   }
@@ -264,6 +289,29 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::FollowRedirect(
 }
 
 template <template <typename> class T>
+void BraveProxyingURLLoaderFactory<T>::InProgressRequest::RejectFollowRedirect(
+    std::string_view reason,
+    net::Error error_code) {
+  // This proxy is also used for navigations, service worker script loads and
+  // browser-initiated prefetches, whose client lives in the browser process.
+  // Reporting a bad message there would take down the browser for what would be
+  // a Brave-side bug, so only fail the request in that case. This matches
+  // WebRequestProxyingURLLoaderFactory::InProgressRequest::
+  // RejectFollowRedirect().
+  using URLLoaderFactoryType =
+      content::ContentBrowserClient::URLLoaderFactoryType;
+  const URLLoaderFactoryType type = factory_->url_loader_factory_type_;
+  if (type != URLLoaderFactoryType::kNavigation &&
+      type != URLLoaderFactoryType::kServiceWorkerScript &&
+      type != URLLoaderFactoryType::kPrefetch) {
+    proxied_loader_receiver_.ReportBadMessage(reason);
+  }
+
+  // Deletes |this|.
+  OnRequestError(network::URLLoaderCompletionStatus(error_code));
+}
+
+template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::SetPriority(
     net::RequestPriority priority,
     int32_t intra_priority_value) {
@@ -274,7 +322,9 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::SetPriority(
 
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnReceiveEarlyHints(
-    network::mojom::EarlyHintsPtr early_hints) {}
+    network::mojom::EarlyHintsPtr early_hints) {
+  // Intentionally disabled
+}
 
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnReceiveResponse(
@@ -294,6 +344,17 @@ template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnReceiveRedirect(
     const net::RedirectInfo& redirect_info,
     network::mojom::URLResponseHeadPtr head) {
+  // Navigation redirects are checked by NavigationURLLoaderImpl, which honors
+  // authorizations recorded on the NavigationHandle by inner proxies.
+  if (factory_->url_loader_factory_type_ !=
+          content::ContentBrowserClient::URLLoaderFactoryType::kNavigation &&
+      !factory_->bypass_redirect_checks_ &&
+      !content::IsSafeRedirectTarget(request_.url, redirect_info.new_url)) {
+    OnRequestError(
+        network::URLLoaderCompletionStatus(net::ERR_UNSAFE_REDIRECT));
+    return;
+  }
+
   current_response_head_ = std::move(head);
   DCHECK(ctx_);
   ctx_->set_internal_redirect(false);
@@ -622,27 +683,16 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::
   } else {
     ctx_->set_redirect_source(request_.url);
   }
+  deferred_redirect_url_ = redirect_info.new_url;
   target_client_->OnReceiveRedirect(redirect_info,
                                     std::move(current_response_head_));
-  request_.url = redirect_info.new_url;
-  request_.method = redirect_info.new_method;
-  request_.site_for_cookies = redirect_info.new_site_for_cookies;
-  request_.referrer = GURL(redirect_info.new_referrer);
-  request_.referrer_policy = redirect_info.new_referrer_policy;
-
-  if (request_.trusted_params) {
-    request_.trusted_params->isolation_info =
-        request_.trusted_params->isolation_info.CreateForRedirect(
-            url::Origin::Create(redirect_info.new_url));
-  }
+  request_.UpdateOnRedirect(redirect_info);
 
   // The request method can be changed to "GET". In this case we need to
   // reset the request body manually.
   if (request_.method == net::HttpRequestHeaders::kGetMethod) {
     request_.request_body = nullptr;
   }
-
-  request_completed_ = true;
 }
 
 template <template <typename> class T>
@@ -683,19 +733,17 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnRequestError(
     const network::URLLoaderCompletionStatus& status) {
-  if (!request_completed_) {
-    // Make a non-const copy of status so that |should_collapse_initiator| can
-    // be modified
-    network::URLLoaderCompletionStatus collapse_status(status);
+  // Make a non-const copy of status so that |should_collapse_initiator| can be
+  // modified.
+  network::URLLoaderCompletionStatus collapse_status(status);
 
-    if (base::FeatureList::IsEnabled(
-            ::brave_shields::features::kBraveAdblockCollapseBlockedElements) &&
-        ctx_->blocked_by() == brave::kAdBlocked) {
-      collapse_status.should_collapse_initiator = true;
-    }
-
-    target_client_->OnComplete(collapse_status);
+  if (base::FeatureList::IsEnabled(
+          ::brave_shields::features::kBraveAdblockCollapseBlockedElements) &&
+      ctx_->blocked_by() == brave::kAdBlocked) {
+    collapse_status.should_collapse_initiator = true;
   }
+
+  target_client_->OnComplete(collapse_status);
 
   // Deletes |this|.
   factory_->RemoveRequest(this);
@@ -707,12 +755,18 @@ BraveProxyingURLLoaderFactory<T>::BraveProxyingURLLoaderFactory(
     content::BrowserContext* browser_context,
     content::GlobalRenderFrameHostToken render_frame_token,
     network::URLLoaderFactoryBuilder& factory_builder,
+    content::ContentBrowserClient::URLLoaderFactoryType url_loader_factory_type,
+    const url::Origin& request_initiator,
+    const net::IsolationInfo& isolation_info,
     scoped_refptr<RequestIDGenerator> request_id_generator,
     DisconnectCallback on_disconnect,
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner)
     : request_handler_(request_handler),
       browser_context_(browser_context),
       render_frame_token_(render_frame_token),
+      url_loader_factory_type_(url_loader_factory_type),
+      request_initiator_(request_initiator),
+      isolation_info_(isolation_info),
       request_id_generator_(request_id_generator),
       disconnect_callback_(std::move(on_disconnect)),
       navigation_response_task_runner_(
@@ -741,17 +795,22 @@ BraveProxyingURLLoaderFactory<T>::~BraveProxyingURLLoaderFactory() = default;
 
 // static
 template <template <typename> class T>
-void BraveProxyingURLLoaderFactory<T>::MaybeProxyRequest(
+BraveProxyingURLLoaderFactory<T>*
+BraveProxyingURLLoaderFactory<T>::MaybeProxyRequest(
     content::BrowserContext* browser_context,
     content::RenderFrameHost* render_frame_host,
     network::URLLoaderFactoryBuilder& factory_builder,
+    content::ContentBrowserClient::URLLoaderFactoryType url_loader_factory_type,
+    const url::Origin& request_initiator,
+    const net::IsolationInfo& isolation_info,
     scoped_refptr<base::SequencedTaskRunner> navigation_response_task_runner) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
-  ResourceContextData<T>::StartProxying(
+  return ResourceContextData<T>::StartProxying(
       browser_context,
       render_frame_host ? render_frame_host->GetGlobalFrameToken()
                         : content::GlobalRenderFrameHostToken(),
-      factory_builder, navigation_response_task_runner);
+      factory_builder, url_loader_factory_type, request_initiator,
+      isolation_info, navigation_response_task_runner);
 }
 
 template <template <typename> class T>
@@ -780,7 +839,16 @@ void BraveProxyingURLLoaderFactory<T>::CreateLoaderAndStart(
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::Clone(
     mojo::PendingReceiver<network::mojom::URLLoaderFactory> loader_receiver) {
-  proxy_receivers_.Add(this, std::move(loader_receiver));
+  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
+  // As upstream's `WebRequestProxyingURLLoaderFactory`, clones of a subresource
+  // factory stay on its task runner, so they don't wait behind the UI thread's
+  // default queue.
+  proxy_receivers_.Add(this, std::move(loader_receiver),
+                       url_loader_factory_type_ ==
+                               content::ContentBrowserClient::
+                                   URLLoaderFactoryType::kDocumentSubResource
+                           ? navigation_response_task_runner_
+                           : nullptr);
 }
 
 template <template <typename> class T>
@@ -793,10 +861,6 @@ void BraveProxyingURLLoaderFactory<T>::OnTargetFactoryError() {
 
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::OnProxyBindingError() {
-  if (proxy_receivers_.empty()) {
-    target_factory_.reset();
-  }
-
   MaybeRemoveProxy();
 }
 
@@ -812,9 +876,12 @@ void BraveProxyingURLLoaderFactory<T>::RemoveRequest(
 
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::MaybeRemoveProxy() {
-  // Even if all URLLoaderFactory pipes connected to this object have been
-  // closed it has to stay alive until all active requests have completed.
-  if (target_factory_.is_bound() || !requests_.empty()) {
+  // We can delete this factory only when there are no active requests and no
+  // remaining URLLoaderFactory receivers. Active requests may be waiting on
+  // asynchronous Shields callbacks; keep |target_factory_| alive so they can
+  // resume and create their target URLLoader even after the last factory
+  // receiver disconnects.
+  if (!requests_.empty() || !proxy_receivers_.empty()) {
     return;
   }
 

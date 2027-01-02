@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/views/frame/browser_widget.h b/chrome/browser/ui/views/frame/browser_widget.h
+index e983c603c272159bb55e2314cb225e62ffa861bb..99221bed05a5408a9a7935d79e08ca170c6b1973 100644
+--- a/chrome/browser/ui/views/frame/browser_widget.h
++++ b/chrome/browser/ui/views/frame/browser_widget.h
+@@ -129,7 +129,7 @@ class BrowserWidget : public views::Widget,
+     return browser_native_widget_;
+   }
+ 
+-  void SetTabDragKind(TabDragKind tab_drag_kind);
++  virtual void SetTabDragKind(TabDragKind tab_drag_kind);
+   TabDragKind tab_drag_kind() const { return tab_drag_kind_; }
+ 
+   // Returns the insets of the parts of the widget that the platform does not
+@@ -160,6 +160,7 @@ class BrowserWidget : public views::Widget,
+   ui::ColorProviderKey GetColorProviderKey() const override;
+ 
+  private:
++  friend class BraveBrowserWidget;
+   const ui::ThemeProvider* GetBaseThemeProvider() const;
+ 
+   void OnTouchUiChanged();

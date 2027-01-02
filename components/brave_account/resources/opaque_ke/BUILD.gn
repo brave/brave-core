@@ -17,6 +17,7 @@ transpile_web_ui("opaque_ke") {
 
   inputs = [
     rebase_path("//brave/third_party/wasm/Cargo.lock"),
+    rebase_path("//brave/third_party/wasm/Cargo.toml"),
     rebase_path("src/lib.rs"),
   ]
 

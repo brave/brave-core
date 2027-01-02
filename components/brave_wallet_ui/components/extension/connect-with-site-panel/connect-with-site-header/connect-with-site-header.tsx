@@ -14,9 +14,6 @@ import { getLocale } from '../../../../../common/locale'
 // Components
 import { CreateSiteOrigin } from '../../../shared/create-site-origin/index'
 import { Tooltip } from '../../../shared/tooltip/index'
-import {
-  VerifiedLabel, //
-} from '../../../shared/verified_label/verified_label'
 
 // Styled Components
 import {
@@ -33,7 +30,6 @@ import {
   GradientLine,
   LinkIconCircle,
   LinkIcon,
-  VerifiedIcon,
   DomainTextContainer,
 } from './connect-with-site-header.style'
 import { AccountCircle } from '../select-account-item/select-account-item.style'
@@ -41,9 +37,6 @@ import { HorizontalSpace, Column, Row, Text } from '../../../shared/style'
 
 // Hooks
 import { useAddressOrb } from '../../../../common/hooks/use-orb'
-import {
-  useIsDAppVerified, //
-} from '../../../../common/hooks/use_is_dapp_verified'
 
 interface Props {
   originInfo: BraveWallet.OriginInfo
@@ -55,9 +48,6 @@ interface Props {
 
 export const ConnectWithSiteHeader = (props: Props) => {
   const { originInfo, address, isReadyToConnect, isScrolled, onBack } = props
-
-  // Hooks
-  const { isDAppVerified } = useIsDAppVerified(originInfo)
 
   // Memos
   const orb = useAddressOrb(address)
@@ -81,7 +71,7 @@ export const ConnectWithSiteHeader = (props: Props) => {
           textColor='primary'
           variant='large.semibold'
         >
-          {getLocale('braveWalletConnectWallet')}
+          {getLocale(S.BRAVE_WALLET_CONNECT_WALLET)}
         </Text>
         <HorizontalSpace space='24px' />
       </TitleWrapper>
@@ -119,17 +109,13 @@ export const ConnectWithSiteHeader = (props: Props) => {
                     )}`}
                     isReadyToConnect={isReadyToConnect}
                   />
-                  {isDAppVerified && <VerifiedIcon />}
                 </Tooltip>
               </Row>
               <SiteURLCentered
                 textColor='secondary'
                 variant='small.regular'
               >
-                <CreateSiteOrigin
-                  originSpec={originInfo.originSpec}
-                  eTldPlusOne={originInfo.eTldPlusOne}
-                />
+                <CreateSiteOrigin originInfo={originInfo} />
               </SiteURLCentered>
             </Column>
           )}
@@ -161,12 +147,8 @@ export const ConnectWithSiteHeader = (props: Props) => {
                   variant='small.regular'
                   textAlign='left'
                 >
-                  <CreateSiteOrigin
-                    originSpec={originInfo.originSpec}
-                    eTldPlusOne={originInfo.eTldPlusOne}
-                  />
+                  <CreateSiteOrigin originInfo={originInfo} />
                 </SiteURL>
-                {isDAppVerified && <VerifiedLabel />}
               </DomainTextContainer>
             </Row>
           )}
@@ -176,7 +158,7 @@ export const ConnectWithSiteHeader = (props: Props) => {
             justifyContent='flex-start'
           >
             <InfoIcon name='info-filled' />
-            {getLocale('braveWalletConnectTrustWarning')}
+            {getLocale(S.BRAVE_WALLET_CONNECT_TRUST_WARNING)}
           </MessageBox>
         </Column>
       </StyledWrapper>

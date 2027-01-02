@@ -150,7 +150,8 @@ class TransactionConfirmationStoreTests: XCTestCase {
           selectedAccount: accountInfos.first,
           ethDappSelectedAccount: accountInfos.first(where: { $0.coin == .eth }),
           solDappSelectedAccount: accountInfos.first(where: { $0.coin == .sol }),
-          adaDappSelectedAccount: nil
+          adaDappSelectedAccount: nil,
+          dotDappSelectedAccount: nil
         )
       )
     }
@@ -176,13 +177,15 @@ class TransactionConfirmationStoreTests: XCTestCase {
     }
 
     let zcashWalletService = BraveWallet.TestZCashWalletService()
-    zcashWalletService._transactionType = { $3(.shielding, .noError) }
+    zcashWalletService._transactionType = { $3(.shieldingIronwood, .noError) }
     zcashWalletService._balance = { accountId, completion in
       let zcashBalance: BraveWallet.ZCashBalance = .init(
         totalBalance: 100_000,
         transparentBalance: 50_000,
-        shieldedBalance: 50_000,
-        shieldedPendingBalance: 0,
+        orchardBalance: 50_000,
+        orchardPendingBalance: 0,
+        ironwoodBalance: 0,
+        ironwoodPendingBalance: 0,
         balances: [:]
       )
       completion(zcashBalance, "")
@@ -202,7 +205,6 @@ class TransactionConfirmationStoreTests: XCTestCase {
       bitcoinWalletService: bitcoinWalletService,
       zcashWalletService: zcashWalletService,
       cardanoWalletService: cardanoWalletService,
-      ipfsApi: TestIpfsAPI(),
       userAssetManager: mockAssetManager
     )
   }
@@ -779,7 +781,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: "",
     coin: .eth,
-    isShielded: false
+    zcashTokenType: .none
   )
 }
 

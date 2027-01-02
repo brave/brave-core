@@ -53,6 +53,7 @@
     <dimen name="new_tab_page_incognito_logo_size">42dp</dimen>
     <dimen name="new_tab_page_incognito_icon_size">32dp</dimen>
     <dimen name="new_tab_page_incognito_icon_inner_size">20dp</dimen>
+    <dimen name="top_app_bar_default">20sp</dimen>
 
     <!-- Brave News cards-->
     <dimen name="brave_news_more_offers_tablet_textsize">17sp</dimen>
@@ -103,4 +104,34 @@
          icon in this wider container on regular NTP and when the URL bar is focused,
          which leaves a ~14dp gap before the leading lion icon in Brave's omnibox. -->
     <dimen name="status_view_width_wide">0dp</dimen>
+
+    <!-- Material's bottom sheet width cap, above which the sheet is centred rather than stretched.
+         Brave's AppModalStyle inherits from Widget.Design.BottomSheet.Modal, which predates the
+         cap that Widget.MaterialComponents.BottomSheet adds, so sheets that want it set it
+         explicitly on their BottomSheetBehavior. -->
+    <dimen name="bottom_sheet_max_width">640dp</dimen>
+
+    <!-- Figma: NTP widgets (privacy stats, favorites, Brave News) are capped to this
+         width and centered on wide/tablet screens, in both orientations. -->
+    <dimen name="ntp_recycler_view_max_width">640dp</dimen>
+
+    <!-- Upstream sizes menus to their items instead of the fixed menu_width they used to have,
+         which leaves the app menu too narrow for the five buttons of Brave's icon row footer.
+         Keep the previous width as the minimum. -->
+    <dimen name="menu_width_min">@dimen/menu_width</dimen>
+
+    <!-- New Tab Takeover Disclosure Tooltip -->
+    <dimen name="new_tab_takeover_disclosure_label_shadow_radius">3dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_label_shadow_dy">1dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_width">310dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_padding">16dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_arrow_width">12dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_arrow_height">6dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_border_width">1dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_screen_margin">16dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_close_button_width">30dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_close_button_height">32dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_close_button_padding_start">8dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_close_button_padding_end">6dp</dimen>
+    <dimen name="new_tab_takeover_disclosure_tooltip_close_button_padding_vertical">8dp</dimen>
 </resources>

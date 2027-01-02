@@ -35,12 +35,17 @@ inline constexpr auto kCollectedTypicalHistograms =
     {"Brave.AIChat.ContextMenu.FreeUsages", MetricConfig{.ephemeral = true}},
     {"Brave.AIChat.ContextMenu.MostUsedAction", MetricConfig{.ephemeral = true}},
     {"Brave.AIChat.ContextMenu.PremiumUsages", MetricConfig{.ephemeral = true}},
+    {"Brave.AIChat.ConversationCount", MetricConfig{.ephemeral = true}},
     {"Brave.AIChat.Enabled.2", {}},
     {"Brave.AIChat.FirstChatPrompts", MetricConfig{.ephemeral = true}},
     {"Brave.AIChat.FullPageSwitches", MetricConfig{.ephemeral = true}},
     {"Brave.AIChat.MaxChatDuration", MetricConfig{.ephemeral = true}},
     {"Brave.AIChat.MostUsedContextSource", MetricConfig{.ephemeral = true}},
-    {"Brave.AIChat.MostUsedEntryPoint", MetricConfig{.ephemeral = true}},
+    {"Brave.AIChat.MostUsedEntryPoint", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kCustomAttribute, MetricAttribute::kAnswerIndex, MetricAttribute::kYoi, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode, MetricAttribute::kWoi},
+      .custom_attributes = {"day_zero"},
+    }},
     {"Brave.AIChat.NewUserReturning", {}},
     {"Brave.AIChat.OmniboxOpens", MetricConfig{.ephemeral = true}},
     {"Brave.AIChat.OmniboxWeekCompare", MetricConfig{.ephemeral = true}},
@@ -120,7 +125,6 @@ inline constexpr auto kCollectedTypicalHistograms =
     {"Brave.Rewards.NonBraveSearchWalletConnected", {}},
     {"Brave.Rewards.OfferClicks", MetricConfig{.ephemeral = true}},
     {"Brave.Rewards.OffersViewed", MetricConfig{.ephemeral = true}},
-    {"Brave.Rewards.SearchResultAdsOptin", MetricConfig{.ephemeral = true}},
     {"Brave.Rewards.TipsState.2", {}},
     {"Brave.Rewards.ToolbarButtonTrigger", MetricConfig{.ephemeral = true}},
     {"Brave.Rewards.WalletBalance.3", {}},
@@ -148,9 +152,77 @@ inline constexpr auto kCollectedTypicalHistograms =
     {"Brave.Shields.DevModeEnabled", {}},
     {"Brave.Shields.DomainAdsSettingsAboveGlobal", {}},
     {"Brave.Shields.DomainAdsSettingsBelowGlobal", {}},
+    // Keep the image metadata metrics in sync with components/misc_metrics/image_metadata_stripper_metrics.h.
+    {"Brave.Shields.DownloadFBMDStripped", MetricConfig{.ephemeral=true}},
+    {"Brave.Shields.FPInput.Canvas.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.Combined.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.DeviceMemory.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.DevicePixelRatio.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.Fonts.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.HardwareConcurrency.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.Languages.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.ScreenAvailSize.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.ScreenPixelDepth.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.ScreenSize.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.Timezone.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.UserAgent.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.WebAudio.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.WebGLExtensions.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.WebGLRenderer.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
+    {"Brave.Shields.FPInput.WebGLVendor.2", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform, MetricAttribute::kRegion, MetricAttribute::kSubregion, MetricAttribute::kCountryCode},
+    }},
     {"Brave.Shields.FilterLists.2", {}},
     {"Brave.Shields.FingerprintBlockSetting", {}},
     {"Brave.Shields.ManualShred", {}},
+    // Keep the image metadata metrics in sync with components/misc_metrics/image_metadata_stripper_metrics.h.
+    {"Brave.Shields.UploadFBMDStripped", MetricConfig{.ephemeral=true}},
     {"Brave.Shields.UpgradeHTTPSGlobal", {}},
     {"Brave.Shields.UpgradeHTTPSPerSite.2", {}},
     {"Brave.Shields.UsageStatus", {}},
@@ -177,7 +249,7 @@ inline constexpr auto kCollectedTypicalHistograms =
     {"Brave.VerticalTabs.GroupTabs", MetricConfig{.ephemeral = true}},
     {"Brave.VerticalTabs.OpenTabs", MetricConfig{.ephemeral = true}},
     {"Brave.VerticalTabs.PinnedTabs", MetricConfig{.ephemeral = true}},
-    {"Brave.WebTorrent.UsageWeekly", MetricConfig{.ephemeral = true}},
+    {"Brave.Wallet.UsageWeekly", MetricConfig{.ephemeral = true}},
 });
 
 inline constexpr auto kCollectedSlowHistograms =
@@ -205,16 +277,59 @@ inline constexpr auto kCollectedSlowHistograms =
     {"Brave.Today.DirectFeedsTotal.3", MetricConfig{.ephemeral = true}},
     {"Brave.Today.PublisherCount.2", MetricConfig{.ephemeral = true}},
     {"Brave.Today.UsageMonthly", MetricConfig{.ephemeral = true}},
+    {"Brave.Wallet.UsageMonthly", MetricConfig{.ephemeral = true}},
 });
 
 inline constexpr auto kCollectedExpressHistograms =
   base::MakeFixedFlatMap<std::string_view, std::optional<MetricConfig>>({
-    {"Brave.Ads.SurveyPanelistEnabled", {}},
+    {"Brave.Ads.SponsoredEnabled", {}},
     {"Brave.AIChat.UsageDaily.2", MetricConfig{
       .ephemeral = true,
       .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kDateOfActivation, MetricAttribute::kVersion, MetricAttribute::kYoi, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode, MetricAttribute::kWoi},
       .record_activation_date = true,
     }},
+    // Please keep the names consistent with captcha_metrics.h
+    {"Brave.CaptchaCount.Cloudflare", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
+    {"Brave.CaptchaCount.Cloudflare.UserActivated", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
+    {"Brave.CaptchaCount.Google", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
+    {"Brave.CaptchaCount.Google.UserActivated", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
+    {"Brave.CaptchaCount.Total", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
+    {"Brave.CaptchaCount.Total.UserActivated", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
+    {"Brave.CaptchaCount.hCaptcha", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
+    {"Brave.CaptchaCount.hCaptcha.UserActivated", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kCustomAttribute, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
+      .custom_attributes = {"likely_bot"},
+    }},
+
     {"Brave.Core.IsDefaultDaily.2", MetricConfig{
       .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kChannel, MetricAttribute::kDateOfInstall, MetricAttribute::kDateOfActivation, MetricAttribute::kGeneralPlatform, MetricAttribute::kSubregion, MetricAttribute::kVersion},
       .record_activation_date = true,
@@ -222,6 +337,11 @@ inline constexpr auto kCollectedExpressHistograms =
     {"Brave.Core.BookmarksSourcePercent", MetricConfig{
       .ephemeral = true,
       .attributes = MetricAttributes{MetricAttribute::kIsBrowserDefault, MetricAttribute::kAnswerIndex, MetricAttribute::kCountryCode, MetricAttribute::kPlatform, MetricAttribute::kYoi},
+    }},
+    {"Brave.Core.CombinedSearchStudy", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kIsBrowserDefault, MetricAttribute::kCustomAttribute, MetricAttribute::kCustomAttribute, MetricAttribute::kCustomAttribute, MetricAttribute::kCustomAttribute, MetricAttribute::kCountryCode, MetricAttribute::kPlatform},
+      .custom_attributes = {"search_query", "media_usage_min", "unique_pages", "search_default"},
     }},
     {"Brave.Core.CustomTopSitesSourcePercent", MetricConfig{
       .ephemeral = true,
@@ -261,7 +381,7 @@ inline constexpr auto kCollectedExpressHistograms =
     {"Brave.NTP.NewTabsCreatedDaily", MetricConfig{.ephemeral = true}},
     {"Brave.PermissionLifetime.24Hours", MetricConfig{.ephemeral = true}},
     {"Brave.Rewards.EnabledInstallationTime", MetricConfig{.ephemeral = true}},
-    {"Brave.Search.BackupResultsFailures", MetricConfig{
+    {"Brave.Search.BackupResultsFailures.2", MetricConfig{
       .ephemeral = true,
       .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kVersion, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kCountryCode},
     }},
@@ -309,6 +429,26 @@ inline constexpr auto kCollectedExpressHistograms =
       .ephemeral = true,
       .attributes = MetricAttributes{MetricAttribute::kIsBrowserDefault, MetricAttribute::kAnswerIndex, MetricAttribute::kCountryCode, MetricAttribute::kPlatform, MetricAttribute::kYoi},
     }},
+    {"Brave.Search.SERPBrave", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform},
+      .priority = true,
+    }},
+    {"Brave.Search.SERPGoogle", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform},
+      .priority = true,
+    }},
+    {"Brave.Search.SERPOther", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform},
+      .priority = true,
+    }},
+    {"Brave.Search.SERPStale", MetricConfig{
+      .ephemeral = true,
+      .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kPlatform},
+      .priority = true,
+    }},
     {"Brave.Search.SwitchEngine.2", MetricConfig{
       .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kDateOfInstall, MetricAttribute::kVersion, MetricAttribute::kLocaleCountryCode},
     }},
@@ -334,6 +474,7 @@ inline constexpr auto kCollectedExpressHistograms =
       .record_activation_date = true
     }},
     {"Brave.Uptime.BrowserOpenTime.2", MetricConfig{.ephemeral = true}},
+    {"Brave.Wallet.UsageDaily", MetricConfig{.ephemeral = true}},
     {"Brave.Welcome.InteractionStatus.2", MetricConfig{
       .attributes = MetricAttributes{MetricAttribute::kAnswerIndex, MetricAttribute::kChannel, MetricAttribute::kPlatform, MetricAttribute::kDateOfInstall, MetricAttribute::kSubregion, MetricAttribute::kVersion},
     }},

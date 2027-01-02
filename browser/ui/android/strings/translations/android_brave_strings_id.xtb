@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">Nilai Brave</translation>
 <translation id="4104400246019119780">Terima kasih!</translation>
 <translation id="5202255382948179481">Tambahkan saran Anda</translation>
-<translation id="7759809451544302770">Opsional</translation>
 <translation id="4748689412569009273">Dalam satu emoji, bagaimana pengalaman Anda menggunakan Brave?</translation>
 <translation id="7335142069363686805">Beri penilaian sekarang</translation>
 <translation id="6681362094306959654">Suka Brave?</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">Sedih</translation>
 <translation id="5488843227043643519">Beri penilaian di Play Store?</translation>
 <translation id="5867854497245948308">Terima kasih atas umpan balik Anda!</translation>
-<translation id="4935400164159327304">Beri tahu kami cara untuk meningkatkan layanan Brave.</translation>
+<translation id="5578122562331038807">Beri tahu kami cara untuk meningkatkan layanan Brave</translation>
+<translation id="1483493594462132177">Kirim</translation>
+<translation id="3889034478061064651">Tambahkan saran Anda (Opsional)</translation>
+<translation id="1769154760586570836">Masukan terkirim. Terima kasih!</translation>
+<translation id="4450893287417543264">Jangan tampilkan lagi</translation>
 <translation id="8966035543003363155">Notifikasi Brave mempermudah Anda</translation>
 <translation id="7662771815233894695">Mengelola unduhan, mendapatkan token, melihat statistik penggunaan mingguan, dan banyak lagi.</translation>
 <translation id="4265429476391459783">Anda tidak mendapatkan Imbalan atau menerima Laporan Privasi</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">Selalu kunjungi hanya URL laman orisinal (non-AMP), dan bukan versi Laman Seluler Terakselerasi Google</translation>
 <translation id="920638232916443453">Arahkan ulang otomatis pelacakan URL</translation>
 <translation id="1118970888826017401">Mengaktifkan dukungan untuk melewati pengarahan ulang tingkat atas URL pelacakan.</translation>
-<translation id="94154759592465111">Blokir Skrip</translation>
+<translation id="4824468494729001999">Blokir skrip</translation>
 <translation id="7714773920987474116">Memblokir JavaScript (dapat merusak situs)</translation>
 <translation id="2233004324252915283">Blokir konten yang direkomendasikan YouTube</translation>
 <translation id="1005372663692637999">Blokir elemen yang muncul selanjutnya dan kartu terakhir di youtube.com.</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">Menampilkan usulan situs web berdasarkan markah dan riwayat penelusuran Anda.</translation>
 <translation id="924029461438529367">Tampilkan saran pencarian</translation>
 <translation id="9148058034647219655">Keluar</translation>
+<translation id="2139186145475833000">Tambahkan ke layar utama</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Penyaringan Konten</translation>
 <translation id="2398817776566547893">Mengaktifkan filter khusus yang memblokir pelacak serta Gangguan regional dan berbahasa tertentu</translation>
@@ -107,9 +111,9 @@
 <translation id="4176463684765177261">Dinonaktifkan</translation>
 <translation id="59174027418879706">Diaktifkan</translation>
 <translation id="6920492760024499150">Kisah terpopuler hari ini dalam umpan privat, hanya untuk Anda.</translation>
-<translation id="8300751939969131609">Aktifkan Berita Brave, dan jangan lewatkan cerita apa pun</translation>
+<translation id="3803728444598576153">Aktifkan Brave Berita dan jangan lewatkan cerita apa pun</translation>
 <translation id="7627131190984957214">Berita Brave didukung iklan dengan iklan privat dan anonim yang disesuaikan pada perangkat Anda.</translation>
-<translation id="7699565323725789472">Ikuti sumber favorit Anda, dalam umpan tunggal. Cukup buka tab di Brave, gulir turun, dan… tara!\nBerita Brave didukung iklan dengan iklan privat dan anonim.</translation>
+<translation id="7897050360583141319">Ikuti sumber favorit Anda dalam umpan tunggal. Cukup buka tab di Brave, gulir turun, dan… tara!</translation>
 <translation id="1765217911817124376">Aktifkan Brave News</translation>
 <translation id="8981973962043893066">Cari situs, topik, atau umpan RSS</translation>
 <translation id="3225021799163709119">Populer</translation>
@@ -151,7 +155,39 @@
 <translation id="6975864539539353406">Hapus kuki dan data situs lainnya ketika Anda menutup situs</translation>
 <translation id="7740929262043547697">Izinkan pemblokiran elemen di jendela privat</translation>
 <translation id="1260864846935682371">Mengaktifkan fitur Pemblokiran Elemen Perisai di jendela privat. Perhatikan bahwa elemen yang diblokir di jendela privat juga akan diblokir di jendela non-privat.</translation>
+<translation id="4021136205151368133">Catatan: ini dapat mengurangi perlindungan privasi Brave.</translation>
+<translation id="2876155735620608356">Perisai aktif untuk situs ini</translation>
+<translation id="8605306630462821888">Perisai nonaktif untuk situs ini</translation>
+<translation id="1574700443447059851">Pelacak, iklan, dan lainnya diblokir.</translation>
+<translation id="4039014515785210563">Pilih cara menangani tracker dan iklan</translation>
+<translation id="8423733350479881051">Pilih cara menangani cookie</translation>
+<translation id="9064628362799094520">Musnahkan data situs</translation>
+<translation id="2862348905922940916">Setel ulang situs ini ke pengaturan default Perisai</translation>
+<translation id="269939061709857874">Situs disetel ulang ke pengaturan default Perisai</translation>
+<translation id="3623708006387030755">Pengaturan global Perisai</translation>
+<translation id="2387532482048804818">Beri tahu kami jika situs tidak berfungsi dengan baik saat Perisai diaktifkan.</translation>
+<translation id="5412004902081180614">Laporkan</translation>
+<translation id="1209739344687072997">Laporkan situs rusak</translation>
+<translation id="2606165159306988240">Beri tahu pengembang Brave bahwa situs ini tidak berfungsi dengan baik dengan situs ini.</translation>
+<translation id="6806248680442980382">Terima kasih telah membantu menjadikan Brave lebih baik untuk semua. Laporan ini hanya akan berisi informasi yang diperlukan bagi kami untuk memperbaiki situs ini.</translation>
+<translation id="7549123865054511884">Apa yang tidak berfungsi di situs ini?</translation>
+<translation id="9094461910562981998">Hubungi saya di (opsional)</translation>
+<translation id="7645128170699559106">Email, nama pengguna X, dan lainnya</translation>
+<translation id="446579367766109694">Jika Anda memberikan info kontak, maka info akan disimpan untuk laporan di masa mendatang</translation>
+<translation id="2653659639078652383">Kirim</translation>
+<translation id="8459191579769999214">Lihat tangkapan layar</translation>
+<translation id="4530541918195747729">Laporan terkirim. Terima kasih!</translation>
+<translation id="5528772406060281700">Musnahkan data situs</translation>
+<translation id="6795622376590884449">Musnahkan Otomatis</translation>
+<translation id="3520341243738311408">Saat tab situs ditutup</translation>
+<translation id="3559735673608367395">Saat aplikasi keluar</translation>
+<translation id="9140049656798805345">Musnahkan Data Situs Sekarang</translation>
 <translation id="1680858055899097121">Jangan simpan tab antar sesi penjelajahan</translation>
+<translation id="3640032588085310280">Kunci browser</translation>
+<translation id="6801669043381499140">Tab pribadi terkunci</translation>
+<translation id="3923670775625289769">Buka kunci tab pribadi</translation>
+<translation id="1898641817963032998">Buka tab biasa</translation>
+<translation id="7948624720465979899">Kunci tab pribadi atau seluruh aplikasi Brave dengan kunci layar perangkat Anda</translation>
 <translation id="7142548388914389999">Memungkinkan analitik produk yang menjaga privasi (P3A)</translation>
 <translation id="5254037869598726291">Info P3A yang anonim membantu Brave memperkirakan penggunaan keseluruhan, dan memastikan kami meningkatkan fitur yang populer.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -160,9 +196,9 @@
 <translation id="5987838417172370108">Membantu meningkatkan stabilitas produk Brave\u2019s dengan secara otomatis mengirim laporan diagnostik ketika Peramban Brave gagal atau macet.</translation>
 <translation id="7977176350719484850">Perkiraan Data\nDihemat</translation>
 <translation id="9008534313521214777">Est. Penghematan Waktu</translation>
-<translation id="8347743943525229984">Izinkan survei Brave</translation>
-<translation id="6022939994702081659">Izinkan Brave menampilkan tautan ke survei privat di halaman tab baru. Survei membantu kami membangun fitur yang lebih baik dan mengukur keefektifan kampanye iklan berbasis browser.</translation>
-<translation id="7746496306508543965">Pelajari selengkapnya tentang survei Brave</translation>
+<translation id="5668852698659986622">Aktifkan Iklan Bersponsor</translation>
+<translation id="431194936581466649">Bantu dukung misi Brave untuk membangun Web yang independen dan mengutamakan pengguna dengan Iklan Bersponsor. Kami mengukur performa iklan secara privat, tanpa mengidentifikasi Anda.</translation>
+<translation id="1939813747486101115">Pelajari selengkapnya tentang Iklan Bersponsor</translation>
 <translation id="410351446219883937">Putar otomatis</translation>
 <translation id="7445411102860286510">Izinkan situs untuk otomatis memutar video yang dibisukan (disarankan)</translation>
 <translation id="7837721118676387834">Izinkan pemutaran otomatis video yang dibisukan untuk situs tertentu.</translation>
@@ -175,6 +211,7 @@
 <translation id="8026334261755873520">Hapus data penjelajahan</translation>
 <translation id="1690924763769415936">Putaran latar belakang</translation>
 <translation id="6332924730165919598">Menutup semua tab akan menutup Brave</translation>
+<translation id="2557725907027944082">Grup</translation>
 <translation id="8308305244351876417">Memungkinkan video agar tetap berputar saat Anda beralih ke tab lain di Brave atau ke aplikasi lain, atau jika layar perangkat Anda non-aktif.</translation>
 <translation id="49147335255967913">Buka tautan YouTube di Brave</translation>
 <translation id="4150201353443180367">Tampilan</translation>
@@ -185,9 +222,12 @@
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>Pelajari lebih lanjut tentang Widevine<ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">Izinkan (Luncurkan Ulang Sekarang)</translation>
 <translation id="2433507940547922241">Tampilan</translation>
+<translation id="316542773973815724">Navigasi</translation>
 <translation id="9040069796107003510">Ikon Imbalan Brave</translation>
 <translation id="6333347122924254968">Tampilkan ikon Brave Rewards pada bilah alamat</translation>
-<translation id="1215433243238902715">Aktifkan bilah alat navigasi bawah</translation>
+<translation id="4393974575368329991">Bilah alat navigasi bawah</translation>
+<translation id="1834226716203076292">Tampilkan bilah bawah untuk akses cepat ke beranda, markah, dan penelusuran</translation>
+<translation id="4710427589850912983">Bilah alat bawah</translation>
 <translation id="1422686363939271829">Pengaturan ini dinonaktifkan apabila posisi bilah alamat bawah dipilih</translation>
 <translation id="6587448235155023666">Semua perubahan akan berlaku begitu Anda meluncurkan ulang Brave</translation>
 <translation id="8701563696941209024">LUNCURKAN ULANG SEKARANG</translation>
@@ -198,42 +238,37 @@
 <translation id="7198716519700700181">Blokir gangguan saat Anda streaming</translation>
 <translation id="7095369065154683007">Bergabunglah dengan Proyek Web Discovery untuk membantu memperluas indeks dan meningkatkan hasil pencarian. <ph name="LEARN_MORE_START"/>Pelajari lebih lanjut<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Logo Brave</translation>
-<translation id="4767173360729868049">Ilustrasi Bantu Brave Penelusuran berkembang</translation>
-<translation id="8241918461631453498">Ilustrasi blokir gangguan</translation>
-<translation id="8213310572767907663">Ilustrasi jadikan Brave lebih baik</translation>
 <translation id="2427917529469438577">Blokir gangguan menyebalkan di situs streaming favorit Anda.</translation>
+<translation id="4449306641116952869">Jadikan Brave milik Anda</translation>
+<translation id="6277590914988156928">Sesuaikan browser sesuai selera Anda: tema, posisi bilah alamat, pintasan, dan lainnya.</translation>
+<translation id="7180865173735832675">Kustomisasikan</translation>
+<translation id="4485415417734000333">Gunakan default</translation>
+<translation id="142389341645668510">Sesuaikan Brave</translation>
+<translation id="157768355422369573">Berikutnya: Pintasan bilah alat</translation>
+<translation id="3267408532523306551">Berikutnya: Sesuaikan menu</translation>
+<translation id="7192842096576108479">Berikutnya: Tema</translation>
+<translation id="2453860139492968684">Selesai</translation>
+<translation id="4869146460927742717">Posisi bilah alamat</translation>
+<translation id="8595331512840078460">Tampilkan bilah alat bawah</translation>
 <translation id="7818938154803162778">Tentu saja saya akan membantu</translation>
 <translation id="5298784657468199167">Kirimkan laporan kerusakan</translation>
 <translation id="6188781052835527980">Kirimkan laporan diagnostik anonim jika Anda mengalami kerusakan atau kebekuan.</translation>
 <translation id="4780647518983772446">Bagikanlah wawasan produk secara privat dan anonim tentang fitur Brave mana yang sedang digunakan.</translation>
 <translation id="5109496672133133896">Wawasan produk privat</translation>
-<translation id="3545804467215833536">Ketuk untuk melihat Perisai Brave</translation>
-<translation id="1724327820822194498">Lihatlah semua hal buruk yang diblokir Brave, pada setiap halaman, dengan Perisai.</translation>
-<translation id="5386259141409498372"><ph name="BIG_TECH"/> serta <ph name="TRACKER"/> iklan &amp; pelacak lain telah diblokir</translation>
-<translation id="7256200875155794202"><ph name="BIG_TECH"/> serta iklan &amp; pelacak lain telah diblokir</translation>
+<translation id="4340039903315468568">Lihatlah semua hal buruk yang diblokir Brave pada setiap halaman dengan Perisai. Ketuk untuk melihat</translation>
 <translation id="3092683655478890840"><ph name="TRACKER_COUNT"/> ads &amp; pelacak telah diblokir</translation>
 <translation id="8281886186245836920">Lewati</translation>
-<translation id="986879628471635371">Pengenalan Penyelesaian Masalah</translation>
 <translation id="5806601733251372221">Brave Shields</translation>
-<translation id="8537217141725709400">Dapatkan <ph name="TOKEN"/></translation>
-<translation id="3333887201479867589">Brave Rewards</translation>
-<translation id="5870330605209713397">dengan melihat iklan yang menghormati privasi dan mendukung situs dan kreator favorit Anda secara default.</translation>
-<translation id="5302488867897327287">Dengan mengetuk Mulai Gunakan Brave Rewards, Anda menyetujui</translation>
 <translation id="4281844954008187215">Ketentuan Layanan</translation>
 <translation id="6871397658902960384">Mulai menjelajah</translation>
-<translation id="454386012157232640">Saya tidak melihat iklan</translation>
-<translation id="1448877943847791441">Brave akan menampilkan iklan pertama untuk Anda di</translation>
-<translation id="4410793187232041318">Kini Anda akan memperoleh token dari Brave Ads.</translation>
 <translation id="6511854390690723657">Inilah iklan Brave pertama Anda. Ketuk untuk mempelajari lebih lanjut.</translation>
-<translation id="2070991379950719711">Mulai Gunakan Brave Rewards</translation>
-<translation id="48520986898237073">Lanjut ke dompet</translation>
 <translation id="6213254277250932867">Saya memiliki frasa pemulihan 12 kata</translation>
 <translation id="4225265925807365011">Saya memiliki frasa pemulihan 24 kata</translation>
 <translation id="3570367516044491911">Jadikan peramban baku</translation>
-<translation id="6800338374677644736">Tetapkan sebagai Peramban Bawaan</translation>
 <translation id="1545749641540134597">Pindai Kode QR</translation>
 <translation id="5317781812114905957">Instruksi</translation>
 <translation id="8515319483805157233">Untuk mencari berdasarkan Kode QR, posisikan Kode QR di tengah bingkai.</translation>
+<translation id="3333887201479867589">Brave Rewards</translation>
 <translation id="7658239707568436148">Batal</translation>
 <translation id="1201402288615127009">Berikutnya</translation>
 <translation id="8481779960444041069">Untuk meningkatkan privasi Anda, tetapkan Brave sebagai Peramban bawaan</translation>
@@ -261,8 +296,6 @@
 <translation id="5582839680698949063">Menu utama</translation>
 <translation id="7002271985859760052">Tindakan halaman</translation>
 <translation id="7104487676473617844">Item berikut hanya akan terlihat di menu saat didukung oleh halaman web yang sedang dibuka.</translation>
-<translation id="4159764849281393303">WebApp</translation>
-<translation id="8428213095426709021">Setelan</translation>
 <translation id="8038539967102225446">Iklan Brave sudah tiba!</translation>
 <translation id="222883304157347087">(perangkat ini)</translation>
 <translation id="4157741509680155021">PERANGKAT PADA RANTAI SINKRONISASI</translation>
@@ -271,7 +304,7 @@
 <translation id="2569646144216067185">Jumlah kata: <ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">Kode sinkronisasi salah</translation>
 <translation id="8284063834901328650">Kode QR sinkronisasi salah</translation>
-<translation id="859506441384380749">Kode ini dihasilkan oleh versi Brave yang lama, silakan tingkatkan perangkat Anda yang lainnya terlebih dahulu</translation>
+<translation id="4002014583969312635">Sepertinya kode ini dibuat dalam perangkat yang menjalankan Brave versi lebih lama. Silakan perbarui ke versi terbaru Brave pada perangkat Anda yang lain dan kemudian buatlah kode sinkronisasi yang baru.</translation>
 <translation id="3132642509209154999">Kode ini telah kedaluwarsa. Silakan menghasilkan yang baru pada perangkat Anda dan coba lagi.</translation>
 <translation id="2859229680945501779">Kode ini tidak valid. Silakan periksa bahwa waktu dan zona waktu telah ditetapkan dengan tepat di peranti Anda.</translation>
 <translation id="3149880132460839085">Brave Sync</translation>
@@ -317,8 +350,6 @@
 <translation id="8185825081026121627">Dapatkan Basic Attention Token untuk melihat iklan Brave Rewards yang menjaga privasi.</translation>
 <translation id="5321518976657560663">Penyetalan Ulang Eror</translation>
 <translation id="4114170343590425996">Terjadi masalah saat menyetel ulang Brave Rewards. Harap memulai ulang Brave dan mencoba lagi.</translation>
-<translation id="6417420737057016607">Iklan Brave</translation>
-<translation id="5611966874859284786">Tampilkan iklan notifikasi ketika Brave tidak digunakan</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>Mengatur ulang data Imbalan Brave…<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>Hapus data Iklan Brave…<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">Tambahkan Markah</translation>
@@ -339,10 +370,11 @@
 <translation id="2803313416453193357">Buka folder</translation>
 <translation id="8985635554450124959">Sinkronisasi tidak dapat diatur</translation>
 <translation id="7173114856073700355">Buka Setelan</translation>
-<translation id="496896260395129787">Akun Sinkronisasi Brave ini dihapus dari perangkat lain. Jika Anda tidak bermaksud menonaktifkan Sinkronisasi, <ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/>membuat ulang akun</translation>
+<translation id="674078455841038219">Akun Sinkronisasi Brave ini dihapus dari perangkat lain. Jika Anda tidak bermaksud menonaktifkan Sinkronisasi, buat ulang akun.</translation>
+<translation id="8913415701676265311">Buat ulang</translation>
 <translation id="4094590686212463338">Tidak dapat bergabung dengan rantai sinkronisasi ini. Rantai sinkronisasi telah dihapus.</translation>
 <translation id="4908081302669157000">Nomor telepon, surel, dan alamat</translation>
+<translation id="1571419474754278280">Percakapan Leo AI</translation>
 <translation id="1056898198331236512">Peringatan</translation>
 <translation id="1426410128494586442">Ya</translation>
 <translation id="7811264919113243207">Ini akan menyebarkan data Brave Anda, termasuk kemungkinan kata sandi Anda, dengan menggunakan perangkat yang menghasilkan kode QR ini.
@@ -366,10 +398,9 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="1413177583895309156">Brave VPN mengenkripsi dan melindungi apa pun yang Anda lakukan secara daring, bahkan di luar browser Brave.</translation>
 <translation id="3974348661685061050">Coba gratis selama 7 hari</translation>
 <translation id="5789441016350810005">Iklan Brave dikirim ketika peramban sedang di latar belakang</translation>
-<translation id="1486343603936278248">token</translation>
 <translation id="7781069478569868053">Halaman Tab Baru</translation>
-<translation id="5927196110206824867">Gambar latar belakang bersponsor mendukung misi Brave untuk membangun Web yang independen dan memprioritaskan pengguna. Dan tidak seperti Big Tech, kami mengukur kinerja iklan secara anonim demi menjaga privasi Anda.</translation>
-<translation id="8748471354357836070">Pelajari selengkapnya/pilihan penonaktifan</translation>
+<translation id="1368293912421988271">Bersponsor</translation>
+<translation id="4087245663782762873">Bantu dukung misi Brave untuk membangun Web yang independen dan mengutamakan pengguna dengan Iklan Bersponsor. Kami mengukur performa iklan secara privat, tanpa mengidentifikasi Anda. <ph name="BEGIN_LINK"/>Pelajari lebih lanjut/Pilihan penolakan<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Gambar Latar Belakang</translation>
 <translation id="8522669544471808198">Tampilkan Gambar Latar Belakang</translation>
 <translation id="6258554626602400736">Tampilkan Iklan Halaman Tab Baru</translation>
@@ -377,6 +408,14 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="8793108040181436796">Tombol</translation>
 <translation id="8643377320501056697">Tampilkan Situs Teratas</translation>
 <translation id="7275773481201277457">Tampilkan Statistik Brave</translation>
+<translation id="8516804522688861636">Tampilkan situs yang sering dikunjungi</translation>
+<translation id="4546260624932151782">Tampilkan favorit</translation>
+<translation id="5313967007315987356">Tambahkan situs</translation>
+<translation id="1773147648972887693">Tampilkan situs yang sering dikunjungi</translation>
+<translation id="7241895942170201367">Tekan lama ikon untuk beralih antara favorit dan situs yang sering Anda kunjungi</translation>
+<translation id="7134741506051403308">Sembunyikan widget</translation>
+<translation id="1247759249260562308">Edit favorit</translation>
+<translation id="7461924472993315131">Pasang Pin</translation>
 <translation id="7462178177755090262">Layar Pembuka</translation>
 <translation id="5365434987337264071">Tab terakhir dibuka</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Tab baru setelah tidak aktif selama <ph name="HOURS_ONE"/> jam} other {Tab baru setelah tidak aktif selama <ph name="HOURS_MANY"/> jam}}</translation>
@@ -397,7 +436,7 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="7151914815476509258">Memblokir pelacak &amp; iklan (Standar)</translation>
 <translation id="7384778069178817075">Izinkan semua pelacak &amp; iklan</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>Opsi "Blokir semua Kuki" telah dinonaktifkan. Untuk tahu cara mengaktifkan paksa opsi ini, buka<ph name="END_LINK_0"/> <ph name="BEGIN_LINK_1"/>halaman bantuan kami<ph name="END_LINK_1"/></translation>
-<translation id="3763681089644577874">Blokir Cookie</translation>
+<translation id="8823559166155093873">Blokir kuki</translation>
 <translation id="614747795780742163">Mencegah website menyimpan informasi seputar kunjungan Anda sebelumnya</translation>
 <translation id="6883611015375728278">Blokir semua kuki</translation>
 <translation id="6196640612572343990">Blokir cookie pihak ketiga</translation>
@@ -408,7 +447,7 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="1876882294512858963">Selalu Tidak Tercatat</translation>
 <translation id="554464532999080267">Tanyakan sebelum menjadi Tidak Tercatat (standar)</translation>
 <translation id="926857659063503456">Jangan pernah Tidak Tercatat</translation>
-<translation id="3895527457258986253">Blokir Penyidikjarian</translation>
+<translation id="6531019308847917584">Blokir penyidikjarian</translation>
 <translation id="7854108565842971747">Ini adalah pengaturan bawaan Perisai untuk situs baru. Mengubah hal ini tidak akan memengaruhi pengaturan per-situs Anda yang telah ada.</translation>
 <translation id="218587021686734263">Mencegah pengambilan sidik jari melalui pengaturan bahasa</translation>
 <translation id="1706099589708266367">Mengurangi seberapa banyak situs web dapat mempelajari tentang Anda berdasarkan pengaturan bahasa peramban Anda.</translation>
@@ -418,22 +457,13 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="7445306466605902444">Sidik jari diblokir (ketat, dapat merusak situs)</translation>
 <translation id="5582686930349810484">Sidik jari diblokir (standar)</translation>
 <translation id="769702552748212954">Izinkan semua pemindaian sidik jari</translation>
-<translation id="876424292214881779">Iklan dan hal mencurigakan lainnya diblokir</translation>
-<translation id="6849027612978668678">Situs kerap memiliki kuki dan skrip yang berupaya mengidentifikasi Anda dan perangkat Anda. Mereka ingin mengetahui siapa Anda dan mengikuti Anda ke seantero web, melacak aktivitas Anda di setiap situs.\n\nBrave memblokir hal-hal ini agar Anda dapat meramban tanpa dibuntuti.</translation>
-<translation id="8553998445606452168">Seputar Brave Shields</translation>
-<translation id="8912304686498704084">PASANG</translation>
-<translation id="4963218453264888510">TURUN</translation>
-<translation id="7474113515179313724">Anda sedang meramban situs ini tanpa perlindungan privasi Brave. Apakah ini tidak berfungsi dengan benar jika memasang Shield?</translation>
 <translation id="4226543734057230801">Jaringan Ethereum</translation>
 <translation id="3504157706952484145">Jaringan Filecoin</translation>
 <translation id="1561541094377237745">Jaringan Solana</translation>
 <translation id="7141438739990875547">Jaringan Bitcoin</translation>
 <translation id="9055546041146396417">Jika situs ini tampak rusak, coba turunkan Shield.</translation>
 <translation id="7898672232170410330">Blokir elemen</translation>
-<translation id="9064628362799094520">Musnahkan data situs</translation>
-<translation id="8949611615512336262">Musnahkan Otomatis: <ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">Musnahkan Data Situs Sekarang</translation>
-<translation id="6795622376590884449">Musnahkan Otomatis</translation>
+<translation id="7205939464631857223">Hapus semua elemen yang diblokir</translation>
 <translation id="7961015016161918242">Jangan pernah</translation>
 <translation id="3200744626782631683">Data penjelajahan tidak pernah dihapus secara otomatis</translation>
 <translation id="1991004083507807299">Tab Situs Tertutup</translation>
@@ -444,23 +474,11 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="2997451887458851244">Perbarui Auto Shred dan sesuaikan data apa saja yang akan dihapus</translation>
 <translation id="363903976200491771">Menghapus data penjelajahan secara otomatis</translation>
 <translation id="1028873002018537235">Hapus riwayat penelusuran</translation>
-<translation id="1209739344687072997">Laporkan situs rusak</translation>
-<translation id="8510478288840333677">Beri tahu pengembang Brave bahwa situs ini tidak berfungsi dengan baik saat Perisai aktif:</translation>
-<translation id="1653405824851871276">Terima kasih telah membantu menjadikan Brave lebih baik bagi semua. Laporan ini hanya akan berisi informasi yang diperlukan bagi kami untuk memperbaiki situs ini. <ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">Pelajari lebih lanjut.</translation>
-<translation id="8740275226259417070">Ini adalah halaman kesalahan. Ini tidak dapat dilaporkan sebagai situs yang rusak.</translation>
 <translation id="721949491455392748">Sertakan tangkapan layar halaman saat ini</translation>
-<translation id="8459191579769999214">Lihat tangkapan layar</translation>
 <translation id="6476216365964140603">Detail tambahan (opsional)</translation>
-<translation id="6145852496180774737">Hubungi saya di: (opsional)</translation>
-<translation id="6367576083705149078">Jika Anda memberikan info kontak, maka info akan disimpan untuk laporan di masa mendatang.</translation>
-<translation id="7616645803364270729">Surel, Twitter, dsb.</translation>
-<translation id="5299848999918506028">Terima kasih!</translation>
-<translation id="76550953340008122">Terima kasih telah memberi tahu pengembang Brave tentang masalah dengan situs ini. Kami akan berusaha sebaik mungkin untuk memperbaikinya!</translation>
 <translation id="3037432377946455872">Apa masalah utama yang Anda lihat?</translation>
 <translation id="8731661215617360873">Pilih satu opsi</translation>
 <translation id="650318023204990401">Kontrol lanjutan</translation>
-<translation id="7205939464631857223">Hapus semua elemen yang diblokir</translation>
 <translation id="5370478469168390143">Simpan Data Online</translation>
 <translation id="1118508688433541158">Ramban lebih cepat dan blokir iklan dengan Brave</translation>
 <translation id="7427391215172269363">Setiap hari saya menghemat data dengan menelusuri web menggunakan Brave.</translation>
@@ -477,7 +495,6 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="8903462729414407077">Dapatkan pembaruan mingguan</translation>
 <translation id="7450323860390658083">Carilah informasi tentang situs web yang paling menginvasi privasi dari situs-situs yang Anda kunjungi.\n\nHanya Anda yang dapat melihat statistik privasi ini. Data pribadi atau riwayat perambanan tidak akan keluar dari peramban Brave di perangkat Anda.</translation>
 <translation id="6170159749517116894">Nyalakan pelaporan privasi</translation>
-<translation id="1669047024429367828">Visibilitas</translation>
 <translation id="5966707198760109579">Minggu</translation>
 <translation id="8987927404178983737">Bulan</translation>
 <translation id="4302754476737420523">3 Bulan</translation>
@@ -508,19 +525,29 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="3980704343258720102">Hapus semua data pencarian</translation>
 <translation id="8089997572759938512">Atur ulang pelaporan privasi ke nol</translation>
 <translation id="2718046830255553131">Data pelaporan privasi telah dikosongkan.</translation>
-<translation id="8376263745431603066">Aktifkan "Modus Malam" (Percobaan)</translation>
+<translation id="3623948252408240879">Mode Malam</translation>
+<translation id="1257950165130031194">Paksa mode gelap untuk konten web</translation>
+<translation id="8710601165725654801">Warna dinamis</translation>
+<translation id="7865194971711852999">Tema aplikasi sesuai dengan warna wallpaper</translation>
 <translation id="1383876407941801731">Cari</translation>
 <translation id="6165508094623778733">Pelajari lebih lanjut</translation>
 <translation id="13296465911709339">Teks Anda telah disalin ke clipboard.</translation>
 <translation id="2735834606413553397">Alamat publik telah disalin ke papan klip.</translation>
 <translation id="2977461003134694205">Status Privasi</translation>
+<translation id="5596627076506792578">Opsi lainnya</translation>
+<translation id="3679710115586761518">Laporan privasi</translation>
+<translation id="1339885674700561397">Buka rekap Brave</translation>
+<translation id="8967142489858814610">Sembunyikan statistik privasi</translation>
+<translation id="2600529277811550000">Rekap Perisai Anda sudah siap</translation>
+<translation id="8429031532928230614">Brave sibuk memblokir hal-hal buruk untuk Anda! <ph name="BEGIN_LINK"/>Lihat rekap Anda<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Kebijakan Privasi</translation>
 <translation id="5705882733397021510">Kembali</translation>
+<translation id="8450375131309292971">Tarik untuk menyegarkan</translation>
+<translation id="880475987868032564">Mengaktifkan gerakan tarik untuk menyegarkan. Menggesek ke bawah dari bagian atas halaman akan menyegarkan halaman.</translation>
 <translation id="7889432931837317731">Dibuka secara otomatis jika memungkinkan</translation>
 <translation id="1029304566263314007">Tampilkan notifikasi progres pengunduhan</translation>
 <translation id="2977501775944575564">Pengunduhan Paralel</translation>
 <translation id="6224180438946945617">Aktifkan pengunduhan paralel untuk mempercepat pengunduhan</translation>
-<translation id="8967385052772844086">Tampilkan Laporan Privasi penuh</translation>
 <translation id="3479552764303398839">Jangan sekarang</translation>
 <translation id="7138272885617540195">Izinkan tautan aplikasi untuk terbuka pada aplikasi di luar Brave</translation>
 <translation id="4954512758656527938">Dompet Ethereum bawaan</translation>
@@ -532,7 +559,6 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="1822560017823072927">Antarmuka pribadi dan umum baku</translation>
 <translation id="5825943197137337319">Hanya antarmuka publik baku</translation>
 <translation id="1689062823386843231">Nonaktifkan UDP yang tidak di-proxy</translation>
-<translation id="1483493594462132177">Kirim</translation>
 <translation id="538450413584738399">Swap</translation>
 <translation id="4556086616242530072">Peramban asli.\nPenyimpanan mandiri.\nDan multirantai.</translation>
 <translation id="7909462264772842773">Ambil kendali atas kripto dan NFT Anda. Dompet Brave mendukung rantai Ethereum, EVM, Solana, Filecoin, dan banyak lagi.</translation>
@@ -608,7 +634,6 @@ Anda yakin ingin melakukan hal ini?</translation>
 <translation id="569068482611873351">Impor...</translation>
 <translation id="4522570452068850558">Rincian</translation>
 <translation id="3114681061018999547">Melindungi</translation>
-<translation id="3784455785234192852">Kunci</translation>
 <translation id="4412698727486357573">Pusat bantuan</translation>
 <translation id="8239147115686034860">Secara otomatis mengunci Brave Wallet</translation>
 <translation id="414639769490080648">Jumlah menit untuk menunggu hingga Brave Wallet terkunci secara otomatis</translation>
@@ -720,6 +745,8 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="1634828734222219955">Total</translation>
 <translation id="7995708795274219641">Nominal + Bensin</translation>
 <translation id="2186011161688824046">Jumlah + biaya</translation>
+<translation id="1118876217803190221">Saldo tidak mencukupi</translation>
+<translation id="275990379543116961">Dana tidak mencukupi untuk membeli gas</translation>
 <translation id="1950052789869821983">Transaksi</translation>
 <translation id="2304783958703511257">Pengaturan Lanjutan</translation>
 <translation id="4220062530885628403">Saat ini</translation>
@@ -728,7 +755,7 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="4979796155378508955">Transaksi mungkin tidak akan disebarkan ke jaringan jika nilai khusus saat ini tidak berurutan atau memiliki kesalahan lain.</translation>
 <translation id="750843150060816463">Harga Bensin (Gwei)</translation>
 <translation id="1426320910664514906">Batas Gas</translation>
-<translation id="6389441740143786465">Nonaktifkan Hub Berbagi</translation>
+<translation id="1784950057929740513">Hub Berbagi</translation>
 <translation id="473775607612524610">Perbarui</translation>
 <translation id="479795390141144417">Pembaruan akun gagal.</translation>
 <translation id="8084782383392198011">Nama akun tidak dapat dibiarkan kosong.</translation>
@@ -784,13 +811,9 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="2156993118928861787">Alamat tidak valid</translation>
 <translation id="7791543448312431591">Tambahkan</translation>
 <translation id="6889920539620318793">Ditetapkan sebagai aktif</translation>
-<translation id="2653659639078652383">Kirim</translation>
 <translation id="4945690646623486292">Pilih Jaringan</translation>
 <translation id="8006088103295786154">Mengakses Dompet Brave</translation>
 <translation id="5308380583665731573">Hubungkan</translation>
-<translation id="8030169304546394654">Terputus</translation>
-<translation id="3423275441470187644">Percayai</translation>
-<translation id="2391762656119864333">Cabut</translation>
 <translation id="3432029672560911238">Akun pengguna</translation>
 <translation id="5753378322046059140">Mengubah akun</translation>
 <translation id="3897092660631435901">Menu</translation>
@@ -804,10 +827,19 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="1060221736464994328">Izinkan situs ini untuk mengalihkan jaringan?</translation>
 <translation id="2478788592457735063">Ini akan mengalihkan jaringan ke jaringan yang sebelumnya telah ditambahkan.</translation>
 <translation id="8756686998207163764">Alihkan jaringan</translation>
+<translation id="8905793906896555159">Aktifkan grup tab</translation>
+<translation id="6735749683447943955">Nonaktifkan grup tab?</translation>
+<translation id="4616687974503500682">Grup yang ada akan dihapus, dan tab dalam grup tersebut akan menjadi tab terbuka yang tidak dikelompokkan di jendela browser Anda. Apakah Anda yakin ingin melanjutkan?</translation>
+<translation id="4394049700291259645">Nonaktifkan</translation>
+<translation id="3859027502409073633">Tampilkan grup tab tersinkronisasi</translation>
+<translation id="7632160823264702523">Bilah grup tab</translation>
+<translation id="2477807195394450274">Tampilkan bilah bawah untuk akses cepat ke tab dalam grup tab yang sedang dibuka</translation>
+<translation id="8374720587111523381">Buka tautan di grup tab saat ini</translation>
 <translation id="5324095733417835490">Buka tautan hanya di kelompok tab saat ini</translation>
-<translation id="2620277345862119868">Buka semua tautan secara otomatis di kelompok tab saat ini</translation>
+<translation id="1227658541937938697">Buka semua tautan secara otomatis di grup tab saat ini</translation>
 <translation id="5242300593039211344">Kunci Dompet</translation>
 <translation id="1108298724135935307">Situs terkoneksi</translation>
+<translation id="8428213095426709021">Setelan</translation>
 <translation id="4255623233927788178">Tampilan blokir penjelajah</translation>
 <translation id="8274201358637112807">Halaman ini ingin berinteraksi dengan Dompet Brave</translation>
 <translation id="3355936511340229503">Kesalahan sambungan</translation>
@@ -825,9 +857,6 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="4305817255990598646">Tukar</translation>
 <translation id="4804818685124855865">Putuskan</translation>
 <translation id="8009571545960303544">Tanda tangan Anda sedang diminta</translation>
-<translation id="3484981968509595506">Ada DApp yang meminta kunci enkripsi publik Anda</translation>
-<translation id="2300240008330189182"><ph name="URL"/> meminta kunci enkripsi publik dompet Anda. Jika Anda mengizinkan pemberian kunci ini, situs ini akan dapat menyusun pesan terenkripsi bagi Anda.</translation>
-<translation id="3340247553212049934">Sediakan</translation>
 <translation id="1982257600591932657">Nama jaringan</translation>
 <translation id="5052727830821470769">URL jaringan</translation>
 <translation id="4822132585477111396">ID Rantai</translation>
@@ -835,9 +864,6 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="7982789257301363584">Jaringan</translation>
 <translation id="6936860995365507185">Ini memungkinkan jaringan ini untuk digunakan dalam Dompet Brave. <ph name="CLICK_START"/>Pelajari lebih lanjut<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Izinkan situs ini untuk menambah jaringan?</translation>
-<translation id="4857321293515555666">DApp ini ingin membaca pesan ini untuk melengkapi permintaan Anda.</translation>
-<translation id="714506544401754321">Dekripsi pesan</translation>
-<translation id="5039804452771397117">Izinkan</translation>
 <translation id="3378339846292573874">Tambahkan token yang disarankan</translation>
 <translation id="2322227405137827074">Apakah Anda ingin mengimpor token ini?</translation>
 <translation id="1324417023773393937">Peramban Brave</translation>
@@ -849,7 +875,6 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="6458565248779152483">Nonaktifkan VPN Brave</translation>
 <translation id="9080536793704001825">Jedakan selama 15 menit</translation>
 <translation id="803706420145725977">Jedakan selama 1 jam</translation>
-<translation id="4394049700291259645">Nonaktifkan</translation>
 <translation id="7733890291091968191">Tampilkan notifikasi Web3</translation>
 <translation id="1371627247679035769">\n\n\n\n#### Brave tidak melacak Anda atau mengetahui cara Anda menggunakan aplikasi kami, sehingga kami tidak tahu cara Anda menyiapkan VPN. Silakan bagikan info tentang masalah yang Anda alami dan kami akan melakukan yang terbaik unuk menyelesaikannya secepat mungkin. ####\n\n</translation>
 <translation id="3367162038532116157">\n\nNama Host VPN\n <ph name="VALUE"/></translation>
@@ -912,6 +937,7 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="616021855350068202">Mulai Mint</translation>
 <translation id="4377316227435786423">Mulai akun</translation>
 <translation id="7474306790151660826">Mulai multisig</translation>
+<translation id="2391762656119864333">Cabut</translation>
 <translation id="363258595406850968">Tetapkan otoritas</translation>
 <translation id="2091563464450586155">Cetak ke</translation>
 <translation id="1252941298291625577">Hanguskan</translation>
@@ -944,7 +970,7 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="7751715172931488388">Tambahkan widget</translation>
 <translation id="7285167584112910782">Pencarian aksi cepat Brave</translation>
 <translation id="2326703104633309781">Gunakan Terjemahan Brave</translation>
-<translation id="5802752138057422257">Karakter NON-ASCII telah terdeteksi!</translation>
+<translation id="6980520267116175375">Karakter tak terduga terdeteksi</translation>
 <translation id="442709594176931966">Lihat pesan asli</translation>
 <translation id="2239252396088484499">Lihat pesan di pengkodean ASCII</translation>
 <translation id="4530494379350999373">Asal</translation>
@@ -962,6 +988,7 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="6365389672683343144">Paket langganan VPN Brave Anda dapat melindungi hingga 5 perangkat, meliputi Android, iOS, dan desktop. Cukup tautkan paket langganan Google Play Anda ke akun Brave Anda.</translation>
 <translation id="6610899852831463073">Tidak dapat mengaktifkan Perambanan Aman</translation>
 <translation id="7954263306665462056">Perambanan Aman telah dinonaktifkan pada perangkat Anda. Untuk mengaktifkannya, pastikan bahwa Layanan Google Play telah dipasang dan telah mengikuti versi terbarunya.</translation>
+<translation id="6417420737057016607">Iklan Brave</translation>
 <translation id="7748944510530490017">Jaringan Utama</translation>
 <translation id="2781668117338732220">Jaringan Sekunder</translation>
 <translation id="282560918037172384">Jaringan Pengujian</translation>
@@ -988,6 +1015,13 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="7530313002494358590">Mengaktifkan atau menonaktifkan fitur Brave memerlukan restart browser untuk menerapkan perubahan. Harap ketuk <ph name="BEGIN_BOLD"/>Mulai ulang sekarang<ph name="END_BOLD"/> setelah Brave Origin selesai diperbarui.</translation>
 <translation id="1028940738207645746">Apakah Anda yakin ingin mengatur ulang semua pengaturan ke default?</translation>
 <translation id="5939518447894949180">Setel ulang</translation>
+<translation id="3222790865318305905">Batas aktivasi tercapai</translation>
+<translation id="3787857711016546034">Untuk mencegah penipuan, aktivasi Origin dibatasi jumlahnya. Namun, Anda selalu dapat meminta lebih banyak aktivasi untuk menggunakan lisensi Origin Anda pada lebih banyak perangkat. Cukup klik opsi Minta lebih banyak aktivasi, atau <ph name="CONTACT_SUPPORT"/> untuk bantuan.</translation>
+<translation id="6760819753412779585">hubungi layanan pendukung</translation>
+<translation id="571697836019670200">Minta lebih banyak aktivasi</translation>
+<translation id="9019545131475425538">Memproses…</translation>
+<translation id="7242700630179071243">Siap untuk diaktifkan</translation>
+<translation id="5463918917265356202">Brave Origin kini aktif pada perangkat ini. Untuk mulai menggunakan fitur ini, Anda perlu memulai ulang browser. Apakah Anda ingin memulai ulang sekarang?</translation>
 <translation id="8554205386170195281">Beli</translation>
 <translation id="8613144770663526433">Masuk dengan Dompet Brave</translation>
 <translation id="3696514931437952995">Anda masuk ke <ph name="ORIGIN"/>. Dompet Brave akan membagikan alamat dompet Anda dengan <ph name="ORIGIN"/>.</translation>
@@ -1084,7 +1118,7 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="6393423486818299209">Gunakan penyedia layanan Anda saat ini atau Wikimedia DNS</translation>
 <translation id="3401384982562827787">Gunakan penyedia layanan Anda saat ini atau Cloudfare</translation>
 <translation id="8812367543786936496">Jika penyedia layanan Anda saat ini tidak aman, Brave menggunakan penyedia DNS alternatif yang aman</translation>
-<translation id="1381108437654541567">Aktifkan beberapa jendela</translation>
+<translation id="750538469281113679">Beberapa jendela</translation>
 <translation id="6167344249617630304">Buka hingga 5 jendela sekaligus dan pindahkan tab dari satu jendela ke jendela lain</translation>
 <translation id="1063948063403254568">Beberapa jendela terdeteksi</translation>
 <translation id="4661882208707630158">Silakan gabungkan tab ke jendela Brave lainnya, atau tutup jendela Brave lainnya, sebelum menonaktifkannya dari fitur multi-jendela.</translation>
@@ -1105,12 +1139,18 @@ Jika Anda tidak menerima permintaan ini, VPN tidak akan tersambung kembali dan s
 <translation id="1336494649091412226">Apakah Anda yakin ingin keluar dari Brave?</translation>
 <translation id="6061635824229591714">Musnahkan data situs?</translation>
 <translation id="1265051174491933207">Pemusnahan data akan menghapus data situs dan menutup semua tab '<ph name="SITE_NAME"/>'. Tindakan ini tidak dapat dibatalkan.</translation>
-<translation id="5528772406060281700">Musnahkan data situs</translation>
+<translation id="6723018374385654082">Ekstensi tidak tersedia di halaman internal</translation>
+<translation id="7139930474949607640">Ekstensi terinstal</translation>
+<translation id="5734827796031203983">Setelan ekstensi</translation>
+<translation id="4477067049793511066">Setelan ekstensi</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> tidak dapat berjalan di halaman ini</translation>
+<translation id="2695943520968279338">Temukan ekstensi</translation>
+<translation id="5600670687554041027">Dukungan ekstensi masih bersifat eksperimental. Beberapa ekstensi tidak dibuat untuk perangkat seluler, sehingga mungkin tidak berfungsi seperti yang diharapkan.</translation>
+<translation id="8429928917752180743">Opsi lainnya untuk <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Disematkan</translation>
 <translation id="4426990318287827331">Musnahkan Data</translation>
 <translation id="7942415993090181327">Riwayat obrolan</translation>
 <translation id="6859935199732075666">Tampilkan kesalahan dari Safe Browsing</translation>
-<translation id="2735247450315842119">Izinkan tangkapan layar di tab pribadi</translation>
-<translation id="8420414929552321089">Jika diizinkan, tab pribadi juga akan terlihat ketika beberapa aplikasi terbuka.</translation>
 <translation id="7956713633345437162">Bookmark ponsel</translation>
 <translation id="7984508421152399880">Beli sekarang</translation>
 <translation id="6261139507111008244">Dukung misi kami &amp; karya sumber terbuka</translation>

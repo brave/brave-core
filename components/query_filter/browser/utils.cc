@@ -17,7 +17,6 @@
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
 #include "brave/components/query_filter/browser/query_filter_data.h"
-#include "brave/components/query_filter/common/features.h"
 #include "brave/components/query_filter/common/internal/schema_utils.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "third_party/re2/src/re2/re2.h"
@@ -140,7 +139,7 @@ std::optional<GURL> ApplyQueryFilter(const GURL& original_url) {
 }
 
 std::optional<GURL> MaybeApplyQueryStringFilter(
-    const GURL& initiator_url,
+    const std::optional<url::Origin>& request_initiator,
     const GURL& redirect_source_url,
     const GURL& request_url,
     const std::string& request_method,
@@ -171,17 +170,12 @@ std::optional<GURL> MaybeApplyQueryStringFilter(
       // Same-site redirects are exempted.
       return std::nullopt;
     }
-  } else if (initiator_url.is_valid() &&
+  } else if (request_initiator.has_value() &&
              net::registry_controlled_domains::SameDomainOrHost(
-                 initiator_url, request_url,
+                 request_url, *request_initiator,
                  net::registry_controlled_domains::
                      INCLUDE_PRIVATE_REGISTRIES)) {
     // Same-site requests are exempted.
-    return std::nullopt;
-  }
-
-  if (!base::FeatureList::IsEnabled(
-          query_filter::features::kQueryFilterComponent)) {
     return std::nullopt;
   }
 

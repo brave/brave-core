@@ -5,23 +5,29 @@
 package org.chromium.chrome.browser.firstrun;
 
 import static org.chromium.build.NullUtil.assumeNonNull;
+import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_X;
+import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_Y;
+import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_Z;
 import static org.chromium.chrome.browser.set_default_browser.BraveSetDefaultBrowserUtils.isBraveSetAsDefaultBrowser;
 import static org.chromium.chrome.browser.set_default_browser.BraveSetDefaultBrowserUtils.setDefaultBrowser;
 
 import android.animation.Animator;
 import android.animation.AnimatorInflater;
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.drawable.Animatable2;
 import android.graphics.drawable.AnimatedVectorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.os.RemoteException;
 import android.text.SpannableString;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.Guideline;
@@ -46,6 +52,7 @@ import org.chromium.chrome.browser.BraveConstants;
 import org.chromium.chrome.browser.BraveLocalState;
 import org.chromium.chrome.browser.brave_origin.BraveOriginDeepLinkHandler;
 import org.chromium.chrome.browser.customtabs.CustomTabActivity;
+import org.chromium.chrome.browser.day_zero.DayZeroHelper;
 import org.chromium.chrome.browser.metrics.ChangeMetricsReportingStateCalledFrom;
 import org.chromium.chrome.browser.metrics.UmaSessionStats;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
@@ -55,26 +62,25 @@ import org.chromium.chrome.browser.privacy.settings.PrivacyPreferencesManagerImp
 import org.chromium.chrome.browser.util.PackageUtils;
 import org.chromium.components.user_prefs.UserPrefs;
 import org.chromium.components.web_discovery.WebDiscoveryPrefs;
-import org.chromium.ui.base.DeviceFormFactor;
 import org.chromium.ui.text.ChromeClickableSpan;
 import org.chromium.ui.text.SpanApplier;
 import org.chromium.ui.text.SpanApplier.SpanInfo;
 
 /**
- * Activity responsible for handling the first-run onboarding experience for new Brave browser
- * installations.
+ * Activity that runs the Brave first run onboarding.
  *
- * <p>This activity extends {@link FirstRunActivityBase} and guides users through a series of
- * onboarding steps:
+ * <p>It plays the splash animation, asks the system to make Brave the default browser, and then
+ * shows the onboarding steps from {@link OnboardingStepAdapter}:
  *
  * <ul>
- *   <li>Setting Brave as the default browser
- *   <li>Configuring privacy and analytics preferences (P3A and crash reporting)
- *   <li>Accepting the Terms of Service
+ *   <li>Help Brave Search, skipped when Web Discovery isn't available
+ *   <li>Block interruptions
+ *   <li>Customize Brave, only for Day Zero variants Y and Z
+ *   <li>Make Brave better (P3A and crash reporting), skipped when both are managed by policy
  * </ul>
  *
- * <p>The onboarding flow uses animations and clear UI elements to introduce Brave’s key features
- * and privacy-focused approach.
+ * <p>Dismissing the last step accepts the EULA, marks first run as complete, and launches the
+ * pending intent.
  */
 @NullMarked
 public class WelcomeOnboardingActivity extends FirstRunActivityBase
@@ -87,12 +93,16 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     private static final String KEY_SPLASH_ANIMATION_FINISHED =
             "WelcomeOnboardingActivity.SplashAnimationFinished";
     private static final String KEY_PAGE_INDEX = "WelcomeOnboardingActivity.PageIndex";
+    private static final String KEY_CRASH_REPORTING_CHECKED =
+            "WelcomeOnboardingActivity.CrashReportingChecked";
+    private static final String KEY_P3A_CHECKED = "WelcomeOnboardingActivity.P3aChecked";
 
     private static final float REDUCED_TENSION_OVERSHOOT_INTERPOLATOR = 1f;
     private static final float BRAVE_SPLASH_SCALE_ANIMATION = 0.4f;
+    // Bottom 16.8% of the drawable is transparent.
+    private static final float BRAVE_SPLASH_BOTTOM_TRANSPARENT_RATIO = 0.168f;
     private static final int BRAVE_SPLASH_ANIMATION_DURATION_MS = 600;
 
-    private boolean mIsTablet;
     private boolean mSplashAnimationFinished;
     private int mRestoredPageIndex;
 
@@ -102,11 +112,30 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     private Guideline mSplashGuideline;
     private ViewPager2 mOnboardingPager;
 
-    private OnboardingStepAdapter mStepAdapter;
+    @Nullable private OnboardingStepAdapter mStepAdapter;
+
     private PageBounceAnimator mPageBounceAnimator;
+
+    // Blocks a second launch from a quick double tap on Customize.
+    private boolean mAppearanceCustomizerOpen;
+
+    private final ActivityResultLauncher<Intent> mAppearanceCustomizerLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        mAppearanceCustomizerOpen = false;
+                        if (result.getResultCode() == RESULT_OK) {
+                            showStepAfterAppearanceCustomizer();
+                        }
+                    });
+
+    private SpannableString mWdpLearnMore;
 
     private boolean mIsP3aManaged;
     private boolean mIsCrashReportingManaged;
+    private boolean mHasRestoredState;
+    private boolean mCrashReportingChecked;
+    private boolean mP3aChecked;
 
     private void checkReferral() {
         InstallReferrerClient referrerClient = InstallReferrerClient.newBuilder(this).build();
@@ -143,7 +172,9 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
                                                                 .BRAVE_DEFERRED_DEEPLINK_ORIGIN_PROMO, // presubmit: ignore-long-line
                                                         true);
                                     }
-                                } catch (RemoteException e) {
+                                } catch (Exception e) {
+                                    // Play Store may return a null bundle alongside an OK
+                                    // response code, which makes ReferrerDetails throw.
                                     Log.e(TAG, "Could not get referral", e);
                                 }
                                 // Connection established.
@@ -172,7 +203,6 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     private void finalStep() {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(OnboardingPrefManager.SHOULD_SHOW_SEARCH_WIDGET_PROMO, true);
-        CustomizeBraveMenu.initDefaultInvisibleItems(getResources());
         OnboardingPrefManager.getInstance().setP3aOnboardingShown(true);
 
         FirstRunStatus.setFirstRunFlowComplete(true);
@@ -252,12 +282,6 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     }
 
     @Override
-    protected void performPreInflationStartup() {
-        super.performPreInflationStartup();
-        mIsTablet = DeviceFormFactor.isNonMultiDisplayContextOnTablet(this);
-    }
-
-    @Override
     public void triggerLayoutInflation() {
         super.triggerLayoutInflation();
         setContentView(R.layout.activity_welcome_onboarding);
@@ -271,20 +295,18 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
                         (textView) -> CustomTabActivity.showInfoPage(this, WDP_LINK));
         final String wdpText = getResources().getString(R.string.wdp_text);
 
-        final SpannableString wdpLearnMore =
+        mWdpLearnMore =
                 SpanApplier.applySpans(
                         wdpText,
                         new SpanInfo("<learn_more>", "</learn_more>", wdpLearnMoreClickableSpan));
 
         mOnboardingPager.setUserInputEnabled(false);
         mPageBounceAnimator = new PageBounceAnimator(mOnboardingPager);
-        mStepAdapter = new OnboardingStepAdapter(wdpLearnMore, this);
-        mOnboardingPager.setAdapter(mStepAdapter);
 
         mBraveSplash = findViewById(R.id.brave_splash);
+        // Only the wide layout (tablets in any orientation and phones in landscape) declares the
+        // splash container, and it is what tells the two splash treatments apart.
         mBraveSplashContainer = findViewById(R.id.brave_splash_container);
-        assert !mIsTablet || mBraveSplashContainer != null
-                : "R.id.brave_splash_container must be declared on tablet layout.";
 
         checkReferral();
         if (PackageUtils.isFirstInstall(this)) {
@@ -297,52 +319,100 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     @Override
     public void finishNativeInitialization() {
-        super.finishNativeInitialization();
+        // New users start with items such as Exit hidden, before the customizer can show them.
+        CustomizeBraveMenu.initDefaultInvisibleItems(getResources());
+        final String dayZeroVariant = getDayZeroVariant();
 
         mIsP3aManaged = BraveLocalState.get().isManagedPreference(BravePref.P3A_ENABLED);
         mIsCrashReportingManaged =
                 !PrivacyPreferencesManagerImpl.getInstance()
                         .isUsageAndCrashReportingPermittedByPolicy();
 
+        // If both settings are managed by policy, skip this page entirely.
+        final boolean skipMakeBraveBetter = mIsP3aManaged && mIsCrashReportingManaged;
+        final OnboardingStepAdapter stepAdapter =
+                new OnboardingStepAdapter(
+                        mWdpLearnMore,
+                        dayZeroVariant,
+                        skipMakeBraveBetter,
+                        mPageBounceAnimator,
+                        this);
+        mStepAdapter = stepAdapter;
+        mOnboardingPager.setAdapter(stepAdapter);
+
         if (!mIsCrashReportingManaged) {
-            final boolean isCrashReporting = getCrashReportingPreference();
-            mStepAdapter.setCrashReportingChecked(isCrashReporting);
+            if (!mHasRestoredState) {
+                mCrashReportingChecked = getCrashReportingPreference();
+            }
+            stepAdapter.setCrashReportingChecked(mCrashReportingChecked);
         } else {
-            mStepAdapter.setCrashReportingManaged(true);
+            stepAdapter.setCrashReportingManaged(true);
         }
 
         if (!mIsP3aManaged) {
-            final boolean isP3aEnabled = getP3aPreference();
-            mStepAdapter.setP3aChecked(isP3aEnabled);
+            if (!mHasRestoredState) {
+                mP3aChecked = getP3aPreference();
+            }
+            stepAdapter.setP3aChecked(mP3aChecked);
         } else {
-            mStepAdapter.setP3aManaged(true);
+            stepAdapter.setP3aManaged(true);
         }
         if (mSplashAnimationFinished) {
             if (mBraveSplashContainer != null) {
                 mBraveSplashContainer.setVisibility(View.GONE);
+            } else {
+                // The logo stays on screen in this layout, so put it straight into its
+                // post-animation state instead of replaying the animation.
+                restoreBraveSplashEndState();
             }
             mOnboardingPager.setCurrentItem(mRestoredPageIndex, false);
             mOnboardingPager.setVisibility(View.VISIBLE);
         } else {
             playAnimatedVectorDrawable();
         }
+
+        super.finishNativeInitialization();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(KEY_SPLASH_ANIMATION_FINISHED, mSplashAnimationFinished);
-        outState.putInt(KEY_PAGE_INDEX, mOnboardingPager.getCurrentItem());
+        // If the activity is recreated before finishNativeInitialization() sets the adapter, keep
+        // the restored page instead of the empty pager's position.
+        final int pageIndex =
+                mOnboardingPager.getAdapter() != null
+                        ? mOnboardingPager.getCurrentItem()
+                        : mRestoredPageIndex;
+        outState.putInt(KEY_PAGE_INDEX, pageIndex);
+        outState.putBoolean(KEY_CRASH_REPORTING_CHECKED, mCrashReportingChecked);
+        outState.putBoolean(KEY_P3A_CHECKED, mP3aChecked);
     }
 
     @Override
-    protected void onRestoreInstanceState(@Nullable Bundle state) {
+    protected void onRestoreInstanceState(Bundle state) {
         super.onRestoreInstanceState(state);
-        if (state == null) {
-            return;
-        }
         mSplashAnimationFinished = state.getBoolean(KEY_SPLASH_ANIMATION_FINISHED, false);
         mRestoredPageIndex = state.getInt(KEY_PAGE_INDEX, 0);
+        mCrashReportingChecked = state.getBoolean(KEY_CRASH_REPORTING_CHECKED);
+        mP3aChecked = state.getBoolean(KEY_P3A_CHECKED);
+        mHasRestoredState = true;
+    }
+
+    /**
+     * Returns the active Day Zero experiment variant, or {@link
+     * DayZeroHelper#DAY_ZERO_DEFAULT_VARIANT} when the stored one is unset or unknown to this
+     * build.
+     */
+    private String getDayZeroVariant() {
+        final String variant = DayZeroHelper.getDayZeroVariant();
+        // Filter out day zero variants different from X, Y, and Z.
+        if (DAY_ZERO_VARIANT_X.equals(variant)
+                || DAY_ZERO_VARIANT_Y.equals(variant)
+                || DAY_ZERO_VARIANT_Z.equals(variant)) {
+            return variant;
+        }
+        return DayZeroHelper.DAY_ZERO_DEFAULT_VARIANT;
     }
 
     private void playAnimatedVectorDrawable() {
@@ -362,7 +432,7 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
                         if (isActivityFinishingOrDestroyed()) {
                             return;
                         }
-                        if (mIsTablet) {
+                        if (mBraveSplashContainer != null) {
                             fadeBraveSplashContainer();
                         } else {
                             animateBraveSplash(vectorDrawable);
@@ -438,6 +508,64 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
         animator.start();
     }
 
+    /** Moves the pager anchor right below the visible bottom of the shrunken logo. */
+    private void updateSplashGuideline() {
+        final View parent = (View) mBraveSplash.getParent();
+        final int splashHeight = mBraveSplash.getHeight();
+        // Splash visual bottom in parent coordinates (center pivot scaling).
+        final float splashBottomPx =
+                mBraveSplash.getBottom()
+                        + mBraveSplash.getTranslationY()
+                        - splashHeight * (1f - mBraveSplash.getScaleY()) / 2f;
+        // Discard the transparent band the drawable paints below the logo, so the guideline
+        // lands on the visible logo bottom.
+        final float logoBottomPx =
+                splashBottomPx
+                        - splashHeight
+                                * mBraveSplash.getScaleY()
+                                * BRAVE_SPLASH_BOTTOM_TRANSPARENT_RATIO;
+
+        ConstraintLayout.LayoutParams guidelineLayoutParams =
+                (ConstraintLayout.LayoutParams) mSplashGuideline.getLayoutParams();
+        // guideBegin is relative to the padded content box, while logoBottomPx already
+        // includes the parent top padding.
+        guidelineLayoutParams.guideBegin = Math.round(logoBottomPx) - parent.getPaddingTop();
+        mSplashGuideline.setLayoutParams(guidelineLayoutParams);
+    }
+
+    /**
+     * Applies the state {@link #animateBraveSplash} ends on, without animating. Used after a
+     * configuration change, where the splash must not play again but the logo has to stay put.
+     */
+    private void restoreBraveSplashEndState() {
+        mBraveSplash
+                .getViewTreeObserver()
+                .addOnPreDrawListener(
+                        new ViewTreeObserver.OnPreDrawListener() {
+                            @Override
+                            public boolean onPreDraw() {
+                                mBraveSplash.getViewTreeObserver().removeOnPreDrawListener(this);
+
+                                final View parent = (View) mBraveSplash.getParent();
+                                final int splashHeight = mBraveSplash.getHeight();
+                                // Compensate because shrinking around center moves the top edge
+                                // down.
+                                final float compensation =
+                                        (splashHeight * (1f - BRAVE_SPLASH_SCALE_ANIMATION)) / 2f;
+
+                                mBraveSplash.setTranslationY(
+                                        parent.getPaddingTop()
+                                                - mBraveSplash.getTop()
+                                                - compensation);
+                                mBraveSplash.setScaleX(BRAVE_SPLASH_SCALE_ANIMATION);
+                                mBraveSplash.setScaleY(BRAVE_SPLASH_SCALE_ANIMATION);
+                                mBraveSplash.setAlpha(1f);
+                                updateSplashGuideline();
+                                return false;
+                            }
+                        });
+    }
+
     private void animateBraveSplash(final AnimatedVectorDrawable vectorDrawable) {
         vectorDrawable.clearAnimationCallbacks();
 
@@ -463,20 +591,7 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
                             @Override
                             public void onAnimationEnd(@NonNull Animator animation) {
-                                // Splash visual bottom in parent coordinates (center pivot
-                                // scaling).
-                                final float splashBottomPx =
-                                        mBraveSplash.getBottom()
-                                                + mBraveSplash.getTranslationY()
-                                                - splashHeight
-                                                        * (1f - mBraveSplash.getScaleY())
-                                                        / 2f;
-
-                                ConstraintLayout.LayoutParams guidelineLayoutParams =
-                                        (ConstraintLayout.LayoutParams)
-                                                mSplashGuideline.getLayoutParams();
-                                guidelineLayoutParams.guideBegin = Math.round(splashBottomPx);
-                                mSplashGuideline.setLayoutParams(guidelineLayoutParams);
+                                updateSplashGuideline();
                                 showPagerAfterSplash();
                             }
 
@@ -508,20 +623,33 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     }
 
     @Override
-    public void onRequestPageChange(final int position) {
-        if (position == 2) {
-            // If both settings are managed by policy, skip this page entirely
-            if (mIsP3aManaged && mIsCrashReportingManaged) {
-                finalStep();
-                return;
-            }
-        }
-        mPageBounceAnimator.animateToPosition(position);
+    public void onDismiss() {
+        finalStep();
     }
 
     @Override
-    public void onDismiss() {
-        finalStep();
+    public void onOpenAppearanceCustomizer() {
+        if (mAppearanceCustomizerOpen || mPageBounceAnimator.isRunning()) {
+            return;
+        }
+        mAppearanceCustomizerOpen = true;
+        mAppearanceCustomizerLauncher.launch(
+                new Intent(this, BraveAppearanceCustomizerActivity.class));
+    }
+
+    /** Moves past the customize step without animating, as it is hidden behind the customizer. */
+    private void showStepAfterAppearanceCustomizer() {
+        if (mStepAdapter == null) {
+            return;
+        }
+        // Not the current page plus one, as Use defaults may have moved the pager while the
+        // customizer was opening.
+        final int nextPosition = mStepAdapter.getPositionAfterCustomizeStep();
+        if (nextPosition == -1) {
+            finalStep();
+        } else {
+            mOnboardingPager.setCurrentItem(nextPosition, false);
+        }
     }
 
     @Override
@@ -531,11 +659,13 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     @Override
     public void onCrashReportingPreferenceChanged(final boolean enabled) {
+        mCrashReportingChecked = enabled;
         setMetricsReportingConsent(enabled, false);
     }
 
     @Override
     public void onP3aPreferenceChanged(final boolean enabled) {
+        mP3aChecked = enabled;
         setP3aConsent(enabled);
     }
 }

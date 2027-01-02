@@ -1,18 +1,6 @@
 /* About settings section title */
 "About" = "О нас";
 
-/* The title of the screen explaining Brave Shields */
-"AboutBraveShields" = "О щитах Brave";
-
-/* The body of the screen explaining Brave Shields */
-"AboutBraveShieldsBody" = "Чтобы распознавать пользователей и их устройства, сайты используют файлы cookie и скрипты. Это значит, что действия в Интернете могут отслеживаться.\n\nBrave защищает вашу конфиденциальность, поэтому блокирует скрипты и файлы cookie.";
-
-/* See http://mzl.la/1G7uHo7 */
-"AccessPhotoDeniedAlertMessage" = "Это позволяет сохранять изображения в фотогалерее Camera Roll.";
-
-/* See http://mzl.la/1G7uHo7 */
-"AccessPhotoDeniedAlertTitle" = "Brave нужен доступ к вашим фотографиям";
-
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "addBookmarkTitle" = "Добавить закладку";
 
@@ -36,9 +24,6 @@
 
 /* Text for the toggle switch to clear 'Brave Ads' data in settings */
 "ads.braveAdsDataToggleOption" = "Данные Brave Рекламы";
-
-/* individual blocking statistic title */
-"AdsAndTrackers" = "Реклама и трекеры";
 
 /* Setting to always request the desktop version of a website. */
 "AlwaysRequestDesktopSite" = "Всегда открывать полную версию";
@@ -73,11 +58,11 @@
 /* Username textbox in Authentication prompt */
 "AuthPromptAlertUsernamePlaceholderText" = "Имя пользователя";
 
-/* Settings autofill section title */
-"Autofill" = "Автозаполнение";
-
 /* Label for account when indicating that a domain has multiple accounts */
 "autofill.managePassword.multipleAccounts" = "Счета";
+
+/* The reason string shown in the biometric/passcode authentication prompt when the user tries to access autofill management. */
+"autofill.managePasswords.authenticationReason" = "Для управления паролями выполните аутентификацию.";
 
 /* Alert message warning the user that deleting non-synced passwords will permanently remove them */
 "autofill.managePasswords.deleteCredentialConfirmMessage" = "Это действие удалит сохранённые пароли для %@ из вашей Sync Chain и устройства.";
@@ -87,6 +72,9 @@
 
 /* Label for the button used to delete the current login. */
 "autofill.managePasswords.deleteManagePasswordButtonTitle" = "Удалить";
+
+/* Label for the button used to confirm delete action for the current password. */
+"autofill.managePasswords.deleteManagePasswordConfrimButtonTitle" = "Удалить пароль";
 
 /* Title for the section header in the Manage Passwords list screen, that lists the saved sites */
 "autofill.managePasswords.headerTitle" = "Сохраненное";
@@ -100,6 +88,18 @@
 /* Display text for the option to offer to save passwords */
 "autofill.managePasswords.offerToSavePasswords" = "Предлагать сохранять пароли";
 
+/* Navigation title when creating a new saved login from password management */
+"autofill.managePasswords.passwordDetail.addCredentialTitle" = "Добавить пароль";
+
+/* Alert message warning the user that deleting the password will remove it from their sync chain and device */
+"autofill.managePasswords.passwordDetail.deleteConfirmMessage" = "Этот пароль будет удалён из вашей Sync Chain и с вашего устройства.";
+
+/* Placeholder for the password field when adding or editing a login */
+"autofill.managePasswords.passwordDetail.inputPasswordPlaceholder" = "Введите пароль";
+
+/* Reveal password label */
+"autofill.managePasswords.passwordDetail.revealPassword" = "Показать";
+
 /* Prompt that is diplayed in the search bar of the Manage Passwords list screen */
 "autofill.managePasswords.searchWebsitesPrompt" = "Поиск сайтов";
 
@@ -112,20 +112,17 @@
 /* Settings autofill section title */
 "autofill.settings.title" = "Автозаполнение";
 
-/* This is a title for a setting toggle that enables/disables auto-redirect of Google's AMP (Accelerated Mobile Page) pages to the original (non-AMP) pages. The text 'AMP' is not to be translated. */
-"AutoRedirectAMPPages" = "Автоматически обходить AMP-страницы";
+/* A subtitle that appears in the dynamic island when a download is continuing while Brave is backgrounded. The %@'s are replaced with the current downloaded amount (e.g. '20MB') */
+"backgroundDownloadingSubtitle" = "%@";
 
-/* This is a description for a setting toggle that enables/disables auto-redirect of Google's AMP (Accelerated Mobile Page) pages to the original (non-AMP) pages. The text 'AMP' and 'Accelerated Mobile Page' is not to be translated. */
-"AutoRedirectAMPPagesDescription" = "Всегда использовать URL исходной страницы, а не AMP-страницы Google";
+/* A subtitle that appears in the dynamic island when a download is continuing while Brave is backgrounded. The %@'s are replaced with a progress and a file size. E.g. '1MB of 20MB' */
+"backgroundDownloadingSubtitleWithExpectedSize" = "%1$@ из %2$@";
 
-/* This is a title for a setting toggle that enables/disables auto-redirection of tracking pages (Debouncing). Debouncing skips certain intermediate tracker pages and goes directly to the target without the intermediate tracker page. */
-"AutoRedirectTrackingURLs" = "Автоматически перенаправлять URL-адреса отслеживания";
+/* A title that appears in the dynamic island when a download is continuing while Brave is backgrounded. %lld is replaced with the number of active downloads */
+"backgroundDownloadingTitleMultiDownload" = "Скачивание %lld файлов";
 
-/* This is a description for a setting toggle that enables/disables auto-redirect of tracking URLs (i.e. Debouncing). */
-"AutoRedirectTrackingURLsDescription" = "Включить поддержку обхода URL-адресов отслеживания верхнего уровня";
-
-/* cookie settings option */
-"Block3rdPartyCookies" = "Блокировать сторонние файлы cookie";
+/* A title that appears in the dynamic island when a download is continuing while Brave is backgrounded. %@ is replaced with a file name */
+"backgroundDownloadingTitleSingleDownload" = "Скачивается «%@»";
 
 /* Title for setting to block all website cookies. */
 "BlockAllCookies" = "Блокировать все файлы cookie";
@@ -142,29 +139,11 @@
 /* Message of alert displayed to user when block all cookie operation fails */
 "BlockAllCookiesFailedAlertMsg" = "Не удалось применить параметр. Повторите попытку.";
 
-/* A title for a setting that enables cookie consent notices */
-"BlockCookieConsentNotices" = "Блокировка уведомлений о согласии на использование файлов cookie";
-
-/* title for section showing page blocking statistics */
-"BlockingMonitor" = " Статистика блокировок";
-
 /* Setting to enable popup blocking */
 "BlockPopups" = "Блокировать всплывающие окна";
 
-/* No comment provided by engineer. */
-"BlockScripts" = "Блокировать скрипты";
-
-/* No comment provided by engineer. */
-"BlockScriptsDescription" = "Блокирует JavaScript (это может нарушать работу сайтов).";
-
 /* Action item title of long press for Adding Bookmark for All Tabs in Tab List - The parameter indicates the number of tabs like Add Bookmark for 5 Tabs */
 "BookmarkAllTabsTitle" = "Добавить закладку для вкладок (%lld)";
-
-/* Bookmark Folder Section Title */
-"BookmarkFolder" = "Папка закладок";
-
-/* Bookmark Info Section Title */
-"BookmarkInfo" = "Сведения";
 
 /* Title for root level bookmarks cell */
 "BookmarkRootLevelCellTitle" = "Закладки";
@@ -221,49 +200,10 @@
 "braveSearchPromotion.braveSearchPromotionBannerDismissButtonTitle" = "Отклонить";
 
 /* No comment provided by engineer. */
-"BraveShieldsAdvancedControls" = "Дополнительные настройки";
-
-/* No comment provided by engineer. */
 "BraveShieldsAndPrivacy" = "Защита Brave и конфиденциальность";
 
 /* No comment provided by engineer. */
 "BraveShieldsAndPrivacyTitle" = "Защита и конфиденциальность";
-
-/* The number of ads and trackers blocked will be next to this */
-"BraveShieldsBlockedCountLabel" = "Заблокированные рекламные объявления и вредоносные элементы";
-
-/* What the screen reader will read out when the user has VoiceOver on and taps on the question-mark info button on the shields panel */
-"BraveShieldsBlockedInfoButtonAccessibilityLabel" = "Подробнее…";
-
-/* No comment provided by engineer. */
-"BraveShieldsGlobalChangeButton" = "Изменить общие настройки Shields по умолчанию";
-
-/* No comment provided by engineer. */
-"BraveShieldsGlobalControls" = "Общие настройки";
-
-/* Shields panel toggle label that would save webcompat report contact info data when enabled. */
-"BraveShieldsSaveContactInfo" = "Сохранять контактную информацию для будущих отчетов об ошибках на сайте";
-
-/* Description for shields panel toggle label that would save webcompat report contact info data when enabled. */
-"BraveShieldsSaveContactInfoDescription" = "Если вы предоставите контактную информацию, она будет сохранена для будущих отчетов";
-
-/* No comment provided by engineer. */
-"BraveShieldsSiteBroken" = "Проблемы с сайтом? Попробуйте выключить щиты.";
-
-/* Context: 'Brave Shields Up' or 'Brave Shields Down' */
-"BraveShieldsStatusTitle" = "Защита Brave";
-
-/* Context: The 'Down' in 'Brave Shields Down' */
-"BraveShieldsStatusValueDown" = "выкл";
-
-/* Context: The 'Up' in 'Brave Shields Up' */
-"BraveShieldsStatusValueUp" = "вкл";
-
-/* The accessibility hint spoken when focused on the main shields toggle */
-"BraveShieldsToggleHint" = "Brave Shields: чтобы переключить, нажмите дважды";
-
-/* The name of the feature */
-"bravetalk.braveTalkTitle" = "Brave Разговоры";
 
 /* Title for the button that allows you go to the language selection screen, to select a language you want to translate to/from. */
 "BraveTranslate.languageSelectionButtonTitle" = "Выбрать язык";
@@ -451,14 +391,8 @@
 /* Section title in settings panel */
 "ClearPrivateData" = "Удалить личные данные";
 
-/* The cancel button when confirming clear private data. */
-"ClearPrivateDataAlertCancelButtonTitle" = "Отмена";
-
 /* No comment provided by engineer. */
 "ClearPrivateDataAlertMessage" = "Вы уверены?";
-
-/* The button that clears private data. */
-"ClearPrivateDataAlertOkButtonTitle" = "OK";
 
 /* No comment provided by engineer. */
 "ClearPrivateDataAlertTitle" = "Удаление данных";
@@ -477,9 +411,6 @@
 
 /* The confirmation button that clears history even when Sync is connected. */
 "ClearSyncedHistoryAlertOkButtoTitle" = "OK";
-
-/* Client is in an invalid state which caused the error */
-"clientErrorMessage" = "Ошибка браузера";
 
 /* Button title to close a menu. */
 "Close" = "Закрыть";
@@ -517,17 +448,11 @@
 /* A menu option available when long pressing on a link which allows you to copy a clean version of the url which strips out some query parameters. */
 "CopyCleanLink" = "Копировать чистую ссылку";
 
-/* Context menu item for copying an image to the clipboard */
-"CopyImageActionTitle" = "Скопировать изображение";
-
 /* Context menu item for copying a link URL to the clipboard */
 "CopyLinkActionTitle" = "Скопировать ссылку";
 
 /* Copy Tabs info to clipboard action sheet action. */
 "copyTabsDebugToClipboard" = "Скопировать сведения о вкладках";
-
-/* Copy rewards internals info for support */
-"CopyWalletSupportInfo" = "Скопировать информацию для службы поддержки";
 
 /* Create PDF share action. */
 "CreatePDF" = "Создать PDF";
@@ -540,9 +465,6 @@
 
 /* Label explaining how to add search engine. */
 "customSearchEngine.addEngineDescription" = "Введите URL поисковой системы и смените запрос на %1$s.\nПример: https://youtube.com/search?q=%2$s.\nЕсли ресурс поддерживает OpenSearch, можно воспользоваться автодобавлением.";
-
-/* Button title for Auto Add in header */
-"customSearchEngine.autoAddTitle" = "Добавить автоматически";
 
 /* A title explaining that an error shown while adding custom search engine */
 "customSearchEngine.customSearchEngineAddErrorTitle" = "Ошибка при добавлении пользовательской поисковой системы";
@@ -614,7 +536,7 @@
 "defaultBrowserCallout.introPrimaryText" = "Для безопасности открывайте ссылки с помощью Brave";
 
 /* Secondary text on default browser popup. */
-"defaultBrowserCallout.introSecondaryText" = "Brave Shields блокирует трекеры & рекламу, сохраняет данные и экономит ваше время на каждом посещаемом вами сайте";
+"defaultBrowserCallout.introSecondaryText" = "Brave Shields блокирует трекеры и рекламу, сохраняет данные и экономит ваше время на каждом посещаемом вами сайте";
 
 /* Tertiary text on default browser popup screen */
 "defaultBrowserCallout.introTertiaryText" = "Откройте настройки, нажмите «Браузерное приложение по умолчанию» и выберите Brave.";
@@ -624,12 +546,6 @@
 
 /* Notification title to promote setting Brave app as default browser */
 "defaultBrowserCallout.notificationTitle" = "Brave защитит вас в интернете";
-
-/* No comment provided by engineer. */
-"defaultBrowserCalloutCloseAccesabilityLabel" = "Закрыть сообщение о браузере по умолчанию";
-
-/* Name for default Brave theme. */
-"defaultThemeName" = "По умолчанию";
 
 /* No comment provided by engineer. */
 "Delete" = "Удалить";
@@ -685,9 +601,6 @@
 /* Title for downloads menu item */
 "DownloadsMenuItem" = "Загрузки";
 
-/* Title for when a user has nothing downloaded onto their device, and the list is empty. */
-"DownloadsPanelEmptyStateTitle" = "Здесь будут показаны скачанные вами файлы";
-
 /* Action item title of long press for Opening the existing - active Tab url in a new Tab */
 "DuplicateActiveTab" = "Дублировать активную вкладку";
 
@@ -718,53 +631,32 @@
 /* Accessibility Title for the button that edits the quick-search engines list. */
 "EditQuickSearchEnginesAccessibilityTitle" = "Редактирование систем быстрого поиска";
 
+/* The message on an alert presented to the user after the app crashes */
+"EnableCrashReporterAlertMessage" = "Если у вас произойдет сбой или зависание, Brave может автоматически отправлять анонимные диагностические отчеты для устранения проблемы. Вы всегда можете отключить эту функцию позже в настройках.";
+
+/* The title on an alert presented to the user after the app crashes */
+"EnableCrashReporterAlertTitle" = "Включить автоматические отчеты о сбоях";
+
+/* The confirmation button title on an alert presented to the user after the app crashes which will enable crash reporting */
+"EnableCrashReporterConfirmButtonTitle" = "Включить";
+
+/* The button title on an alert presented to the user after the app crashes that ignores the alert */
+"EnableCrashReporterDenyButtonTitle" = "Не сейчас";
+
 /* Describes whether or not the feature that allows the user to pull down from the top of a web page a certain amount before it triggers a page refresh */
 "enablePullToRefresh" = "Включить функцию «Потяните, чтобы обновить»";
 
 /* Description for new folder popup */
 "EnterFolderName" = "Введите название папки";
 
-/* Additional warning text when clicking the Advanced button on error pages. %@ is a placeholder, do not localize it. Do not localize <br />. */
-"ErrorPagesAdvancedErrorPinningDetails" = "%1$@ обычно использует шифрование для защиты вашей информации. Когда Brave попытался подключиться к %2$@ в этот раз, сайт прислал в ответ необычные и неправильные учетные данные. Такое может произойти, когда злоумышленник пытается выдать себя за %3$@, или экран входа в систему Wi-Fi прервал соединение. Ваша информация по-прежнему в безопасности, потому что Brave прервал соединение до того, как произошел обмен данными.<br />Вы не можете прямо сейчас посетить %4$@ , потому что сайт использует привязку сертификатов. Сетевые ошибки и атаки обычно носят временный характер, так что эта страница наверняка заработает позже.";
+/* Button to exclude a topsite url from the most visited list */
+"ExcludeMostVisitedSite" = "Удалить";
 
-/* Additional warning text when clicking the Advanced button on error pages */
-"ErrorPagesAdvancedWarningDetails" = "Сервер не может подтвердить связь с доменом %@. Сертификат безопасности сайта не является доверенным в операционной системе устройства. Возможно, сервер настроен неправильно или кто-то пытается перехватить ваши данные.";
+/* Message for the alert shown before excluding a site from the most visited list */
+"ExcludeMostVisitedSiteAlertMessage" = "Этот сайт не будет отображаться в списке часто посещаемых, но не будет удален из вашей истории.";
 
-/* Warning text when clicking the Advanced button on error pages */
-"ErrorPagesAdvancedWarningTitle" = "Злоумышленники могут пытаться похитить информацию с сайта %@ (например, пароли, сообщения или данные банковских карт).";
-
-/* Label for button to go back from the error page */
-"ErrorPagesBackToSafetyButton" = "Назад";
-
-/* Title on the certificate error page */
-"ErrorPagesCertErrorTitle" = "Этот сайт не может обеспечить безопасное соединение";
-
-/* Title on the certificate error page */
-"ErrorPagesCertWarningTitle" = "Подключение не защищено";
-
-/* Label for button to hide advanced actions on the error page */
-"ErrorPagesHideDetailsButton" = "Скрыть";
-
-/* Label for learn more link on error page */
-"ErrorPagesLearnMoreButton" = "Подробнее…";
-
-/* Label for button to perform advanced actions on the error page */
-"ErrorPagesMoreDetailsButton" = "Подробные сведения";
-
-/* Title of the No Internet error page */
-"ErrorPagesNoInternetTitle" = "Нет подключения к Интернету";
-
-/* Text telling the user to Try: The following list of things */
-"ErrorPagesNoInternetTry" = "Вы не в Сети. Попробуйте выполнить следующие действия:";
-
-/* List of things to try when internet is not working */
-"ErrorPagesNoInternetTryItem1" = "Проверьте сетевые кабели, модем и маршрутизатор.";
-
-/* List of things to try when internet is not working */
-"ErrorPagesNoInternetTryItem2" = "Подключитесь к сети Wi-Fi еще раз.";
-
-/* Button label to temporarily continue to the site from the certificate error page */
-"ErrorPagesProceedAnywayButton" = "Перейти на сайт %@ (небезопасно)";
+/* Title for the alert shown before excluding a site from the most visited list */
+"ExcludeMostVisitedSiteAlertTitle" = "Удалить из часто посещаемых?";
 
 /* %@ will launch an external application */
 "ExternalAppURLAlertMessage" = "%@ запустит внешнее приложение";
@@ -790,38 +682,14 @@
 /* Share action title */
 "FindInPage" = "Найти на странице";
 
-/* Done button in Find in Page Toolbar. */
-"FindInPageDoneButtonAccessibilityLabel" = "Готово";
-
 /* Find `search query` */
 "FindInPageFormat" = "Найти ";
-
-/* Accessibility label for next result button in Find in Page Toolbar. */
-"FindInPageNextResultButtonAccessibilityLabel" = "Следующий результат";
-
-/* Accessibility label for previous result button in Find in Page Toolbar. */
-"FindInPagePreviousResultButtonAccessibilityLabel" = "Предыдущий результат";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "findInPageTitle" = "Найти на странице";
 
-/* Label to display in the Discoverability overlay for keyboard shortcuts */
-"findNextTitle" = "Далее";
-
 /* Section header for find in page option */
 "FindOnPageSectionHeader" = "На этой странице";
-
-/* Label to display in the Discoverability overlay for keyboard shortcuts */
-"findPreviousTitle" = "Назад";
-
-/* individual blocking statistic title */
-"FingerprintingMethods" = "Методы идентификации";
-
-/* No comment provided by engineer. */
-"FingerprintingProtection" = "Блокировать идентификацию";
-
-/* No comment provided by engineer. */
-"FingerprintingProtectionDescription" = "Усложняет для сайтов определение отличительных характеристик вашего устройства.";
 
 /* Setting to follow universal links */
 "FollowUniversalLinks" = "Разрешить открывать ссылки во внешних приложениях";
@@ -846,9 +714,6 @@
 
 /* Hides the rewards icon */
 "HideRewardsIcon" = "Скрыть значок Brave Rewards";
-
-/* Hide the rewards icon explination. */
-"HideRewardsIconSubtitle" = "Скрывает значок Brave Rewards, если сервис Brave Rewards не включен";
 
 /* Title for history menu item */
 "HistortMenuItem" = "История";
@@ -889,23 +754,11 @@
 /* No comment provided by engineer. */
 "Home" = "Главная страница";
 
-/* No comment provided by engineer. */
-"HTTPSEverywhere" = "Переведите подключения на HTTPS";
-
-/* No comment provided by engineer. */
-"HTTPSEverywhereDescription" = "Использовать для подключения к сайтам защищенный протокол HTTPS, а не HTTP (когда это возможно).";
-
-/* individual blocking statistic title */
-"HTTPSUpgrades" = "Смена HTTP на HTTPS";
-
 /* Title of the button in settings where the user can import browsing data from other browsers. */
 "importBrowsingDataSettingsMenuTitle" = "Импорт данных просмотра";
 
-/* title for per-site shield toggles */
-"IndividualControls" = "Индивидуальные настройки";
-
-/* Error message if details don't have the right type or values */
-"invalidDetailsMessage" = "Неверный формат платежных данных";
+/* Title of a JavaScript alert, confirm, or prompt dialog shown by an embedded frame that has no displayable origin, such as a sandboxed iframe */
+"JavaScriptDialogEmbeddedPageTitle" = "Встроенная страница на этой странице";
 
 /* History tableview section header */
 "LastMonth" = "За месяц";
@@ -918,6 +771,9 @@
 
 /* Title for Brave Leo menu item. Brave Leo is the name of a product and should not be translated */
 "LeoMenuItem" = "Leo";
+
+/* Title for Brave Leo voice input menu item. Brave Leo is the name of a product and should not be translated */
+"LeoVoiceInputMenuItem" = "Голосовой ввод Leo";
 
 /* The message displayed in alert when a login entry deleted */
 "login.loginEntryDeleteAlertMessage" = "Сохраненные учетные данные будут удалены навсегда.";
@@ -947,7 +803,7 @@
 "login.loginListEmptyScreenTitle" = "Учетные данные не найдены";
 
 /* Title for navigation bar of the login list screen */
-"login.loginListNavigationTitle" = "Логины & пароли";
+"login.loginListNavigationTitle" = "Логины и пароли";
 
 /* The header title displayed over the never saved login list entry */
 "login.loginListNeverSavedHeaderTitle" = "Сайты, пароли для которых не сохраняются";
@@ -957,30 +813,6 @@
 
 /* The text for placeholder inside search bar in login list */
 "login.loginListSearchBarPlaceHolderTitle" = "Укажите запрос";
-
-/* Footer label describing when the current login was last modified with the timestamp as the parameter. */
-"LoginDetailLastModifiedCellFormatTitle" = "Последнее изменение: %@";
-
-/* Label displayed above the password row in Login Detail View. */
-"LoginDetailPasswordCellTitle" = "пароль";
-
-/* Label displayed above the username row in Login Detail View. */
-"LoginDetailUsernameCellTitle" = "имя пользователя";
-
-/* Label displayed above the website row in Login Detail View. */
-"LoginDetailWebsiteCellTitle" = "сайт";
-
-/* Label for the button used to deselect all logins. */
-"LoginListDeselectAllButtonTitle" = "Отменить выбор";
-
-/* Label displayed when no logins are found after searching. */
-"LoginListNoLoginTitle" = "Учетные данные не найдены";
-
-/* Title for Logins List View screen. */
-"LoginListScreenTitle" = "Учетные данные";
-
-/* Label for the button used to select all logins. */
-"LoginListSelectAllButtonTitle" = "Выбрать все";
 
 /* Setting to allow media to play in the background */
 "MediaAutoBackgrounding" = "Разрешить фоновое аудио";
@@ -996,15 +828,6 @@
 
 /* Reveal password text selection menu item */
 "MenuItemRevealPasswordTitle" = "Показать";
-
-/* Abbreviation for 'Month', use full word' Month' if this word can't be shortened in your language */
-"monthAbbreviation" = "мес.";
-
-/* No comment provided by engineer. */
-"MyFirstAdBody" = "Коснитесь здесь, чтобы узнать больше.";
-
-/* No comment provided by engineer. */
-"MyFirstAdTitle" = "Это ваше первое объявление в Brave!";
 
 /* Bookmark title / Device name */
 "Name" = "Название";
@@ -1081,9 +904,6 @@
 /* No comment provided by engineer. */
 "ntp.learnMoreAboutSI" = "Подробнее о спонсорских изображениях…";
 
-/* A setting to enable or disable the device's keyboard from opening automatically when creating a new tab. */
-"ntp.settingsAutoOpenKeyboard" = "Автоматически открывать клавиатуру";
-
 /* A setting to enable or disable background on the NTP screen. */
 "ntp.settingsBackgroundImages" = "Фон";
 
@@ -1092,9 +912,6 @@
 
 /* A selection to let the users only see a set of predefined, default images on the background of the app. */
 "ntp.settingsDefaultImagesOnly" = "Изображения по умолчанию";
-
-/* A selection to let the users see sponsored image and video backgrounds when opening a new tab. */
-"ntp.settingsSponsoredImagesAndVideosSelection" = "Спонсированные изображения & видео";
 
 /* A selection to let the users see sponsored image backgrounds when opening a new tab. */
 "ntp.settingsSponsoredImagesSelection" = "Спонсорские изображения";
@@ -1108,56 +925,23 @@
 /* No comment provided by engineer. */
 "ntp.sponsoredImageDescription" = "Просматривая это спонсорское изображение, вы поддерживаете издателей и создателей контента.";
 
+/* The title of a picker for user to pick which type of topsites to show in NTP */
+"ntp.topsites" = "Топ-сайты";
+
+/* Favorites type of topsites. Selection means NTP will display favorites tiles if there is any. */
+"ntp.topsitesTypeFavorites" = "Избранное";
+
+/* MostVisited type of topsites. Selection means NTP will display most visited tiles if there is any. */
+"ntp.topsitesTypeMostVisited" = "Часто посещаемый";
+
+/* None type of topsites. Selection means there won't be any topsites tiles in NTP */
+"ntp.topsitesTypeNone" = "Нет";
+
 /* The placeholder says 'Terms of Service'. So full sentence goes like: 'By turning Rewards, you agree to the Terms of Service'. */
 "ntp.turnRewardsTos" = "Включая Brave Rewards, вы принимаете";
 
-/* Message when opting into brave Ads when region becomes available */
-"OBAdsOptInMessage" = "Зарабатывайте баллы и вознаграждайте авторов контента, пользуясь браузером.";
-
-/* Message when opting into brave Ads when region becomes available */
-"OBAdsOptInMessageJapan" = "Зарабатывайте баллы и вознаграждайте авторов контента, пользуясь браузером.";
-
-/* Title when opting into brave Ads when region becomes available */
-"OBAdsOptInTitle" = "Встречайте Brave Ads!";
-
-/* Title for ads onboarding screen */
-"OBAdsTitle" = "Brave покажет вам первую рекламу через";
-
-/* Title for when the user completes onboarding */
-"OBCompleteTitle" = "Теперь все готово.";
-
-/* Button to show information on how to enable ads */
-"OBDidntSeeAdButton" = "Реклама не отобразилась";
-
-/* A generic error body for onboarding */
-"OBErrorDetails" = "При создании кошелька произошла ошибка. Пожалуйста, попробуйте еще раз";
-
 /* No comment provided by engineer. */
 "OBErrorOkay" = "Хорошо";
-
-/* A generic error title for onboarding */
-"OBErrorTitle" = "Сожалеем";
-
-/* Button to finish onboarding and start using the app. */
-"OBFinishButton" = "Приступить";
-
-/* Button to join Brave Rewards. */
-"OBJoinButton" = "Присоединиться";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentClipboardPermission" = "Разрешить Brave доступ к буферу обмена, чтобы автоматически вставить код реферала";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentDetail" = "Вероятно, вы скачали Brave по пригласительной ссылке. Чтобы определить ее источник, Brave однократно проверит ваш буфер обмена на наличие кода реферала. Никакие другие данные проверяться или передаваться не будут. Если вы не предоставите разрешение, пользователь, пригласивший вас, не получит вознаграждения от Brave.";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentNoButton" = "Запретить проверку";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentTitle" = "Анонимная проверка кода реферала";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentYesButton" = "Разрешить однократную проверку буфера обмена";
 
 /* Detail text for rewards agreement onboarding screen */
 "OBRewardsAgreementDetail" = "Нажимая «Да», вы принимаете";
@@ -1174,32 +958,8 @@
 /* Detail text for rewards onboarding screen */
 "OBRewardsDetail" = "Подключив функцию «Brave Реклама», которая не нарушает конфиденциальность ваших данных, вы сможете поддерживать создателей контента и издателей за счет просмотра объявлений.";
 
-/* Detail text for rewards onboarding screen */
-"OBRewardsDetailInAdRegion" = "Зарабатывайте баллы и вознаграждайте авторов контента, пользуясь браузером.";
-
 /* Detail text for rewards agreement onboarding screen */
 "OBRewardsPrivacyPolicyDetailLink" = "Политика конфиденциальности";
-
-/* Title for rewards onboarding screen */
-"OBRewardsTitle" = "Brave Награды";
-
-/* Save button to save current selection */
-"OBSaveButton" = "Сохранить";
-
-/* Detail text for search engine onboarding screen */
-"OBSearchEngineDetail" = "Выберите поисковую систему по умолчанию";
-
-/* Title for search engine onboarding screen */
-"OBSearchEngineTitle" = "Добро пожаловать в Brave!";
-
-/* Detail text for shields onboarding screen */
-"OBShieldsDetail" = "Блокируйте трекеры, отслеживающие ваши действия в Интернете.";
-
-/* Title for shields onboarding screen */
-"OBShieldsTitle" = "Защита Brave";
-
-/* Button to show the Brave Rewards Ads. */
-"OBShowMeButton" = "Показать";
 
 /* Button to show Brave Rewards. */
 "OBTurnOnButton" = "Начать";
@@ -1234,20 +994,11 @@
 /* Context menu item for opening all folder bookmarks */
 "OpenAllBookmarks" = "Открыть все (%i)";
 
-/* Button title for opening the Brave Rewards panel to settings */
-"OpenBraveRewardsSettings" = "Открыть настройки Brave Rewards";
-
 /* Error description when there is an error while navigating to Files App */
 "OpenDownloadsFolderErrorDescription" = "Не удалось открыть папку «Загрузки» в приложении «Файлы».";
 
-/* This will be used to indicate which website is calling the action. %s will replace the name of the website for instance: 'google.com says:' */
-"openExternalAppURLHost" = "Сообщение сайта %@:";
-
 /* This will be used to indicate which website is calling the action. %@ will replace the name of the website for instance: 'Allow google.com to switch apps?' */
 "openExternalAppURLTitle" = "Разрешить %@ переключать приложения?";
-
-/* Context menu for opening image in new tab */
-"OpenImageInNewTab" = "Открыть изображение в новой вкладке";
 
 /* Context menu item for opening a link in a new private browsing window */
 "OpenInNewPrivateWindowTitle" = "Открыть в новом приватном окне";
@@ -1384,12 +1135,6 @@
 /* Section name for other privacy settings */
 "OtherPrivacySettingsSection" = "Другие настройки конфиденциальности";
 
-/* Section name for other settings. */
-"OtherSettingsSection" = "Другие настройки";
-
-/* A button to proceed with the rest of the user onboarding after they see the P3A introduction. It means to continue browsing or continue with the rest of the onboarding */
-"p3a.continue" = "Далее";
-
 /* A subtitle shown on the setting that toggles analytics on Brave. */
 "p3a.settingSubtitle" = "Эти анонимные сведения помогают Brave оценивать, как используются определенные функции, и улучшать работу браузера.";
 
@@ -1420,12 +1165,6 @@
 /* Title for the section for the global/default zoom level */
 "pagezoom.settings.defaultZoomLevelSectionTitle" = "Масштаб страницы по умолчанию";
 
-/* Description for the empty Web-Page zoom view */
-"pagezoom.settings.emptyWebsitesDescription" = "Если масштаб для сайта изменится, сайт появится в этом списке. Сейчас все сайты просматриваются в масштабе по умолчанию.";
-
-/* Title for the empty Web-Page zoom view */
-"pagezoom.settings.emptyWebsitesTitle" = "Нет добавленных сайтов";
-
 /* Title for the section for the Web-Page zoom level of other websites */
 "pagezoom.settings.otherWebsitesZoomLevelSectionTitle" = "Все остальные сайты";
 
@@ -1450,12 +1189,6 @@
 /* Setting to allow the app to restore private browsing tabs */
 "PersistentPrivateBrowsing" = "Постоянный приватный режим";
 
-/* Persistent private browsing alert message to existing users */
-"PersistentPrivateBrowsingAlertMessage" = "Если вы закроете приложение и откроете его снова, Brave восстановит вкладки, открытые в приватном режиме";
-
-/* Persistent private browsing alert title to existing users */
-"PersistentPrivateBrowsingAlertTitle" = "Восстановить приватные вкладки";
-
 /* Label that says who took a photograph that will be displayed to the user. '%@' is a placeholder and will include be a specific person's name, example 'Bill Gates'. */
 "PhotoBy" = "Автор фото: %@";
 
@@ -1470,12 +1203,6 @@
 
 /* The title of the screen in CarPlay that contains all the audio/playback options */
 "playlist.carplayOptionsScreenTitle" = "Параметры воспроизведения";
-
-/* The already disabled button title with instructions telling the user they can tap it to enable playback. */
-"playlist.carplayRestartPlaybackButtonStateDisabled" = "Воспроизведение с начала отключено. Нажмите, чтобы включить.";
-
-/* The already enabled button title with instructions telling the user they can tap it to disable playback. */
-"playlist.carplayRestartPlaybackButtonStateEnabled" = "Воспроизведение с начала включено. Нажмите, чтобы отключить.";
 
 /* The description of the checkbox that allows the user to restart audio/video playback */
 "playlist.carplayRestartPlaybackOptionDetailsTitle" = "Включите автоматическое воспроизведение аудио и видео с начала или с того места, где вы остановились.";
@@ -1497,12 +1224,6 @@
 
 /* The title for the alert that shows up when an item is expired */
 "playList.expiredAlertTitle" = "Время ожидания для видео истекло";
-
-/* Number of items in the playlsit folder. Example: '10 items' */
-"playlist.folderItemCountPlural" = "Объектов: %d";
-
-/* Title for when there's a single item inside of a folder */
-"playlist.foldersCountSingular" = "Объектов: %d";
 
 /* Description for load resources error alert */
 "playList.loadResourcesErrorAlertDescription" = "При загрузке этого ресурса произошла ошибка.";
@@ -1534,7 +1255,7 @@
 /* Title for the Playlist Settings Option for Enable/Disable Auto-Play */
 "playlist.playlistAutoPlaySettingsOptionTitle" = "Автовоспроизведение";
 
-/* Auto Download turn Off Option */
+/* Auto Cache turn Off Option */
 "playlist.playlistAutoSaveOptionOff" = "ВЫКЛ";
 
 /* Auto Save turn On Option */
@@ -1543,10 +1264,10 @@
 /* Option Text for Auto Save Only Wi-Fi Option */
 "playlist.playlistAutoSaveOptionOnlyWifi" = "Только по Wi-Fi";
 
-/* Description for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi) */
-"playlist.playlistAutoSaveSettingsDescription" = "Сохраненные файлы занимают место в хранилище устройства. Кроме того, при скачивании аудио и видео может использоваться мобильный интернет.";
+/* Description for the Playlist Settings Option for Auto Caching media (Off/On/Only Wi-fi) */
+"playlist.playlistAutoSaveSettingsDescription" = "Кэширование видео- и аудиофайлов может расходовать как мобильный трафик, так и место в хранилище на вашем устройстве";
 
-/* Footer Text for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi)) */
+/* Footer Text for the Playlist Settings Option for media Auto Cache (Off/On/Only Wi-fi)) */
 "playlist.playlistAutoSaveSettingsFooterText" = "Как только вы откроете контент в плейлисте, эта опция сохранит открытые элементы плейлиста на вашем устройстве, чтобы воспроизвести их без подключения к Интернету.";
 
 /* Title for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi) */
@@ -1556,7 +1277,7 @@
 "playlist.playlistDiskSpaceAddAnywayButtonTitle" = "Добавить в любом случае";
 
 /* When the user's disk space is almost full */
-"playlist.playlistDiskSpaceWarningMessage" = "На вашем устройстве заканчивается место. Добавление этого видео в Плейлист может не удаться или повлиять на другие загрузки.";
+"playlist.playlistDiskSpaceWarningMessage" = "На вашем устройстве заканчивается место. Добавление этого видео в Плейлист может не удаться или повлиять на другие кэшированные видео.";
 
 /* When the user's disk space is almost full */
 "playlist.playlistDiskSpaceWarningTitle" = "Хранилище почти заполнено";
@@ -1567,20 +1288,17 @@
 /* Title for the Playlist Settings Option for long press gesture */
 "playlist.playlistLongPressSettingsOptionTitle" = "Включить долгое нажатие";
 
-/* Text for Playlist Media & Offline Data Toggle while clearing the offline data storage in settings */
-"playlist.playlistMediaAndOfflineDataToggleOption" = "Медиа плейлист & оффлайн-данные";
-
-/* Text for Playlist Offline Data Toggle while clearing the offline data storage in settings */
-"playlist.playlistOfflineDataToggleOption" = "Офлайн-данные плейлиста";
+/* Text for Playlist Data Toggle for clearing the cache in settings */
+"playlist.playlistOfflineDataToggleOption" = "Данные Плейлиста";
 
 /* Title of a button displayed when first adding some media to Playlist. Its shown next to the name of a folder that the item is recently added to to imply that you are changing the folder it was saved to */
 "playlist.playlistPopoverChangeFoldersButtonTitle" = "Изменить";
 
-/* The title for the alert that shows up when removing all videos and their offline mode storage. */
+/* The title for the alert that shows up when removing all playlist data. */
 "playList.playlistResetAlertTitle" = "Сброс";
 
 /* Footer Text for the Playlist Settings Option for resetting Playlist. */
-"playlist.playlistResetPlaylistOptionFooterText" = "Этот параметр позволяет удалить все видео из плейлиста и очистить офлайн-хранилище.";
+"playlist.playlistResetPlaylistOptionFooterText" = "Эта опция удалит все данные Плейлиста.";
 
 /* Title Playlist (used for back button, and playlist settings) */
 "playList.playListSettingTitle" = "Brave Плейлист";
@@ -1591,7 +1309,7 @@
 /* Title for the Playlist Settings Option for Enable/Disable ability to start playing from the point where user last left-off */
 "playlist.playlistStartPlaybackSettingsOptionTitle" = "Запоминание позиции в плейлисте";
 
-/* Title for removing offline mode storage */
+/* Title for removing cached media from the playlist */
 "playList.removeActionButtonTitle" = "Удалить";
 
 /* A message shown when the user removes media from the playlist. '%@' will be replaced by the folder it was added to. Example: 'Removed from Play Later' */
@@ -1611,9 +1329,6 @@
 
 /* The title for the toast that shows up on a page containing a playlist item */
 "playList.toastAddToPlaylistTitle" = "Добавить в плейлист";
-
-/* The title for the toast that shows up on a page when an item that has already been added, was updated. */
-"playList.toastExitingItemPlaylistTitle" = "Посмотреть в плейлисте Brave";
 
 /* A button title that when tapped will re-add the media item (undo the removal) that the user recently removed. */
 "playList.undoRemoveButtonTitle" = "Отменить";
@@ -1642,17 +1357,8 @@
 /* The title of the screen to create a new folder */
 "playlistFolders.newFolderScreenTitle" = "Новый плейлист";
 
-/* The sub-title of the folder. Example: This folder contains 10 Items. This folder contains 3 Items. */
-"playlistFolders.subtitleItemCount" = "Объектов: %lld.";
-
-/* The sub-title of the folder. Example: This folder contains ONE item. This folder contains 1 Item. */
-"playlistFolders.subtitleItemSingleCount" = "1 объект.";
-
 /* The title of a folder when the user enters no name (untitled) */
 "playlistFolders.untitledFolderTitle" = "Плейлист без названия";
-
-/* Description for closing the `Brave Shields` popover menu that is displayed. */
-"PopoverShieldsMenuClose" = "Закрыть меню «Щиты»";
 
 /* Settings privacy section title */
 "Privacy" = "Конфиденциальность";
@@ -1676,13 +1382,13 @@
 "privacyHub.allTimeListTrackersHeaderTitle" = "Вы можете использовать Brave VPN максимум на пяти устройствах Android, iOS и компьютерах. Для этого привяжите подписку App Store к аккаунту Brave.";
 
 /* Header title for a list of websites with ads and trackers. */
-"privacyHub.allTimeListWebsitesHeaderTitle" = "Наиболее часто встречающиеся трекеры & реклама на сайтах, которые ты посещаешь.";
+"privacyHub.allTimeListWebsitesHeaderTitle" = "Наиболее часто встречающиеся трекеры и реклама на сайтах, которые ты посещаешь.";
 
 /* Displays a number of websites on which we blocked trackers, example usage: '23 sites' */
 "privacyHub.allTimeSitesCount" = "Сайтов: %lld";
 
 /* Displays a number of trackers we blocked on a particular website, example usage: '23 trackers & ads' */
-"privacyHub.allTimeTrackersCount" = "%lld трекеры & реклама";
+"privacyHub.allTimeTrackersCount" = "%lld трекеры и реклама";
 
 /* Title under which we display most name of the most blocked tracker or ad. */
 "privacyHub.allTimeTrackerTitle" = "Трекер & Реклама";
@@ -1703,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "Удалить данные центра конфиденциальности";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "Удалить все данные Щита?";
+"privacyHub.clearAllDataPrompt" = "Удалить все данные центра конфиденциальности?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "Скрыть";
@@ -1744,9 +1450,6 @@
 /* Text of a button that opens up a Privacy Reports screen. */
 "privacyHub.onboardingButtonTitle" = "Открыть центр конфиденциальности";
 
-/* The title of the button action which open the privacy hub */
-"privacyHub.openPrivacyHubWidgetActionTitle" = "Открыть центр конфиденциальности";
-
 /* Text of a disclaimer that explains how the data for generating privacy reprots is stored. */
 "privacyHub.privacyReportsDisclaimer" = "Данные центра конфиденциальности хранятся на вашем устройстве и никуда не передаются.";
 
@@ -1759,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "Сайт с наибольшим количеством трекеров";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "Удалить данные центра конфиденциальности";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "В центре конфиденциальности отображаются количественные данные по блокировке, выполненной Щитом. Настройка не влияет на счетчик Щита на новой вкладке. Данные Щита не учитываются при работе в приватных окнах.";
 
@@ -1770,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "Отображение оповещений VPN";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "Сбрасывает количественные данные по блокировке, выполненной Щитом.";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "Удалить данные Щита";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "Защита";
@@ -1814,10 +1514,7 @@
 "PrivacyPolicy" = "Политика конфиденциальности";
 
 /* Private button title */
-"Private" = "Приватный";
-
-/* No comment provided by engineer. */
-"PrivateBrowsing" = "Приватный просмотр";
+"Private" = "Приватные";
 
 /* Setting to keep app in private mode */
 "PrivateBrowsingOnly" = "Только приватный просмотр";
@@ -1825,23 +1522,32 @@
 /* When 'Private Browsing Only' is enabled, we need to alert the user of their normal tabs being destroyed */
 "PrivateBrowsingOnlyWarning" = "В режиме «Приватный просмотр» будут закрыты все открытые вкладки и будет выполнен выход со всех сайтов.";
 
-/* Private tab details */
-"PrivateTabBody" = "Вкладки инкогнито в браузере Brave не сохраняются, но это не дает вам полной анонимности в интернете. Посещаемые здесь сайты не отобразятся в истории браузера, а файлы cookie удалятся сразу после закрытия вкладки. Однако скачанные файлы останутся на устройстве.\nВаш мобильный оператор (или владелец сети Wi-Fi/провайдер VPN) сможет увидеть, какие сайты вы посещали, а у сайтов будет доступ к вашему внешнему IP-адресу, даже если вы открывали их во вкладках инкогнито.";
-
-/* Private tab detail text */
-"PrivateTabDetails" = "Использование приватных вкладок влияет только на то, какую информацию браузер Brave сохраняет на вашем устройстве.\n\nСайты получают ваш IP-адрес автоматически, как только вы заходите на них. Исходя из этого, они часто могут определить ваше примерное местоположение — как правило, на уровне города. Иногда эти данные могут быть более точными. Кроме того, сайты сохраняют всю вводимую вами информацию, например поисковые запросы. При авторизации на сайте им станет известно, что вы являетесь владельцем этой учетной записи. При закрытии приватных вкладок вы автоматически выйдете из аккаунта, так как Brave удалит файлы cookie, необходимые для того, чтобы оставаться в системе.\n\nВаши действия в сети может отслеживать интернет-провайдер. Как правило, это оператор мобильной связи либо владелец сети Wi-Fi или VPN, в зависимости от того, кто предоставляет вам доступ к интернету. Интернет-провайдер сможет увидеть, какие сайты вы посещаете. Если сайты защищены соединением HTTPS, в таком случае можно лишь догадываться о ваших действиях на этих сайтах. Однако если поддерживается только протокол HTTP, интернет-провайдер сможет узнать всё: какие поисковые запросы вы вводили, какие страницы посещали, по каким ссылкам переходили\n\nЕсли работодатель управляет вашим устройством, он также может следить за тем, какие сайты вы посещаете. Даже использование приватных вкладок не поможет скрыть информацию. Те, у кого есть доступ к вашему устройству, могут установить программу, отслеживающую ваши действия — приватные вкладки не помогут и в этом случае.";
-
-/* Private tab information link */
-"PrivateTabLink" = "Подробнее о вкладках инкогнито…";
-
 /* Default engine for private search. */
 "PrivateTabSearch" = "Приватная вкладка";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "Задайте вопрос Leo";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "Изменить быстрый поиск";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "Быстрый поиск";
 
 /* Accessibility text for an icon button which will go back to the previous page in QuickView mode. */
 "quickview.back.accessibility.label" = "Предыдущая страница";
+
+/* Button title to keep opening links in QuickView after the confirmation alert. */
+"quickview.confirmation.alert.keep.button.title" = "Продолжить использовать QuickView";
+
+/* Message of the alert shown the first time a user closes QuickView, explaining the feature and where to change it. */
+"quickview.confirmation.alert.message" = "QuickView позволяет просматривать ссылки, не покидая страницу. Вы можете отключить это в любое время в настройках.";
+
+/* Title of the alert shown the first time a user closes QuickView, asking if they want to keep using it for future links. */
+"quickview.confirmation.alert.title" = "Продолжить открывать ссылки из бесед в режиме быстрого просмотра?";
+
+/* Button title to stop opening links in QuickView after the confirmation alert. */
+"quickview.confirmation.alert.turnOff.button.title" = "Отключить";
 
 /* Accessibility text for an icon button which will go forward to the next page in QuickView mode. */
 "quickview.forward.accessibility.label" = "Следующая страница";
@@ -1879,12 +1585,6 @@
 /* Accessibility label for brightness adjustment slider in Reader Mode display settings */
 "ReaderModeBrightSliderAccessibilityLabel" = "Яркость";
 
-/* Name for display settings button in reader mode. Display in the meaning of presentation, not monitor. */
-"ReaderModeDisplaySettingsButtonTitle" = "Настройки отображения";
-
-/* Error displayed when reader mode cannot be enabled */
-"ReaderModeErrorConvertDisplayText" = "При преобразовании страницы произошла ошибка";
-
 /* Font type setting in the reading view settings */
 "ReaderModeFontButtonSansSerifTitle" = "Без засечек";
 
@@ -1897,15 +1597,6 @@
 /* Accessibility hint for the font type buttons in reader mode display settings */
 "ReaderModeFontTypeButtonAccessibilityHint" = "Изменение типа шрифта.";
 
-/* Message displayed when the reader mode page is loading. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModeLoadingContentDisplayText" = "Загрузка…";
-
-/* Link for going to the non-reader page when the reader view could not be loaded. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModeLoadOriginalLinkText" = "Загрузить исходную страницу";
-
-/* Message displayed when the reader mode page could not be loaded. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModePageCantShowDisplayText" = "Не удалось открыть страницу в режиме чтения.";
-
 /* Title of a bar that show up when you enter reader mode. */
 "readerModeSettingsButton" = "Режим чтения";
 
@@ -1913,7 +1604,7 @@
 "ReaderModeSmallerFontButtonAccessibilityLabel" = "Уменьшить размер шрифта";
 
 /* Button for smaller reader font size. Keep this extremely short! This is shown in the reader mode toolbar. */
-"ReaderModeSmallerFontButtonTitle" = "–";
+"ReaderModeSmallerFontButtonTitle" = "-";
 
 /* Accessibility hint for the color theme setting buttons in reader mode display settings */
 "ReaderModeThemeButtonAccessibilityHint" = "Изменение цветовой темы.";
@@ -1927,14 +1618,8 @@
 /* Title for empty screen Recently Closed Tabs */
 "recently.closed.empty.list.title" = "Недавно закрытых вкладок нет";
 
-/* Open Tab action title */
-"recently.closed.open" = "Открыть";
-
 /* Re-open Last Tab action title */
 "recently.closed.reopen.latest" = "Открыть последнюю закрытую вкладку";
-
-/* Description for alert to ask user for opening last closed tab in list */
-"recently.closed.shake.description" = "Открыть недавно закрытую вкладку?";
 
 /* Action item title of long press for Opening recently closed tab view */
 "recently.closed.title" = "Недавно закрытые вкладки";
@@ -2002,41 +1687,8 @@
 /* Button to remove a favorite */
 "RemoveFavorite" = "Удалить из избранного";
 
-/* No comment provided by engineer. */
-"ReportABrokenSite" = "Сообщить о неисправности сайта";
-
 /* Providers the user an email page where they can submit a but report. */
 "ReportABug" = "Сообщить об ошибке";
-
-/* A label for a text entry field where the user can provide additional details for a web-compatibility report */
-"ReportBrokenAdditionalDetails" = "Дополнительная информация (необязательно)";
-
-/* A label for a text entry field where the user can provide additional details for a web-compatibility report */
-"reportBrokenAdditionalDetailsRequired" = "Дополнительные детали";
-
-/* A label for a drop down where the user provides a category for a web-compatibility report */
-"reportBrokenCategory" = "Какова основная проблема, с которой вы сталкиваетесь?";
-
-/* A label for a text entry field where the user can provide contact details within a web-compatibilty report */
-"ReportBrokenContactMe" = "Как с вами можно связаться (необязательно):";
-
-/* Contact info storing description */
-"ReportBrokenContactMeDescription" = "Если вы предоставите контактную информацию, она будет храниться для отчетов о неработающих сайтах в будущем.";
-
-/* A placeholder for a text entry field within a web-compatibilty report which shows a few suggestions of what the user should enter for their contact contact details (in a 'Contact me at: (optional)' field). */
-"ReportBrokenContactMeSuggestions" = "Адрес электронной почты, Твиттер и т. д.";
-
-/* A placeholder for a drop down where the user provides a category for a web-compatibility report */
-"ReportBrokenPlaceholder" = "Выберите один вариант";
-
-/* First part of the report a broken site copy. After the colon is a new line and then a website address */
-"ReportBrokenSiteBody1" = "Сообщите разработчикам Brave, что этот сайт некорректно работает с системой Brave Shields:";
-
-/* This is the info text that is presented when a user is submitting a web-compatibility report. */
-"ReportBrokenSiteBody2" = "Примечание. В отчете, который вы отправите на серверы Brave, будет указан адрес сайта, версия Brave, настройки Щита, статус VPN и языковые параметры.";
-
-/* No comment provided by engineer. */
-"ReportBrokenSubmitButtonTitle" = "Отправить";
 
 /* A title that appears on a permissions dialog on whether or not the user wants to allow a web page to access their device's camera & microphone. %@ will be replaced with the websites address (for example: "talk.brave.com") */
 "requestCameraAndMicrophonePermissionPrompt" = "%@ запрашивает доступ к камере и микрофону";
@@ -2053,12 +1705,6 @@
 /* A title that appears on a permissions dialog on whether or not the user wants to allow a web page to access their device's microphone. %@ will be replaced with the websites address (for example: "talk.brave.com") */
 "requestMicrophonePermissionPrompt" = "%@ запрашивает доступ к микрофону";
 
-/* Name of folder where restored bookmarks are retrieved */
-"RestoredBookmarksFolderName" = "Восстановленные закладки";
-
-/* Name of folder where restored favorites are retrieved */
-"RestoredFavoritesFolderName" = "Восстановленное избранное";
-
 /* Restore Tabs Affirmative Action */
 "RestoreTabAffirmativeButtonTitle" = "Да";
 
@@ -2070,21 +1716,6 @@
 
 /* Restore Tabs Prompt Title */
 "RestoreTabOnCrashAlertTitle" = "Неожиданное завершение работы";
-
-/* Body for Brave Talk rewards opt-in screen */
-"rewards.braveTalkRewardsOptInBody" = "С Brave Rewards вы можете просматривать рекламу из Brave Ads без замедления работы и отслеживания активности. Ваши данные находятся под надежной защитой. ";
-
-/* Title for Brave Talk rewards opt-in screen button */
-"rewards.braveTalkRewardsOptInButtonTitle" = "Включить Награды";
-
-/* Body for successful Brave Talk rewards opt-in */
-"rewards.braveTalkRewardsOptInSuccessBody" = "Чтобы открыть Brave Talk, нажмите на любое место экрана.";
-
-/* Title for successful Brave Talk rewards opt-in */
-"rewards.braveTalkRewardsOptInSuccessTitle" = "Теперь вам доступны бесплатные звонки";
-
-/* Title for Brave Talk rewards opt-in screen */
-"rewards.braveTalkRewardsOptInTitle" = "Чтобы начать бесплатный вызов, включите Brave Rewards";
 
 /* Displayed when Brave Rewards is disabled */
 "rewards.disabledBody" = "Включите, чтобы поддержать Brave и сообщество BAT";
@@ -2098,8 +1729,14 @@
 /* Displayed in the status container when rewards is enabled but you're not currently supporting any publishers (0 AC count) */
 "rewards.enabledStatusBody" = "Спасибо, что поддерживаете Brave и сообщество BAT!";
 
-/* The placeholders say 'Terms of Service' and 'Privacy Policy'. So full sentence goes like: 'By clicking, you agree to the Terms of Service and Privacy Policy...' */
-"rewards.optInDisclaimer" = "Нажимая кнопку, вы принимаете следующие соглашения: %1$@ и %2$@. Вы можете в любое время изменить настройки.";
+/* Message of a confirmation dialog shown before resetting Brave Rewards */
+"rewards.settingsResetConfirmationMessage" = "При сбросе ваш текущий профиль Награды Brave будет удален, и Награды Brave больше не будут включены.";
+
+/* Title of a confirmation dialog shown before resetting Brave Rewards */
+"rewards.settingsResetConfirmationTitle" = "Сбросить Bознаграждения Brave";
+
+/* Title of a button that resets the user's Brave Rewards profile */
+"rewards.settingsResetTitle" = "Сброс";
 
 /* No comment provided by engineer. */
 "rewards.settingsToggleMessage" = "Вы можете поддержать Brave и сообщество BAT, включив Brave Награды и просматривая Brave Рекламу.";
@@ -2110,80 +1747,11 @@
 /* Displayed under verified publishers */
 "rewards.supportingPublisher" = "Этот автор контента зарегистрирован как Brave Автор.";
 
-/* Displayed next to a number representing the total number of publishers supported */
-"rewards.totalSupportedCount" = "Количество создателей контента, которых вы поддерживаете в этом месяце.";
-
 /* Displayed under unverified publishers */
 "rewards.unverifiedPublisher" = "Этот создатель контента не прошел проверку, поэтому поддержка для него недоступна.";
 
 /* No comment provided by engineer. */
 "RewardsInternalsAmount" = "Сумма";
-
-/* No comment provided by engineer. */
-"RewardsInternalsAnonymous" = "Анонимно";
-
-/* No comment provided by engineer. */
-"RewardsInternalsBalanceInfoHeader" = "Баланс";
-
-/* No comment provided by engineer. */
-"RewardsInternalsClearLogsConfirmation" = "Удалить все журналы вознаграждений Brave Rewards?";
-
-/* No comment provided by engineer. */
-"RewardsInternalsClearLogsTitle" = "Удаление журналов";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionAmount" = "Сумма взноса";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorBraveTokens" = "Баллы Brave";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorNone" = "Нет";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorUphold" = "Uphold";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorUserFunds" = "Средства пользователей";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepACOff" = "Регулярный взнос выключен.";
-
-/* 'AC' refers to Auto-Contribute */
-"RewardsInternalsContributionsStepACTableEmpty" = "Таблица регулярных взносов пуста.";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepCompleted" = "Завершено";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepCreds" = "Учетные данные";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepExternalTransaction" = "Внешняя операция";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepFailed" = "Произошла ошибка";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepNotEnoughFunds" = "Недостаточно средств";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepPrepare" = "Подготовить";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepReserve" = "Резерв";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepRewardsOff" = "Brave Награды отключены";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepStart" = "Начать";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsTitle" = "Взносы";
-
-/* No comment provided by engineer. */
-"RewardsInternalsCreatedAt" = "Создано:";
 
 /* No comment provided by engineer. */
 "RewardsInternalsDeviceInfoHeader" = "Сведения об устройстве";
@@ -2203,9 +1771,6 @@
 /* No comment provided by engineer. */
 "RewardsInternalsKeyInfoSeed" = "Шаблон ключевых данных";
 
-/* %d will be the number of logs currently being shown, i.e. '10 logs shown' */
-"RewardsInternalsLogsCount" = "Показано журналов: %d";
-
 /* No comment provided by engineer. */
 "RewardsInternalsLogsTitle" = "Журналы";
 
@@ -2216,34 +1781,13 @@
 "RewardsInternalsNotSupported" = "Не поддерживается";
 
 /* No comment provided by engineer. */
-"RewardsInternalsProcessor" = "Обработчик";
-
-/* No comment provided by engineer. */
 "RewardsInternalsPublisher" = "Издатель";
-
-/* No comment provided by engineer. */
-"RewardsInternalsPublishers" = "Издатели";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRetryCount" = "Пересчитать";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeAutoContribute" = "Автоматический вклад";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeOneTimeTip" = "Однократное вознаграждение";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeRecurringTip" = "Повторяющийся платеж";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableBasicDescription" = "Профиль вознаграждения, устройство & информация о балансе (всегда доступно)";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableBasicTitle" = "Основная информация";
-
-/* No comment provided by engineer. */
-"RewardsInternalsSharableContributionsDescription" = "Все однократные и регулярные взносы для издателей";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableDatabaseDescription" = "Внутреннее хранилище";
@@ -2279,9 +1823,6 @@
 "RewardsInternalsTitle" = "Внутренние данные о вознаграждениях Brave Rewards";
 
 /* No comment provided by engineer. */
-"RewardsInternalsTotalAmount" = "Итого";
-
-/* No comment provided by engineer. */
 "RewardsInternalsTotalBalance" = "Баланс";
 
 /* No comment provided by engineer. */
@@ -2308,23 +1849,14 @@
 /* Label for the button used to save data */
 "SaveButtonTitle" = "Сохранить";
 
-/* Label for the button used to save changes in some text input. */
-"SaveChangesButtonTitle" = "Сохранить изменения";
-
 /* Settings item for clearing passwords and login data */
 "SavedLogins" = "Сохраненные учетные данные";
 
 /* The title for the folder created when all bookmarks are being */
 "SavedTabsFolderTitle" = "Сохраненные вкладки";
 
-/* Context menu item for saving an image */
-"SaveImageActionTitle" = "Сохранить изображение";
-
 /* Setting to enable the built-in password manager */
 "SaveLogins" = "Сохранять учетные данные";
-
-/* individual blocking statistic title */
-"ScriptsBlocked" = "Скрипты";
 
 /* The placeholder text for bookmark search */
 "searchBookmarksTitle" = "Поиск в закладках";
@@ -2335,23 +1867,8 @@
 /* Search engines section of settings */
 "SearchEngines" = "Поисковые системы";
 
-/* Accessibility hint describing the action performed when a search suggestion is clicked */
-"SearchesForSuggestionButtonAccessibilityText" = "Поиск по подсказке";
-
 /* Section header for history and bookmarks and open tabs option */
 "SearchHistorySectionHeader" = "На вашем устройстве";
-
-/* Accessibility message e.g. spoken by VoiceOver after the user taps the close button in the search field to clear the search and exit search mode */
-"SearchInputViewClearButtonTitle" = "Очистить поиск";
-
-/* Accessibility label for entering search mode for logins */
-"SearchInputViewOverlayAccessibilityLabel" = "Перейти в режим поиска";
-
-/* Accessibility label for the search input field in the Logins list */
-"SearchInputViewTextFieldAccessibilityLabel" = "Поисковая строка";
-
-/* Title for the search field at the top of the Logins list screen */
-"SearchInputViewTitle" = "Поиск";
 
 /* The prefix of a user input search query displayed in the quick bar which is on the top of the search suggestion list. */
 "searchQuickBarPrefix" = "Поиск \"%@\"";
@@ -2365,9 +1882,6 @@
 /* Label for showing browser suggestion setting */
 "SearchSettingBrowserSuggestionCellTitle" = "Показывать подсказки браузера";
 
-/* Navigation title for search settings. */
-"SearchSettingNavTitle" = "Поиск";
-
 /* Label for showing recent search setting. */
 "SearchSettingRecentSearchesCellTitle" = "Показывать недавние запросы";
 
@@ -2377,23 +1891,11 @@
 /* Label for show search suggestions setting. */
 "SearchSettingSuggestionCellTitle" = "Показывать подсказки при поиске";
 
-/* Accessibility label for image of default search engine displayed left to the actual search suggestions from the engine. The parameter substituted for "%@" is the name of the search engine. E.g.: Search suggestions from Google */
-"SearchSuggestionFromFormatText" = "%@: подсказки при поиске";
-
 /* Action title for open a playlist item in Playlist. */
 "searchSuggestionOpenPlaylistActionTitle" = "Открыть в плейлисте";
 
 /* Action title for Switching to an existing tab for the suggestion item shown on the table list */
 "searchSuggestionOpenTabActionTitle" = "Перейти на эту вкладку";
-
-/* Section Title when showing search suggestions. The parameter substituted for "%@" is the name of the search engine. E.g.: Google Search */
-"SearchSuggestionSectionTitleFormat" = "Поиск в %@";
-
-/* Section Title when showing search suggestions and the engine does not contain the word 'Search'. */
-"SearchSuggestionSectionTitleNoSearchFormat" = "Поиск";
-
-/* Section header for search suggestions option */
-"SearchSuggestionsSectionHeader" = "Подсказки при поиске";
 
 /* Search suggestions optin subtitle when prompting to turn on suggestions */
 "searchSuggestionsSubtitle" = "Хотите включить функцию «Подсказки поиска»?";
@@ -2413,8 +1915,8 @@
 /* Used as a button label for crash dialog prompt */
 "SendReportButtonTitle" = "Отправить отчет";
 
-/* No comment provided by engineer. */
-"setDefaultBrowserCalloutTitle" = "Теперь можно установить Brave в качестве браузера по умолчанию для iOS. Нажмите, чтобы открыть настройки.";
+/* A callout that explains how to set Brave as the default browser. This is a markdown string, the ** is for bold. */
+"setDefaultBrowserCalloutTitle" = "**Установите Brave в качестве браузера по умолчанию и блокируйте рекламу на каждом посещаемом сайте.** Нажмите здесь, чтобы открыть настройки и установить Brave по умолчанию.";
 
 /* Settings item to set the Brave as a default browser on the iOS device. */
 "setDefaultBrowserSettingsCell" = "Установить в качестве браузера по умолчанию";
@@ -2482,26 +1984,29 @@
 /* Title for the quality settings view */
 "settings.qualitySettings" = "Настройки качества";
 
+/* Description to explain the send crash reports toggle */
+"settings.sendCrashReportsDescription" = "Отправлять отчеты для диагностики, когда происходит сбой или зависание.";
+
+/* Title to explain the send crash reports toggle */
+"settings.sendCrashReportsTitle" = "Отправить отчеты о сбоях";
+
 /* Description to explain the daily usage ping toggle */
 "settings.sendUsagePingDescription" = "Конфиденциальные уведомления помогают Brave оценивать количество активных пользователей.";
 
 /* Title to explain the daily usage ping toggle */
 "settings.sendUsagePingTitle" = "Автоматически отправлять ежедневные данные PING в Brave";
 
-/* Description to explain the survey panelist toggle */
-"settings.surveyPanelistDescription" = "Позволяет Brave показывать ссылки на частные опросы на странице новой вкладки. Опросы помогают нам создавать лучшие функции и измерять эффективность рекламных кампаний в браузере. Узнать больше)";
+/* Markdown formatted description under the settings toggle that enables Sponsored Ads. %@ is replaced by a URL and should not be localized. */
+"settings.sponsoredAdsEnabledDescription" = "Помогите поддержать миссию Brave по созданию независимого, ориентированного на пользователя интернета с помощью спонсируемой рекламы. Мы измеряем эффективность рекламы конфиденциально, не идентифицируя вас. [Подробнее](%@)";
 
-/* Title to explain the survey panelist toggle */
-"settings.surveyPanelistTitle" = "Разрешить опросы Brave";
+/* Title of the settings toggle that enables Sponsored Ads */
+"settings.sponsoredAdsEnabledTitle" = "Включить спонсируемую рекламу";
 
 /* Header for the YouTube settings section */
 "settings.youtube" = "YouTube";
 
 /* Row name for licenses. */
 "SettingsLicenses" = "Лицензии";
-
-/* Title for settings menu item */
-"SettingsMenuItem" = "Настройки";
 
 /* An option for the URL bar position. (Top Bar and Bottom Bar). Refers to the location of the url bar */
 "SettingsTabsOptionBottomBar" = "Строка внизу";
@@ -2514,9 +2019,6 @@
 
 /* Context menu item for sharing a link URL */
 "ShareLinkActionTitle" = "Поделиться ссылкой";
-
-/* Title for sharing url menu item */
-"ShareWithMenuItem" = "Поделиться…";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "shareWithTitle" = "Поделиться…";
@@ -2551,14 +2053,11 @@
 /* Action title for actionable Share warnings */
 "shieldEducation.shareTheNewsTitle" = "Поделиться новостями";
 
-/* Subtitle for Shield Education Tracker Ad Warning */
-"shieldEducation.trackerAdWarningSubTitle" = "Brave Shields защищает вашу конфиденциальность.";
-
 /* Subtitle for Shield Education Tracker Count Share */
 "shieldEducation.trackerCountShareSubtitle" = "Поздравляем! Отличный результат!";
 
 /* Title for Shield Education Tracker Count Share. The parameter substituted for "%ld" is the count of the trackers and ads blocked in total until present. E.g.: 5000 trackers & ads blocked */
-"shieldEducation.trackerCountShareTitle" = "%ld трекеры & реклама заблокирована!";
+"shieldEducation.trackerCountShareTitle" = "%ld трекеры и реклама заблокирована!";
 
 /* Subtitle for Shield Education Tracker Video Ad Block */
 "shieldEducation.videoAdBlockSubtitle" = "Видео без рекламы используют меньше данных.";
@@ -2566,20 +2065,17 @@
 /* Title for Shield Education Tracker Video Ad Block */
 "shieldEducation.videoAdBlockTitle" = "Реклама блокируется во время просмотра видео на этом сайте";
 
-/* Section title for adbblock, tracking protection, HTTPS-E, and cookies */
-"ShieldsDefaults" = "Общие настройки Brave Shields по умолчанию";
+/* Title for the Brave Wallet shortcut. Brave Wallet is the name of a product and should not be translated */
+"shortcut.braveWallet" = "Brave Кошелек";
 
-/* Section footer for global shields defaults */
-"ShieldsDefaultsFooter" = "Это настройки Brave Shields по умолчанию для новых сайтов. Их изменение не повлияет на уже заданные настройки для отдельных сайтов.";
+/* Title for the private tab shortcut. */
+"shortcut.privateTab" = "Приватная вкладка";
 
-/* No comment provided by engineer. */
-"ShieldsDownDisclaimer" = "Вы выключили защиту конфиденциальности. Сайт неправильно отображается при включенных щитах?";
+/* Title for the QR Code shortcut. */
+"shortcut.qrCode" = "QR-код";
 
-/* shields overview message */
-"ShieldsOverview" = "Щиты сайтов Shields позволяют контролировать блокировку рекламы и трекеров для каждого сайта, на который вы заходите. Если вы хотите видеть рекламу только на определенных сайтах, включите эту функцию ниже.";
-
-/* shields overview footer message */
-"ShieldsOverviewFooter" = "Примечание. Поскольку некоторым сайтам для работы необходимы скрипты, эта функция по умолчанию отключена.";
+/* Title for the Search shortcut. */
+"shortcut.search" = "Поиск";
 
 /* Quick Action for 3D-Touch on the Application Icon */
 "ShortcutItemTitleNewPrivateTab" = "Новая вкладка инкогнито";
@@ -2740,14 +2236,8 @@
 /* No comment provided by engineer. */
 "shortcuts.shortcutSettingsTitle" = "Быстрые команды Siri";
 
-/* Button to show the bookmarks list */
-"ShowBookmarks" = "Показать закладки";
-
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "showDownloadsTitle" = "Показать скачанные файлы";
-
-/* Button to show the history list */
-"ShowHistory" = "Показать историю";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "showHistoryTitle" = "Показать историю";
@@ -2766,15 +2256,6 @@
 
 /* Settings item for clearing site-specific settings and shields settings. */
 "SiteAndShieldsSettings" = "Настройки сайтов и Защиты";
-
-/* No comment provided by engineer. */
-"SiteReportedBody" = "Спасибо за предоставленную информацию. Мы постараемся как можно скорее исправить проблему, обещаем.";
-
-/* No comment provided by engineer. */
-"SiteReportedTitle" = "Спасибо!";
-
-/* Brave panel topmost title */
-"SiteShieldSettings" = "Защита";
 
 /* Title used when in warning pop-over when domain specific data save appears */
 "socialSharing.domainSpecificDataSavedTitle" = "Пользуясь браузером Brave каждый день, я защищаю свои данные.";
@@ -2884,9 +2365,6 @@
 /* Information Text underneath the toggles for enable/disable different sync types for the device */
 "sync.configurationInformationText" = "Выбирайте, какие данные вы хотите синхронизировать. Настройки действуют только на этом устройстве.";
 
-/* Copied action complete title */
-"sync.copied" = "Скопировано";
-
 /* Copied codewords title */
 "sync.copiedToClipboard" = "Скопировано в буфер обмена";
 
@@ -2929,14 +2407,8 @@
 /* Sync enter code words */
 "sync.enterCodeWords" = "Введите кодовые слова";
 
-/* Enter sync code words below */
-"sync.enterCodeWordsBelow" = "Введите кодовые слова ниже";
-
 /* Sync Error message for when the sync code is expired */
 "sync.expiredError" = "Срок действия кода закончился. Сгенерируйте новый код синхронизации и повторите попытку.";
-
-/* Generic Sync Error Description */
-"sync.genericError" = "Произошла ошибка";
 
 /* Grand camera access */
 "sync.grantCameraAccess" = "Включить камеру";
@@ -2966,7 +2438,7 @@
 "sync.maximumDeviceReachedErrorTitle" = "Лимит устройств";
 
 /* New sync code button title */
-"sync.newSyncCode" = "Запустить новую цепочку синхронизации";
+"sync.newSyncCode" = "Новая цепочка синхронизации";
 
 /* No internet connection alert body. */
 "sync.noConnectionBody" = "Проверьте подключение к интернету и повторите попытку.";
@@ -2979,9 +2451,6 @@
 
 /* Error title for when the sync code does not have the correct amount of words */
 "sync.notEnoughWordsTitle" = "Вы ввели не все слова";
-
-/* Sync pair device settings section title */
-"sync.pair" = "Связать устройства";
 
 /* QR Code section title */
 "sync.qrCode" = "QR-код";
@@ -3016,12 +2485,6 @@
 /* Title for removing other device from Sync */
 "sync.removeOtherDeviceTitle" = "Удалить устройство «%@» из цепочки синхронизации?";
 
-/* Sync remove device. */
-"sync.removeThisDevice" = "Удалить это устройство";
-
-/* Sync remove device? */
-"sync.removeThisDeviceQuestionDesc" = "Это устройство будет отключено от группы синхронизации. Обмен данными на нем прекратится. Все существующие сведения останутся на устройстве.";
-
 /* Scan sync code title */
 "sync.scan" = "Сканировать";
 
@@ -3040,20 +2503,11 @@
 /* Title for Sync Settings Toggle Header */
 "sync.settingsTitle" = "Настройки синхронизации";
 
-/* Show code words instead */
-"sync.showCodeWords" = "Показать кодовые слова";
-
 /* Switch back to camera button */
 "sync.switchBackToCameraButton" = "Использовать камеру";
 
 /* Part 3 Description for Alert used action Delete Sync Account. */
 "sync.syncDeleteAccountAlertDescriptionPart3" = "Удаление необратимо — вы не сможете восстановить данные. Если вы захотите опять использовать Brave Синхронизацию, создайте новый аккаунт и повторно добавьте устройства.";
-
-/* Sync you browser settings across devices. */
-"sync.Syncdevices" = "Устройства & Настройки";
-
-/* Sync remove device? */
-"sync.syncRemoveThisDeviceQuestion" = "Удалить это устройство?";
 
 /* Sync settings section title */
 "sync.syncTitle" = "Синхронизация";
@@ -3090,9 +2544,6 @@
 
 /* Word count title */
 "sync.wordCount" = "Количество слов: %i";
-
-/* Accessibility label for action denoting closing a tab in tab list (tray) */
-"TabAccessibilityCloseActionLabel" = "Закрыть";
 
 /* Accessibility label for a close button that when tapped opens a new tab */
 "tabGrid.addTabAccessibilityLabel" = "Новая вкладка";
@@ -3133,14 +2584,11 @@
 /* A title shown when in private browsing mode with no tabs open */
 "tabGrid.privateBrowsingInfoTitle" = "Приватная вкладка";
 
-/* Accessibility label for the regular browsing option in the browsing mode picker */
-"tabGrid.privateBrowsingModeAccessibilityLabel" = "Приватный просмотр";
+/* A label in the tab tray mode switcher for private browsing mode */
+"tabGrid.privateBrowsingModeTitle" = "Приватные";
 
 /* A button title which when tapped will present settings for private tabs */
 "tabGrid.privateTabsSettingsTitle" = "Настройки приватных вкладок";
-
-/* Accessibility label for the regular browsing option in the browsing mode picker */
-"tabGrid.regularBrowsingModeAccessibilityLabel" = "Обычный режим браузинга";
 
 /* A text label showing how many tabs the user has currently selected in edit mode. It is shown next to the number of selected tabs e.g. "Selected tabs: 4" */
 "tabGrid.selectedTabs" = "Выбранные вкладки";
@@ -3163,26 +2611,32 @@
 /* Accessibility label for a button that when tapped presents the users history & recently closed tabs */
 "tabGrid.viewHistoryAccessibilityLabel" = "Просмотр истории";
 
+/* Label for history menu item button that when tapped presents the users history & recently closed tabs */
+"tabGrid.viewHistoryMenuItemLabel" = "История";
+
 /* Accessibility label for a button that when tapped presents the users synced tabs */
 "tabGrid.viewSyncedTabsAccessibilityLabel" = "Просмотр синхронизированных вкладок";
 
-/* Accessiblity hint for toggling on/off private mode */
-"TabPrivateModeToggleAccessibilityHint" = "Включение или выключение приватного режима";
-
-/* Accessibility label for toggling on/off private mode */
-"TabPrivateModeToggleAccessibilityLabel" = "Приватный режим";
-
-/* Toggled OFF accessibility value */
-"TabPrivateModeToggleAccessibilityValueOff" = "ВЫКЛ";
-
-/* Toggled ON accessibility value */
-"TabPrivateModeToggleAccessibilityValueOn" = "ВКЛ";
+/* Label for synced tabs menu item that when tapped presents the users synced tabs */
+"tabGrid.viewSyncedTabsMenuItemLabel" = "Синхронизация";
 
 /* The description of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardDescription" = "Автоматически фокусировать адресную строку при создании новой вкладки";
 
 /* The title of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardTitle" = "Автоматически открывать клавиатуру";
+
+/* A description next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar. Describes what gestures the user can perform and what will happen */
+"tabs.settings.enableToolbarGesturesDescription" = "Быстро переключайте вкладки, проводя пальцем влево или вправо по нижней панели инструментов";
+
+/* A title next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar */
+"tabs.settings.enableToolbarGesturesTitle" = "Включить жесты на панели инструментов";
+
+/* The description of the toggle for user to turn on open link in quick view mode. */
+"tabs.settings.openLinkInQuickViewModeDescription" = "Открывать ссылки из «Спросить Brave» и Поиска Brave в предварительных вкладках";
+
+/* The title of the toggle for user to turn on open link in quick view mode. */
+"tabs.settings.openLinkInQuickViewModeTitle" = "Включить вкладки быстрого просмотра";
 
 /* No comment provided by engineer. */
 "tabs.settings.persistentPrivateBrowsingDescription" = "Приватные вкладки будут оставаться открытыми при закрытии приложения, сохраняя возможность продолжить сеанс.";
@@ -3232,9 +2686,6 @@
 /* Accessibility Label for the tab toolbar Forward button */
 "TabToolbarForwardButtonAccessibilityLabel" = "Вперед";
 
-/* Accessibility label for the lock icon, which is only present if the connection is secure */
-"TabToolbarLockImageAccessibilityLabel" = "Безопасное соединение";
-
 /* Accessibility Label for the browser toolbar Menu button */
 "TabToolbarMenuButtonAccessibilityLabel" = "Меню";
 
@@ -3249,9 +2700,6 @@
 
 /* Accessibility label for the Reader View button */
 "TabToolbarReaderViewButtonAccessibilityLabel" = "Режим чтения";
-
-/* Accessibility label for action adding current page to reading list. */
-"TabToolbarReaderViewButtonTitle" = "Добавить в список для чтения";
 
 /* Accessibility Label for the tab toolbar Reload button */
 "TabToolbarReloadButtonAccessibilityLabel" = "Перезагрузить";
@@ -3268,47 +2716,14 @@
 /* Accessibility Label for the tab toolbar voice search button */
 "tabToolbarVoiceSearchButtonAccessibilityLabel" = "Голосовой поиск";
 
-/* Accessibility label for the lock icon, which is only present if the connection is insecure */
-"TabToolbarWarningImageAccessibilityLabel" = "Соединение не защищено";
-
-/* Accessibility label for the Tabs Tray view. */
-"TabTrayAccessibilityLabel" = "Панель вкладок";
-
-/* Accessibility label for the Add Tab button in the Tab Tray. */
-"TabTrayAddTabAccessibilityLabel" = "Добавить вкладку";
-
-/* Accessibility hint for tab tray's displayed tab. */
-"TabTrayCellCloseAccessibilityHint" = "Чтобы закрыть вкладку, проведите тремя пальцами вправо или влево.";
-
-/* Accessibility label (used by assistive technology) notifying the user that the tab is being closed. */
-"TabTrayClosingTabAccessibilityNotificationText" = "Вкладка закрывается";
-
-/* Message spoken by VoiceOver to indicate that there are no tabs in the Tabs Tray */
-"TabTrayEmptyVoiceOverText" = "Вкладок нет";
-
-/* Message spoken by VoiceOver saying the range of tabs that are currently visible in Tabs Tray, along with the total number of tabs. E.g. "Tabs 8 to 10 of 15" says tabs 8, 9 and 10 are visible, out of 15 tabs total. */
-"TabTrayMultiTabPositionFormatVoiceOverText" = "Вкладки с %1$@ по %2$@ из %3$@";
-
-/* Accessibility label for the New Tab button in the tab toolbar. */
-"TabTrayNewTabButtonAccessibilityLabel" = "Новая вкладка";
-
 /* Title displayed for placeholder inside Search Bar in Tab Tray */
 "TabTraySearchBarTitle" = "Поиск по вкладкам";
-
-/* Message spoken by VoiceOver saying the position of the single currently visible tab in Tabs Tray, along with the total number of tabs. E.g. "Tab 2 of 5" says that tab 2 is visible (and is the only visible tab), out of 5 tabs total. */
-"TabTraySingleTabPositionFormatVoiceOverText" = "Вкладка %1$@ из %2$@";
 
 /* No comment provided by engineer. */
 "TermsOfService" = "Условия использования";
 
 /* Show Brave Browser TOS page from the Privacy section in the settings. */
 "TermsOfUse" = "Условия использования";
-
-/* Text for button to share referral's QR code. */
-"themeQRCodeShareButton" = "Поделиться…";
-
-/* Title for QR popup encouraging users to share the code with their friends. */
-"themeQRCodeShareTitle" = "Расскажите о браузере Brave друзьям!";
 
 /* Selection to automatically color/style the user interface. */
 "ThemesAutomaticOption" = "Автоматически";
@@ -3321,9 +2736,6 @@
 
 /* Selection to color/style the user interface with a light theme. */
 "ThemesLightOption" = "Светлый";
-
-/* Name for app theme settings */
-"themesSettings" = "Темы";
 
 /* No comment provided by engineer. */
 "Title" = "Название";
@@ -3454,9 +2866,6 @@
 /* A title at the top of the screen that shows a list of sources that are ranked the highest */
 "today.popularSourcesTitle" = "Популярные источники";
 
-/* A button title that is placed on promoted cards */
-"today.promoted" = "Бонусы";
-
 /* Title for long press action sheet list which has item for rate / hide */
 "today.rateBraveCardActionSheetTitle" = "Оцените Brave в App Store";
 
@@ -3511,14 +2920,8 @@
 /* Title of an action that allows the user to translate the current web-page to another language */
 "TranslatePage" = "Перевести страницу";
 
-/* Prompt shown before enabling provider search queries */
-"Turn on search suggestions?" = "Включить подсказки при поиске?";
-
 /* No comment provided by engineer. */
 "UnlockButtonTitle" = "Разблокировать";
-
-/* Error message if list of Payment Instruments doesn't include BAT */
-"unsupportedInstrumentMessage" = "Выбранные способы оплаты не поддерживаются.";
 
 /* Bookmark URL */
 "URL" = "URL";
@@ -3528,21 +2931,6 @@
 
 /* Setting title for option to automatically redirect a url to another url */
 "urlRedirectsSettings" = "Переадресация";
-
-/* Error message if the payment workflow is canceled by the user */
-"userCancelledMessage" = "Отменено пользователем.";
-
-/* Setting to allow user in non-english locale to use adblock rules specifc to their language */
-"UseRegionalAdblock" = "Использовать синтаксис блокировщика рекламы на вашем языке";
-
-/* No comment provided by engineer. */
-"UserWalletCloseButtonTitle" = "Закрыть";
-
-/* No comment provided by engineer. */
-"UserWalletGenericErrorMessage" = "Не удалось войти в аккаунт Uphold. Повторите попытку.";
-
-/* No comment provided by engineer. */
-"UserWalletGenericErrorTitle" = "Произошла ошибка";
 
 /* Message for error alert when a VCard contact file cannot be parsed or opened */
 "VCard.unableToOpenContactErrorMessage" = "Не удалось прочитать файл контакта. Он может быть повреждён или в неподдерживаемом формате.";
@@ -3607,9 +2995,6 @@
 /* Title of the settings for widgets part */
 "widgets.widgetTitle" = "Виджеты";
 
-/* Abbreviation for 'Year', use full word' Yeara' if this word can't be shortened in your language */
-"yearAbbreviation" = "г.";
-
 /* For search suggestions prompt. This string should be short so it fits nicely on the prompt row. */
 "Yes" = "Да";
 
@@ -3619,20 +3004,11 @@
 /* History tableview section header */
 "Yesterday" = "Вчера";
 
-/* Setting to enable high quality youtube videos */
-"YoutubeMediaQuality" = "Видео YouTube в высоком разрешении";
-
-/* Description of setting to enable high quality youtube videos */
-"YoutubeMediaQualityDetails" = "Эта экспериментальная функция воспроизводит видео в лучшем доступном качестве и будет расходовать дополнительный трафик.";
-
 /* Setting that disables highest quality video playback */
 "YoutubeMediaQualityOff" = "ВЫКЛ";
 
 /* Setting that enables high quality playback always */
 "YoutubeMediaQualityOn" = "ВКЛ";
-
-/* Title for youtube playback quality settings */
-"YoutubeMediaQualitySettingsTitle" = "Качество воспроизведения на YouTube";
 
 /* Setting that enables high quality playback on wifi only */
 "YoutubeMediaQualityWifi" = "Разрешать только при подключении к сети Wi-Fi";

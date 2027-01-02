@@ -1,12 +1,23 @@
 diff --git a/chrome/browser/history/history_service_factory.cc b/chrome/browser/history/history_service_factory.cc
-index 58f6d5c18e38448fb8b7bc6ffe32f54a27df95f3..3f6b9551b93df1f2d79d041423b2a1064acd2180 100644
+index 9ccea4128f06fb6d69d62db75d7b2ce844a99e57..0ad9f56fe4cb21e2d12544b751514fb23b405f7b 100644
 --- a/chrome/browser/history/history_service_factory.cc
 +++ b/chrome/browser/history/history_service_factory.cc
-@@ -29,6 +29,7 @@ std::unique_ptr<KeyedService> BuildHistoryService(
-           context->GetPath(), chrome::GetChannel()))) {
-     return nullptr;
-   }
-+  BRAVE_BUILD_HISTORY_SERVICE
+@@ -21,6 +21,7 @@ namespace {
+ 
+ std::unique_ptr<KeyedService> BuildHistoryService(
+     content::BrowserContext* context) {
++  std::unique_ptr<history::HistoryService> built_service = [&]() -> std::unique_ptr<history::HistoryService> {
+   auto history_service = std::make_unique<history::HistoryService>(
+       std::make_unique<ChromeHistoryClient>(
+           BookmarkModelFactory::GetForBrowserContext(context)),
+@@ -29,6 +30,10 @@ std::unique_ptr<KeyedService> BuildHistoryService(
+   history_service->Init(history::HistoryDatabaseParamsForPath(
+       context->GetPath(), chrome::GetChannel()));
    return history_service;
++  }();
++  built_service->InitHistoryRetentionPref(
++      Profile::FromBrowserContext(context)->GetPrefs());
++  return built_service;
  }
  
+ }  // namespace

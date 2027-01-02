@@ -12,10 +12,15 @@
 #include "base/containers/map_util.h"
 #include "base/containers/span.h"
 #include "base/files/file_util.h"
+#include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/path_service.h"
 #include "base/test/values_test_util.h"
+#include "base/threading/thread_restrictions.h"
+#include "brave/components/brave_wallet/browser/bip39.h"
+#include "brave/components/brave_wallet/browser/polkadot/polkadot_keyring.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/hash_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -32,6 +37,18 @@ constexpr std::string_view kDefaultPubkey =
 constexpr std::string_view kDefaultSubmittedExtrinsicHash =
     "0x028a2de5ca3f7fd3f00a75500cc626c12ffe4347e97a00e252ac0e46a4"
     "23968d";
+
+// Generic JSON-RPC error body used to reject an individual RPC call. The
+// missing "message" field maps to WalletInternalErrorMessage() in the RPC
+// layer.
+constexpr std::string_view kRpcErrorResponse =
+    R"({"jsonrpc":"2.0","id":1,"error":{"code":1234}})";
+
+// Successful JSON-RPC response carrying a null "result". Substrate nodes can
+// return this (rather than an error) when overloaded, so the RPC layer surfaces
+// it as a std::nullopt value with no error string.
+constexpr std::string_view kNullResultResponse =
+    R"({"jsonrpc":"2.0","id":1,"result":null})";
 
 constexpr std::string_view kDefaultAccountInfoResponse = R"(
   {
@@ -50,12 +67,38 @@ constexpr std::string_view kDefaultAccountInfoResponse = R"(
     ]
   })";
 
+constexpr std::string_view kDefaultChainHead = R"(
+    {
+      "jsonrpc":"2.0",
+      "id":10,
+      "result": {
+        "parentHash": "0x5834828e919dc0eccce83080104cc14f51f81330451bdf74bbc9bc1edba618f2",
+        "number": "0x1c06358",
+        "stateRoot": "0xc7ce642fe3c31724fc2808e179d807e5b0ba38a40eb5c08d98a41bd22eeeb9b5",
+        "extrinsicsRoot": "0xba8c3f44dbde4e14831d61cb349f808f902bf4474112cf45c2c7d92bef4e754e",
+        "digest": {
+          "logs": [
+            "0x0642414245b501030d0000002a92911100000000641ad61d0d848c4b374270406d092e8e5ca294e78ab6ea47d6da8ffe51e207758c49a32cac0d5d1e1ca56e4996b2136f42602debdf22478aff56b359adeadf06912cba0095e5b5abc3d7c0e03d9b628587010e6b44c6f9f40419b16bec4f5204",
+            "0x04424545468403b61c769585188ea959dc10c9434bfa46d57e818c7f17e047c75c42b3b1389c11",
+            "0x0542414245010186630051f53fb7ce6e02d1e020383357327c9e28ebfc399a96a98ad42528290a3f57cd65de0688f232da0b9db4a5007e69da55e2e13146c4f5c60983fc9c138e"
+          ]
+        }
+      }
+    })";
+
 bool IsEmpty(
     const std::array<uint8_t, kPolkadotSubstrateAccountIdSize>& pubkey) {
   return pubkey == decltype(pubkey){};
 }
 
 std::string ReadMetadataFixtureJsonImpl(std::string_view file_name) {
+  // Browser tests run their bodies under a `base::ScopedDisallowBlocking`, so
+  // reading a fixture off the UI thread trips a DCHECK there even though the
+  // same call is legal under a unit test's `TaskEnvironment`. Reading test data
+  // synchronously is the whole point of this helper, so allow it here rather
+  // than at each call site.
+  base::ScopedAllowBlockingForTesting allow_blocking;
+
   const auto fixture_path =
       base::PathService::CheckedGet(base::DIR_SRC_TEST_DATA_ROOT)
           .AppendASCII("brave")
@@ -84,6 +127,16 @@ const base::ListValue* FindParamsOrNull(const base::DictValue& req_body) {
 }
 
 }  // namespace
+
+PolkadotRpcUrlMapCallback NoParachainUrlMap() {
+  return base::BindRepeating(
+      [](std::string_view chain_id) -> std::vector<GURL> { return {}; });
+}
+
+PolkadotWalletService::OriginPermissionChecker NoOriginPermissionChecking() {
+  return base::BindRepeating(
+      [](const url::Origin&, const mojom::AccountIdPtr&) { return true; });
+}
 
 base::DictValue RequestBodyToJsonDict(const network::ResourceRequest& req) {
   const auto* body_elems = req.request_body->elements();
@@ -163,7 +216,7 @@ std::optional<PolkadotChainMetadata> PolkadotMetadataFromChainName(
         /*transfer_keep_alive_call_index=*/3,
         /*transfer_all_call_index=*/4,
         /*ss58_prefix=*/42, kUnknownSpecVersion,
-        /*asset_tx_payment=*/false,
+        /*signed_extensions=*/{2, 7, 8, 9, 10, 11, 12, 13, 19, 16, 20},
         /*has_assets_pallet=*/false,
         /*assets_pallet_index=*/0,
         /*assets_transfer_all_call_index=*/0,
@@ -180,7 +233,7 @@ std::optional<PolkadotChainMetadata> PolkadotMetadataFromChainName(
         /*transfer_keep_alive_call_index=*/3,
         /*transfer_all_call_index=*/4,
         /*ss58_prefix=*/42, kUnknownSpecVersion,
-        /*asset_tx_payment=*/true,
+        /*signed_extensions=*/{2, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18},
         /*has_assets_pallet=*/true,
         /*assets_pallet_index=*/50,
         /*assets_transfer_all_call_index=*/32,
@@ -194,8 +247,9 @@ std::optional<PolkadotChainMetadata> PolkadotMetadataFromChainName(
         /*transfer_allow_death_call_index=*/0,
         /*transfer_keep_alive_call_index=*/3,
         /*transfer_all_call_index=*/4,
-        /*ss58_prefix=*/0, /*spec_version=*/kUnknownSpecVersion,
-        /*asset_tx_payment=*/true,
+        /*ss58_prefix=*/42, /*spec_version=*/kUnknownSpecVersion,
+        /*signed_extensions=*/
+        {21, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         /*has_assets_pallet=*/true,
         /*assets_pallet_index=*/50,
         /*assets_transfer_all_call_index=*/32,
@@ -212,7 +266,7 @@ std::optional<PolkadotChainMetadata> PolkadotMetadataFromChainName(
         /*transfer_keep_alive_call_index=*/3,
         /*transfer_all_call_index=*/4,
         /*ss58_prefix=*/0, kUnknownSpecVersion,
-        /*asset_tx_payment=*/false,
+        /*signed_extensions=*/{7, 8, 9, 10, 11, 12, 13, 19, 15, 16},
         /*has_assets_pallet=*/false,
         /*assets_pallet_index=*/0,
         /*assets_transfer_all_call_index=*/0,
@@ -229,7 +283,7 @@ std::optional<PolkadotChainMetadata> PolkadotMetadataFromChainName(
         /*transfer_keep_alive_call_index=*/3,
         /*transfer_all_call_index=*/4,
         /*ss58_prefix=*/0, kUnknownSpecVersion,
-        /*asset_tx_payment=*/true,
+        /*signed_extensions=*/{2, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18},
         /*has_assets_pallet=*/true,
         /*assets_pallet_index=*/50,
         /*assets_transfer_all_call_index=*/32,
@@ -253,6 +307,32 @@ PolkadotChainMetadata MakeWestendAssetHubMetadata() {
 
 PolkadotChainMetadata MakePolkadotAssetHubMetadata() {
   return PolkadotMetadataFromChainName("Polkadot Asset Hub").value();
+}
+
+PolkadotChainMetadata MakePaseoAssetHubMetadata() {
+  return PolkadotMetadataFromChainName("Paseo Asset Hub").value();
+}
+
+std::string MakePolkadotImportJsonExport(mojom::KeyringId keyring_id,
+                                         uint32_t key_index) {
+  CHECK(IsPolkadotImportKeyring(keyring_id));
+
+  auto hd_keyring_id = keyring_id == mojom::KeyringId::kPolkadotImport
+                           ? mojom::KeyringId::kPolkadotMainnet
+                           : mojom::KeyringId::kPolkadotTestnet;
+
+  auto seed = bip39::MnemonicToEntropyToSeed(kPolkadotImportMnemonic);
+  CHECK(seed);
+
+  PolkadotKeyring keyring(
+      base::span(*seed).first<kPolkadotSeedSize>(), hd_keyring_id,
+      base::BindRepeating([](const std::string&) { return true; }));
+  CHECK(keyring.AddNewHDAccount(key_index));
+
+  auto json_export = keyring.EncodePrivateKeyForExport(
+      key_index, kPolkadotImportExportPassword);
+  CHECK(json_export);
+  return *json_export;
 }
 
 PolkadotMockRpc::PolkadotMockRpc(
@@ -284,6 +364,62 @@ void PolkadotMockRpc::RejectAccountInfoRequest() {
   reject_account_info_request_ = true;
 }
 
+void PolkadotMockRpc::RejectSystemPropertiesRequest() {
+  reject_system_properties_request_ = true;
+}
+
+void PolkadotMockRpc::RejectPaymentInfoRequest() {
+  reject_payment_info_request_ = true;
+}
+
+void PolkadotMockRpc::ReturnNullPaymentInfo() {
+  null_payment_info_ = true;
+}
+
+void PolkadotMockRpc::RejectInitialChainHeader() {
+  reject_initial_chain_header_ = true;
+}
+
+void PolkadotMockRpc::RejectParentBlockHeader() {
+  reject_parent_block_header_ = true;
+}
+
+void PolkadotMockRpc::RejectFinalizedHead() {
+  reject_finalized_head_ = true;
+}
+
+void PolkadotMockRpc::RejectFinalizedBlockHeader() {
+  reject_finalized_block_header_ = true;
+}
+
+void PolkadotMockRpc::RejectGenesisBlockHash() {
+  reject_genesis_block_hash_ = true;
+}
+
+void PolkadotMockRpc::RejectRuntimeVersion() {
+  reject_runtime_version_ = true;
+}
+
+void PolkadotMockRpc::ReturnNullInitialChainHeader() {
+  null_initial_chain_header_ = true;
+}
+
+void PolkadotMockRpc::ReturnNullParentBlockHeader() {
+  null_parent_block_header_ = true;
+}
+
+void PolkadotMockRpc::ReturnNullFinalizedHead() {
+  null_finalized_head_ = true;
+}
+
+void PolkadotMockRpc::ReturnNullFinalizedBlockHeader() {
+  null_finalized_block_header_ = true;
+}
+
+void PolkadotMockRpc::ReturnNullGenesisBlockHash() {
+  null_genesis_block_hash_ = true;
+}
+
 void PolkadotMockRpc::SetSenderPubKey(
     base::span<uint8_t, kPolkadotSubstrateAccountIdSize> pubkey) {
   base::span(sender_pubkey_).copy_from_nonoverlapping(pubkey);
@@ -291,6 +427,10 @@ void PolkadotMockRpc::SetSenderPubKey(
 
 void PolkadotMockRpc::SetExpectedExtrinsic(std::string extrinsic) {
   expected_extrinsic_ = std::move(extrinsic);
+}
+
+void PolkadotMockRpc::SetExpectedMockExtrinsic(std::string extrinsic) {
+  expected_mock_extrinsic_ = std::move(extrinsic);
 }
 
 void PolkadotMockRpc::SetSubmittedExtrinsicHash(std::string extrinsic_hash) {
@@ -325,24 +465,7 @@ void PolkadotMockRpc::AddGetInitialChainHeader() {
   req_res_pairs_.emplace(
       base::test::ParseJsonDict(
           R"({"id":1,"jsonrpc":"2.0","method":"chain_getHeader","params":[]})"),
-      R"(
-            {
-              "jsonrpc":"2.0",
-              "id":10,
-              "result": {
-                "parentHash": "0x5834828e919dc0eccce83080104cc14f51f81330451bdf74bbc9bc1edba618f2",
-                "number": "0x1c06358",
-                "stateRoot": "0xc7ce642fe3c31724fc2808e179d807e5b0ba38a40eb5c08d98a41bd22eeeb9b5",
-                "extrinsicsRoot": "0xba8c3f44dbde4e14831d61cb349f808f902bf4474112cf45c2c7d92bef4e754e",
-                "digest": {
-                  "logs": [
-                    "0x0642414245b501030d0000002a92911100000000641ad61d0d848c4b374270406d092e8e5ca294e78ab6ea47d6da8ffe51e207758c49a32cac0d5d1e1ca56e4996b2136f42602debdf22478aff56b359adeadf06912cba0095e5b5abc3d7c0e03d9b628587010e6b44c6f9f40419b16bec4f5204",
-                    "0x04424545468403b61c769585188ea959dc10c9434bfa46d57e818c7f17e047c75c42b3b1389c11",
-                    "0x0542414245010186630051f53fb7ce6e02d1e020383357327c9e28ebfc399a96a98ad42528290a3f57cd65de0688f232da0b9db4a5007e69da55e2e13146c4f5c60983fc9c138e"
-                  ]
-                }
-              }
-            })");
+      kDefaultChainHead);
 }
 
 void PolkadotMockRpc::AddGetParentBlockHeader() {
@@ -377,6 +500,22 @@ void PolkadotMockRpc::AddGetParentBlockHeader() {
 void PolkadotMockRpc::AddGetFinalizedBlockHash() {
   // Our initial call to get the hash of the last finalized block in the canon
   // chain.
+  if (reject_finalized_head_) {
+    req_res_pairs_.emplace(
+        base::test::ParseJsonDict(
+            R"({"id":1,"jsonrpc":"2.0","method":"chain_getFinalizedHead","params":[]})"),
+        std::string(kRpcErrorResponse));
+    return;
+  }
+
+  if (null_finalized_head_) {
+    req_res_pairs_.emplace(
+        base::test::ParseJsonDict(
+            R"({"id":1,"jsonrpc":"2.0","method":"chain_getFinalizedHead","params":[]})"),
+        std::string(kNullResultResponse));
+    return;
+  }
+
   if (use_invalid_finalized_block_hash_) {
     req_res_pairs_.emplace(
         base::test::ParseJsonDict(
@@ -406,6 +545,14 @@ void PolkadotMockRpc::AddGetSigningBlockHash() {
 void PolkadotMockRpc::AddGetRuntimeInfo() {
   // Grab the runtime version of whichever block we're going to use for
   // signing.
+  if (reject_runtime_version_) {
+    req_res_pairs_.emplace(
+        base::test::ParseJsonDict(
+            R"({"id":1,"jsonrpc":"2.0","method":"state_getRuntimeVersion","params":["cf424e463b14b26905d4e2aaff455a3c149c3ccff5a1fc62203c0c07b711e3f4"]})"),
+        std::string(kRpcErrorResponse));
+    return;
+  }
+
   req_res_pairs_.emplace(
       base::test::ParseJsonDict(
           R"({"id":1,"jsonrpc":"2.0","method":"state_getRuntimeVersion","params":["cf424e463b14b26905d4e2aaff455a3c149c3ccff5a1fc62203c0c07b711e3f4"]})"),
@@ -434,8 +581,55 @@ void PolkadotMockRpc::AddGetRuntimeInfo() {
             })");
 }
 
+void PolkadotMockRpc::AddGetLatestRuntimeVersion(uint32_t spec_version) {
+  AddRuntimeVersionReqRes(/*params_json=*/"[]", spec_version);
+}
+
+void PolkadotMockRpc::AddRuntimeVersionReqRes(std::string_view params_json,
+                                              uint32_t spec_version) {
+  static constexpr char kRequestFormat[] =
+      R"({"id":1,"jsonrpc":"2.0","method":"state_getRuntimeVersion","params":%s})";
+
+  // Only specVersion and transactionVersion are consumed by callers.
+  static constexpr char kResponseFormat[] = R"({
+    "jsonrpc":"2.0",
+    "id":1,
+    "result":{
+      "specVersion":%u,
+      "transactionVersion":27
+    }
+  })";
+
+  auto request =
+      base::test::ParseJsonDict(absl::StrFormat(kRequestFormat, params_json));
+
+  if (reject_runtime_version_) {
+    req_res_pairs_.emplace(std::move(request), std::string(kRpcErrorResponse));
+    return;
+  }
+
+  req_res_pairs_.emplace(std::move(request),
+                         absl::StrFormat(kResponseFormat, spec_version));
+}
+
 void PolkadotMockRpc::AddGetGenesisBlockHash() {
   // We need to grab the genesis block hash.
+  if (reject_genesis_block_hash_) {
+    req_res_pairs_.emplace(
+        base::test::ParseJsonDict(
+            R"({"id":1,"jsonrpc":"2.0","method":"chain_getBlockHash","params":["00000000"]})"),
+        std::string(kRpcErrorResponse));
+    return;
+  }
+
+  if (null_genesis_block_hash_) {
+    req_res_pairs_.emplace(
+        base::test::ParseJsonDict(
+            R"({"id":1,"jsonrpc":"2.0","method":"chain_getBlockHash","params":["00000000"]})"),
+        std::string(kNullResultResponse));
+    return;
+  }
+
   req_res_pairs_.emplace(
       base::test::ParseJsonDict(
           R"({"id":1,"jsonrpc":"2.0","method":"chain_getBlockHash","params":["00000000"]})"),
@@ -803,6 +997,11 @@ void PolkadotMockRpc::FinalizeSetup() {
       &PolkadotMockRpc::RequestInterceptor, base::Unretained(this)));
 }
 
+size_t PolkadotMockRpc::GetRequestCount(std::string_view method) const {
+  const size_t* count = base::FindOrNull(request_counts_, method);
+  return count ? *count : 0u;
+}
+
 void PolkadotMockRpc::RequestInterceptor(const network::ResourceRequest& req) {
   url_loader_factory_->ClearResponses();
 
@@ -813,7 +1012,15 @@ void PolkadotMockRpc::RequestInterceptor(const network::ResourceRequest& req) {
 
   auto req_body = RequestBodyToJsonDict(req);
 
+  if (const auto* method = req_body.FindString("method")) {
+    ++request_counts_[*method];
+  }
+
   if (HandleMetadataRequest(req, req_body)) {
+    return;
+  }
+
+  if (HandleSystemPropertiesRequest(req, req_body)) {
     return;
   }
 
@@ -908,6 +1115,41 @@ bool PolkadotMockRpc::HandleMetadataRequest(const network::ResourceRequest& req,
   return false;
 }
 
+bool PolkadotMockRpc::HandleSystemPropertiesRequest(
+    const network::ResourceRequest& req,
+    const base::DictValue& req_body) {
+  const auto* method = req_body.FindString("method");
+  if (!method) {
+    return false;
+  }
+
+  if (*method == "system_properties") {
+    if (reject_system_properties_request_) {
+      url_loader_factory_->AddResponse(req.url.spec(), R"(
+        { "jsonrpc": "2.0",
+          "error": { "code": 1234 },
+          "id": 1 })");
+      return true;
+    }
+
+    if (req.url == GURL(polkadot_asset_hub_url_)) {
+      url_loader_factory_->AddResponse(req.url.spec(),
+                                       R"({
+          "jsonrpc":"2.0",
+          "id":1,
+          "result":{
+            "ss58Format":0,
+            "tokenDecimals":10,
+            "tokenSymbol":"DOT"
+          }})");
+
+      return true;
+    }
+  }
+
+  return false;
+}
+
 bool PolkadotMockRpc::HandleGetAccountInfoRequest(
     const network::ResourceRequest& req,
     const base::DictValue& req_body) {
@@ -997,14 +1239,25 @@ bool PolkadotMockRpc::HandleGetFinalizedBlockHeader(
   if (IsCommand(req_body, "chain_getHeader")) {
     if (const auto* params = FindParamsOrNull(req_body)) {
       if (params->empty()) {
+        // The current chain head (chain_getHeader with no params).
+        if (reject_initial_chain_header_) {
+          url_loader_factory_->AddResponse(req.url.spec(),
+                                           std::string(kRpcErrorResponse));
+          return true;
+        }
+
+        if (null_initial_chain_header_) {
+          url_loader_factory_->AddResponse(req.url.spec(),
+                                           std::string(kNullResultResponse));
+          return true;
+        }
+
         if (const auto* header = base::FindOrNull(block_header_map_, "")) {
           url_loader_factory_->AddResponse(req.url.spec(), *header);
           return true;
         }
 
-        url_loader_factory_->AddResponse(req.url.spec(),
-                                         finalized_block_header_json_);
-
+        url_loader_factory_->AddResponse(req.url.spec(), kDefaultChainHead);
         return true;
       }
 
@@ -1019,9 +1272,37 @@ bool PolkadotMockRpc::HandleGetFinalizedBlockHeader(
 
       if (const auto* hash = (*params)[0].GetIfString();
           hash && *hash == finalized_block_hash_) {
+        // The header for the finalized head.
+        if (reject_finalized_block_header_) {
+          url_loader_factory_->AddResponse(req.url.spec(),
+                                           std::string(kRpcErrorResponse));
+          return true;
+        }
+
+        if (null_finalized_block_header_) {
+          url_loader_factory_->AddResponse(req.url.spec(),
+                                           std::string(kNullResultResponse));
+          return true;
+        }
+
         url_loader_factory_->AddResponse(req.url.spec(),
                                          finalized_block_header_json_);
 
+        return true;
+      }
+
+      // Any other chain_getHeader with a specific block hash is the current
+      // head's parent lookup. The relay-chain req/res pairs serve this
+      // normally; short-circuit with an error/null result when configured.
+      if (reject_parent_block_header_) {
+        url_loader_factory_->AddResponse(req.url.spec(),
+                                         std::string(kRpcErrorResponse));
+        return true;
+      }
+
+      if (null_parent_block_header_) {
+        url_loader_factory_->AddResponse(req.url.spec(),
+                                         std::string(kNullResultResponse));
         return true;
       }
     }
@@ -1051,6 +1332,10 @@ bool PolkadotMockRpc::HandleAuthorSubmitExtrinsic(
       } else {
         if (expected_extrinsic_.has_value()) {
           if (*expected_extrinsic_ != *extrinsic) {
+            ADD_FAILURE() << "author_submitExtrinsic extrinsic mismatch"
+                          << "\n  expected: " << *expected_extrinsic_
+                          << "\n    actual: " << *extrinsic;
+
             url_loader_factory_->AddResponse(req.url.spec(), R"(
               {
                 "jsonrpc": "2.0",
@@ -1101,6 +1386,31 @@ bool PolkadotMockRpc::HandlePaymentInfoRequest(
           EXPECT_NE(extrinsic.find(base::HexEncodeLower(
                         std::vector<uint8_t>(1 + 64, 0x01))),
                     std::string::npos);
+
+          if (reject_payment_info_request_) {
+            url_loader_factory_->AddResponse(req.url.spec(),
+                                             std::string(kRpcErrorResponse));
+            return true;
+          }
+
+          if (expected_mock_extrinsic_.has_value()) {
+            if (extrinsic != expected_mock_extrinsic_.value()) {
+              ADD_FAILURE()
+                  << "TransactionPaymentApi_query_info mock extrinsic mismatch"
+                  << "\n  expected: " << *expected_mock_extrinsic_
+                  << "\n    actual: " << extrinsic;
+
+              url_loader_factory_->AddResponse(req.url.spec(),
+                                               std::string(kRpcErrorResponse));
+              return true;
+            }
+          }
+
+          if (null_payment_info_) {
+            url_loader_factory_->AddResponse(req.url.spec(),
+                                             std::string(kNullResultResponse));
+            return true;
+          }
 
           url_loader_factory_->AddResponse(
               req.url.spec(),

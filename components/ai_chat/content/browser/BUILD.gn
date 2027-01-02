@@ -29,6 +29,8 @@ static_library("browser") {
     "page_content_blocks.h",
     "page_content_fetcher.cc",
     "page_content_fetcher.h",
+    "workspace_associated_content.cc",
+    "workspace_associated_content.h",
   ]
 
   if (enable_pdf) {
@@ -38,7 +40,10 @@ static_library("browser") {
     ]
   }
 
-  public_deps = [ "//mojo/public/cpp/bindings" ]
+  public_deps = [
+    "//mojo/public/cpp/bindings",
+    "//ui/base/unowned_user_data",
+  ]
 
   deps = [
     "//base",
@@ -53,6 +58,8 @@ static_library("browser") {
     "//brave/components/screenshot/content",
     "//brave/components/screenshot/core/browser",
     "//brave/components/text_recognition/common/buildflags",
+    "//components/content_settings/core/browser",
+    "//components/content_settings/core/common",
     "//components/favicon/content",
     "//components/favicon/core",
     "//components/keyed_service/content",
@@ -61,8 +68,10 @@ static_library("browser") {
     "//components/paint_preview/browser",
     "//components/paint_preview/common",
     "//components/paint_preview/public",
+    "//components/permissions",
     "//components/prefs",
     "//components/strings:components_strings_grit",
+    "//components/tabs:public",
     "//components/user_prefs",
     "//content/public/browser",
     "//net",
@@ -72,8 +81,11 @@ static_library("browser") {
     "//services/network/public/cpp",
     "//services/service_manager/public/cpp",
     "//services/strings:strings_grit",
+    "//storage/browser",
     "//third_party/abseil-cpp:absl",
+    "//third_party/blink/public/common",
     "//ui/base",
+    "//ui/webui",
     "//url",
   ]
 
@@ -88,10 +100,13 @@ static_library("browser") {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "ai_chat_tab_helper_unittest.cc",
+    "ai_chat_throttle_unittest.cc",
     "ai_page_content_fetcher_unittest.cc",
     "associated_url_content_unittest.cc",
     "associated_web_contents_content_unittest.cc",
     "content_tool_unittest.cc",
+    "full_screenshotter_unittest.cc",
     "page_content_blocks_unittest.cc",
     "page_content_fetcher_unittest.cc",
   ]
@@ -105,11 +120,22 @@ source_set("unit_tests") {
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common/mojom",
     "//brave/components/api_request_helper",
+    "//brave/components/constants",
+    "//brave/components/screenshot/content",
     "//components/favicon/content",
     "//components/favicon/core/test:test_support",
     "//components/optimization_guide/content/browser",
     "//components/optimization_guide/proto:optimization_guide_proto",
+    "//components/paint_preview/browser",
+    "//components/paint_preview/common:test_utils",
+    "//components/paint_preview/common/mojom",
+    "//components/paint_preview/public",
     "//components/pdf/common:constants",
+    "//components/prefs:test_support",
+    "//components/services/paint_preview_compositor/public/mojom",
+    "//components/tabs:public",
+    "//components/tabs:test_support",
+    "//components/user_prefs",
     "//content/public/browser",
     "//content/test:test_support",
     "//net:test_support",
@@ -121,6 +147,10 @@ source_set("unit_tests") {
     "//services/service_manager/public/cpp",
     "//testing/gmock",
     "//testing/gtest",
+    "//third_party/abseil-cpp:absl",
+    "//third_party/blink/public/common",
+    "//ui/base",
+    "//ui/gfx:test_support",
     "//url",
   ]
 

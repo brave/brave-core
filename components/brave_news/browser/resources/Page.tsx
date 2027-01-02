@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 import Flex from '$web-common/Flex'
 import { getLocale } from '$web-common/locale'
-import { radius, spacing } from '@brave/leo/tokens/css/variables'
+import { radius, spacing } from '@brave/nala/tokens/css/variables'
 import * as React from 'react'
 import styled from 'styled-components'
 import Feed from './Feed'
@@ -69,7 +69,7 @@ export default function FeedV2() {
   const isSmall = useMediaQuery(isSmallQuery)
 
   const { feedV2, setCustomizePage, refreshFeedV2, feedV2UpdatesAvailable, reportViewCount, reportSessionStart } = useBraveNews()
-  const ref = React.useRef<HTMLDivElement>()
+  const ref = React.useRef<HTMLDivElement>(null)
 
   // Note: Whenever the feed is updated, if we're viewing the feed, scroll to
   // the top.

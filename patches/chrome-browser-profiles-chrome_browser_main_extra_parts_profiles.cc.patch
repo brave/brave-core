@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
+index f22a092359b4d63e552142e7795b18781e19a03f..2cbc8f0869a0c65e15e32553ffd59bb01f705c79 100644
+--- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
++++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
+@@ -715,7 +715,7 @@ void ChromeBrowserMainExtraPartsProfiles::
+   chromeos_extensions::EnsureBrowserContextKeyedServiceFactoriesBuilt();
+ #endif
+   extensions::EnsureBrowserContextKeyedServiceFactoriesBuilt();
+-#elif BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
++#elif BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+   chrome_extensions::EnsureBrowserContextKeyedServiceFactoriesBuilt();
+   // EnsureBrowserContextKeyedServiceFactoriesBuilt() is invoked before the
+   // ExtensionsBrowserClient is ready on Android. This is due to Android

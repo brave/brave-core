@@ -1,12 +1,14 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc b/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc
-index fc2080daf61b701ec286dad419ee43db08b1d6d2..95d89c5f5315621206779e3fc600367a6d87c5c4 100644
+index 98caa239ecf2708789ff4fb36715c7d1317302d5..e7f7879db119df10da1deb316046d58f1638878f 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_delegate_desktop.cc
-@@ -403,6 +403,7 @@ void ExtensionsMenuDelegateDesktop::OnUserPermissionsSettingsChanged() {
- }
- 
- void ExtensionsMenuDelegateDesktop::OpenMainPage() {
-+  BRAVE_EXTENSIONS_MENU_VIEW_PLATFORM_DELEGATE_VIEWS_OPEN_MAIN_PAGE
-   auto main_page = std::make_unique<ExtensionsMenuMainPageView>(browser_, this);
+@@ -434,7 +434,8 @@ void ExtensionsMenuDelegateDesktop::OpenMainPage() {
+         },
+         weak_factory_.GetWeakPtr(), on_back_button_clicked_);
+   }
+-  auto main_page = std::make_unique<ExtensionsMenuMainPageView>(
++  auto main_page =
++      std::make_unique<BraveExtensionsMenuMainPageView>(
+       browser_, this, std::move(back_callback));
    UpdateMainPage(main_page.get());
    PopulateMainPage(main_page.get());

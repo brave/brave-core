@@ -24,6 +24,16 @@
         <item name="android:background">@drawable/rounded_top_corners</item>
     </style>
 
+    <!-- Material 3 sheet theme for the rating prompts. Unlike AppBottomSheetDialogTheme this is a
+         ThemeOverlay rather than a full theme, so the host activity's attributes - including the
+         dynamic color overlay - resolve through it. The default Widget.Material3.BottomSheet.Modal
+         paints the container with ?attr/colorSurfaceContainerLow, so the sheets do not carry their
+         own background. -->
+    <style name="RatingBottomSheetDialogTheme"
+           parent="ThemeOverlay.Material3.DayNight.BottomSheetDialog">
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+
     <style name="AppSetDefaultBottomSheetDialogTheme"
            parent="Theme.Design.Light.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/AppModalSetDefaultStyle</item>
@@ -152,7 +162,7 @@
 
     <!-- Buttons for Brave Sync -->
     <style name="BraveSyncButton">
-        <item name="android:textColor">@color/schemes_on_primary</item>
+        <item name="android:textColor">?attr/globalFilledButtonTextColor</item>
         <item name="android:background">@drawable/brave_sync_btn</item>
         <item name="android:layout_marginStart">15dp</item>
         <item name="android:layout_marginEnd">15dp</item>
@@ -167,7 +177,7 @@
     </style>
 
     <style name="BraveSyncButtonTransparent">
-        <item name="android:textColor">@color/brave_sync_btn_transparent_text_color</item>
+        <item name="android:textColor">?attr/globalTextButtonTextColor</item>
         <item name="android:background">@drawable/brave_sync_btn_transparent</item>
         <item name="android:layout_marginStart">15dp</item>
         <item name="android:layout_marginEnd">15dp</item>
@@ -178,6 +188,7 @@
 
     <style name="BraveSyncBottomButton">
         <item name="android:layout_marginBottom">15dp</item>
+        <item name="android:textColor">?attr/globalTextButtonTextColor</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textSize">14sp</item>
     </style>
@@ -212,6 +223,13 @@
         <item name="android:popupBackground">@drawable/bookmark_menu_bg</item>
         <item name="android:popupElevation">20dp</item>
         <item name="android:popupMenuStyle">@drawable/bookmark_menu_bg</item>
+    </style>
+
+    <style name="BookmarkTabPopupMenuDynamic" parent="Theme.AppCompat.DayNight">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:popupBackground">@drawable/bookmark_menu_bg_dynamic</item>
+        <item name="android:popupElevation">20dp</item>
+        <item name="android:popupMenuStyle">@drawable/bookmark_menu_bg_dynamic</item>
     </style>
 
     <style name="NewTabPopupMenuLight" parent="Widget.AppCompat.PopupMenu">
@@ -313,6 +331,10 @@
         <item name="android:windowAnimationStyle">@style/BottomSheetAnimation</item>
     </style>
 
+    <style name="EmailAliasesTheme" parent="Theme.Chromium.Activity.Fullscreen">
+        <item name="android:windowAnimationStyle">@style/BottomSheetAnimation</item>
+    </style>
+
     <style name="BottomSheetActivityTheme" parent="Theme.Chromium.Activity.FakeTranslucent">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowAnimationStyle">@style/BottomSheetAnimation</item>
@@ -356,11 +378,6 @@
     <style name="WebNotificationTitle"
         parent="@android:style/TextAppearance.StatusBar.EventContent.Title">
         <item name="android:layout_marginStart">8dp</item>
-    </style>
-
-    <!-- Brave Leo preferences -->
-    <style name="BraveLeoResetTextColor" parent="Widget.AppCompat.TextView">
-        <item name="android:textColor">@color/leo_reset_text_color</item>
     </style>
 
     <style name="TimerBottomSheetDialogTheme"
@@ -428,8 +445,18 @@
         <item name="fontWeight">400</item>
     </style>
 
-    <style name="LargeRegularPrimitiveBlurple40" parent="LargeRegular">>
-        <item name="android:textColor">@color/primitive_blurple_40</item>
+    <style name="LargeRegularDestructiveAction" parent="LargeRegular">
+        <item name="android:textColor">@color/systemfeedback_error_text</item>
+    </style>
+
+    <style name="TextAppearance.Brave.PreferenceTitle.TextButton"
+           parent="TextAppearance.TextLarge.Primary">
+        <item name="android:textColor">?attr/globalTextButtonTextColor</item>
+    </style>
+
+    <style name="TextAppearance.Brave.PreferenceTitle.DestructiveAction"
+           parent="TextAppearance.TextLarge.Primary">
+        <item name="android:textColor">@color/systemfeedback_error_text</item>
     </style>
 
     <style name="LargeSemibold">
@@ -451,6 +478,14 @@
         <item name="lineHeight">20sp</item>
         <item name="fontStyle">normal</item>
         <item name="fontWeight">600</item>
+    </style>
+
+    <style name="ComponentsLabel">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.008</item>
+        <item name="lineHeight">12sp</item>
+        <item name="fontStyle">normal</item>
+        <item name="fontWeight">400</item>
     </style>
 
     <style name="DefaultSemibold">
@@ -507,6 +542,13 @@
         <item name="android:fontWeight">600</item>
         <item name="lineHeight">48sp</item>
         <item name="fontStyle">normal</item>
+    </style>
+
+    <style name="TopAppBarDefault">
+        <item name="android:textSize">@dimen/top_app_bar_default</item>
+        <item name="lineHeight">26sp</item>
+        <item name="fontStyle">normal</item>
+        <item name="fontWeight">400</item>
     </style>
 
     <style name="IncognitoNtpTitle" parent="HeadingH1"/>
@@ -715,5 +757,50 @@
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <!-- Rows of the extension menu in Settings > Extensions. -->
+    <style name="BraveExtensionMenuItem" parent="LargeRegular">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="BraveExtensionMenuTitle" parent="ComponentsLabel">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="BraveExtensionMenuSwitchRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">16dp</item>
+        <!-- The switch is scaled down within its bounds, so this lines it up with the 16dp of
+             the other rows. -->
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="BraveExtensionMenuSwitchLabel" parent="LargeRegular">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="BraveExtensionMenuSwitch" parent="Widget.BrowserUI.Switch">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@null</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+        <item name="android:importantForAccessibility">no</item>
     </style>
 </resources>

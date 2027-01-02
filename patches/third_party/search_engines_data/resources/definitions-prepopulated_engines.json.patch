@@ -1,8 +1,8 @@
 diff --git a/definitions/prepopulated_engines.json b/definitions/prepopulated_engines.json
-index 0865e26a306f036f2747a5cdcb8c1e66b26959ab..c30dee5be3108e84f79f7a83ef33a948dc409ade 100644
+index 896b0eb1f91de1fbf5cc1aab52d26d52cf921749..30c413ff614bc00cd047b08af152a1c4ba99ec96 100644
 --- a/definitions/prepopulated_engines.json
 +++ b/definitions/prepopulated_engines.json
-@@ -118,25 +118,6 @@
+@@ -119,25 +119,6 @@
        "id": 68
      },
  
@@ -28,7 +28,7 @@ index 0865e26a306f036f2747a5cdcb8c1e66b26959ab..c30dee5be3108e84f79f7a83ef33a948
      "ecosia": {
        "name": "Ecosia",
        "keyword": "ecosia.org",
-@@ -354,30 +335,6 @@
+@@ -379,30 +360,6 @@
        "id": 108
      },
  

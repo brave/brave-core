@@ -109,9 +109,15 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         </if>
       <if expr="not is_macosx and not is_chromeos">
         </if>
+      <if expr="is_chromeos">
+        </if>
       <if expr="not is_android">
         </if>
       <if expr="is_android">
+        </if>
+      <if expr="is_win">
+        </if>
+      <if expr="not is_win">
         </if>
       <if expr="not is_chromeos">
         <if expr="_is_chrome_for_testing_branded">
@@ -141,8 +147,6 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         <else>
           </else>
       </if>
-      <if expr="is_chromeos">
-        </if>
       <if expr="_is_chrome_for_testing_branded">
         <then>
           </then>
@@ -150,6 +154,8 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
           </else>
       </if>
       <if expr="is_macosx">
+        </if>
+      <if expr="is_win">
         </if>
       <if expr="is_win">
         </if>
@@ -177,8 +183,6 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         </if>
       <if expr="not use_titlecase">
         </if>
-      <if expr="is_chromeos">
-        </if>
       <if expr="is_linux">
         </if>
 
@@ -192,6 +196,12 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         </if>
       <if expr="is_macosx">
         </if>
+
+            <if expr="is_win">
+        </if>
+      <if expr="is_macosx">
+        </if>
+
       <if expr="not is_android and not is_chromeos">
         </if>
       <if expr="is_win or is_macosx">
@@ -224,15 +234,6 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
       <message name="IDS_EXTENSIONS_INCOGNITO_WARNING" desc="Warns the user that Brave cannot prevent extensions from recording history in Private mode. Displayed in extensions management UI after an extension is selected to be run in Private mode.">
         Warning: Brave cannot prevent extensions from recording your browsing history. To disable this extension in Private mode, unselect this option.
       </message>
-      <if expr="enable_extensions">
-        <message name="IDS_EXTENSIONS_MULTIPLE_UNSUPPORTED_DISABLED_BODY" desc="Body of the dialog shown when multiple unsupported extensions have been disabled.">
-          To make Brave safer, we disabled some extensions that aren't listed in the <ph name="IDS_EXTENSION_WEB_STORE_TITLE">$1<ex>Web Store</ex></ph> and may have been added without your knowledge.
-        </message>
-        <message name="IDS_EXTENSIONS_SINGLE_UNSUPPORTED_DISABLED_BODY" desc="Body of the dialog shown when a single unsupported extension has been disabled.">
-          To make Brave safer, we disabled the following extension that isn't listed in the <ph name="IDS_EXTENSION_WEB_STORE_TITLE">$1<ex>Web Store</ex></ph> and may have been added without your knowledge.
-        </message>
-      </if>
-
       <if expr="use_titlecase and not is_chromeos">
         <if expr="_is_chrome_for_testing_branded">
           <then>
@@ -256,13 +257,7 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         </if>
 
       <if expr="not is_android">
-        <if expr="use_titlecase">
-          <then>
-            </then>
-          <else>
-            </else>
         </if>
-      </if>
 
       <if expr="not is_chromeos">
         </if>
@@ -299,15 +294,9 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
       <if expr="not is_chromeos and not is_android">
         </if>
 
-      <if expr="is_chromeos">
-        </if>
-
       <if expr="not use_titlecase">
         </if>
       <if expr="use_titlecase">
-        </if>
-
-      <if expr="is_chromeos">
         </if>
 
       <if expr="is_win">
@@ -317,12 +306,6 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         </if>
 
       <if expr="is_posix">
-        </if>
-
-      <if expr="is_macosx">
-        </if>
-
-      <if expr="not is_android and not is_chromeos">
         </if>
 
       <if expr="not is_android">
@@ -362,6 +345,11 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
           =1 {A new update for Brave is available and will be applied as soon as you relaunch. Your Private window won't reopen.}
           other {A new update for Brave is available and will be applied as soon as you relaunch. Your # Private windows won't reopen.}}
         </message>
+        <message name="IDS_UPDATE_RECOMMENDED_INCOGNITO_AND_ISOLATED" desc="The main text of the Update Recommended dialog variant with a count of open Private and Isolated windows.">
+          {COUNT, plural,
+          =1 {A new update for Brave is available and will be applied as soon as you relaunch. There is Private or Isolated window open. It won't reopen after you relaunch.}
+          other {A new update for Brave is available and will be applied as soon as you relaunch. There are # Private and Isolated windows open across profiles. They won't reopen after you relaunch.}}
+        </message>
         </if>
       <if expr="is_chromeos">
         </if>
@@ -373,10 +361,11 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         </if>
       <if expr="not use_titlecase">
         </if>
-      <if expr="use_titlecase">
+      <if expr="is_linux">
         </if>
-      <if expr="not use_titlecase">
+      <if expr="not is_linux">
         </if>
+
       <if expr="is_android">
         </if>
 
@@ -387,6 +376,10 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
       </if>
 
       <if expr="not is_android">
+        <if expr="use_titlecase">
+          </if>
+        <if expr="not use_titlecase">
+          </if>
         </if>
 
       <if expr="not is_android">
@@ -395,13 +388,6 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         <if expr="not use_titlecase">
           </if>
 
-        <if expr="use_titlecase">
-          </if>
-        <if expr="not use_titlecase">
-        </if>
-      </if>
-
-      <if expr="is_chromeos">
         </if>
 
       <if expr="is_win">
@@ -414,17 +400,32 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
               =1 {Your administrator asks that you relaunch Brave to apply this update. Your Private window won't reopen.}
               other {Your administrator asks that you relaunch Brave to apply this update. Your # Private windows won't reopen.}}
           </message>
+          <message name="IDS_RELAUNCH_RECOMMENDED_BODY_INCOGNITO_AND_ISOLATED" desc="The body text of a dialog variant that tells users that a browser relaunch is recommended for an update with Private and Isolated counter.">
+             {COUNT, plural,
+              =1 {Your administrator asks that you relaunch Brave to apply this update. There is Private or Isolated window open. It won't reopen after you relaunch.}
+              other {Your administrator asks that you relaunch Brave to apply this update. There are # Private and Isolated windows open across profiles. They won't reopen after you relaunch.}}
+          </message>
           <message name="IDS_RELAUNCH_REQUIRED_BODY" desc="The body text of a dialog that tells users the browser must be relaunched with Private counter.">
              {COUNT, plural,
               =0 {Your administrator requires that you relaunch Brave to apply an update}
               =1 {Your administrator requires that you relaunch Brave to apply an update. Your Private window won't reopen.}
               other {Your administrator requires that you relaunch Brave to apply an update. Your # Private windows won't reopen.}}
           </message>
-             <message name="IDS_ADVANCED_PROTECTION_RELAUNCH_REQUIRED_BODY" desc="The body text of a dialog that tells Advanced Protection users the browser must be relaunched with Private counter">
+          <message name="IDS_RELAUNCH_REQUIRED_BODY_INCOGNITO_AND_ISOLATED" desc="The body text of a dialog variant that tells users the browser must be relaunched with Private and Isolated counter.">
+             {COUNT, plural,
+              =1 {Your administrator requires that you relaunch Brave to apply an update. There is Private or Isolated window open. It won't reopen after you relaunch.}
+              other {Your administrator requires that you relaunch Brave to apply an update. There are # Private and Isolated windows open across profiles. They won't reopen after you relaunch.}}
+          </message>
+          <message name="IDS_ADVANCED_PROTECTION_RELAUNCH_REQUIRED_BODY" desc="The body text of a dialog that tells Advanced Protection users the browser must be relaunched with Private counter">
              {COUNT, plural,
               =0 {Advanced Protection requires that you relaunch Brave to apply an update}
               =1 {Advanced Protection requires that you relaunch Brave to apply an update. Your Private window won't reopen.}
               other {Advanced Protection requires that you relaunch Brave to apply an update. Your # Private windows won't reopen.}}
+          </message>
+          <message name="IDS_ADVANCED_PROTECTION_RELAUNCH_REQUIRED_BODY_INCOGNITO_AND_ISOLATED" desc="The body text of a dialog variant that tells Advanced Protection users the browser must be relaunched with Private and Isolated counter">
+             {COUNT, plural,
+              =1 {Advanced Protection requires that you relaunch Brave to apply an update. There is Private or Isolated window open. It won't reopen after you relaunch.}
+              other {Advanced Protection requires that you relaunch Brave to apply an update. There are # Private and Isolated windows open across profiles. They won't reopen after you relaunch.}}
           </message>
         </if>
       </if>
@@ -434,14 +435,6 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         </if>
       <if expr="not is_android and not is_chromeos">
         </if>
-      <if expr="not is_android">
-        </if>
-
-      <if expr="is_android">
-        <message name="IDS_MESSAGE_ACT_SURVEY_INVITATION" desc="Survey invitation text that's shown in a pop up. The user can then ignore the invitation or accept it, which will cause the survey to be shown.">
-          Help us improve Private by taking this 1 minute survey.
-        </message>
-      </if>
 
       <if expr="enable_extensions_core">
         </if>
@@ -479,6 +472,19 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
         </if>
       <if expr="is_win or is_linux or is_chromeos">
         </if>
+
+      <if expr="is_macosx">
+        </if>
+      <if expr="not is_macosx">
+        </if>
+      <if expr="is_win">
+        </if>
+      <if expr="is_macosx">
+        </if>
+      <if expr="is_win">
+        </if>
+      <if expr="is_linux or is_chromeos">
+        </if>
       <if expr="enable_extensions">
         </if>
 
@@ -490,12 +496,24 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
       </if>
 
       <if expr="not is_android">
+        </if>
+
+      <if expr="not is_android">
         <if expr="use_titlecase">
           </if>
         <if expr="not use_titlecase">
           </if>
         </if>
 
+      <if expr="not use_titlecase">
+        </if>
+      <if expr="use_titlecase">
+        </if>
+
+      <if expr="not use_titlecase">
+        </if>
+      <if expr="use_titlecase">
+        </if>
       </messages>
   </release>
 </grit>

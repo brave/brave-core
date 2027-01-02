@@ -1,12 +1,13 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
-index 146d6dc1919513a98caf1ae76046f6b126811d01..f1fa96dff43d5b2e0c711217d89dc027f8643fa7 100644
+index 515e31ba90eb3a69d7eb6416c2116475c0c183a2..e78b0459b2d958292719bc0c590c01775a604639 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
-@@ -901,6 +901,7 @@ void BookmarkBarView::Layout(PassKey) {
-       x = next_x;
+@@ -886,6 +886,8 @@ void BookmarkBarView::Layout(PassKey) {
      }
    }
-+  BRAVE_LAYOUT
  
++LayoutBookmarkBarInstructionsView(this, bookmark_service_->bookmark_model(),
++                                 browser(), button_height, x, max_x, y);
    const bool show_bookmarks_overflow =
        bookmark_service_->loaded() &&
+       (bookmark_bar_children_count > bookmark_buttons_.size() ||

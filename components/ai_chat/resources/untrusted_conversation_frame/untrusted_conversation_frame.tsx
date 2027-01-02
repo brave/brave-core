@@ -5,7 +5,8 @@
 
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
-import { setIconBasePath } from '@brave/leo/react/icon'
+import StyledComponentsProvider from '$web-common/StyledComponentsProvider'
+import { setIconBasePath } from '@brave/nala/react/icon'
 import '$web-common/defaultTrustedTypesPolicy'
 import Conversation from './components/conversation'
 import { UntrustedConversationContextProvider } from './untrusted_conversation_context'
@@ -41,13 +42,13 @@ function App(props: AppProps) {
   // </if>
 
   const onDrag = React.useCallback(() => {
-    api.parentUIFrame.dragStart()
+    api.parentUIFrame.dragStart(null)
   }, [api])
 
   useUntrustedFrameDragHandling(onDrag)
 
   const isConversationLoaded =
-    !api.useGetConversationHistory().isPlaceholderData
+    !api.useGetConversationHistory(null).isPlaceholderData
 
   // Set up document height communication with parent frame only when
   // ready to avoid layout flash.
@@ -83,7 +84,11 @@ async function initialize() {
   const boundConversation = await bindUntrustedConversation()
 
   const root = createRoot(document.getElementById('mountPoint')!)
-  root.render(<App boundConversation={boundConversation} />)
+  root.render(
+    <StyledComponentsProvider>
+      <App boundConversation={boundConversation} />
+    </StyledComponentsProvider>,
+  )
 }
 
 document.addEventListener('DOMContentLoaded', initialize)

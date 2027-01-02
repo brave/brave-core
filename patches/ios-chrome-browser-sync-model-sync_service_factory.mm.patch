@@ -1,13 +1,18 @@
 diff --git a/ios/chrome/browser/sync/model/sync_service_factory.mm b/ios/chrome/browser/sync/model/sync_service_factory.mm
-index fa8578751534e487149b960c9dbb2b1e23540911..2c65aed7e5002aab8f2780ab838764088cde0f69 100644
+index 863ed699b6112d06dcafefe715e780423a0eee6f..299f7da6682c83a92c0e8f68795fae34cef8b19b 100644
 --- a/ios/chrome/browser/sync/model/sync_service_factory.mm
 +++ b/ios/chrome/browser/sync/model/sync_service_factory.mm
-@@ -223,7 +223,7 @@ std::unique_ptr<KeyedService> BuildSyncService(ProfileIOS* profile) {
-   init_params.debug_identifier = profile->GetProfileName();
+@@ -239,7 +239,12 @@ std::unique_ptr<KeyedService> BuildSyncService(ProfileIOS& profile) {
+   init_params.debug_identifier = profile.GetProfileName();
    init_params.os_crypt_async = GetApplicationContext()->GetOSCryptAsync();
    auto sync_service =
 -      std::make_unique<syncer::SyncServiceImpl>(std::move(init_params));
-+      BRAVE_BUILD_SERVICE_INSTANCE_FOR
++      std::make_unique<syncer::BraveSyncServiceImpl>(
++          std::move(init_params),
++          std::make_unique<syncer::BraveSyncServiceImplDelegate>(
++              DeviceInfoSyncServiceFactory::GetForProfile(profile),
++              ios::HistoryServiceFactory::GetForProfile(profile)),
++          GetApplicationContext()->GetOSCryptAsync());
    sync_service->Initialize(CreateControllers(profile, sync_service.get()));
  
    password_manager::PasswordReceiverService* password_receiver_service =

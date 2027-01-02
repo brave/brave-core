@@ -1,0 +1,28 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Leave the mDNS API schema out on mobile Android, matching the
+      //chrome/browser/extensions/api/mdns dependency.
+    regex:
+      pattern: 'if (enable_service_discovery) {'
+      replace:
+        'if (enable_service_discovery && (!is_android || is_desktop_android)) {'
+  - description: |-
+      Build the MV2 browserAction and pageAction schemas on Android too.
+
+      Brave keeps supporting MV2 extensions on Android, and the API
+      implementations are already built there. Without the schemas, the
+      renderer of an MV2 extension using these APIs crashes.
+    add_literal_to_variable:
+      variable: uncompiled_sources_
+      literal: '[ "browser_action.json", "page_action.json" ]'
+  - description: Drop the desktop-only listing, now built everywhere.
+    regex:
+      re_pattern:
+        '\s*uncompiled_sources_ \+=
+        \[\s*"browser_action\.json",\s*"page_action\.json",\s*\]'
+      replace: ''

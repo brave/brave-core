@@ -8,8 +8,10 @@
 #include "base/path_service.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/thread_test_helper.h"
+#include "base/token.h"
 #include "brave/browser/extensions/brave_base_local_data_files_browsertest.h"
 #include "brave/components/brave_component_updater/browser/local_data_files_service.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/brave_paths.h"
@@ -18,7 +20,6 @@
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/extensions/extension_browsertest.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/prefs/pref_service.h"
@@ -71,7 +72,8 @@ class BraveWebAudioFarblingBrowserTest : public InProcessBrowserTest {
   const GURL& farbling2_url() { return farbling2_url_; }
 
   HostContentSettingsMap* content_settings() {
-    return HostContentSettingsMapFactory::GetForProfile(browser()->profile());
+    return HostContentSettingsMapFactory::GetForProfile(
+        browser()->GetProfile());
   }
 
   void AllowFingerprinting() {
@@ -94,6 +96,8 @@ class BraveWebAudioFarblingBrowserTest : public InProcessBrowserTest {
   }
 
  private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
   GURL top_level_page_url_;
   GURL copy_from_channel_url_;
   GURL farbling_url_;

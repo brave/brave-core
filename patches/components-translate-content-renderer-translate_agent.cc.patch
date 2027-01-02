@@ -1,8 +1,8 @@
 diff --git a/components/translate/content/renderer/translate_agent.cc b/components/translate/content/renderer/translate_agent.cc
-index 9fa484f32a023e5c4784b487d6a0bd283c3f4d18..9e25638630b114cfd69d11d77bee7cd88b148264 100644
+index c4aa28e3198a94eb17e0c67988ea6df237beb455..509d41584c9761fea387ad283bd4291d15e10726 100644
 --- a/components/translate/content/renderer/translate_agent.cc
 +++ b/components/translate/content/renderer/translate_agent.cc
-@@ -61,7 +61,7 @@ const int kTranslateInitCheckDelayMs = 150;
+@@ -64,7 +64,7 @@ const int kTranslateInitCheckDelayMs = 150;
  
  // The maximum number of times we'll check to see if the translate library
  // injected in the page is ready.

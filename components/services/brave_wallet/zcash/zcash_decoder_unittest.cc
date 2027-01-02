@@ -10,8 +10,9 @@
 #include <vector>
 
 #include "base/strings/string_number_conversions.h"
-#include "base/test/bind.h"
 #include "base/test/mock_callback.h"
+#include "base/test/scoped_feature_list.h"
+#include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/test_utils.h"
 #include "brave/components/services/brave_wallet/public/cpp/utils/protobuf_utils.h"
 #include "brave/components/services/brave_wallet/public/proto/zcash_grpc_data.pb.h"
@@ -69,6 +70,10 @@ void GenerateTransaction(::zcash::CompactTx* tx, size_t seed) {
     auto* action = tx->add_actions();
     GenerateOrchardAction(action, seed + i);
   }
+  for (size_t i = 0; i < 5; i++) {
+    auto* action = tx->add_ironwoodactions();
+    GenerateOrchardAction(action, seed + i + 100);
+  }
 }
 
 void GenerateBlock(::zcash::CompactBlock* block, size_t seed) {
@@ -82,6 +87,7 @@ void GenerateBlock(::zcash::CompactBlock* block, size_t seed) {
   block->set_header(GetHeader(seed));
   block->set_time(seed);
   block->mutable_chainmetadata()->set_orchardcommitmenttreesize(1);
+  block->mutable_chainmetadata()->set_ironwoodcommitmenttreesize(2);
 }
 
 std::vector<::zcash::CompactBlock> GenerateBlocks() {
@@ -104,12 +110,20 @@ zcash::mojom::CompactBlockPtr GenerateMojoBlock(size_t seed) {
           ToBytes(GetEphemeralKey(seed + i + j)),
           ToBytes(GetCipherText(seed + i + j))));
     }
-    zcash::mojom::CompactTxPtr tx =
-        zcash::mojom::CompactTx::New(seed + i, ToBytes(GetHash(seed + i)),
-                                     seed + i, std::move(orchard_actions));
+    std::vector<zcash::mojom::CompactOrchardActionPtr> ironwood_actions;
+    for (size_t j = 0; j < 5; j++) {
+      ironwood_actions.push_back(zcash::mojom::CompactOrchardAction::New(
+          ToBytes(GetNullifier(seed + i + j + 100)),
+          ToBytes(GetCmx(seed + i + j + 100)),
+          ToBytes(GetEphemeralKey(seed + i + j + 100)),
+          ToBytes(GetCipherText(seed + i + j + 100))));
+    }
+    zcash::mojom::CompactTxPtr tx = zcash::mojom::CompactTx::New(
+        seed + i, ToBytes(GetHash(seed + i)), seed + i,
+        std::move(orchard_actions), std::move(ironwood_actions));
     transactions.push_back(std::move(tx));
   }
-  auto chain_metadata = zcash::mojom::ChainMetadata::New(1);
+  auto chain_metadata = zcash::mojom::ChainMetadata::New(1, 2);
   return zcash::mojom::CompactBlock::New(
       0, seed, ToBytes(GetHash(seed)), ToBytes(GetPrevHash(seed)), seed,
       ToBytes(GetHeader(seed)), std::move(transactions),
@@ -214,7 +228,10 @@ TEST_F(ZCashDecoderUnitTest, ParseGetAddressUtxos) {
         callback,
         Run(testing::Truly(
             [&](const zcash::mojom::GetAddressUtxosResponsePtr& result) {
-              EXPECT_TRUE(result);
+              if (!result || result->address_utxos.size() != 2u) {
+                ADD_FAILURE() << "Expected a result with 2 utxos";
+                return false;
+              }
               EXPECT_EQ(result->address_utxos[0]->address, "addr1");
               EXPECT_EQ(result->address_utxos[0]->tx_id, ToBytes("txid1"));
               EXPECT_EQ(result->address_utxos[0]->value_zat, 1u);
@@ -369,6 +386,52 @@ TEST_F(ZCashDecoderUnitTest, ParseRawTransaction) {
   }
 }
 
+TEST_F(ZCashDecoderUnitTest, ParseTreeState_IronwoodEnabled) {
+  ::zcash::TreeState response;
+  response.set_hash("hash");
+  response.set_network("network");
+  response.set_height(2);
+  response.set_time(1);
+  response.set_orchardtree("orchard_tree");
+  response.set_saplingtree("sapling_tree");
+  response.set_ironwoodtree("ironwood_tree");
+
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeatureWithParameters(
+      features::kBraveWalletZCashFeature, {{"zcash_ironwood_enabled", "true"}});
+
+  base::MockCallback<ZCashDecoder::ParseTreeStateCallback> callback;
+  EXPECT_CALL(callback, Run(EqualsMojo(zcash::mojom::TreeState::New(
+                            "network", 2, "hash", 1, "sapling_tree",
+                            "orchard_tree", "ironwood_tree"))));
+  decoder()->ParseTreeState(GetPrefixedProtobuf(response.SerializeAsString()),
+                            callback.Get());
+}
+
+TEST_F(ZCashDecoderUnitTest, ParseTreeState_IronwoodDisabled) {
+  ::zcash::TreeState response;
+  response.set_hash("hash");
+  response.set_network("network");
+  response.set_height(2);
+  response.set_time(1);
+  response.set_orchardtree("orchard_tree");
+  response.set_saplingtree("sapling_tree");
+  response.set_ironwoodtree("ironwood_tree");
+
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeatureWithParameters(
+      features::kBraveWalletZCashFeature,
+      {{"zcash_ironwood_enabled", "false"}});
+
+  base::MockCallback<ZCashDecoder::ParseTreeStateCallback> callback;
+  EXPECT_CALL(
+      callback,
+      Run(EqualsMojo(zcash::mojom::TreeState::New(
+          "network", 2, "hash", 1, "sapling_tree", "orchard_tree", ""))));
+  decoder()->ParseTreeState(GetPrefixedProtobuf(response.SerializeAsString()),
+                            callback.Get());
+}
+
 TEST_F(ZCashDecoderUnitTest, ParseTreeState) {
   ::zcash::TreeState response;
   response.set_hash("hash");
@@ -377,16 +440,8 @@ TEST_F(ZCashDecoderUnitTest, ParseTreeState) {
   response.set_time(1);
   response.set_orchardtree("orchard_tree");
   response.set_saplingtree("sapling_tree");
+  response.set_ironwoodtree("ironwood_tree");
 
-  // Correct input
-  {
-    base::MockCallback<ZCashDecoder::ParseTreeStateCallback> callback;
-    EXPECT_CALL(callback,
-                Run(EqualsMojo(zcash::mojom::TreeState::New(
-                    "network", 2, "hash", 1, "sapling_tree", "orchard_tree"))));
-    decoder()->ParseTreeState(GetPrefixedProtobuf(response.SerializeAsString()),
-                              callback.Get());
-  }
   // Missed protobuf prefix is incorrect
   {
     base::MockCallback<ZCashDecoder::ParseTreeStateCallback> callback;
@@ -421,29 +476,67 @@ TEST_F(ZCashDecoderUnitTest, ParseTreeState) {
   }
 }
 
-TEST_F(ZCashDecoderUnitTest, ParseCompactBlock) {
+TEST_F(ZCashDecoderUnitTest, ParseCompactBlock_IronwoodEnabled) {
   std::vector<::zcash::CompactBlock> blocks = GenerateBlocks();
   std::vector<zcash::mojom::CompactBlockPtr> expected_blocks =
       GenerateMojoBlocks();
 
-  // Correct input
-  {
-    std::vector<std::string> input;
-    for (const auto& block : blocks) {
-      input.push_back(GetPrefixedProtobuf(block.SerializeAsString()));
-    }
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeatureWithParameters(
+      features::kBraveWalletZCashFeature, {{"zcash_ironwood_enabled", "true"}});
 
-    base::MockCallback<ZCashDecoder::ParseCompactBlocksCallback> callback;
-    EXPECT_CALL(callback, Run(testing::_))
-        .WillOnce([&](std::optional<std::vector<zcash::mojom::CompactBlockPtr>>
-                          blocks) {
-          EXPECT_EQ(expected_blocks.size(), blocks->size());
-          for (size_t i = 0; i < expected_blocks.size(); i++) {
-            EXPECT_TRUE(mojo::Equals(expected_blocks[i], blocks.value()[i]));
-          }
-        });
-    decoder()->ParseCompactBlocks(input, callback.Get());
+  std::vector<std::string> input;
+  for (const auto& block : blocks) {
+    input.push_back(GetPrefixedProtobuf(block.SerializeAsString()));
   }
+
+  base::MockCallback<ZCashDecoder::ParseCompactBlocksCallback> callback;
+  EXPECT_CALL(callback, Run(testing::_))
+      .WillOnce([&](std::optional<std::vector<zcash::mojom::CompactBlockPtr>>
+                        blocks) {
+        ASSERT_TRUE(blocks.has_value());
+        ASSERT_EQ(expected_blocks.size(), blocks->size());
+        for (size_t i = 0; i < expected_blocks.size(); i++) {
+          EXPECT_TRUE(mojo::Equals(expected_blocks[i], blocks.value()[i]));
+        }
+      });
+  decoder()->ParseCompactBlocks(input, callback.Get());
+}
+
+TEST_F(ZCashDecoderUnitTest, ParseCompactBlock_IronwoodDisabled) {
+  std::vector<::zcash::CompactBlock> blocks = GenerateBlocks();
+  std::vector<zcash::mojom::CompactBlockPtr> expected_blocks =
+      GenerateMojoBlocks();
+
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeatureWithParameters(
+      features::kBraveWalletZCashFeature,
+      {{"zcash_ironwood_enabled", "false"}});
+
+  std::vector<std::string> input;
+  for (const auto& block : blocks) {
+    input.push_back(GetPrefixedProtobuf(block.SerializeAsString()));
+  }
+
+  base::MockCallback<ZCashDecoder::ParseCompactBlocksCallback> callback;
+  EXPECT_CALL(callback, Run(testing::_))
+      .WillOnce([&](std::optional<std::vector<zcash::mojom::CompactBlockPtr>>
+                        result) {
+        ASSERT_TRUE(result.has_value());
+        ASSERT_EQ(expected_blocks.size(), result->size());
+        for (const auto& block : result.value()) {
+          EXPECT_EQ(0u, block->chain_metadata->ironwood_commitment_tree_size);
+          for (const auto& tx : block->vtx) {
+            EXPECT_TRUE(tx->ironwood_actions.empty());
+          }
+        }
+      });
+  decoder()->ParseCompactBlocks(input, callback.Get());
+}
+
+TEST_F(ZCashDecoderUnitTest, ParseCompactBlock) {
+  std::vector<::zcash::CompactBlock> blocks = GenerateBlocks();
+
   // Missed protobuf prefix is incorrect
   {
     std::vector<std::string> input;
@@ -489,8 +582,37 @@ TEST_F(ZCashDecoderUnitTest, ParseCompactBlock) {
     base::MockCallback<ZCashDecoder::ParseCompactBlocksCallback> callback;
     EXPECT_CALL(callback, Run(testing::_))
         .WillOnce([&](std::optional<std::vector<zcash::mojom::CompactBlockPtr>>
-                          blocks) { EXPECT_EQ(0u, blocks->size()); });
+                          blocks) {
+          ASSERT_TRUE(blocks.has_value());
+          EXPECT_EQ(0u, blocks->size());
+        });
     decoder()->ParseCompactBlocks({}, callback.Get());
+  }
+  // v5 block: no ironwood_actions and no ironwoodcommitmenttreesize defaults to
+  // empty/0.
+  {
+    ::zcash::CompactBlock v5_block;
+    GenerateBlock(&v5_block, 99);
+    // Clear ironwood fields from all transactions.
+    for (int i = 0; i < v5_block.vtx_size(); i++) {
+      v5_block.mutable_vtx(i)->clear_ironwoodactions();
+    }
+    v5_block.mutable_chainmetadata()->clear_ironwoodcommitmenttreesize();
+
+    base::MockCallback<ZCashDecoder::ParseCompactBlocksCallback> callback;
+    EXPECT_CALL(callback, Run(testing::_))
+        .WillOnce([&](std::optional<std::vector<zcash::mojom::CompactBlockPtr>>
+                          result) {
+          ASSERT_TRUE(result.has_value());
+          ASSERT_EQ(1u, result->size());
+          const auto& block = result.value()[0];
+          for (const auto& tx : block->vtx) {
+            EXPECT_TRUE(tx->ironwood_actions.empty());
+          }
+          EXPECT_EQ(0u, block->chain_metadata->ironwood_commitment_tree_size);
+        });
+    decoder()->ParseCompactBlocks(
+        {GetPrefixedProtobuf(v5_block.SerializeAsString())}, callback.Get());
   }
 }
 

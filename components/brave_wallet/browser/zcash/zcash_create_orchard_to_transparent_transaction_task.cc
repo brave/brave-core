@@ -13,10 +13,7 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_transaction_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
-#include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
-#include "components/grit/brave_components_strings.h"
-#include "ui/base/l10n/l10n_util.h"
 
 namespace brave_wallet {
 
@@ -79,7 +76,7 @@ void ZCashCreateOrchardToTransparentTransactionTask::GetSpendableNotes() {
     return;
   }
   context_.sync_state->AsyncCall(&OrchardSyncState::GetSpendableNotes)
-      .WithArgs(context_.account_id.Clone(),
+      .WithArgs(OrchardPool::kOrchard, context_.account_id.Clone(),
                 context_.account_internal_addr.value())
       .Then(base::BindOnce(
           &ZCashCreateOrchardToTransparentTransactionTask::OnGetSpendableNotes,
@@ -116,8 +113,8 @@ void ZCashCreateOrchardToTransparentTransactionTask::CreateTransaction() {
   CHECK(spendable_notes_);
 
   ZCashTransaction zcash_transaction;
+  zcash_transaction.init_v6_part();
 
-  // Pick Orchard inputs.
   auto pick_result =
       PickZCashOrchardInputs(spendable_notes_->spendable_notes, amount_,
                              ZCashTargetOutputType::kTransparent);
@@ -131,12 +128,13 @@ void ZCashCreateOrchardToTransparentTransactionTask::CreateTransaction() {
   for (const auto& note : pick_result.value().inputs) {
     OrchardInput orchard_input;
     orchard_input.note = note;
-    zcash_transaction.orchard_part().inputs.push_back(std::move(orchard_input));
+    zcash_transaction.v6_part().legacy_orchard.inputs.push_back(
+        std::move(orchard_input));
   }
   zcash_transaction.set_fee(pick_result->fee);
 
   CHECK(spendable_notes_->anchor_block_id);
-  zcash_transaction.orchard_part().anchor_block_height =
+  zcash_transaction.v6_part().legacy_orchard.anchor_block_height =
       spendable_notes_->anchor_block_id.value();
 
   // Create transparent output for the recipient.
@@ -151,8 +149,8 @@ void ZCashCreateOrchardToTransparentTransactionTask::CreateTransaction() {
   // ValueOrDie is correct here since PickZCashOrchardInputs already
   // selects correct inputs and corresponding fee\change.
   uint64_t actual_send_amount =
-      base::CheckSub<uint64_t>(zcash_transaction.TotalInputsAmount(),
-                               zcash_transaction.fee(), pick_result->change)
+      base::CheckSub(zcash_transaction.TotalInputsAmount(),
+                     zcash_transaction.fee(), pick_result->change)
           .ValueOrDie();
   transparent_output.amount = actual_send_amount;
   transparent_output.script_pubkey =
@@ -165,7 +163,7 @@ void ZCashCreateOrchardToTransparentTransactionTask::CreateTransaction() {
   CHECK(context_.account_internal_addr);
   if (pick_result->change != 0) {
     OrchardOutput& orchard_output =
-        zcash_transaction.orchard_part().outputs.emplace_back();
+        zcash_transaction.v6_part().legacy_orchard.outputs.emplace_back();
     orchard_output.value = pick_result->change;
     orchard_output.addr = context_.account_internal_addr.value();
   }

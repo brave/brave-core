@@ -1,0 +1,13 @@
+diff --git a/build/android/gyp/errorprone.py b/build/android/gyp/errorprone.py
+index 70e656daa589ff13658b24c4eb2b2017f8aef76d..4361b68f65a50108a214b209aa6d755b0cbbd638 100755
+--- a/build/android/gyp/errorprone.py
++++ b/build/android/gyp/errorprone.py
+@@ -113,6 +113,8 @@ TESTONLY_ERRORPRONE_WARNINGS = [
+ 
+ # Full list of checks: https://errorprone.info/bugpatterns
+ ERRORPRONE_WARNINGS_TO_DISABLE = [
++    'AlreadyChecked',
++    'UnnecessaryParentheses',
+     # High priority to enable in non-tests:
+     'StaticAssignmentInConstructor',
+     # CheckReturnValue: See note below about enabling via -Xep.

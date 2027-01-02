@@ -19,6 +19,7 @@
 #include "base/values.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
+#include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/solana_utils.h"
 #include "brave/net/base/url_util.h"
 #include "url/origin.h"
@@ -181,6 +182,14 @@ mojom::NetworkInfoPtr ParseEip3085Payload(const base::Value& value) {
   }
 
   chain.coin = mojom::CoinType::ETH;
+
+  // A chain ID of 0 makes legacy transactions unprotected (no EIP-155 replay
+  // protection), so it must never be accepted.
+  uint256_t chain_id_uint = 0;
+  if (!HexValueToUint256(chain.chain_id, &chain_id_uint) ||
+      chain_id_uint == 0) {
+    return nullptr;
+  }
 
   const base::DictValue* params_dict = value.GetIfDict();
   if (!params_dict) {
@@ -385,7 +394,22 @@ mojom::BlockchainTokenPtr ValueToBlockchainToken(const base::DictValue& value) {
     token_ptr->spl_token_program = mojom::SPLTokenProgram::kUnsupported;
   }
   token_ptr->is_compressed = value.FindBool("is_compressed").value_or(false);
-  token_ptr->is_shielded = value.FindBool("is_shielded").value_or(false);
+  if (auto type_int = value.FindInt("zcash_token_type")) {
+    auto type = static_cast<mojom::ZCashTokenType>(*type_int);
+    token_ptr->zcash_token_type =
+        mojom::IsKnownEnumValue(type) ? type : mojom::ZCashTokenType::kNone;
+  } else {
+    // Back-compat with schema that stored a bool `is_shielded`.
+    // true → kOrchard; false + ZEC → kTransparent; non-ZEC → kNone.
+    // That bool was not used to store shielded tokens.
+    if (value.FindBool("is_shielded").value_or(false)) {
+      token_ptr->zcash_token_type = mojom::ZCashTokenType::kOrchard;
+    } else if (token_ptr->coin == mojom::CoinType::ZEC) {
+      token_ptr->zcash_token_type = mojom::ZCashTokenType::kTransparent;
+    } else {
+      token_ptr->zcash_token_type = mojom::ZCashTokenType::kNone;
+    }
+  }
 
   return token_ptr;
 }
@@ -410,7 +434,7 @@ base::DictValue BlockchainTokenToValue(const mojom::BlockchainTokenPtr& token) {
   value.Set("chain_id", token->chain_id);
   value.Set("spl_token_program", static_cast<int>(token->spl_token_program));
   value.Set("is_compressed", token->is_compressed);
-  value.Set("is_shielded", token->is_shielded);
+  value.Set("zcash_token_type", static_cast<int>(token->zcash_token_type));
   return value;
 }
 
@@ -444,7 +468,10 @@ base::ListValue PermissionRequestResponseToValue(
   caveats_list.Append(std::move(caveats_obj2));
   dict.Set("caveats", std::move(caveats_list));
 
-  dict.Set("date", base::Time::Now().InMillisecondsFSinceUnixEpoch());
+  // Whole milliseconds, like `Date.now()`, so this doesn't expose a finer clock
+  // to pages.
+  dict.Set("date", base::checked_cast<double>(
+                       base::Time::Now().InMillisecondsSinceUnixEpoch()));
   dict.Set("invoker", origin.Serialize());
   dict.Set("parentCapability", "eth_accounts");
   container_list.Append(std::move(dict));

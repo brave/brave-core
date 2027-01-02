@@ -3,8 +3,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import * as leo from '@brave/leo/tokens/css/variables'
-import Icon from '@brave/leo/react/icon'
+import * as leo from '@brave/nala/tokens/css/variables'
+import Icon from '@brave/nala/react/icon'
 import styled from 'styled-components'
 
 // Shared Styles
@@ -58,7 +58,6 @@ export const SiteName = styled(Text)`
 
 export const SiteURL = styled(Text)`
   word-break: break-all;
-  margin-bottom: 6px;
 `
 
 export const SiteURLCentered = styled(SiteURL)`
@@ -129,14 +128,4 @@ export const LinkIconCircle = styled.div`
 export const LinkIcon = styled(Icon)`
   --leo-icon-size: 16px;
   color: ${leo.color.white};
-`
-
-export const VerifiedIcon = styled(Icon).attrs({
-  name: 'verification-filled',
-})`
-  --leo-icon-size: 20px;
-  color: ${leo.color.purple[60]};
-  position: absolute;
-  bottom: -4px;
-  right: -2px;
 `

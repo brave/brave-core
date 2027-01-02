@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Tooltip from '@brave/leo/react/tooltip'
+import Tooltip from '@brave/nala/react/tooltip'
 
 // Constants
 import {
@@ -30,7 +30,7 @@ export const LastPricesUpdatedTooltip = ({ children }: Props) => {
     )
     if (lastUpdated) {
       setLabel(
-        getLocale('braveWalletLastUpdatedAgo').replace(
+        getLocale(S.BRAVE_WALLET_LAST_UPDATED_AGO).replace(
           '$1',
           formatDateAsRelative(new Date(lastUpdated)),
         ),

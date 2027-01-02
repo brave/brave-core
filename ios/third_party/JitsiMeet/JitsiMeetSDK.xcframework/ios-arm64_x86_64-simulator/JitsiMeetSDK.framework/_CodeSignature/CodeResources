@@ -26,7 +26,7 @@
 		</data>
 		<key>Headers/JitsiMeet.h</key>
 		<data>
-		gSTYgM6d7txTM53HA8yxkJgK94A=
+		jg+oaZJXNtJLz8WBLOXMJAJTUF8=
 		</data>
 		<key>Headers/JitsiMeetBaseLogHandler.h</key>
 		<data>
@@ -34,7 +34,7 @@
 		</data>
 		<key>Headers/JitsiMeetConferenceOptions.h</key>
 		<data>
-		rXLHCsVID9nMg1Gg/fxQpnTtQuU=
+		hfemVnu4QFCH68MCbRXSMhkqJJA=
 		</data>
 		<key>Headers/JitsiMeetLogger.h</key>
 		<data>
@@ -62,7 +62,7 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		cTtvgWhx5yuwAQJDzWNA3U/v3q0=
+		x2qVPVFxB/XTAkWgzZTKdkxGHo4=
 		</data>
 		<key>Modules/JitsiMeetSDK.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
@@ -82,7 +82,7 @@
 		</data>
 		<key>Modules/JitsiMeetSDK.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		NPzXaVTUwbDVknEZT0onm89Kius=
+		a/ZvVBo4iWfvghsnzUHs0QyjYQw=
 		</data>
 		<key>Modules/JitsiMeetSDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
@@ -102,7 +102,7 @@
 		</data>
 		<key>Modules/JitsiMeetSDK.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		8sXnYu+1oTc/uo076zdBGaQfNBo=
+		Z7Q1xDRxvUkqADuHUNCGyrg3wXM=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -110,7 +110,7 @@
 		</data>
 		<key>RCT-Folly_privacy.bundle/Info.plist</key>
 		<data>
-		3V4jUmPJRwad0ZV5PwUW7kqwtUA=
+		AKUnpTF6gu1rucX0GH+YaeBCUqA=
 		</data>
 		<key>README.md</key>
 		<data>
@@ -118,7 +118,7 @@
 		</data>
 		<key>RNCAsyncStorage_resources.bundle/Info.plist</key>
 		<data>
-		eoJSBgvITdhwTZKgTg9jSyQHkqA=
+		sf9NnNTCjveRwSUIU5HmraqSqHw=
 		</data>
 		<key>RNCAsyncStorage_resources.bundle/PrivacyInfo.xcprivacy</key>
 		<data>
@@ -126,7 +126,7 @@
 		</data>
 		<key>RNDeviceInfoPrivacyInfo.bundle/Info.plist</key>
 		<data>
-		+WVYmS4x2rMuWaKzycwoDSAIkfY=
+		lPpoKgFT482YJ3tZolnC7XHv3jc=
 		</data>
 		<key>RNDeviceInfoPrivacyInfo.bundle/PrivacyInfo.xcprivacy</key>
 		<data>
@@ -134,7 +134,7 @@
 		</data>
 		<key>RNSVGFilters.bundle/Info.plist</key>
 		<data>
-		GDuKONrDDqVWHJCy54fYuTeeIBA=
+		mF2wrDjNVwZsNfbotbJ/hYJHWgc=
 		</data>
 		<key>RNSVGFilters.bundle/RNSVGArithmeticFilter.iphoneos.metallib</key>
 		<data>
@@ -146,7 +146,7 @@
 		</data>
 		<key>React-Core_privacy.bundle/Info.plist</key>
 		<data>
-		9IYVuo8UJ2snQT+DBuJQ1S0MKn4=
+		q6bCKjfdvJ/c4dVLB7Ur+16jUAY=
 		</data>
 		<key>React-Core_privacy.bundle/PrivacyInfo.xcprivacy</key>
 		<data>
@@ -154,7 +154,7 @@
 		</data>
 		<key>React-cxxreact_privacy.bundle/Info.plist</key>
 		<data>
-		j5FbiSHN3780LVU9J0hf4mQdDoc=
+		qEi6uf3bndAIfC3phuVxnibNiPs=
 		</data>
 		<key>React-cxxreact_privacy.bundle/PrivacyInfo.xcprivacy</key>
 		<data>
@@ -184,18 +184,6 @@
 		<data>
 		vDLJVTKYDrduPRKle4QHleywrhY=
 		</data>
-		<key>assets/images/downloadLocalRecording.png</key>
-		<data>
-		IILPKDzitBOrc+/oMU+rsAckMKk=
-		</data>
-		<key>assets/images/dropboxLogo_square.png</key>
-		<data>
-		963TSklylFlSHuQZSvBcFw8eDEg=
-		</data>
-		<key>assets/images/icon-cloud.png</key>
-		<data>
-		Xj55zLA5UpTv8DjsooTmpDxUPss=
-		</data>
 		<key>assets/images/icon-info.png</key>
 		<data>
 		rgd/naxY8tHJs3iyto5+0nctDbw=
@@ -204,25 +192,61 @@
 		<data>
 		i5KKHxhNhQ39jzaLKQTpiyBHp48=
 		</data>
-		<key>assets/node_modules/@react-navigation/elements/src/assets/back-icon-mask.png</key>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.png</key>
 		<data>
-		/9xO1HOyvigG6Z0PaA0dLp/gDlY=
+		oXRLOaDtoCXkyLVyxv0Bnhhge7g=
 		</data>
-		<key>assets/node_modules/@react-navigation/elements/src/assets/back-icon.png</key>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon.png</key>
 		<data>
 		keLOi1inJdXs0IRSKnXqyhW57Aw=
 		</data>
-		<key>assets/node_modules/@react-navigation/elements/src/assets/back-icon@2x.png</key>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon@2x.png</key>
 		<data>
 		rSvG8m4uPMSItIcsIF+N2tDJD8U=
 		</data>
-		<key>assets/node_modules/@react-navigation/elements/src/assets/back-icon@3x.png</key>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon@3x.png</key>
 		<data>
 		8kFG8Vv7Hfrw4yVcFrhUhbHieBA=
 		</data>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/clear-icon.png</key>
+		<data>
+		KVjGQ0gvB0dk+dPJRT+65cRtV4o=
+		</data>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/clear-icon@2x.png</key>
+		<data>
+		LVA9WPb5s0hORE57VICjYvFcTRo=
+		</data>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/clear-icon@3x.png</key>
+		<data>
+		tXGAgsXpaHq1EEXBa7tS4uE8Be8=
+		</data>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/close-icon.png</key>
+		<data>
+		8StFkK7WZiZYwDqHbrrAfzrehAc=
+		</data>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/close-icon@2x.png</key>
+		<data>
+		PH7HPXR0KDKrEAENyCe/jEDjEFA=
+		</data>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/close-icon@3x.png</key>
+		<data>
+		zFhQJXJYalsDJT1VNj4rcYnWSI8=
+		</data>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/search-icon.png</key>
+		<data>
+		p9iT3jAHN6NwNwDtirHpcHclkEs=
+		</data>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/search-icon@2x.png</key>
+		<data>
+		RLZ2utF6sj19WG9qYEFJXbTdf8U=
+		</data>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/search-icon@3x.png</key>
+		<data>
+		A8OyQiY1hMwClPihBngjAWwgdLA=
+		</data>
 		<key>boost_privacy.bundle/Info.plist</key>
 		<data>
-		YMuWhMxuaVdxwkEzLSL901eHTG0=
+		jXB1IwpVG+G65lz4XiNDJ34iySQ=
 		</data>
 		<key>e2eeOff.mp3</key>
 		<data>
@@ -274,7 +298,7 @@
 		</data>
 		<key>glog_privacy.bundle/Info.plist</key>
 		<data>
-		Eh1xonOjpyjAlrsZbBDf2mH8uX4=
+		Qnd+PaeVQ+KpQaiulwTCNJXkm9Q=
 		</data>
 		<key>image-resize@2x.png</key>
 		<data>
@@ -378,7 +402,7 @@
 		</data>
 		<key>main.jsbundle</key>
 		<data>
-		VnkPF/dXYau/laAjO6m/7Gl6u/c=
+		Fzi0dA2SHNS39rv0wwyBn92jmlQ=
 		</data>
 		<key>noAudioSignal.mp3</key>
 		<data>
@@ -702,7 +726,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			OvYwVywd4wYmfO1Tf2pPOtZ+qyL+x8DiLHb9jOP08SU=
+			z3HaUt8K0vqspZEoc5faAidJwFzpY/9kv1a8sRr1cwY=
 			</data>
 		</dict>
 		<key>Headers/JitsiMeetBaseLogHandler.h</key>
@@ -716,7 +740,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			WotOLli1OtoTEMSMODJidNhRfOIF1ReytZZ8WlItUBo=
+			ZXyKAkGfvpasWjPSwD9MfcDoYHOlVTfbcPSZ7RuiyZg=
 			</data>
 		</dict>
 		<key>Headers/JitsiMeetLogger.h</key>
@@ -793,7 +817,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			CxMQ620dkj0YOhMjebQoGIdvXQo4Wmc3v0SnW6+lJNE=
+			hOGH8RJzSnD0CWWzMvnVJjcLX7ztaFxxqGX6+xLGTa0=
 			</data>
 		</dict>
 		<key>Modules/JitsiMeetSDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
@@ -828,7 +852,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			TgVx5VuekYHps3KGPYDCRuIAC/Li2uXuS8qJpfBgdNY=
+			LXufAoLVJ5H1dwc4m+JP+678ReXqzh0gZ1SW3eknV9Y=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
@@ -842,7 +866,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			9ITLMi/ZWfTR1f5fblNUUH89ghPBYTnO0GfQLVsAn0Q=
+			DJK0vZwyYZqnLLi2qajnYLt+ZHdaISTvlGACB96aevA=
 			</data>
 		</dict>
 		<key>README.md</key>
@@ -856,7 +880,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			W8Ae8xEXqFJl9m3N2Qrc2tDkUnTa6yN9OWw3TgBm7ZM=
+			WPENpQnCEhzIKjc9hglqzVlCHp4+Hq/eTashr/DkT2I=
 			</data>
 		</dict>
 		<key>RNCAsyncStorage_resources.bundle/PrivacyInfo.xcprivacy</key>
@@ -870,7 +894,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			Pr48UuGkJsQC4rL8pemiNkIuvzzBl3Bo5Z1IWJMSq6o=
+			PsN1i89FFsBiCAPjRWMb4UPPnVAd+ogEjbY8IhwBsbw=
 			</data>
 		</dict>
 		<key>RNDeviceInfoPrivacyInfo.bundle/PrivacyInfo.xcprivacy</key>
@@ -884,7 +908,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			rd+gzLmM6sHJswtw6Q7Bp2wGkCPKC8/5S6kSqGAJwyU=
+			G75cOv4wwFBXsHI1tGADdeJqSY18S4cVHCyverggSAM=
 			</data>
 		</dict>
 		<key>RNSVGFilters.bundle/RNSVGArithmeticFilter.iphoneos.metallib</key>
@@ -905,7 +929,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			8R3tP2TsPmGkvoimi9eWmk1adnD//DXgw/QNstRk31Q=
+			ABUH0yaVH+6ibKr1iznXcAoRQ92FfqdFmeg83HbNMMI=
 			</data>
 		</dict>
 		<key>React-Core_privacy.bundle/PrivacyInfo.xcprivacy</key>
@@ -919,7 +943,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			IrJxnwOnNAw7TErasqPzcsPRWmq9wUGyheZunv6JVoI=
+			phImKBTLZoFpyKJcFhdm0LHMXfil5lNhksTsUh9+JQA=
 			</data>
 		</dict>
 		<key>React-cxxreact_privacy.bundle/PrivacyInfo.xcprivacy</key>
@@ -971,27 +995,6 @@
 			3Q+a7AKeU9OvJLLc3xnL+8q0ax8aZxHGFivTsZL/y0I=
 			</data>
 		</dict>
-		<key>assets/images/downloadLocalRecording.png</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			tPU+yDUzC3hSKNpZoz0DT91eoyF2lg1215P+2DilB7Q=
-			</data>
-		</dict>
-		<key>assets/images/dropboxLogo_square.png</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			ddO0dckyW06cKOo1+01VeakgleVraFrRv3dbalArIFQ=
-			</data>
-		</dict>
-		<key>assets/images/icon-cloud.png</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			QK+XYtg7g/FSwmIKLsY7ak62+8X8AAFeRtTFaBWmBHI=
-			</data>
-		</dict>
 		<key>assets/images/icon-info.png</key>
 		<dict>
 			<key>hash2</key>
@@ -1006,39 +1009,102 @@
 			u+XQsDMSOwXb8FGalnlx4IUbKhloeln1bNi6KIkrMmA=
 			</data>
 		</dict>
-		<key>assets/node_modules/@react-navigation/elements/src/assets/back-icon-mask.png</key>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.png</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			LJXowmdeeZM1/QBGuwfb2gbLfs/1HtN5IsYwnWGcxNM=
+			mtuMXvypMuK3MrKT2oE70uMZUiYwVrzp4lF/7A8LanY=
 			</data>
 		</dict>
-		<key>assets/node_modules/@react-navigation/elements/src/assets/back-icon.png</key>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon.png</key>
 		<dict>
 			<key>hash2</key>
 			<data>
 			LN/rjlzN55dvcBL7jM5zryIpAp7iHU8VCf7RFIccbNg=
 			</data>
 		</dict>
-		<key>assets/node_modules/@react-navigation/elements/src/assets/back-icon@2x.png</key>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon@2x.png</key>
 		<dict>
 			<key>hash2</key>
 			<data>
 			K3RDqaWOksoRpXW9wRWYYVpX3eMFzYznDWAmBrMCzZg=
 			</data>
 		</dict>
-		<key>assets/node_modules/@react-navigation/elements/src/assets/back-icon@3x.png</key>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon@3x.png</key>
 		<dict>
 			<key>hash2</key>
 			<data>
 			Pd0Hc+0n4j0leJ8wFzGzrEVa2L5aonoKG4OPicbSciU=
 			</data>
 		</dict>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/clear-icon.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			0Dpc16Zu8QxRR5FvnVh4stCgpa1G9AWjHNmWfvqlWv0=
+			</data>
+		</dict>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/clear-icon@2x.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			q1YT0s5w+mfFkm6DE1NmSUUZn8GV+m/nbF/jzsRS4xo=
+			</data>
+		</dict>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/clear-icon@3x.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			xOVOagp95jaqFTN4+8YupKQWlb/t+Af5Dfexj/1zP2c=
+			</data>
+		</dict>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/close-icon.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			sbwYEMoj4sOM12lxxDWR1yYWEGEkDYt5KwV1cZbdtSg=
+			</data>
+		</dict>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/close-icon@2x.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			y9+SE+VfZcSNB2rNhCO3ya7k8bgRAf9slaOMTNioZGE=
+			</data>
+		</dict>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/close-icon@3x.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			0FydMNefRaeOVYWi5+xnxqBqiD3ZE34dUFnoyHszznY=
+			</data>
+		</dict>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/search-icon.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			3Fa5dr1FY44RJfZol0NSXmiGrgvvLI9GUZlIM2hagx8=
+			</data>
+		</dict>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/search-icon@2x.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			7xP8DfxS7COBdYX9fhCfvfWTo7JUnEDOcaybDtoSzCw=
+			</data>
+		</dict>
+		<key>assets/node_modules/@react-navigation/elements/lib/module/assets/search-icon@3x.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			tDSnzxjC1M50fHCULqL+4tRBLZOWftkrNy+BC7kmHqU=
+			</data>
+		</dict>
 		<key>boost_privacy.bundle/Info.plist</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			7pPl70JY7YzyhKZHTGHd0zmbLC8pv0O87Zd6tWR5J+k=
+			MK2x9X+jhZ03iSj3zjNgmw+ZNIwbzy2G6C0nJx5wKvU=
 			</data>
 		</dict>
 		<key>e2eeOff.mp3</key>
@@ -1129,7 +1195,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			WZoMGhTkNcxInhdEJVimUgNOkCxAdVCS5fd6IZPtNqI=
+			pO/PmgAbd8vO/RpGvL68QdbZ+dpKYBqUAY7ZHWjSGUQ=
 			</data>
 		</dict>
 		<key>image-resize@2x.png</key>
@@ -1311,7 +1377,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			L485JGcDa3Agz5/72IlrrhmY8c9t7MVjn2WmCscFTTA=
+			OlhFDkbkd4Y8iF7S1A98H6D65Wq4nfV8DBQA2icQnyI=
 			</data>
 		</dict>
 		<key>noAudioSignal.mp3</key>

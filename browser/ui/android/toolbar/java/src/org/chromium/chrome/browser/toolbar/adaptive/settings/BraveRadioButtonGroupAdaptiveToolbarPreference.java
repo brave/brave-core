@@ -20,6 +20,7 @@ import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.toolbar.R;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarButtonVariant;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarStatePredictor.UiState;
+import org.chromium.chrome.browser.ui.bottombar.BottomBarConfigUtils;
 import org.chromium.components.browser_ui.widget.RadioButtonWithDescription;
 import org.chromium.ui.base.DeviceFormFactor;
 
@@ -31,10 +32,16 @@ public class BraveRadioButtonGroupAdaptiveToolbarPreference
         extends RadioButtonGroupAdaptiveToolbarPreference {
     private static boolean sIsJunitTesting;
     private static boolean sLeoDisabledByPolicy;
+    private static boolean sWalletDisabledByPolicy;
 
     /** Set by AppearancePreferences when Leo is disabled by Brave Origin policy. */
     public static void setLeoDisabledByPolicy(boolean disabled) {
         sLeoDisabledByPolicy = disabled;
+    }
+
+    /** Set by AppearancePreferences when Wallet is disabled by Brave Origin policy. */
+    public static void setWalletDisabledByPolicy(boolean disabled) {
+        sWalletDisabledByPolicy = disabled;
     }
 
     // Variables below are to be removed in the bytecode, variables from the parent class will be
@@ -79,6 +86,9 @@ public class BraveRadioButtonGroupAdaptiveToolbarPreference
         }
         mBraveWalletButton =
                 (RadioButtonWithDescription) holder.findViewById(R.id.adaptive_option_brave_wallet);
+        if (mBraveWalletButton != null && sWalletDisabledByPolicy) {
+            mBraveWalletButton.setVisibility(View.GONE);
+        }
 
         super.onBindViewHolder(holder);
 
@@ -87,6 +97,12 @@ public class BraveRadioButtonGroupAdaptiveToolbarPreference
         if (mAutoButton != null) {
             mAutoButton.setVisibility(View.GONE);
         }
+    }
+
+    @Override
+    void setCanUseNewTab(boolean canUseNewTab) {
+        // Brave's bottom bar has no New tab button, unlike upstream's.
+        super.setCanUseNewTab(canUseNewTab || BottomBarConfigUtils.isBottomBarEnabled(mContext));
     }
 
     @Override

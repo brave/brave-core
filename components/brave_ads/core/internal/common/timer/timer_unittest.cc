@@ -13,7 +13,7 @@
 #include "brave/components/brave_ads/core/internal/common/random/test/scoped_rand_time_delta_with_jitter_for_testing.h"
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
 
@@ -21,6 +21,8 @@ class BraveAdsTimerTest : public test::TestBase {
  protected:
   Timer timer_;
 };
+
+using BraveAdsTimerDeathTest = BraveAdsTimerTest;
 
 TEST_F(BraveAdsTimerTest, IsNotRunningInitially) {
   // Act & Assert
@@ -128,7 +130,7 @@ TEST_F(BraveAdsTimerTest, StopReturnsFalseIfNotRunning) {
   EXPECT_FALSE(timer_.Stop());
 }
 
-TEST_F(BraveAdsTimerTest, StartWithPrivacyChecksNegativeDelay) {
+TEST_F(BraveAdsTimerDeathTest, StartWithPrivacyChecksNegativeDelay) {
   // Arrange
   const test::ScopedRandTimeDeltaWithJitterForTesting
       scoped_rand_time_delta_with_jitter(base::Milliseconds(-1));

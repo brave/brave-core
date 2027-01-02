@@ -5,19 +5,21 @@
 
 #include "brave/browser/ephemeral_storage/brave_ephemeral_storage_service_delegate.h"
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
 
 #include "base/check.h"
+#include "base/check_deref.h"
 #include "base/containers/flat_set.h"
-#include "base/functional/bind.h"
 #include "base/functional/callback_forward.h"
 #include "base/functional/callback_helpers.h"
 #include "base/logging.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/values.h"
 #include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
 #include "brave/browser/ephemeral_storage/browsing_history_cleaner.h"
 #include "brave/browser/ephemeral_storage/ephemeral_storage_tab_helper.h"
@@ -29,7 +31,6 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/browsing_data/chrome_browsing_data_remover_constants.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_finder.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/tabs/public/tab_interface.h"
@@ -44,8 +45,8 @@
 #include "url/origin.h"
 
 #if !BUILDFLAG(IS_ANDROID)
-#include "brave/browser/ui/brave_browser.h"
-#include "chrome/browser/ui/browser.h"
+#include "brave/browser/ui/tabs/public/before_unload_ignore_controller.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #else
 #include "chrome/browser/android/tab_android.h"
@@ -228,7 +229,6 @@ void BraveEphemeralStorageServiceDelegate::OnApplicationBecameInactive() {
           brave_shields::features::kBraveShredFeature)) {
     return;
   }
-
   // Collect ephemeral domains from currently open tabs that have the "Shred on
   // App Close" mode enabled.
   const auto ephemeral_domains = GetEphemeralDomainsToCleanOnAppClose();
@@ -273,8 +273,8 @@ void BraveEphemeralStorageServiceDelegate::
       }
       tab_handlers.emplace(tab->GetHandle());
     }
-    static_cast<BraveBrowser*>(browser)->SetTabsToIgnoreBeforeUnloadHandlers(
-        tab_handlers);
+    CHECK_DEREF(BeforeUnloadIgnoreController::From(browser))
+        .SetTabsToIgnoreBeforeUnloadHandlers(tab_handlers);
 
     for (auto& tab_handle : tab_handlers) {
       if (tab_handle == tabs::TabHandle::Null() || !tab_handle.Get()) {
@@ -286,14 +286,13 @@ void BraveEphemeralStorageServiceDelegate::
     }
   }
 #else
-  for (TabModel* model : TabModelList::models()) {
+  TabModelList::ForEach(profile, [&](TabModel* model) {
     const size_t tab_count = model->GetTabCount();
     std::vector<tabs::TabHandle> tabs_to_close;
     const int default_active_index = model->GetActiveIndex();
     for (size_t index = 0; index < tab_count; index++) {
       auto* tab = static_cast<TabAndroid*>(model->GetTabAt(index));
-      // Do not process tabs from other profiles.
-      if (!tab || profile != tab->profile()) {
+      if (!tab) {
         continue;
       }
 
@@ -314,7 +313,8 @@ void BraveEphemeralStorageServiceDelegate::
     for (auto& tab_handle : tabs_to_close) {
       tab_handle.Get()->Close();
     }
-  }
+    return true;
+  });
 #endif
 }
 
@@ -334,6 +334,30 @@ BraveEphemeralStorageServiceDelegate::GetAutoShredMode(const GURL& url) {
   }
 
   return shields_settings_service_->GetAutoShredMode(url);
+}
+
+std::optional<base::ListValue>
+BraveEphemeralStorageServiceDelegate::GetCleanupOnStartupUrls() {
+  if (!base::FeatureList::IsEnabled(
+          net::features::kBraveForgetFirstPartyStorage) ||
+      !base::FeatureList::IsEnabled(
+          brave_shields::features::kBraveShredFeature)) {
+    return std::nullopt;
+  }
+
+  // Skip ephemeral domains which don't have opened tabs
+  const auto ephemeral_domains_to_skip = GetEphemeralDomainsToCleanOnAppClose();
+  base::ListValue result;
+  for (const auto& url : shields_settings_service_->GetUrlsWithAutoShredMode(
+           brave_shields::mojom::AutoShredMode::APP_EXIT)) {
+    const auto ephemeral_domain = net::URLToEphemeralStorageDomain(url);
+    if (std::ranges::contains(ephemeral_domains_to_skip, ephemeral_domain)) {
+      continue;
+    }
+    result.Append(base::Value(url.spec()));
+  }
+
+  return result;
 }
 
 std::vector<std::string>
@@ -366,12 +390,11 @@ BraveEphemeralStorageServiceDelegate::GetEphemeralDomainsToCleanOnAppClose() {
     }
   }
 #else
-  for (TabModel* model : TabModelList::models()) {
+  TabModelList::ForEach(profile, [&](TabModel* model) {
     const size_t tab_count = model->GetTabCount();
     for (size_t index = 0; index < tab_count; index++) {
       auto* tab = static_cast<TabAndroid*>(model->GetTabAt(index));
-      // Do not process tabs from other profiles.
-      if (!tab || profile != tab->profile()) {
+      if (!tab) {
         continue;
       }
 
@@ -390,7 +413,8 @@ BraveEphemeralStorageServiceDelegate::GetEphemeralDomainsToCleanOnAppClose() {
       }
       result.emplace_back(net::URLToEphemeralStorageDomain(tab->GetURL()));
     }
-  }
+    return true;
+  });
 #endif
   return result;
 }

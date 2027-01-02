@@ -1,12 +1,14 @@
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
-index c978f8f218b4058d4ae0a7030273d8b5aa53484b..b56595eace75af60662f193404512a4f38731fd7 100644
+index 07fcf83b08c4d5ceeec59a562d499396c15d7752..ba86cc6db36ecf4f637a301aebe80db2256878a3 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
-@@ -333,6 +333,7 @@ void ChromeWebUIControllerFactory::GetFaviconForURL(
+@@ -334,6 +334,9 @@ void ChromeWebUIControllerFactory::GetFaviconForURL(
  
  // static
  ChromeWebUIControllerFactory* ChromeWebUIControllerFactory::GetInstance() {
-+  BRAVE_CHROME_WEBUI_CONTROLLER_FACTORY
++  if ((true)) {
++    return BraveWebUIControllerFactory::GetInstance();
++  }
    static base::NoDestructor<ChromeWebUIControllerFactory> instance;
    return instance.get();
  }

@@ -10,12 +10,26 @@ import SwiftUI
 
 struct AddSuggestedTokenView: View {
   var token: BraveWallet.BlockchainToken
-  var originInfo: BraveWallet.OriginInfo
+  var dappOriginInfo: BraveWallet.DappOriginInfo
   var cryptoStore: CryptoStore
   var onDismiss: () -> Void
 
   @Environment(\.sizeCategory) private var sizeCategory
   @Environment(\.openURL) private var openWalletURL
+
+  /// The suggestion whose add button has been visible long enough to accept a
+  /// tap. Nil until the delay elapses, and stale as soon as a new suggestion is
+  /// shown, so a tap aimed elsewhere cannot approve a prompt that was just
+  /// drawn.
+  @State private var addEnabledSuggestionId: String?
+
+  private var suggestionId: String {
+    "\(dappOriginInfo.originSpec):\(token.contractAddress)"
+  }
+
+  private var isAddDelayed: Bool {
+    addEnabledSuggestionId != suggestionId
+  }
 
   private var tokenNetwork: BraveWallet.NetworkInfo? {
     cryptoStore.networkStore.allChains.first(where: { $0.chainId == token.chainId })
@@ -28,7 +42,7 @@ struct AddSuggestedTokenView: View {
           Text(Strings.Wallet.addSuggestedTokenSubtitle)
             .font(.headline)
             .foregroundColor(Color(braveSystemName: .textPrimary))
-          Text(originInfo: originInfo)
+          Text(dappOriginInfo: dappOriginInfo)
             .font(.footnote)
             .foregroundColor(Color(braveSystemName: .textPrimary))
         }
@@ -97,6 +111,12 @@ struct AddSuggestedTokenView: View {
       },
       alignment: .bottom
     )
+    .task(id: suggestionId) {
+      let suggestionId = suggestionId
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      addEnabledSuggestionId = suggestionId
+    }
   }
 
   @ViewBuilder private var actionButtonContainer: some View {
@@ -126,6 +146,7 @@ struct AddSuggestedTokenView: View {
     .buttonStyle(.outline)
     .controlSize(.large)
     Button {  // approve
+      guard !isAddDelayed else { return }
       cryptoStore.handleWebpageRequestResponse(
         .addSuggestedToken(approved: true, token: token)
       )
@@ -139,6 +160,7 @@ struct AddSuggestedTokenView: View {
     }
     .buttonStyle(.filled)
     .controlSize(.large)
+    .disabled(isAddDelayed)
   }
 }
 
@@ -147,7 +169,7 @@ struct AddSuggestedTokenView_Previews: PreviewProvider {
   static var previews: some View {
     AddSuggestedTokenView(
       token: .previewToken,
-      originInfo: .init(
+      dappOriginInfo: .init(
         originSpec: "https://app.uniswap.org",
         eTldPlusOne: "uniswap.org"
       ),

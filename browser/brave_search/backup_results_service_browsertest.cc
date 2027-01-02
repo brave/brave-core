@@ -7,8 +7,10 @@
 
 #include "base/base64.h"
 #include "base/containers/map_util.h"
-#include "base/test/bind.h"
+#include "base/functional/bind.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/test_future.h"
 #include "base/time/time.h"
 #include "brave/browser/brave_search/backup_results_service_factory.h"
 #include "brave/browser/brave_search/backup_results_service_impl.h"
@@ -16,7 +18,6 @@
 #include "brave/components/brave_search/common/features.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
@@ -29,6 +30,7 @@
 #include "net/test/embedded_test_server/http_response.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
+#include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/size.h"
 
 namespace brave_search {
@@ -76,7 +78,7 @@ constexpr char kTestFinalHtml[] =
 
 }  // namespace
 
-class BackupResultsServiceBrowserTest : public InProcessBrowserTest {
+class BackupResultsServiceBrowserTestBase : public InProcessBrowserTest {
  public:
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
@@ -87,12 +89,12 @@ class BackupResultsServiceBrowserTest : public InProcessBrowserTest {
     https_server_ = std::make_unique<net::EmbeddedTestServer>(
         net::test_server::EmbeddedTestServer::TYPE_HTTPS);
     https_server_->RegisterRequestHandler(
-        base::BindRepeating(&BackupResultsServiceBrowserTest::HandleRequest,
+        base::BindRepeating(&BackupResultsServiceBrowserTestBase::HandleRequest,
                             base::Unretained(this)));
 
     ASSERT_TRUE(https_server_->Start());
-    backup_results_service_ =
-        BackupResultsServiceFactory::GetForBrowserContext(browser()->profile());
+    backup_results_service_ = BackupResultsServiceFactory::GetForBrowserContext(
+        browser()->GetProfile());
   }
 
   void TearDownOnMainThread() override { backup_results_service_ = nullptr; }
@@ -106,6 +108,9 @@ class BackupResultsServiceBrowserTest : public InProcessBrowserTest {
 
     auto url = request.GetURL();
     request_paths_.emplace_back(url.path());
+    if (!first_request_url_) {
+      first_request_url_ = url;
+    }
     if (auto* v = base::FindOrNull(request.headers, kTestCustomHeaderName)) {
       last_custom_header_ = *v;
     }
@@ -149,120 +154,128 @@ class BackupResultsServiceBrowserTest : public InProcessBrowserTest {
 
   std::optional<std::string> last_custom_header_;
   std::optional<std::string> last_user_agent_;
+  std::optional<GURL> first_request_url_;
   std::vector<std::string> request_paths_;
 };
 
-IN_PROC_BROWSER_TEST_F(BackupResultsServiceBrowserTest, BasicRenderAndLoad) {
+class BackupResultsServiceBrowserTest
+    : public BackupResultsServiceBrowserTestBase,
+      public testing::WithParamInterface<
+          std::tuple<bool, bool, int, std::string, std::string>> {
+ public:
+  BackupResultsServiceBrowserTest() {
+    auto [zero_size, history_seed, farbling, languages_header,
+          renderer_languages] = GetParam();
+    scoped_feature_list_.InitWithFeaturesAndParameters(
+        {{features::kBackupResults,
+          {{features::kBackupResultsZeroSize.name,
+            zero_size ? "true" : "false"},
+           {features::kBackupResultsHistorySeed.name,
+            history_seed ? "true" : "false"},
+           {features::kBackupResultsFarbling.name,
+            base::NumberToString(farbling)},
+           {features::kBackupResultsLanguagesHeader.name, languages_header},
+           {features::kBackupResultsRendererLanguages.name,
+            renderer_languages}}}},
+        {features::kBackupResultsFullRender});
+  }
+};
+
+IN_PROC_BROWSER_TEST_P(BackupResultsServiceBrowserTest, BasicRenderAndLoad) {
   GURL url = https_server_->GetURL("google.ca", kTestInitPath);
 
   {
-    base::RunLoop run_loop;
-    backup_results_service_->FetchBackupResults(
-        url, std::nullopt,
-        base::BindLambdaForTesting(
-            [&](std::optional<BackupResultsService::BackupResults> result) {
-              EXPECT_TRUE(result.has_value());
-              if (result) {
-                EXPECT_EQ(kTestFinalHtml, result->html);
-                EXPECT_EQ(net::HTTP_OK, result->final_status_code);
-              }
-              EXPECT_FALSE(last_custom_header_);
-              EXPECT_TRUE(last_user_agent_);
-              EXPECT_NE(last_user_agent_, kTestUAOverride);
-              EXPECT_EQ(request_paths_, (std::vector<std::string>{
-                                            kTestInitPath, kTestFinalPath}));
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+        future;
+    backup_results_service_->FetchBackupResults(url, std::nullopt,
+                                                future.GetCallback());
+
+    auto result = future.Take();
+    EXPECT_TRUE(result.has_value());
+    if (result) {
+      EXPECT_EQ(kTestFinalHtml, result->html);
+      EXPECT_EQ(net::HTTP_OK, result->final_status_code);
+    }
+    EXPECT_FALSE(last_custom_header_);
+    EXPECT_TRUE(last_user_agent_);
+    EXPECT_NE(last_user_agent_, kTestUAOverride);
+    EXPECT_EQ(request_paths_,
+              (std::vector<std::string>{kTestInitPath, kTestFinalPath}));
   }
 
-  BackupResultsServiceImpl::RecordLastViewSize(g_browser_process->local_state(),
-                                               gfx::Size(1280, 720));
+  BackupResultsServiceImpl::RecordLastViewGeometry(
+      g_browser_process->local_state(), gfx::Size(1280, 720),
+      gfx::Rect(100, 50, 1280, 800));
   request_paths_.clear();
 
   {
-    base::RunLoop run_loop;
-    backup_results_service_->FetchBackupResults(
-        url, std::nullopt,
-        base::BindLambdaForTesting(
-            [&](std::optional<BackupResultsService::BackupResults> result) {
-              EXPECT_TRUE(result.has_value());
-              if (result) {
-                EXPECT_EQ(kTestFinalHtml, result->html);
-                EXPECT_EQ(net::HTTP_OK, result->final_status_code);
-              }
-              EXPECT_EQ(request_paths_, (std::vector<std::string>{
-                                            kTestInitPath, kTestFinalPath}));
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+        future;
+    backup_results_service_->FetchBackupResults(url, std::nullopt,
+                                                future.GetCallback());
+
+    auto result = future.Take();
+    EXPECT_TRUE(result.has_value());
+    if (result) {
+      EXPECT_EQ(kTestFinalHtml, result->html);
+      EXPECT_EQ(net::HTTP_OK, result->final_status_code);
+    }
+    EXPECT_EQ(request_paths_,
+              (std::vector<std::string>{kTestInitPath, kTestFinalPath}));
   }
 }
 
-IN_PROC_BROWSER_TEST_F(BackupResultsServiceBrowserTest, InvalidDomain) {
-  base::RunLoop run_loop;
+IN_PROC_BROWSER_TEST_P(BackupResultsServiceBrowserTest, InvalidDomain) {
   GURL url = https_server_->GetURL("google.invalid", kTestInitPath);
 
-  backup_results_service_->FetchBackupResults(
-      url, std::nullopt,
-      base::BindLambdaForTesting(
-          [&](std::optional<BackupResultsService::BackupResults> result) {
-            EXPECT_FALSE(result.has_value());
-            EXPECT_TRUE(request_paths_.empty());
-            run_loop.Quit();
-          }));
+  base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+      future;
+  backup_results_service_->FetchBackupResults(url, std::nullopt,
+                                              future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_FALSE(future.Take().has_value());
+  EXPECT_TRUE(request_paths_.empty());
 }
 
-IN_PROC_BROWSER_TEST_F(BackupResultsServiceBrowserTest, InvalidRedirect) {
+IN_PROC_BROWSER_TEST_P(BackupResultsServiceBrowserTest, InvalidRedirect) {
   redirect_to_invalid_domain_ = true;
 
-  base::RunLoop run_loop;
   GURL url = https_server_->GetURL("google.ca", kTestInitPath);
 
-  backup_results_service_->FetchBackupResults(
-      url, std::nullopt,
-      base::BindLambdaForTesting(
-          [&](std::optional<BackupResultsService::BackupResults> result) {
-            EXPECT_FALSE(result.has_value());
-            EXPECT_EQ(request_paths_,
-                      (std::vector<std::string>{kTestInitPath}));
-            run_loop.Quit();
-          }));
+  base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+      future;
+  backup_results_service_->FetchBackupResults(url, std::nullopt,
+                                              future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_FALSE(future.Take().has_value());
+  EXPECT_EQ(request_paths_, (std::vector<std::string>{kTestInitPath}));
 }
 
-IN_PROC_BROWSER_TEST_F(BackupResultsServiceBrowserTest, CookieHeader) {
-  base::RunLoop run_loop;
+IN_PROC_BROWSER_TEST_P(BackupResultsServiceBrowserTest, CookieHeader) {
   GURL url = https_server_->GetURL("google.co.uk", kTestFinalPath);
 
   net::HttpRequestHeaders headers;
   headers.SetHeader(net::HttpRequestHeaders::kCookie, "testcookie=value");
 
-  backup_results_service_->FetchBackupResults(
-      url, headers,
-      base::BindLambdaForTesting(
-          [&](std::optional<BackupResultsService::BackupResults> result) {
-            EXPECT_TRUE(result.has_value());
-            if (result) {
-              EXPECT_EQ(kTestFinalHtml, result->html);
-              EXPECT_EQ(net::HTTP_OK, result->final_status_code);
-            }
-            EXPECT_FALSE(last_custom_header_);
-            EXPECT_TRUE(last_user_agent_);
-            EXPECT_NE(last_user_agent_, kTestUAOverride);
-            EXPECT_EQ(request_paths_,
-                      (std::vector<std::string>{kTestFinalPath}));
-            run_loop.Quit();
-          }));
+  base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+      future;
+  backup_results_service_->FetchBackupResults(url, headers,
+                                              future.GetCallback());
 
-  run_loop.Run();
+  auto result = future.Take();
+  EXPECT_TRUE(result.has_value());
+  if (result) {
+    EXPECT_EQ(kTestFinalHtml, result->html);
+    EXPECT_EQ(net::HTTP_OK, result->final_status_code);
+  }
+  EXPECT_FALSE(last_custom_header_);
+  EXPECT_TRUE(last_user_agent_);
+  EXPECT_NE(last_user_agent_, kTestUAOverride);
+  EXPECT_EQ(request_paths_, (std::vector<std::string>{kTestFinalPath}));
 }
 
 class BackupResultsServiceFullRenderBrowserTest
-    : public BackupResultsServiceBrowserTest {
+    : public BackupResultsServiceBrowserTestBase {
  public:
   BackupResultsServiceFullRenderBrowserTest() {
     scoped_feature_list_.InitAndEnableFeature(
@@ -271,28 +284,25 @@ class BackupResultsServiceFullRenderBrowserTest
 };
 
 IN_PROC_BROWSER_TEST_F(BackupResultsServiceFullRenderBrowserTest, FullRender) {
-  base::RunLoop run_loop;
   GURL url = https_server_->GetURL("google.com", kTestInitPath);
 
-  backup_results_service_->FetchBackupResults(
-      url, std::nullopt,
-      base::BindLambdaForTesting(
-          [&](std::optional<BackupResultsService::BackupResults> result) {
-            EXPECT_TRUE(result.has_value());
-            if (result) {
-              EXPECT_EQ(kTestFinalHtml, result->html);
-              EXPECT_EQ(net::HTTP_OK, result->final_status_code);
-            }
-            EXPECT_EQ(request_paths_, (std::vector<std::string>{
-                                          kTestInitPath, kTestFinalPath}));
-            run_loop.Quit();
-          }));
+  base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+      future;
+  backup_results_service_->FetchBackupResults(url, std::nullopt,
+                                              future.GetCallback());
 
-  run_loop.Run();
+  auto result = future.Take();
+  EXPECT_TRUE(result.has_value());
+  if (result) {
+    EXPECT_EQ(kTestFinalHtml, result->html);
+    EXPECT_EQ(net::HTTP_OK, result->final_status_code);
+  }
+  EXPECT_EQ(request_paths_,
+            (std::vector<std::string>{kTestInitPath, kTestFinalPath}));
 }
 
 class BackupResultsServiceDisabledBrowserTest
-    : public BackupResultsServiceBrowserTest {
+    : public BackupResultsServiceBrowserTestBase {
  public:
   BackupResultsServiceDisabledBrowserTest() {
     scoped_feature_list_.InitAndDisableFeature(features::kBackupResults);
@@ -301,23 +311,19 @@ class BackupResultsServiceDisabledBrowserTest
 
 IN_PROC_BROWSER_TEST_F(BackupResultsServiceDisabledBrowserTest,
                        FeatureDisabled) {
-  base::RunLoop run_loop;
   GURL url = https_server_->GetURL("google.ca", kTestInitPath);
 
-  backup_results_service_->FetchBackupResults(
-      url, std::nullopt,
-      base::BindLambdaForTesting(
-          [&](std::optional<BackupResultsService::BackupResults> result) {
-            EXPECT_FALSE(result.has_value());
-            EXPECT_TRUE(request_paths_.empty());
-            run_loop.Quit();
-          }));
+  base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+      future;
+  backup_results_service_->FetchBackupResults(url, std::nullopt,
+                                              future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_FALSE(future.Take().has_value());
+  EXPECT_TRUE(request_paths_.empty());
 }
 
 class BackupResultsServiceFeatureHeadersBrowserTest
-    : public BackupResultsServiceBrowserTest {
+    : public BackupResultsServiceBrowserTestBase {
  public:
   BackupResultsServiceFeatureHeadersBrowserTest() {
     scoped_feature_list_.InitWithFeaturesAndParameters(
@@ -325,86 +331,73 @@ class BackupResultsServiceFeatureHeadersBrowserTest
           {{features::kBackupResultsHeaders.name,
             absl::StrFormat("{\"%s\":\"%s\"}", kTestCustomHeaderName,
                             kTestCustomHeaderValue)}}}},
-        {});
+        {features::kBackupResultsFullRender});
   }
 };
 
 IN_PROC_BROWSER_TEST_F(BackupResultsServiceFeatureHeadersBrowserTest,
                        SimpleURLLoader) {
-  base::RunLoop run_loop;
   GURL url = https_server_->GetURL("google.co.uk", kTestFinalPath);
 
   net::HttpRequestHeaders headers;
   headers.SetHeader(net::HttpRequestHeaders::kCookie, "testcookie=value");
 
-  backup_results_service_->FetchBackupResults(
-      url, headers,
-      base::BindLambdaForTesting(
-          [&](std::optional<BackupResultsService::BackupResults> result) {
-            EXPECT_TRUE(result.has_value());
-            EXPECT_EQ(last_custom_header_, kTestCustomHeaderValue);
-            EXPECT_TRUE(last_user_agent_);
-            EXPECT_NE(last_user_agent_, kTestUAOverride);
-            EXPECT_EQ(request_paths_,
-                      (std::vector<std::string>{kTestFinalPath}));
-            run_loop.Quit();
-          }));
+  base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+      future;
+  backup_results_service_->FetchBackupResults(url, headers,
+                                              future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_TRUE(future.Take().has_value());
+  EXPECT_EQ(last_custom_header_, kTestCustomHeaderValue);
+  EXPECT_TRUE(last_user_agent_);
+  EXPECT_NE(last_user_agent_, kTestUAOverride);
+  EXPECT_EQ(request_paths_, (std::vector<std::string>{kTestFinalPath}));
 }
 
 IN_PROC_BROWSER_TEST_F(BackupResultsServiceFeatureHeadersBrowserTest,
                        WebContents) {
-  base::RunLoop run_loop;
   GURL url = https_server_->GetURL("google.ca", kTestInitPath);
 
-  backup_results_service_->FetchBackupResults(
-      url, std::nullopt,
-      base::BindLambdaForTesting(
-          [&](std::optional<BackupResultsService::BackupResults> result) {
-            EXPECT_TRUE(result.has_value());
-            EXPECT_EQ(last_custom_header_, kTestCustomHeaderValue);
-            EXPECT_TRUE(last_user_agent_);
-            EXPECT_NE(last_user_agent_, kTestUAOverride);
-            EXPECT_EQ(request_paths_, (std::vector<std::string>{
-                                          kTestInitPath, kTestFinalPath}));
-            run_loop.Quit();
-          }));
+  base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+      future;
+  backup_results_service_->FetchBackupResults(url, std::nullopt,
+                                              future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_TRUE(future.Take().has_value());
+  EXPECT_EQ(last_custom_header_, kTestCustomHeaderValue);
+  EXPECT_TRUE(last_user_agent_);
+  EXPECT_NE(last_user_agent_, kTestUAOverride);
+  EXPECT_EQ(request_paths_,
+            (std::vector<std::string>{kTestInitPath, kTestFinalPath}));
 }
 
 class BackupResultsServiceUAOverrideBrowserTest
-    : public BackupResultsServiceBrowserTest {
+    : public BackupResultsServiceBrowserTestBase {
  public:
   BackupResultsServiceUAOverrideBrowserTest() {
     scoped_feature_list_.InitWithFeaturesAndParameters(
         {{features::kBackupResults,
           {{features::kBackupResultsUAOverride.name, kTestUAOverride}}}},
-        {});
+        {features::kBackupResultsFullRender});
   }
 };
 
 IN_PROC_BROWSER_TEST_F(BackupResultsServiceUAOverrideBrowserTest, WebContents) {
-  base::RunLoop run_loop;
   GURL url = https_server_->GetURL("google.ca", kTestInitPath);
 
-  backup_results_service_->FetchBackupResults(
-      url, std::nullopt,
-      base::BindLambdaForTesting(
-          [&](std::optional<BackupResultsService::BackupResults> result) {
-            EXPECT_TRUE(result.has_value());
-            EXPECT_EQ(last_user_agent_, kTestUAOverride);
-            EXPECT_EQ(request_paths_, (std::vector<std::string>{
-                                          kTestInitPath, kTestFinalPath}));
-            run_loop.Quit();
-          }));
+  base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+      future;
+  backup_results_service_->FetchBackupResults(url, std::nullopt,
+                                              future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_TRUE(future.Take().has_value());
+  EXPECT_EQ(last_user_agent_, kTestUAOverride);
+  EXPECT_EQ(request_paths_,
+            (std::vector<std::string>{kTestInitPath, kTestFinalPath}));
 }
 
 class BackupResultsServiceUAOverrideWithMetadataBrowserTest
-    : public BackupResultsServiceBrowserTest {
+    : public BackupResultsServiceBrowserTestBase {
  public:
   BackupResultsServiceUAOverrideWithMetadataBrowserTest() {
     blink::UserAgentMetadata ua_metadata;
@@ -425,31 +418,27 @@ class BackupResultsServiceUAOverrideWithMetadataBrowserTest
         {{features::kBackupResults,
           {{features::kBackupResultsUAOverride.name, kTestUAOverride},
            {features::kBackupResultsUAMetadata.name, encoded}}}},
-        {});
+        {features::kBackupResultsFullRender});
   }
 };
 
 IN_PROC_BROWSER_TEST_F(BackupResultsServiceUAOverrideWithMetadataBrowserTest,
                        WebContents) {
-  base::RunLoop run_loop;
   GURL url = https_server_->GetURL("google.ca", kTestInitPath);
 
-  backup_results_service_->FetchBackupResults(
-      url, std::nullopt,
-      base::BindLambdaForTesting(
-          [&](std::optional<BackupResultsService::BackupResults> result) {
-            EXPECT_TRUE(result.has_value());
-            EXPECT_EQ(last_user_agent_, kTestUAOverride);
-            EXPECT_EQ(request_paths_, (std::vector<std::string>{
-                                          kTestInitPath, kTestFinalPath}));
-            run_loop.Quit();
-          }));
+  base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+      future;
+  backup_results_service_->FetchBackupResults(url, std::nullopt,
+                                              future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_TRUE(future.Take().has_value());
+  EXPECT_EQ(last_user_agent_, kTestUAOverride);
+  EXPECT_EQ(request_paths_,
+            (std::vector<std::string>{kTestInitPath, kTestFinalPath}));
 }
 
 class BackupResultsServiceDailyLimitBrowserTest
-    : public BackupResultsServiceBrowserTest {
+    : public BackupResultsServiceBrowserTestBase {
  public:
   BackupResultsServiceDailyLimitBrowserTest() {
     scoped_feature_list_.InitWithFeaturesAndParameters(
@@ -470,33 +459,26 @@ IN_PROC_BROWSER_TEST_F(BackupResultsServiceDailyLimitBrowserTest,
   // First two requests should succeed (limit is 2).
   for (int i = 0; i < 2; i++) {
     request_paths_.clear();
-    base::RunLoop run_loop;
-    backup_results_service_->FetchBackupResults(
-        url, headers,
-        base::BindLambdaForTesting(
-            [&](std::optional<BackupResultsService::BackupResults> result) {
-              EXPECT_TRUE(result.has_value());
-              EXPECT_EQ(request_paths_,
-                        (std::vector<std::string>{kTestFinalPath}));
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+        future;
+    backup_results_service_->FetchBackupResults(url, headers,
+                                                future.GetCallback());
+
+    EXPECT_TRUE(future.Take().has_value());
+    EXPECT_EQ(request_paths_, (std::vector<std::string>{kTestFinalPath}));
   }
 
   request_paths_.clear();
 
   // Third request should be rejected immediately.
   {
-    base::RunLoop run_loop;
-    backup_results_service_->FetchBackupResults(
-        url, headers,
-        base::BindLambdaForTesting(
-            [&](std::optional<BackupResultsService::BackupResults> result) {
-              EXPECT_FALSE(result.has_value());
-              run_loop.Quit();
-              EXPECT_TRUE(request_paths_.empty());
-            }));
-    run_loop.Run();
+    base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+        future;
+    backup_results_service_->FetchBackupResults(url, headers,
+                                                future.GetCallback());
+
+    EXPECT_FALSE(future.Take().has_value());
+    EXPECT_TRUE(request_paths_.empty());
   }
 
   // Simulate a day passing by backdating the window start pref.
@@ -506,50 +488,42 @@ IN_PROC_BROWSER_TEST_F(BackupResultsServiceDailyLimitBrowserTest,
 
   // First request of the new window should succeed.
   {
-    base::RunLoop run_loop;
-    backup_results_service_->FetchBackupResults(
-        url, headers,
-        base::BindLambdaForTesting(
-            [&](std::optional<BackupResultsService::BackupResults> result) {
-              EXPECT_TRUE(result.has_value());
-              EXPECT_EQ(request_paths_,
-                        (std::vector<std::string>{kTestFinalPath}));
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+        future;
+    backup_results_service_->FetchBackupResults(url, headers,
+                                                future.GetCallback());
+
+    EXPECT_TRUE(future.Take().has_value());
+    EXPECT_EQ(request_paths_, (std::vector<std::string>{kTestFinalPath}));
   }
 }
 
 // Verifies that the default param value (-1) does not impose any daily limit.
-IN_PROC_BROWSER_TEST_F(BackupResultsServiceBrowserTest, NoDailyLimitByDefault) {
+IN_PROC_BROWSER_TEST_P(BackupResultsServiceBrowserTest, NoDailyLimitByDefault) {
   GURL url = https_server_->GetURL("google.co.uk", kTestFinalPath);
   net::HttpRequestHeaders headers;
   headers.SetHeader(net::HttpRequestHeaders::kCookie, "testcookie=value");
 
   for (int i = 0; i < 5; i++) {
-    base::RunLoop run_loop;
     request_paths_.clear();
-    backup_results_service_->FetchBackupResults(
-        url, headers,
-        base::BindLambdaForTesting(
-            [&](std::optional<BackupResultsService::BackupResults> result) {
-              EXPECT_TRUE(result.has_value());
-              EXPECT_EQ(request_paths_,
-                        (std::vector<std::string>{kTestFinalPath}));
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+        future;
+    backup_results_service_->FetchBackupResults(url, headers,
+                                                future.GetCallback());
+
+    EXPECT_TRUE(future.Take().has_value());
+    EXPECT_EQ(request_paths_, (std::vector<std::string>{kTestFinalPath}));
   }
 }
 
 class BackupResultsServiceLoadAfterRestoreBrowserTest
-    : public BackupResultsServiceBrowserTest {
+    : public BackupResultsServiceBrowserTestBase {
  public:
   BackupResultsServiceLoadAfterRestoreBrowserTest() {
     scoped_feature_list_.InitWithFeaturesAndParameters(
         {{features::kBackupResults,
           {{features::kBackupResultsLoadAfterRestore.name, "true"}}}},
-        {});
+        {features::kBackupResultsFullRender});
   }
 };
 
@@ -559,24 +533,77 @@ IN_PROC_BROWSER_TEST_F(BackupResultsServiceLoadAfterRestoreBrowserTest,
 
   for (bool low_latency_required : {false, true}) {
     request_paths_.clear();
-    base::RunLoop run_loop;
+    base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+        future;
     backup_results_service_->FetchBackupResults(
-        url, std::nullopt,
-        base::BindLambdaForTesting(
-            [&](std::optional<BackupResultsService::BackupResults> result) {
-              EXPECT_TRUE(result.has_value());
-              if (result) {
-                EXPECT_EQ(kTestFinalHtml, result->html);
-                EXPECT_EQ(net::HTTP_OK, result->final_status_code);
-              }
-              EXPECT_EQ(request_paths_,
-                        (std::vector<std::string>{kTestRootPath, kTestInitPath,
-                                                  kTestFinalPath}));
-              run_loop.Quit();
-            }),
-        low_latency_required);
-    run_loop.Run();
+        url, std::nullopt, future.GetCallback(), low_latency_required);
+
+    auto result = future.Take();
+    EXPECT_TRUE(result.has_value());
+    if (result) {
+      EXPECT_EQ(kTestFinalHtml, result->html);
+      EXPECT_EQ(net::HTTP_OK, result->final_status_code);
+    }
+    EXPECT_EQ(request_paths_,
+              (std::vector<std::string>{kTestRootPath, kTestInitPath,
+                                        kTestFinalPath}));
   }
 }
+
+class BackupResultsServiceCleanUrlBrowserTest
+    : public BackupResultsServiceBrowserTestBase {
+ public:
+  BackupResultsServiceCleanUrlBrowserTest() {
+    scoped_feature_list_.InitWithFeaturesAndParameters(
+        {{features::kBackupResults,
+          {{features::kBackupResultsCleanUrl.name, "true"}}}},
+        {features::kBackupResultsFullRender});
+  }
+};
+
+IN_PROC_BROWSER_TEST_F(BackupResultsServiceCleanUrlBrowserTest, CleanUrl) {
+  // Query params other than "q", along with the fragment, should be stripped
+  // from the requested URL. The escaped "q" value should be left as-is.
+  {
+    base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+        future;
+    backup_results_service_->FetchBackupResults(
+        https_server_->GetURL("google.ca",
+                              "/test?hl=en&q=caf%C3%A9+%26+bar%3F&gl=us#frag"),
+        std::nullopt, future.GetCallback());
+
+    EXPECT_TRUE(future.Take().has_value());
+    EXPECT_EQ(first_request_url_,
+              https_server_->GetURL("/test?q=caf%C3%A9+%26+bar%3F"));
+    EXPECT_EQ(request_paths_,
+              (std::vector<std::string>{kTestInitPath, kTestFinalPath}));
+  }
+
+  first_request_url_.reset();
+  request_paths_.clear();
+
+  // A URL without a "q" param should fail without hitting the network.
+  {
+    base::test::TestFuture<std::optional<BackupResultsService::BackupResults>>
+        future;
+    backup_results_service_->FetchBackupResults(
+        https_server_->GetURL("google.ca", "/test?hl=en"), std::nullopt,
+        future.GetCallback());
+
+    EXPECT_FALSE(future.Take().has_value());
+    EXPECT_FALSE(first_request_url_.has_value());
+    EXPECT_TRUE(request_paths_.empty());
+  }
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    ,
+    BackupResultsServiceBrowserTest,
+    testing::Values(
+        // zero_size, history_seed, farbling, languages_header,
+        // renderer_languages
+        std::make_tuple(true, false, -1, "primary_single", "primary_multiple"),
+        std::make_tuple(true, false, -1, "en-US,fr", "original"),
+        std::make_tuple(false, true, 0, "", "")));
 
 }  // namespace brave_search

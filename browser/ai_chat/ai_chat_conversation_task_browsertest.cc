@@ -33,8 +33,8 @@
 #include "chrome/browser/actor/site_policy.h"
 #include "chrome/browser/glic/actor/glic_actor_policy_checker.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/interaction/browser_elements_views.h"
 #include "chrome/browser/ui/views/tabs/tab_strip_action_container.h"
@@ -94,12 +94,12 @@ class AIChatConversationTaskBrowserTest
     ASSERT_TRUE(embedded_https_test_server().Start());
 
     // Create the agent profile
-    base::test::TestFuture<Browser*> browser_future;
+    base::test::TestFuture<BrowserWindowInterface*> browser_future;
     OpenBrowserWindowForAIChatAgentProfileForTesting(
-        *browser()->profile(), browser_future.GetCallback());
-    Browser* agent_browser = browser_future.Take();
+        *browser()->GetProfile(), browser_future.GetCallback());
+    BrowserWindowInterface* agent_browser = browser_future.Take();
     ASSERT_NE(agent_browser, nullptr);
-    agent_profile_ = agent_browser->profile();
+    agent_profile_ = agent_browser->GetProfile();
     agent_browser_window_ = agent_browser;
 
     actor::InitActionBlocklist(agent_profile_);
@@ -109,7 +109,7 @@ class AIChatConversationTaskBrowserTest
     ASSERT_TRUE(service_);
 
     // Verify content agent is allowed for agent profiles
-    EXPECT_TRUE(service_->GetIsContentAgentAllowed());
+    EXPECT_TRUE(service_->content_agent_tools_allowed());
   }
 
   void TearDownOnMainThread() override {
@@ -177,7 +177,7 @@ class AIChatConversationTaskBrowserTest
   }
 
   raw_ptr<Profile> agent_profile_ = nullptr;
-  raw_ptr<Browser> agent_browser_window_ = nullptr;
+  raw_ptr<BrowserWindowInterface> agent_browser_window_ = nullptr;
   raw_ptr<ContentAgentToolProvider> content_agent_tool_provider_ = nullptr;
   base::test::ScopedFeatureList scoped_feature_list_;
 };
@@ -331,7 +331,14 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskStopAction) {
     auto callbacks = generate_future->Take();
     // Send first message response
     // Simulate tool use event
-    GURL test_url = embedded_https_test_server().GetURL("/actor/link.html");
+    //
+    // Use a named host rather than the server's literal 127.0.0.1 IP:
+    // `kGlicActorLocalhostIsSensitive` (enabled by default) now treats literal
+    // loopback URLs as sensitive, which blocks the actor's navigation since
+    // this profile has no delegate wired up to answer the resulting
+    // user-confirmation request.
+    GURL test_url =
+        embedded_https_test_server().GetURL("example.com", "/actor/link.html");
     callbacks.data_callback.Run(EngineConsumer::GenerationResultData(
         mojom::ConversationEntryEvent::NewToolUseEvent(
             CreateNavigateToolUseEvent("tool_id_1", test_url)),
@@ -371,7 +378,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskStopAction) {
     ASSERT_TRUE(VerifyElementState("stop-task-button"));
     ClickElement("stop-task-button");
 
-    GURL test_url = embedded_https_test_server().GetURL("/actor/drag.html");
+    GURL test_url =
+        embedded_https_test_server().GetURL("example.com", "/actor/drag.html");
     callbacks.data_callback.Run(EngineConsumer::GenerationResultData(
         mojom::ConversationEntryEvent::NewCompletionEvent(
             mojom::CompletionEvent::New("Hmm, I want a different page")),
@@ -420,7 +428,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskStopAction) {
     auto callbacks = generate_future->Take();
     // Send first message response
     // Simulate tool use event
-    GURL test_url = embedded_https_test_server().GetURL("/actor/link.html");
+    GURL test_url =
+        embedded_https_test_server().GetURL("example.com", "/actor/link.html");
     callbacks.data_callback.Run(EngineConsumer::GenerationResultData(
         mojom::ConversationEntryEvent::NewToolUseEvent(
             CreateNavigateToolUseEvent("tool_id_1", test_url)),
@@ -506,6 +515,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
   EXPECT_TRUE(VerifyConversationFrameElementState("assistant-task"));
   EXPECT_TRUE(VerifyConversationFrameElementText("progress-bubble-description",
                                                  "mock_tool"));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status", "--leo-color-container-background"));
   // Handle the tool execution response with another tool use request.
   {
     auto generate_future = SetupMockGenerateAssistantResponse(&tool_call_seq);
@@ -562,7 +573,7 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
     EXPECT_CALL(*mock_tool, UseTool).Times(0).InSequence(tool_call_seq);
 
     // Pause the task directly via C++ to avoid a timing race with the UI
-    // click handler. The SvelteToReact wrapper in @brave/leo attaches click
+    // click handler. The SvelteToReact wrapper in @brave/nala attaches click
     // listeners asynchronously via useEffect, so the listener may not be
     // attached when ClickElement fires. The UI click path is tested by
     // TaskPauseResumeActions.
@@ -589,6 +600,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
   // The task's progress bubble should now read "Paused"
   EXPECT_TRUE(VerifyConversationFrameElementText("progress-bubble-description",
                                                  paused_label));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status", "--leo-color-systemfeedback-error-background"));
 
   // When we submit a new message, the task is no longer active. It should still
   // exist but should not have its "paused" label.
@@ -618,6 +631,9 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
   // bubble no longer reads "Paused".
   EXPECT_TRUE(VerifyConversationFrameElementText("progress-bubble-description",
                                                  complete_label));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status",
+      "--leo-color-systemfeedback-success-background"));
 }
 
 // Verify that the upstream GlicAndActorButtonsContainer is not constructed in
@@ -638,7 +654,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest,
     conversation_handler_->SubmitHumanConversationEntry(
         "Navigate to example.com", std::nullopt);
     auto callbacks = generate_future->Take();
-    GURL test_url = embedded_https_test_server().GetURL("/actor/link.html");
+    GURL test_url =
+        embedded_https_test_server().GetURL("example.com", "/actor/link.html");
     callbacks.data_callback.Run(EngineConsumer::GenerationResultData(
         mojom::ConversationEntryEvent::NewToolUseEvent(
             CreateNavigateToolUseEvent("tool_id_1", test_url)),
@@ -661,11 +678,11 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest,
            mojom::TaskState::kRunning;
   }));
 
-  // The toolbar must not contain the upstream glic actor task icon.
+  // The toolbar must not contain the upstream glic secondary button.
   BrowserView* agent_browser_view =
       BrowserView::GetBrowserViewForBrowser(agent_browser_window_);
   ASSERT_TRUE(agent_browser_view);
-  EXPECT_EQ(agent_browser_view->toolbar()->glic_actor_task_icon(), nullptr);
+  EXPECT_EQ(agent_browser_view->toolbar()->glic_secondary_button(), nullptr);
 
   // The tab strip's action container must not contain the upstream glic actor
   // button container. The container itself may be absent depending on the

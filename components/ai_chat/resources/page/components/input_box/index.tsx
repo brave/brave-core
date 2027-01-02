@@ -3,9 +3,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import Icon from '@brave/leo/react/icon'
-import Button from '@brave/leo/react/button'
-import Tooltip from '@brave/leo/react/tooltip'
+import Icon from '@brave/nala/react/icon'
+import Button from '@brave/nala/react/button'
+import Tooltip from '@brave/nala/react/tooltip'
 import * as React from 'react'
 import classnames from '$web-common/classnames'
 import { getLocale, formatLocale } from '$web-common/locale'
@@ -14,6 +14,7 @@ import * as Mojom from '../../../common/mojom'
 import { AIChatContext, useAIChat } from '../../state/ai_chat_context'
 import {
   ConversationContext,
+  useConversation,
   useConversationState,
 } from '../../state/conversation_context'
 import styles from './style.module.scss'
@@ -26,9 +27,22 @@ import {
 import { ModelSelector } from '../model_selector'
 import ToolsAttachments from './tools_attachments'
 import usePromise from '$web-common/usePromise'
-import { isFullPageScreenshot } from '../../../common/conversation_history_utils'
+import {
+  isFullPageScreenshot,
+  isWorkspaceContent,
+} from '../../../common/conversation_history_utils'
 import Editable from './editable'
-import { stringifyContent } from './editable_content'
+import {
+  appendTranscript,
+  Content,
+  focusAtEnd,
+  stringifyContent,
+} from './editable_content'
+import { DictationError, useSpeechRecognition } from './use_speech_recognition'
+import { useDictationLocales } from './use_dictation_locales'
+import DictationRecorder from './dictation_recorder'
+import DictationLocaleMenu from './dictation_locale_menu'
+import DictationSetupMenu from './dictation_setup_menu'
 
 const LEARN_MORE_CONTENT_AGENT_URL =
   'https://support.brave.app/hc/en-us/articles/41240379376909'
@@ -43,9 +57,6 @@ type Props = Pick<
   | 'inputText'
   | 'setInputText'
   | 'submitInputTextToAPI'
-  | 'isCharLimitApproaching'
-  | 'isCharLimitExceeded'
-  | 'inputTextCharCountDisplay'
   | 'isToolsMenuOpen'
   | 'setIsToolsMenuOpen'
   | 'toolUseTaskState'
@@ -70,6 +81,7 @@ type Props = Pick<
   | 'handleSkillClick'
   | 'selectedSkill'
   | 'focusInput'
+  | 'setPreviewUploadedFile'
 >
   & Pick<
     AIChatContext,
@@ -136,6 +148,13 @@ function useChipClassName(totalVisible: number, isStandalone: boolean) {
   }, [totalVisible, isStandalone])
 }
 
+const dictationErrorKey: Record<DictationError, string> = {
+  'unavailable': S.AI_CHAT_DICTATION_UNAVAILABLE,
+  'mic-unavailable': S.AI_CHAT_DICTATION_MIC_UNAVAILABLE,
+  'no-speech': S.AI_CHAT_DICTATION_NO_SPEECH,
+  'failed': S.AI_CHAT_DICTATION_ERROR,
+}
+
 function getVisibleUploadCount(files: Mojom.UploadedFile[]) {
   const hasFullPage = files.some(isFullPageScreenshot)
   const nonFullPageCount = files.filter((f) => !isFullPageScreenshot(f)).length
@@ -149,6 +168,7 @@ function AttachmentChips(props: {
   isStandalone: boolean
   disassociateContent: (content: Mojom.AssociatedContent) => void
   removeFile: (index: number) => void
+  onPreviewFile: (file: Mojom.UploadedFile) => void
 }) {
   const visibleUploadCount = getVisibleUploadCount(props.pendingMessageFiles)
   const spinnerCount = props.isUploadingFiles ? 1 : 0
@@ -183,6 +203,7 @@ function AttachmentChips(props: {
       <AttachmentUploadItems
         uploadedFiles={props.pendingMessageFiles}
         remove={(index) => props.removeFile(index)}
+        onPreview={props.onPreviewFile}
         chipClassName={chipClassName}
       />
     </div>
@@ -192,6 +213,7 @@ function AttachmentChips(props: {
 const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
   function InputBox(props, ref) {
     const aiChatContext = useAIChat()
+    const conversationContext = useConversation()
     const conversationState = useConversationState()
     const querySubmitted = React.useRef(false)
     const editableElementRef = React.useRef<HTMLElement | null>(null)
@@ -225,7 +247,51 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
       props.context.handleVoiceRecognition?.()
     }
 
+    const setInputText = props.context.setInputText
+    // The composer text when the microphone started. Each result replaces
+    // only the dictated text after it.
+    const dictationBaseRef = React.useRef<Content>([])
+    const focusAfterDictationRef = React.useRef(false)
+
+    const dictationLocales = useDictationLocales()
+
+    const dictation = useSpeechRecognition(dictationLocales.selectedLocale, {
+      onStart: () => {
+        dictationBaseRef.current = props.context.inputText
+        focusAfterDictationRef.current = true
+      },
+      onTranscript: (transcript, locale) => {
+        setInputText(
+          appendTranscript(dictationBaseRef.current, transcript, locale),
+        )
+      },
+      onUnavailable: dictationLocales.refresh,
+    })
+
+    const handleDictationCancel = () => {
+      dictation.abort()
+      setInputText(dictationBaseRef.current)
+    }
+
+    // Focuses the editable, with the caret at the end, when the recorder goes
+    // away.
+    React.useEffect(() => {
+      const editable = editableElementRef.current
+      if (
+        editable
+        && !dictation.isRecording
+        && focusAfterDictationRef.current
+      ) {
+        focusAfterDictationRef.current = false
+        focusAtEnd(editable)
+      }
+    }, [dictation.isRecording])
+
     const handleOnKeyDown = (e: React.KeyboardEvent) => {
+      // Enter belongs to the focused recorder button.
+      if (dictation.isRecording) {
+        return
+      }
       if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
         if (!e.repeat) {
           props.context.submitInputTextToAPI()
@@ -262,7 +328,29 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
       props.context.getPluralString,
     )
 
+    const { isContentAgentUserSelectable } = aiChatContext.api.useState().data
+    const isContentAgentOn = conversationState.capabilitiesEnabled.includes(
+      Mojom.ConversationCapability.CONTENT_AGENT,
+    )
+    // The button is either a per-conversation toggle or the shortcut into the
+    // dedicated agent profile, never both: once the user can choose here,
+    // sending them to another profile is not what they asked for.
+    const showContentAgentButton =
+      isContentAgentUserSelectable
+      || (props.context.isAIChatAgentProfileFeatureEnabled
+        && !props.context.isAIChatAgentProfile)
+    const showAgentProfileIndicator =
+      !isContentAgentUserSelectable
+      && props.context.isAIChatAgentProfileFeatureEnabled
+      && props.context.isAIChatAgentProfile
+
     const handleContentAgentToggle = () => {
+      if (isContentAgentUserSelectable) {
+        conversationContext.api.conversationHandler.setContentAgentChosen(
+          !conversationState.isContentAgentChosen,
+        )
+        return
+      }
       props.context.openAIChatAgentProfile()
     }
 
@@ -274,14 +362,19 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
       (c) => !c.conversationTurnUuid,
     )
     // Tools chips are shown for any content with tools attached, even content
-    // that has already been committed to a conversation turn.
-    const toolsContent = props.context.associatedContentInfo.filter(
-      (c) => c.toolsAttached,
-    )
+    // that has already been committed to a conversation turn. Hide entirely if
+    // the current model doesn't support tools. Workspaces are never shown:
+    // they're created without a permission prompt, so there's nothing useful
+    // for the user to see or remove here.
+    const modelSupportsTools =
+      conversationContext.currentModel?.supportsTools ?? false
+    const toolsContent = modelSupportsTools
+      ? props.context.associatedContentInfo.filter(
+          (c) => c.toolsAttached && !isWorkspaceContent(c),
+        )
+      : []
     const showTaskStateActions =
-      conversationState.capabilitiesEnabled.includes(
-        Mojom.ConversationCapability.CONTENT_AGENT,
-      )
+      isContentAgentOn
       && props.context.toolUseTaskState !== Mojom.TaskState.kNone
       && props.context.toolUseTaskState !== Mojom.TaskState.kStopped
     const isSendButtonDisabled =
@@ -299,33 +392,31 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
         className={styles.form}
         onKeyDownCapture={handleOnKeyDown}
       >
-        {props.context.isAIChatAgentProfileFeatureEnabled
-          && props.context.isAIChatAgentProfile
-          && !props.conversationStarted && (
-            <div className={styles.contentAgentWarning}>
-              <div className={styles.contentAgentWarningIcon}>
-                <Icon name='leo-cursor-filled' />
-              </div>
-              <div className={styles.contentAgentWarningText}>
-                {formatLocale(S.CHAT_UI_CONTENT_AGENT_WARNING_TEXT, {
-                  $1: (content) => (
-                    <a
-                      // While we preventDefault onClick, we still need to pass
-                      // the href here so we can show link preview.
-                      href={LEARN_MORE_CONTENT_AGENT_URL}
-                      className={styles.learnMoreLink}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        handleLearnMoreClicked()
-                      }}
-                    >
-                      {content}
-                    </a>
-                  ),
-                })}
-              </div>
+        {isContentAgentOn && !props.conversationStarted && (
+          <div className={styles.contentAgentWarning}>
+            <div className={styles.contentAgentWarningIcon}>
+              <Icon name='leo-cursor-filled' />
             </div>
-          )}
+            <div className={styles.contentAgentWarningText}>
+              {formatLocale(S.CHAT_UI_CONTENT_AGENT_WARNING_TEXT, {
+                $1: (content) => (
+                  <a
+                    // While we preventDefault onClick, we still need to pass
+                    // the href here so we can show link preview.
+                    href={LEARN_MORE_CONTENT_AGENT_URL}
+                    className={styles.learnMoreLink}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      handleLearnMoreClicked()
+                    }}
+                  >
+                    {content}
+                  </a>
+                ),
+              })}
+            </div>
+          </div>
+        )}
 
         {showTaskStateActions && (
           <div
@@ -395,30 +486,39 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
               isStandalone={!!aiChatContext.isStandalone}
               disassociateContent={props.context.disassociateContent}
               removeFile={props.context.removeFile}
+              onPreviewFile={props.context.setPreviewUploadedFile}
             />
           )}
-          <Editable
-            ref={setEditableRef}
-            placeholder={placeholderText}
-            content={props.context.inputText}
-            onContentChange={(e) => {
-              props.context.setInputText(e)
-            }}
-            onPaste={handleOnPaste}
-          />
-          {props.context.isCharLimitApproaching && (
+          {dictation.isRecording ? (
+            <DictationRecorder
+              isFinishing={dictation.isFinishing}
+              onCancel={handleDictationCancel}
+              onDone={dictation.stop}
+            />
+          ) : (
+            <Editable
+              ref={setEditableRef}
+              placeholder={placeholderText}
+              content={props.context.inputText}
+              onContentChange={(e) => {
+                props.context.setInputText(e)
+              }}
+              onPaste={handleOnPaste}
+            />
+          )}
+          {dictation.error && (
             <div
-              className={classnames({
-                [styles.counterText]: true,
-                [styles.counterTextVisible]:
-                  props.context.isCharLimitApproaching,
-                [styles.counterTextError]: props.context.isCharLimitExceeded,
-              })}
+              className={styles.dictationError}
+              role='alert'
+              data-testid='web-speech-dictation-error'
             >
-              {props.context.inputTextCharCountDisplay}
+              {getLocale(dictationErrorKey[dictation.error])}
             </div>
           )}
-          <div className={styles.toolsContainer}>
+          <div
+            className={styles.toolsContainer}
+            hidden={dictation.isRecording}
+          >
             <div className={styles.tools}>
               <Button
                 fab
@@ -440,17 +540,6 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
                   name='slash'
                 />
               </Button>
-              {props.context.isMobile && (
-                <Button
-                  fab
-                  kind='plain-faint'
-                  onClick={handleMic}
-                  disabled={props.context.shouldDisableUserInput}
-                  title={getLocale(S.AI_CHAT_USE_MICROPHONE_BUTTON_LABEL)}
-                >
-                  <Icon name='microphone' />
-                </Button>
-              )}
               <AttachmentButtonMenu
                 attachFiles={props.context.attachFiles}
                 getScreenshots={props.context.getScreenshots}
@@ -462,33 +551,97 @@ const InputBox = React.forwardRef<InputBoxHandle, InputBoxProps>(
                 unassociatedTabs={props.context.unassociatedTabs}
                 setAttachmentsDialog={props.context.setAttachmentsDialog}
                 focusInput={props.context.focusInput}
+                onSelectWorkspaceFolder={
+                  aiChatContext.isWorkspaceNativeDirectoriesEnabled
+                  && modelSupportsTools
+                  && conversationState.conversationUuid
+                    ? () => {
+                        aiChatContext.api.uiHandler
+                          .showWorkspaceFolderPicker(
+                            conversationState.conversationUuid!,
+                          )
+                          .then(({ selectedPath }) => {
+                            if (selectedPath) {
+                              console.info(
+                                'Leo workspace folder set:',
+                                selectedPath,
+                              )
+                            }
+                          })
+                      }
+                    : undefined
+                }
               />
-              {props.context.isAIChatAgentProfileFeatureEnabled
-                && !props.context.isAIChatAgentProfile && (
+              {/* Android and iOS send the speech as a message. Desktop
+                  dictates into the input box. */}
+              {(props.context.isMobile || dictationLocales.selectedLocale) && (
+                <div className={styles.dictationButtons}>
                   <Button
                     fab
                     kind='plain-faint'
-                    onClick={handleContentAgentToggle}
-                    title={getLocale(S.CHAT_UI_AI_BROWSING_TOGGLE_BUTTON_LABEL)}
+                    onClick={
+                      props.context.isMobile ? handleMic : dictation.start
+                    }
+                    isDisabled={props.context.shouldDisableUserInput}
+                    isLoading={dictation.phase === 'starting'}
+                    title={getLocale(S.AI_CHAT_USE_MICROPHONE_BUTTON_LABEL)}
+                    data-testid='mic-button'
                   >
-                    <Icon name='leo-cursor' />
+                    <Icon name='microphone' />
                   </Button>
+                  {(dictationLocales.locales.length > 1
+                    || dictationLocales.canDownloadMoreLocales) && (
+                    <DictationLocaleMenu
+                      locales={dictationLocales.locales}
+                      selectedLocale={dictationLocales.selectedLocale}
+                      canDownloadMoreLocales={
+                        dictationLocales.canDownloadMoreLocales
+                      }
+                      isDisabled={props.context.shouldDisableUserInput}
+                      onSelect={dictationLocales.selectLocale}
+                      onOpenSettings={dictationLocales.openSettings}
+                    />
+                  )}
+                </div>
+              )}
+              {!dictationLocales.selectedLocale
+                && dictationLocales.canDownloadMoreLocales && (
+                  <DictationSetupMenu
+                    isDisabled={props.context.shouldDisableUserInput}
+                    onOpenSettings={dictationLocales.openSettings}
+                  />
                 )}
-              {props.context.isAIChatAgentProfileFeatureEnabled
-                && props.context.isAIChatAgentProfile && (
-                  <div data-testid='agent-profile-tooltip'>
-                    <Tooltip
-                      text={getLocale(
-                        S.CHAT_UI_CONTENT_AGENT_PROFILE_BUTTON_LABEL,
-                      )}
-                    >
-                      <Icon
-                        className={styles.contentAgentButtonEnabled}
-                        name='leo-cursor'
-                      />
-                    </Tooltip>
-                  </div>
-                )}
+              {showContentAgentButton && (
+                <Button
+                  fab
+                  kind='plain-faint'
+                  onClick={handleContentAgentToggle}
+                  title={getLocale(S.CHAT_UI_AI_BROWSING_TOGGLE_BUTTON_LABEL)}
+                  data-testid='content-agent-button'
+                >
+                  <Icon
+                    className={classnames({
+                      [styles.contentAgentButtonEnabled]:
+                        conversationState.isContentAgentChosen,
+                    })}
+                    name='leo-cursor'
+                  />
+                </Button>
+              )}
+              {showAgentProfileIndicator && (
+                <div data-testid='agent-profile-tooltip'>
+                  <Tooltip
+                    text={getLocale(
+                      S.CHAT_UI_CONTENT_AGENT_PROFILE_BUTTON_LABEL,
+                    )}
+                  >
+                    <Icon
+                      className={styles.contentAgentButtonEnabled}
+                      name='leo-cursor'
+                    />
+                  </Tooltip>
+                </div>
+              )}
             </div>
             <div className={styles.modelSelectorAndSendButton}>
               <ModelSelector />

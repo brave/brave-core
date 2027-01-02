@@ -1,0 +1,20 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/native_page/ContextMenuManager.java b/chrome/android/java/src/org/chromium/chrome/browser/native_page/ContextMenuManager.java
+index 9d7ada8215b17adba821e910af043593c3121ddd..574ed6ef5784a5f7353f78803a602810369a3d14 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/native_page/ContextMenuManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/native_page/ContextMenuManager.java
+@@ -45,6 +45,7 @@ import java.lang.annotation.RetentionPolicy;
+  */
+ @NullMarked
+ public class ContextMenuManager {
++    protected void customizeMenuModel(MVCListAdapter.ModelList menuModel, Delegate delegate) {}
+     @IntDef({
+         ContextMenuItemId.SEARCH,
+         ContextMenuItemId.OPEN_IN_NEW_TAB,
+@@ -268,6 +269,7 @@ public class ContextMenuManager {
+             menuModel.add(builder.build());
+         }
+ 
++        customizeMenuModel(menuModel, delegate);
+         if (menuModel.isEmpty()) {
+             return false;
+         }

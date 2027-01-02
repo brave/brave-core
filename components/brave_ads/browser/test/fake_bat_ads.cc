@@ -6,7 +6,6 @@
 #include "brave/components/brave_ads/browser/test/fake_bat_ads.h"
 
 #include <optional>
-#include <ostream>
 #include <utility>
 
 #include "base/time/time.h"
@@ -17,9 +16,11 @@
 namespace brave_ads::test {
 
 FakeBatAds::FakeBatAds(base::RepeatingClosure initialize_callback,
-                       bool simulate_initialization_failure)
+                       bool simulate_initialization_failure,
+                       bool simulate_shutdown_disconnect)
     : initialize_callback_(std::move(initialize_callback)),
-      simulate_initialization_failure_(simulate_initialization_failure) {}
+      simulate_initialization_failure_(simulate_initialization_failure),
+      simulate_shutdown_disconnect_(simulate_shutdown_disconnect) {}
 
 FakeBatAds::~FakeBatAds() = default;
 
@@ -39,6 +40,14 @@ void FakeBatAds::Initialize(brave_ads::mojom::WalletInfoPtr /*mojom_wallet*/,
 }
 
 void FakeBatAds::Shutdown(ShutdownCallback callback) {
+  if (simulate_shutdown_disconnect_) {
+    // Simulate the bat ads utility process disconnecting mid-shutdown by
+    // severing the pipe instead of replying, dropping `callback` without
+    // running it.
+    bat_ads_associated_receiver_.reset();
+    return;
+  }
+
   std::move(callback).Run(/*success=*/true);
 }
 
@@ -48,6 +57,14 @@ void FakeBatAds::GetInternals(GetInternalsCallback callback) {
 
 void FakeBatAds::GetDiagnostics(GetDiagnosticsCallback callback) {
   std::move(callback).Run(/*value=*/std::nullopt);
+}
+
+void FakeBatAds::EvaluateConditionMatcher(
+    const std::string& /*pref_path*/,
+    const std::string& /*condition*/,
+    const std::optional<std::string>& /*test_value*/,
+    bat_ads::mojom::BatAds::EvaluateConditionMatcherCallback callback) {
+  std::move(callback).Run(/*current_value=*/"Unknown", /*matches=*/"N/A");
 }
 
 void FakeBatAds::GetStatementOfAccounts(
@@ -78,13 +95,14 @@ void FakeBatAds::TriggerNewTabPageAdEvent(
 void FakeBatAds::MaybeGetNotificationAd(
     const std::string& /*placement_id*/,
     MaybeGetNotificationAdCallback callback) {
-  std::move(callback).Run(/*value=*/std::nullopt);
+  std::move(callback).Run(/*notification_ad=*/nullptr);
 }
 
 void FakeBatAds::TriggerNotificationAdEvent(
     const std::string& /*placement_id*/,
     brave_ads::mojom::NotificationAdEventType /*mojom_ad_event_type*/,
     TriggerNotificationAdEventCallback callback) {
+  ++trigger_notification_ad_event_count_;
   std::move(callback).Run(/*success=*/false);
 }
 
@@ -92,6 +110,14 @@ void FakeBatAds::MaybeGetSearchResultAd(
     const std::string& /*placement_id*/,
     MaybeGetSearchResultAdCallback callback) {
   std::move(callback).Run(/*search_result_ad=*/nullptr);
+}
+
+void FakeBatAds::MaybeGetOrderPatterns(
+    int32_t /*tab_id*/,
+    const GURL& /*url*/,
+    const std::optional<std::string>& /*detected_language*/,
+    MaybeGetOrderPatternsCallback callback) {
+  std::move(callback).Run(/*order_patterns=*/nullptr);
 }
 
 void FakeBatAds::TriggerSearchResultAdEvent(

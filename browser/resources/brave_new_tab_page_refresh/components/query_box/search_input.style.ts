@@ -3,12 +3,22 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, font } from '@brave/leo/tokens/css/variables'
+import { color, font } from '@brave/nala/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 export const style = scoped.css`
 
   & {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: inherit;
+    overflow: clip;
+  }
+
+  .input-row {
+    --search-engine-icon-size: 20px;
+
     display: flex;
     flex-direction: column;
   }
@@ -23,8 +33,6 @@ export const style = scoped.css`
   }
 
   .search-actions {
-    --search-engine-icon-size: 20px;
-
     display: flex;
     align-items: center;
     gap: 8px;
@@ -44,22 +52,28 @@ export const style = scoped.css`
 
   .results-container {
     display: none;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   &:focus-within .results-container {
-    display: unset;
+    display: block;
   }
 
   .results-container:not(:empty) {
     border-top: solid 1px ${color.divider.subtle};
   }
 
-  &.single-line {
+  &.single-line .input-row {
     flex-direction: row;
+    align-items: center;
     gap: 8px;
+    padding: 8px;
 
-    .search-actions {
-      order: -1;
+    input {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
     }
   }
 

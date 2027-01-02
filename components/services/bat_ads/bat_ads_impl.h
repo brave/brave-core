@@ -7,6 +7,7 @@
 #define BRAVE_COMPONENTS_SERVICES_BAT_ADS_BAT_ADS_IMPL_H_
 
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/task/sequenced_task_runner.h"
@@ -55,6 +56,12 @@ class BatAdsImpl final : public mojom::BatAds {
 
   void GetDiagnostics(GetDiagnosticsCallback callback) override;
 
+  void EvaluateConditionMatcher(
+      const std::string& pref_path,
+      const std::string& condition,
+      const std::optional<std::string>& test_value,
+      EvaluateConditionMatcherCallback callback) override;
+
   void GetStatementOfAccounts(GetStatementOfAccountsCallback callback) override;
 
   void ParseAndSaveNewTabPageAds(
@@ -81,6 +88,12 @@ class BatAdsImpl final : public mojom::BatAds {
       brave_ads::mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
       brave_ads::mojom::SearchResultAdEventType mojom_ad_event_type,
       TriggerSearchResultAdEventCallback callback) override;
+
+  void MaybeGetOrderPatterns(
+      int32_t tab_id,
+      const GURL& url,
+      const std::optional<std::string>& detected_language,
+      MaybeGetOrderPatternsCallback callback) override;
 
   void PurgeOrphanedAdEventsForType(
       brave_ads::mojom::AdType mojom_ad_type,

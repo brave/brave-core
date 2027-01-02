@@ -43,6 +43,8 @@ inline constexpr char kBraveVPNWireguardFallbackDialog[] =
 #if BUILDFLAG(ENABLE_BRAVE_VPN_WIREGUARD)
 inline constexpr char kBraveVPNWireguardEnabled[] =
     "brave.brave_vpn.wireguard_enabled";
+inline constexpr char kBraveVPNWireguardAllowLanTraffic[] =
+    "brave.brave_vpn.wireguard_allow_lan_traffic";
 #endif
 
 #if BUILDFLAG(IS_MAC)
@@ -88,6 +90,10 @@ inline constexpr char kBraveVPNWidgetUsageWeeklyStorage[] =
     "brave.brave_vpn.widget_usage";
 inline constexpr char kBraveVPNConnectedMinutesWeeklyStorage[] =
     "brave.brave_vpn.connected_minutes";
+
+// Controls visibility of the VPN widget on the New Tab Page.
+inline constexpr char kNewTabPageShowBraveVPN[] =
+    "brave.new_tab_page.show_brave_vpn";
 
 // Deprecated prefs. Should not be used in new code.
 inline constexpr char kBraveVPNRegionList[] =

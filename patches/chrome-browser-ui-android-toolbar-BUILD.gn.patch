@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/toolbar/BUILD.gn b/chrome/browser/ui/android/toolbar/BUILD.gn
-index 9f7ab3232b4797f726a8c67440c904a2fa34a547..191bafc92653889f181f015acd183cada24d35b2 100644
+index ce0a39a54eec62b5508633ab20fb56c8f5af6093..44037d15df7b392e0cc06949e68024d88ebe474c 100644
 --- a/chrome/browser/ui/android/toolbar/BUILD.gn
 +++ b/chrome/browser/ui/android/toolbar/BUILD.gn
-@@ -225,6 +225,7 @@ android_library("core_java") {
+@@ -239,6 +239,7 @@ android_library("core_java") {
      "java/src/org/chromium/chrome/browser/toolbar/top/tab_strip/HeightTransitionHandler.java",
      "java/src/org/chromium/chrome/browser/toolbar/top/tab_strip/TabStripTransitionCoordinator.java",
    ]
@@ -10,11 +10,11 @@ index 9f7ab3232b4797f726a8c67440c904a2fa34a547..191bafc92653889f181f015acd183cad
  
    deps = [
      ":adaptive_features_java",
-@@ -446,6 +447,7 @@ android_resources("java_resources") {
-     "//components/browser_ui/styles/android:java_resources",
-     "//ui/android:ui_java_resources",
+@@ -478,6 +479,7 @@ android_resources("java_resources") {
    ]
-+  deps += [ "//brave/browser/ui/android/toolbar:java_resources" ]
- }
  
- robolectric_library("junit") {
+   deps = [
++    "//brave/browser/ui/android/toolbar:java_resources",
+     "//chrome/app:java_strings_grd",
+     "//chrome/browser/ui/android/bars_common:java_resources",
+     "//chrome/browser/ui/android/strings:ui_strings_grd",

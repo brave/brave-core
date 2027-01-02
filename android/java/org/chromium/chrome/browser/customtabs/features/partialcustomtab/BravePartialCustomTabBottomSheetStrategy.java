@@ -11,8 +11,9 @@ import org.chromium.chrome.browser.browserservices.intents.BrowserServicesIntent
 import org.chromium.chrome.browser.fullscreen.FullscreenManager;
 import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcher;
 import org.chromium.chrome.browser.tab.Tab;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.browser_ui.widget.TouchEventProvider;
+import org.chromium.content_public.browser.NavigationEntry;
+import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.base.PageTransition;
 import org.chromium.url.GURL;
 
@@ -52,13 +53,18 @@ public class BravePartialCustomTabBottomSheetStrategy extends PartialCustomTabBo
     @Override
     public void onDragStart(int y) {
         super.onDragStart(y);
-        if (mTab.get() == null) {
+        Tab tab = mTab.get();
+        if (tab == null) {
             return;
         }
-        GURL url = mTab.get().getUrl();
+        WebContents webContents = tab.getWebContents();
+        if (webContents == null) return;
+        NavigationEntry entry = webContents.getNavigationController().getVisibleEntry();
+        GURL url = tab.getUrl();
         if (url.getScheme().equals("chrome-untrusted")
                 && url.getHost().equals("chat")
-                && TabUtils.getTransition(mTab.get()) == PageTransition.FROM_API) {
+                && entry != null
+                && entry.getTransition() == PageTransition.FROM_API) {
             mStopShowingSpinner = true;
         }
     }

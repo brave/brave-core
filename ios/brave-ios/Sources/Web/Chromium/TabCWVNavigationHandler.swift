@@ -28,6 +28,14 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
     return delegate.tab(tab, shouldBlockUniversalLinksForRequest: request)
   }
 
+  public func webView(
+    _ webView: CWVWebView,
+    alternateRequestFor request: URLRequest
+  ) -> URLRequest? {
+    guard let tab, let delegate = tab.delegate else { return nil }
+    return delegate.tab(tab, alternateRequestFor: request)
+  }
+
   func webView(
     _ webView: CWVWebView,
     userAgentForUserAgentType userAgentType: CWVUserAgentType,
@@ -59,20 +67,13 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
 
   public func webViewDidStartNavigation(_ webView: CWVWebView) {
     guard let tab else { return }
-
-    // Reset redirect chain
-    tab.redirectChain = []
-    if let url = webView.visibleURL {
-      tab.redirectChain.append(url)
-    }
-
     tab.didStartNavigation()
   }
 
   public func webView(
     _ webView: CWVWebView,
     decidePolicyFor navigationAction: BraveNavigationAction,
-    decisionHandler: @escaping (CWVNavigationActionPolicy) -> Void
+    decisionHandler: @escaping (CWVNavigationActionPolicy, Error?) -> Void
   ) {
     guard let tab else { return }
     let navigationType: WebNavigationType = {
@@ -104,7 +105,14 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
           hasUserTappedRecently: navigationAction.hasTappedRecently
         )
       )
-      decisionHandler(policy == .allow ? .allow : .cancel)
+      switch policy {
+      case .allow:
+        decisionHandler(.allow, nil)
+      case .cancel:
+        decisionHandler(.cancel, nil)
+      case .cancelAndDisplayError(let error):
+        decisionHandler(.cancel, error)
+      }
     }
   }
 
@@ -127,9 +135,6 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
 
   public func webViewDidRedirectNavigation(_ webView: CWVWebView) {
     guard let tab else { return }
-    if let url = webView.visibleURL {
-      tab.redirectChain.append(url)
-    }
     tab.didRedirectNavigation()
   }
 

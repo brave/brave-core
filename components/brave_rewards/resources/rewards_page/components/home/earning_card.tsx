@@ -4,9 +4,9 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
-import Icon from '@brave/leo/react/icon'
-import Tooltip from '@brave/leo/react/tooltip'
+import Button from '@brave/nala/react/button'
+import Icon from '@brave/nala/react/icon'
+import Tooltip from '@brave/nala/react/tooltip'
 
 import { formatString } from '$web-common/formatString'
 import {
@@ -16,6 +16,8 @@ import {
 } from '../../lib/app_context'
 import { useConnectAccountRouter } from '../../lib/connect_account_router'
 import { shouldResetExternalWallet } from '../../../shared/lib/external_wallet'
+import { useRoute } from '../../lib/router'
+import * as routes from '../../lib/app_routes'
 import { PayoutStatusView } from './payout_status_view'
 import { AdsSummary } from './ads_summary'
 import { AdsSettingsModal } from './ads_settings_modal'
@@ -38,6 +40,13 @@ export function EarningCard() {
   const [showAdDetails, setShowAdDetails] = React.useState(!isBubble)
   const [showAdsSettingsModal, setShowAdsSettingsModal] = React.useState(false)
   const [showAdsHistoryModal, setShowAdsHistoryModal] = React.useState(false)
+
+  useRoute((route, router) => {
+    if (route === routes.adsSettings) {
+      setShowAdsSettingsModal(true)
+      router.replaceRoute('/')
+    }
+  })
 
   let adsReceivedThisMonth = 0
   if (adsInfo) {
@@ -97,12 +106,7 @@ export function EarningCard() {
           <div className='counter-text'>
             {unconnectedAdsViewedString
               && formatString(unconnectedAdsViewedString, {
-                $1: (content) => (
-                  <div className='counter-value'>
-                    {content}
-                    {renderAdsViewedTooltip()}
-                  </div>
-                ),
+                $1: (content) => <div className='counter-value'>{content}</div>,
               })}
           </div>
         </div>

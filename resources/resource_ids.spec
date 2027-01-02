@@ -141,28 +141,15 @@
     "META": {"sizes": {"includes": [10]}},
     "includes": [53620],
   },
-  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-brave_wallet_swap_page/brave_wallet_swap_page.grd": {
-    "META": {"sizes": {"includes": [110]}},
-    "includes": [53640],
-  },
-  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-brave_wallet_send_page/brave_wallet_send_page.grd": {
-    "META": {"sizes": {"includes": [60]}},
-    "includes": [53660],
-  },
-  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-brave_wallet_deposit_page/brave_wallet_deposit_page.grd": {
-    "META": {"sizes": {"includes": [100]}},
-    "includes": [53680],
-  },
-  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-brave_wallet_fund_wallet_page/brave_wallet_fund_wallet_page.grd": {
-    "META": {"sizes": {"includes": [80]}},
-    "includes": [53700],
-  },
   "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-tip_panel/tip_panel.grd": {
     "META": {"sizes": {"includes": [20]}},
     "includes": [53720]
   },
   "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-ai_chat_ui/ai_chat_ui.grd": {
-    "META": {"sizes": {"includes": [20]}},
+    # Math rendering adds 22 resources: the 20 KaTeX woff2 fonts plus the
+    # lazily loaded KaTeX chunks. Sized with headroom so further code splitting
+    # doesn't need another bump.
+    "META": {"sizes": {"includes": [60]}},
     "includes": [53740],
   },
   "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-skus_internals/skus_internals.grd": {
@@ -218,12 +205,12 @@
     "META": {"sizes": {"includes": [30]}},
     "includes": [53960],
   },
-  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-email_aliases/email_aliases.grd": {
-    "META": {"sizes": {"includes": [40]}},
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-email_aliases_popups/email_aliases_popups.grd": {
+    "META": {"sizes": {"includes": [20]}},
     "includes": [53980],
   },
   "<(SHARED_INTERMEDIATE_DIR)/brave/components/brave_account/resources/resources.grd": {
-    "META": {"sizes": {"includes": [45]}},
+    "META": {"sizes": {"includes": [80]}},
     "includes": [54000],
   },
   "brave/ios/web/test/test_resources.grd": {
@@ -233,14 +220,6 @@
   "<(SHARED_INTERMEDIATE_DIR)/brave/browser/resources/ai_chat_agent_new_tab_page/ai_chat_agent_new_tab_page_static_resources.grd": {
     "META": {"sizes": {"includes": [1]}},
     "includes": [54030],
-  },
-  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-candle_embedding_module/candle_embedding_module.grd": {
-    "META": {"sizes": {"includes": [2]}},
-    "includes": [54035],
-  },
-  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-local_ai/local_ai.grd": {
-    "META": {"sizes": {"includes": [1]}},
-    "includes": [54037],
   },
   "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-ai_chat_agent_new_tab_page/ai_chat_agent_new_tab_page.grd": {
     "META": {"sizes": {"includes": [20]}},
@@ -266,6 +245,47 @@
   "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-brave_psst_dialog/brave_psst_dialog.grd": {
     "META": {"sizes": {"includes": [10]}},
     "includes": [54150],
+  },
+  "brave/components/local_ai/resources/speech_worker/ort_dist_resources.grd": {
+    "META": {"sizes": {"includes": [5]}},
+    "includes": [54160],
+  },
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-on_device_speech_recognition_worker/on_device_speech_recognition_worker.grd": {
+    "META": {"sizes": {"includes": [5]}},
+    "includes": [54165],
+  },
+  "brave/browser/resources/tab_strip/tab_strip_resources.grd": {
+    "structures": [54170],
+  },
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-snap_host/snap_host.grd": {
+    "META": {"sizes": {"includes": [10]}},
+    "includes": [54180],
+  },
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-snaps_container/snaps_container.grd": {
+    "META": {"sizes": {"includes": [10]}},
+    "includes": [54190],
+  },
+  "<(SHARED_INTERMEDIATE_DIR)/brave/browser/resources/brave_recap/brave_recap_static_resources.grd": {
+    "META": {"sizes": {"includes": [10]}},
+    "includes": [54200],
+  },
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-brave_recap/brave_recap.grd": {
+    "META": {"sizes": {"includes": [10]}},
+    "includes": [54210],
+  },
+  # This file is generated during the build.
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-polkadot_bridge/polkadot_bridge.grd": {
+      "META": {"sizes": {"includes": [10]}},
+    "includes": [54220],
+  },
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-brave_psst_internals/brave_psst_internals.grd": {
+    "META": {"sizes": {"includes": [10]}},
+    "includes": [54230],
+  },
+  # This file is generated during the build.
+  "<(SHARED_INTERMEDIATE_DIR)/brave/web-ui-zcash_core/zcash_core.grd": {
+    "META": {"sizes": {"includes": [10]}},
+    "includes": [54240],
   },
   # WARNING: The IDs range is 2^16-1. Check
   # out/<BUILD_TYPE>/gen/brave/resources/brave_resource_ids for how much the

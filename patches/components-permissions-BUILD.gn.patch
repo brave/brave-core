@@ -1,8 +1,13 @@
 diff --git a/components/permissions/BUILD.gn b/components/permissions/BUILD.gn
-index ee22f6c384f3c883793ca1611e254b117369e235..b10b1218006ea99f0619801abdee83e5630db6b9 100644
+index 0ac3930260e708514d3e788cb4cf60de999d8ef7..f6de7fd800be1f607e39819270a0432ef71ba9de 100644
 --- a/components/permissions/BUILD.gn
 +++ b/components/permissions/BUILD.gn
-@@ -6,7 +6,7 @@ import("//components/guest_view/buildflags/buildflags.gni")
+@@ -2,11 +2,12 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/components/permissions/sources.gni")
+ import("//components/guest_view/buildflags/buildflags.gni")
  import("//device/vr/buildflags/buildflags.gni")
  import("//services/device/public/cpp/geolocation/buildflags.gni")
  
@@ -11,11 +16,27 @@ index ee22f6c384f3c883793ca1611e254b117369e235..b10b1218006ea99f0619801abdee83e5
    sources = [
      "constants.cc",
      "constants.h",
-@@ -180,6 +180,7 @@ source_set("permissions") {
-   if (enable_guest_view) {
-     deps += [ "//components/guest_view/browser" ]
+@@ -135,6 +136,7 @@ source_set("permissions") {
+     "switches.cc",
+     "switches.h",
+   ]
++  sources += brave_components_permissions_sources
+   deps = [
+     "//base",
+     "//components/back_forward_cache",
+@@ -173,6 +175,7 @@ source_set("permissions") {
+     "//ui/strings:ui_strings_grit",
+     "//url",
+   ]
++  deps += brave_components_permissions_deps
+   if (enable_vr) {
+     deps += [ "//device/vr/public/cpp" ]
    }
-+  import("//brave/components/permissions/sources.gni") sources += brave_components_permissions_sources deps += brave_components_permissions_deps
-   if (is_android) {
-     sources += [
-       "android/android_permission_util.cc",
+@@ -277,6 +280,7 @@ source_set("permissions") {
+     "//components/permissions/prediction_service",
+     "//ui/base/unowned_user_data",
+   ]
++  public_deps += brave_components_permissions_public_deps
+ }
+ 
+ source_set("test_support") {

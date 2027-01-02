@@ -1,0 +1,25 @@
+diff --git a/components/optimization_guide/core/delivery/prediction_model_component_configs.cc b/components/optimization_guide/core/delivery/prediction_model_component_configs.cc
+index a90444b3b71a8fe0d435e59a24aa79c6f83c53e5..71a59aa4b1e571e941f18237c81bc8da26c3825a 100644
+--- a/components/optimization_guide/core/delivery/prediction_model_component_configs.cc
++++ b/components/optimization_guide/core/delivery/prediction_model_component_configs.cc
+@@ -18,8 +18,8 @@
+ 
+ namespace optimization_guide {
+ 
+-BASE_FEATURE(kPredictionModelComponentDelivery,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kPredictionModelComponentDelivery,
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ const base::FeatureParam<std::string> kPredictionModelTargets{
+     &kPredictionModelComponentDelivery, "targets", "9,20"};
+@@ -125,6 +125,9 @@ bool IsTargetEnabledForComponentDelivery(proto::OptimizationTarget target) {
+ 
+ std::optional<PredictionModelComponentConfig> GetPredictionModelComponentConfig(
+     proto::OptimizationTarget target) {
++  if ((true)) {
++    return std::nullopt;
++  }
+   if (!IsTargetEnabledForComponentDelivery(target)) {
+     return std::nullopt;
+   }

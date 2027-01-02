@@ -4,34 +4,127 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description:
-      Rename ReloadBypassingCache to ReloadBypassingCache_ChromiumImpl to avoid
-      conflict with Brave implementation
-    re_pattern: (void ReloadBypassingCache)\(
-    replace: \1_ChromiumImpl(
+  - description: |-
+      Call BraveMaybeHandleReloadBypassingCache() in ReloadBypassingCache()
 
-  - description:
-      Return nullptr in GetReadingListModel(). We don't want ReadingList panel
-      in the side panel.
-    re_pattern: (ReadingListModel\* GetReadingListModel\(.*?{)
-    re_flags: [DOTALL]
-    replace: |-
-      \1
-        if ((true)) {
-          return nullptr;
-        }
+      Before reloading, check if the browser is a Tor profile by calling
+      BraveMaybeHandleReloadBypassingCache() to handle the reload. If so,
+      return early.
+
+    preempt_function_impl:
+      function_name: ReloadBypassingCache
+      return_if: 'BraveMaybeHandleReloadBypassingCache(browser)'
+
+  - description: |-
+      Refuse NewSplitTab() when the web panel tab is active
+
+      The web panel's tab must never join a split. Return early so none of
+      NewSplitTab()'s many callers (toolbar button, WebUI control, tab
+      context menu, etc.) need their own guard.
+    preempt_function_impl:
+      function_name: NewSplitTab
+      return_if: 'sidebar::IsWebPanelTabActive(browser)'
 
   - description:
       Replace chrome::kChromeUISplitViewNewTabPageURL to kChromeUINewTabURL in
       NewSplitTab(). We don't want to have a separate NTP URL for split view.
-    re_pattern: |-
-      (void NewSplitTab\(.*?)(chrome::kChromeUISplitViewNewTabPageURL)(.*?^})
-    re_flags: [DOTALL, MULTILINE]
-    replace: \1chrome::kChromeUINewTabURL\3
+    regex:
+      re_pattern: |-
+        (void NewSplitTab\(.*?)(chrome::kChromeUISplitViewNewTabPageURL)(.*?^})
+      re_flags: [DOTALL, MULTILINE]
+      replace: \1chrome::kChromeUINewTabURL\3
+
+  - description: |-
+      Consider Container when performing NewSplitTab()
+
+      When source tab is in a Container, the new split tab should also be opened
+      with the Container. In order to achieve this, replaces AddTabAt() with
+      other tab insertion methods that respect the Container context.
+    regex:
+      re_pattern:
+        '(void
+        NewSplitTab\(.*?)(tab_strip_model->delegate\(\)->AddTabAt\(.*?\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1#if BUILDFLAG(ENABLE_CONTAINERS)
+          if (!brave::MaybeAddTabAtInheritingActiveContainer(
+              browser, new_tab_url, active_index + 1, true,
+              tab_strip_model->GetTabGroupForTab(active_index),
+              tab_strip_model->IsTabPinned(active_index)))
+        #endif  // BUILDFLAG(ENABLE_CONTAINERS)
+          \2
 
   - description:
       Nullify toast controller in CloseTab() not to show toast when closing a
       pinned tab
-    re_pattern: (void CloseTab\(.*?toast_controller\(\);)
-    re_flags: [DOTALL]
-    replace: \1\n  toast_controller = nullptr;
+    regex:
+      re_pattern: (void CloseTab\(.*?ToastController::From\(browser\);)
+      re_flags: [DOTALL]
+      replace: \1\n  toast_controller = nullptr;
+
+  - description: Call InsertDetachedTreeTabNodeAt() in MoveTabsToWindowImpl().
+
+      In case of the detached collection is a tree tab node collection, we
+      should call InsertDetachedTreeTabNodeAt(). This inserts the code ahead of
+      other if statements that checks the collection type.
+    regex:
+      re_pattern: |
+        (if \(std::holds_alternative<std::unique_ptr<tabs::TabGroupTabCollection>>\()
+      replace: |-
+        if (std::holds_alternative<
+                      std::unique_ptr<tabs::TreeTabNodeTabCollection>>(
+                      collection->get()->collection_)) {
+                target_model->InsertDetachedTreeTabNodeAt(std::move(*collection),
+                                                          target_model->count());
+              } else \1\n
+
+  - description: |-
+      Scope ReloadInternal() to the active tab when its whole tree-tab
+      subtree is selected.
+
+      When `multiple_ui_tabs_selected` is true, the reload will perform on all
+      selected tabs. So when the selected tabs represent a whole tree tab, mark
+      `multiple_ui_tabs_selected` as false to scope the reload to the active tab
+      only. This is to avoid reloading the whole tree tab.
+
+    regex:
+      re_pattern: (void ReloadInternal\(.*?bool multiple_ui_tabs_selected =.*?;)
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          if (multiple_ui_tabs_selected &&
+              static_cast<BraveTabStripModel*>(tab_strip_model)
+                  ->IsOnlyActiveTabAndTreeDescendantsSelected()) {
+            multiple_ui_tabs_selected = false;
+          }
+
+  - description: |-
+      Scope CloseTab() to the active tab when its whole tree-tab subtree
+      is selected.
+
+      When `only_active_split_tab_selected` is true, the close will perform on
+      only the active tab of split view. Likewise, when the selected tabs
+      represent a whole tree tab, fallback to the active tab only closing.
+
+    regex:
+      re_pattern: (void CloseTab\(.*?if \(only_active_split_tab_selected)\) \{
+      re_flags: [DOTALL]
+      replace: |-
+        \1 ||
+              static_cast<BraveTabStripModel*>(browser->GetTabStripModel())
+                  ->IsOnlyActiveTabAndTreeDescendantsSelected()) {
+
+  - description: |-
+      Make the tab being duplicated the opener in DuplicateTabAt() in tree tab
+      mode.
+
+      ADD_INHERIT_OPENER makes the active tab the opener of the duplicated tab.
+      When duplicating a non-active tab (e.g. via the tab context menu), the
+      active tab is unrelated to the duplicated tab, and using it as the opener
+      can place the new tab in a wrong tree in tree tab mode.
+      BraveInsertDuplicatedTab() sets the tab being duplicated as the opener in
+      that case when tree tabs are enabled.
+    regex:
+      re_pattern: '(content::WebContents\*\s+DuplicateTabAt\(.*?)tab_strip_model->InsertWebContentsAt\('
+      re_flags: [DOTALL]
+      replace: '\1BraveInsertDuplicatedTab(tab_strip_model, index, '

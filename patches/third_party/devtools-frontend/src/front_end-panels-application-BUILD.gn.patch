@@ -1,0 +1,20 @@
+diff --git a/front_end/panels/application/BUILD.gn b/front_end/panels/application/BUILD.gn
+index e7e159445f8437e9e90ecedddcde7ce5393d1865..9a62949de05fa18145c6413c581684523caa46c7 100644
+--- a/front_end/panels/application/BUILD.gn
++++ b/front_end/panels/application/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/third_party/devtools-frontend/src/front_end/panels/application/sources.gni")
+ import("../../../scripts/build/ninja/devtools_entrypoint.gni")
+ import("../../../scripts/build/ninja/devtools_module.gni")
+ import("../../../scripts/build/ninja/generate_css.gni")
+@@ -208,6 +209,7 @@ devtools_ui_module("unittests") {
+     "WebMCPView.test.ts",
+     "preloading/PreloadingView.test.ts",
+   ]
++  sources += brave_devtools_front_end_panels_application_unittests_sources
+ 
+   ts_deps = [
+     ":bundle",

@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/media/FullscreenVideoPictureInPictureController.java b/chrome/android/java/src/org/chromium/chrome/browser/media/FullscreenVideoPictureInPictureController.java
-index 10c1f99dd2c50e226249357de7e40359950b8c86..3141b5de13c44656f088cb295b418cb39a24c606 100644
+index 9872c5981ac7ad4701269762f029f2e305c172da..a372da7efda90c46f72d2e6b91e26b6158a43c13 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/media/FullscreenVideoPictureInPictureController.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/media/FullscreenVideoPictureInPictureController.java
-@@ -277,6 +277,10 @@ public class FullscreenVideoPictureInPictureController {
+@@ -331,6 +331,10 @@ public class FullscreenVideoPictureInPictureController {
              }
          }
  
@@ -13,7 +13,29 @@ index 10c1f99dd2c50e226249357de7e40359950b8c86..3141b5de13c44656f088cb295b418cb3
          try {
              if (!mActivity.enterPictureInPictureMode(builder.build())) return;
          } catch (IllegalStateException | IllegalArgumentException e) {
-@@ -594,6 +598,16 @@ public class FullscreenVideoPictureInPictureController {
+@@ -457,6 +461,10 @@ public class FullscreenVideoPictureInPictureController {
+     // Closing used to suspend media as a side-effect of hiding the page, but that no longer happens
+     // on large form factors (see IsBackgroundMediaSuspendEnabled), so suspend it here.
+     public void onStop() {
++        if (BraveFullscreenVideoPictureInPictureController.class.cast(this)
++                .maybeHandleStopForScreenLock(mShouldSuspendMediaOnStop)) {
++            return;
++        }
+         if (mShouldSuspendMediaOnStop) {
+             mShouldSuspendMediaOnStop = false;
+ 
+@@ -468,6 +476,10 @@ public class FullscreenVideoPictureInPictureController {
+     }
+ 
+     public void onResume() {
++        if (BraveFullscreenVideoPictureInPictureController.class.cast(this)
++                .maybeHandleResumeAfterScreenLock(mActivity)) {
++            return;
++        }
+         // Pip was restored rather than closed, so media should keep playing.
+         mShouldSuspendMediaOnStop = false;
+         // Unconditionally dismiss pip, because the activity has been resumed.  This can happen if
+@@ -666,6 +678,16 @@ public class FullscreenVideoPictureInPictureController {
       * This will also update our auto-PiP preference with the framework, if it's changed.
       */
      private void dismissActivityIfNeeded(Activity activity, @MetricsEndReason int reason) {
@@ -29,4 +51,4 @@ index 10c1f99dd2c50e226249357de7e40359950b8c86..3141b5de13c44656f088cb295b418cb3
 +        }
          // Something interesting happened -- make sure we've updated our preference for auto-PiP
          // with the framework, if applicable.
-         Log.i(TAG, "Dismiss activity with reason " + reason);
+         Log.i(TAG, "Dismiss activity with reason %d", reason);

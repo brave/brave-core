@@ -85,13 +85,12 @@ struct UnlockWalletView: View {
             .disabled(!isPasswordValid)
 
             NavigationLink(
-              destination: RestoreWalletView(
+              destination: RecoverWalletView(
                 keyringStore: keyringStore,
-                setupSelections: .init(setupOption: .restore, networks: []),
                 dismissAction: dismissAction
               )
             ) {
-              Text(Strings.Wallet.restoreWalletButtonTitle)
+              Text(Strings.Wallet.recoverWalletButtonTitle)
                 .fontWeight(.semibold)
                 .foregroundColor(Color(braveSystemName: .textInteractive))
                 .padding(.vertical, 10)
@@ -141,7 +140,6 @@ struct UnlockWalletView: View {
     }
     .navigationTitle(Strings.Wallet.cryptoTitle)
     .navigationBarTitleDisplayMode(.inline)
-    .transparentUnlessScrolledNavigationAppearance()
     .ignoresSafeArea(.keyboard, edges: .bottom)
   }
 
@@ -168,7 +166,7 @@ struct UnlockWalletView: View {
 #if DEBUG
 struct UnlockWalletView_Previews: PreviewProvider {
   static var previews: some View {
-    NavigationView {
+    NavigationStack {
       UnlockWalletView(
         keyringStore: .previewStoreWithWalletCreated,
         dismissAction: {}

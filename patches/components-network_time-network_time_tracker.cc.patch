@@ -1,0 +1,16 @@
+diff --git a/components/network_time/network_time_tracker.cc b/components/network_time/network_time_tracker.cc
+index 845c3dbadde83bf6f49da3c9fdb785686f94164f..5961c6fd37071ca68482540534206d7e9f0a3324 100644
+--- a/components/network_time/network_time_tracker.cc
++++ b/components/network_time/network_time_tracker.cc
+@@ -75,9 +75,9 @@ namespace network_time {
+ // Network time queries are enabled on Android and all desktop platforms except
+ // Chrome OS, which uses tlsdated to set the system time.
+ #if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_IOS)
+-BASE_FEATURE(kNetworkTimeServiceQuerying, base::FEATURE_DISABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kNetworkTimeServiceQuerying, base::FEATURE_DISABLED_BY_DEFAULT);
+ #else
+-BASE_FEATURE(kNetworkTimeServiceQuerying, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kNetworkTimeServiceQuerying, base::FEATURE_DISABLED_BY_DEFAULT);
+ #endif
+ 
+ namespace {

@@ -15,12 +15,13 @@
 #include "base/metrics/histogram_macros.h"
 #include "base/notreached.h"
 #include "base/task/single_thread_task_runner.h"
-#include "brave/components/brave_shields/content/browser/ad_block_engine_wrapper.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "brave/components/brave_shields/content/browser/domain_block_controller_client.h"
 #include "brave/components/brave_shields/content/browser/domain_block_page.h"
 #include "brave/components/brave_shields/content/browser/domain_block_tab_storage.h"
+#include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
+#include "brave/components/brave_shields/core/browser/ad_block_request_type.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/ephemeral_storage/ephemeral_storage_service.h"
@@ -34,9 +35,9 @@
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents.h"
-#include "content/public/browser/web_contents_user_data.h"
 #include "net/base/net_errors.h"
 #include "url/gurl.h"
+#include "url/origin.h"
 
 namespace brave_shields {
 
@@ -65,8 +66,9 @@ ShouldBlockDomainOnTaskRunner(
   // necessary.
   bool aggressive_for_engine = true;
   auto result = engine_wrapper->ShouldStartRequest(
-      url, blink::mojom::ResourceType::kMainFrame, std::string(url.host()),
-      aggressive_for_engine, false, false, false);
+      url, brave_shields::AdBlockRequestType::kMainFrame,
+      url::Origin::Create(url), "GET", aggressive_for_engine, false, false,
+      false);
 
   block_result.should_block =
       result.important || (result.matched && !result.has_exception);
@@ -89,6 +91,21 @@ ShouldBlockDomainOnTaskRunner(
     info.has_mock_data = false;
     if (!block_result.new_url.empty()) {
       info.rewritten_url = block_result.new_url;
+    }
+    if (result.filter) {
+      info.filter = content::devtools_instrumentation::AdblockFilterRuleInfo();
+      info.filter->raw_line = std::string(result.filter->raw_line);
+      info.filter->line_number = result.filter->line_number;
+      info.filter->source_index = result.filter->source_index;
+      info.filter->source_title = std::string(result.filter->list_title);
+    }
+    if (result.exception) {
+      info.exception =
+          content::devtools_instrumentation::AdblockFilterRuleInfo();
+      info.exception->raw_line = std::string(result.exception->raw_line);
+      info.exception->line_number = result.exception->line_number;
+      info.exception->source_index = result.exception->source_index;
+      info.exception->source_title = std::string(result.exception->list_title);
     }
     block_result.info = std::move(info);
   }

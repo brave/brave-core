@@ -6,7 +6,7 @@
 import * as React from 'react'
 
 import styled, { css } from 'styled-components'
-import { color } from '@brave/leo/tokens/css/variables'
+import { color } from '@brave/nala/tokens/css/variables'
 
 interface Props {
   videoElement: HTMLVideoElement | null
@@ -21,8 +21,8 @@ const SeekerContainer = styled.div`
   flex-direction: column;
 `
 
-const StyledProgress = styled.progress.attrs(
-  (p: { value: number; max: number; thumbVisible: boolean }) => ({
+const StyledProgress = styled.progress.attrs<{ thumbVisible?: boolean }>(
+  (p) => ({
     'style': {
       '--progress-thumb-left': `calc(${
         (p.value && p.max ? +p.value / +p.max : 0) * 100

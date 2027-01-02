@@ -5,36 +5,42 @@
 
 #include "brave/browser/net/brave_ad_block_tp_network_delegate_helper.h"
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <utility>
 
-#include "base/check.h"
-#include "base/functional/callback_helpers.h"
+#include "base/containers/span.h"
+#include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/path_service.h"
 #include "base/task/single_thread_task_runner.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/scoped_path_override.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/net/features.h"
 #include "brave/browser/net/url_context.h"
 #include "brave/components/brave_component_updater/browser/brave_component.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
-#include "brave/components/brave_shields/content/browser/ad_block_subscription_download_manager.h"
-#include "brave/components/brave_shields/content/test/ad_block_unit_test_helper.h"
-#include "brave/components/brave_shields/content/test/test_filters_provider.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
+#include "brave/components/brave_shields/core/browser/ad_block_subscription_download_manager.h"
+#include "brave/components/brave_shields/core/test/ad_block_service_test_observer.h"
+#include "brave/components/brave_shields/core/test/ad_block_unit_test_helper.h"
+#include "brave/components/brave_shields/core/test/test_filters_provider.h"
 #include "brave/test/base/testing_brave_browser_process.h"
 #include "chrome/browser/net/system_network_context_manager.h"
 #include "chrome/common/chrome_paths.h"
 #include "chrome/test/base/testing_browser_process.h"
 #include "components/prefs/testing_pref_service.h"
 #include "content/public/test/browser_task_environment.h"
+#include "crypto/sha2.h"
 #include "net/base/net_errors.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/log/net_log.h"
 #include "services/network/host_resolver.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "url/origin.h"
 
 using brave::ResponseCallback;
 using brave_component_updater::BraveComponent;
@@ -73,7 +79,8 @@ class TestingBraveComponentUpdaterDelegate : public BraveComponent::Delegate {
 
   // brave_component_updater::BraveComponent::Delegate implementation
   void Register(const std::string& component_name,
-                const std::string& component_base64_public_key,
+                base::span<const uint8_t, crypto::kSHA256Length>
+                    component_public_key_sha256,
                 base::OnceClosure registered_callback,
                 BraveComponent::ReadyCallback ready_callback) override {}
   bool Unregister(const std::string& component_id) override { return true; }
@@ -110,8 +117,8 @@ class BraveAdBlockTPNetworkDelegateHelperTest : public testing::Test {
         std::make_unique<TestingBraveComponentUpdaterDelegate>(
             TestingBrowserProcess::GetGlobal()->GetTestingLocalState());
 
-    base::FilePath user_data_dir;
-    DCHECK(base::PathService::Get(chrome::DIR_USER_DATA, &user_data_dir));
+    const base::FilePath user_data_dir =
+        base::PathService::CheckedGet(chrome::DIR_USER_DATA);
     auto adblock_service = std::make_unique<brave_shields::AdBlockService>(
         brave_component_updater_delegate_->local_state(),
         brave_component_updater_delegate_->locale(), nullptr,
@@ -141,20 +148,39 @@ class BraveAdBlockTPNetworkDelegateHelperTest : public testing::Test {
         base::WeakPtr<brave::BraveRequestInfo>>;
     scoped_feature_list_.InitWithFeatureState(
         features::kBraveRequestInfoUniquePtr, enable_flag);
+
+    // Let the posted catalog load finish with an empty rule set, so no task
+    // outlives the service and every test starts from a loaded engine.
+    ResetAdblockInstance("");
   }
 
   void TearDown() override {
     filters_provider_.reset();
+    // Don't leave dangling pointers to fixture-owned objects in the globals.
+    brave::SetAdblockCnameHostResolverForTesting(nullptr);
+    SystemNetworkContextManager::set_stub_resolver_config_reader_for_testing(
+        nullptr);
     // The AdBlockBaseService destructor must be called before the task runner
     // is destroyed.
     TestingBraveBrowserProcess::DeleteInstance();
   }
 
   void ResetAdblockInstance(std::string rules) {
+    auto* ad_block_service = g_brave_browser_process->ad_block_service();
+    if (filters_provider_) {
+      // Removing the previous provider triggers an engine reload. Wait for it
+      // so it can't be mistaken for the load of the new provider's rules.
+      brave_shields::AdBlockServiceTestObserver removal_observer(
+          ad_block_service);
+      filters_provider_.reset();
+      removal_observer.WaitForDefault();
+    }
+
+    // Observe before registering so the load can't be missed.
+    brave_shields::AdBlockServiceTestObserver observer(ad_block_service);
     filters_provider_ = std::make_unique<TestFiltersProvider>(rules);
-    filters_provider_->RegisterAsSourceProvider(
-        g_brave_browser_process->ad_block_service());
-    task_environment_.RunUntilIdle();
+    filters_provider_->RegisterAsSourceProvider(ad_block_service);
+    observer.WaitForDefault();
   }
 
   typename PtrStrategy::template Ptr<brave::BraveRequestInfo> MakeRequest(
@@ -176,10 +202,14 @@ class BraveAdBlockTPNetworkDelegateHelperTest : public testing::Test {
     // `request_identifier` must be nonzero, or else nothing will be tested.
     request_info->set_request_identifier(1);
 
-    int rc =
-        OnBeforeURLRequest_AdBlockTPPreWork(base::DoNothing(), request_info);
+    base::test::TestFuture<void> request_checked;
+    int rc = OnBeforeURLRequest_AdBlockTPPreWork(
+        request_checked.GetRepeatingCallback(), request_info);
     EXPECT_TRUE(rc == net::OK || rc == net::ERR_IO_PENDING);
-    task_environment_.RunUntilIdle();
+    if (rc == net::ERR_IO_PENDING) {
+      // The callback is only run when the check completes asynchronously.
+      EXPECT_TRUE(request_checked.Wait());
+    }
 
     return rc == net::ERR_IO_PENDING;
   }
@@ -187,6 +217,7 @@ class BraveAdBlockTPNetworkDelegateHelperTest : public testing::Test {
   std::unique_ptr<TestingBraveComponentUpdaterDelegate>
       brave_component_updater_delegate_;
 
+  base::ScopedPathOverride user_data_dir_override_{chrome::DIR_USER_DATA};
   content::BrowserTaskEnvironment task_environment_;
 
   std::unique_ptr<net::MockHostResolver> host_resolver_;
@@ -204,10 +235,14 @@ class BraveAdBlockTPNetworkDelegateHelperTest : public testing::Test {
 using PtrStrategies = testing::Types<SharedPtrStrategy, WeakPtrStrategy>;
 TYPED_TEST_SUITE(BraveAdBlockTPNetworkDelegateHelperTest, PtrStrategies);
 
-TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, NoInitiatorURL) {
-  const GURL url("https://bradhatesprimes.brave.com/composite_numbers_ftw");
+// Browser-initiated requests omit request_initiator and must not be checked.
+TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, NoInitiator) {
+  this->ResetAdblockInstance("||brave.com/test.txt");
+
+  const GURL url("https://brave.com/test.txt");
   auto request_info = this->MakeRequest(url);
   request_info->set_resource_type(blink::mojom::ResourceType::kScript);
+  ASSERT_EQ(request_info->request_initiator(), std::nullopt);
 
   EXPECT_FALSE(this->CheckRequest(request_info));
   EXPECT_EQ(request_info->blocked_by(), brave::kNotBlocked);
@@ -216,7 +251,8 @@ TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, NoInitiatorURL) {
 
 TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, EmptyRequestURL) {
   auto request_info = this->MakeRequest(GURL());
-  request_info->set_initiator_url(GURL("https://example.com"));
+  request_info->set_request_initiator(
+      url::Origin::Create(GURL("https://example.com")));
   request_info->set_resource_type(blink::mojom::ResourceType::kScript);
 
   EXPECT_FALSE(this->CheckRequest(request_info));
@@ -227,8 +263,8 @@ TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, EmptyRequestURL) {
 TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, DevToolURL) {
   const GURL url("devtools://devtools/");
   auto request_info = this->MakeRequest(url);
-  request_info->set_initiator_url(
-      GURL("devtools://devtools/bundled/root/root.js"));
+  request_info->set_request_initiator(
+      url::Origin::Create(GURL("devtools://devtools/bundled/root/root.js")));
   request_info->set_resource_type(blink::mojom::ResourceType::kScript);
 
   EXPECT_FALSE(this->CheckRequest(request_info));
@@ -241,7 +277,8 @@ TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, RequestDataURL) {
       "data:image/gif;base64,R0lGODlhAQABAIAAAP///"
       "wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==");
   auto request_info = this->MakeRequest(url);
-  request_info->set_initiator_url(GURL("https://example.com"));
+  request_info->set_request_initiator(
+      url::Origin::Create(GURL("https://example.com")));
   request_info->set_resource_type(blink::mojom::ResourceType::kImage);
 
   EXPECT_FALSE(this->CheckRequest(request_info));
@@ -256,7 +293,8 @@ TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, SimpleBlocking) {
   auto request_info = this->MakeRequest(url);
   request_info->set_request_identifier(1);
   request_info->set_resource_type(blink::mojom::ResourceType::kScript);
-  request_info->set_initiator_url(GURL("https://bravesoftware.com"));
+  request_info->set_request_initiator(
+      url::Origin::Create(GURL("https://bravesoftware.com")));
 
   EXPECT_TRUE(this->CheckRequest(request_info));
   EXPECT_EQ(request_info->blocked_by(), brave::kAdBlocked);
@@ -266,6 +304,38 @@ TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, SimpleBlocking) {
   EXPECT_EQ(0ULL, this->host_resolver_->num_resolve());
 }
 
+// The request from opaque origins (e.g. sandboxed about:blank iframe)
+// also must be processed by adblock and treated as third-party.
+TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, OpaqueInitiator) {
+  const GURL url("https://brave.com/test.txt");
+  const url::Origin opaque_initiator =
+      url::Origin::Create(GURL("https://brave.com")).DeriveNewOpaqueOrigin();
+  ASSERT_TRUE(opaque_initiator.opaque());
+
+  {
+    this->ResetAdblockInstance("||brave.com/test.txt");
+
+    auto request_info = this->MakeRequest(url);
+    request_info->set_resource_type(blink::mojom::ResourceType::kScript);
+    request_info->set_request_initiator(opaque_initiator);
+
+    EXPECT_TRUE(this->CheckRequest(request_info));
+    EXPECT_EQ(request_info->blocked_by(), brave::kAdBlocked);
+  }
+
+  {
+    // Apply only to first-party requests.
+    this->ResetAdblockInstance("||brave.com/test.txt$~third-party");
+
+    auto request_info = this->MakeRequest(url);
+    request_info->set_resource_type(blink::mojom::ResourceType::kScript);
+    request_info->set_request_initiator(opaque_initiator);
+
+    EXPECT_TRUE(this->CheckRequest(request_info));
+    EXPECT_EQ(request_info->blocked_by(), brave::kNotBlocked);
+  }
+}
+
 TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, Default1pException) {
   this->ResetAdblockInstance("||brave.com/test.txt");
 
@@ -273,7 +343,8 @@ TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, Default1pException) {
   auto request_info = this->MakeRequest(url);
   request_info->set_request_identifier(1);
   request_info->set_resource_type(blink::mojom::ResourceType::kScript);
-  request_info->set_initiator_url(GURL("https://brave.com"));
+  request_info->set_request_initiator(
+      url::Origin::Create(GURL("https://brave.com")));
 
   EXPECT_TRUE(this->CheckRequest(request_info));
   EXPECT_EQ(request_info->blocked_by(), brave::kNotBlocked);
@@ -288,7 +359,8 @@ TYPED_TEST(BraveAdBlockTPNetworkDelegateHelperTest, AggressiveNo1pException) {
   auto request_info = this->MakeRequest(url);
   request_info->set_request_identifier(1);
   request_info->set_resource_type(blink::mojom::ResourceType::kScript);
-  request_info->set_initiator_url(GURL("https://brave.com"));
+  request_info->set_request_initiator(
+      url::Origin::Create(GURL("https://brave.com")));
   request_info->set_aggressive_blocking(true);
 
   EXPECT_TRUE(this->CheckRequest(request_info));

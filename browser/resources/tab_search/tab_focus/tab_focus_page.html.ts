@@ -7,7 +7,7 @@ import { html } from '//resources/lit/v3_0/lit.rollup.js'
 import type { TabFocusPageElement } from './tab_focus_page.js'
 
 export function getHtml(this: TabFocusPageElement) {
-  return this.showFRE_
+  return html`${this.showFRE_
     ? html`
         <div class="enable-tab-focus-wrapper">
           <div class="title-row">
@@ -74,7 +74,7 @@ export function getHtml(this: TabFocusPageElement) {
                 type="text"
                 value=${this.topic}
                 @input=${this.onTopicInputChanged_}
-                ?disabled=${this.errorMessage !== ''}
+                ?disabled="${this.errorMessage !== ''}"
               >
               </leo-input>
               <leo-button
@@ -82,11 +82,22 @@ export function getHtml(this: TabFocusPageElement) {
                 size="medium"
                 fab
                 @click=${this.onFocusTabsClick_}
-                ?isDisabled=${this.errorMessage !== ''}
+                ?isDisabled="${this.errorMessage !== ''}"
               >
                 ${this.getSubmitButtonLabel_()}
               </leo-button>
             </div>
+            ${this.noMatchingTabs_
+              ? html`
+                  <leo-alert
+                    id="noMatchingTabs"
+                    type="info"
+                    hideIcon="{true}"
+                  >
+                    ${this.getNoMatchingTabsMessage_()}
+                  </leo-alert>
+                `
+              : ''}
             ${this.undoTopic_ !== ''
               ? html`
                   <leo-alert
@@ -114,10 +125,10 @@ export function getHtml(this: TabFocusPageElement) {
                     ${this.getSuggestedTopicsSubtitle_()}
                   </div>
                   ${this.isLoadingTopics
-                    ? [1, 2, 3, 4, 5].map(
-                        (key) => html`
+                    ? html`${[1, 2, 3, 4, 5].map(
+                        (item) => html`
                           <leo-button
-                            key=${key}
+                            key=${item}
                             class="topics-button"
                             size="small"
                             kind="outline"
@@ -133,27 +144,26 @@ export function getHtml(this: TabFocusPageElement) {
                             </div>
                           </leo-button>
                         `,
-                      )
-                    : this.topics_.map(
-                        (entry, index) => html`
+                      )}`
+                    : html`${this.topics_.map(
+                        (item, index) => html`
                           <leo-button
                             id="${this.getTopicId_(index)}"
                             data-testid="${this.getTopicId_(index)}"
-                            data-index="${index}"
                             class="topics-button"
                             size="small"
                             kind="outline"
-                            @click=${this.onTopicClick_}
+                            @click=${() => this.onTopicClick_(index)}
                           >
                             <div class="topic-description">
                               <div class="emoji-wrapper">
-                                ${this.getTopicEmoji_(entry)}
+                                ${this.getTopicEmoji_(item)}
                               </div>
-                              ${this.getTopicWithoutEmoji_(entry)}
+                              ${this.getTopicWithoutEmoji_(item)}
                             </div>
                           </leo-button>
                         `,
-                      )}
+                      )}`}
                 </div>
               `
             : html`
@@ -202,5 +212,5 @@ export function getHtml(this: TabFocusPageElement) {
               `
             : ''}
         </div>
-        <!--_html_template_end_-->`
+        <!--_html_template_end_-->`}`
 }

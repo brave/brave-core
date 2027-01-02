@@ -10,7 +10,6 @@ component("common") {
   sources = [
     "ai_chat_urls.cc",
     "ai_chat_urls.h",
-    "constants.h",
     "features.cc",
     "features.h",
     "pref_names.cc",
@@ -23,14 +22,31 @@ component("common") {
     "utils.h",
   ]
 
+  public_deps = [ ":constants" ]
+
   deps = [
     "//base",
-    "//brave/brave_domains",
     "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/ai_chat/core/common/mojom",
     "//brave/components/ai_chat/core/proto",
+    "//brave/components/brave_domains",
     "//brave/components/constants",
     "//components/prefs",
+    "//url",
+  ]
+}
+
+# Renderer-safe header-only target exposing constants (e.g. the code sandbox
+# WebUI host) so that blink renderer code can depend on the constants without
+# pulling in the rest of //brave/components/ai_chat/core/common.
+source_set("constants") {
+  sources = [
+    "constants.h",
+    "leo_workspace_util.h",
+  ]
+
+  deps = [
+    "//base",
     "//url",
   ]
 }
@@ -73,6 +89,7 @@ source_set("test_support") {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "leo_workspace_util_unittest.cc",
     "pref_names_unittest.cc",
     "prefs_unittest.cc",
     "proto_conversion_unittest.cc",

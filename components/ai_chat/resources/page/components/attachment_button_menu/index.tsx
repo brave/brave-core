@@ -4,9 +4,9 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import ButtonMenu from '@brave/leo/react/buttonMenu'
-import Button from '@brave/leo/react/button'
-import Icon from '@brave/leo/react/icon'
+import ButtonMenu from '@brave/nala/react/buttonMenu'
+import Button from '@brave/nala/react/button'
+import Icon from '@brave/nala/react/icon'
 import { ConversationContext } from '../../state/conversation_context'
 import { AIChatContext } from '../../state/ai_chat_context'
 import { shouldDisableAttachmentsButton } from '../../../common/conversation_history_utils'
@@ -31,10 +31,13 @@ type Props = Pick<
 >
   & Pick<AIChatContext, 'isMobile'> & {
     conversationStarted: boolean
+    // When provided, shows an entry that opens a local "workspace" folder for
+    // Leo's experimental workspace tools. Undefined hides the entry.
+    onSelectWorkspaceFolder?: () => void
   }
 
-// On Android we don't run the SandboxedTextExtractor or PdfExtractor, so we need some mime protections.
-const accept =
+// Android needs `accept` for `capture` to open the camera.
+const cameraAccept =
   // <if expr="is_android">
   'image/*,application/pdf'
 // <else>
@@ -72,10 +75,10 @@ export default function AttachmentButtonMenu(props: Props) {
           </Button>
         </div>
         <leo-menu-item
+          data-testid='attach-file'
           onClick={async () => {
             const files = await pickFiles({
               multiple: true,
-              accept,
             })
             if (files.length > 0) {
               props.attachFiles(files)
@@ -113,7 +116,7 @@ export default function AttachmentButtonMenu(props: Props) {
             onClick={async () => {
               const files = await pickFiles({
                 capture: 'environment',
-                accept,
+                accept: cameraAccept,
               })
               if (files.length > 0) {
                 props.attachFiles(files)
@@ -133,14 +136,15 @@ export default function AttachmentButtonMenu(props: Props) {
         {props.associateDefaultContent && (
           <leo-menu-item
             onClick={() => {
-              props.associateDefaultContent?.()
+              props.associateDefaultContent?.associate()
               props.focusInput()
             }}
           >
             <div className={styles.buttonContent}>
-              <Icon
-                className={styles.buttonIcon}
-                name='window-tab'
+              <img
+                className={styles.favicon}
+                src={`//favicon2?size=64&pageUrl=${encodeURIComponent(props.associateDefaultContent.url)}&allowGoogleServerFallback=0`}
+                alt=''
               />
               {getLocale(S.AI_CHAT_CURRENT_TAB_CONTENTS_BUTTON_LABEL)}
             </div>
@@ -178,6 +182,23 @@ export default function AttachmentButtonMenu(props: Props) {
             {getLocale(S.AI_CHAT_ATTACH_OPEN_HISTORY_BUTTON_LABEL)}
           </div>
         </leo-menu-item>
+        {props.onSelectWorkspaceFolder && (
+          <leo-menu-item
+            data-testid='workspace-folder'
+            onClick={() => {
+              props.onSelectWorkspaceFolder?.()
+              props.focusInput()
+            }}
+          >
+            <div className={styles.buttonContent}>
+              <Icon
+                className={styles.buttonIcon}
+                name='folder-code'
+              />
+              {getLocale(S.AI_CHAT_WORKSPACE_FOLDER_BUTTON_LABEL)}
+            </div>
+          </leo-menu-item>
+        )}
       </ButtonMenu>
     </>
   )

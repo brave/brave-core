@@ -8,7 +8,9 @@
 #include "base/path_service.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/thread_test_helper.h"
+#include "base/token.h"
 #include "brave/browser/extensions/brave_base_local_data_files_browsertest.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/brave_paths.h"
@@ -17,7 +19,6 @@
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/extensions/extension_browsertest.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/permissions/permission_request.h"
@@ -63,7 +64,8 @@ class BraveOffscreenCanvasFarblingBrowserTest : public InProcessBrowserTest {
   }
 
   HostContentSettingsMap* content_settings() {
-    return HostContentSettingsMapFactory::GetForProfile(browser()->profile());
+    return HostContentSettingsMapFactory::GetForProfile(
+        browser()->GetProfile());
   }
 
   void AllowFingerprinting() {
@@ -86,6 +88,8 @@ class BraveOffscreenCanvasFarblingBrowserTest : public InProcessBrowserTest {
   }
 
  private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
   base::test::ScopedFeatureList scoped_feature_list_;
   GURL top_level_page_url_;
 };

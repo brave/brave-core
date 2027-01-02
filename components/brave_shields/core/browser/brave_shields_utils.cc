@@ -5,17 +5,14 @@
 
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 
-#include <optional>
 #include <string>
 #include <utility>
 
 #include "base/debug/dump_without_crashing.h"
-#include "base/hash/hash.h"
 #include "base/logging.h"
 #include "base/strings/strcat.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_p3a.h"
 #include "brave/components/brave_shields/core/common/brave_shield_utils.h"
-#include "brave/components/brave_shields/core/common/brave_shields_panel.mojom-data-view.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
 #include "brave/components/constants/url_constants.h"
@@ -24,19 +21,15 @@
 #include "components/content_settings/core/browser/cookie_settings.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
-#include "components/content_settings/core/common/content_settings_enums.mojom-data-view.h"
 #include "components/content_settings/core/common/content_settings_pattern.h"
 #include "components/content_settings/core/common/content_settings_utils.h"
 #include "components/content_settings/core/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "net/base/features.h"
 #include "url/gurl.h"
+#include "url/url_constants.h"
 
 namespace brave_shields {
-
-// Used for stable farbling token generation in tests when is set to non-zero.
-// Non-anonymous to be accesible from ":test_support" target.
-uint32_t g_stable_farbling_tokens_seed = 0;
 
 namespace {
 
@@ -154,38 +147,6 @@ class BraveCookieRules {
   ContentSetting first_party_setting_ = CONTENT_SETTING_DEFAULT;
 };
 
-base::DictValue GetShieldsMetadata(HostContentSettingsMap* map,
-                                   const GURL& url) {
-  auto shields_metadata_value = map->GetWebsiteSetting(
-      url, url, ContentSettingsType::BRAVE_SHIELDS_METADATA);
-  if (auto* shields_metadata_dict = shields_metadata_value.GetIfDict()) {
-    return std::move(*shields_metadata_dict);
-  }
-  return base::DictValue();
-}
-
-void SetShieldsMetadata(HostContentSettingsMap* map,
-                        const GURL& url,
-                        base::DictValue shields_metadata) {
-  map->SetWebsiteSettingDefaultScope(
-      url, url, ContentSettingsType::BRAVE_SHIELDS_METADATA,
-      base::Value(std::move(shields_metadata)));
-}
-
-// Returns a 64-bit persistent hash of |data| (two rounds of PersistentHash).
-uint64_t PersistentHashU64(base::span<const uint8_t> data) {
-  const uint32_t hash = base::PersistentHash(data);
-  return (static_cast<uint64_t>(hash) << 32) |
-         base::PersistentHash(base::byte_span_from_ref(hash));
-}
-
-base::Token CreateStableFarblingToken(const GURL& url) {
-  const uint32_t high =
-      base::PersistentHash(url.host()) + g_stable_farbling_tokens_seed - 1;
-  const uint32_t low = base::PersistentHash(base::byte_span_from_ref(high));
-  return base::Token(high, low);
-}
-
 }  // namespace
 
 ContentSettingsPattern GetPatternFromURL(const GURL& url) {
@@ -272,7 +233,7 @@ void SetBraveShieldsEnabled(HostContentSettingsMap* map,
   }
 }
 
-bool GetBraveShieldsEnabled(HostContentSettingsMap* map, const GURL& url) {
+bool IsBraveShieldsEnabled(HostContentSettingsMap* map, const GURL& url) {
   if (base::FeatureList::IsEnabled(
           ::brave_shields::features::kBraveExtensionNetworkBlocking) &&
       url.SchemeIs(kChromeExtensionScheme)) {
@@ -410,7 +371,7 @@ bool ShouldDoReduceLanguage(HostContentSettingsMap* map,
 
   // Don't reduce language if Brave Shields is down (this also handles cases
   // where the URL is not HTTP(S))
-  if (!brave_shields::GetBraveShieldsEnabled(map, url)) {
+  if (!brave_shields::IsBraveShieldsEnabled(map, url)) {
     return false;
   }
 
@@ -439,7 +400,7 @@ DomainBlockingType GetDomainBlockingType(HostContentSettingsMap* map,
 
   // Don't block if Brave Shields is down (this also handles cases where
   // the URL is not HTTP(S))
-  if (!brave_shields::GetBraveShieldsEnabled(map, url)) {
+  if (!brave_shields::IsBraveShieldsEnabled(map, url)) {
     return DomainBlockingType::kNone;
   }
 
@@ -644,16 +605,6 @@ ControlType GetFingerprintingControlType(HostContentSettingsMap* map,
                                              : ControlType::BLOCK;
 }
 
-bool IsBraveShieldsManaged(PrefService* prefs,
-                           HostContentSettingsMap* map,
-                           GURL url) {
-  DCHECK(prefs);
-  DCHECK(map);
-  content_settings::SettingInfo info;
-  map->GetWebsiteSetting(url, url, ContentSettingsType::BRAVE_SHIELDS, &info);
-  return info.source == content_settings::SettingSource::kPolicy;
-}
-
 bool IsShowStrictFingerprintingModeEnabled() {
   return base::FeatureList::IsEnabled(
       features::kBraveShowStrictFingerprintingMode);
@@ -695,7 +646,8 @@ void SetHttpsUpgradeControlType(HostContentSettingsMap* map,
   if (url.is_empty()) {
     map->ClearSettingsForOneType(ContentSettingsType::HTTP_ALLOWED);
   } else {
-    const GURL& secure_url = GURL(base::StrCat({"https://", url.host()}));
+    const GURL& secure_url = GURL(base::StrCat(
+        {url::kHttpsScheme, url::kStandardSchemeSeparator, url.host()}));
     map->SetWebsiteSettingDefaultScope(
         secure_url, GURL(), ContentSettingsType::HTTP_ALLOWED, base::Value());
   }
@@ -744,7 +696,7 @@ bool ShouldUpgradeToHttps(
     return false;
   }
   // Don't upgrade if shields are down.
-  if (!GetBraveShieldsEnabled(map, url)) {
+  if (!IsBraveShieldsEnabled(map, url)) {
     return false;
   }
   const ControlType control_type = GetHttpsUpgradeControlType(map, url);
@@ -761,7 +713,7 @@ bool ShouldUpgradeToHttps(
 }
 
 bool ShouldForceHttps(HostContentSettingsMap* map, const GURL& url) {
-  return GetBraveShieldsEnabled(map, url) &&
+  return IsBraveShieldsEnabled(map, url) &&
          GetHttpsUpgradeControlType(map, url) == ControlType::BLOCK;
 }
 
@@ -791,6 +743,71 @@ ControlType GetNoScriptControlType(HostContentSettingsMap* map,
 
   return setting == CONTENT_SETTING_ALLOW ? ControlType::ALLOW
                                           : ControlType::BLOCK;
+}
+
+void ResetShieldsSettingsForSite(HostContentSettingsMap* map,
+                                 const GURL& url,
+                                 PrefService* local_state) {
+  if (!url.SchemeIsHTTPOrHTTPS()) {
+    return;
+  }
+
+  auto host_pattern = GetPatternFromURL(url);
+  if (!host_pattern.IsValid() || host_pattern.MatchesAllHosts()) {
+    // Not a valid per-site pattern -- nothing to reset.
+    return;
+  }
+
+  map->SetContentSettingCustomScope(
+      host_pattern, ContentSettingsPattern::Wildcard(),
+      ContentSettingsType::BRAVE_SHIELDS, CONTENT_SETTING_DEFAULT);
+
+  map->SetContentSettingCustomScope(
+      host_pattern, ContentSettingsPattern::Wildcard(),
+      ContentSettingsType::BRAVE_ADS, CONTENT_SETTING_DEFAULT);
+  map->SetContentSettingCustomScope(
+      host_pattern, ContentSettingsPattern::Wildcard(),
+      ContentSettingsType::BRAVE_TRACKERS, CONTENT_SETTING_DEFAULT);
+
+  // Cosmetic filtering is a base::Value website setting, not a plain
+  // ContentSetting, so it's cleared with base::Value() rather than
+  // CONTENT_SETTING_DEFAULT.
+  map->SetWebsiteSettingCustomScope(
+      host_pattern, ContentSettingsPattern::Wildcard(),
+      CosmeticFilteringSetting::kContentSettingsType, base::Value());
+
+  // Cookie blocking: clear every entry SetCookieControlType can create for
+  // this site (the general rule plus the first-party exception).
+  auto cookie_patterns = content_settings::CreateShieldsCookiesPatterns(url);
+  map->SetContentSettingCustomScope(
+      cookie_patterns.host_pattern, ContentSettingsPattern::Wildcard(),
+      ContentSettingsType::BRAVE_REFERRERS, CONTENT_SETTING_DEFAULT);
+  map->SetContentSettingCustomScope(
+      ContentSettingsPattern::Wildcard(), cookie_patterns.host_pattern,
+      ContentSettingsType::BRAVE_COOKIES, CONTENT_SETTING_DEFAULT);
+  map->SetContentSettingCustomScope(
+      cookie_patterns.domain_pattern, cookie_patterns.host_pattern,
+      ContentSettingsType::BRAVE_COOKIES, CONTENT_SETTING_DEFAULT);
+
+  map->SetContentSettingCustomScope(
+      host_pattern, ContentSettingsPattern::Wildcard(),
+      ContentSettingsType::BRAVE_FINGERPRINTING_V2, CONTENT_SETTING_DEFAULT);
+
+  map->SetContentSettingCustomScope(
+      host_pattern, ContentSettingsPattern::Wildcard(),
+      ContentSettingsType::BRAVE_HTTPS_UPGRADE, CONTENT_SETTING_DEFAULT);
+  // Also clear the HTTP_ALLOWED fallback entry SetHttpsUpgradeControlType
+  // maintains alongside BRAVE_HTTPS_UPGRADE for this host.
+  map->SetWebsiteSettingDefaultScope(
+      GURL(base::StrCat(
+          {url::kHttpsScheme, url::kStandardSchemeSeparator, url.host()})),
+      GURL(), ContentSettingsType::HTTP_ALLOWED, base::Value());
+
+  map->SetContentSettingCustomScope(
+      host_pattern, ContentSettingsPattern::Wildcard(),
+      ContentSettingsType::JAVASCRIPT, CONTENT_SETTING_DEFAULT);
+
+  RecordShieldsSettingChanged(local_state);
 }
 
 void SetWebcompatEnabled(HostContentSettingsMap* map,
@@ -838,7 +855,7 @@ mojom::FarblingLevel GetFarblingLevel(HostContentSettingsMap* map,
     return brave_shields::mojom::FarblingLevel::OFF;
   }
 
-  const bool shields_up = GetBraveShieldsEnabled(map, primary_url);
+  const bool shields_up = IsBraveShieldsEnabled(map, primary_url);
   if (!shields_up) {
     return brave_shields::mojom::FarblingLevel::OFF;
   }
@@ -854,41 +871,6 @@ mojom::FarblingLevel GetFarblingLevel(HostContentSettingsMap* map,
     case ControlType::DEFAULT:
       return brave_shields::mojom::FarblingLevel::BALANCED;
   }
-}
-
-base::Token GetFarblingToken(HostContentSettingsMap* map,
-                             const GURL& url,
-                             base::span<const uint8_t> additional_entropy) {
-  base::Token token;
-  if (!url.SchemeIsHTTPOrHTTPS()) {
-    return token;
-  }
-
-  // Get the farbling token from the Shields metadata.
-  auto shields_metadata = GetShieldsMetadata(map, url);
-  if (auto* farbling_token = shields_metadata.FindString("farbling_token")) {
-    token = base::Token::FromString(*farbling_token).value_or(base::Token());
-  }
-
-  // If the farbling token is not set or failed to parse, generate a new one.
-  if (token.is_zero()) {
-    if (!g_stable_farbling_tokens_seed) {
-      token = base::Token::CreateRandom();
-    } else {
-      token = CreateStableFarblingToken(url);
-    }
-    shields_metadata.Set("farbling_token", token.ToString());
-    SetShieldsMetadata(map, url, std::move(shields_metadata));
-  }
-
-  if (additional_entropy.empty()) {
-    return token;
-  }
-
-  const uint64_t high = token.high() ^ PersistentHashU64(additional_entropy);
-  const uint64_t low =
-      token.low() ^ PersistentHashU64(base::byte_span_from_ref(high));
-  return base::Token(high, low);
 }
 
 bool IsDeveloperModeEnabled(PrefService* profile_state) {

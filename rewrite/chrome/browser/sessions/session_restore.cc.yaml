@@ -5,8 +5,7 @@
 
 substitutions:
   - description: 'Modify navigation params before Navigate call for startup tab'
-    re_pattern: |-
-      (.+)(Navigate\(&params\);)
-    replace: |-
-      \1BraveModifyStartupTabNavigationParams(startup_tab, browser, params);
-      \1\2
+    regex:
+      pattern: 'Navigate(&params);'
+      replace:
+        'BraveModifyStartupTabNavigationParams(startup_tab, browser, params);'

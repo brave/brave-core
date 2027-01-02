@@ -3,32 +3,36 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 import * as React from 'react'
-import { getLocale } from '../../../../common/locale'
+import { getLocale } from '$web-common/locale'
+import { BraveWallet } from '$wallet/constants/types'
 
 export interface Props {
-  originSpec: string
-  eTldPlusOne: string
+  originInfo: BraveWallet.OriginInfo | undefined
 }
 
 export const CreateSiteOrigin = (props: Props) => {
-  const { originSpec, eTldPlusOne } = props
+  const { originInfo } = props
 
-  if (originSpec === 'chrome://wallet') {
-    return <span>{getLocale('braveWalletPanelTitle')}</span>
+  if (!originInfo) {
+    return <span>{getLocale(S.BRAVE_WALLET_PANEL_TITLE)}</span>
   }
 
-  if (eTldPlusOne) {
-    const [before, after] = originSpec.split(eTldPlusOne)
-    // Will inherit styling from parent container
-    return (
-      <span>
-        {before}
-        <span style={{ fontWeight: 600 }}>{eTldPlusOne}</span>
-        {after}
-      </span>
-    )
+  const { originSpec, eTldPlusOne } = originInfo
+  // The eTLD+1 is the host's suffix, so bold its last occurrence; it may also
+  // appear earlier in the host (e.g. app.example.com.example.com).
+  const index = eTldPlusOne ? originSpec.lastIndexOf(eTldPlusOne) : -1
+  if (index === -1) {
+    return <span>{originSpec}</span>
   }
-  return <span>{originSpec}</span>
+
+  // Will inherit styling from parent container
+  return (
+    <span>
+      {originSpec.slice(0, index)}
+      <span style={{ fontWeight: 600 }}>{eTldPlusOne}</span>
+      {originSpec.slice(index + eTldPlusOne.length)}
+    </span>
+  )
 }
 
 export const SiteOrigin = CreateSiteOrigin

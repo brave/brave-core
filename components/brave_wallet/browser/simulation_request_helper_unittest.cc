@@ -15,15 +15,14 @@
 #include "brave/components/brave_wallet/browser/eip1559_transaction.h"
 #include "brave/components/brave_wallet/browser/eth_transaction.h"
 #include "brave/components/brave_wallet/browser/eth_tx_meta.h"
-#include "brave/components/brave_wallet/browser/json_rpc_requests_helper.h"
 #include "brave/components/brave_wallet/browser/solana_transaction.h"
 #include "brave/components/brave_wallet/browser/solana_tx_meta.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/origin.h"
 
-using base::test::ParseJson;
 
 namespace brave_wallet {
 
@@ -58,7 +57,7 @@ mojom::TransactionInfoPtr GetCannedScanEVMTransactionParams(
   EthTxMeta meta(eth_account, std::move(tx));
 
   if (origin) {
-    meta.set_origin(url::Origin::Create(GURL(*origin)));
+    meta.set_dapp_origin(url::Origin::Create(GURL(*origin)));
   }
 
   return meta.ToTransactionInfo();
@@ -108,7 +107,7 @@ mojom::TransactionInfoPtr GetCannedScanSolanaTransactionParams(
       "FmBV6UjKdiSZkQUW");
 
   if (origin) {
-    meta.set_origin(url::Origin::Create(GURL(*origin)));
+    meta.set_dapp_origin(url::Origin::Create(GURL(*origin)));
   }
 
   return meta.ToTransactionInfo();
@@ -117,7 +116,7 @@ mojom::TransactionInfoPtr GetCannedScanSolanaTransactionParams(
 mojom::SignSolTransactionsRequestPtr MakeSolanaSignAllTransactionsRequest(
     const mojom::TransactionInfoPtr& tx_info) {
   auto request = mojom::SignSolTransactionsRequest::New();
-  request->origin_info = std::move(tx_info->origin_info);
+  request->dapp_origin_info = tx_info->dapp_origin_info.Clone();
   request->id = 1;
   request->from_account_id = tx_info->from_account_id->Clone();
 
@@ -158,7 +157,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )");
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 
   // OK: Params for legacy (type-0) EVM contract interaction is encoded
   // properly.
@@ -182,7 +181,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )";
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 }
 
 TEST(SimulationRequestHelperUnitTest,
@@ -208,7 +207,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )");
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 
   // OK: Params for EIP-1559 (type-2) EVM contract interaction is encoded
   // correctly.
@@ -231,7 +230,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )";
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 }
 
 TEST(SimulationRequestHelperUnitTest,
@@ -258,7 +257,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )");
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 
   // OK: Custom origin for contract interaction is encoded in params metadata
   // correctly.
@@ -282,7 +281,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )";
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 }
 
 TEST(SimulationRequestHelperUnitTest,
@@ -309,7 +308,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )");
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 
   // OK: Custom origin for contract interaction is encoded in params metadata
   // correctly.
@@ -333,7 +332,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )";
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 }
 
 TEST(SimulationRequestHelperUnitTest,
@@ -369,7 +368,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )");
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 
   // OK: Params for EIP-1559 (type-2) EVM contract deployment transaction is
   // encoded correctly.
@@ -392,7 +391,7 @@ TEST(SimulationRequestHelperUnitTest,
     }
   )";
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 }
 
 TEST(SimulationRequestHelperUnitTest,
@@ -414,7 +413,7 @@ TEST(SimulationRequestHelperUnitTest,
 
   // OK: Params for Solana TransactionInfo is encoded correctly.
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 }
 
 TEST(SimulationRequestHelperUnitTest,
@@ -436,7 +435,7 @@ TEST(SimulationRequestHelperUnitTest,
 
   // OK: Params for Solana TransactionInfo is encoded correctly.
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 }
 
 TEST(SimulationRequestHelperUnitTest,
@@ -460,7 +459,7 @@ TEST(SimulationRequestHelperUnitTest,
 
   // OK: Params for Solana TransactionInfo is encoded correctly.
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 }
 
 TEST(SimulationRequestHelperUnitTest,
@@ -484,7 +483,7 @@ TEST(SimulationRequestHelperUnitTest,
 
   // OK: Params for Solana TransactionInfo is encoded correctly.
   ASSERT_TRUE(params);
-  EXPECT_EQ(*params, GetJSON(ParseJson(expected_params)));
+  EXPECT_THAT(*params, base::test::IsJson(expected_params));
 }
 
 TEST(SimulationRequestHelperUnitTest,
@@ -521,12 +520,13 @@ TEST(SimulationRequestHelperUnitTest, HasEmptyRecentBlockhashSolana) {
     auto parsed_all = MakeSolanaSignAllTransactionsRequest(tx_info);
     EXPECT_TRUE(solana::HasEmptyRecentBlockhash(*parsed_all));
   }
+}
 
-  {
-    auto tx_info =
-        GetCannedScanEVMTransactionParams(false, true, false, std::nullopt);
-    EXPECT_CHECK_DEATH(solana::HasEmptyRecentBlockhash(*tx_info));
-  }
+TEST(SimulationRequestHelperDeathTest,
+     HasEmptyRecentBlockhashSolanaNonSolanaTx) {
+  auto tx_info =
+      GetCannedScanEVMTransactionParams(false, true, false, std::nullopt);
+  EXPECT_CHECK_DEATH(solana::HasEmptyRecentBlockhash(*tx_info));
 }
 
 TEST(SimulationRequestHelperUnitTest, PopulateRecentBlockhashSolana) {

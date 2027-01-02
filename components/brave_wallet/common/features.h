@@ -24,9 +24,12 @@ BASE_DECLARE_FEATURE(kBraveWalletBitcoinLedgerFeature);
 BASE_DECLARE_FEATURE(kBraveWalletZCashFeature);
 // Adds shielded operations support for Z Cash
 extern const base::FeatureParam<bool> kZCashShieldedTransactionsEnabled;
+// Adds Ironwood transaction support for Z Cash
+extern const base::FeatureParam<bool> kZCashIronwoodEnabled;
 
 BASE_DECLARE_FEATURE(kBraveWalletPolkadotFeature);
-extern const base::FeatureParam<bool> kPolkadotParachainsEnabled;
+// Injects `window.injectedWeb3['brave-wallet']` for Polkadot dApps.
+extern const base::FeatureParam<bool> kPolkadotDAppSupport;
 
 #if !defined(OFFICIAL_BUILD)
 BASE_DECLARE_FEATURE(kBraveWalletDebugFeature);
@@ -40,9 +43,19 @@ BASE_DECLARE_FEATURE(kBraveWalletAnkrBalancesFeature);
 BASE_DECLARE_FEATURE(kBraveWalletTransactionSimulationsFeature);
 BASE_DECLARE_FEATURE(kBraveWalletAccountHidingFeature);
 
-#if BUILDFLAG(IS_IOS)
-BASE_DECLARE_FEATURE(kBraveWalletWebUIFeature);
+#if BUILDFLAG(ENABLE_SNAP)
+BASE_DECLARE_FEATURE(kBraveWalletSnapFeature);
 #endif
+
+BASE_DECLARE_FEATURE(kBraveWalletSidePanel);
+
+BASE_DECLARE_FEATURE(kBraveWalletMojoForLedgerFeature);
+
+BASE_DECLARE_FEATURE(kBraveWalletFilecoinLedger);
+
+BASE_DECLARE_FEATURE(kBraveWalletCardStackUiFeature);
+
+BASE_DECLARE_FEATURE(kBraveWalletAccountObjectPermissions);
 
 }  // namespace brave_wallet::features
 

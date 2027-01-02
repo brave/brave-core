@@ -9,9 +9,11 @@
 #include <memory>
 #include <optional>
 
+#include "chrome/browser/ui/views/frame/layout/browser_view_layout_params.h"
 #include "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/geometry/rounded_corners_f.h"
 
 // Provides a specialized layout implementation for Brave tabbed browsers
 // using the new layout architecture (BrowserViewTabbedLayoutImpl).
@@ -21,7 +23,6 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
  public:
   BraveBrowserViewTabbedLayoutImpl(
       std::unique_ptr<BrowserViewLayoutDelegate> delegate,
-      Browser* browser,
       BrowserViewLayoutViews views);
   ~BraveBrowserViewTabbedLayoutImpl() override;
 
@@ -53,20 +54,14 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
       const gfx::Rect& sidebar_bounds,
       const gfx::Rect& panel_bounds,
       const gfx::Rect& visual_client_area);
-  // Returns the adjusted infobar bounds, resetting the width to
-  // |full_window_width| (undoing any panel-driven narrowing upstream applies)
-  // and then insetting by |vtab_insets| when vertical tabs are visible.
+  // Returns the adjusted infobar bounds, resetting the horizontal span to that
+  // of |visual_client_area| (undoing the narrowing and, for a leading panel,
+  // the rightward shift that upstream applies when a side panel is open) and
+  // then insetting by |vtab_insets| when vertical tabs are visible.
   static gfx::Rect ComputeAdjustedInfobarBounds(
       const gfx::Rect& current_bounds,
-      int full_window_width,
+      const gfx::Rect& visual_client_area,
       std::optional<gfx::Insets> vtab_insets);
-
-  views::View* contents_container() { return views().contents_container; }
-
-  // Returns the ideal sidebar width, given the current available width. Used
-  // for determining the target width in sidebar width animations.
-  int GetIdealSideBarWidth() const;
-  int GetIdealSideBarWidth(int available_width) const;
 
   // BrowserViewTabbedLayoutImpl overrides:
   gfx::Size GetMinimumSize(const views::View* host) const override;
@@ -78,6 +73,7 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   void ConfigureTopContainerBackground(
       const BrowserLayoutParams& params,
       CustomCornersBackground* background) override;
+  void DoPreLayoutComputations(const BrowserLayoutParams& params) override;
   void DoPostLayoutVisualAdjustments(
       const BrowserLayoutParams& params) override;
   // SeparatorInfo is the upstream's private nested type. Friend access (added
@@ -86,8 +82,6 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   // chromium_src/.../browser_view_tabbed_layout_impl.cc where the struct
   // definition is visible from the included upstream .cc.
   SeparatorInfo CalculateSeparatorInfo() const override;
-  int GetHorizontalTabStripLeadingMargin(
-      const BrowserLayoutParams& params) const override;
 
   // Test-only accessors that expose individual SeparatorInfo bools without
   // requiring the caller to see the upstream's private struct definition.
@@ -96,6 +90,35 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   bool GetMultiContentsSeparatorForTesting() const;
   bool GetShadowBoxForTesting() const;
 
+  // Test-only accessor for GetContentsMargins(), which is private and
+  // non-virtual.
+  gfx::Insets GetContentsMarginsForTesting() const;
+
+  // Test-only accessor for GetInfobarMargins(), which is private.
+  gfx::Insets GetInfobarMarginsForTesting() const;
+
+  // Test-only accessor for CalculateSidePanelInsets(), which is private.
+  gfx::Insets CalculateSidePanelInsetsForTesting() const;
+
+  // Test-only accessor for GetUpstreamVerticalTabStripWidth(), which is
+  // private.
+  int GetUpstreamVerticalTabStripWidthForTesting() const;
+
+  // Test-only accessors for CalculateContentsCornerRadii() and
+  // CalculateWebPanelCornerRadii(), which are private.
+  gfx::RoundedCornersF CalculateContentsCornerRadiiForTesting() const;
+  gfx::RoundedCornersF CalculateWebPanelCornerRadiiForTesting() const;
+
+  // Test-only accessor for CalculateInfobarCornerRadii(), which is private.
+  gfx::RoundedCornersF CalculateInfobarCornerRadiiForTesting() const;
+
+  // Populates `layout_data_` with the given window state (and a zero side
+  // panel width) so `CalculateSeparatorInfo()` can be exercised without
+  // running a full layout pass. Implemented alongside CalculateSeparatorInfo()
+  // in the chromium_src shadow.
+  void SetWindowStateForTesting(
+      BrowserViewLayoutDelegate::WindowState window_state);
+
  private:
   void CalculateBraveVerticalTabStripLayout(
       ProposedLayout& layout,
@@ -103,14 +126,83 @@ class BraveBrowserViewTabbedLayoutImpl : public BrowserViewTabbedLayoutImpl {
   void CalculateSideBarLayout(ProposedLayout& layout,
                               const BrowserLayoutParams& params) const;
   void InsetContentsContainerBounds(ProposedLayout& layout) const;
+  void MoveUpstreamVerticalTabStripToTrailingSide(
+      ProposedLayout& layout,
+      const BrowserLayoutParams& params) const;
+
   void AdjustInfobarLayout(ProposedLayout& layout,
                            const BrowserLayoutParams params) const;
 
   void UpdateInsetsForVerticalTabStrip();
+  void UpdateVerticalTabStripCorners(const BrowserLayoutParams& params);
 
   gfx::Insets GetContentsMargins() const;
+
+  // Returns the margins that float the infobar as its own card when rounded
+  // corners are in use, and no margins otherwise. Zero on the side a vertical
+  // tab strip abuts, as the strip pads itself from its neighbours.
+  gfx::Insets GetInfobarMargins() const;
+
+  // Returns the border insets for the side panel: the margin its resize strip
+  // gets on the content-facing edge, and matching margins on the remaining
+  // edges for its 1px outline to sit in. The panel folds its own header height
+  // into these itself (see SidePanel::UpdateBorderInsets() in
+  // chromium_src/chrome/browser/ui/views/side_panel/side_panel.cc) -- the
+  // layout has no need to know the header exists.
+  gfx::Insets CalculateSidePanelInsets() const;
+
+  // Hands the side panel the insets from CalculateSidePanelInsets().
+  void UpdateSidePanelBorder();
+
+  // Whether the contents area reaches the top edge of the window, which happens
+  // when nothing above it (tab strip, toolbar, bookmark bar, infobar, focus
+  // mode title bar) is laid out within the browser view.
+  bool IsContentsAtTopEdge() const;
+
+  // Whether the vertical tab strip / sidebar UI sits beside the contents area
+  // rather than floating above it or being hidden.
+  bool IsVerticalTabStripAtContentsEdge() const;
+
+  // Returns the width reserved for upstream's vertical tab strip, or 0 when it
+  // isn't laid out beside the contents (e.g. Brave's own vertical tabs are in
+  // use, or the strip is hidden). The strip's side is
+  // `IsVerticalTabStripLeading()`.
+  int GetUpstreamVerticalTabStripWidth() const;
+
+  // Which visual sides of a hosted area have other UI beyond them, rather than
+  // the window frame.
+  struct AdjacentUi {
+    bool left = false;
+    bool right = false;
+  };
+
+  // The UI laid out beside the contents area: the vertical tab strip and the
+  // sidebar / side panel. Neither is inside the contents area, so both corner
+  // radii calculations start from this.
+  AdjacentUi GetUiAtContentsEdges() const;
+
+  // Whether browser-initiated fullscreen is showing nothing but a single
+  // contents view, leaving no window frame for it to round against.
+  bool IsContentsAloneInBrowserFullscreen() const;
+
+  // Builds the radii for one hosted area. A side with UI beyond it is an
+  // interior edge and uses the smaller border radius; one reaching the window
+  // frame follows the window's corner.
+  gfx::RoundedCornersF AssembleCornerRadii(AdjacentUi adjacent_ui) const;
+
+  // Returns the corner radii for the contents area, and for the web panel
+  // hosted beside it. Empty when the contents should not be rounded at all.
+  // The web panel's are computed whether or not it is currently visible.
+  gfx::RoundedCornersF CalculateContentsCornerRadii() const;
+  gfx::RoundedCornersF CalculateWebPanelCornerRadii() const;
+
   bool ShouldPushBookmarkBarForVerticalTabs() const;
   gfx::Insets GetInsetsConsideringVerticalTabHost() const;
+
+  // Returns the corner radii of the infobars inside the infobar container's
+  // rounded-corners outline border (the border itself is rounded by its own
+  // thickness more).
+  gfx::RoundedCornersF CalculateInfobarCornerRadii() const;
 
   // Whether the sidebar / vertical tab strip occupies the leading (lowest-X)
   // edge in stored coordinates. As stored bounds are paint-mirrored in RTL,

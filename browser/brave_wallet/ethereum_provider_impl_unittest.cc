@@ -6,14 +6,17 @@
 #include "brave/components/brave_wallet/browser/ethereum_provider_impl.h"
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <optional>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/callback_helpers.h"
+#include "base/json/json_reader.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/strcat.h"
@@ -21,11 +24,12 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
+#include "base/test/run_until.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/values.h"
 #include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl.h"
-#include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl_helper_test_util.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_delegate_impl.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
 #include "brave/components/brave_wallet/browser/asset_ratio_service.h"
@@ -34,12 +38,14 @@
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/eth_tx_manager.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
+#include "brave/components/brave_wallet/browser/json_rpc_service_test_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/browser/tx_service.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
+#include "brave/components/brave_wallet/common/test_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "brave/components/version_info/version_info.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
@@ -51,6 +57,8 @@
 #include "components/permissions/permission_request_manager.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/testing_pref_service.h"
+#include "components/tabs/public/mock_tab_interface.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/test/browser_task_environment.h"
 #include "content/public/test/test_web_contents_factory.h"
 #include "content/test/test_web_contents.h"
@@ -75,6 +83,13 @@ base::ListValue ParamsListFromJson(std::string_view json) {
   return std::move(*ParseJsonDict(json).FindList("params"));
 }
 
+// Extracts the signature (when present) and provider error info from a
+// SignMessage response.
+// Extracts the signature (when present) and provider error info from a
+// SignMessage response.
+std::tuple<std::string, mojom::ProviderError, std::string>
+ParseSignMessageResponse(mojom::EthereumProviderResponsePtr response);
+
 void GetErrorCodeMessage(base::Value formed_response,
                          mojom::ProviderError* error,
                          std::string* error_message) {
@@ -91,6 +106,19 @@ void GetErrorCodeMessage(base::Value formed_response,
   if (message) {
     *error_message = *message;
   }
+}
+
+std::tuple<std::string, mojom::ProviderError, std::string>
+ParseSignMessageResponse(mojom::EthereumProviderResponsePtr response) {
+  std::string signature;
+  if (const auto* signature_string = response->formed_response.GetIfString()) {
+    signature = *signature_string;
+  }
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error,
+                      &error_message);
+  return {signature, error, error_message};
 }
 
 void ValidateErrorCode(EthereumProviderImpl* provider,
@@ -120,6 +148,46 @@ std::vector<uint8_t> DecodeHexHash(const std::string& hash_hex) {
   return hash;
 }
 
+// The canonical "Ether Mail" EIP-712 payload. `domain.chainId` is replaced by
+// the chain id under test.
+constexpr char kSignTypedDataV4Json[] = R"({
+  "types": {
+    "EIP712Domain": [
+      {"name": "name", "type": "string"},
+      {"name": "version", "type": "string"},
+      {"name": "chainId", "type": "uint256"},
+      {"name": "verifyingContract", "type": "address"}
+    ],
+    "Mail": [
+      {"name": "from", "type": "Person"},
+      {"name": "to", "type": "Person"},
+      {"name": "contents", "type": "string"}
+    ],
+    "Person": [
+      {"name": "name", "type": "string"},
+      {"name": "wallet", "type": "address"}
+    ]
+  },
+  "primaryType": "Mail",
+  "domain": {
+    "name": "Ether Mail",
+    "version": "1",
+    "chainId": 1,
+    "verifyingContract": "0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC"
+  },
+  "message": {
+    "from": {
+      "name": "Cow",
+      "wallet": "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826"
+    },
+    "to": {
+      "name": "Bob",
+      "wallet": "0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB"
+    },
+    "contents": "Hello, Bob!"
+  }
+})";
+
 class TestEventsListener : public brave_wallet::mojom::EventsListener {
  public:
   TestEventsListener() = default;
@@ -140,23 +208,13 @@ class TestEventsListener : public brave_wallet::mojom::EventsListener {
     last_message_ = std::move(result);
   }
 
-  bool AccountsChangedFired() const {
-    base::RunLoop().RunUntilIdle();
-    return accounts_changed_fired_;
-  }
+  bool AccountsChangedFired() const { return accounts_changed_fired_; }
 
-  bool MessageEventFired() const {
-    base::RunLoop().RunUntilIdle();
-    return message_event_fired_;
-  }
+  bool MessageEventFired() const { return message_event_fired_; }
 
-  base::Value GetLastMessage() const {
-    base::RunLoop().RunUntilIdle();
-    return last_message_.Clone();
-  }
+  base::Value GetLastMessage() const { return last_message_.Clone(); }
 
   std::vector<std::string> GetLowercaseAccounts() const {
-    base::RunLoop().RunUntilIdle();
     return lowercase_accounts_;
   }
 
@@ -168,8 +226,6 @@ class TestEventsListener : public brave_wallet::mojom::EventsListener {
     lowercase_accounts_.clear();
     accounts_changed_fired_ = false;
     message_event_fired_ = false;
-    EXPECT_FALSE(AccountsChangedFired());
-    EXPECT_FALSE(MessageEventFired());
   }
 
   bool accounts_changed_fired_ = false;
@@ -181,6 +237,24 @@ class TestEventsListener : public brave_wallet::mojom::EventsListener {
   mojo::Receiver<brave_wallet::mojom::EventsListener> observer_receiver_{this};
 };
 
+std::string AbiEncodeUint(int value) {
+  return absl::StrFormat("0x%064x", value);
+}
+
+std::string AbiEncodeString(std::string_view value) {
+  std::string encoded = "0x";
+  absl::StrAppendFormat(&encoded, "%064x", 32);
+  absl::StrAppendFormat(&encoded, "%064x", static_cast<unsigned>(value.size()));
+  const size_t header_size = encoded.size();
+  for (unsigned char c : value) {
+    absl::StrAppendFormat(&encoded, "%02x", c);
+  }
+  while ((encoded.size() - header_size) % 64 != 0) {
+    encoded.push_back('0');
+  }
+  return encoded;
+}
+
 }  // namespace
 
 class EthereumProviderImplUnitTest : public testing::Test {
@@ -191,9 +265,9 @@ class EthereumProviderImplUnitTest : public testing::Test {
 
   void TearDown() override {
     provider_.reset();
+    brave_wallet_tab_helper_.reset();
     web_contents_.reset();
     profile_.SetPermissionControllerDelegate(nullptr);
-    BraveWalletServiceDelegateImpl::SetActiveWebContentsForTesting(nullptr);
   }
 
   void SetUp() override {
@@ -201,13 +275,13 @@ class EthereumProviderImplUnitTest : public testing::Test {
 
     web_contents_ =
         content::TestWebContents::Create(browser_context(), nullptr);
-    BraveWalletServiceDelegateImpl::SetActiveWebContentsForTesting(
-        web_contents_.get());
     permissions::PermissionRequestManager::CreateForWebContents(web_contents());
+    auto scoped_disable_autolock =
+        BraveWalletServiceDelegateBase::GetScopedDisableAutolockForTesting();
     brave_wallet_service_ = std::make_unique<BraveWalletService>(
         url_loader_factory_.GetSafeWeakWrapper(),
         BraveWalletServiceDelegate::Create(browser_context()), prefs(),
-        &local_state_);
+        &local_state_, host_content_settings_map());
     brave_wallet_service_->asset_ratio_service()->SetAPIRequestHelperForTesting(
         url_loader_factory_.GetSafeWeakWrapper());
 
@@ -252,6 +326,30 @@ class EthereumProviderImplUnitTest : public testing::Test {
         }));
   }
 
+  void SetSuggestedTokenMetadataInterceptor(const std::string& symbol,
+                                            int decimals) {
+    const std::string symbol_result = AbiEncodeString(symbol);
+    const std::string decimals_result = AbiEncodeUint(decimals);
+    url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
+        [=, this](const network::ResourceRequest& request) {
+          const auto request_string = GetRpcRequestBody(request);
+          url_loader_factory_.ClearResponses();
+          if (request_string.find("0x95d89b41") != std::string::npos) {
+            url_loader_factory_.AddResponse(
+                request.url.spec(),
+                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"" + symbol_result +
+                    "\"}");
+          } else if (request_string.find("0x313ce567") != std::string::npos) {
+            url_loader_factory_.AddResponse(
+                request.url.spec(),
+                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"" +
+                    decimals_result + "\"}");
+          } else {
+            RejectUnexpectedRpcRequest(url_loader_factory_, request);
+          }
+        }));
+  }
+
   void SetNetwork(const std::string& chain_id,
                   const std::optional<::url::Origin>& origin) {
     EXPECT_TRUE(
@@ -270,130 +368,106 @@ class EthereumProviderImplUnitTest : public testing::Test {
 
     auto added_accounts =
         keyring_service()->AddHardwareAccountsSync(std::move(hw_accounts));
+    if (added_accounts.empty()) {
+      ADD_FAILURE() << "AddHardwareAccountsSync returned no accounts";
+      return nullptr;
+    }
     return std::move(added_accounts[0]);
   }
 
   void Unlock() {
-    base::RunLoop run_loop;
-    keyring_service()->Unlock(
-        "brave", base::BindLambdaForTesting([&run_loop](bool success) {
-          EXPECT_TRUE(success);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<bool> future;
+    keyring_service()->Unlock("brave", future.GetCallback());
+    EXPECT_TRUE(future.Get());
   }
 
-  void Lock() {
-    keyring_service()->Lock();
-    browser_task_environment_.RunUntilIdle();
+  void Lock() { keyring_service()->Lock(); }
+
+  // Events reach the listener over mojo; wait for them explicitly.
+  bool WaitForAccountsChanged() {
+    return base::test::RunUntil(
+        [&] { return observer_->AccountsChangedFired(); });
+  }
+
+  bool WaitForMessageEvent() {
+    return base::test::RunUntil([&] { return observer_->MessageEventFired(); });
   }
 
   void SetSelectedAccount(const mojom::AccountIdPtr& account_id) {
-    base::RunLoop run_loop;
-    keyring_service()->SetSelectedAccount(
-        account_id.Clone(), base::BindLambdaForTesting([&](bool success) {
-          EXPECT_TRUE(success);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<bool> future;
+    keyring_service()->SetSelectedAccount(account_id.Clone(),
+                                          future.GetCallback());
+    EXPECT_TRUE(future.Get());
   }
 
   std::vector<std::string> GetAllowedAccounts(
       bool include_accounts_when_locked) {
-    const auto allowed_accounts =
-        provider()->GetAllowedAccounts(include_accounts_when_locked);
-    EXPECT_TRUE(allowed_accounts);
-    return *allowed_accounts;
+    std::vector<std::string> addresses;
+    for (const auto& account :
+         provider()->GetAllowedAccounts(include_accounts_when_locked)) {
+      addresses.push_back(base::ToLowerASCII(account->address));
+    }
+    return addresses;
   }
 
   std::pair<bool, base::Value> CommonRequestOrSendAsync(
       base::Value input_value,
       bool format_json_rpc_response = false) {
-    base::RunLoop run_loop;
-    std::pair<bool, base::Value> response_pair;
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
     provider()->CommonRequestOrSendAsync(
-        std::move(input_value),
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              response_pair = std::make_pair(
-                  response->reject, std::move(response->formed_response));
-              run_loop.Quit();
-            }),
-        format_json_rpc_response);
-    run_loop.Run();
-    return response_pair;
+        std::move(input_value), future.GetCallback(), format_json_rpc_response);
+    return ToResponsePair(future.Take());
   }
 
   std::vector<std::string> RequestEthereumPermissions() {
     std::vector<std::string> allowed_accounts;
-    base::RunLoop run_loop;
-    provider()->RequestEthereumPermissions(
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              if (response->formed_response.GetList().size() != 0) {
-                std::string stylesheet = "";
-                for (auto& account : response->formed_response.GetList()) {
-                  allowed_accounts.push_back(account.GetString());
-                }
-              }
-              run_loop.Quit();
-            }),
-        base::Value(), "", GetOrigin());
-    run_loop.Run();
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->RequestEthereumPermissions(future.GetCallback(), base::Value(),
+                                           "");
+    auto response = future.Take();
+    for (auto& account : response->formed_response.GetList()) {
+      allowed_accounts.push_back(account.GetString());
+    }
     return allowed_accounts;
   }
 
-  EthereumProviderImpl::RequestCallback CreateResponseCallback(
-      base::RunLoop& run_loop,
-      std::pair<bool, base::Value>& response_pair) {
-    return base::BindLambdaForTesting(
-        [&run_loop,
-         &response_pair](mojom::EthereumProviderResponsePtr response) {
-          response_pair = std::make_pair(response->reject,
-                                         std::move(response->formed_response));
-          run_loop.Quit();
-        });
+  static std::pair<bool, base::Value> ToResponsePair(
+      mojom::EthereumProviderResponsePtr response) {
+    return std::make_pair(response->reject,
+                          std::move(response->formed_response));
   }
 
   std::pair<bool, base::Value> Enable() {
-    base::RunLoop run_loop;
-    std::pair<bool, base::Value> response;
-    provider()->Enable(CreateResponseCallback(run_loop, response));
-    run_loop.Run();
-    return response;
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->Enable(future.GetCallback());
+    return ToResponsePair(future.Take());
   }
 
   std::pair<bool, base::Value> Request(base::Value input) {
-    base::RunLoop run_loop;
-    std::pair<bool, base::Value> response;
-    provider()->Request(std::move(input),
-                        CreateResponseCallback(run_loop, response));
-    run_loop.Run();
-    return response;
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->Request(std::move(input), future.GetCallback());
+    return ToResponsePair(future.Take());
   }
 
   std::pair<bool, base::Value> Send(const std::string& method,
                                     base::ListValue params) {
-    base::RunLoop run_loop;
-    std::pair<bool, base::Value> response;
-    provider()->Send(method, std::move(params),
-                     CreateResponseCallback(run_loop, response));
-    run_loop.Run();
-    return response;
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->Send(method, std::move(params), future.GetCallback());
+    return ToResponsePair(future.Take());
   }
 
   std::pair<bool, base::Value> SendAsync(base::Value input) {
-    base::RunLoop run_loop;
-    std::pair<bool, base::Value> response;
-    provider()->SendAsync(std::move(input),
-                          CreateResponseCallback(run_loop, response));
-    run_loop.Run();
-    return response;
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->SendAsync(std::move(input), future.GetCallback());
+    return ToResponsePair(future.Take());
   }
 
   ~EthereumProviderImplUnitTest() override = default;
 
   content::TestWebContents* web_contents() { return web_contents_.get(); }
+  BraveWalletService* brave_wallet_service() {
+    return brave_wallet_service_.get();
+  }
   TxService* tx_service() { return brave_wallet_service_->tx_service(); }
   JsonRpcService* json_rpc_service() {
     return brave_wallet_service_->json_rpc_service();
@@ -422,28 +496,27 @@ class EthereumProviderImplUnitTest : public testing::Test {
   }
 
   void CreateBraveWalletTabHelper() {
-    brave_wallet::BraveWalletTabHelper::CreateForWebContents(
-        web_contents_.get());
+    ON_CALL(tab_, GetContents())
+        .WillByDefault(testing::Return(web_contents_.get()));
+    tabs::TabLookupFromWebContents::CreateForWebContents(web_contents_.get(),
+                                                         &tab_);
+    brave_wallet_tab_helper_ =
+        std::make_unique<brave_wallet::BraveWalletTabHelper>(tab_);
   }
   brave_wallet::BraveWalletTabHelper* brave_wallet_tab_helper() {
-    return brave_wallet::BraveWalletTabHelper::FromWebContents(
-        web_contents_.get());
+    return brave_wallet_tab_helper_.get();
   }
 
   void AddEthereumPermission(const mojom::AccountIdPtr& account_id) {
     EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-        blink::PermissionType::BRAVE_ETHEREUM, browser_context(), GetOrigin(),
-        account_id->address));
+        browser_context(), GetOrigin(), account_id));
   }
 
   void ResetEthereumPermission(const mojom::AccountIdPtr& account_id) {
-    base::RunLoop run_loop;
+    base::test::TestFuture<bool> future;
     brave_wallet_service_->ResetPermission(
-        account_id.Clone(), base::BindLambdaForTesting([&](bool success) {
-          EXPECT_TRUE(success);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        GetOrigin().Serialize(), account_id.Clone(), future.GetCallback());
+    EXPECT_TRUE(future.Get());
   }
 
   void Web3ClientVersion(std::string* version,
@@ -452,20 +525,14 @@ class EthereumProviderImplUnitTest : public testing::Test {
     if (!version || !error_out || !error_message_out) {
       return;
     }
-    base::RunLoop run_loop;
-    provider()->Web3ClientVersion(
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              if (response->formed_response.type() ==
-                  base::Value::Type::STRING) {
-                *version = response->formed_response.GetString();
-              }
-              GetErrorCodeMessage(std::move(response->formed_response),
-                                  error_out, error_message_out);
-              run_loop.Quit();
-            }),
-        base::Value());
-    run_loop.Run();
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->Web3ClientVersion(future.GetCallback(), base::Value());
+    auto response = future.Take();
+    if (response->formed_response.type() == base::Value::Type::STRING) {
+      *version = response->formed_response.GetString();
+    }
+    GetErrorCodeMessage(std::move(response->formed_response), error_out,
+                        error_message_out);
   }
 
   std::string GetSIWEMessage(const std::string& domain,
@@ -496,29 +563,26 @@ class EthereumProviderImplUnitTest : public testing::Test {
       return;
     }
 
-    base::RunLoop run_loop;
-    provider()->SignMessage(
-        address, message,
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              signature_out->reset();
-              if (response->formed_response.type() ==
-                  base::Value::Type::STRING) {
-                *signature_out = mojom::EthereumSignatureBytes::New(
-                    *PrefixedHexStringToBytes(
-                        response->formed_response.GetString()));
-              }
-              GetErrorCodeMessage(std::move(response->formed_response),
-                                  error_out, error_message_out);
-              run_loop.Quit();
-            }),
-        base::Value());
+    const size_t previous_size = GetSignMessageQueueSize();
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->SignMessage(address, message, future.GetCallback(),
+                            base::Value());
     // Wait for EthereumProviderImpl::ContinueSignMessage
-    browser_task_environment_.RunUntilIdle();
+    ASSERT_TRUE(WaitForSignMessageRequestOrResponse(previous_size, future));
     brave_wallet_service_->NotifySignMessageRequestProcessed(
         user_approved, brave_wallet_service_->sign_message_id_ - 1,
         hardware_signature.Clone(), error_in);
-    run_loop.Run();
+    auto response = future.Take();
+    signature_out->reset();
+    if (response->formed_response.type() == base::Value::Type::STRING) {
+      auto signature_bytes =
+          PrefixedHexStringToBytes(response->formed_response.GetString());
+      ASSERT_TRUE(signature_bytes);
+      *signature_out =
+          mojom::EthereumSignatureBytes::New(std::move(*signature_bytes));
+    }
+    GetErrorCodeMessage(std::move(response->formed_response), error_out,
+                        error_message_out);
   }
 
   void SignMessage(std::optional<bool> user_approved,
@@ -531,29 +595,24 @@ class EthereumProviderImplUnitTest : public testing::Test {
       return;
     }
 
-    base::RunLoop run_loop;
-    provider()->SignMessage(
-        address, message,
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              signature_out->clear();
-              if (response->formed_response.type() ==
-                  base::Value::Type::STRING) {
-                *signature_out = response->formed_response.GetString();
-              }
-              GetErrorCodeMessage(std::move(response->formed_response),
-                                  error_out, error_message_out);
-              run_loop.Quit();
-            }),
-        base::Value());
-    // Wait for EthereumProviderImpl::ContinueSignMessage
-    browser_task_environment_.RunUntilIdle();
+    const size_t previous_size = GetSignMessageQueueSize();
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->SignMessage(address, message, future.GetCallback(),
+                            base::Value());
     if (user_approved) {
+      // Wait for EthereumProviderImpl::ContinueSignMessage
+      ASSERT_TRUE(WaitForSignMessageRequestOrResponse(previous_size, future));
       brave_wallet_service_->NotifySignMessageRequestProcessed(
           *user_approved, brave_wallet_service_->sign_message_id_ - 1, nullptr,
           std::nullopt);
     }
-    run_loop.Run();
+    auto response = future.Take();
+    signature_out->clear();
+    if (response->formed_response.type() == base::Value::Type::STRING) {
+      *signature_out = response->formed_response.GetString();
+    }
+    GetErrorCodeMessage(std::move(response->formed_response), error_out,
+                        error_message_out);
   }
 
   void RecoverAddress(const std::string& message,
@@ -565,22 +624,16 @@ class EthereumProviderImplUnitTest : public testing::Test {
       return;
     }
 
-    base::RunLoop run_loop;
-    provider()->RecoverAddress(
-        message, signature,
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              address_out->clear();
-              if (response->formed_response.type() ==
-                  base::Value::Type::STRING) {
-                *address_out = response->formed_response.GetString();
-              }
-              GetErrorCodeMessage(std::move(response->formed_response),
-                                  error_out, error_message_out);
-              run_loop.Quit();
-            }),
-        base::Value());
-    run_loop.Run();
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->RecoverAddress(message, signature, future.GetCallback(),
+                               base::Value());
+    auto response = future.Take();
+    address_out->clear();
+    if (response->formed_response.type() == base::Value::Type::STRING) {
+      *address_out = response->formed_response.GetString();
+    }
+    GetErrorCodeMessage(std::move(response->formed_response), error_out,
+                        error_message_out);
   }
 
   void SignTypedMessage(std::optional<bool> user_approved,
@@ -606,41 +659,93 @@ class EthereumProviderImplUnitTest : public testing::Test {
     eth_sign_typed_data->primary_hash = primary_hash;
     eth_sign_typed_data->chain_id = chain_id;
 
-    base::RunLoop run_loop;
-    provider()->SignTypedMessage(
-        std::move(eth_sign_typed_data),
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              signature_out->clear();
-              if (response->formed_response.type() ==
-                  base::Value::Type::STRING) {
-                *signature_out = response->formed_response.GetString();
-              }
-              GetErrorCodeMessage(std::move(response->formed_response),
-                                  error_out, error_message_out);
-              run_loop.Quit();
-            }),
-        base::Value());
-    // Wait for EthereumProviderImpl::ContinueSignMessage
-    browser_task_environment_.RunUntilIdle();
+    const size_t previous_size = GetSignMessageQueueSize();
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider()->SignTypedMessage(std::move(eth_sign_typed_data),
+                                 future.GetCallback(), base::Value());
     if (user_approved) {
+      // Wait for EthereumProviderImpl::ContinueSignMessage
+      ASSERT_TRUE(WaitForSignMessageRequestOrResponse(previous_size, future));
       brave_wallet_service_->NotifySignMessageRequestProcessed(
           *user_approved, brave_wallet_service_->sign_message_id_ - 1, nullptr,
           std::nullopt);
     }
-    run_loop.Run();
+    auto response = future.Take();
+    signature_out->clear();
+    if (response->formed_response.type() == base::Value::Type::STRING) {
+      *signature_out = response->formed_response.GetString();
+    }
+    GetErrorCodeMessage(std::move(response->formed_response), error_out,
+                        error_message_out);
+  }
+
+  void SignTypedMessageV4Request(std::optional<bool> user_approved,
+                                 const std::string& address,
+                                 base::Value chain_id,
+                                 std::string* signature_out,
+                                 mojom::ProviderError* error_out,
+                                 std::string* error_message_out) {
+    if (!signature_out || !error_out || !error_message_out) {
+      return;
+    }
+
+    auto typed_data = ParseJsonDict(kSignTypedDataV4Json);
+    typed_data.SetByDottedPath("domain.chainId", std::move(chain_id));
+
+    base::ListValue params;
+    params.Append(address);
+    params.Append(base::Value(std::move(typed_data)));
+
+    base::DictValue request;
+    request.Set("id", "1");
+    request.Set("jsonrpc", "2.0");
+    request.Set("method", "eth_signTypedData_v4");
+    request.Set("params", std::move(params));
+
+    const size_t previous_size = GetSignMessageQueueSize();
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+
+    provider()->Request(base::Value(std::move(request)), future.GetCallback());
+    if (user_approved) {
+      // Wait for EthereumProviderImpl::ContinueSignMessage
+      ASSERT_TRUE(WaitForSignMessageRequestOrResponse(previous_size, future));
+      brave_wallet_service_->NotifySignMessageRequestProcessed(
+          *user_approved, brave_wallet_service_->sign_message_id_ - 1, nullptr,
+          std::nullopt);
+    }
+
+    auto response = future.Take();
+    signature_out->clear();
+    if (response->formed_response.type() == base::Value::Type::STRING) {
+      *signature_out = response->formed_response.GetString();
+    }
+    GetErrorCodeMessage(std::move(response->formed_response), error_out,
+                        error_message_out);
   }
 
   // current request id will be returned
   int SignMessageRequest(const std::string& address,
                          const std::string& message) {
+    const size_t previous_size = GetSignMessageQueueSize();
     provider()->SignMessage(address, message, base::DoNothing(), base::Value());
-    browser_task_environment_.RunUntilIdle();
+    EXPECT_TRUE(base::test::RunUntil(
+        [&] { return GetSignMessageQueueSize() > previous_size; }));
     return brave_wallet_service_->sign_message_id_ - 1;
   }
 
+  // Waits until a sign request is queued, or the provider has already answered
+  // it (e.g. on an early error).
+  bool WaitForSignMessageRequestOrResponse(
+      size_t previous_size,
+      const base::test::TestFuture<mojom::EthereumProviderResponsePtr>&
+          future) {
+    return base::test::RunUntil([&] {
+      return future.IsReady() || GetSignMessageQueueSize() > previous_size;
+    });
+  }
+
   size_t GetSignMessageQueueSize() const {
-    return brave_wallet_service_->sign_message_requests_.size();
+    return brave_wallet_service_->GetPendingSignMessageRequestsSync().size();
   }
 
   mojom::SignMessageRequestPtr GetSignMessageQueueFront() const {
@@ -648,42 +753,14 @@ class EthereumProviderImplUnitTest : public testing::Test {
         .front()
         .Clone();
   }
-  const mojom::SignMessageErrorPtr& GetSignMessageErrorQueueFront() const {
-    return brave_wallet_service_->sign_message_errors_.front();
+  std::vector<mojom::SignMessageErrorPtr> GetPendingSignMessageErrors() const {
+    base::test::TestFuture<std::vector<mojom::SignMessageErrorPtr>> future;
+    brave_wallet_service_->GetPendingSignMessageErrors(future.GetCallback());
+    return future.Take();
   }
 
   std::vector<mojom::SignMessageRequestPtr> GetPendingSignMessageRequests() {
     return brave_wallet_service_->GetPendingSignMessageRequestsSync();
-  }
-
-  std::vector<mojom::GetEncryptionPublicKeyRequestPtr>
-  GetPendingGetEncryptionPublicKeyRequests() const {
-    base::RunLoop run_loop;
-    std::vector<mojom::GetEncryptionPublicKeyRequestPtr> requests_out;
-    brave_wallet_service_->GetPendingGetEncryptionPublicKeyRequests(
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::GetEncryptionPublicKeyRequestPtr> requests) {
-              for (const auto& request : requests) {
-                requests_out.push_back(request.Clone());
-              }
-              run_loop.Quit();
-            }));
-    run_loop.Run();
-    return requests_out;
-  }
-
-  std::vector<mojom::DecryptRequestPtr> GetPendingDecryptRequests() const {
-    base::RunLoop run_loop;
-    std::vector<mojom::DecryptRequestPtr> requests_out;
-    brave_wallet_service_->GetPendingDecryptRequests(base::BindLambdaForTesting(
-        [&](std::vector<mojom::DecryptRequestPtr> requests) {
-          for (const auto& request : requests) {
-            requests_out.push_back(request.Clone());
-          }
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return requests_out;
   }
 
   std::vector<std::string> GetAddresses() {
@@ -697,52 +774,38 @@ class EthereumProviderImplUnitTest : public testing::Test {
   }
 
   mojom::TransactionInfoPtr GetTransactionInfo(const std::string& meta_id) {
-    mojom::TransactionInfoPtr transaction_info;
-    base::RunLoop run_loop;
-    tx_service()->GetTransactionInfo(
-        mojom::CoinType::ETH, meta_id,
-        base::BindLambdaForTesting([&](mojom::TransactionInfoPtr v) {
-          transaction_info = std::move(v);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return transaction_info;
+    base::test::TestFuture<mojom::TransactionInfoPtr> future;
+    tx_service()->GetTransactionInfo(mojom::CoinType::ETH, meta_id,
+                                     future.GetCallback());
+    return future.Take();
   }
 
   std::vector<mojom::TransactionInfoPtr> GetAllTransactionInfo(
       const mojom::AccountIdPtr& account_id,
       const std::string& chain_id) {
-    std::vector<mojom::TransactionInfoPtr> transaction_infos;
-    base::RunLoop run_loop;
-    tx_service()->GetAllTransactionInfo(
-        mojom::CoinType::ETH, chain_id, account_id.Clone(),
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::TransactionInfoPtr> v) {
-              transaction_infos = std::move(v);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
-    return transaction_infos;
+    base::test::TestFuture<std::vector<mojom::TransactionInfoPtr>> future;
+    tx_service()->GetAllTransactionInfo(mojom::CoinType::ETH, chain_id,
+                                        account_id.Clone(),
+                                        future.GetCallback());
+    return future.Take();
   }
 
   bool ApproveTransaction(const std::string& chain_id,
                           const std::string& tx_meta_id,
                           mojom::ProviderError* error_out,
                           std::string* error_message_out) {
-    bool success;
-    base::RunLoop run_loop;
-    tx_service()->ApproveTransaction(
-        mojom::CoinType::ETH, chain_id, tx_meta_id,
-        base::BindLambdaForTesting([&](bool v,
-                                       mojom::ProviderErrorUnionPtr error,
-                                       const std::string& error_message) {
-          ASSERT_TRUE(error->is_provider_error());
-          success = v;
-          *error_out = error->get_provider_error();
-          *error_message_out = error_message;
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr,
+                           const std::string&>
+        future;
+    tx_service()->ApproveTransaction(mojom::CoinType::ETH, chain_id, tx_meta_id,
+                                     future.GetCallback());
+    auto [success, error, error_message] = future.Take();
+    if (!error || !error->is_provider_error()) {
+      ADD_FAILURE() << "Expected a provider error union";
+      return false;
+    }
+    *error_out = error->get_provider_error();
+    *error_message_out = error_message;
     return success;
   }
 
@@ -750,101 +813,18 @@ class EthereumProviderImplUnitTest : public testing::Test {
                            std::optional<bool> user_approved,
                            mojom::ProviderError* error_out,
                            std::string* error_message_out) {
-    base::RunLoop run_loop;
-    provider_->SwitchEthereumChain(
-        chain_id,
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              GetErrorCodeMessage(std::move(response->formed_response),
-                                  error_out, error_message_out);
-              run_loop.Quit();
-            }),
-        base::Value());
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider_->SwitchEthereumChain(chain_id, future.GetCallback(),
+                                   base::Value());
     if (user_approved) {
-      json_rpc_service()->NotifySwitchChainRequestProcessed(
-          GetPendingSwitchChainRequestId(), *user_approved);
+      const auto request_id = GetPendingSwitchChainRequestId();
+      ASSERT_TRUE(request_id);
+      json_rpc_service()->NotifySwitchChainRequestProcessed(*request_id,
+                                                            *user_approved);
     }
-    run_loop.Run();
-  }
-
-  void GetEncryptionPublicKey(const std::string& address,
-                              bool approved,
-                              std::string* key_out,
-                              mojom::ProviderError* error_out,
-                              std::string* error_message_out) {
-    base::RunLoop run_loop;
-    provider_->GetEncryptionPublicKey(
-        address,
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              *key_out = "";
-              if (response->formed_response.type() ==
-                  base::Value::Type::STRING) {
-                *key_out = response->formed_response.GetString();
-              }
-              mojom::ProviderError error = mojom::ProviderError::kUnknown;
-              std::string error_message;
-              GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                  &error_message);
-              *error_out = error;
-              *error_message_out = error_message;
-              run_loop.Quit();
-            }),
-        base::Value());
-    // Wait for KeyringService::GetSelectedAccount called by
-    // BraveWalletProviderDelegateImpl::GetAllowedAccounts
-    browser_task_environment_.RunUntilIdle();
-    auto requests = GetPendingGetEncryptionPublicKeyRequests();
-    if (requests.size() > 0) {
-      ASSERT_EQ(requests.size(), 1u);
-      EXPECT_EQ(requests[0]->origin_info, MakeOriginInfo(GetOrigin()));
-      EXPECT_EQ(requests[0]->account_id,
-                GetAccountUtils().FindAccountIdByAddress(address));
-      EXPECT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
-      brave_wallet_service_->NotifyGetPublicKeyRequestProcessed(
-          requests[0]->request_id, approved);
-    }
-    run_loop.Run();
-  }
-
-  void Decrypt(const std::string& encrypted_data_json,
-               const std::string& address,
-               bool approved,
-               std::string* unsafe_message,
-               mojom::ProviderError* error_out,
-               std::string* error_message_out) {
-    *unsafe_message = "";
-    base::RunLoop run_loop;
-    provider_->Decrypt(
-        encrypted_data_json, address, GetOrigin(),
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              if (response->formed_response.type() ==
-                  base::Value::Type::STRING) {
-                *unsafe_message = response->formed_response.GetString();
-              }
-              mojom::ProviderError error = mojom::ProviderError::kUnknown;
-              std::string error_message;
-              GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                  &error_message);
-              *error_out = error;
-              *error_message_out = error_message;
-              run_loop.Quit();
-            }),
-        base::Value());
-    // The request is not immediately added, needs sanitization first
-    browser_task_environment_.RunUntilIdle();
-    auto requests = GetPendingDecryptRequests();
-    if (requests.size() > 0) {
-      ASSERT_EQ(requests.size(), 1u);
-      EXPECT_EQ(requests[0]->origin_info, MakeOriginInfo(GetOrigin()));
-      EXPECT_EQ(requests[0]->account_id,
-                GetAccountUtils().FindAccountIdByAddress(address));
-      EXPECT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
-      brave_wallet_service_->NotifyDecryptRequestProcessed(
-          requests[0]->request_id, approved);
-    }
-    run_loop.Run();
+    auto response = future.Take();
+    GetErrorCodeMessage(std::move(response->formed_response), error_out,
+                        error_message_out);
   }
 
   void AddSuggestToken(mojom::BlockchainTokenPtr token,
@@ -852,52 +832,56 @@ class EthereumProviderImplUnitTest : public testing::Test {
                        bool* approved_out,
                        mojom::ProviderError* error_out,
                        std::string* error_message_out) {
-    base::RunLoop run_loop;
-    provider_->AddSuggestToken(
-        token.Clone(),
-        base::BindLambdaForTesting(
-            [&](mojom::EthereumProviderResponsePtr response) {
-              if (response->formed_response.type() ==
-                  base::Value::Type::BOOLEAN) {
-                *approved_out = response->formed_response.GetBool();
-              }
-              GetErrorCodeMessage(std::move(response->formed_response),
-                                  error_out, error_message_out);
-              run_loop.Quit();
-            }),
-        base::Value());
+    if (token) {
+      SetSuggestedTokenMetadataInterceptor(token->symbol, token->decimals);
+    }
+    base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+    provider_->AddSuggestToken(token.Clone(), future.GetCallback(),
+                               base::Value());
+    if (token) {
+      // Decimals and symbol are read from the contract before the suggestion
+      // is queued and the panel opens.
+      ASSERT_TRUE(base::test::RunUntil([&] {
+        return GetPendingAddSuggestTokenRequests().size() == 1u &&
+               brave_wallet_tab_helper()->IsShowingBubble();
+      }));
+    }
     auto requests = GetPendingAddSuggestTokenRequests();
     if (!token) {
       ASSERT_TRUE(requests.empty());
     } else {
       ASSERT_EQ(requests.size(), 1u);
       EXPECT_EQ(requests[0]->token->contract_address, token->contract_address);
+      EXPECT_EQ(requests[0]->token->symbol, token->symbol);
+      EXPECT_EQ(requests[0]->token->decimals, token->decimals);
       EXPECT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
       brave_wallet_service_->NotifyAddSuggestTokenRequestsProcessed(
           approved, {token->contract_address});
     }
-    run_loop.Run();
+    auto response = future.Take();
+    if (response->formed_response.type() == base::Value::Type::BOOLEAN) {
+      *approved_out = response->formed_response.GetBool();
+    }
+    GetErrorCodeMessage(std::move(response->formed_response), error_out,
+                        error_message_out);
   }
 
   std::vector<mojom::AddSuggestTokenRequestPtr>
   GetPendingAddSuggestTokenRequests() const {
-    base::RunLoop run_loop;
-    std::vector<mojom::AddSuggestTokenRequestPtr> requests_out;
+    base::test::TestFuture<std::vector<mojom::AddSuggestTokenRequestPtr>>
+        future;
     brave_wallet_service_->GetPendingAddSuggestTokenRequests(
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::AddSuggestTokenRequestPtr> requests) {
-              for (const auto& request : requests) {
-                requests_out.push_back(request.Clone());
-              }
-              run_loop.Quit();
-            }));
-    run_loop.Run();
-    return requests_out;
+        future.GetCallback());
+    return future.Take();
   }
 
-  std::string GetPendingSwitchChainRequestId() {
+  // Returns the id of the only pending switch chain request, or std::nullopt
+  // when there is not exactly one.
+  std::optional<std::string> GetPendingSwitchChainRequestId() {
     auto requests = json_rpc_service()->GetPendingSwitchChainRequestsSync();
-    EXPECT_EQ(1u, requests.size());
+    if (requests.size() != 1u) {
+      return std::nullopt;
+    }
     return requests[0]->request_id;
   }
 
@@ -911,6 +895,8 @@ class EthereumProviderImplUnitTest : public testing::Test {
   TestingPrefServiceSimple local_state_;
   content::TestWebContentsFactory factory_;
   std::unique_ptr<content::TestWebContents> web_contents_;
+  tabs::MockTabInterface tab_;
+  std::unique_ptr<brave_wallet::BraveWalletTabHelper> brave_wallet_tab_helper_;
   base::ScopedTempDir temp_dir_;
   TestingProfile profile_;
 
@@ -961,55 +947,44 @@ TEST_F(EthereumProviderImplUnitTest, EmptyDelegate) {
 TEST_F(EthereumProviderImplUnitTest, OnAddEthereumChain) {
   GURL url("https://brave.com");
   Navigate(url);
-  base::RunLoop run_loop;
 
   // Test missing valid rpc URLs.
-  base::RunLoop run_loop2;
-  provider()->AddEthereumChain(
-      ParamsListFromJson(R"({"params": [{
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->AddEthereumChain(ParamsListFromJson(R"({"params": [{
         "chainId": "0x222",
         "chainName": "Bad Chain",
         "rpcUrls": ["ftp://bar"],
       },]})"),
-      base::BindLambdaForTesting(
-          [&run_loop2](mojom::EthereumProviderResponsePtr response) {
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_EQ(error, mojom::ProviderError::kInvalidParams);
-            EXPECT_EQ(error_message,
-                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS));
-            run_loop2.Quit();
-          }),
-      base::Value());
-  run_loop2.Run();
+                               future.GetCallback(), base::Value());
+  auto response = future.Take();
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error,
+                      &error_message);
+  EXPECT_EQ(error, mojom::ProviderError::kInvalidParams);
+  EXPECT_EQ(error_message,
+            l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS));
 }
 
 TEST_F(EthereumProviderImplUnitTest, OnAddEthereumChainRequestCompletedError) {
   GURL url("https://brave.com");
   Navigate(url);
-  base::RunLoop run_loop;
-  provider()->AddEthereumChain(
-      ParamsListFromJson(R"({"params": [{
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->AddEthereumChain(ParamsListFromJson(R"({"params": [{
         "chainId": "0x111",
         "chainName": "Binance1 Smart Chain",
         "rpcUrls": ["https://bsc-dataseed.binance.org/"]
       }]})"),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
-            EXPECT_EQ(error_message, "test message");
-            run_loop.Quit();
-          }),
-      base::Value());
+                               future.GetCallback(), base::Value());
   provider()->OnAddEthereumChainRequestCompleted("0x111", "test message");
   provider()->OnAddEthereumChainRequestCompleted("0x111", "test message");
-  run_loop.Run();
+  auto response = future.Take();
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error,
+                      &error_message);
+  EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
+  EXPECT_EQ(error_message, "test message");
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransaction) {
@@ -1046,9 +1021,13 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransaction) {
             EXPECT_TRUE(error_message.empty());
             callback_called = true;
           }));
-  browser_task_environment_.RunUntilIdle();
+  // The response is only sent once the tx is approved; wait for the tx to be
+  // added instead.
   const auto& chain_id =
       json_rpc_service()->GetChainIdSync(mojom::CoinType::ETH, GetOrigin());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return GetAllTransactionInfo(account_0->account_id, chain_id).size() == 1u;
+  }));
   std::vector<mojom::TransactionInfoPtr> infos =
       GetAllTransactionInfo(account_0->account_id, chain_id);
   ASSERT_EQ(infos.size(), 1UL);
@@ -1057,7 +1036,9 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransaction) {
   EXPECT_EQ(infos[0]->tx_hash, tx_hash);
   EXPECT_EQ(infos[0]->chain_id, chain_id);
 
-  EXPECT_EQ(*GetTransactionInfo(infos[0]->id), *infos[0]);
+  auto tx_info = GetTransactionInfo(infos[0]->id);
+  ASSERT_TRUE(tx_info);
+  EXPECT_EQ(*tx_info, *infos[0]);
   EXPECT_TRUE(GetTransactionInfo("unknown_id").is_null());
 
   // Set an interceptor and just fake a common response for
@@ -1069,7 +1050,7 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransaction) {
 
   EXPECT_TRUE(
       ApproveTransaction(chain_id, infos[0]->id, &error, &error_message));
-  browser_task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   EXPECT_EQ(error, mojom::ProviderError::kSuccess);
   EXPECT_TRUE(error_message.empty());
@@ -1117,8 +1098,7 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransactionError) {
             EXPECT_FALSE(error_message.empty());
             callback_called = true;
           }));
-  browser_task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransactionNoPermission) {
@@ -1153,8 +1133,7 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransactionNoPermission) {
             EXPECT_FALSE(error_message.empty());
             callback_called = true;
           }));
-  browser_task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559Transaction) {
@@ -1189,9 +1168,13 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559Transaction) {
             EXPECT_TRUE(error_message.empty());
             callback_called = true;
           }));
-  browser_task_environment_.RunUntilIdle();
+  // The response is only sent once the tx is approved; wait for the tx to be
+  // added instead.
   const auto& chain_id =
       json_rpc_service()->GetChainIdSync(mojom::CoinType::ETH, GetOrigin());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return GetAllTransactionInfo(account_0->account_id, chain_id).size() == 1u;
+  }));
   std::vector<mojom::TransactionInfoPtr> infos =
       GetAllTransactionInfo(account_0->account_id, chain_id);
   ASSERT_EQ(infos.size(), 1UL);
@@ -1209,7 +1192,7 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559Transaction) {
 
   EXPECT_TRUE(
       ApproveTransaction(chain_id, infos[0]->id, &error, &error_message));
-  browser_task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   EXPECT_EQ(error, mojom::ProviderError::kSuccess);
   EXPECT_TRUE(error_message.empty());
@@ -1223,15 +1206,12 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559Transaction) {
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559TransactionNoChainId) {
-  std::string tx_hash;
   CreateWallet();
   auto account_0 = GetAccountUtils().EnsureEthAccount(0);
 
   GURL url("https://brave.com");
   Navigate(url);
   SetNetwork(mojom::kSepoliaChainId, GetOrigin());
-  // Wait for EthTxStateManager::ChainChangedEvent to be called.
-  browser_task_environment_.RunUntilIdle();
 
   AddEthereumPermission(account_0->account_id);
   auto json_request = ParseJson(absl::StrFormat(
@@ -1253,40 +1233,18 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559TransactionNoChainId) {
           }
       )json",
       account_0->address));
-  provider()->Request(
-      json_request.Clone(),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            tx_hash.clear();
-            if (response->formed_response.type() == base::Value::Type::STRING) {
-              tx_hash = response->formed_response.GetString();
-            }
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_EQ(error, mojom::ProviderError::kSuccess);
-            EXPECT_FALSE(tx_hash.empty());
-            EXPECT_TRUE(error_message.empty());
-          }));
-  browser_task_environment_.RunUntilIdle();
-  provider()->Request(
-      json_request.Clone(),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            tx_hash.clear();
-            if (response->formed_response.type() == base::Value::Type::STRING) {
-              tx_hash = response->formed_response.GetString();
-            }
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_EQ(error, mojom::ProviderError::kSuccess);
-            EXPECT_FALSE(tx_hash.empty());
-            EXPECT_TRUE(error_message.empty());
-          }));
-  browser_task_environment_.RunUntilIdle();
+  // The responses are only sent once a tx is approved, which this test never
+  // does; wait for each tx to be added instead.
+  provider()->Request(json_request.Clone(), base::DoNothing());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return GetAllTransactionInfo(account_0->account_id, mojom::kSepoliaChainId)
+               .size() == 1u;
+  }));
+  provider()->Request(json_request.Clone(), base::DoNothing());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return GetAllTransactionInfo(account_0->account_id, mojom::kSepoliaChainId)
+               .size() == 2u;
+  }));
   std::vector<mojom::TransactionInfoPtr> infos =
       GetAllTransactionInfo(account_0->account_id, mojom::kSepoliaChainId);
   ASSERT_EQ(infos.size(), 2UL);
@@ -1335,8 +1293,7 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559TransactionError) {
             EXPECT_FALSE(error_message.empty());
             callback_called = true;
           }));
-  browser_task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559TransactionNoPermission) {
@@ -1371,32 +1328,10 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559TransactionNoPermission) {
             EXPECT_FALSE(error_message.empty());
             callback_called = true;
           }));
-  browser_task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
-}
-
-TEST_F(EthereumProviderImplUnitTest, RequestEthereumPermissionNotNewSetup) {
-  bool new_setup_callback_called = false;
-  ScopedNewSetupNeededCallbackForTesting new_setup_callback(
-      base::BindLambdaForTesting([&]() { new_setup_callback_called = true; }));
-  CreateWallet();
-  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
-  auto address_0 = base::ToLowerASCII(account_0->address);
-
-  GURL url("https://brave.com");
-  Navigate(url);
-
-  AddEthereumPermission(account_0->account_id);
-  base::RunLoop run_loop;
-  EXPECT_THAT(RequestEthereumPermissions(), ElementsAre(address_0));
-  // Make sure even with a delay the new setup callback is not called.
-  browser_task_environment_.RunUntilIdle();
-  EXPECT_FALSE(new_setup_callback_called);
+  EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(EthereumProviderImplUnitTest, RequestEthereumPermissionsNoPermission) {
-  bool new_setup_callback_called = false;
-  bool permission_callback_called = false;
   CreateWallet();
   GetAccountUtils().EnsureEthAccount(0);
 
@@ -1408,70 +1343,36 @@ TEST_F(EthereumProviderImplUnitTest, RequestEthereumPermissionsNoPermission) {
   host_content_settings_map()->SetContentSettingDefaultScope(
       url, url, ContentSettingsType::BRAVE_ETHEREUM, CONTENT_SETTING_BLOCK);
 
-  ScopedNewSetupNeededCallbackForTesting new_setup_callback(
-      base::BindLambdaForTesting([&]() { new_setup_callback_called = true; }));
-
-  provider()->RequestEthereumPermissions(
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
-            EXPECT_EQ(error_message, l10n_util::GetStringUTF8(
-                                         IDS_WALLET_USER_REJECTED_REQUEST));
-            permission_callback_called = true;
-          }),
-      base::Value(), "", GetOrigin());
-  browser_task_environment_.RunUntilIdle();
-  EXPECT_TRUE(permission_callback_called);
-  EXPECT_FALSE(new_setup_callback_called);
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> permission_future;
+  provider()->RequestEthereumPermissions(permission_future.GetCallback(),
+                                         base::Value(), "");
+  auto permission_response = permission_future.Take();
+  ASSERT_TRUE(permission_response);
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(permission_response->formed_response), &error,
+                      &error_message);
+  EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
+  EXPECT_EQ(error_message,
+            l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
 }
 
+// The provider isn't injected without a wallet, but the request must still fail
+// cleanly if one is reset while a page holds a provider.
 TEST_F(EthereumProviderImplUnitTest, RequestEthereumPermissionsNoWallet) {
   GURL url("https://brave.com");
   Navigate(url);
 
-  bool new_setup_callback_called = false;
-  std::optional<ScopedNewSetupNeededCallbackForTesting> new_setup_callback;
-  new_setup_callback.emplace(
-      base::BindLambdaForTesting([&]() { new_setup_callback_called = true; }));
-  base::RunLoop run_loop;
-  provider()->RequestEthereumPermissions(
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_NE(error, mojom::ProviderError::kSuccess);
-            EXPECT_FALSE(error_message.empty());
-            run_loop.Quit();
-          }),
-      base::Value(), "", GetOrigin());
-  run_loop.Run();
-  EXPECT_TRUE(new_setup_callback_called);
-
-  // Setup is called at most once
-  new_setup_callback_called = false;
-  new_setup_callback.emplace(
-      base::BindLambdaForTesting([&]() { new_setup_callback_called = true; }));
-  base::RunLoop run_loop2;
-  provider()->RequestEthereumPermissions(
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_NE(error, mojom::ProviderError::kSuccess);
-            EXPECT_FALSE(error_message.empty());
-            run_loop2.Quit();
-          }),
-      base::Value(), "", GetOrigin());
-  run_loop2.Run();
-  EXPECT_FALSE(new_setup_callback_called);
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->RequestEthereumPermissions(future.GetCallback(), base::Value(),
+                                         "");
+  auto response = future.Take();
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error,
+                      &error_message);
+  EXPECT_NE(error, mojom::ProviderError::kSuccess);
+  EXPECT_FALSE(error_message.empty());
 }
 
 TEST_F(EthereumProviderImplUnitTest, RequestEthereumPermissionsWithAccounts) {
@@ -1510,21 +1411,17 @@ TEST_F(EthereumProviderImplUnitTest, RequestEthereumPermissionsWithAccounts) {
   // CONTENT_SETTING_BLOCK will rule out previous granted permission.
   host_content_settings_map()->SetContentSettingDefaultScope(
       url, url, ContentSettingsType::BRAVE_ETHEREUM, CONTENT_SETTING_BLOCK);
-  base::RunLoop run_loop;
-  provider()->RequestEthereumPermissions(
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
-            EXPECT_EQ(error_message, l10n_util::GetStringUTF8(
-                                         IDS_WALLET_USER_REJECTED_REQUEST));
-            run_loop.Quit();
-          }),
-      base::Value(), "", GetOrigin());
-  run_loop.Run();
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> blocked_future;
+  provider()->RequestEthereumPermissions(blocked_future.GetCallback(),
+                                         base::Value(), "");
+  auto blocked_response = blocked_future.Take();
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(blocked_response->formed_response), &error,
+                      &error_message);
+  EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
+  EXPECT_EQ(error_message,
+            l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
   // When CONTENT_SETTING_BLOCK is removed, previously granted permission works
   // again.
   host_content_settings_map()->SetContentSettingDefaultScope(
@@ -1546,30 +1443,21 @@ TEST_F(EthereumProviderImplUnitTest, RequestEthereumPermissionsLocked) {
   // Allowed accounts are empty when locked
   EXPECT_THAT(GetAllowedAccounts(false), IsEmpty());
   EXPECT_THAT(GetAllowedAccounts(true), ElementsAre(address_0));
-  std::vector<std::string> allowed_accounts;
-  base::RunLoop run_loop;
-  provider()->RequestEthereumPermissions(
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            if (response->formed_response.GetList().size() != 0) {
-              std::string stylesheet = "";
-              for (auto& account : response->formed_response.GetList()) {
-                allowed_accounts.push_back(account.GetString());
-              }
-            }
-            run_loop.Quit();
-          }),
-      base::Value(), "", GetOrigin());
-  // Wait for KeyringService::GetSelectedAccount called by
-  // BraveWalletProviderDelegateImpl::GetAllowedAccounts
-  browser_task_environment_.RunUntilIdle();
-
-  EXPECT_TRUE(keyring_service()->HasPendingUnlockRequest());
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> permission_future;
+  provider()->RequestEthereumPermissions(permission_future.GetCallback(),
+                                         base::Value(), "");
+  ASSERT_TRUE(keyring_service()->HasPendingUnlockRequest());
   // Allowed accounts are still empty when locked
   EXPECT_THAT(GetAllowedAccounts(false), IsEmpty());
   EXPECT_THAT(GetAllowedAccounts(true), ElementsAre(address_0));
   Unlock();
-  run_loop.Run();
+  auto permission_response = permission_future.Take();
+  ASSERT_TRUE(permission_response);
+  ASSERT_TRUE(permission_response->formed_response.is_list());
+  std::vector<std::string> allowed_accounts;
+  for (const auto& account : permission_response->formed_response.GetList()) {
+    allowed_accounts.push_back(account.GetString());
+  }
 
   EXPECT_FALSE(keyring_service()->HasPendingUnlockRequest());
   EXPECT_THAT(allowed_accounts, ElementsAre(address_0));
@@ -1645,6 +1533,162 @@ TEST_F(EthereumProviderImplUnitTest, SignMessage) {
   }
 }
 
+TEST_F(EthereumProviderImplUnitTest,
+       SignMessage_PermissionRevokedWhileQueued_RejectedBeforeSigning) {
+  CreateWallet();
+  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
+  Navigate(GURL("https://brave.com"));
+  AddEthereumPermission(account_0->account_id);
+
+  const std::string message = "0x1234";
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> response_future;
+  provider()->SignMessage(account_0->address, message,
+                          response_future.GetCallback(), base::Value());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !brave_wallet_service()->GetPendingSignMessageRequestsSync().empty();
+  }));
+
+  // Revoke the site's authorization while the request is still queued.
+  // This triggers the drain, which rejects the request.
+  ResetEthereumPermission(account_0->account_id);
+
+  auto [signature, error, error_message] =
+      ParseSignMessageResponse(response_future.Take());
+
+  EXPECT_TRUE(signature.empty());
+  EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
+  EXPECT_EQ(error_message,
+            l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
+}
+
+TEST_F(EthereumProviderImplUnitTest,
+       SignMessage_MultipleRequestsPermissionRevoked_AllDrained) {
+  CreateWallet();
+  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
+  Navigate(GURL("https://brave.com"));
+  AddEthereumPermission(account_0->account_id);
+
+  const std::string message = "0x1234";
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> response_future1;
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> response_future2;
+
+  provider()->SignMessage(account_0->address, message,
+                          response_future1.GetCallback(), base::Value());
+  provider()->SignMessage(account_0->address, message,
+                          response_future2.GetCallback(), base::Value());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return brave_wallet_service()->GetPendingSignMessageRequestsSync().size() ==
+           2u;
+  }));
+
+  // Revoke permission — the drain must reject both queued requests.
+  ResetEthereumPermission(account_0->account_id);
+
+  std::vector<std::string> signatures;
+  std::vector<mojom::ProviderError> errors;
+  std::vector<std::string> error_messages;
+  for (auto* future : {&response_future1, &response_future2}) {
+    auto [signature, error, error_message] =
+        ParseSignMessageResponse(future->Take());
+    signatures.push_back(std::move(signature));
+    errors.push_back(error);
+    error_messages.push_back(std::move(error_message));
+  }
+
+  ASSERT_EQ(signatures.size(), 2u);
+  ASSERT_EQ(errors.size(), 2u);
+  ASSERT_EQ(error_messages.size(), 2u);
+  for (size_t i = 0; i < 2; ++i) {
+    EXPECT_TRUE(signatures[i].empty()) << "i=" << i;
+    EXPECT_EQ(errors[i], mojom::ProviderError::kUserRejectedRequest)
+        << "i=" << i;
+    EXPECT_EQ(error_messages[i],
+              l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST))
+        << "i=" << i;
+  }
+  EXPECT_TRUE(
+      brave_wallet_service()->GetPendingSignMessageRequestsSync().empty());
+}
+
+TEST_F(EthereumProviderImplUnitTest,
+       PanelEvmTransaction_SitePermissionRevoked_TxKept) {
+  CreateWallet();
+  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
+  Navigate(GURL("https://brave.com"));
+  AddEthereumPermission(account_0->account_id);
+
+  auto params = mojom::NewEvmTransactionParams::New(
+      mojom::kMainnetChainId, account_0->account_id.Clone(),
+      "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c", "0x1", "0x5208",
+      std::vector<uint8_t>(), nullptr);
+  url_loader_factory_.SetInterceptor(
+      base::BindLambdaForTesting([&](const network::ResourceRequest& request) {
+        url_loader_factory_.ClearResponses();
+        const auto request_string = GetRpcRequestBody(request);
+        const auto request_value =
+            base::JSONReader::ReadDict(request_string, base::JSON_PARSE_RFC);
+        const auto* method =
+            request_value ? request_value->FindString("method") : nullptr;
+        if (!method) {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
+          return;
+        }
+        if (*method == "eth_gasPrice") {
+          url_loader_factory_.AddResponse(
+              request.url.spec(),
+              "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
+              "\"0x17fcf18321\"}");
+        } else if (*method == "eth_feeHistory") {
+          url_loader_factory_.AddResponse(request.url.spec(), R"(
+              {
+                "jsonrpc":"2.0",
+                "id":1,
+                "result": {
+                  "baseFeePerGas": [
+                    "0x24beaded75",
+                    "0x80D839776"
+                  ],
+                  "gasUsedRatio": [
+                    0.9054214892490816
+                  ],
+                  "oldestBlock": "0xd6b1b0",
+                  "reward": [
+                    [
+                      "0x3B9ACA00",
+                      "0x77359400",
+                      "0xB2D05E00"
+                    ]
+                  ]
+                }
+              })");
+        } else if (*method == "getTokenAccountsByOwner") {
+          // Background token discovery; irrelevant to this test.
+          url_loader_factory_.AddResponse(
+              request.url.spec(),
+              R"({"jsonrpc":"2.0","id":1,"result":{"value":[]}})");
+        } else {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
+        }
+      }));
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      add_tx_future;
+  tx_service()->AddUnapprovedEvmTransaction(std::move(params),
+                                            add_tx_future.GetCallback());
+  auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+  ASSERT_FALSE(tx_meta_id.empty());
+  auto tx_info =
+      tx_service()->GetTransactionInfoSync(mojom::CoinType::ETH, tx_meta_id);
+  ASSERT_TRUE(tx_info);
+  ASSERT_EQ(tx_info->tx_status, mojom::TransactionStatus::Unapproved);
+
+  ResetEthereumPermission(account_0->account_id);
+
+  tx_info =
+      tx_service()->GetTransactionInfoSync(mojom::CoinType::ETH, tx_meta_id);
+  ASSERT_TRUE(tx_info);
+  EXPECT_EQ(tx_info->tx_status, mojom::TransactionStatus::Unapproved);
+}
+
 TEST_F(EthereumProviderImplUnitTest, SignMessageWithTypedDataStructure) {
   CreateWallet();
   GURL url("https://brave.com");
@@ -1715,19 +1759,28 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
   Navigate(GURL("https://brave.com"));
   AddEthereumPermission(account_0->account_id);
 
+  const std::string corrupted_origin_err = l10n_util::GetStringUTF8(
+      IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_ORIGIN_ERR);
+  const std::string corrupted_origin_provider_err =
+      l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_ORIGIN);
+  const std::string corrupted_siwe_err = l10n_util::GetStringUTF8(
+      IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_SIWE_ERR);
+  const std::string corrupted_siwe_provider_err =
+      l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_CORRUPTED_SIWE);
+  const std::string valid_siwe_message = GetSIWEMessage(
+      "https://brave.com", account_0->address, "https://brave.com/login", "1");
+
   struct {
-    std::string domain;
-    std::string address;
-    std::string uri;
-    std::string network;
+    std::string message;
     mojom::SignMessageErrorType siwe_err_type;
     std::string siwe_err_msg;
     std::optional<std::string> chain_id;
     mojom::ProviderError provider_err;
     std::string provider_err_msg;
   } cases[]{
-      {"https://brave.com", account_0->address, "https://brave.com/login",
-       "5566", mojom::SignMessageErrorType::kChainIdMismatched,
+      {GetSIWEMessage("https://brave.com", account_0->address,
+                      "https://brave.com/login", "5566"),
+       mojom::SignMessageErrorType::kChainIdMismatched,
        l10n_util::GetStringFUTF8(
            IDS_BRAVE_WALLET_SIGN_MESSAGE_MISMATCH_ERR,
            l10n_util::GetStringUTF16(IDS_BRAVE_WALLET_NETWORK),
@@ -1736,7 +1789,8 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
        std::string("5566"), mojom::ProviderError::kInternalError,
        l10n_util::GetStringFUTF8(
            IDS_BRAVE_WALLET_SIGN_MESSAGE_CHAIN_ID_MISMATCH, u"5566")},
-      {"https://brave.com", account_1->address, "https://brave.com/login", "1",
+      {GetSIWEMessage("https://brave.com", account_1->address,
+                      "https://brave.com/login", "1"),
        mojom::SignMessageErrorType::kAccountMismatched,
        l10n_util::GetStringFUTF8(
            IDS_BRAVE_WALLET_SIGN_MESSAGE_MISMATCH_ERR,
@@ -1745,8 +1799,9 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
        std::nullopt, mojom::ProviderError::kInternalError,
        l10n_util::GetStringFUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_ACCOUNT_MISMATCH,
                                  base::ASCIIToUTF16(account_1->address))},
-      {"https://example.com", account_0->address, "https://brave.com/login",
-       "1", mojom::SignMessageErrorType::kDomainMismatched,
+      {GetSIWEMessage("https://example.com", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kDomainMismatched,
        l10n_util::GetStringFUTF8(
            IDS_BRAVE_WALLET_SIGN_MESSAGE_MISMATCH_ERR,
            l10n_util::GetStringUTF16(IDS_BRAVE_WALLET_DOMAIN),
@@ -1754,29 +1809,110 @@ TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumError) {
        std::nullopt, mojom::ProviderError::kInternalError,
        l10n_util::GetStringFUTF8(IDS_BRAVE_WALLET_SIGN_MESSAGE_DOMAIN_MISMATCH,
                                  u"https://example.com")},
+      {GetSIWEMessage("https://brave.com/login", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("http://brave.com", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("https://127.0.0.1", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("https://user@brave.com", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("https://brave.com?x=1", account_0->address,
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {base::StrCat({"Do not sign: https://brave.com wants you to sign in with "
+                     "your Ethereum account:\n",
+                     account_0->address, "\n\n\nURI: https://brave.com/login\n",
+                     "Version: 1\nChain ID: 1\nNonce: 32891756\n",
+                     "Issued At: 2021-09-30T16:25:24Z"}),
+       mojom::SignMessageErrorType::kCorruptedOrigin, corrupted_origin_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_origin_provider_err},
+      {GetSIWEMessage("https://brave.com", account_0->address,
+                      "https://brave.com/login", "abc"),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
+      {GetSIWEMessage("https://brave.com", "not-an-address",
+                      "https://brave.com/login", "1"),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
+      {GetSIWEMessage("https://brave.com", account_0->address, "not-a-uri",
+                      "1"),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
+      {base::StrCat({"https://brave.com wants you to sign in with your "
+                     "Ethereum account:\n",
+                     account_0->address, "\n"}),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
+      {base::StrCat({valid_siwe_message, "\nUnknown: value"}),
+       mojom::SignMessageErrorType::kCorruptedSIWE, corrupted_siwe_err,
+       std::nullopt, mojom::ProviderError::kInternalError,
+       corrupted_siwe_provider_err},
   };
   for (const auto& invalid_case : cases) {
-    const std::string& siwe_message =
-        GetSIWEMessage(invalid_case.domain, invalid_case.address,
-                       invalid_case.uri, invalid_case.network);
-    SCOPED_TRACE(siwe_message);
-    SignMessage(true, account_0->address, ToHex(siwe_message), &signature,
-                &error, &error_message);
+    SCOPED_TRACE(invalid_case.message);
+    SignMessage(true, account_0->address, ToHex(invalid_case.message),
+                &signature, &error, &error_message);
     EXPECT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
-    EXPECT_EQ(GetSignMessageErrorQueueFront()->origin_info,
-              MakeOriginInfo(GetOrigin()));
-    EXPECT_EQ(GetSignMessageErrorQueueFront()->type,
-              invalid_case.siwe_err_type);
-    EXPECT_EQ(GetSignMessageErrorQueueFront()->localized_err_msg,
-              invalid_case.siwe_err_msg);
-    EXPECT_EQ(GetSignMessageErrorQueueFront()->chain_id, invalid_case.chain_id);
+    auto errors = GetPendingSignMessageErrors();
+    ASSERT_FALSE(errors.empty());
+    EXPECT_EQ(errors.front()->dapp_origin_info,
+              MakeDappOriginInfo(GetOrigin()));
+    EXPECT_EQ(errors.front()->type, invalid_case.siwe_err_type);
+    EXPECT_EQ(errors.front()->localized_err_msg, invalid_case.siwe_err_msg);
+    EXPECT_EQ(errors.front()->chain_id, invalid_case.chain_id);
+    EXPECT_TRUE(GetPendingSignMessageRequests().empty());
 
     EXPECT_TRUE(signature.empty());
     EXPECT_EQ(error, invalid_case.provider_err);
     EXPECT_EQ(error_message, invalid_case.provider_err_msg);
 
-    brave_wallet_service_->NotifySignMessageErrorProcessed(
-        GetSignMessageErrorQueueFront()->id);
+    brave_wallet_service_->NotifySignMessageErrorProcessed(errors.front()->id);
+  }
+}
+
+TEST_F(EthereumProviderImplUnitTest, SigninWithEthereumNonSIWE) {
+  CreateWallet();
+  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
+  std::string signature;
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  Navigate(GURL("https://brave.com"));
+  AddEthereumPermission(account_0->account_id);
+
+  for (const auto& message : {
+           std::string("hello world"),
+           std::string("https://brave.com Wants you to sign in with your "
+                       "Ethereum account:\n"),
+           std::string("https://brave.com wants you to sign in with your "
+                       "Ethereum account\n"),
+       }) {
+    SCOPED_TRACE(message);
+    SignMessage(true, account_0->address, ToHex(message), &signature, &error,
+                &error_message);
+    EXPECT_FALSE(signature.empty());
+    EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+    EXPECT_TRUE(error_message.empty());
+    EXPECT_TRUE(GetPendingSignMessageErrors().empty());
   }
 }
 
@@ -1788,6 +1924,7 @@ TEST_F(EthereumProviderImplUnitTest, RecoverAddress) {
   mojom::ProviderError error = mojom::ProviderError::kUnknown;
   std::string error_message;
   const std::vector<std::string> addresses = GetAddresses();
+  ASSERT_FALSE(addresses.empty());
 
   std::string message = "0x68656c6c6f20776f726c64";
   GURL url("https://brave.com");
@@ -1919,11 +2056,65 @@ TEST_F(EthereumProviderImplUnitTest, SignTypedMessage) {
   EXPECT_EQ(error_message, l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED));
 }
 
+TEST_F(EthereumProviderImplUnitTest, SignTypedMessageChainIdForms) {
+  // Prove that our code can handle EIP-712 `chainId`s passed as numbers,
+  // strings and hex strings, and that this chain is successfully used to reject
+  // network mismatches during signing.
+
+  ASSERT_EQ(
+      json_rpc_service()->GetChainIdSync(mojom::CoinType::ETH, std::nullopt),
+      "0x1");
+  CreateWallet();
+  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
+  GURL url("https://brave.com");
+  Navigate(url);
+  AddEthereumPermission(account_0->account_id);
+
+  std::string signature;
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+
+  // Each of these denotes chain 0x1, which is the active network, so the
+  // request has to get past the chain id check and be signed.
+  std::array<base::Value, 4> matching = {base::Value(1), base::Value("0x1"),
+                                         base::Value("0x01"), base::Value("1")};
+  for (auto& chain_id : matching) {
+    SCOPED_TRACE(chain_id.DebugString());
+    SignTypedMessageV4Request(true, account_0->address, std::move(chain_id),
+                              &signature, &error, &error_message);
+    EXPECT_FALSE(signature.empty());
+    EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+    EXPECT_TRUE(error_message.empty());
+  }
+
+  // Each of these denotes Sepolia, which is not the active network, so the
+  // request has to be rejected. The error carries the normalized chain id
+  // regardless of the form it arrived in.
+  std::array<base::Value, 4> mismatching = {
+      base::Value(11155111), base::Value("0xaa36a7"), base::Value("0x00aa36a7"),
+      base::Value("11155111")};
+  for (auto& chain_id : mismatching) {
+    SCOPED_TRACE(chain_id.DebugString());
+    // nullopt: the request is rejected before it is ever queued for approval.
+    SignTypedMessageV4Request(std::nullopt, account_0->address,
+                              std::move(chain_id), &signature, &error,
+                              &error_message);
+    EXPECT_TRUE(signature.empty());
+    EXPECT_EQ(error, mojom::ProviderError::kInternalError);
+    EXPECT_EQ(error_message,
+              l10n_util::GetStringFUTF8(
+                  IDS_BRAVE_WALLET_SIGN_MESSAGE_CHAIN_ID_MISMATCH,
+                  base::ASCIIToUTF16(std::string(mojom::kSepoliaChainId))));
+    EXPECT_THAT(GetPendingSignMessageRequests(), IsEmpty());
+  }
+}
+
 TEST_F(EthereumProviderImplUnitTest, SignMessageRequestQueue) {
   CreateWallet();
   auto account_0 = GetAccountUtils().EnsureEthAccount(0);
   std::string hardware = "0xA99D71De40D67394eBe68e4D0265cA6C9D421029";
   auto account_hw = AddHardwareAccount(hardware);
+  ASSERT_TRUE(account_hw);
 
   GURL url("https://brave.com");
   Navigate(url);
@@ -1956,7 +2147,7 @@ TEST_F(EthereumProviderImplUnitTest, SignMessageRequestQueue) {
   const std::string message2_in_queue = "A unicode Ǝ string ñ";
   const std::string message3_in_queue = "0xbeef03";
 
-  EXPECT_EQ(GetSignMessageQueueSize(), 3u);
+  ASSERT_EQ(GetSignMessageQueueSize(), 3u);
   EXPECT_EQ(GetSignMessageQueueFront()->id, id1);
   EXPECT_EQ(GetSignMessageQueueFront()
                 ->sign_data->get_eth_standard_sign_data()
@@ -1979,7 +2170,7 @@ TEST_F(EthereumProviderImplUnitTest, SignMessageRequestQueue) {
   // wrong order
   brave_wallet_service_->NotifySignMessageRequestProcessed(true, id2, nullptr,
                                                            std::nullopt);
-  EXPECT_EQ(GetSignMessageQueueSize(), 3u);
+  ASSERT_EQ(GetSignMessageQueueSize(), 3u);
   EXPECT_EQ(GetSignMessageQueueFront()->id, id1);
   EXPECT_EQ(GetSignMessageQueueFront()
                 ->sign_data->get_eth_standard_sign_data()
@@ -1988,7 +2179,7 @@ TEST_F(EthereumProviderImplUnitTest, SignMessageRequestQueue) {
 
   brave_wallet_service_->NotifySignMessageRequestProcessed(true, id3, nullptr,
                                                            std::nullopt);
-  EXPECT_EQ(GetSignMessageQueueSize(), 3u);
+  ASSERT_EQ(GetSignMessageQueueSize(), 3u);
   EXPECT_EQ(GetSignMessageQueueFront()->id, id1);
   EXPECT_EQ(GetSignMessageQueueFront()
                 ->sign_data->get_eth_standard_sign_data()
@@ -1997,7 +2188,7 @@ TEST_F(EthereumProviderImplUnitTest, SignMessageRequestQueue) {
 
   brave_wallet_service_->NotifySignMessageRequestProcessed(true, id1, nullptr,
                                                            std::nullopt);
-  EXPECT_EQ(GetSignMessageQueueSize(), 2u);
+  ASSERT_EQ(GetSignMessageQueueSize(), 2u);
   EXPECT_EQ(GetSignMessageQueueFront()->id, id2);
   EXPECT_EQ(GetSignMessageQueueFront()
                 ->sign_data->get_eth_standard_sign_data()
@@ -2017,7 +2208,7 @@ TEST_F(EthereumProviderImplUnitTest, SignMessageRequestQueue) {
   // old id
   brave_wallet_service_->NotifySignMessageRequestProcessed(true, id1, nullptr,
                                                            std::nullopt);
-  EXPECT_EQ(GetSignMessageQueueSize(), 2u);
+  ASSERT_EQ(GetSignMessageQueueSize(), 2u);
   EXPECT_EQ(GetSignMessageQueueFront()->id, id2);
   EXPECT_EQ(GetSignMessageQueueFront()
                 ->sign_data->get_eth_standard_sign_data()
@@ -2026,7 +2217,7 @@ TEST_F(EthereumProviderImplUnitTest, SignMessageRequestQueue) {
 
   brave_wallet_service_->NotifySignMessageRequestProcessed(true, id2, nullptr,
                                                            std::nullopt);
-  EXPECT_EQ(GetSignMessageQueueSize(), 1u);
+  ASSERT_EQ(GetSignMessageQueueSize(), 1u);
   EXPECT_EQ(GetSignMessageQueueFront()->id, id3);
   EXPECT_EQ(GetSignMessageQueueFront()
                 ->sign_data->get_eth_standard_sign_data()
@@ -2050,26 +2241,34 @@ TEST_F(EthereumProviderImplUnitTest, ChainChangedEvent) {
   GURL url("https://brave.com");
   Navigate(url);
 
-  EXPECT_CALL(*observer_, ChainChangedEvent(mojom::kSepoliaChainId)).Times(1);
+  base::test::TestFuture<void> sepolia_changed;
+  EXPECT_CALL(*observer_, ChainChangedEvent(mojom::kSepoliaChainId))
+      .WillOnce([&] { sepolia_changed.SetValue(); });
   SetNetwork(mojom::kSepoliaChainId, std::nullopt);
-  browser_task_environment_.RunUntilIdle();
+  ASSERT_TRUE(sepolia_changed.Wait());
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(observer_.get()));
 
   // Works a second time
-  EXPECT_CALL(*observer_, ChainChangedEvent(mojom::kMainnetChainId)).Times(1);
+  base::test::TestFuture<void> mainnet_changed;
+  EXPECT_CALL(*observer_, ChainChangedEvent(mojom::kMainnetChainId))
+      .WillOnce([&] { mainnet_changed.SetValue(); });
   SetNetwork(mojom::kMainnetChainId, std::nullopt);
-  browser_task_environment_.RunUntilIdle();
+  ASSERT_TRUE(mainnet_changed.Wait());
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(observer_.get()));
 
-  EXPECT_CALL(*observer_, ChainChangedEvent(mojom::kSepoliaChainId)).Times(1);
+  base::test::TestFuture<void> origin_sepolia_changed;
+  EXPECT_CALL(*observer_, ChainChangedEvent(mojom::kSepoliaChainId))
+      .WillOnce([&] { origin_sepolia_changed.SetValue(); });
   SetNetwork(mojom::kSepoliaChainId, GetOrigin());
-  browser_task_environment_.RunUntilIdle();
+  ASSERT_TRUE(origin_sepolia_changed.Wait());
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(observer_.get()));
 
   // SetNetwork for other origin will be ignored.
   EXPECT_CALL(*observer_, ChainChangedEvent(testing::_)).Times(0);
-  SetNetwork(mojom::kLocalhostChainId,
+  SetNetwork(mojom::kBnbSmartChainMainnetChainId,
              url::Origin::Create(GURL("https://a.com")));
+  // Proves a negative (no event is delivered), so there is no completion
+  // signal to wait on; drain the queue.
   browser_task_environment_.RunUntilIdle();
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(observer_.get()));
 }
@@ -2084,28 +2283,31 @@ TEST_F(EthereumProviderImplUnitTest, AccountsChangedEvent) {
   Navigate(url);
   EXPECT_FALSE(observer_->AccountsChangedFired());
   AddEthereumPermission(account_0->account_id);
-  EXPECT_TRUE(observer_->AccountsChangedFired());
+  ASSERT_TRUE(WaitForAccountsChanged());
   EXPECT_THAT(observer_->GetLowercaseAccounts(), ElementsAre(address_0));
   observer_->Reset();
 
   // Locking the account fires an event change with no accounts
   Lock();
-  EXPECT_TRUE(observer_->AccountsChangedFired());
+  ASSERT_TRUE(WaitForAccountsChanged());
   EXPECT_EQ(std::vector<std::string>(), observer_->GetLowercaseAccounts());
   observer_->Reset();
 
   // Unlocking also fires an event wit the same account list as before
   Unlock();
-  EXPECT_TRUE(observer_->AccountsChangedFired());
+  ASSERT_TRUE(WaitForAccountsChanged());
   EXPECT_THAT(observer_->GetLowercaseAccounts(), ElementsAre(address_0));
   observer_->Reset();
 
   // Does not fire for a different origin that has no permissions
   Navigate(GURL("https://bravesoftware.com"));
   AddEthereumPermission(account_1->account_id);
-  EXPECT_TRUE(observer_->AccountsChangedFired());
+  ASSERT_TRUE(WaitForAccountsChanged());
   observer_->Reset();
   SetSelectedAccount(account_0->account_id);
+  // Proves a negative (no event is delivered), so there is no completion
+  // signal to wait on; drain the queue.
+  browser_task_environment_.RunUntilIdle();
   EXPECT_FALSE(observer_->AccountsChangedFired());
 }
 
@@ -2133,13 +2335,18 @@ TEST_F(EthereumProviderImplUnitTest, EthSubscribe) {
         url_loader_factory_.ClearResponses();
 
         auto header_value = request.headers.GetHeader("X-Eth-Method");
-        ASSERT_TRUE(header_value);
         std::string content;
-        if (*header_value == "eth_blockNumber" ||
-            *header_value == "getBlockHeight") {
+        if (header_value == "eth_blockNumber" ||
+            header_value == "getBlockHeight") {
           content = R"({"id":1,"jsonrpc":"2.0","result":"0x131131"})";
-        } else if (*header_value == "eth_getBlockByNumber") {
+        } else if (header_value == "eth_getBlockByNumber") {
           content = R"({"id":1,"jsonrpc":"2.0","result":{"difficulty":"0x1"}})";
+        } else if (header_value == "getTokenAccountsByOwner") {
+          // Background token discovery; irrelevant to this test.
+          content = R"({"jsonrpc":"2.0","id":1,"result":{"value":[]}})";
+        } else {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
+          return;
         }
         url_loader_factory_.AddResponse(request.url.spec(), content);
       }));
@@ -2150,11 +2357,11 @@ TEST_F(EthereumProviderImplUnitTest, EthSubscribe) {
           "params": ["newHeads"]})";
   response = CommonRequestOrSendAsync(ParseJson(request_payload_json));
   EXPECT_EQ(response.first, false);
-  EXPECT_TRUE(response.second.is_string());
+  ASSERT_TRUE(response.second.is_string());
   std::string first_subscription = *response.second.GetIfString();
   browser_task_environment_.FastForwardBy(
       base::Seconds(kBlockTrackerDefaultTimeInSeconds));
-  EXPECT_TRUE(observer_->MessageEventFired());
+  ASSERT_TRUE(WaitForMessageEvent());
   base::Value rv = observer_->GetLastMessage();
   ASSERT_TRUE(rv.is_dict());
   auto& dict = rv.GetDict();
@@ -2168,7 +2375,7 @@ TEST_F(EthereumProviderImplUnitTest, EthSubscribe) {
           "params": ["newHeads"]})";
   response = CommonRequestOrSendAsync(ParseJson(request_payload_json));
   EXPECT_EQ(response.first, false);
-  EXPECT_TRUE(response.second.is_string());
+  ASSERT_TRUE(response.second.is_string());
   std::string second_subscription = *response.second.GetIfString();
 
   // The first unsubscribe should not stop the block tracker
@@ -2215,15 +2422,20 @@ TEST_F(EthereumProviderImplUnitTest, EthSubscribeLogs) {
         url_loader_factory_.ClearResponses();
 
         auto header_value = request.headers.GetHeader("X-Eth-Method");
-        ASSERT_TRUE(header_value);
         std::string content;
-        if (*header_value == "eth_getLogs") {
+        if (header_value == "eth_getLogs") {
           content =
               R"({"id":1,"jsonrpc":"2.0","result":[{"address":"0x91",
               "blockHash":"0xe8","blockNumber":"0x10","data":"0x0067",
               "logIndex":"0x0","removed":false,
               "topics":["0x4b","0x06e","0x085"],
               "transactionHash":"0x22f7","transactionIndex":"0x0"}]})";
+        } else if (header_value == "getTokenAccountsByOwner") {
+          // Background token discovery; irrelevant to this test.
+          content = R"({"jsonrpc":"2.0","id":1,"result":{"value":[]}})";
+        } else {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
+          return;
         }
         url_loader_factory_.AddResponse(request.url.spec(), content);
       }));
@@ -2235,15 +2447,16 @@ TEST_F(EthereumProviderImplUnitTest, EthSubscribeLogs) {
   response = CommonRequestOrSendAsync(ParseJson(request_payload_json));
 
   EXPECT_EQ(response.first, false);
-  EXPECT_TRUE(response.second.is_string());
+  ASSERT_TRUE(response.second.is_string());
   std::string first_subscription = *response.second.GetIfString();
   browser_task_environment_.FastForwardBy(
       base::Seconds(kLogTrackerDefaultTimeInSeconds));
-  EXPECT_TRUE(observer_->MessageEventFired());
+  ASSERT_TRUE(WaitForMessageEvent());
   base::Value rv = observer_->GetLastMessage();
   ASSERT_TRUE(rv.is_dict());
 
   std::string* address = rv.GetDict().FindString("address");
+  ASSERT_TRUE(address);
   EXPECT_EQ(*address, "0x91");
 
   // Make a second subscription
@@ -2252,7 +2465,7 @@ TEST_F(EthereumProviderImplUnitTest, EthSubscribeLogs) {
           "params": ["logs"]})";
   response = CommonRequestOrSendAsync(ParseJson(request_payload_json));
   EXPECT_EQ(response.first, false);
-  EXPECT_TRUE(response.second.is_string());
+  ASSERT_TRUE(response.second.is_string());
   std::string second_subscription = *response.second.GetIfString();
 
   // The first unsubscribe should not stop the block tracker
@@ -2315,15 +2528,16 @@ TEST_F(EthereumProviderImplUnitTest, EthSubscribeLogsFiltered) {
   std::string error_message;
   auto response = CommonRequestOrSendAsync(ParseJson(request_payload_json));
   EXPECT_EQ(response.first, false);
-  EXPECT_TRUE(response.second.is_string());
+  ASSERT_TRUE(response.second.is_string());
   std::string subscription = *response.second.GetIfString();
   browser_task_environment_.FastForwardBy(
       base::Seconds(kLogTrackerDefaultTimeInSeconds));
-  EXPECT_TRUE(observer_->MessageEventFired());
+  ASSERT_TRUE(WaitForMessageEvent());
   base::Value rv = observer_->GetLastMessage();
   ASSERT_TRUE(rv.is_dict());
 
   std::string* address = rv.GetDict().FindString("address");
+  ASSERT_TRUE(address);
   EXPECT_EQ(*address, "0x91");
 
   // The first unsubscribe should not stop the block tracker
@@ -2363,40 +2577,37 @@ TEST_F(EthereumProviderImplUnitTest, AccountsChangedEventSelectedAccount) {
 
   // Multiple accounts can be returned
   AddEthereumPermission(account_0->account_id);
-  // Wait for KeyringService::GetSelectedAccount called by
-  // BraveWalletProviderDelegateImpl::GetAllowedAccounts
-  browser_task_environment_.RunUntilIdle();
   AddEthereumPermission(account_1->account_id);
-  // Wait for KeyringService::GetSelectedAccount called by
-  // BraveWalletProviderDelegateImpl::GetAllowedAccounts
-  browser_task_environment_.RunUntilIdle();
-  EXPECT_TRUE(observer_->AccountsChangedFired());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return observer_->AccountsChangedFired() &&
+           observer_->GetLowercaseAccounts().size() == 2u;
+  }));
   EXPECT_THAT(observer_->GetLowercaseAccounts(),
               ElementsAre(address_0, address_1));
   observer_->Reset();
 
   // Changing the selected account only returns that account
   SetSelectedAccount(account_0->account_id);
-  EXPECT_TRUE(observer_->AccountsChangedFired());
+  ASSERT_TRUE(WaitForAccountsChanged());
   EXPECT_THAT(observer_->GetLowercaseAccounts(), ElementsAre(address_0));
   observer_->Reset();
 
   // Changing to a different allowed account only returns that account
   SetSelectedAccount(account_1->account_id);
-  EXPECT_TRUE(observer_->AccountsChangedFired());
+  ASSERT_TRUE(WaitForAccountsChanged());
   EXPECT_THAT(observer_->GetLowercaseAccounts(), ElementsAre(address_1));
   observer_->Reset();
 
   // Changing gto a not allowed account returns all allowed accounts
   SetSelectedAccount(account_2->account_id);
-  EXPECT_TRUE(observer_->AccountsChangedFired());
+  ASSERT_TRUE(WaitForAccountsChanged());
   EXPECT_THAT(observer_->GetLowercaseAccounts(),
               ElementsAre(address_0, address_1));
   observer_->Reset();
 
   // Resetting with multiple accounts works
   ResetEthereumPermission(account_1->account_id);
-  EXPECT_TRUE(observer_->AccountsChangedFired());
+  ASSERT_TRUE(WaitForAccountsChanged());
   EXPECT_THAT(observer_->GetLowercaseAccounts(), ElementsAre(address_0));
   observer_->Reset();
 }
@@ -2465,6 +2676,7 @@ TEST_F(EthereumProviderImplUnitTest, SignMessageHardware) {
   CreateWallet();
   std::string address = "0xA99D71De40D67394eBe68e4D0265cA6C9D421029";
   auto added_hw_account = AddHardwareAccount(address);
+  ASSERT_TRUE(added_hw_account);
   mojom::EthereumSignatureBytesPtr signature;
   const mojom::EthereumSignatureBytesPtr expected_signature =
       mojom::EthereumSignatureBytes::New(
@@ -2498,6 +2710,32 @@ TEST_F(EthereumProviderImplUnitTest, SignMessageHardware) {
             l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
 }
 
+// A hardware account can share its address with a derived account. The request
+// must resolve to the allowed (selected) one, not the first match by address.
+TEST_F(EthereumProviderImplUnitTest, SignMessageHardwareSharedAddress) {
+  CreateWallet();
+  auto derived_account = GetAccountUtils().EnsureEthAccount(0);
+  auto hw_account = AddHardwareAccount(derived_account->address);
+  ASSERT_TRUE(hw_account);
+  ASSERT_NE(derived_account->account_id, hw_account->account_id);
+  SetSelectedAccount(hw_account->account_id);
+  Navigate(GURL("https://brave.com"));
+  AddEthereumPermission(hw_account->account_id);
+
+  mojom::EthereumSignatureBytesPtr signature;
+  const mojom::EthereumSignatureBytesPtr expected_signature =
+      mojom::EthereumSignatureBytes::New(
+          std::vector<uint8_t>{1, 2, 3, 4, 5, 6});
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  SignMessageHardware(true, derived_account->address, "0x1234",
+                      expected_signature, "", &signature, &error,
+                      &error_message);
+  EXPECT_EQ(signature, expected_signature);
+  EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+  EXPECT_TRUE(error_message.empty());
+}
+
 TEST_F(EthereumProviderImplUnitTest, SwitchEthereumChain) {
   // CreateWallet();
   CreateBraveWalletTabHelper();
@@ -2522,7 +2760,8 @@ TEST_F(EthereumProviderImplUnitTest, SwitchEthereumChain) {
   EXPECT_FALSE(brave_wallet_tab_helper()->IsShowingBubble());
 
   // user rejected
-  SwitchEthereumChain("0xaa36a7", false, &error, &error_message);
+  ASSERT_NO_FATAL_FAILURE(
+      SwitchEthereumChain("0xaa36a7", false, &error, &error_message));
   EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
   EXPECT_EQ(error_message,
             l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
@@ -2531,7 +2770,8 @@ TEST_F(EthereumProviderImplUnitTest, SwitchEthereumChain) {
   EXPECT_FALSE(brave_wallet_tab_helper()->IsShowingBubble());
 
   // user approved
-  SwitchEthereumChain("0xaa36a7", true, &error, &error_message);
+  ASSERT_NO_FATAL_FAILURE(
+      SwitchEthereumChain("0xaa36a7", true, &error, &error_message));
   EXPECT_EQ(error, mojom::ProviderError::kSuccess);
   EXPECT_TRUE(error_message.empty());
   EXPECT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
@@ -2542,26 +2782,61 @@ TEST_F(EthereumProviderImplUnitTest, SwitchEthereumChain) {
       "0xaa36a7");
 
   // one request per origin
-  base::RunLoop run_loop;
-  provider()->SwitchEthereumChain(
-      "0x1",
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            run_loop.Quit();
-          }),
-      base::Value());
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> switch_future;
+  provider()->SwitchEthereumChain("0x1", switch_future.GetCallback(),
+                                  base::Value());
   SwitchEthereumChain("0x1", std::nullopt, &error, &error_message);
   EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
   EXPECT_EQ(error_message,
             l10n_util::GetStringUTF8(IDS_WALLET_ALREADY_IN_PROGRESS_ERROR));
-  json_rpc_service()->NotifySwitchChainRequestProcessed(
-      GetPendingSwitchChainRequestId(), true);
-  run_loop.Run();
+  const auto request_id = GetPendingSwitchChainRequestId();
+  ASSERT_TRUE(request_id);
+  json_rpc_service()->NotifySwitchChainRequestProcessed(*request_id, true);
+  auto switch_response = switch_future.Take();
+  GetErrorCodeMessage(std::move(switch_response->formed_response), &error,
+                      &error_message);
   EXPECT_EQ(
       json_rpc_service()->GetChainIdSync(mojom::CoinType::ETH, GetOrigin()),
       "0x1");
+}
+
+TEST_F(EthereumProviderImplUnitTest,
+       SwitchEthereumChainCustomNetworkRemovedWhilePending) {
+  CreateBraveWalletTabHelper();
+  Navigate(GURL("https://bravesoftware.com"));
+  brave_wallet_tab_helper()->SetSkipDelegateForTesting(true);
+
+  std::string chain_id = "0x123";
+  brave_wallet_service()->network_manager()->AddCustomNetwork(
+      GetTestNetworkInfo1(chain_id));
+
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> switch_future;
+  provider()->SwitchEthereumChain(chain_id, switch_future.GetCallback(),
+                                  base::Value());
+  ASSERT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
+
+  // The custom network is removed while the switch request is still
+  // pending, so SetNetwork fails when the switch is later approved.
+  const auto request_id = GetPendingSwitchChainRequestId();
+  ASSERT_TRUE(request_id);
+  base::test::TestFuture<bool> remove_future;
+  json_rpc_service()->RemoveChain(chain_id, mojom::CoinType::ETH,
+                                  remove_future.GetCallback());
+  ASSERT_TRUE(remove_future.Get());
+
+  json_rpc_service()->NotifySwitchChainRequestProcessed(*request_id, true);
+  auto switch_response = switch_future.Take();
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(switch_response->formed_response), &error,
+                      &error_message);
+
+  EXPECT_EQ(error, mojom::ProviderError::kUserRejectedRequest);
+  EXPECT_EQ(error_message,
+            l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
+  EXPECT_EQ(
+      json_rpc_service()->GetChainIdSync(mojom::CoinType::ETH, GetOrigin()),
+      mojom::kMainnetChainId);
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddEthereumChainSwitchesForInactive) {
@@ -2575,24 +2850,20 @@ TEST_F(EthereumProviderImplUnitTest, AddEthereumChainSwitchesForInactive) {
         "chainName": "Sepolia",
         "rpcUrls": ["https://ethereum-sepolia.wallet.brave.com"]
       }]})";
-  base::RunLoop run_loop;
-  provider()->AddEthereumChain(
-      ParamsListFromJson(params),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            mojom::ProviderError error_code;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response),
-                                &error_code, &error_message);
-            EXPECT_EQ(error_code, mojom::ProviderError::kSuccess);
-            EXPECT_TRUE(error_message.empty());
-            run_loop.Quit();
-          }),
-      base::Value());
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->AddEthereumChain(ParamsListFromJson(params), future.GetCallback(),
+                               base::Value());
   EXPECT_TRUE(brave_wallet_tab_helper()->IsShowingBubble());
-  json_rpc_service()->NotifySwitchChainRequestProcessed(
-      GetPendingSwitchChainRequestId(), true);
-  run_loop.Run();
+  const auto request_id = GetPendingSwitchChainRequestId();
+  ASSERT_TRUE(request_id);
+  json_rpc_service()->NotifySwitchChainRequestProcessed(*request_id, true);
+  auto response = future.Take();
+  mojom::ProviderError error_code;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error_code,
+                      &error_message);
+  EXPECT_EQ(error_code, mojom::ProviderError::kSuccess);
+  EXPECT_TRUE(error_message.empty());
   brave_wallet_tab_helper()->CloseBubble();
   EXPECT_FALSE(brave_wallet_tab_helper()->IsShowingBubble());
   EXPECT_EQ(
@@ -2608,7 +2879,8 @@ TEST_F(EthereumProviderImplUnitTest, AddSuggestToken) {
   mojom::BlockchainTokenPtr token = mojom::BlockchainToken::New(
       "0x0D8775F648430679A709E98d2b0Cb6250d2887EF", "BAT", "", false, true,
       false, false, mojom::SPLTokenProgram::kUnsupported, false, false, "BAT",
-      18, true, "", "", "0x1", mojom::CoinType::ETH, false);
+      18, true, "", "", "0x1", mojom::CoinType::ETH,
+      mojom::ZCashTokenType::kNone);
   bool approved = false;
   mojom::ProviderError error = mojom::ProviderError::kUnknown;
   std::string error_message;
@@ -2624,169 +2896,6 @@ TEST_F(EthereumProviderImplUnitTest, AddSuggestToken) {
 
   AddSuggestToken(nullptr, true, &approved, &error, &error_message);
   EXPECT_FALSE(approved);
-  EXPECT_EQ(mojom::ProviderError::kInvalidParams, error);
-  EXPECT_FALSE(error_message.empty());
-}
-
-TEST_F(EthereumProviderImplUnitTest, GetEncryptionPublicKey) {
-  CreateWallet();
-  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
-
-  CreateBraveWalletTabHelper();
-  GURL url("https://brave.com");
-  Navigate(url);
-  AddEthereumPermission(account_0->account_id);
-  brave_wallet_tab_helper()->SetSkipDelegateForTesting(true);
-
-  // Happy path
-  std::string key;
-  mojom::ProviderError error = mojom::ProviderError::kUnknown;
-  std::string error_message;
-  GetEncryptionPublicKey(account_0->address, true, &key, &error,
-                         &error_message);
-  EXPECT_EQ(key, "GeiNTGIpEKEVFeMBpd3aVs/S2EjoF8FOoichRuqjBg0=");
-  EXPECT_EQ(mojom::ProviderError::kSuccess, error);
-  EXPECT_TRUE(error_message.empty());
-
-  // Locked should give unauthorized error
-  Lock();
-  GetEncryptionPublicKey(account_0->address, true, &key, &error,
-                         &error_message);
-  EXPECT_TRUE(key.empty());
-  EXPECT_EQ(mojom::ProviderError::kUnauthorized, error);
-  EXPECT_EQ(l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED), error_message);
-
-  // Unlocked and user rejected
-  Unlock();
-  GetEncryptionPublicKey(account_0->address, false, &key, &error,
-                         &error_message);
-  EXPECT_TRUE(key.empty());
-  EXPECT_EQ(mojom::ProviderError::kUserRejectedRequest, error);
-  EXPECT_EQ(l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST),
-            error_message);
-
-  // Address without permissions gives the unauthorized error
-  auto account_1 = GetAccountUtils().EnsureEthAccount(1);
-  GetEncryptionPublicKey(account_1->address, true, &key, &error,
-                         &error_message);
-  EXPECT_TRUE(key.empty());
-  EXPECT_EQ(mojom::ProviderError::kUnauthorized, error);
-  EXPECT_EQ(l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED), error_message);
-
-  // Invalid address gives the invalid params error
-  GetEncryptionPublicKey("", true, &key, &error, &error_message);
-  EXPECT_TRUE(key.empty());
-  EXPECT_EQ(mojom::ProviderError::kInvalidParams, error);
-  EXPECT_FALSE(error_message.empty());
-}
-
-TEST_F(EthereumProviderImplUnitTest, Decrypt) {
-  CreateWallet();
-  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
-  auto address_0 = account_0->address;
-
-  CreateBraveWalletTabHelper();
-  GURL url("https://brave.com");
-  Navigate(url);
-  AddEthereumPermission(account_0->account_id);
-  brave_wallet_tab_helper()->SetSkipDelegateForTesting(true);
-
-  std::string valid_pi_json =
-      R"({"version":"x25519-xsalsa20-poly1305","nonce":"6IWDnjTObWyEB/XpQWT9Rs6CTed24BaA","ephemPublicKey":"XhoADVJjjmI5iUveoJ8sm3v9+wWBwCN6x/6K2tFhdg8=","ciphertext":"lru72L3/fK+X30ZBTxhVmp1YDTb0CZ+NAAxG919PJR9Y0icmpjhEijoASBLB2kR1KfKMtERHxpeCl9XYtmRY87LBRIuRFAmvoA6j0kF4YhDSm4AzMpwQRzvZSIC49rLHJZM1rSDLBMKkFdON0H3D"})";
-  std::string empty_message_json =
-      R"({"version":"x25519-xsalsa20-poly1305","nonce":"X0HlUQmgWwjiB0794AB4Js/wbzjrM9v9","ephemPublicKey":"nf595GsfgQKpQahDibdvFsxjOCG4j8luJ+fM5WIjoGQ=","ciphertext":"jvRnfKcpv4t1Oghb+q4vqw=="})";
-
-  // Happy path w/ key GeiNTGIpEKEVFeMBpd3aVs/S2EjoF8FOoichRuqjBg0=
-  std::string unsafe_message;
-  mojom::ProviderError error = mojom::ProviderError::kUnknown;
-  std::string error_message;
-  Decrypt(valid_pi_json, address_0, true, &unsafe_message, &error,
-          &error_message);
-  EXPECT_EQ(unsafe_message,
-            "3."
-            "141592653589793238462643383279502884197169399375105820974944592307"
-            "816406286208998628034825...");
-  EXPECT_EQ(mojom::ProviderError::kSuccess, error);
-  EXPECT_TRUE(error_message.empty());
-
-  // Happy path w/ empty message
-  Decrypt(empty_message_json, address_0, true, &unsafe_message, &error,
-          &error_message);
-  EXPECT_TRUE(unsafe_message.empty());
-  EXPECT_EQ(mojom::ProviderError::kSuccess, error);
-  EXPECT_TRUE(error_message.empty());
-
-  std::vector<std::string> error_cases = {
-      // Wrong version
-      R"({"version":"x25519-xsalsa20-poly1306","nonce":"6IWDnjTObWyEB/XpQWT9Rs6CTed24BaA","ephemPublicKey":"XhoADVJjjmI5iUveoJ8sm3v9+wWBwCN6x/6K2tFhdg8=","ciphertext":"lru72L3/fK+X30ZBTxhVmp1YDTb0CZ+NAAxG919PJR9Y0icmpjhEijoASBLB2kR1KfKMtERHxpeCl9XYtmRY87LBRIuRFAmvoA6j0kF4YhDSm4AzMpwQRzvZSIC49rLHJZM1rSDLBMKkFdON0H3D"})",
-      // Bad nonce
-      R"({"version":"x25519-xsalsa20-poly1305","nonce":"5IWDnjTObWyEB/XpQWT9Rs6CTed24BaA","ephemPublicKey":"XhoADVJjjmI5iUveoJ8sm3v9+wWBwCN6x/6K2tFhdg8=","ciphertext":"lru72L3/fK+X30ZBTxhVmp1YDTb0CZ+NAAxG919PJR9Y0icmpjhEijoASBLB2kR1KfKMtERHxpeCl9XYtmRY87LBRIuRFAmvoA6j0kF4YhDSm4AzMpwQRzvZSIC49rLHJZM1rSDLBMKkFdON0H3D"})",
-      // Bad ephemeral public key
-      R"({"version":"x25519-xsalsa20-poly1305","nonce":"6IWDnjTObWyEB/XpQWT9Rs6CTed24BaA","ephemPublicKey":"YhoADVJjjmI5iUveoJ8sm3v9+wWBwCN6x/6K2tFhdg8=","ciphertext":"lru72L3/fK+X30ZBTxhVmp1YDTb0CZ+NAAxG919PJR9Y0icmpjhEijoASBLB2kR1KfKMtERHxpeCl9XYtmRY87LBRIuRFAmvoA6j0kF4YhDSm4AzMpwQRzvZSIC49rLHJZM1rSDLBMKkFdON0H3D"})",
-      // Bad ciphertext
-      R"({"version":"x25519-xsalsa20-poly1305","nonce":"6IWDnjTObWyEB/XpQWT9Rs6CTed24BaA","ephemPublicKey":"XhoADVJjjmI5iUveoJ8sm3v9+wWBwCN6x/6K2tFhdg8=","ciphertext":"mru72L3/fK+X30ZBTxhVmp1YDTb0CZ+NAAxG919PJR9Y0icmpjhEijoASBLB2kR1KfKMtERHxpeCl9XYtmRY87LBRIuRFAmvoA6j0kF4YhDSm4AzMpwQRzvZSIC49rLHJZM1rSDLBMKkFdON0H3D"})",
-      // Missing version
-      R"({"nonce":"6IWDnjTObWyEB/XpQWT9Rs6CTed24BaA","ephemPublicKey":"XhoADVJjjmI5iUveoJ8sm3v9+wWBwCN6x/6K2tFhdg8=","ciphertext":"lru72L3/fK+X30ZBTxhVmp1YDTb0CZ+NAAxG919PJR9Y0icmpjhEijoASBLB2kR1KfKMtERHxpeCl9XYtmRY87LBRIuRFAmvoA6j0kF4YhDSm4AzMpwQRzvZSIC49rLHJZM1rSDLBMKkFdON0H3D"})",
-      // Missing nonce
-      R"({"version":"x25519-xsalsa20-poly1305","ephemPublicKey":"XhoADVJjjmI5iUveoJ8sm3v9+wWBwCN6x/6K2tFhdg8=","ciphertext":"lru72L3/fK+X30ZBTxhVmp1YDTb0CZ+NAAxG919PJR9Y0icmpjhEijoASBLB2kR1KfKMtERHxpeCl9XYtmRY87LBRIuRFAmvoA6j0kF4YhDSm4AzMpwQRzvZSIC49rLHJZM1rSDLBMKkFdON0H3D"})",
-      // Missing ephemeral public key
-      R"({"version":"x25519-xsalsa20-poly1305","nonce":"6IWDnjTObWyEB/XpQWT9Rs6CTed24BaA","ciphertext":"lru72L3/fK+X30ZBTxhVmp1YDTb0CZ+NAAxG919PJR9Y0icmpjhEijoASBLB2kR1KfKMtERHxpeCl9XYtmRY87LBRIuRFAmvoA6j0kF4YhDSm4AzMpwQRzvZSIC49rLHJZM1rSDLBMKkFdON0H3D"})",
-      // Missing ciphertext
-      R"({"version":"x25519-xsalsa20-poly1305","nonce":"6IWDnjTObWyEB/XpQWT9Rs6CTed24BaA","ephemPublicKey":"XhoADVJjjmI5iUveoJ8sm3v9+wWBwCN6x/6K2tFhdg8="})"
-      // Wrong JSON
-      "[]",
-      // Invalid JSON
-      "\"Pickle rick"};
-  for (auto& error_case : error_cases) {
-    Decrypt(error_case, address_0, true, &unsafe_message, &error,
-            &error_message);
-    EXPECT_TRUE(unsafe_message.empty()) << " case: " << error_case;
-    EXPECT_EQ(mojom::ProviderError::kInvalidParams, error)
-        << " case: " << error_case;
-    EXPECT_FALSE(error_message.empty()) << " case: " << error_case;
-  }
-
-  // Locked should give unauthorized error
-  Lock();
-  Decrypt(valid_pi_json, address_0, true, &unsafe_message, &error,
-          &error_message);
-  EXPECT_TRUE(unsafe_message.empty());
-  EXPECT_EQ(mojom::ProviderError::kUnauthorized, error);
-  EXPECT_EQ(l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED), error_message);
-
-  // Unlocked and user rejected
-  Unlock();
-  Decrypt(valid_pi_json, address_0, false, &unsafe_message, &error,
-          &error_message);
-  EXPECT_TRUE(unsafe_message.empty());
-  EXPECT_EQ(mojom::ProviderError::kUserRejectedRequest, error);
-  EXPECT_EQ(l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST),
-            error_message);
-
-  // Address without permissions gives the unauthorized error
-  auto address_1 = GetAccountUtils().EnsureEthAccount(1)->address;
-  Decrypt(valid_pi_json, address_1, true, &unsafe_message, &error,
-          &error_message);
-  EXPECT_TRUE(unsafe_message.empty());
-  EXPECT_EQ(mojom::ProviderError::kUnauthorized, error);
-  EXPECT_EQ(l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED), error_message);
-
-  // Invalid address gives the invalid params error
-  Decrypt(valid_pi_json, "", true, &unsafe_message, &error, &error_message);
-  EXPECT_TRUE(unsafe_message.empty());
-  EXPECT_EQ(mojom::ProviderError::kInvalidParams, error);
-  EXPECT_FALSE(error_message.empty());
-
-  // Encrypted string for the message: '\x00\x01\x02' (non-printable)
-  Decrypt(
-      "0x7b2276657273696f6e223a227832353531392d7873616c736132302d706f6c79313330"
-      "35222c226e6f6e6365223a22444d59686b526f712b7a695a7a47366d6142526f48464176"
-      "4f33624743456976222c22657068656d5075626c69634b6579223a227a4b634c4f4c5575"
-      "7273735a634b377a7a71757062713647566566494a374d6d43656475412f732b577a4d3d"
-      "222c2263697068657274657874223a22724964467156436b4e694456504b31366b634b78"
-      "50586b424f413d3d227d",
-      address_0, true, &unsafe_message, &error, &error_message);
-  EXPECT_TRUE(unsafe_message.empty());
   EXPECT_EQ(mojom::ProviderError::kInvalidParams, error);
   EXPECT_FALSE(error_message.empty());
 }
@@ -2825,32 +2934,18 @@ TEST_F(EthereumProviderImplUnitTest, RequestEthCoinbase) {
   EXPECT_EQ(response.first, false);
   EXPECT_EQ(response.second, base::Value());
 
-  std::vector<std::string> allowed_accounts;
-  base::RunLoop run_loop;
-  provider()->RequestEthereumPermissions(
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            if (response->formed_response.GetList().size() != 0) {
-              std::string stylesheet = "";
-              for (auto& account : response->formed_response.GetList()) {
-                allowed_accounts.push_back(account.GetString());
-              }
-            }
-            run_loop.Quit();
-          }),
-      base::Value(), "", GetOrigin());
-  // Wait for KeyringService::GetSelectedAccount called by
-  // BraveWalletProviderDelegateImpl::GetAllowedAccounts
-  browser_task_environment_.RunUntilIdle();
-
-  EXPECT_TRUE(keyring_service()->HasPendingUnlockRequest());
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> permission_future;
+  provider()->RequestEthereumPermissions(permission_future.GetCallback(),
+                                         base::Value(), "");
+  ASSERT_TRUE(keyring_service()->HasPendingUnlockRequest());
   // eth_coinbase account is still empty when locked
   response = CommonRequestOrSendAsync(ParseJson(request_payload_json));
   EXPECT_EQ(response.first, false);
   EXPECT_EQ(response.second, base::Value());
 
   Unlock();
-  run_loop.Run();
+  auto permission_response = permission_future.Take();
+  ASSERT_TRUE(permission_response);
 
   // eth_coinbase should now return the account since the account is
   // allowed and the wallet is unlocked
@@ -2936,6 +3031,52 @@ TEST_F(EthereumProviderImplUnitTest, ProviderResponseFormat) {
   base::ListValue expected_list;
   expected_list.Append(base::Value(address_0));
   EXPECT_EQ(response.second, base::Value(std::move(expected_list)));
+}
+
+TEST_F(EthereumProviderImplUnitTest, DeprecatedEncryptionMethods) {
+  // Unhandled methods are forwarded to JsonRpcService, which would answer with
+  // this result. Seeing it in a response means the method was proxied to the
+  // network instead of being rejected locally.
+  SetInterceptor(R"({"jsonrpc":"2.0","id":1,"result":"0xdeadbeef"})");
+
+  GURL url("https://brave.com");
+  Navigate(url);
+
+  auto expect_rejected = [&](const std::string& request_payload_json) {
+    SCOPED_TRACE(request_payload_json);
+    auto response = Request(ParseJson(request_payload_json));
+    EXPECT_TRUE(response.first);
+
+    mojom::ProviderError error = mojom::ProviderError::kUnknown;
+    std::string error_message;
+    GetErrorCodeMessage(std::move(response.second), &error, &error_message);
+    EXPECT_EQ(error, mojom::ProviderError::kUnsupportedMethod);
+    EXPECT_EQ(error_message,
+              l10n_util::GetStringUTF8(IDS_WALLET_REQUEST_PROCESSING_ERROR));
+  };
+
+  // Rejected with no wallet set up.
+  expect_rejected(
+      R"({"id":"1","jsonrpc":"2.0","method":"eth_getEncryptionPublicKey",
+          "params":["0x6b1Bd828cF8CE051B6282dCFEf6863746E2E1909"]})");
+  expect_rejected(
+      R"({"id":"1","jsonrpc":"2.0","method":"eth_decrypt",
+          "params":["0xdeadbeef","0x6b1Bd828cF8CE051B6282dCFEf6863746E2E1909"]})");
+
+  CreateWallet();
+  auto account_0 = GetAccountUtils().EnsureEthAccount(0);
+  AddEthereumPermission(account_0->account_id);
+
+  // Still rejected with an unlocked wallet and a permitted account, i.e. the
+  // rejection is unconditional and never prompts the user.
+  expect_rejected(absl::StrFormat(R"({"id":"1","jsonrpc":"2.0",
+                          "method":"eth_getEncryptionPublicKey",
+                          "params":["%s"]})",
+                                  account_0->address));
+  expect_rejected(absl::StrFormat(R"({"id":"1","jsonrpc":"2.0",
+                                      "method":"eth_decrypt",
+                                      "params":["0xdeadbeef","%s"]})",
+                                  account_0->address));
 }
 
 }  // namespace brave_wallet

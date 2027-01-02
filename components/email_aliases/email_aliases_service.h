@@ -8,10 +8,12 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
+#include "brave/components/brave_account/mojom/dependent_services.mojom.h"
 #include "brave/components/email_aliases/email_aliases.mojom.h"
 #include "brave/components/email_aliases/email_aliases_auth.h"
 #include "brave/components/email_aliases/email_aliases_endpoints.h"
@@ -20,6 +22,7 @@
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver_set.h"
+#include "mojo/public/cpp/bindings/remote.h"
 #include "mojo/public/cpp/bindings/remote_set.h"
 
 class PrefRegistrySimple;
@@ -33,8 +36,9 @@ namespace email_aliases {
 
 // The EmailAliasesService is responsible for managing the email aliases for a
 // user. It is used to request authentication, generate aliases, update aliases,
-// and delete aliases. It also provides a way to observe the authentication
-// state of the user. The service is designed to be used in a multi-profile
+// and delete aliases. Sign-in state is observed via
+// brave_account::mojom::Authentication. The service is
+// designed to be used in a multi-profile
 // environment, where each profile has its own EmailAliasesService instance.
 //
 // The service is used by the EmailAliases UI to respond to user actions.
@@ -44,6 +48,8 @@ class EmailAliasesService : public KeyedService,
   EmailAliasesService(
       mojo::PendingRemote<brave_account::mojom::Authentication>
           brave_account_auth,
+      mojo::PendingRemote<brave_account::mojom::DependentServiceRegistrar>
+          dependent_service_registrar,
       scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
       PrefService& pref_service);
   ~EmailAliasesService() override;
@@ -68,8 +74,8 @@ class EmailAliasesService : public KeyedService,
   void DeleteAlias(const std::string& alias_email,
                    DeleteAliasCallback callback) override;
 
-  // Registers |observer| to receive authentication state updates. The observer
-  // will immediately receive the current state upon registration.
+  // Registers |observer| to receive alias list updates. When an observer is
+  // added, the current list is refreshed if the user is signed in.
   void AddObserver(mojo::PendingRemote<mojom::EmailAliasesServiceObserver>
                        observer) override;
 
@@ -90,14 +96,15 @@ class EmailAliasesService : public KeyedService,
   // Marks the promo as shown to the user.
   void MarkPromoShown();
 
+  // Returns the aliases cached from the last successful refresh.
+  std::vector<mojom::AliasPtr> GetCachedAliases() const;
+
  private:
   using TokenResult =
       base::expected<brave_account::mojom::GetServiceTokenResultPtr,
                      brave_account::mojom::GetServiceTokenErrorPtr>;
 
   std::string GetAuthEmail() const;
-
-  mojom::AuthenticationStatus GetCurrentStatus();
 
   void OnAuthChanged();
 
@@ -132,17 +139,19 @@ class EmailAliasesService : public KeyedService,
   // Bound Mojo receivers for the EmailAliasesService interface.
   mojo::ReceiverSet<mojom::EmailAliasesService> receivers_;
 
-  // Connected observers that receive authentication state updates.
   mojo::RemoteSet<mojom::EmailAliasesServiceObserver> observers_;
 
   std::optional<EmailAliasesAuth> auth_;
 
   // URL loader factory used to issue network requests to Brave Accounts.
-  scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory_;
+  const scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory_;
 
   const raw_ref<PrefService> pref_service_;
 
   EmailAliasesMetrics metrics_;
+
+  mojo::Remote<brave_account::mojom::DependentServiceRegistration>
+      dependent_service_registration_;
 
   // WeakPtrFactory to safely bind callbacks across async network operations.
   base::WeakPtrFactory<EmailAliasesService> weak_factory_{this};

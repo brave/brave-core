@@ -12,6 +12,7 @@
 #include <memory>
 #include <optional>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -20,18 +21,20 @@
 #include "base/containers/extend.h"
 #include "base/containers/span.h"
 #include "base/containers/span_writer.h"
+#include "base/containers/to_vector.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/functional/callback_helpers.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
-#include "base/notreached.h"
+#include "base/memory/raw_ptr.h"
 #include "base/numerics/byte_conversions.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
 #include "base/test/mock_callback.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
@@ -43,6 +46,7 @@
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/ens_resolver_task.h"
+#include "brave/components/brave_wallet/browser/eth_data_builder.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service_test_utils.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/sns_resolver_task.h"
@@ -69,8 +73,10 @@
 #include "components/prefs/scoped_user_pref_update.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
 #include "mojo/public/cpp/bindings/self_owned_receiver.h"
+#include "services/network/public/cpp/data_element.h"
 #include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
 #include "services/network/test/test_url_loader_factory.h"
+#include "services/network/test/test_utils.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/boringssl/src/include/openssl/curve25519.h"
@@ -289,12 +295,8 @@ class TestJsonRpcServiceObserver
 
 std::optional<base::DictValue> ToValue(
     const network::ResourceRequest& request) {
-  std::string_view request_string(request.request_body->elements()
-                                      ->at(0)
-                                      .As<network::DataElementBytes>()
-                                      .AsStringPiece());
-  return base::JSONReader::ReadDict(request_string,
-                                    base::JSONParserOptions::JSON_PARSE_RFC);
+  return base::JSONReader::ReadDict(GetRpcRequestBody(request),
+                                    base::JSON_PARSE_RFC);
 }
 
 class EthCallHandler {
@@ -311,8 +313,12 @@ class EthCallHandler {
       return false;
     }
 
-    auto [selector, _] =
-        *eth_abi::ExtractFunctionSelectorAndArgsFromCall(call_data);
+    auto call = eth_abi::ExtractFunctionSelectorAndArgsFromCall(call_data);
+    if (!call) {
+      ADD_FAILURE() << "Malformed ABI call: " << base::HexEncode(call_data);
+      return false;
+    }
+    auto [selector, _] = *call;
 
     for (const auto& s : selectors_) {
       if (std::ranges::equal(s, selector)) {
@@ -588,8 +594,16 @@ class GetProgramAccountsHandler : public SolRpcCallHandler {
       return "timeout";
     }
 
-    auto* filters = (*dict.FindList("params"))[1].GetDict().FindList("filters");
-    EXPECT_TRUE(filters);
+    auto* params = dict.FindList("params");
+    if (!params || params->size() < 2 || !(*params)[1].is_dict()) {
+      ADD_FAILURE() << "Unexpected getProgramAccounts params: " << dict;
+      return std::nullopt;
+    }
+    auto* filters = (*params)[1].GetDict().FindList("filters");
+    if (!filters) {
+      ADD_FAILURE() << "getProgramAccounts params have no filters: " << dict;
+      return std::nullopt;
+    }
 
     auto data_span = base::span(token_account_data_);
     base::ListValue expected_filters;
@@ -698,7 +712,7 @@ class JsonRpcEndpointHandler {
     }
 
     auto hex_to = EthAddress::From0xHex(*to_param).value();
-    for (auto* handler : eth_call_handlers_) {
+    for (EthCallHandler* handler : eth_call_handlers_) {
       if (!handler->CallSupported(hex_to, *call_data)) {
         continue;
       }
@@ -712,7 +726,7 @@ class JsonRpcEndpointHandler {
   }
 
   std::optional<std::string> HandleSolRpcCall(const base::DictValue& dict) {
-    for (auto* handler : sol_rpc_call_handlers_) {
+    for (SolRpcCallHandler* handler : sol_rpc_call_handlers_) {
       if (!handler->CallSupported(dict)) {
         continue;
       }
@@ -727,8 +741,8 @@ class JsonRpcEndpointHandler {
 
  private:
   GURL endpoint_;
-  std::vector<EthCallHandler*> eth_call_handlers_;
-  std::vector<SolRpcCallHandler*> sol_rpc_call_handlers_;
+  std::vector<raw_ptr<EthCallHandler>> eth_call_handlers_;
+  std::vector<raw_ptr<SolRpcCallHandler>> sol_rpc_call_handlers_;
 };
 
 constexpr char kJsonRpcResponseTemplate[] = R"({
@@ -755,7 +769,7 @@ class JsonRpcServiceUnitTest : public testing::Test {
           url_loader_factory_.ClearResponses();
           url_loader_factory_.AddResponse(
               network_manager_
-                  ->GetNetworkURL(mojom::kLocalhostChainId,
+                  ->GetNetworkURL(mojom::kAvalancheMainnetChainId,
                                   mojom::CoinType::ETH)
                   .spec(),
               "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
@@ -773,9 +787,6 @@ class JsonRpcServiceUnitTest : public testing::Test {
     json_rpc_service_ = std::make_unique<JsonRpcService>(
         url_loader_factory_.GetSafeWeakWrapper(), network_manager_.get(),
         &prefs_, &local_state_prefs_);
-    SetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH, std::nullopt);
-    SetNetwork(mojom::kLocalhostChainId, mojom::CoinType::SOL, std::nullopt);
-    SetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL, std::nullopt);
   }
 
   ~JsonRpcServiceUnitTest() override = default;
@@ -860,90 +871,6 @@ class JsonRpcServiceUnitTest : public testing::Test {
         }));
   }
 
-  void SetUDENSInterceptor(const std::string& chain_id) {
-    GURL network_url =
-        network_manager_->GetNetworkURL(chain_id, mojom::CoinType::ETH);
-    ASSERT_TRUE(network_url.is_valid());
-    url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
-        [=, this](const network::ResourceRequest& request) {
-          std::string_view request_string(request.request_body->elements()
-                                              ->at(0)
-                                              .As<network::DataElementBytes>()
-                                              .AsStringPiece());
-          url_loader_factory_.ClearResponses();
-          if (request_string.find(GetFunctionHash("resolver(bytes32)")) !=
-              std::string::npos) {
-            url_loader_factory_.AddResponse(
-                network_url.spec(),
-                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
-                "\"0x0000000000000000000000004976fb03c32e5b8cfe2b6ccb31c09ba78e"
-                "baba41\"}");
-          } else if (request_string.find(GetFunctionHash(
-                         "contenthash(bytes32)")) != std::string::npos) {
-            url_loader_factory_.AddResponse(
-                network_url.spec(),
-                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
-                "\"0x0000000000000000000000000000000000000000000000000000000000"
-                "00002000000000000000000000000000000000000000000000000000000000"
-                "00000026e3010170122023e0160eec32d7875c19c5ac7c03bc1f306dc26008"
-                "0d621454bc5f631e7310a70000000000000000000000000000000000000000"
-                "000000000000\"}");
-          } else if (request_string.find(GetFunctionHash("addr(bytes32)")) !=
-                     std::string::npos) {
-            url_loader_factory_.AddResponse(
-                network_url.spec(),
-                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
-                "\"0x000000000000000000000000983110309620d911731ac0932219af0609"
-                "1b6744\"}");
-          } else if (request_string.find(GetFunctionHash(
-                         "get(string,uint256)")) != std::string::npos) {
-            url_loader_factory_.AddResponse(
-                network_url.spec(),
-                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
-                "\"0x0000000000000000000000000000000000000000000000000000000000"
-                "00002000000000000000000000000000000000000000000000000000000000"
-                "0000002a307838616144343433323141383662313730383739643741323434"
-                "63316538643336306339394464413800000000000000000000000000000000"
-                "000000000000\"}");
-          } else {
-            url_loader_factory_.AddResponse(request.url.spec(), "",
-                                            net::HTTP_REQUEST_TIMEOUT);
-          }
-        }));
-  }
-
-  void SetENSZeroAddressInterceptor(const std::string& chain_id) {
-    GURL network_url =
-        network_manager_->GetNetworkURL(chain_id, mojom::CoinType::ETH);
-    ASSERT_TRUE(network_url.is_valid());
-    url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
-        [=, this](const network::ResourceRequest& request) {
-          std::string_view request_string(request.request_body->elements()
-                                              ->at(0)
-                                              .As<network::DataElementBytes>()
-                                              .AsStringPiece());
-          url_loader_factory_.ClearResponses();
-          if (request_string.find(GetFunctionHash("resolver(bytes32)")) !=
-              std::string::npos) {
-            url_loader_factory_.AddResponse(
-                network_url.spec(),
-                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
-                "\"0x0000000000000000000000004976fb03c32e5b8cfe2b6ccb31c09ba78e"
-                "baba41\"}");
-          } else if (request_string.find(GetFunctionHash("addr(bytes32)")) !=
-                     std::string::npos) {
-            url_loader_factory_.AddResponse(
-                network_url.spec(),
-                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
-                "\"0x0000000000000000000000000000000000000000000000000000000000"
-                "000000\"}");
-          } else {
-            url_loader_factory_.AddResponse(request.url.spec(), "",
-                                            net::HTTP_REQUEST_TIMEOUT);
-          }
-        }));
-  }
-
   void SetGetEthNftStandardInterceptor(
       const GURL& expected_url,
       const std::map<std::string, std::string>& interface_id_to_response) {
@@ -975,20 +902,22 @@ class JsonRpcServiceUnitTest : public testing::Test {
                       const std::string& expected_method,
                       const std::string& expected_cache_header,
                       const std::string& content) {
+    // An empty `expected_method` means the header must be absent.
+    std::optional<std::string> expected_method_header;
+    if (!expected_method.empty()) {
+      expected_method_header = expected_method;
+    }
     url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
         [=, this](const network::ResourceRequest& request) {
           EXPECT_EQ(request.url, expected_url);
-          std::string header_value =
-              request.headers.GetHeader("X-Eth-Method").value_or("");
-          EXPECT_EQ(expected_method, header_value);
+          EXPECT_EQ(expected_method_header,
+                    request.headers.GetHeader("X-Eth-Method"));
           if (expected_method == "eth_blockNumber") {
-            header_value =
-                request.headers.GetHeader("X-Eth-Block").value_or("");
-            EXPECT_EQ(expected_cache_header, header_value);
+            EXPECT_EQ(expected_cache_header,
+                      request.headers.GetHeader("X-Eth-Block"));
           } else if (expected_method == "eth_getBlockByNumber") {
-            header_value =
-                request.headers.GetHeader("X-eth-get-block").value_or("");
-            EXPECT_EQ(expected_cache_header, header_value);
+            EXPECT_EQ(expected_cache_header,
+                      request.headers.GetHeader("X-eth-get-block"));
           }
 
           if (IsEndpointUsingBraveWalletProxy(request.url)) {
@@ -1139,24 +1068,14 @@ class JsonRpcServiceUnitTest : public testing::Test {
 
   std::string GetChainId(mojom::CoinType coin,
                          const std::optional<::url::Origin>& origin) {
-    std::string chain_id_out;
-    base::RunLoop run_loop;
+    TestFuture<const std::string&> future;
     if (!origin) {
-      json_rpc_service_->GetDefaultChainId(
-          coin, base::BindLambdaForTesting([&](const std::string& chain_id) {
-            chain_id_out = chain_id;
-            run_loop.Quit();
-          }));
+      json_rpc_service_->GetDefaultChainId(coin, future.GetCallback());
     } else {
-      json_rpc_service_->GetChainIdForOrigin(
-          coin, *origin,
-          base::BindLambdaForTesting([&](const std::string& chain_id) {
-            chain_id_out = chain_id;
-            run_loop.Quit();
-          }));
+      json_rpc_service_->GetChainIdForOrigin(coin, *origin,
+                                             future.GetCallback());
     }
-    run_loop.Run();
-    return chain_id_out;
+    return future.Take();
   }
 
   void TestGetCode(const std::string& address,
@@ -1166,18 +1085,13 @@ class JsonRpcServiceUnitTest : public testing::Test {
                    mojom::ProviderError expected_error,
                    const std::string& expected_error_message) {
     std::optional<std::string> result;
-    base::RunLoop run_loop;
-    json_rpc_service_->GetCode(
-        address, coin, chain_id,
-        base::BindLambdaForTesting([&](const std::string& bytecode,
-                                       mojom::ProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          EXPECT_EQ(bytecode, expected_bytecode);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<const std::string&, mojom::ProviderError, const std::string&>
+        future;
+    json_rpc_service_->GetCode(address, coin, chain_id, future.GetCallback());
+    auto [bytecode, error, error_message] = future.Take();
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
+    EXPECT_EQ(bytecode, expected_bytecode);
   }
 
   void TestGetERC1155TokenBalance(const std::string& contract,
@@ -1187,18 +1101,14 @@ class JsonRpcServiceUnitTest : public testing::Test {
                                   const std::string& expected_response,
                                   mojom::ProviderError expected_error,
                                   const std::string& expected_error_message) {
-    base::RunLoop run_loop;
+    TestFuture<const std::string&, mojom::ProviderError, const std::string&>
+        future;
     json_rpc_service_->GetERC1155TokenBalance(
-        contract, token_id, account_address, chain_id,
-        base::BindLambdaForTesting([&](const std::string& response,
-                                       mojom::ProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(response, expected_response);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        contract, token_id, account_address, chain_id, future.GetCallback());
+    auto [response, error, error_message] = future.Take();
+    EXPECT_EQ(response, expected_response);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestEthGetLogs(const std::string& chain_id,
@@ -1209,23 +1119,20 @@ class JsonRpcServiceUnitTest : public testing::Test {
                       const std::vector<Log>& expected_logs,
                       mojom::ProviderError expected_error,
                       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
     base::DictValue params;
     params.Set("fromBlock", from_block);
     params.Set("toBlock", to_block);
     params.Set("address", std::move(contract_addresses));
     params.Set("topics", std::move(topics));
-    json_rpc_service_->EthGetLogs(
-        chain_id, std::move(params),
-        base::BindLambdaForTesting(
-            [&](const std::vector<Log>& logs, base::Value rawlogs,
-                mojom::ProviderError error, const std::string& error_message) {
-              EXPECT_EQ(logs, expected_logs);
-              EXPECT_EQ(error, expected_error);
-              EXPECT_EQ(error_message, expected_error_message);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    TestFuture<const std::vector<Log>&, base::Value, mojom::ProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->EthGetLogs(chain_id, std::move(params),
+                                  future.GetCallback());
+    auto [logs, rawlogs, error, error_message] = future.Take();
+    EXPECT_EQ(logs, expected_logs);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetERC20TokenBalances(
@@ -1235,23 +1142,20 @@ class JsonRpcServiceUnitTest : public testing::Test {
       std::vector<mojom::ERC20BalanceResultPtr> expected_results,
       mojom::ProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
+    TestFuture<std::vector<mojom::ERC20BalanceResultPtr>, mojom::ProviderError,
+               const std::string&>
+        future;
     json_rpc_service_->GetERC20TokenBalances(
-        token_contract_addresses, user_address, chain_id,
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::ERC20BalanceResultPtr> results,
-                mojom::ProviderError error, const std::string& error_message) {
-              EXPECT_EQ(results.size(), expected_results.size());
-              for (size_t i = 0; i < results.size(); i++) {
-                EXPECT_EQ(results[i]->contract_address,
-                          expected_results[i]->contract_address);
-                EXPECT_EQ(results[i]->balance, expected_results[i]->balance);
-              }
-              EXPECT_EQ(error, expected_error);
-              EXPECT_EQ(error_message, expected_error_message);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+        token_contract_addresses, user_address, chain_id, future.GetCallback());
+    auto [results, error, error_message] = future.Take();
+    ASSERT_EQ(results.size(), expected_results.size());
+    for (size_t i = 0; i < results.size(); i++) {
+      EXPECT_EQ(results[i]->contract_address,
+                expected_results[i]->contract_address);
+      EXPECT_EQ(results[i]->balance, expected_results[i]->balance);
+    }
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetEthNftStandard(
@@ -1261,18 +1165,15 @@ class JsonRpcServiceUnitTest : public testing::Test {
       const std::optional<std::string>& expected_standard,
       mojom::ProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetEthNftStandard(
-        contract_address, chain_id, interfaces,
-        base::BindLambdaForTesting(
-            [&](const std::optional<std::string>& standard,
-                mojom::ProviderError error, const std::string& error_message) {
-              EXPECT_EQ(standard, expected_standard);
-              EXPECT_EQ(error, expected_error);
-              EXPECT_EQ(error_message, expected_error_message);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    TestFuture<const std::optional<std::string>&, mojom::ProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->GetEthNftStandard(contract_address, chain_id, interfaces,
+                                         future.GetCallback());
+    auto [standard, error, error_message] = future.Take();
+    EXPECT_EQ(standard, expected_standard);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetEthTokenSymbol(const std::string& contract_address,
@@ -1280,18 +1181,14 @@ class JsonRpcServiceUnitTest : public testing::Test {
                              const std::string& expected_symbol,
                              mojom::ProviderError expected_error,
                              const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetEthTokenSymbol(
-        contract_address, chain_id,
-        base::BindLambdaForTesting([&](const std::string& symbol,
-                                       mojom::ProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(symbol, expected_symbol);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<const std::string&, mojom::ProviderError, const std::string&>
+        future;
+    json_rpc_service_->GetEthTokenSymbol(contract_address, chain_id,
+                                         future.GetCallback());
+    auto [symbol, error, error_message] = future.Take();
+    EXPECT_EQ(symbol, expected_symbol);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetEthTokenDecimals(const std::string& contract_address,
@@ -1299,18 +1196,14 @@ class JsonRpcServiceUnitTest : public testing::Test {
                                const std::string& expected_decimals,
                                mojom::ProviderError expected_error,
                                const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetEthTokenDecimals(
-        contract_address, chain_id,
-        base::BindLambdaForTesting([&](const std::string& decimals,
-                                       mojom::ProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(decimals, expected_decimals);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<const std::string&, mojom::ProviderError, const std::string&>
+        future;
+    json_rpc_service_->GetEthTokenDecimals(contract_address, chain_id,
+                                           future.GetCallback());
+    auto [decimals, error, error_message] = future.Take();
+    EXPECT_EQ(decimals, expected_decimals);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetEthTokenInfo(const std::string& contract_address,
@@ -1318,54 +1211,39 @@ class JsonRpcServiceUnitTest : public testing::Test {
                            mojom::BlockchainTokenPtr expected_token,
                            mojom::ProviderError expected_error,
                            const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetEthTokenInfo(
-        contract_address, chain_id,
-        base::BindLambdaForTesting([&](mojom::BlockchainTokenPtr token,
-                                       mojom::ProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(token, expected_token);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<mojom::BlockchainTokenPtr, mojom::ProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->GetEthTokenInfo(contract_address, chain_id,
+                                       future.GetCallback());
+    auto [token, error, error_message] = future.Take();
+    EXPECT_EQ(token, expected_token);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetSolanaBalance(uint64_t expected_balance,
                             mojom::SolanaProviderError expected_error,
                             const std::string& expected_error_message) {
-    base::RunLoop run_loop;
+    TestFuture<uint64_t, mojom::SolanaProviderError, const std::string&> future;
     json_rpc_service_->GetSolanaBalance(
-        "test_public_key", mojom::kSolanaMainnet,
-        base::BindLambdaForTesting([&](uint64_t balance,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(balance, expected_balance);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        "test_public_key", mojom::kSolanaMainnet, future.GetCallback());
+    auto [balance, error, error_message] = future.Take();
+    EXPECT_EQ(balance, expected_balance);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
   void GetFilBlockHeight(const std::string& chain_id,
                          uint64_t expected_height,
                          mojom::FilecoinProviderError expected_error,
                          const std::string& expected_error_message) {
-    bool callback_called = false;
-    base::RunLoop run_loop;
-    json_rpc_service_->GetFilBlockHeight(
-        chain_id, base::BindLambdaForTesting(
-                      [&](uint64_t height, mojom::FilecoinProviderError error,
-                          const std::string& error_message) {
-                        EXPECT_EQ(height, expected_height);
-                        EXPECT_EQ(error, expected_error);
-                        EXPECT_EQ(error_message, expected_error_message);
-                        callback_called = true;
-                        run_loop.Quit();
-                      }));
-    run_loop.Run();
-    EXPECT_TRUE(callback_called);
+    TestFuture<uint64_t, mojom::FilecoinProviderError, const std::string&>
+        future;
+    json_rpc_service_->GetFilBlockHeight(chain_id, future.GetCallback());
+    auto [height, error, error_message] = future.Take();
+    EXPECT_EQ(height, expected_height);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
   void GetFilStateSearchMsgLimited(const std::string& chain_id,
                                    const std::string& cid,
@@ -1373,40 +1251,30 @@ class JsonRpcServiceUnitTest : public testing::Test {
                                    std::optional<int64_t> expected_exit_code,
                                    mojom::FilecoinProviderError expected_error,
                                    const std::string& expected_error_message) {
-    bool callback_called = false;
-    base::RunLoop run_loop;
-    json_rpc_service_->GetFilStateSearchMsgLimited(
-        chain_id, cid, period,
-        base::BindLambdaForTesting([&](std::optional<int64_t> exit_code,
-                                       mojom::FilecoinProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(exit_code, expected_exit_code);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          callback_called = true;
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    EXPECT_TRUE(callback_called);
+    TestFuture<std::optional<int64_t>, mojom::FilecoinProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->GetFilStateSearchMsgLimited(chain_id, cid, period,
+                                                   future.GetCallback());
+    auto [exit_code, error, error_message] = future.Take();
+    EXPECT_EQ(exit_code, expected_exit_code);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
   void GetSendFilecoinTransaction(const std::string& chain_id,
                                   const std::string& signed_tx,
                                   const std::string& expected_cid,
                                   mojom::FilecoinProviderError expected_error,
                                   const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->SendFilecoinTransaction(
-        chain_id, signed_tx,
-        base::BindLambdaForTesting([&](const std::string& cid,
-                                       mojom::FilecoinProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(cid, expected_cid);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<const std::string&, mojom::FilecoinProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->SendFilecoinTransaction(chain_id, signed_tx,
+                                               future.GetCallback());
+    auto [cid, error, error_message] = future.Take();
+    EXPECT_EQ(cid, expected_cid);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
   void TestGetSPLTokenAccountBalance(
       const std::string& expected_amount,
@@ -1414,23 +1282,20 @@ class JsonRpcServiceUnitTest : public testing::Test {
       const std::string& expected_ui_amount_string,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
+    TestFuture<const std::string&, uint8_t, const std::string&,
+               mojom::SolanaProviderError, const std::string&>
+        future;
     json_rpc_service_->GetSPLTokenAccountBalance(
         "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
         "AQoKYV7tYpTrFZN6P5oUufbQKAUr9mNYGe1TTJC9wajM", mojom::kSolanaMainnet,
-        base::BindLambdaForTesting([&](const std::string& amount,
-                                       uint8_t decimals,
-                                       const std::string& ui_amount_string,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(amount, expected_amount);
-          EXPECT_EQ(decimals, expected_decimals);
-          EXPECT_EQ(ui_amount_string, expected_ui_amount_string);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        future.GetCallback());
+    auto [amount, decimals, ui_amount_string, error, error_message] =
+        future.Take();
+    EXPECT_EQ(amount, expected_amount);
+    EXPECT_EQ(decimals, expected_decimals);
+    EXPECT_EQ(ui_amount_string, expected_ui_amount_string);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestSendSolanaTransaction(const std::string& chain_id,
@@ -1438,18 +1303,15 @@ class JsonRpcServiceUnitTest : public testing::Test {
                                  mojom::SolanaProviderError expected_error,
                                  const std::string& expected_error_message,
                                  const std::string& signed_tx = "signed_tx") {
-    base::RunLoop run_loop;
-    json_rpc_service_->SendSolanaTransaction(
-        chain_id, signed_tx, std::nullopt,
-        base::BindLambdaForTesting([&](const std::string& tx_id,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(tx_id, expected_tx_id);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<const std::string&, mojom::SolanaProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->SendSolanaTransaction(chain_id, signed_tx, std::nullopt,
+                                             future.GetCallback());
+    auto [tx_id, error, error_message] = future.Take();
+    EXPECT_EQ(tx_id, expected_tx_id);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestSimulateSolanaTransaction(
@@ -1458,18 +1320,13 @@ class JsonRpcServiceUnitTest : public testing::Test {
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message,
       const std::string& unsigned_tx = "unsigned_tx") {
-    base::RunLoop run_loop;
-    json_rpc_service_->SimulateSolanaTransaction(
-        chain_id, unsigned_tx,
-        base::BindLambdaForTesting([&](uint64_t compute_units,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(compute_units, expected_compute_units);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<uint64_t, mojom::SolanaProviderError, const std::string&> future;
+    json_rpc_service_->SimulateSolanaTransaction(chain_id, unsigned_tx,
+                                                 future.GetCallback());
+    auto [compute_units, error, error_message] = future.Take();
+    EXPECT_EQ(compute_units, expected_compute_units);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetSolanaLatestBlockhash(const std::string& chain_id,
@@ -1477,20 +1334,15 @@ class JsonRpcServiceUnitTest : public testing::Test {
                                     uint64_t expected_last_valid_block_height,
                                     mojom::SolanaProviderError expected_error,
                                     const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetSolanaLatestBlockhash(
-        chain_id,
-        base::BindLambdaForTesting([&](const std::string& hash,
-                                       uint64_t last_valid_block_height,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(hash, expected_hash);
-          EXPECT_EQ(last_valid_block_height, expected_last_valid_block_height);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<const std::string&, uint64_t, mojom::SolanaProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->GetSolanaLatestBlockhash(chain_id, future.GetCallback());
+    auto [hash, last_valid_block_height, error, error_message] = future.Take();
+    EXPECT_EQ(hash, expected_hash);
+    EXPECT_EQ(last_valid_block_height, expected_last_valid_block_height);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetSolanaSignatureStatuses(
@@ -1499,19 +1351,15 @@ class JsonRpcServiceUnitTest : public testing::Test {
       const std::vector<std::optional<SolanaSignatureStatus>>& expected_stats,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetSolanaSignatureStatuses(
-        chain_id, tx_signatures,
-        base::BindLambdaForTesting(
-            [&](const std::vector<std::optional<SolanaSignatureStatus>>& stats,
-                mojom::SolanaProviderError error,
-                const std::string& error_message) {
-              EXPECT_EQ(stats, expected_stats);
-              EXPECT_EQ(error, expected_error);
-              EXPECT_EQ(error_message, expected_error_message);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    TestFuture<const std::vector<std::optional<SolanaSignatureStatus>>&,
+               mojom::SolanaProviderError, const std::string&>
+        future;
+    json_rpc_service_->GetSolanaSignatureStatuses(chain_id, tx_signatures,
+                                                  future.GetCallback());
+    auto [stats, error, error_message] = future.Take();
+    EXPECT_EQ(stats, expected_stats);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetSolanaAccountInfo(
@@ -1519,19 +1367,16 @@ class JsonRpcServiceUnitTest : public testing::Test {
       std::optional<SolanaAccountInfo> expected_account_info,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
+    TestFuture<std::optional<SolanaAccountInfo>, mojom::SolanaProviderError,
+               const std::string&>
+        future;
     json_rpc_service_->GetSolanaAccountInfo(
         chain_id, "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",
-        base::BindLambdaForTesting(
-            [&](std::optional<SolanaAccountInfo> account_info,
-                mojom::SolanaProviderError error,
-                const std::string& error_message) {
-              EXPECT_EQ(account_info, expected_account_info);
-              EXPECT_EQ(error, expected_error);
-              EXPECT_EQ(error_message, expected_error_message);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+        future.GetCallback());
+    auto [account_info, error, error_message] = future.Take();
+    EXPECT_EQ(account_info, expected_account_info);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetSolanaFeeForMessage(const std::string& chain_id,
@@ -1539,36 +1384,25 @@ class JsonRpcServiceUnitTest : public testing::Test {
                                   uint64_t expected_tx_fee,
                                   mojom::SolanaProviderError expected_error,
                                   const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetSolanaFeeForMessage(
-        chain_id, message,
-        base::BindLambdaForTesting([&](uint64_t tx_fee,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(tx_fee, expected_tx_fee);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<uint64_t, mojom::SolanaProviderError, const std::string&> future;
+    json_rpc_service_->GetSolanaFeeForMessage(chain_id, message,
+                                              future.GetCallback());
+    auto [tx_fee, error, error_message] = future.Take();
+    EXPECT_EQ(tx_fee, expected_tx_fee);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetSolanaBlockHeight(const std::string& chain_id,
                                 uint64_t expected_block_height,
                                 mojom::SolanaProviderError expected_error,
                                 const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetSolanaBlockHeight(
-        chain_id,
-        base::BindLambdaForTesting([&](uint64_t block_height,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(block_height, expected_block_height);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<uint64_t, mojom::SolanaProviderError, const std::string&> future;
+    json_rpc_service_->GetSolanaBlockHeight(chain_id, future.GetCallback());
+    auto [block_height, error, error_message] = future.Take();
+    EXPECT_EQ(block_height, expected_block_height);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetSolanaTokenAccountsByOwner(
@@ -1577,37 +1411,28 @@ class JsonRpcServiceUnitTest : public testing::Test {
       const std::vector<SolanaAccountInfo>& expected_token_accounts,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetSolanaTokenAccountsByOwner(
-        solana_address, chain_id,
-        base::BindLambdaForTesting(
-            [&](std::vector<SolanaAccountInfo> token_accounts,
-                mojom::SolanaProviderError error,
-                const std::string& error_message) {
-              EXPECT_EQ(token_accounts, expected_token_accounts);
-              EXPECT_EQ(error, expected_error);
-              EXPECT_EQ(error_message, expected_error_message);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    TestFuture<std::vector<SolanaAccountInfo>, mojom::SolanaProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->GetSolanaTokenAccountsByOwner(solana_address, chain_id,
+                                                     future.GetCallback());
+    auto [token_accounts, error, error_message] = future.Take();
+    EXPECT_EQ(token_accounts, expected_token_accounts);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestIsSolanaBlockhashValid(bool expected_is_valid,
                                   mojom::SolanaProviderError expected_error,
                                   const std::string& expected_error_message) {
-    base::RunLoop run_loop;
+    TestFuture<bool, mojom::SolanaProviderError, const std::string&> future;
     json_rpc_service_->IsSolanaBlockhashValid(
         mojom::kSolanaMainnet, "J7rBdM6AecPDEZp8aPq5iPSNKVkU5Q76F3oAV4eW5wsW",
-        std::nullopt,
-        base::BindLambdaForTesting([&](bool is_valid,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(is_valid, expected_is_valid);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        std::nullopt, future.GetCallback());
+    auto [is_valid, error, error_message] = future.Take();
+    EXPECT_EQ(is_valid, expected_is_valid);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetSPLTokenBalances(
@@ -1616,26 +1441,21 @@ class JsonRpcServiceUnitTest : public testing::Test {
       std::vector<mojom::SPLTokenAmountPtr> expected_results,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetSPLTokenBalances(
-        pubkey, chain_id,
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::SPLTokenAmountPtr> results,
-                mojom::SolanaProviderError error,
-                const std::string& error_message) {
-              EXPECT_EQ(results.size(), expected_results.size());
-              for (size_t i = 0; i < results.size(); i++) {
-                EXPECT_EQ(results[i]->mint, expected_results[i]->mint);
-                EXPECT_EQ(results[i]->amount, expected_results[i]->amount);
-                EXPECT_EQ(results[i]->decimals, expected_results[i]->decimals);
-                EXPECT_EQ(results[i]->ui_amount,
-                          expected_results[i]->ui_amount);
-              }
-              EXPECT_EQ(error, expected_error);
-              EXPECT_EQ(error_message, expected_error_message);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    TestFuture<std::vector<mojom::SPLTokenAmountPtr>,
+               mojom::SolanaProviderError, const std::string&>
+        future;
+    json_rpc_service_->GetSPLTokenBalances(pubkey, chain_id,
+                                           future.GetCallback());
+    auto [results, error, error_message] = future.Take();
+    ASSERT_EQ(results.size(), expected_results.size());
+    for (size_t i = 0; i < results.size(); i++) {
+      EXPECT_EQ(results[i]->mint, expected_results[i]->mint);
+      EXPECT_EQ(results[i]->amount, expected_results[i]->amount);
+      EXPECT_EQ(results[i]->decimals, expected_results[i]->decimals);
+      EXPECT_EQ(results[i]->ui_amount, expected_results[i]->ui_amount);
+    }
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetSPLTokenProgramByMint(const base::Location& location,
@@ -1645,18 +1465,15 @@ class JsonRpcServiceUnitTest : public testing::Test {
                                     mojom::SolanaProviderError expected_error,
                                     const std::string& expected_error_message) {
     SCOPED_TRACE(testing::Message() << location.ToString());
-    base::RunLoop run_loop;
-    json_rpc_service_->GetSPLTokenProgramByMint(
-        chain_id, mint,
-        base::BindLambdaForTesting([&](mojom::SPLTokenProgram program,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(program, expected_program);
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    TestFuture<mojom::SPLTokenProgram, mojom::SolanaProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->GetSPLTokenProgramByMint(chain_id, mint,
+                                                future.GetCallback());
+    auto [program, error, error_message] = future.Take();
+    EXPECT_EQ(program, expected_program);
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetRecentSolanaPrioritizationFees(
@@ -1664,19 +1481,15 @@ class JsonRpcServiceUnitTest : public testing::Test {
       const std::vector<std::pair<uint64_t, uint64_t>>& expected_recent_fees,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetRecentSolanaPrioritizationFees(
-        chain_id,
-        base::BindLambdaForTesting(
-            [&](std::vector<std::pair<uint64_t, uint64_t>>& recent_fees,
-                mojom::SolanaProviderError error,
-                const std::string& error_message) {
-              EXPECT_EQ(error, expected_error);
-              EXPECT_EQ(error_message, expected_error_message);
-              EXPECT_EQ(expected_recent_fees, recent_fees);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    TestFuture<std::vector<std::pair<uint64_t, uint64_t>>&,
+               mojom::SolanaProviderError, const std::string&>
+        future;
+    json_rpc_service_->GetRecentSolanaPrioritizationFees(chain_id,
+                                                         future.GetCallback());
+    auto [recent_fees, error, error_message] = future.Take();
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
+    EXPECT_EQ(expected_recent_fees, recent_fees);
   }
 
   void GetFilEstimateGas(const std::string& chain_id,
@@ -1687,23 +1500,19 @@ class JsonRpcServiceUnitTest : public testing::Test {
                          const std::string& expected_gas_fee_cap,
                          int64_t expected_gas_limit,
                          mojom::FilecoinProviderError expected_error) {
-    base::RunLoop loop;
-    json_rpc_service_->GetFilEstimateGas(
-        chain_id, from, to, "", "", 0, 0, "", value,
-        base::BindLambdaForTesting(
-            [&](const std::string& gas_premium, const std::string& gas_fee_cap,
-                int64_t gas_limit, mojom::FilecoinProviderError error,
-                const std::string& error_message) {
-              EXPECT_EQ(gas_premium, expected_gas_premium);
-              EXPECT_EQ(gas_fee_cap, expected_gas_fee_cap);
-              EXPECT_EQ(gas_limit, expected_gas_limit);
-              EXPECT_EQ(error, expected_error);
-              bool success =
-                  mojom::FilecoinProviderError::kSuccess == expected_error;
-              EXPECT_EQ(error_message.empty(), success);
-              loop.Quit();
-            }));
-    loop.Run();
+    TestFuture<const std::string&, const std::string&, int64_t,
+               mojom::FilecoinProviderError, const std::string&>
+        future;
+    json_rpc_service_->GetFilEstimateGas(chain_id, from, to, "", "", 0, 0, "",
+                                         value, future.GetCallback());
+    auto [gas_premium, gas_fee_cap, gas_limit, error, error_message] =
+        future.Take();
+    EXPECT_EQ(gas_premium, expected_gas_premium);
+    EXPECT_EQ(gas_fee_cap, expected_gas_fee_cap);
+    EXPECT_EQ(gas_limit, expected_gas_limit);
+    EXPECT_EQ(error, expected_error);
+    bool success = mojom::FilecoinProviderError::kSuccess == expected_error;
+    EXPECT_EQ(error_message.empty(), success);
   }
 
   void AddEthereumChainForOrigin(mojom::NetworkInfoPtr chain,
@@ -1718,42 +1527,41 @@ class JsonRpcServiceUnitTest : public testing::Test {
       std::vector<mojom::NftIdentifierPtr> nft_identifiers,
       std::vector<mojom::NftMetadataPtr> expected_metadatas,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    json_rpc_service_->GetNftMetadatas(
-        std::move(nft_identifiers),
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::NftMetadataPtr> metadatas,
-                const std::string& error_message) {
-              EXPECT_EQ(metadatas, expected_metadatas);
-              EXPECT_EQ(error_message, expected_error_message);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    TestFuture<std::vector<mojom::NftMetadataPtr>, const std::string&> future;
+    json_rpc_service_->GetNftMetadatas(std::move(nft_identifiers),
+                                       future.GetCallback());
+    auto [metadatas, error_message] = future.Take();
+    EXPECT_EQ(metadatas, expected_metadatas);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
   void TestGetNftBalances(const std::string& wallet_address,
                           std::vector<mojom::NftIdentifierPtr> nft_identifiers,
                           const std::vector<uint64_t>& expected_balances,
                           const std::string& expected_error_message) {
-    base::RunLoop run_loop;
+    TestFuture<const std::vector<uint64_t>&, const std::string&> future;
     json_rpc_service_->GetNftBalances(
-        wallet_address, std::move(nft_identifiers),
-        base::BindLambdaForTesting([&](const std::vector<uint64_t>& balances,
-                                       const std::string& error_message) {
-          EXPECT_EQ(balances, expected_balances);
-          EXPECT_EQ(error_message, expected_error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        wallet_address, std::move(nft_identifiers), future.GetCallback());
+    auto [balances, error_message] = future.Take();
+    EXPECT_EQ(balances, expected_balances);
+    EXPECT_EQ(error_message, expected_error_message);
   }
 
+  // Action for a MockCallback expectation that signals WaitAndVerify().
+  auto CallbackSignal() {
+    return [this] { callback_signal_.SetValue(); };
+  }
+
+  // Waits for the mock callback whose expectation uses CallbackSignal() to be
+  // called, then verifies its expectations.
   template <class T>
   void WaitAndVerify(base::MockCallback<T>* callback) {
-    task_environment_.RunUntilIdle();
+    ASSERT_TRUE(callback_signal_.WaitAndClear());
     testing::Mock::VerifyAndClearExpectations(callback);
   }
 
  protected:
+  base::test::TestFuture<void> callback_signal_;
   std::unique_ptr<NetworkManager> network_manager_;
   std::unique_ptr<JsonRpcService> json_rpc_service_;
   network::TestURLLoaderFactory url_loader_factory_;
@@ -1859,10 +1667,27 @@ TEST_F(JsonRpcServiceUnitTest, SetCustomNetwork) {
             GetActiveEndpointUrl(chain1));
 }
 
-TEST_F(JsonRpcServiceUnitTest, GetAllNetworks) {
+class JsonRpcServiceNetworksTest
+    : public JsonRpcServiceUnitTest,
+      public testing::WithParamInterface<std::tuple<bool, bool>> {
+ public:
+  JsonRpcServiceNetworksTest() {
+    const auto [cardano, polkadot] = GetParam();
+    feature_list_.InitWithFeatureStates({
+        {features::kBraveWalletBitcoinFeature, true},
+        {features::kBraveWalletZCashFeature, true},
+        {features::kBraveWalletCardanoFeature, cardano},
+        {features::kBraveWalletPolkadotFeature, polkadot},
+    });
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+TEST_P(JsonRpcServiceNetworksTest, GetAllNetworks) {
+  const auto [cardano, polkadot] = GetParam();
   std::vector<base::DictValue> values;
-  const auto& origin_a = url::Origin::Create(GURL("https://a.com"));
-  const auto& origin_b = url::Origin::Create(GURL("https://b.com"));
   mojom::NetworkInfo chain1 = GetTestNetworkInfo1();
   values.push_back(NetworkInfoToValue(chain1));
 
@@ -1872,106 +1697,189 @@ TEST_F(JsonRpcServiceUnitTest, GetAllNetworks) {
 
   std::vector<mojom::NetworkInfoPtr> expected_chains =
       network_manager_->GetAllChains();
-  bool callback_is_called = false;
-  json_rpc_service_->GetAllNetworks(base::BindLambdaForTesting(
-      [&callback_is_called,
-       &expected_chains](std::vector<mojom::NetworkInfoPtr> chains) {
-        EXPECT_EQ(expected_chains.size(), chains.size());
+  TestFuture<mojom::AllNetworksPtr> future;
+  json_rpc_service_->GetAllNetworks(future.GetCallback());
+  mojom::AllNetworksPtr all_networks = future.Take();
 
-        for (size_t i = 0; i < chains.size(); i++) {
-          ASSERT_TRUE(chains.at(i).Equals(expected_chains.at(i)));
-        }
-        callback_is_called = true;
-      }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_is_called);
+  EXPECT_EQ(all_networks->networks, expected_chains);
+
+  std::vector<std::string> all_chain_ids;
+  for (const auto& network : all_networks->networks) {
+    all_chain_ids.push_back(network->chain_id);
+  }
+  std::vector<std::string> expected_chain_ids{
+      mojom::kMainnetChainId,
+      mojom::kBaseMainnetChainId,
+      mojom::kPolygonMainnetChainId,
+      mojom::kBnbSmartChainMainnetChainId,
+      mojom::kOptimismMainnetChainId,
+      mojom::kAvalancheMainnetChainId,
+      mojom::kFilecoinEthereumMainnetChainId,
+      mojom::kNeonEVMMainnetChainId,
+      mojom::kSepoliaChainId,
+      mojom::kFilecoinEthereumTestnetChainId,
+      chain1.chain_id,
+      chain2.chain_id,
+      mojom::kSolanaMainnet,
+      mojom::kSolanaTestnet,
+      mojom::kSolanaDevnet,
+      mojom::kFilecoinMainnet,
+      mojom::kFilecoinTestnet,
+      mojom::kBitcoinMainnet,
+      mojom::kBitcoinTestnet,
+      mojom::kZCashMainnet,
+      mojom::kZCashTestnet,
+  };
+  if (cardano) {
+    expected_chain_ids.push_back(mojom::kCardanoMainnet);
+    expected_chain_ids.push_back(mojom::kCardanoTestnet);
+  }
+  if (polkadot) {
+    base::Extend(expected_chain_ids,
+                 {mojom::kPolkadotMainnet, mojom::kPolkadotMainnetAssetHub,
+                  mojom::kPolkadotTestnet, mojom::kPolkadotTestnetAssetHub,
+                  mojom::kPolkadotPaseoAssetHub});
+  }
+  EXPECT_THAT(all_chain_ids, ElementsAreArray(expected_chain_ids));
+
+  EXPECT_THAT(all_networks->custom_chain_ids,
+              ElementsAreArray({chain1.chain_id, chain2.chain_id}));
+
+  // Testnets of all coins are hidden by default.
+  std::vector<std::string> expected_hidden_chain_ids{
+      mojom::kSepoliaChainId,  //
+      mojom::kFilecoinEthereumTestnetChainId,
+      mojom::kSolanaDevnet,
+      mojom::kSolanaTestnet,
+      mojom::kFilecoinTestnet,
+      mojom::kBitcoinTestnet,
+      mojom::kZCashTestnet,
+  };
+  if (cardano) {
+    expected_hidden_chain_ids.push_back(mojom::kCardanoTestnet);
+  }
+  if (polkadot) {
+    base::Extend(expected_hidden_chain_ids,
+                 {mojom::kPolkadotTestnet, mojom::kPolkadotTestnetAssetHub,
+                  mojom::kPolkadotPaseoAssetHub});
+  }
+  EXPECT_THAT(all_networks->hidden_chain_ids,
+              ElementsAreArray(expected_hidden_chain_ids));
+
+  EXPECT_THAT(all_networks->ankr_chain_ids,
+              ElementsAreArray({
+                  mojom::kMainnetChainId,
+                  mojom::kBaseMainnetChainId,
+                  mojom::kPolygonMainnetChainId,
+                  mojom::kBnbSmartChainMainnetChainId,
+                  mojom::kOptimismMainnetChainId,
+                  mojom::kAvalancheMainnetChainId,
+              }));
+
+  std::vector<std::string> expected_swap_chain_ids{
+      mojom::kMainnetChainId,
+      mojom::kBaseMainnetChainId,
+      mojom::kPolygonMainnetChainId,
+      mojom::kBnbSmartChainMainnetChainId,
+      mojom::kOptimismMainnetChainId,
+      mojom::kAvalancheMainnetChainId,
+      mojom::kFilecoinEthereumMainnetChainId,
+      mojom::kSolanaMainnet,
+      mojom::kBitcoinMainnet,
+      mojom::kZCashMainnet,
+  };
+  if (cardano) {
+    expected_swap_chain_ids.push_back(mojom::kCardanoMainnet);
+  }
+  EXPECT_THAT(all_networks->swap_chain_ids,
+              ElementsAreArray(expected_swap_chain_ids));
 }
 
-TEST_F(JsonRpcServiceUnitTest, GetCustomNetworks) {
-  base::MockCallback<mojom::JsonRpcService::GetCustomNetworksCallback> callback;
-  std::vector<base::DictValue> values;
-  mojom::NetworkInfo chain1 = GetTestNetworkInfo1(mojom::kMainnetChainId);
-  values.push_back(NetworkInfoToValue(chain1));
-
-  mojom::NetworkInfo chain2 = GetTestNetworkInfo1("0x123456");
-  values.push_back(NetworkInfoToValue(chain2));
-  EXPECT_CALL(callback, Run(ElementsAreArray(std::vector<std::string>{})));
-  json_rpc_service_->GetCustomNetworks(mojom::CoinType::ETH, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
-  UpdateCustomNetworks(prefs(), &values);
-
-  EXPECT_CALL(callback, Run(ElementsAreArray({"0x1", "0x123456"})));
-  json_rpc_service_->GetCustomNetworks(mojom::CoinType::ETH, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
-}
-
-TEST_F(JsonRpcServiceUnitTest, GetKnownNetworks) {
-  base::MockCallback<mojom::JsonRpcService::GetKnownNetworksCallback> callback;
-  std::vector<base::DictValue> values;
-  mojom::NetworkInfo chain1 = GetTestNetworkInfo1(mojom::kMainnetChainId);
-  values.push_back(NetworkInfoToValue(chain1));
-  UpdateCustomNetworks(prefs(), &values);
-
-  EXPECT_CALL(callback,
-              Run(ElementsAreArray({"0x1", "0x2105", "0x89", "0x38", "0xa",
-                                    "0xa86a", "0x13a", "0xe9ac0d6", "0xaa36a7",
-                                    "0x4cb2f", "0x539"})));
-  json_rpc_service_->GetKnownNetworks(mojom::CoinType::ETH, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
-}
+INSTANTIATE_TEST_SUITE_P(,
+                         JsonRpcServiceNetworksTest,
+                         testing::Combine(testing::Bool(), testing::Bool()));
 
 TEST_F(JsonRpcServiceUnitTest, GetHiddenNetworks) {
-  base::MockCallback<mojom::JsonRpcService::GetHiddenNetworksCallback> callback;
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitWithFeatures(
+      {features::kBraveWalletBitcoinFeature, features::kBraveWalletZCashFeature,
+       features::kBraveWalletCardanoFeature,
+       features::kBraveWalletPolkadotFeature},
+      {});
+
+  TestFuture<mojom::AllNetworksPtr> all_networks_future;
+  TestFuture<bool> bool_future;
+
+  const std::vector<std::string_view> k_other_hidden = {
+      mojom::kSolanaDevnet,         mojom::kSolanaTestnet,
+      mojom::kFilecoinTestnet,      mojom::kBitcoinTestnet,
+      mojom::kZCashTestnet,         mojom::kCardanoTestnet,
+      mojom::kPolkadotTestnet,      mojom::kPolkadotTestnetAssetHub,
+      mojom::kPolkadotPaseoAssetHub};
+  auto expected_hidden =
+      [&k_other_hidden](std::vector<std::string_view> eth_hidden) {
+        base::Extend(eth_hidden, k_other_hidden);
+        return eth_hidden;
+      };
 
   // Test networks are hidden by default.
-  // kLocalhostChainId is active so not listed as hidden.
-  EXPECT_CALL(callback,
-              Run(ElementsAreArray({mojom::kSepoliaChainId,
-                                    mojom::kFilecoinEthereumTestnetChainId})));
-  json_rpc_service_->GetHiddenNetworks(mojom::CoinType::ETH, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  json_rpc_service_->GetAllNetworks(all_networks_future.GetCallback());
+  EXPECT_THAT(
+      all_networks_future.Take()->hidden_chain_ids,
+      ElementsAreArray(expected_hidden(
+          {mojom::kSepoliaChainId, mojom::kFilecoinEthereumTestnetChainId})));
 
   // Remove network hidden by default.
-  network_manager_->RemoveHiddenNetwork(mojom::CoinType::ETH,
-                                        mojom::kSepoliaChainId);
-  EXPECT_CALL(callback,
-              Run(ElementsAreArray({mojom::kFilecoinEthereumTestnetChainId})));
-  json_rpc_service_->GetHiddenNetworks(mojom::CoinType::ETH, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  json_rpc_service_->RemoveHiddenNetwork(
+      mojom::CoinType::ETH, mojom::kSepoliaChainId, bool_future.GetCallback());
+  EXPECT_TRUE(bool_future.Take());
+  json_rpc_service_->GetAllNetworks(all_networks_future.GetCallback());
+  EXPECT_THAT(all_networks_future.Take()->hidden_chain_ids,
+              ElementsAreArray(
+                  expected_hidden({mojom::kFilecoinEthereumTestnetChainId})));
 
   // Making custom network hidden.
-  network_manager_->AddHiddenNetwork(mojom::CoinType::ETH, "0x123");
-  EXPECT_CALL(
-      callback,
-      Run(ElementsAreArray({mojom::kFilecoinEthereumTestnetChainId, "0x123"})));
-  json_rpc_service_->GetHiddenNetworks(mojom::CoinType::ETH, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  json_rpc_service_->AddHiddenNetwork(mojom::CoinType::ETH, "0x123",
+                                      bool_future.GetCallback());
+  EXPECT_TRUE(bool_future.Take());
+  json_rpc_service_->GetAllNetworks(all_networks_future.GetCallback());
+  EXPECT_THAT(all_networks_future.Take()->hidden_chain_ids,
+              ElementsAreArray(expected_hidden(
+                  {mojom::kFilecoinEthereumTestnetChainId, "0x123"})));
 
   // Making custom network visible.
-  network_manager_->RemoveHiddenNetwork(mojom::CoinType::ETH, "0x123");
-  EXPECT_CALL(callback,
-              Run(ElementsAreArray({mojom::kFilecoinEthereumTestnetChainId})));
-  json_rpc_service_->GetHiddenNetworks(mojom::CoinType::ETH, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  json_rpc_service_->RemoveHiddenNetwork(mojom::CoinType::ETH, "0x123",
+                                         bool_future.GetCallback());
+  EXPECT_TRUE(bool_future.Take());
+  json_rpc_service_->GetAllNetworks(all_networks_future.GetCallback());
+  EXPECT_THAT(all_networks_future.Take()->hidden_chain_ids,
+              ElementsAreArray(
+                  expected_hidden({mojom::kFilecoinEthereumTestnetChainId})));
 
-  // Change active network so kLocalhostChainId becomes hidden.
+  // Change active network so kFilecoinEthereumTestnetChainId so it is not
+  // hidden.
+  SetNetwork(mojom::kFilecoinEthereumTestnetChainId, mojom::CoinType::ETH,
+             std::nullopt);
+  json_rpc_service_->GetAllNetworks(all_networks_future.GetCallback());
+  EXPECT_THAT(all_networks_future.Take()->hidden_chain_ids,
+              ElementsAreArray(expected_hidden({})));
+
+  // Change active network to Mainnet so kFilecoinEthereumTestnetChainId becomes
+  // hidden.
   SetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH, std::nullopt);
-  EXPECT_CALL(callback,
-              Run(ElementsAreArray({mojom::kLocalhostChainId,
-                                    mojom::kFilecoinEthereumTestnetChainId})));
-  json_rpc_service_->GetHiddenNetworks(mojom::CoinType::ETH, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  json_rpc_service_->GetAllNetworks(all_networks_future.GetCallback());
+  EXPECT_THAT(all_networks_future.Take()->hidden_chain_ids,
+              ElementsAreArray(
+                  expected_hidden({mojom::kFilecoinEthereumTestnetChainId})));
 
   // Remove all hidden networks.
-  network_manager_->RemoveHiddenNetwork(mojom::CoinType::ETH,
-                                        mojom::kSepoliaChainId);
-  network_manager_->RemoveHiddenNetwork(mojom::CoinType::ETH,
-                                        mojom::kLocalhostChainId);
-  network_manager_->RemoveHiddenNetwork(mojom::CoinType::ETH,
-                                        mojom::kFilecoinEthereumTestnetChainId);
-  EXPECT_CALL(callback, Run(ElementsAreArray<std::string>({})));
-  json_rpc_service_->GetHiddenNetworks(mojom::CoinType::ETH, callback.Get());
-  testing::Mock::VerifyAndClearExpectations(&callback);
+  json_rpc_service_->RemoveHiddenNetwork(mojom::CoinType::ETH,
+                                         mojom::kFilecoinEthereumTestnetChainId,
+                                         bool_future.GetCallback());
+  EXPECT_TRUE(bool_future.Take());
+  json_rpc_service_->GetAllNetworks(all_networks_future.GetCallback());
+  EXPECT_THAT(all_networks_future.Take()->hidden_chain_ids,
+              ElementsAreArray(expected_hidden({})));
 }
 
 TEST_F(JsonRpcServiceUnitTest, AddEthereumChainApproved) {
@@ -2005,7 +1913,7 @@ TEST_F(JsonRpcServiceUnitTest, AddEthereumChainApproved) {
             ASSERT_TRUE(error_message.empty());
             callback_is_called = true;
           }));
-  task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_is_called; }));
 
   EXPECT_THAT(GetAllUserAssets(prefs()),
               Contains(Eq(std::ref(expected_token))));
@@ -2023,12 +1931,10 @@ TEST_F(JsonRpcServiceUnitTest, AddEthereumChainApproved) {
         ASSERT_FALSE(error_message.empty());
         failed_callback_is_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(failed_callback_is_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return failed_callback_is_called; }));
 
   json_rpc_service_->AddEthereumChainRequestCompleted("0x111", true);
 
-  ASSERT_TRUE(callback_is_called);
   ASSERT_TRUE(network_manager_->GetNetworkURL("0x111", mojom::CoinType::ETH)
                   .is_valid());
 
@@ -2125,10 +2031,11 @@ TEST_F(JsonRpcServiceUnitTest, AddChain) {
     SetEthChainIdInterceptor(GetActiveEndpointUrl(chain), chain.chain_id);
 
     base::MockCallback<mojom::JsonRpcService::AddChainCallback> callback;
-    EXPECT_CALL(callback, Run("0x111", mojom::ProviderError::kSuccess, ""));
+    EXPECT_CALL(callback, Run("0x111", mojom::ProviderError::kSuccess, ""))
+        .WillOnce(CallbackSignal());
 
     json_rpc_service_->AddChain(chain.Clone(), callback.Get());
-    task_environment_.RunUntilIdle();
+    WaitAndVerify(&callback);
     EXPECT_EQ(GURL("https://url1.com"),
               network_manager_->GetChain("0x111", mojom::CoinType::ETH)
                   ->rpc_endpoints[0]);
@@ -2143,7 +2050,8 @@ TEST_F(JsonRpcServiceUnitTest, AddChain) {
                               mojom::ProviderError::kSuccess, ""));
 
     json_rpc_service_->AddChain(chain.Clone(), callback.Get());
-    // No need to RunUntilIdle, callback is resolved synchronously.
+    // AddChain runs the callback before returning (no network request); the
+    // expectation is verified when |callback| is destroyed.
     EXPECT_EQ(GURL("https://url1.com"),
               network_manager_
                   ->GetChain(mojom::kFilecoinTestnet, mojom::CoinType::FIL)
@@ -2161,7 +2069,8 @@ TEST_F(JsonRpcServiceUnitTest, AddChain) {
                     l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
 
     json_rpc_service_->AddChain(chain.Clone(), callback.Get());
-    // No need to RunUntilIdle, callback is resolved synchronously.
+    // AddChain runs the callback before returning (no network request); the
+    // expectation is verified when |callback| is destroyed.
   }
 
   {
@@ -2173,7 +2082,8 @@ TEST_F(JsonRpcServiceUnitTest, AddChain) {
                 Run(mojom::kSolanaMainnet, mojom::ProviderError::kSuccess, ""));
 
     json_rpc_service_->AddChain(chain.Clone(), callback.Get());
-    // No need to RunUntilIdle, callback is resolved synchronously.
+    // AddChain runs the callback before returning (no network request); the
+    // expectation is verified when |callback| is destroyed.
     EXPECT_EQ(
         GURL("https://url1.com"),
         network_manager_->GetChain(mojom::kSolanaMainnet, mojom::CoinType::SOL)
@@ -2191,7 +2101,8 @@ TEST_F(JsonRpcServiceUnitTest, AddChain) {
                     l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
 
     json_rpc_service_->AddChain(chain.Clone(), callback.Get());
-    // No need to RunUntilIdle, callback is resolved synchronously.
+    // AddChain runs the callback before returning (no network request); the
+    // expectation is verified when |callback| is destroyed.
   }
 
   // HTTP localhost URL is okay.
@@ -2203,11 +2114,12 @@ TEST_F(JsonRpcServiceUnitTest, AddChain) {
     SetEthChainIdInterceptor(GetActiveEndpointUrl(chain), chain.chain_id);
 
     base::MockCallback<mojom::JsonRpcService::AddChainCallback> callback;
-    EXPECT_CALL(callback, Run("0x3344", mojom::ProviderError::kSuccess, ""));
+    EXPECT_CALL(callback, Run("0x3344", mojom::ProviderError::kSuccess, ""))
+        .WillOnce(CallbackSignal());
 
     chain.rpc_endpoints.push_back(GURL("http://localhost:8545"));
     json_rpc_service_->AddChain(chain.Clone(), callback.Get());
-    task_environment_.RunUntilIdle();
+    WaitAndVerify(&callback);
     EXPECT_THAT(network_manager_->GetChain("0x3344", mojom::CoinType::ETH)
                     ->rpc_endpoints,
                 ElementsAreArray(
@@ -2228,7 +2140,8 @@ TEST_F(JsonRpcServiceUnitTest, AddChain) {
             l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_ADD_CHAIN_INVALID_URL)));
 
     json_rpc_service_->AddChain(chain.Clone(), callback.Get());
-    // No need to RunUntilIdle, callback is resolved synchronously.
+    // AddChain runs the callback before returning (no network request); the
+    // expectation is verified when |callback| is destroyed.
   }
 }
 
@@ -2252,8 +2165,7 @@ TEST_F(JsonRpcServiceUnitTest, AddEthereumChainError) {
             ASSERT_TRUE(error_message.empty());
             callback_is_called = true;
           }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_is_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_is_called; }));
 
   // Add a same chain.
   bool third_callback_is_called = false;
@@ -2270,8 +2182,7 @@ TEST_F(JsonRpcServiceUnitTest, AddEthereumChainError) {
                                      IDS_SETTINGS_WALLET_NETWORKS_EXISTS));
         third_callback_is_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(third_callback_is_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return third_callback_is_called; }));
 
   // new chain, not valid rpc url
   mojom::NetworkInfo chain4("0x444", "chain_name4", {"https://url4.com"},
@@ -2297,8 +2208,7 @@ TEST_F(JsonRpcServiceUnitTest, AddEthereumChainError) {
                           base::ASCIIToUTF16(network_url.spec())));
             fourth_callback_is_called = true;
           }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(fourth_callback_is_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return fourth_callback_is_called; }));
 
   // new chain, broken validation response
   mojom::NetworkInfo chain5("0x444", "chain_name5", {"https://url5.com"},
@@ -2324,8 +2234,7 @@ TEST_F(JsonRpcServiceUnitTest, AddEthereumChainError) {
                           base::ASCIIToUTF16(GURL(network_url).spec())));
             fifth_callback_is_called = true;
           }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(fifth_callback_is_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return fifth_callback_is_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, AddEthereumChainForOriginError) {
@@ -2417,15 +2326,14 @@ TEST_F(JsonRpcServiceUnitTest, Request) {
   std::string result = "\"0xb539d5\"";
   std::string expected_response =
       "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":" + result + "}";
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH),
+  SetInterceptor(GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH),
                  "eth_blockNumber", "true", expected_response);
   json_rpc_service_->Request(
-      mojom::kLocalhostChainId,
+      mojom::kMainnetChainId,
       *ParseJsonRpcRequest(base::test::ParseJson(request)),
       base::BindOnce(&OnRequestResponse, &callback_called, true /* success */,
                      result));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   request =
@@ -2435,25 +2343,23 @@ TEST_F(JsonRpcServiceUnitTest, Request) {
   result = "\"0xb539d5\"";
   expected_response =
       "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":" + result + "}";
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH),
+  SetInterceptor(GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH),
                  "eth_getBlockByNumber", "0x5BAD55,true", expected_response);
   json_rpc_service_->Request(
-      mojom::kLocalhostChainId,
+      mojom::kMainnetChainId,
       *ParseJsonRpcRequest(base::test::ParseJson(request)),
       base::BindOnce(&OnRequestResponse, &callback_called, true /* success */,
                      result));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
   json_rpc_service_->Request(
-      mojom::kLocalhostChainId,
+      mojom::kMainnetChainId,
       *ParseJsonRpcRequest(base::test::ParseJson(request)),
       base::BindOnce(&OnRequestResponse, &callback_called, false /* success */,
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, Request_BadHeaderValues) {
@@ -2468,15 +2374,14 @@ TEST_F(JsonRpcServiceUnitTest, Request_BadHeaderValues) {
             "code": -32601,
             "message": "unsupported method"
           }})";
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH), "",
+  SetInterceptor(GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH), "",
                  "", mock_response);
   bool callback_called = false;
   json_rpc_service_->Request(
-      mojom::kLocalhostChainId,
+      mojom::kMainnetChainId,
       *ParseJsonRpcRequest(base::test::ParseJson(request)),
       base::BindOnce(&OnRequestResponse, &callback_called, false, ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetCode) {
@@ -2513,7 +2418,7 @@ TEST_F(JsonRpcServiceUnitTest, GetCode) {
                  "eth_getCode", "",
                  "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x\"}");
   TestGetCode("0x0d8775f648430679a709e98d2b0cb6250d2887ef",
-              mojom::CoinType::SOL, mojom::kLocalhostChainId, "",
+              mojom::CoinType::SOL, mojom::kMainnetChainId, "",
               mojom::ProviderError::kInvalidParams,
               l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS));
 }
@@ -2528,8 +2433,7 @@ TEST_F(JsonRpcServiceUnitTest, GetBalance) {
       mojom::kMainnetChainId,
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "", "0xb539d5"));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
@@ -2539,8 +2443,7 @@ TEST_F(JsonRpcServiceUnitTest, GetBalance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kInternalError,
                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetInvalidJsonInterceptor();
@@ -2550,8 +2453,7 @@ TEST_F(JsonRpcServiceUnitTest, GetBalance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kParsingError,
                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   json_rpc_service_->GetBalance(
@@ -2560,8 +2462,7 @@ TEST_F(JsonRpcServiceUnitTest, GetBalance) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetLimitExceededJsonErrorResponse();
@@ -2571,8 +2472,7 @@ TEST_F(JsonRpcServiceUnitTest, GetBalance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kLimitExceeded,
                      "Request exceeds defined limit", ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   std::string json = R"({"jsonrpc":"2.0","id":1,"result":"100000"})";
@@ -2582,8 +2482,7 @@ TEST_F(JsonRpcServiceUnitTest, GetBalance) {
       "addr", mojom::CoinType::FIL, mojom::kFilecoinMainnet,
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "", "100000"));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetInterceptor(GetNetwork(mojom::kFilecoinTestnet, mojom::CoinType::FIL),
@@ -2592,8 +2491,7 @@ TEST_F(JsonRpcServiceUnitTest, GetBalance) {
       "addr", mojom::CoinType::FIL, mojom::kFilecoinTestnet,
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "", "100000"));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetFeeHistory) {
@@ -2621,102 +2519,74 @@ TEST_F(JsonRpcServiceUnitTest, GetFeeHistory) {
         }
       })";
 
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH),
+  SetInterceptor(GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH),
                  "eth_feeHistory", "", json);
-  base::RunLoop run_loop;
-  json_rpc_service_->GetFeeHistory(
-      mojom::kLocalhostChainId,
-      base::BindLambdaForTesting(
-          [&](const std::vector<std::string>& base_fee_per_gas,
-              const std::vector<double>& gas_used_ratio,
-              const std::string& oldest_block,
-              const std::vector<std::vector<std::string>>& reward,
-              mojom::ProviderError error, const std::string& error_message) {
-            EXPECT_EQ(error, mojom::ProviderError::kSuccess);
-            EXPECT_TRUE(error_message.empty());
-            EXPECT_EQ(base_fee_per_gas, (std::vector<std::string>{
-                                            "0x215d00b8c8", "0x24beaded75"}));
-            EXPECT_EQ(gas_used_ratio,
-                      (std::vector<double>{0.020687709938714324}));
-            EXPECT_EQ(oldest_block, "0xd6b1b0");
-            EXPECT_EQ(reward,
-                      (std::vector<std::vector<std::string>>{
+  TestFuture<const std::vector<std::string>&, const std::vector<double>&,
+             const std::string&, const std::vector<std::vector<std::string>>&,
+             mojom::ProviderError, const std::string&>
+      future;
+  json_rpc_service_->GetFeeHistory(mojom::kMainnetChainId,
+                                   future.GetCallback());
+  {
+    auto [base_fee_per_gas, gas_used_ratio, oldest_block, reward, error,
+          error_message] = future.Take();
+    EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+    EXPECT_TRUE(error_message.empty());
+    EXPECT_EQ(base_fee_per_gas,
+              (std::vector<std::string>{"0x215d00b8c8", "0x24beaded75"}));
+    EXPECT_EQ(gas_used_ratio, (std::vector<double>{0.020687709938714324}));
+    EXPECT_EQ(oldest_block, "0xd6b1b0");
+    EXPECT_EQ(reward, (std::vector<std::vector<std::string>>{
                           {"0x77359400", "0x77359400", "0x2816a6cfb"}}));
-            run_loop.Quit();
-          }));
-  run_loop.Run();
+  }
 
   // OK: valid response
   SetHTTPRequestTimeoutInterceptor();
-  base::RunLoop run_loop2;
-  json_rpc_service_->GetFeeHistory(
-      mojom::kLocalhostChainId,
-      base::BindLambdaForTesting(
-          [&](const std::vector<std::string>& base_fee_per_gas,
-              const std::vector<double>& gas_used_ratio,
-              const std::string& oldest_block,
-              const std::vector<std::vector<std::string>>& reward,
-              mojom::ProviderError error, const std::string& error_message) {
-            EXPECT_EQ(error, mojom::ProviderError::kInternalError);
-            EXPECT_EQ(error_message,
-                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
-            run_loop2.Quit();
-          }));
-  run_loop2.Run();
+  json_rpc_service_->GetFeeHistory(mojom::kMainnetChainId,
+                                   future.GetCallback());
+  {
+    auto [base_fee_per_gas, gas_used_ratio, oldest_block, reward, error,
+          error_message] = future.Take();
+    EXPECT_EQ(error, mojom::ProviderError::kInternalError);
+    EXPECT_EQ(error_message,
+              l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+  }
 
   // KO: invalid JSON
   SetInvalidJsonInterceptor();
-  base::RunLoop run_loop3;
-  json_rpc_service_->GetFeeHistory(
-      mojom::kLocalhostChainId,
-      base::BindLambdaForTesting(
-          [&](const std::vector<std::string>& base_fee_per_gas,
-              const std::vector<double>& gas_used_ratio,
-              const std::string& oldest_block,
-              const std::vector<std::vector<std::string>>& reward,
-              mojom::ProviderError error, const std::string& error_message) {
-            EXPECT_EQ(error, mojom::ProviderError::kInternalError);
-            EXPECT_EQ(error_message,
-                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
-            run_loop3.Quit();
-          }));
-  run_loop3.Run();
+  json_rpc_service_->GetFeeHistory(mojom::kMainnetChainId,
+                                   future.GetCallback());
+  {
+    auto [base_fee_per_gas, gas_used_ratio, oldest_block, reward, error,
+          error_message] = future.Take();
+    EXPECT_EQ(error, mojom::ProviderError::kInternalError);
+    EXPECT_EQ(error_message,
+              l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+  }
 
   // KO: valid JSON but unexpected response
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH),
+  SetInterceptor(GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH),
                  "eth_feeHistory", "", "{\"foo\":0}");
-  base::RunLoop run_loop4;
-  json_rpc_service_->GetFeeHistory(
-      mojom::kLocalhostChainId,
-      base::BindLambdaForTesting(
-          [&](const std::vector<std::string>& base_fee_per_gas,
-              const std::vector<double>& gas_used_ratio,
-              const std::string& oldest_block,
-              const std::vector<std::vector<std::string>>& reward,
-              mojom::ProviderError error, const std::string& error_message) {
-            EXPECT_EQ(error, mojom::ProviderError::kParsingError);
-            EXPECT_EQ(error_message,
-                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
-            run_loop4.Quit();
-          }));
-  run_loop4.Run();
+  json_rpc_service_->GetFeeHistory(mojom::kMainnetChainId,
+                                   future.GetCallback());
+  {
+    auto [base_fee_per_gas, gas_used_ratio, oldest_block, reward, error,
+          error_message] = future.Take();
+    EXPECT_EQ(error, mojom::ProviderError::kParsingError);
+    EXPECT_EQ(error_message,
+              l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
+  }
 
   // KO: valid error response
   SetLimitExceededJsonErrorResponse();
-  base::RunLoop run_loop5;
-  json_rpc_service_->GetFeeHistory(
-      mojom::kLocalhostChainId,
-      base::BindLambdaForTesting(
-          [&](const std::vector<std::string>& base_fee_per_gas,
-              const std::vector<double>& gas_used_ratio,
-              const std::string& oldest_block,
-              const std::vector<std::vector<std::string>>& reward,
-              mojom::ProviderError error, const std::string& error_message) {
-            EXPECT_EQ(error, mojom::ProviderError::kLimitExceeded);
-            EXPECT_EQ(error_message, "Request exceeds defined limit");
-            run_loop5.Quit();
-          }));
-  run_loop5.Run();
+  json_rpc_service_->GetFeeHistory(mojom::kMainnetChainId,
+                                   future.GetCallback());
+  {
+    auto [base_fee_per_gas, gas_used_ratio, oldest_block, reward, error,
+          error_message] = future.Take();
+    EXPECT_EQ(error, mojom::ProviderError::kLimitExceeded);
+    EXPECT_EQ(error_message, "Request exceeds defined limit");
+  }
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetERC20TokenBalance) {
@@ -2733,8 +2603,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenBalance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "",
                      "0x166e12cfce39a0000"));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
@@ -2744,8 +2613,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenBalance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kInternalError,
                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetInvalidJsonInterceptor();
@@ -2755,8 +2623,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenBalance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kParsingError,
                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetLimitExceededJsonErrorResponse();
@@ -2766,8 +2633,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenBalance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kLimitExceeded,
                      "Request exceeds defined limit", ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Invalid input should fail.
   callback_called = false;
@@ -2777,8 +2643,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenBalance) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   json_rpc_service_->GetERC20TokenBalance(
@@ -2788,8 +2653,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenBalance) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetERC20TokenAllowance) {
@@ -2807,8 +2671,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenAllowance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "",
                      "0x166e12cfce39a0000"));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
@@ -2819,8 +2682,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenAllowance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kInternalError,
                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetInvalidJsonInterceptor();
@@ -2831,8 +2693,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenAllowance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kParsingError,
                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetLimitExceededJsonErrorResponse();
@@ -2843,8 +2704,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenAllowance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kLimitExceeded,
                      "Request exceeds defined limit", ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Invalid input should fail.
   callback_called = false;
@@ -2854,8 +2714,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenAllowance) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetERC20TokenBalances) {
@@ -2952,12 +2811,18 @@ class UDGetManyCallHandler : public EthCallHandler {
   ~UDGetManyCallHandler() override = default;
 
   std::optional<std::string> HandleEthCall(eth_abi::Span call_data) override {
-    auto [_, args] =
-        *eth_abi::ExtractFunctionSelectorAndArgsFromCall(call_data);
+    auto call = eth_abi::ExtractFunctionSelectorAndArgsFromCall(call_data);
+    if (!call) {
+      ADD_FAILURE() << "Malformed ABI call: " << base::HexEncode(call_data);
+      return std::nullopt;
+    }
+    auto [_, args] = *call;
     auto keys_array = eth_abi::ExtractStringArrayFromTuple(args, 0);
     auto namehash_bytes = eth_abi::ExtractFixedBytesFromTuple<32>(args, 1);
-    EXPECT_TRUE(keys_array);
-    EXPECT_TRUE(namehash_bytes);
+    if (!keys_array || !namehash_bytes) {
+      ADD_FAILURE() << "Malformed getMany call: " << base::HexEncode(call_data);
+      return std::nullopt;
+    }
 
     calls_number_++;
 
@@ -3133,13 +2998,15 @@ class UnstoppableDomainsUnitTest : public JsonRpcServiceUnitTest {
   }
 
  protected:
-  std::unique_ptr<JsonRpcEndpointHandler> eth_mainnet_endpoint_handler_;
-  std::unique_ptr<JsonRpcEndpointHandler> polygon_endpoint_handler_;
-  std::unique_ptr<JsonRpcEndpointHandler> base_endpoint_handler_;
-
   std::unique_ptr<UDGetManyCallHandler> eth_mainnet_getmany_call_handler_;
   std::unique_ptr<UDGetManyCallHandler> polygon_getmany_call_handler_;
   std::unique_ptr<UDGetManyCallHandler> base_getmany_call_handler_;
+
+  // Declared after the call handlers they point into so they are destroyed
+  // first.
+  std::unique_ptr<JsonRpcEndpointHandler> eth_mainnet_endpoint_handler_;
+  std::unique_ptr<JsonRpcEndpointHandler> polygon_endpoint_handler_;
+  std::unique_ptr<JsonRpcEndpointHandler> base_endpoint_handler_;
 
   void HandleRequest(const network::ResourceRequest& request) {
     url_loader_factory_.ClearResponses();
@@ -3166,8 +3033,7 @@ class UnstoppableDomainsUnitTest : public JsonRpcServiceUnitTest {
         url_loader_factory_.AddResponse(request.url.spec(), *response);
       }
     } else {
-      url_loader_factory_.AddResponse(request.url.spec(), "",
-                                      net::HTTP_INTERNAL_SERVER_ERROR);
+      RejectUnexpectedRpcRequest(url_loader_factory_, request);
     }
   }
 };
@@ -3176,7 +3042,8 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_PolygonNetworkError) {
   base::MockCallback<GetWalletAddrCallback> callback;
   EXPECT_CALL(callback,
               Run("", mojom::ProviderError::kInternalError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   SetEthTimeoutResponse();
   SetPolygonTimeoutResponse();
   json_rpc_service_->UnstoppableDomainsGetWalletAddr("brad.crypto", MakeToken(),
@@ -3185,24 +3052,25 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_PolygonNetworkError) {
 
   EXPECT_CALL(callback,
               Run("", mojom::ProviderError::kInternalError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   SetEthResponse("brad.crypto", k0x8aaD44Addr);
   SetPolygonTimeoutResponse();
   json_rpc_service_->UnstoppableDomainsGetWalletAddr("brad.crypto", MakeToken(),
                                                      callback.Get());
   WaitAndVerify(&callback);
 
-  EXPECT_CALL(callback,
-              Run("", mojom::ProviderError::kParsingError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR)));
+  EXPECT_CALL(callback, Run("", mojom::ProviderError::kParsingError,
+                            l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR)))
+      .WillOnce(CallbackSignal());
   SetEthResponse("brad.crypto", k0x8aaD44Addr);
   SetPolygonRawResponse("Not a json");
   json_rpc_service_->UnstoppableDomainsGetWalletAddr("brad.crypto", MakeToken(),
                                                      callback.Get());
   WaitAndVerify(&callback);
 
-  EXPECT_CALL(callback,
-              Run("", mojom::ProviderError::kLimitExceeded, "Error!"));
+  EXPECT_CALL(callback, Run("", mojom::ProviderError::kLimitExceeded, "Error!"))
+      .WillOnce(CallbackSignal());
   SetEthResponse("brad.crypto", k0x8aaD44Addr);
   SetPolygonRawResponse(MakeJsonRpcErrorResponse(-32005, "Error!"));
   json_rpc_service_->UnstoppableDomainsGetWalletAddr("brad.crypto", MakeToken(),
@@ -3212,31 +3080,35 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_PolygonNetworkError) {
 
 TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_PolygonResult) {
   base::MockCallback<GetWalletAddrCallback> callback;
-  EXPECT_CALL(callback, Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthResponse("javajobs.crypto", "");
   SetPolygonResponse("javajobs.crypto", k0x3a2f3fAddr);
   json_rpc_service_->UnstoppableDomainsGetWalletAddr(
       "javajobs.crypto", MakeToken(), callback.Get());
   WaitAndVerify(&callback);
 
-  EXPECT_CALL(callback, Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthResponse("javajobs.crypto", k0x8aaD44Addr);
   SetPolygonResponse("javajobs.crypto", k0x3a2f3fAddr);
   json_rpc_service_->UnstoppableDomainsGetWalletAddr(
       "javajobs.crypto", MakeToken(), callback.Get());
   WaitAndVerify(&callback);
 
-  EXPECT_CALL(callback, Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthResponse("javajobs.crypto", "");
   SetPolygonResponse("javajobs.crypto", k0x3a2f3fAddr);
   json_rpc_service_->UnstoppableDomainsGetWalletAddr(
       "javajobs.crypto", MakeToken(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_BaseResult) {
   base::MockCallback<GetWalletAddrCallback> callback;
-  EXPECT_CALL(callback, Run(k0x111111Addr, mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run(k0x111111Addr, mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthResponse("javajobs.crypto", "");
   SetPolygonResponse("javajobs.crypto", "");
   SetBaseResponse("javajobs.crypto", k0x111111Addr);
@@ -3244,7 +3116,8 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_BaseResult) {
       "javajobs.crypto", MakeToken(), callback.Get());
   WaitAndVerify(&callback);
 
-  EXPECT_CALL(callback, Run(k0x111111Addr, mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run(k0x111111Addr, mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthResponse("javajobs.crypto", k0x8aaD44Addr);
   SetPolygonResponse("javajobs.crypto", "");
   SetBaseResponse("javajobs.crypto", k0x111111Addr);
@@ -3255,47 +3128,52 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_BaseResult) {
 
 TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_FallbackToEthMainnet) {
   base::MockCallback<GetWalletAddrCallback> callback;
-  EXPECT_CALL(callback, Run(k0x8aaD44Addr, mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run(k0x8aaD44Addr, mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthResponse("brad.crypto", k0x8aaD44Addr);
   SetPolygonResponse("brad.crypto", "");
   json_rpc_service_->UnstoppableDomainsGetWalletAddr("brad.crypto", MakeToken(),
                                                      callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_FallbackToEthMainnetError) {
   base::MockCallback<GetWalletAddrCallback> callback;
   EXPECT_CALL(callback,
               Run("", mojom::ProviderError::kInternalError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   SetEthTimeoutResponse();
   SetPolygonResponse("brad.crypto", "");
   json_rpc_service_->UnstoppableDomainsGetWalletAddr("brad.crypto", MakeToken(),
                                                      callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_InvalidDomain) {
   base::MockCallback<GetWalletAddrCallback> callback;
   EXPECT_CALL(callback,
               Run("", mojom::ProviderError::kInvalidParams,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->UnstoppableDomainsGetWalletAddr("brad.test", MakeToken(),
                                                      callback.Get());
   EXPECT_EQ(0, url_loader_factory_.NumPending());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_ManyCalls) {
+  int calls_1_2 = 0;
+  int calls_3 = 0;
   base::MockCallback<GetWalletAddrCallback> callback1;
-  EXPECT_CALL(callback1,
-              Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback1, Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""))
+      .WillOnce([&] { ++calls_1_2; });
   base::MockCallback<GetWalletAddrCallback> callback2;
-  EXPECT_CALL(callback2,
-              Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback2, Run(k0x3a2f3fAddr, mojom::ProviderError::kSuccess, ""))
+      .WillOnce([&] { ++calls_1_2; });
   base::MockCallback<GetWalletAddrCallback> callback3;
-  EXPECT_CALL(callback3,
-              Run(k0x8aaD44Addr, mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback3, Run(k0x8aaD44Addr, mojom::ProviderError::kSuccess, ""))
+      .WillOnce([&] { ++calls_3; });
 
   // This will resolve javajobs.crypto requests.
   eth_mainnet_getmany_call_handler_->AddItem(
@@ -3315,7 +3193,7 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_ManyCalls) {
       "javajobs.crypto", MakeToken(), callback1.Get());
   json_rpc_service_->UnstoppableDomainsGetWalletAddr(
       "javajobs.crypto", MakeToken(), callback2.Get());
-  task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] { return calls_1_2 == 2; }));
   EXPECT_EQ(1, eth_mainnet_getmany_call_handler_->calls_number());
   EXPECT_EQ(1, polygon_getmany_call_handler_->calls_number());
   testing::Mock::VerifyAndClearExpectations(&callback1);
@@ -3323,7 +3201,7 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_ManyCalls) {
 
   json_rpc_service_->UnstoppableDomainsGetWalletAddr(
       "another.crypto", MakeToken(), callback3.Get());
-  task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] { return calls_3 == 1; }));
   EXPECT_EQ(2, eth_mainnet_getmany_call_handler_->calls_number());
   EXPECT_EQ(2, polygon_getmany_call_handler_->calls_number());
   testing::Mock::VerifyAndClearExpectations(&callback3);
@@ -3331,7 +3209,8 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_ManyCalls) {
 
 TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_MultipleKeys) {
   base::MockCallback<GetWalletAddrCallback> callback;
-  EXPECT_CALL(callback, Run("ethaddr1", mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run("ethaddr1", mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
 
   auto token = mojom::BlockchainToken::New();
   token->chain_id = mojom::kBnbSmartChainMainnetChainId;
@@ -3346,7 +3225,8 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_MultipleKeys) {
   WaitAndVerify(&callback);
 
   // crypto.USDT.address is preferred over default.
-  EXPECT_CALL(callback, Run("ethaddr2", mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run("ethaddr2", mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   eth_mainnet_getmany_call_handler_->AddItem("test.crypto",
                                              "crypto.USDT.address", "ethaddr2");
   json_rpc_service_->UnstoppableDomainsGetWalletAddr(
@@ -3354,7 +3234,8 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_MultipleKeys) {
   WaitAndVerify(&callback);
 
   // crypto.USDT.version.BEP20.address is the most preferred.
-  EXPECT_CALL(callback, Run("ethaddr3", mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run("ethaddr3", mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   eth_mainnet_getmany_call_handler_->AddItem(
       "test.crypto", "crypto.USDT.version.BEP20.address", "ethaddr3");
   json_rpc_service_->UnstoppableDomainsGetWalletAddr(
@@ -3362,7 +3243,8 @@ TEST_F(UnstoppableDomainsUnitTest, GetWalletAddr_MultipleKeys) {
   WaitAndVerify(&callback);
 
   // Address on Polygon network takes precedence over anything on ETH mainnet.
-  EXPECT_CALL(callback, Run("polyaddr", mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback, Run("polyaddr", mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   polygon_getmany_call_handler_->AddItem("test.crypto", "crypto.USDT.address",
                                          "polyaddr");
   json_rpc_service_->UnstoppableDomainsGetWalletAddr(
@@ -3374,7 +3256,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_PolygonNetworkError) {
   base::MockCallback<ResolveDnsCallback> callback;
   EXPECT_CALL(callback,
               Run(std::optional<GURL>(), mojom::ProviderError::kInternalError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   SetEthTimeoutResponse();
   SetPolygonTimeoutResponse();
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.crypto",
@@ -3383,7 +3266,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_PolygonNetworkError) {
 
   EXPECT_CALL(callback,
               Run(std::optional<GURL>(), mojom::ProviderError::kInternalError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(DnsBraveResponse());
   SetPolygonTimeoutResponse();
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.crypto",
@@ -3392,7 +3276,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_PolygonNetworkError) {
 
   EXPECT_CALL(callback,
               Run(std::optional<GURL>(), mojom::ProviderError::kParsingError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR)))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(DnsBraveResponse());
   SetPolygonRawResponse("Not a json");
   json_rpc_service_->UnstoppableDomainsResolveDns("brad.crypto",
@@ -3400,7 +3285,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_PolygonNetworkError) {
   WaitAndVerify(&callback);
 
   EXPECT_CALL(callback, Run(std::optional<GURL>(),
-                            mojom::ProviderError::kLimitExceeded, "Error!"));
+                            mojom::ProviderError::kLimitExceeded, "Error!"))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(DnsBraveResponse());
   SetPolygonRawResponse(MakeJsonRpcErrorResponse(-32005, "Error!"));
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.crypto",
@@ -3411,7 +3297,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_PolygonNetworkError) {
 TEST_F(UnstoppableDomainsUnitTest, ResolveDns_PolygonResult) {
   base::MockCallback<ResolveDnsCallback> callback;
   EXPECT_CALL(callback, Run(std::optional<GURL>("https://brave.com"),
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthTimeoutResponse();
   SetPolygonRawResponse(DnsBraveResponse());
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.crypto",
@@ -3419,7 +3306,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_PolygonResult) {
   WaitAndVerify(&callback);
 
   EXPECT_CALL(callback, Run(std::optional<GURL>("https://brave.com"),
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(DnsIpfsResponse());
   SetPolygonRawResponse(DnsBraveResponse());
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.crypto",
@@ -3427,7 +3315,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_PolygonResult) {
   WaitAndVerify(&callback);
 
   EXPECT_CALL(callback, Run(std::optional<GURL>("https://brave.com"),
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(DnsEmptyResponse());
   SetPolygonRawResponse(DnsBraveResponse());
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.crypto",
@@ -3438,7 +3327,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_PolygonResult) {
 TEST_F(UnstoppableDomainsUnitTest, ResolveDns_BaseResult) {
   base::MockCallback<ResolveDnsCallback> callback;
   EXPECT_CALL(callback, Run(std::optional<GURL>("https://brave.com"),
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthTimeoutResponse();
   SetPolygonRawResponse(DnsEmptyResponse());
   SetBaseRawResponse(DnsBraveResponse());
@@ -3447,7 +3337,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_BaseResult) {
   WaitAndVerify(&callback);
 
   EXPECT_CALL(callback, Run(std::optional<GURL>("https://brave.com"),
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(DnsIpfsResponse());
   SetPolygonRawResponse(DnsEmptyResponse());
   SetBaseRawResponse(DnsBraveResponse());
@@ -3456,7 +3347,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_BaseResult) {
   WaitAndVerify(&callback);
 
   EXPECT_CALL(callback, Run(std::optional<GURL>("https://brave.com"),
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(DnsEmptyResponse());
   SetPolygonRawResponse(DnsEmptyResponse());
   SetBaseRawResponse(DnsBraveResponse());
@@ -3472,7 +3364,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_FallbackToEthMainnet) {
       Run(std::optional<GURL>("https://"
                               "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3ocl"
                               "gtqy55fbzdi.ipfs.inbrowser.link/"),
-          mojom::ProviderError::kSuccess, ""));
+          mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(DnsIpfsResponse());
   SetPolygonRawResponse(DnsEmptyResponse());
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.crypto",
@@ -3480,7 +3373,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_FallbackToEthMainnet) {
   WaitAndVerify(&callback);
 
   EXPECT_CALL(callback, Run(std::optional<GURL>("https://brave.com"),
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(DnsBraveResponse());
   SetPolygonRawResponse(
       MakeJsonRpcStringArrayResponse({"", "", "", "", "", "invalid url"}));
@@ -3493,7 +3387,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_FallbackToEthMainnetError) {
   base::MockCallback<ResolveDnsCallback> callback;
   EXPECT_CALL(callback,
               Run(std::optional<GURL>(), mojom::ProviderError::kInternalError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   SetEthTimeoutResponse();
   SetPolygonRawResponse(DnsEmptyResponse());
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.crypto",
@@ -3501,7 +3396,8 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_FallbackToEthMainnetError) {
   WaitAndVerify(&callback);
 
   EXPECT_CALL(callback,
-              Run(std::optional<GURL>(), mojom::ProviderError::kSuccess, ""));
+              Run(std::optional<GURL>(), mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   SetEthRawResponse(
       MakeJsonRpcStringArrayResponse({"", "", "", "", "", "invalid url"}));
   SetPolygonRawResponse(DnsEmptyResponse());
@@ -3514,26 +3410,32 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_InvalidDomain) {
   base::MockCallback<ResolveDnsCallback> callback;
   EXPECT_CALL(callback,
               Run(std::optional<GURL>(), mojom::ProviderError::kInvalidParams,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.test", callback.Get());
   EXPECT_EQ(0, url_loader_factory_.NumPending());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(UnstoppableDomainsUnitTest, ResolveDns_ManyCalls) {
+  int calls_1_2 = 0;
+  int calls_3 = 0;
   base::MockCallback<ResolveDnsCallback> callback1;
   EXPECT_CALL(callback1, Run(std::optional<GURL>("https://brave.com"),
-                             mojom::ProviderError::kSuccess, ""));
+                             mojom::ProviderError::kSuccess, ""))
+      .WillOnce([&] { ++calls_1_2; });
   base::MockCallback<ResolveDnsCallback> callback2;
   EXPECT_CALL(callback2, Run(std::optional<GURL>("https://brave.com"),
-                             mojom::ProviderError::kSuccess, ""));
+                             mojom::ProviderError::kSuccess, ""))
+      .WillOnce([&] { ++calls_1_2; });
   base::MockCallback<ResolveDnsCallback> callback3;
   EXPECT_CALL(
       callback3,
       Run(std::optional<GURL>("https://"
                               "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3ocl"
                               "gtqy55fbzdi.ipfs.inbrowser.link/"),
-          mojom::ProviderError::kSuccess, ""));
+          mojom::ProviderError::kSuccess, ""))
+      .WillOnce([&] { ++calls_3; });
 
   ASSERT_EQ(6u, unstoppable_domains::kRecordKeys.size());
   // This will resolve brave.crypto requests.
@@ -3560,130 +3462,65 @@ TEST_F(UnstoppableDomainsUnitTest, ResolveDns_ManyCalls) {
                                                   callback1.Get());
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.crypto",
                                                   callback2.Get());
-  task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] { return calls_1_2 == 2; }));
   EXPECT_EQ(1, eth_mainnet_getmany_call_handler_->calls_number());
   EXPECT_EQ(1, polygon_getmany_call_handler_->calls_number());
   testing::Mock::VerifyAndClearExpectations(&callback1);
   testing::Mock::VerifyAndClearExpectations(&callback2);
 
   json_rpc_service_->UnstoppableDomainsResolveDns("brave.x", callback3.Get());
-  task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] { return calls_3 == 1; }));
   EXPECT_EQ(2, eth_mainnet_getmany_call_handler_->calls_number());
   EXPECT_EQ(2, polygon_getmany_call_handler_->calls_number());
   testing::Mock::VerifyAndClearExpectations(&callback3);
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetBaseFeePerGas) {
-  bool callback_called = false;
   GURL expected_network =
-      GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH);
+      GetNetwork(mojom::kAvalancheMainnetChainId, mojom::CoinType::ETH);
   // Successful path when the network is EIP1559
   SetIsEip1559Interceptor(expected_network, true);
-  json_rpc_service_->GetBaseFeePerGas(
-      mojom::kLocalhostChainId,
-      base::BindOnce(&OnStringResponse, &callback_called,
-                     mojom::ProviderError::kSuccess, "", "0x181f22e7a9"));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  TestFuture<const std::string&, mojom::ProviderError, const std::string&>
+      future;
+  json_rpc_service_->GetBaseFeePerGas(mojom::kAvalancheMainnetChainId,
+                                      future.GetCallback());
+  auto [response, error, error_message] = future.Take();
+  EXPECT_EQ("0x181f22e7a9", response);
+  EXPECT_EQ(mojom::ProviderError::kSuccess, error);
+  EXPECT_EQ("", error_message);
 
   // Successful path when the network is not EIP1559
-  callback_called = false;
   SetIsEip1559Interceptor(expected_network, false);
-  json_rpc_service_->GetBaseFeePerGas(
-      mojom::kLocalhostChainId,
-      base::BindOnce(&OnStringResponse, &callback_called,
-                     mojom::ProviderError::kSuccess, "", ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  json_rpc_service_->GetBaseFeePerGas(mojom::kAvalancheMainnetChainId,
+                                      future.GetCallback());
+  std::tie(response, error, error_message) = future.Take();
+  EXPECT_EQ("", response);
+  EXPECT_EQ(mojom::ProviderError::kSuccess, error);
+  EXPECT_EQ("", error_message);
 
-  callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
-  json_rpc_service_->GetBaseFeePerGas(
-      mojom::kLocalhostChainId,
-      base::BindOnce(&OnStringResponse, &callback_called,
-                     mojom::ProviderError::kInternalError,
-                     l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  json_rpc_service_->GetBaseFeePerGas(mojom::kAvalancheMainnetChainId,
+                                      future.GetCallback());
+  std::tie(response, error, error_message) = future.Take();
+  EXPECT_EQ("", response);
+  EXPECT_EQ(mojom::ProviderError::kInternalError, error);
+  EXPECT_EQ(l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), error_message);
 
-  callback_called = false;
   SetInvalidJsonInterceptor();
-  json_rpc_service_->GetBaseFeePerGas(
-      mojom::kLocalhostChainId,
-      base::BindOnce(&OnStringResponse, &callback_called,
-                     mojom::ProviderError::kParsingError,
-                     l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  json_rpc_service_->GetBaseFeePerGas(mojom::kAvalancheMainnetChainId,
+                                      future.GetCallback());
+  std::tie(response, error, error_message) = future.Take();
+  EXPECT_EQ("", response);
+  EXPECT_EQ(mojom::ProviderError::kParsingError, error);
+  EXPECT_EQ(l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR), error_message);
 
-  callback_called = false;
   SetLimitExceededJsonErrorResponse();
-  json_rpc_service_->GetBaseFeePerGas(
-      mojom::kLocalhostChainId,
-      base::BindOnce(&OnStringResponse, &callback_called,
-                     mojom::ProviderError::kLimitExceeded,
-                     "Request exceeds defined limit", ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
-}
-
-TEST_F(JsonRpcServiceUnitTest, UpdateIsEip1559LocalhostChain) {
-  TestJsonRpcServiceObserver observer;
-  json_rpc_service_->AddObserver(observer.GetReceiver());
-  GURL expected_network =
-      GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH);
-  // Switching to localhost should update is_eip1559 to true when is_eip1559 is
-  // true in the RPC response.
-  EXPECT_FALSE(GetIsEip1559FromPrefs(mojom::kLocalhostChainId));
-  SetIsEip1559Interceptor(expected_network, true);
-  EXPECT_CALL(observer,
-              ChainChangedEvent(mojom::kLocalhostChainId, mojom::CoinType::ETH,
-                                testing::Eq(std::nullopt)))
-      .Times(1);
-  EXPECT_TRUE(
-      SetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH, std::nullopt));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
-  EXPECT_TRUE(GetIsEip1559FromPrefs(mojom::kLocalhostChainId));
-
-  // Switching to localhost should update is_eip1559 to false when is_eip1559
-  // is false in the RPC response.
-  SetIsEip1559Interceptor(expected_network, false);
-  EXPECT_CALL(observer,
-              ChainChangedEvent(mojom::kLocalhostChainId, mojom::CoinType::ETH,
-                                testing::Eq(std::nullopt)))
-      .Times(1);
-  EXPECT_TRUE(
-      SetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH, std::nullopt));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
-  EXPECT_FALSE(GetIsEip1559FromPrefs(mojom::kLocalhostChainId));
-
-  // Switch to localhost again without changing is_eip1559 should not trigger
-  // event.
-  EXPECT_FALSE(GetIsEip1559FromPrefs(mojom::kLocalhostChainId));
-  SetIsEip1559Interceptor(expected_network, false);
-  EXPECT_CALL(observer,
-              ChainChangedEvent(mojom::kLocalhostChainId, mojom::CoinType::ETH,
-                                testing::Eq(std::nullopt)))
-      .Times(1);
-  EXPECT_TRUE(
-      SetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH, std::nullopt));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
-  EXPECT_FALSE(GetIsEip1559FromPrefs(mojom::kLocalhostChainId));
-
-  // OnEip1559Changed will not be called if RPC fails.
-  SetHTTPRequestTimeoutInterceptor();
-  EXPECT_CALL(observer,
-              ChainChangedEvent(mojom::kLocalhostChainId, mojom::CoinType::ETH,
-                                testing::Eq(std::nullopt)))
-      .Times(1);
-  EXPECT_TRUE(
-      SetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH, std::nullopt));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
-  EXPECT_FALSE(GetIsEip1559FromPrefs(mojom::kLocalhostChainId));
+  json_rpc_service_->GetBaseFeePerGas(mojom::kAvalancheMainnetChainId,
+                                      future.GetCallback());
+  std::tie(response, error, error_message) = future.Take();
+  EXPECT_EQ("", response);
+  EXPECT_EQ(mojom::ProviderError::kLimitExceeded, error);
+  EXPECT_EQ("Request exceeds defined limit", error_message);
 }
 
 TEST_F(JsonRpcServiceUnitTest, UpdateIsEip1559CustomChain) {
@@ -3703,25 +3540,28 @@ TEST_F(JsonRpcServiceUnitTest, UpdateIsEip1559CustomChain) {
 
   EXPECT_FALSE(GetIsEip1559FromPrefs(chain1.chain_id));
   SetIsEip1559Interceptor(GetActiveEndpointUrl(chain1), true);
+  bool chain_changed = false;
   EXPECT_CALL(observer, ChainChangedEvent(chain1.chain_id, mojom::CoinType::ETH,
                                           testing::Eq(std::nullopt)))
-      .Times(1);
+      .WillOnce([&] { chain_changed = true; });
   EXPECT_TRUE(SetNetwork(chain1.chain_id, mojom::CoinType::ETH, std::nullopt));
-  task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return chain_changed && GetIsEip1559FromPrefs(chain1.chain_id); }));
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
-  EXPECT_TRUE(GetIsEip1559FromPrefs(chain1.chain_id));
 
   // Switch to chain2 should trigger is_eip1559 being updated to false when
   // is_eip1559 is false in the RPC response.
   EXPECT_TRUE(GetIsEip1559FromPrefs(chain2.chain_id));
   SetIsEip1559Interceptor(GetActiveEndpointUrl(chain2), false);
+  chain_changed = false;
   EXPECT_CALL(observer, ChainChangedEvent(chain2.chain_id, mojom::CoinType::ETH,
                                           testing::Eq(std::nullopt)))
-      .Times(1);
+      .WillOnce([&] { chain_changed = true; });
   EXPECT_TRUE(SetNetwork(chain2.chain_id, mojom::CoinType::ETH, std::nullopt));
-  task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return chain_changed && !GetIsEip1559FromPrefs(chain2.chain_id);
+  }));
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
-  EXPECT_FALSE(GetIsEip1559FromPrefs(chain2.chain_id));
 
   // Switch to chain2 again without changing is_eip1559 should not trigger
   // event.
@@ -3731,6 +3571,8 @@ TEST_F(JsonRpcServiceUnitTest, UpdateIsEip1559CustomChain) {
                                           testing::Eq(std::nullopt)))
       .Times(1);
   EXPECT_TRUE(SetNetwork(chain2.chain_id, mojom::CoinType::ETH, std::nullopt));
+  // Negative check: no completion signal to wait on for an event that must
+  // not fire.
   task_environment_.RunUntilIdle();
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
   EXPECT_FALSE(GetIsEip1559FromPrefs(chain2.chain_id));
@@ -3741,6 +3583,8 @@ TEST_F(JsonRpcServiceUnitTest, UpdateIsEip1559CustomChain) {
                                           testing::Eq(std::nullopt)))
       .Times(1);
   EXPECT_TRUE(SetNetwork(chain2.chain_id, mojom::CoinType::ETH, std::nullopt));
+  // Negative check: no completion signal to wait on for an event that must
+  // not fire.
   task_environment_.RunUntilIdle();
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
   EXPECT_FALSE(GetIsEip1559FromPrefs(chain2.chain_id));
@@ -3755,10 +3599,11 @@ TEST_F(JsonRpcServiceUnitTest, GetWalletAddrInvalidDomain) {
       base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
       EXPECT_CALL(callback,
                   Run("", false, mojom::ProviderError::kInvalidParams,
-                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)));
+                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)))
+          .WillOnce(CallbackSignal());
 
       json_rpc_service_->EnsGetEthAddr(domain, callback.Get());
-      task_environment_.RunUntilIdle();
+      WaitAndVerify(&callback);
     }
 
     {
@@ -3767,11 +3612,12 @@ TEST_F(JsonRpcServiceUnitTest, GetWalletAddrInvalidDomain) {
           callback;
       EXPECT_CALL(callback,
                   Run("", mojom::ProviderError::kInvalidParams,
-                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)));
+                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)))
+          .WillOnce(CallbackSignal());
 
       json_rpc_service_->UnstoppableDomainsGetWalletAddr(
           domain, mojom::BlockchainToken::New(), callback.Get());
-      task_environment_.RunUntilIdle();
+      WaitAndVerify(&callback);
     }
   }
 }
@@ -3788,10 +3634,11 @@ TEST_F(JsonRpcServiceUnitTest, GetWalletAddrInvalidCoin) {
        }) {
     auto token = mojom::BlockchainToken::New();
     token->coin = coin;
-    EXPECT_CALL(callback, Run("", mojom::ProviderError::kSuccess, ""));
+    EXPECT_CALL(callback, Run("", mojom::ProviderError::kSuccess, ""))
+        .WillOnce(CallbackSignal());
     json_rpc_service_->UnstoppableDomainsGetWalletAddr(
         "brave.crypto", token.Clone(), callback.Get());
-    task_environment_.RunUntilIdle();
+    WaitAndVerify(&callback);
   }
 
   static_assert(AllCoinsTested<7>());
@@ -4011,8 +3858,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721OwnerOf) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   json_rpc_service_->GetERC721OwnerOf(
@@ -4021,8 +3867,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721OwnerOf) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   json_rpc_service_->GetERC721OwnerOf(
@@ -4031,8 +3876,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721OwnerOf) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   SetInterceptor(
       GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH), "eth_call", "",
@@ -4048,9 +3892,9 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721OwnerOf) {
           &OnStringResponse, &callback_called, mojom::ProviderError::kSuccess,
           "",
           "0x983110309620D911731Ac0932219af06091b6744"));  // checksum address
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
+  callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
   json_rpc_service_->GetERC721OwnerOf(
       "0x06012c8cf97BEaD5deAe237070F9587f8E7A266d", "0x1",
@@ -4058,9 +3902,9 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721OwnerOf) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kInternalError,
                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
+  callback_called = false;
   SetInvalidJsonInterceptor();
   json_rpc_service_->GetERC721OwnerOf(
       "0x06012c8cf97BEaD5deAe237070F9587f8E7A266d", "0x1",
@@ -4068,9 +3912,9 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721OwnerOf) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kParsingError,
                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
+  callback_called = false;
   SetLimitExceededJsonErrorResponse();
   json_rpc_service_->GetERC721OwnerOf(
       "0x06012c8cf97BEaD5deAe237070F9587f8E7A266d", "0x1",
@@ -4078,8 +3922,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721OwnerOf) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kLimitExceeded,
                      "Request exceeds defined limit", ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
@@ -4093,8 +3936,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   json_rpc_service_->GetERC721TokenBalance(
@@ -4104,8 +3946,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   json_rpc_service_->GetERC721TokenBalance(
@@ -4115,8 +3956,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   json_rpc_service_->GetERC721TokenBalance(
@@ -4126,8 +3966,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
                      mojom::ProviderError::kInvalidParams,
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   SetInterceptor(
       GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH), "eth_call", "",
@@ -4142,8 +3981,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
       "0x983110309620D911731Ac0932219af06091b6744", mojom::kMainnetChainId,
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "", "0x1"));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Non-checksum address can get the same balance.
   callback_called = false;
@@ -4152,8 +3990,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
       "0x983110309620d911731ac0932219af06091b6744", mojom::kMainnetChainId,
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "", "0x1"));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Non-owner gets balance 0x0.
   callback_called = false;
@@ -4162,9 +3999,9 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
       "0x983110309620d911731ac0932219af06091b7811", mojom::kMainnetChainId,
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "", "0x0"));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
+  callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
   json_rpc_service_->GetERC721TokenBalance(
       "0x06012c8cf97BEaD5deAe237070F9587f8E7A266d", "0x1",
@@ -4172,9 +4009,9 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kInternalError,
                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
+  callback_called = false;
   SetInvalidJsonInterceptor();
   json_rpc_service_->GetERC721TokenBalance(
       "0x06012c8cf97BEaD5deAe237070F9587f8E7A266d", "0x1",
@@ -4182,9 +4019,9 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kParsingError,
                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR), ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
+  callback_called = false;
   SetLimitExceededJsonErrorResponse();
   json_rpc_service_->GetERC721TokenBalance(
       "0x06012c8cf97BEaD5deAe237070F9587f8E7A266d", "0x1",
@@ -4192,8 +4029,7 @@ TEST_F(JsonRpcServiceUnitTest, GetERC721Balance) {
       base::BindOnce(&OnStringResponse, &callback_called,
                      mojom::ProviderError::kLimitExceeded,
                      "Request exceeds defined limit", ""));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetERC1155TokenBalance) {
@@ -4262,8 +4098,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSupportsInterface) {
       mojom::kMainnetChainId,
       base::BindOnce(&OnBoolResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "", true));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Successful, but does not support the interface
   callback_called = false;
@@ -4277,8 +4112,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSupportsInterface) {
       mojom::kMainnetChainId,
       base::BindOnce(&OnBoolResponse, &callback_called,
                      mojom::ProviderError::kSuccess, "", false));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Invalid result, should be in hex form
   callback_called = false;
@@ -4292,8 +4126,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSupportsInterface) {
                      mojom::ProviderError::kParsingError,
                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR),
                      false));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
@@ -4304,8 +4137,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSupportsInterface) {
                      mojom::ProviderError::kInternalError,
                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR),
                      false));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetInvalidJsonInterceptor();
@@ -4316,8 +4148,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSupportsInterface) {
                      mojom::ProviderError::kParsingError,
                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR),
                      false));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetLimitExceededJsonErrorResponse();
@@ -4327,8 +4158,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSupportsInterface) {
       base::BindOnce(&OnBoolResponse, &callback_called,
                      mojom::ProviderError::kLimitExceeded,
                      "Request exceeds defined limit", false));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, Reset) {
@@ -4338,14 +4168,14 @@ TEST_F(JsonRpcServiceUnitTest, Reset) {
   UpdateCustomNetworks(prefs(), &values);
 
   ASSERT_FALSE(GetAllEthCustomChains().empty());
-  EXPECT_TRUE(
-      SetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH, std::nullopt));
+  EXPECT_TRUE(SetNetwork(mojom::kAvalancheMainnetChainId, mojom::CoinType::ETH,
+                         std::nullopt));
   network_manager_->SetEip1559ForCustomChain("0x1", true);
   EXPECT_TRUE(prefs()->HasPrefPath(kBraveWalletEip1559CustomChains));
   EXPECT_TRUE(prefs()->HasPrefPath(kBraveWalletCustomNetworks));
   EXPECT_EQ(
       network_manager_->GetCurrentChainId(mojom::CoinType::ETH, std::nullopt),
-      mojom::kLocalhostChainId);
+      mojom::kAvalancheMainnetChainId);
 
   auto origin = url::Origin::Create(GURL("https://brave.com"));
   json_rpc_service_->AddEthereumChainForOrigin(
@@ -4531,12 +4361,12 @@ TEST_F(JsonRpcServiceUnitTest, IsSolanaBlockhashValid) {
 
 TEST_F(JsonRpcServiceUnitTest, SendSolanaTransaction) {
   TestSendSolanaTransaction(
-      mojom::kLocalhostChainId, "", mojom::SolanaProviderError::kInvalidParams,
+      mojom::kSolanaMainnet, "", mojom::SolanaProviderError::kInvalidParams,
       l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
       "" /* signed_tx */);
 
   auto expected_network_url =
-      GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::SOL);
+      GetNetwork(mojom::kSolanaMainnet, mojom::CoinType::SOL);
   SetInterceptor(
       expected_network_url, "sendTransaction", "",
       "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
@@ -4544,7 +4374,7 @@ TEST_F(JsonRpcServiceUnitTest, SendSolanaTransaction) {
       "o6iR6ykBvDxrTQrtpb\"}");
 
   TestSendSolanaTransaction(
-      mojom::kLocalhostChainId,
+      mojom::kSolanaMainnet,
       "2id3YC2jK9G5Wo2phDx4gJVAew8DcY5NAojnVuao8rkxwPYPe8cSwE5GzhEgJA2y8fVjDEo6"
       "iR6ykBvDxrTQrtpb",
       mojom::SolanaProviderError::kSuccess, "");
@@ -4552,7 +4382,7 @@ TEST_F(JsonRpcServiceUnitTest, SendSolanaTransaction) {
   // Response parsing error
   SetInterceptor(expected_network_url, "sendTransaction", "",
                  "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":0}");
-  TestSendSolanaTransaction(mojom::kLocalhostChainId, "",
+  TestSendSolanaTransaction(mojom::kSolanaMainnet, "",
                             mojom::SolanaProviderError::kParsingError,
                             l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
 
@@ -4560,20 +4390,20 @@ TEST_F(JsonRpcServiceUnitTest, SendSolanaTransaction) {
   SetInterceptor(expected_network_url, "sendTransaction", "",
                  "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":"
                  "{\"code\":-32601, \"message\": \"method does not exist\"}}");
-  TestSendSolanaTransaction(mojom::kLocalhostChainId, "",
+  TestSendSolanaTransaction(mojom::kSolanaMainnet, "",
                             mojom::SolanaProviderError::kMethodNotFound,
                             "method does not exist");
 
   // HTTP error
   SetHTTPRequestTimeoutInterceptor();
   TestSendSolanaTransaction(
-      mojom::kLocalhostChainId, "", mojom::SolanaProviderError::kInternalError,
+      mojom::kSolanaMainnet, "", mojom::SolanaProviderError::kInternalError,
       l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetSolanaLatestBlockhash) {
   auto expected_network_url =
-      GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::SOL);
+      GetNetwork(mojom::kSolanaMainnet, mojom::CoinType::SOL);
   SetInterceptor(expected_network_url, "getLatestBlockhash", "",
                  "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
                  "{\"context\":{\"slot\":1069},\"value\":{\"blockhash\":"
@@ -4581,30 +4411,28 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaLatestBlockhash) {
                  "\"lastValidBlockHeight\":18446744073709551615}}}");
 
   TestGetSolanaLatestBlockhash(
-      mojom::kLocalhostChainId, "EkSnNWid2cvwEVnVx9aBqawnmiCNiDgp3gUdkDPTKN1N",
+      mojom::kSolanaMainnet, "EkSnNWid2cvwEVnVx9aBqawnmiCNiDgp3gUdkDPTKN1N",
       UINT64_MAX, mojom::SolanaProviderError::kSuccess, "");
 
   // Response parsing error
   SetInterceptor(expected_network_url, "getLatestBlockhash", "",
                  "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0\"}");
   TestGetSolanaLatestBlockhash(
-      mojom::kLocalhostChainId, "", 0,
-      mojom::SolanaProviderError::kParsingError,
+      mojom::kSolanaMainnet, "", 0, mojom::SolanaProviderError::kParsingError,
       l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
 
   // JSON RPC error
   SetInterceptor(expected_network_url, "getLatestBlockhash", "",
                  "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":"
                  "{\"code\":-32601, \"message\": \"method does not exist\"}}");
-  TestGetSolanaLatestBlockhash(mojom::kLocalhostChainId, "", 0,
+  TestGetSolanaLatestBlockhash(mojom::kSolanaMainnet, "", 0,
                                mojom::SolanaProviderError::kMethodNotFound,
                                "method does not exist");
 
   // HTTP error
   SetHTTPRequestTimeoutInterceptor();
   TestGetSolanaLatestBlockhash(
-      mojom::kLocalhostChainId, "", 0,
-      mojom::SolanaProviderError::kInternalError,
+      mojom::kSolanaMainnet, "", 0, mojom::SolanaProviderError::kInternalError,
       l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
 }
 
@@ -4638,7 +4466,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaSignatureStatuses) {
       }
   )";
   auto expected_network_url =
-      GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::SOL);
+      GetNetwork(mojom::kSolanaMainnet, mojom::CoinType::SOL);
   SetInterceptor(expected_network_url, "getSignatureStatuses", "", json);
 
   std::vector<std::string> tx_sigs = {
@@ -4657,7 +4485,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaSignatureStatuses) {
        SolanaSignatureStatus(
            1092u, 0u, R"({"InstructionError":[0,{"Custom":1}]})", "finalized"),
        std::nullopt});
-  TestGetSolanaSignatureStatuses(mojom::kLocalhostChainId, tx_sigs,
+  TestGetSolanaSignatureStatuses(mojom::kSolanaMainnet, tx_sigs,
                                  expected_statuses,
                                  mojom::SolanaProviderError::kSuccess, "");
 
@@ -4665,7 +4493,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaSignatureStatuses) {
   SetInterceptor(expected_network_url, "getSignatureStatuses", "",
                  R"({"jsonrpc":"2.0","id":1,"result":"0"})");
   TestGetSolanaSignatureStatuses(
-      mojom::kLocalhostChainId, tx_sigs,
+      mojom::kSolanaMainnet, tx_sigs,
       std::vector<std::optional<SolanaSignatureStatus>>(),
       mojom::SolanaProviderError::kParsingError,
       l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
@@ -4675,14 +4503,14 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaSignatureStatuses) {
                  R"({"jsonrpc":"2.0","id":1,"error":{
                       "code":-32601, "message": "method does not exist"}})");
   TestGetSolanaSignatureStatuses(
-      mojom::kLocalhostChainId, tx_sigs,
+      mojom::kSolanaMainnet, tx_sigs,
       std::vector<std::optional<SolanaSignatureStatus>>(),
       mojom::SolanaProviderError::kMethodNotFound, "method does not exist");
 
   // HTTP error
   SetHTTPRequestTimeoutInterceptor();
   TestGetSolanaSignatureStatuses(
-      mojom::kLocalhostChainId, tx_sigs,
+      mojom::kSolanaMainnet, tx_sigs,
       std::vector<std::optional<SolanaSignatureStatus>>(),
       mojom::SolanaProviderError::kInternalError,
       l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
@@ -4705,7 +4533,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaAccountInfo) {
     }
   )";
   auto expected_network_url =
-      GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::SOL);
+      GetNetwork(mojom::kSolanaMainnet, mojom::CoinType::SOL);
 
   SetInterceptor(expected_network_url, "getAccountInfo", "", json);
 
@@ -4715,20 +4543,20 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaAccountInfo) {
   expected_info.data = "SEVMTE8gV09STEQ=";
   expected_info.executable = false;
   expected_info.rent_epoch = UINT64_MAX;
-  TestGetSolanaAccountInfo(mojom::kLocalhostChainId, expected_info,
+  TestGetSolanaAccountInfo(mojom::kSolanaMainnet, expected_info,
                            mojom::SolanaProviderError::kSuccess, "");
 
   // value can be null for an account not on chain.
   SetInterceptor(
       expected_network_url, "getAccountInfo", "",
       R"({"jsonrpc":"2.0","result":{"context":{"slot":123121238},"value":null},"id":1})");
-  TestGetSolanaAccountInfo(mojom::kLocalhostChainId, std::nullopt,
+  TestGetSolanaAccountInfo(mojom::kSolanaMainnet, std::nullopt,
                            mojom::SolanaProviderError::kSuccess, "");
 
   // Response parsing error
   SetInterceptor(expected_network_url, "getAccountInfo", "",
                  R"({"jsonrpc":"2.0","id":1,"result":"0"})");
-  TestGetSolanaAccountInfo(mojom::kLocalhostChainId, std::nullopt,
+  TestGetSolanaAccountInfo(mojom::kSolanaMainnet, std::nullopt,
                            mojom::SolanaProviderError::kParsingError,
                            l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
 
@@ -4736,13 +4564,13 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaAccountInfo) {
   SetInterceptor(expected_network_url, "getAccountInfo", "",
                  R"({"jsonrpc":"2.0","id":1,"error":{
                       "code":-32601, "message": "method does not exist"}})");
-  TestGetSolanaAccountInfo(mojom::kLocalhostChainId, std::nullopt,
+  TestGetSolanaAccountInfo(mojom::kSolanaMainnet, std::nullopt,
                            mojom::SolanaProviderError::kMethodNotFound,
                            "method does not exist");
 
   // HTTP error
   SetHTTPRequestTimeoutInterceptor();
-  TestGetSolanaAccountInfo(mojom::kLocalhostChainId, std::nullopt,
+  TestGetSolanaAccountInfo(mojom::kSolanaMainnet, std::nullopt,
                            mojom::SolanaProviderError::kInternalError,
                            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
 }
@@ -4759,21 +4587,20 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaFeeForMessage) {
   )";
 
   auto expected_network_url =
-      GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::SOL);
+      GetNetwork(mojom::kSolanaMainnet, mojom::CoinType::SOL);
   SetInterceptor(expected_network_url, "getFeeForMessage", "", json);
   std::string base64_encoded_string = base::Base64Encode("test");
 
-  TestGetSolanaFeeForMessage(mojom::kLocalhostChainId, base64_encoded_string,
+  TestGetSolanaFeeForMessage(mojom::kSolanaMainnet, base64_encoded_string,
                              UINT64_MAX, mojom::SolanaProviderError::kSuccess,
                              "");
   std::string base58_encoded_string = "JvSKSz9YHfqEQ8j";
   // Message has to be base64 encoded string and non-empty.
   TestGetSolanaFeeForMessage(
-      mojom::kLocalhostChainId, "", 0,
-      mojom::SolanaProviderError::kInvalidParams,
+      mojom::kSolanaMainnet, "", 0, mojom::SolanaProviderError::kInvalidParams,
       l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS));
   TestGetSolanaFeeForMessage(
-      mojom::kLocalhostChainId, base58_encoded_string, 0,
+      mojom::kSolanaMainnet, base58_encoded_string, 0,
       mojom::SolanaProviderError::kInvalidParams,
       l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS));
 
@@ -4784,14 +4611,14 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaFeeForMessage) {
                       "result":{
                       "context":{"slot":123121238},"value":null},"id":1
                     })");
-  TestGetSolanaFeeForMessage(mojom::kLocalhostChainId, base64_encoded_string, 0,
+  TestGetSolanaFeeForMessage(mojom::kSolanaMainnet, base64_encoded_string, 0,
                              mojom::SolanaProviderError::kSuccess, "");
 
   // Response parsing error
   SetInterceptor(expected_network_url, "getFeeForMessage", "",
                  R"({"jsonrpc":"2.0","id":1,"result":"0"})");
   TestGetSolanaFeeForMessage(
-      mojom::kLocalhostChainId, base64_encoded_string, 0,
+      mojom::kSolanaMainnet, base64_encoded_string, 0,
       mojom::SolanaProviderError::kParsingError,
       l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
 
@@ -4802,120 +4629,112 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaFeeForMessage) {
                       "error":
                         {"code":-32601, "message": "method does not exist"}
                     })");
-  TestGetSolanaFeeForMessage(mojom::kLocalhostChainId, base64_encoded_string, 0,
+  TestGetSolanaFeeForMessage(mojom::kSolanaMainnet, base64_encoded_string, 0,
                              mojom::SolanaProviderError::kMethodNotFound,
                              "method does not exist");
 
   // HTTP error
   SetHTTPRequestTimeoutInterceptor();
   TestGetSolanaFeeForMessage(
-      mojom::kLocalhostChainId, base64_encoded_string, 0,
+      mojom::kSolanaMainnet, base64_encoded_string, 0,
       mojom::SolanaProviderError::kInternalError,
       l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetEthTransactionCount) {
   bool callback_called = false;
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::ETH),
+  SetInterceptor(GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH),
                  "eth_getTransactionCount", "",
                  "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x1\"}");
 
   json_rpc_service_->GetEthTransactionCount(
-      mojom::kLocalhostChainId, "0x4e02f254184E904300e0775E4b8eeCB1",
+      mojom::kMainnetChainId, "0x4e02f254184E904300e0775E4b8eeCB1",
       base::BindOnce(&OnEthUint256Response, &callback_called,
                      mojom::ProviderError::kSuccess, "", 1));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
   json_rpc_service_->GetEthTransactionCount(
-      mojom::kLocalhostChainId, "0x4e02f254184E904300e0775E4b8eeCB1",
+      mojom::kMainnetChainId, "0x4e02f254184E904300e0775E4b8eeCB1",
       base::BindOnce(&OnEthUint256Response, &callback_called,
                      mojom::ProviderError::kInternalError,
                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), 0));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetInvalidJsonInterceptor();
   json_rpc_service_->GetEthTransactionCount(
-      mojom::kLocalhostChainId, "0x4e02f254184E904300e0775E4b8eeCB1",
+      mojom::kMainnetChainId, "0x4e02f254184E904300e0775E4b8eeCB1",
       base::BindOnce(&OnEthUint256Response, &callback_called,
                      mojom::ProviderError::kParsingError,
                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR), 0));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetLimitExceededJsonErrorResponse();
   json_rpc_service_->GetEthTransactionCount(
-      mojom::kLocalhostChainId, "0x4e02f254184E904300e0775E4b8eeCB1",
+      mojom::kMainnetChainId, "0x4e02f254184E904300e0775E4b8eeCB1",
       base::BindOnce(&OnEthUint256Response, &callback_called,
                      mojom::ProviderError::kLimitExceeded,
                      "Request exceeds defined limit", 0));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetFilTransactionCount) {
   bool callback_called = false;
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinTestnet, mojom::CoinType::FIL),
                  "Filecoin.MpoolGetNonce", "",
                  R"({"jsonrpc":"2.0","id":1,"result":18446744073709551615})");
 
   json_rpc_service_->GetFilTransactionCount(
-      mojom::kLocalhostChainId, "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q",
+      mojom::kFilecoinTestnet, "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q",
       base::BindOnce(&OnFilUint256Response, &callback_called,
                      mojom::FilecoinProviderError::kSuccess, "", UINT64_MAX));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetHTTPRequestTimeoutInterceptor();
   json_rpc_service_->GetFilTransactionCount(
-      mojom::kLocalhostChainId, "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q",
+      mojom::kFilecoinTestnet, "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q",
       base::BindOnce(&OnFilUint256Response, &callback_called,
                      mojom::FilecoinProviderError::kInternalError,
                      l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR), 0));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinTestnet, mojom::CoinType::FIL),
                  "Filecoin.MpoolGetNonce", "", R"({"jsonrpc":"2.0","id":1})");
   json_rpc_service_->GetFilTransactionCount(
-      mojom::kLocalhostChainId, "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q",
+      mojom::kFilecoinTestnet, "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q",
       base::BindOnce(&OnFilUint256Response, &callback_called,
                      mojom::FilecoinProviderError::kParsingError,
                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR), 0));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   SetFilecoinActorErrorJsonErrorResponse();
   json_rpc_service_->GetFilTransactionCount(
-      mojom::kLocalhostChainId, "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q",
+      mojom::kFilecoinTestnet, "t1h4n7rphclbmwyjcp6jrdiwlfcuwbroxy3jvg33q",
       base::BindOnce(&OnFilUint256Response, &callback_called,
                      mojom::FilecoinProviderError::kActorNotFound,
                      "resolution lookup failed", 0));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetSolanaBlockHeight) {
   auto expected_network_url =
-      GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::SOL);
+      GetNetwork(mojom::kSolanaMainnet, mojom::CoinType::SOL);
   SetInterceptor(expected_network_url, "getBlockHeight", "",
                  R"({"jsonrpc":"2.0", "id":1, "result":18446744073709551615})");
 
-  TestGetSolanaBlockHeight(mojom::kLocalhostChainId, UINT64_MAX,
+  TestGetSolanaBlockHeight(mojom::kSolanaMainnet, UINT64_MAX,
                            mojom::SolanaProviderError::kSuccess, "");
 
   // Response parsing error
   SetInterceptor(expected_network_url, "getBlockHeight", "",
                  R"({"jsonrpc":"2.0","id":1})");
-  TestGetSolanaBlockHeight(mojom::kLocalhostChainId, 0,
+  TestGetSolanaBlockHeight(mojom::kSolanaMainnet, 0,
                            mojom::SolanaProviderError::kParsingError,
                            l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
 
@@ -4927,13 +4746,13 @@ TEST_F(JsonRpcServiceUnitTest, GetSolanaBlockHeight) {
                        "message":"method does not exist"
                      }
                     })");
-  TestGetSolanaBlockHeight(mojom::kLocalhostChainId, 0,
+  TestGetSolanaBlockHeight(mojom::kSolanaMainnet, 0,
                            mojom::SolanaProviderError::kMethodNotFound,
                            "method does not exist");
 
   // HTTP error
   SetHTTPRequestTimeoutInterceptor();
-  TestGetSolanaBlockHeight(mojom::kLocalhostChainId, 0,
+  TestGetSolanaBlockHeight(mojom::kSolanaMainnet, 0,
                            mojom::SolanaProviderError::kInternalError,
                            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
 }
@@ -5224,37 +5043,37 @@ TEST_F(JsonRpcServiceUnitTest, GetSPLTokenBalances) {
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetFilEstimateGas) {
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.GasEstimateMessageGas", "",
                  GetGasFilEstimateResponse(INT64_MAX));
 
   GetFilEstimateGas(
-      mojom::kLocalhostChainId, "t1tquwkjo6qvweah2g2yikewr7y5dyjds42pnrn3a",
+      mojom::kFilecoinMainnet, "t1tquwkjo6qvweah2g2yikewr7y5dyjds42pnrn3a",
       "t1h5tg3bhp5r56uzgjae2373znti6ygq4agkx4hzq", "1000000000000000000",
       "100466", "101520", INT64_MAX, mojom::FilecoinProviderError::kSuccess);
 
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.GasEstimateMessageGas", "",
                  GetGasFilEstimateResponse(INT64_MIN));
 
   GetFilEstimateGas(
-      mojom::kLocalhostChainId, "t1tquwkjo6qvweah2g2yikewr7y5dyjds42pnrn3a",
+      mojom::kFilecoinMainnet, "t1tquwkjo6qvweah2g2yikewr7y5dyjds42pnrn3a",
       "t1h5tg3bhp5r56uzgjae2373znti6ygq4agkx4hzq", "1000000000000000000",
       "100466", "101520", INT64_MIN, mojom::FilecoinProviderError::kSuccess);
 
-  GetFilEstimateGas(mojom::kLocalhostChainId, "",
+  GetFilEstimateGas(mojom::kFilecoinMainnet, "",
                     "t1h5tg3bhp5r56uzgjae2373znti6ygq4agkx4hzq",
                     "1000000000000000000", "", "", 0,
                     mojom::FilecoinProviderError::kInvalidParams);
-  GetFilEstimateGas(mojom::kLocalhostChainId,
+  GetFilEstimateGas(mojom::kFilecoinMainnet,
                     "t1tquwkjo6qvweah2g2yikewr7y5dyjds42pnrn3a", "",
                     "1000000000000000000", "", "", 0,
                     mojom::FilecoinProviderError::kInvalidParams);
 
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.GasEstimateMessageGas", "", "");
   GetFilEstimateGas(
-      mojom::kLocalhostChainId, "t1tquwkjo6qvweah2g2yikewr7y5dyjds42pnrn3a",
+      mojom::kFilecoinMainnet, "t1tquwkjo6qvweah2g2yikewr7y5dyjds42pnrn3a",
       "t1h5tg3bhp5r56uzgjae2373znti6ygq4agkx4hzq", "1000000000000000000", "",
       "", 0, mojom::FilecoinProviderError::kInternalError);
 }
@@ -5270,16 +5089,16 @@ TEST_F(JsonRpcServiceUnitTest, GetFilChainHead) {
         "Height": 18446744073709551615
       }
     })";
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.ChainHead", "", response);
-  GetFilBlockHeight(mojom::kLocalhostChainId, UINT64_MAX,
+  GetFilBlockHeight(mojom::kFilecoinMainnet, UINT64_MAX,
                     mojom::FilecoinProviderError::kSuccess, "");
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.ChainHead", "", "");
-  GetFilBlockHeight(mojom::kLocalhostChainId, 0,
+  GetFilBlockHeight(mojom::kFilecoinMainnet, 0,
                     mojom::FilecoinProviderError::kInternalError,
                     l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.ChainHead", "", R"(
     {"jsonrpc":"2.0","id":1,
       "error":{
@@ -5287,22 +5106,22 @@ TEST_F(JsonRpcServiceUnitTest, GetFilChainHead) {
         "message":"wrong param count (method 'Filecoin.ChainHead'): 1 != 0"
       }
     })");
-  GetFilBlockHeight(mojom::kLocalhostChainId, 0,
+  GetFilBlockHeight(mojom::kFilecoinMainnet, 0,
                     mojom::FilecoinProviderError::kInvalidParams,
                     "wrong param count (method 'Filecoin.ChainHead'): 1 != 0");
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetFilStateSearchMsgLimited) {
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.StateSearchMsgLimited", "",
                  GetFilStateSearchMsgLimitedResponse(0));
 
   GetFilStateSearchMsgLimited(
-      mojom::kLocalhostChainId,
+      mojom::kFilecoinMainnet,
       "bafy2bzacebundyopm3trenj47hxkwiqn2cbvvftz3fss4dxuttu2u6xbbtkqy", 30,
       std::optional<int64_t>(0), mojom::FilecoinProviderError::kSuccess, "");
 
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.StateSearchMsgLimited", "", R"(
     {
         "id": 1,
@@ -5313,38 +5132,38 @@ TEST_F(JsonRpcServiceUnitTest, GetFilStateSearchMsgLimited) {
         }
   })");
   GetFilStateSearchMsgLimited(
-      mojom::kLocalhostChainId,
+      mojom::kFilecoinMainnet,
       "bafy2bzacebundyopm3trenj47hxkwiqn2cbvvftz3fss4dxuttu2u6xbbtkqy", 30,
       std::nullopt, mojom::FilecoinProviderError::kInvalidParams,
       "wrong param count");
 
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.StateSearchMsgLimited", "", R"({,})");
   GetFilStateSearchMsgLimited(
-      mojom::kLocalhostChainId,
+      mojom::kFilecoinMainnet,
       "bafy2bzacebundyopm3trenj47hxkwiqn2cbvvftz3fss4dxuttu2u6xbbtkqy", 30,
       std::nullopt, mojom::FilecoinProviderError::kInternalError,
       l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
 
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.StateSearchMsgLimited", "",
                  GetFilStateSearchMsgLimitedResponse(INT64_MAX));
   GetFilStateSearchMsgLimited(
-      mojom::kLocalhostChainId,
+      mojom::kFilecoinMainnet,
       "bafy2bzacebundyopm3trenj47hxkwiqn2cbvvftz3fss4dxuttu2u6xbbtkqy", 30,
       INT64_MAX, mojom::FilecoinProviderError::kSuccess, "");
 
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.StateSearchMsgLimited", "",
                  GetFilStateSearchMsgLimitedResponse(INT64_MIN));
   GetFilStateSearchMsgLimited(
-      mojom::kLocalhostChainId,
+      mojom::kFilecoinMainnet,
       "bafy2bzacebundyopm3trenj47hxkwiqn2cbvvftz3fss4dxuttu2u6xbbtkqy", 30,
       INT64_MIN, mojom::FilecoinProviderError::kSuccess, "");
 }
 
 TEST_F(JsonRpcServiceUnitTest, SendFilecoinTransaction) {
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.MpoolPush", "",
                  R"({
                    "id": 1,
@@ -5353,10 +5172,10 @@ TEST_F(JsonRpcServiceUnitTest, SendFilecoinTransaction) {
                      "/": "cid"
                    }
                  })");
-  GetSendFilecoinTransaction(mojom::kLocalhostChainId, "{}", "cid",
+  GetSendFilecoinTransaction(mojom::kFilecoinMainnet, "{}", "cid",
                              mojom::FilecoinProviderError::kSuccess, "");
 
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.MpoolPush", "", R"(
     {
         "id": 1,
@@ -5366,22 +5185,22 @@ TEST_F(JsonRpcServiceUnitTest, SendFilecoinTransaction) {
           "message":"wrong param count"
         }
   })");
-  GetSendFilecoinTransaction(mojom::kLocalhostChainId, "{}", "",
+  GetSendFilecoinTransaction(mojom::kFilecoinMainnet, "{}", "",
                              mojom::FilecoinProviderError::kInvalidParams,
                              "wrong param count");
 
-  SetInterceptor(GetNetwork(mojom::kLocalhostChainId, mojom::CoinType::FIL),
+  SetInterceptor(GetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL),
                  "Filecoin.MpoolPush", "", "");
   GetSendFilecoinTransaction(
-      mojom::kLocalhostChainId, "{}", "",
+      mojom::kFilecoinMainnet, "{}", "",
       mojom::FilecoinProviderError::kParsingError,
       l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
   GetSendFilecoinTransaction(
-      mojom::kLocalhostChainId, "broken json", "",
+      mojom::kFilecoinMainnet, "broken json", "",
       mojom::FilecoinProviderError::kInternalError,
       l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
   GetSendFilecoinTransaction(
-      mojom::kLocalhostChainId, "", "",
+      mojom::kFilecoinMainnet, "", "",
       mojom::FilecoinProviderError::kInternalError,
       l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
 }
@@ -5441,215 +5260,162 @@ TEST_F(JsonRpcServiceUnitTest, ResolverPrefs) {
   }
 }
 
-class EnsGetResolverHandler : public EthCallHandler {
- public:
-  EnsGetResolverHandler(const std::string& host_name,
-                        const EthAddress& resolver_address)
-      : EthCallHandler(EthAddress::From0xHex(GetEnsRegistryContractAddress(
-                                                 mojom::kMainnetChainId))
-                           .value(),
-                       GetFunctionHashBytes4("resolver(bytes32)")),
-        host_name_(host_name),
-        resolver_address_(resolver_address) {}
-  ~EnsGetResolverHandler() override = default;
+namespace {
 
-  std::optional<std::string> HandleEthCall(eth_abi::Span call_data) override {
-    auto [_, args] =
-        *eth_abi::ExtractFunctionSelectorAndArgsFromCall(call_data);
-    auto namehash_bytes = eth_abi::ExtractFixedBytesFromTuple<32>(args, 0);
-    EXPECT_TRUE(namehash_bytes);
-
-    if (!std::ranges::equal(*namehash_bytes, Namehash(host_name_))) {
-      return MakeJsonRpcTupleResponse(
-          eth_abi::TupleEncoder().AddAddress(EthAddress::ZeroAddress()));
-    }
-
-    return MakeJsonRpcTupleResponse(
-        eth_abi::TupleEncoder().AddAddress(resolver_address_));
-  }
-
- private:
-  std::string host_name_;
-  EthAddress resolver_address_;
+struct EnsTestRecord {
+  EthAddress addr;
+  std::vector<uint8_t> contenthash;
 };
 
-class Ensip10SupportHandler : public EthCallHandler {
- public:
-  explicit Ensip10SupportHandler(const EthAddress& resolver_address)
-      : EthCallHandler(resolver_address,
-                       GetFunctionHashBytes4("supportsInterface(bytes4)")) {}
-  ~Ensip10SupportHandler() override = default;
-
-  std::optional<std::string> HandleEthCall(eth_abi::Span call_data) override {
-    auto [_, args] =
-        *eth_abi::ExtractFunctionSelectorAndArgsFromCall(call_data);
-
-    auto arg_selector = eth_abi::ExtractFixedBytesFromTuple<4>(args, 0);
-    EXPECT_TRUE(arg_selector);
-    EXPECT_TRUE(std::ranges::equal(*arg_selector, kResolveBytesBytesSelector));
-
-    return MakeJsonRpcTupleResponse(
-        eth_abi::TupleEncoder().AddUint256(uint256_t(result_value_)));
+// Returns abi-encoded result of `addr(bytes32)` or `contenthash(bytes32)` call.
+std::vector<uint8_t> ResolveEnsTestRecord(
+    eth_abi::Span resolver_call,
+    const std::map<std::string, EnsTestRecord>& records) {
+  auto call = eth_abi::ExtractFunctionSelectorAndArgsFromCall(resolver_call);
+  if (!call) {
+    ADD_FAILURE() << "Malformed ABI call: " << base::HexEncode(resolver_call);
+    return {};
+  }
+  auto [selector, args] = *call;
+  auto namehash = eth_abi::ExtractFixedBytesFromTuple<32>(args, 0);
+  EXPECT_TRUE(namehash);
+  if (!namehash) {
+    return {};
   }
 
-  void DisableSupport() { result_value_ = 0; }
+  auto it = std::ranges::find_if(records, [&](const auto& item) {
+    return std::ranges::equal(*namehash, Namehash(item.first));
+  });
+  const bool found = it != records.end();
 
- private:
-  uint256_t result_value_ = 1;
-};
+  if (std::ranges::equal(selector, kAddrBytes32Selector)) {
+    return eth_abi::TupleEncoder()
+        .AddAddress(found ? it->second.addr : EthAddress::ZeroAddress())
+        .Encode();
+  }
+  EXPECT_TRUE(std::ranges::equal(selector, kContentHashBytes32Selector));
+  return eth_abi::TupleEncoder()
+      .AddBytes(found ? it->second.contenthash : std::vector<uint8_t>())
+      .Encode();
+}
 
-class EnsGetRecordHandler : public EthCallHandler {
+}  // namespace
+
+// Mimics https://docs.ens.domains/resolvers/universal/. For offchain names
+// `resolve(bytes,bytes)` call is sent to gateway as is.
+class EnsUniversalResolverHandler : public EthCallHandler {
  public:
-  explicit EnsGetRecordHandler(const EthAddress& resolver_address,
-                               const std::string& host_name,
-                               const EthAddress& result_address,
-                               const std::vector<uint8_t>& result_contenthash)
-      : EthCallHandler(resolver_address,
-                       {GetFunctionHashBytes4("addr(bytes32)"),
-                        GetFunctionHashBytes4("contenthash(bytes32)")}),
-        host_name_(host_name),
-        result_address_(result_address),
-        result_contenthash_(result_contenthash) {}
-  ~EnsGetRecordHandler() override = default;
+  EnsUniversalResolverHandler(
+      const GURL& gateway_url,
+      const EthAddress& resolver_address,
+      const std::map<std::string, EnsTestRecord>& onchain_records,
+      const std::vector<std::string>& offchain_hosts)
+      : EthCallHandler(
+            EthAddress::From0xHex(kEnsUniversalResolverAddress).value(),
+            {GetFunctionHashBytes4("resolve(bytes,bytes)"),
+             CallbackSelector()}),
+        gateway_url_(gateway_url),
+        resolver_address_(resolver_address),
+        onchain_records_(onchain_records),
+        offchain_hosts_(offchain_hosts) {}
+  ~EnsUniversalResolverHandler() override = default;
 
   std::optional<std::string> HandleEthCall(eth_abi::Span call_data) override {
-    if (offchain_lookup_) {
-      auto extra_data =
-          eth_abi::TupleEncoder().AddString("extra data").Encode();
-
-      // Sending `bytes` as callData argument to gateway. Gateway will decode it
-      // and return requested ens record.
-      auto offchain_lookup =
-          eth_abi::TupleEncoder()
-              .AddAddress(to())                       // address
-              .AddStringArray({gateway_url_.spec()})  // urls
-              .AddBytes(call_data)                    // callData
-              .AddFixedBytes(GetFunctionHashBytes4(
-                  "resolveCallback(bytes,bytes)"))  // callbackFunction
-              .AddBytes(extra_data)                 // extraData
-              .EncodeWithSelector(kOffchainLookupSelector);
-
-      return MakeJsonRpcErrorResponseWithData(3, "execution reverted",
-                                              ToHex(offchain_lookup));
+    auto call = eth_abi::ExtractFunctionSelectorAndArgsFromCall(call_data);
+    if (!call) {
+      ADD_FAILURE() << "Malformed ABI call: " << base::HexEncode(call_data);
+      return std::nullopt;
     }
+    auto [selector, args] = *call;
 
-    auto [selector, args] =
-        *eth_abi::ExtractFunctionSelectorAndArgsFromCall(call_data);
-
-    auto namehash_bytes = eth_abi::ExtractFixedBytesFromTuple<32>(args, 0);
-    EXPECT_TRUE(namehash_bytes);
-    bool host_matches =
-        std::ranges::equal(*namehash_bytes, Namehash(host_name_));
-
-    if (selector == GetFunctionHashBytes4("addr(bytes32)")) {
-      auto eth_address = EthAddress::ZeroAddress();
-      if (host_matches) {
-        eth_address = result_address_;
+    if (std::ranges::equal(selector, CallbackSelector())) {
+      auto extra_data = eth_abi::ExtractBytesFromTuple(args, 1);
+      auto gateway_response = eth_abi::ExtractBytesFromTuple(args, 0);
+      EXPECT_TRUE(extra_data);
+      EXPECT_TRUE(gateway_response);
+      if (!extra_data || !gateway_response) {
+        return std::nullopt;
       }
 
-      return MakeJsonRpcTupleResponse(
-          eth_abi::TupleEncoder().AddAddress(eth_address));
+      EXPECT_EQ("extra data", eth_abi::ExtractStringFromTuple(*extra_data, 0));
+      return MakeJsonRpcTupleResponse(eth_abi::TupleEncoder()
+                                          .AddBytes(*gateway_response)
+                                          .AddAddress(resolver_address_));
     }
 
-    if (selector == GetFunctionHashBytes4("contenthash(bytes32)")) {
-      std::vector<uint8_t> contenthash;
-      if (host_matches) {
-        contenthash = result_contenthash_;
-      }
-
-      return MakeJsonRpcTupleResponse(
-          eth_abi::TupleEncoder().AddBytes(contenthash));
-    }
-
-    return std::nullopt;
-  }
-
-  void RespondWithOffchainLookup(GURL gateway_url) {
-    offchain_lookup_ = true;
-    gateway_url_ = gateway_url;
-  }
-
- private:
-  std::string host_name_;
-  EthAddress result_address_;
-  std::vector<uint8_t> result_contenthash_;
-  bool offchain_lookup_ = false;
-  GURL gateway_url_;
-};
-
-class Ensip10ResolveHandler : public EthCallHandler {
- public:
-  Ensip10ResolveHandler(const EthAddress& resolver_address,
-                        const std::string& host_name,
-                        const GURL& gateway_url)
-      : EthCallHandler(resolver_address,
-                       GetFunctionHashBytes4("resolve(bytes,bytes)")),
-        host_name_(host_name),
-        gateway_url_(gateway_url) {}
-
-  ~Ensip10ResolveHandler() override = default;
-
-  std::optional<std::string> HandleEthCall(eth_abi::Span call_data) override {
-    auto extra_data = eth_abi::TupleEncoder().AddString("extra data").Encode();
-
-    // Sending `bytes` as callData argument to gateway. Gateway will decode it
-    // and return requested ens record.
-    auto offchain_lookup =
-        eth_abi::TupleEncoder()
-            .AddAddress(to())                       // address
-            .AddStringArray({gateway_url_.spec()})  // urls
-            .AddBytes(call_data)                    // callData
-            .AddFixedBytes(GetFunctionHashBytes4(
-                "resolveCallback(bytes,bytes)"))  // callbackFunction
-            .AddBytes(extra_data)                 // extraData
-            .EncodeWithSelector(kOffchainLookupSelector);
-
-    return MakeJsonRpcErrorResponseWithData(3, "execution reverted",
-                                            ToHex(offchain_lookup));
-  }
-
- private:
-  std::string host_name_;
-  GURL gateway_url_;
-};
-
-class OffchainCallbackHandler : public EthCallHandler {
- public:
-  explicit OffchainCallbackHandler(const EthAddress& resolver_address)
-      : EthCallHandler(resolver_address,
-                       GetFunctionHashBytes4("resolveCallback(bytes,bytes)")) {}
-  ~OffchainCallbackHandler() override = default;
-
-  std::optional<std::string> HandleEthCall(eth_abi::Span call_data) override {
-    auto [_, args] =
-        *eth_abi::ExtractFunctionSelectorAndArgsFromCall(call_data);
-
-    auto extra_data_bytes = eth_abi::ExtractBytesFromTuple(args, 1);
-    EXPECT_EQ("extra data",
-              eth_abi::ExtractStringFromTuple(*extra_data_bytes, 0));
-
-    auto bytes_result = eth_abi::ExtractBytesFromTuple(args, 0);
-    if (!bytes_result) {
+    auto dns_encoded_name = eth_abi::ExtractBytesFromTuple(args, 0);
+    auto resolver_call = eth_abi::ExtractBytesFromTuple(args, 1);
+    EXPECT_TRUE(dns_encoded_name);
+    EXPECT_TRUE(resolver_call);
+    if (!dns_encoded_name || !resolver_call) {
       return std::nullopt;
     }
 
-    // Just returning bytes result from gateway as is.
-    return MakeJsonRpcRawBytesResponse(*bytes_result);
+    for (const auto& host : offchain_hosts_) {
+      if (dns_encoded_name == ens::DnsEncode(host)) {
+        std::vector<std::string> urls =
+            gateway_urls_.empty()
+                ? std::vector<std::string>{gateway_url_.spec()}
+                : gateway_urls_;
+        auto offchain_lookup =
+            eth_abi::TupleEncoder()
+                .AddAddress(invalid_offchain_lookup_sender_ ? resolver_address_
+                                                            : to())
+                .AddStringArray(urls)
+                .AddBytes(call_data)
+                .AddFixedBytes(CallbackSelector())
+                .AddBytes(
+                    eth_abi::TupleEncoder().AddString("extra data").Encode())
+                .EncodeWithSelector(kOffchainLookupSelector);
+        return MakeJsonRpcErrorResponseWithData(3, "execution reverted",
+                                                ToHex(offchain_lookup));
+      }
+    }
+
+    for (const auto& [host, _] : onchain_records_) {
+      if (dns_encoded_name == ens::DnsEncode(host)) {
+        return MakeJsonRpcTupleResponse(
+            eth_abi::TupleEncoder()
+                .AddBytes(
+                    ResolveEnsTestRecord(*resolver_call, onchain_records_))
+                .AddAddress(resolver_address_));
+      }
+    }
+
+    auto resolver_not_found = eth_abi::TupleEncoder()
+                                  .AddBytes(*dns_encoded_name)
+                                  .EncodeWithSelector(GetFunctionHashBytes4(
+                                      "ResolverNotFound(bytes)"));
+    return MakeJsonRpcErrorResponseWithData(3, "execution reverted",
+                                            ToHex(resolver_not_found));
   }
+
+  void SetInvalidOffchainLookupSender() {
+    invalid_offchain_lookup_sender_ = true;
+  }
+
+  void SetGatewayUrls(std::vector<std::string> gateway_urls) {
+    gateway_urls_ = std::move(gateway_urls);
+  }
+
+ private:
+  static eth_abi::Bytes4 CallbackSelector() {
+    return GetFunctionHashBytes4("ccipReadCallback(bytes,bytes)");
+  }
+
+  GURL gateway_url_;
+  std::vector<std::string> gateway_urls_;
+  EthAddress resolver_address_;
+  std::map<std::string, EnsTestRecord> onchain_records_;
+  std::vector<std::string> offchain_hosts_;
+  bool invalid_offchain_lookup_sender_ = false;
 };
 
 class OffchainGatewayHandler {
  public:
-  OffchainGatewayHandler(
-      const GURL& gateway_url,
-      const EthAddress& resolver_address,
-      const std::map<std::string, EthAddress>& map_offchain_eth_address,
-      const std::map<std::string, std::vector<uint8_t>>&
-          map_offchain_contenthash)
-      : gateway_url_(gateway_url),
-        resolver_address_(resolver_address),
-        map_offchain_eth_address_(map_offchain_eth_address),
-        map_offchain_contenthash_(map_offchain_contenthash) {}
+  OffchainGatewayHandler(const GURL& gateway_url,
+                         const std::map<std::string, EnsTestRecord>& records)
+      : gateway_url_(gateway_url), records_(records) {}
 
   std::optional<std::string> HandleRequest(
       const network::ResourceRequest& request) {
@@ -5657,7 +5423,9 @@ class OffchainGatewayHandler {
       return std::nullopt;
     }
 
-    if (respond_with_500_) {
+    request_count_++;
+
+    if (respond_with_500_ || response_code_ != net::HTTP_OK) {
       return "";
     }
 
@@ -5666,72 +5434,36 @@ class OffchainGatewayHandler {
       return std::nullopt;
     }
     auto* sender = payload->FindString("sender");
-    EXPECT_EQ(EthAddress::From0xHex(*sender), resolver_address_);
-
     auto* data = payload->FindString("data");
+    if (!sender || !data) {
+      ADD_FAILURE() << "Malformed offchain gateway payload: " << *payload;
+      return std::nullopt;
+    }
+    EXPECT_EQ(EthAddress::From0xHex(*sender),
+              EthAddress::From0xHex(kEnsUniversalResolverAddress));
+
     auto bytes = PrefixedHexStringToBytes(*data);
+    EXPECT_TRUE(bytes);
     if (!bytes) {
-      NOTREACHED();
+      return std::nullopt;
     }
 
-    auto [selector, args] =
-        *eth_abi::ExtractFunctionSelectorAndArgsFromCall(*bytes);
-
-    bool ensip10_resolve = false;
-    std::optional<std::vector<uint8_t>> encoded_call;
-    if (ToHex(selector) == GetFunctionHash("resolve(bytes,bytes)")) {
-      auto dns_encoded_name = eth_abi::ExtractBytesFromTuple(args, 0);
-      EXPECT_TRUE(dns_encoded_name);
-      EXPECT_FALSE(dns_encoded_name->empty());
-      encoded_call = eth_abi::ExtractBytesFromTuple(args, 1);
-      ensip10_resolve = true;
-    } else if (ToHex(selector) == GetFunctionHash("addr(bytes32)")) {
-      encoded_call = *bytes;
-    } else if (ToHex(selector) == GetFunctionHash("contenthash(bytes32)")) {
-      encoded_call = *bytes;
+    auto call = eth_abi::ExtractFunctionSelectorAndArgsFromCall(*bytes);
+    if (!call) {
+      ADD_FAILURE() << "Malformed ABI call: " << base::HexEncode(*bytes);
+      return std::nullopt;
+    }
+    auto [selector, args] = *call;
+    EXPECT_TRUE(std::ranges::equal(selector, kResolveBytesBytesSelector));
+    auto resolver_call = eth_abi::ExtractBytesFromTuple(args, 1);
+    EXPECT_TRUE(resolver_call);
+    if (!resolver_call) {
+      return std::nullopt;
     }
 
-    auto [encoded_call_selector, enconed_call_args] =
-        *eth_abi::ExtractFunctionSelectorAndArgsFromCall(*encoded_call);
-
-    auto domain_namehash =
-        eth_abi::ExtractFixedBytesFromTuple<32>(enconed_call_args, 0);
-    EXPECT_TRUE(domain_namehash);
-
-    std::vector<uint8_t> data_value;
-    if (std::ranges::equal(encoded_call_selector, kAddrBytes32Selector)) {
-      data_value = eth_abi::TupleEncoder()
-                       .AddAddress(EthAddress::ZeroAddress())
-                       .Encode();
-      if (!respond_with_no_record_) {
-        for (auto& [domain, address] : map_offchain_eth_address_) {
-          if (std::ranges::equal(*domain_namehash, Namehash(domain))) {
-            data_value = eth_abi::TupleEncoder().AddAddress(address).Encode();
-            break;
-          }
-        }
-      }
-    } else if (std::ranges::equal(encoded_call_selector,
-                                  kContentHashBytes32Selector)) {
-      data_value =
-          eth_abi::TupleEncoder().AddBytes(std::vector<uint8_t>()).Encode();
-      if (!respond_with_no_record_) {
-        for (auto& [domain, contenthash] : map_offchain_contenthash_) {
-          if (std::ranges::equal(*domain_namehash, Namehash(domain))) {
-            data_value = eth_abi::TupleEncoder().AddBytes(contenthash).Encode();
-            break;
-          }
-        }
-      }
-    } else {
-      NOTREACHED();
-    }
-
-    if (ensip10_resolve) {
-      // For resolve(bytes,bytes) case need to wrap encoded response as a tuple
-      // with bytes.
-      data_value = eth_abi::TupleEncoder().AddBytes(data_value).Encode();
-    }
+    auto data_value = respond_with_no_record_
+                          ? ResolveEnsTestRecord(*resolver_call, {})
+                          : ResolveEnsTestRecord(*resolver_call, records_);
 
     base::DictValue result;
     result.Set("data", ToHex(data_value));
@@ -5740,16 +5472,35 @@ class OffchainGatewayHandler {
     return response;
   }
 
-  void SetRespondWith500() { respond_with_500_ = true; }
+  void SetRespondWith500() {
+    respond_with_500_ = true;
+    response_code_ = net::HTTP_INTERNAL_SERVER_ERROR;
+  }
+  void SetResponseCode(net::HttpStatusCode code) { response_code_ = code; }
+  void SetSimulateNetworkError() {
+    simulate_network_error_ = true;
+    response_code_ = net::HTTP_INTERNAL_SERVER_ERROR;
+  }
+  // Sends 200 OK headers, then fails before the body is downloaded.
+  void SetSimulateBodyDownloadError() { simulate_body_download_error_ = true; }
   void SetRespondWithNoRecord() { respond_with_no_record_ = true; }
+
+  net::HttpStatusCode response_code() const { return response_code_; }
+  bool simulate_network_error() const { return simulate_network_error_; }
+  bool simulate_body_download_error() const {
+    return simulate_body_download_error_;
+  }
+  int request_count() const { return request_count_; }
 
  private:
   GURL gateway_url_;
-  EthAddress resolver_address_;
-  std::map<std::string, EthAddress> map_offchain_eth_address_;
-  std::map<std::string, std::vector<uint8_t>> map_offchain_contenthash_;
+  std::map<std::string, EnsTestRecord> records_;
   bool respond_with_500_ = false;
+  net::HttpStatusCode response_code_ = net::HTTP_OK;
+  bool simulate_network_error_ = false;
+  bool simulate_body_download_error_ = false;
   bool respond_with_no_record_ = false;
+  int request_count_ = 0;
 };
 
 class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
@@ -5761,41 +5512,22 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
     json_rpc_endpoint_handler_ = std::make_unique<JsonRpcEndpointHandler>(
         GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH));
 
-    ens_resolver_handler_ =
-        std::make_unique<EnsGetResolverHandler>(ens_host(), resolver_address());
-
-    ens_get_record_handler_ = std::make_unique<EnsGetRecordHandler>(
-        resolver_address(), ens_host(), onchain_eth_addr(),
-        onchain_contenthash());
-
-    ensip10_support_handler_ =
-        std::make_unique<Ensip10SupportHandler>(resolver_address());
-
-    ensip10_resolve_handler_ = std::make_unique<Ensip10ResolveHandler>(
-        resolver_address(), ens_host(), gateway_url());
-
-    ensip10_resolve_callback_handler_ =
-        std::make_unique<OffchainCallbackHandler>(resolver_address());
-
-    json_rpc_endpoint_handler_->AddEthCallHandler(ens_resolver_handler_.get());
+    universal_resolver_handler_ = std::make_unique<EnsUniversalResolverHandler>(
+        gateway_url(), resolver_address(),
+        std::map<std::string, EnsTestRecord>{
+            {onchain_host(), {onchain_eth_addr(), onchain_contenthash()}}},
+        std::vector<std::string>{ens_host(), ens_subdomain_host()});
     json_rpc_endpoint_handler_->AddEthCallHandler(
-        ens_get_record_handler_.get());
-    json_rpc_endpoint_handler_->AddEthCallHandler(
-        ensip10_support_handler_.get());
-    json_rpc_endpoint_handler_->AddEthCallHandler(
-        ensip10_resolve_handler_.get());
-    json_rpc_endpoint_handler_->AddEthCallHandler(
-        ensip10_resolve_callback_handler_.get());
+        universal_resolver_handler_.get());
 
-    std::map<std::string, EthAddress> map_offchain_eth_address = {
-        {ens_host(), offchain_eth_addr()},
-        {ens_subdomain_host(), offchain_subdomain_eth_addr()}};
-    std::map<std::string, std::vector<uint8_t>> map_offchain_contenthash = {
-        {ens_host(), offchain_contenthash()},
-        {ens_subdomain_host(), offchain_subdomain_contenthash()}};
+    auto offchain_records = std::map<std::string, EnsTestRecord>{
+        {ens_host(), {offchain_eth_addr(), offchain_contenthash()}},
+        {ens_subdomain_host(),
+         {offchain_subdomain_eth_addr(), offchain_subdomain_contenthash()}}};
     offchain_gateway_handler_ = std::make_unique<OffchainGatewayHandler>(
-        gateway_url(), resolver_address(), std::move(map_offchain_eth_address),
-        std::move(map_offchain_contenthash));
+        gateway_url(), offchain_records);
+    fallback_gateway_handler_ = std::make_unique<OffchainGatewayHandler>(
+        fallback_gateway_url(), offchain_records);
 
     url_loader_factory_.SetInterceptor(base::BindRepeating(
         &ENSL2JsonRpcServiceUnitTest::HandleRequest, base::Unretained(this)));
@@ -5803,7 +5535,11 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
 
   std::string ens_host() { return "offchainexample.eth"; }
   std::string ens_subdomain_host() { return "test.offchainexample.eth"; }
+  std::string onchain_host() { return "onchainexample.eth"; }
   GURL gateway_url() { return GURL("https://gateway.brave.com/"); }
+  GURL fallback_gateway_url() {
+    return GURL("https://gateway-fallback.brave.com/");
+  }
   EthAddress resolver_address() {
     return EthAddress::From0xHex("0xc1735677a60884abbcf72295e88d47764beda282")
         .value();
@@ -5856,22 +5592,40 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
       url_loader_factory_.AddResponse(request.url.spec(), *json_response);
     } else if (auto offchain_response =
                    offchain_gateway_handler_->HandleRequest(request)) {
-      if (offchain_response->empty()) {
-        url_loader_factory_.AddResponse(request.url.spec(), "",
-                                        net::HTTP_INTERNAL_SERVER_ERROR);
-      } else {
-        url_loader_factory_.AddResponse(request.url.spec(), *offchain_response);
-      }
+      RespondGateway(request, *offchain_gateway_handler_, *offchain_response);
+    } else if (auto fallback_response =
+                   fallback_gateway_handler_->HandleRequest(request)) {
+      RespondGateway(request, *fallback_gateway_handler_, *fallback_response);
+    } else {
+      RejectUnexpectedRpcRequest(url_loader_factory_, request);
     }
   }
 
-  std::unique_ptr<EnsGetResolverHandler> ens_resolver_handler_;
-  std::unique_ptr<EnsGetRecordHandler> ens_get_record_handler_;
-  std::unique_ptr<Ensip10SupportHandler> ensip10_support_handler_;
-  std::unique_ptr<Ensip10ResolveHandler> ensip10_resolve_handler_;
-  std::unique_ptr<OffchainCallbackHandler> ensip10_resolve_callback_handler_;
+  void RespondGateway(const network::ResourceRequest& request,
+                      const OffchainGatewayHandler& handler,
+                      const std::string& response) {
+    if (handler.simulate_network_error()) {
+      url_loader_factory_.AddResponse(
+          request.url, network::mojom::URLResponseHead::New(), "",
+          network::URLLoaderCompletionStatus(net::ERR_CONNECTION_REFUSED));
+    } else if (handler.simulate_body_download_error()) {
+      url_loader_factory_.AddResponse(
+          request.url, network::CreateURLResponseHead(net::HTTP_OK), "",
+          network::URLLoaderCompletionStatus(net::ERR_CONNECTION_RESET),
+          network::TestURLLoaderFactory::Redirects(),
+          network::TestURLLoaderFactory::kSendHeadersOnNetworkError);
+    } else if (response.empty()) {
+      url_loader_factory_.AddResponse(request.url.spec(), "",
+                                      handler.response_code());
+    } else {
+      url_loader_factory_.AddResponse(request.url.spec(), response);
+    }
+  }
+
+  std::unique_ptr<EnsUniversalResolverHandler> universal_resolver_handler_;
   std::unique_ptr<JsonRpcEndpointHandler> json_rpc_endpoint_handler_;
   std::unique_ptr<OffchainGatewayHandler> offchain_gateway_handler_;
+  std::unique_ptr<OffchainGatewayHandler> fallback_gateway_handler_;
 };
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr) {
@@ -5880,9 +5634,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr) {
 
   base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
   EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Subdomain) {
@@ -5891,24 +5646,24 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Subdomain) {
 
   base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
   EXPECT_CALL(callback, Run(offchain_subdomain_eth_addr().ToHex(), false,
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetEthAddr(ens_subdomain_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
-TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Subdomain_NoEnsip10Support) {
-  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
-      mojom::ResolveMethod::kEnabled);
-
-  // Turning off Ensip-10 support for resolver so addr(bytes32) is called.
-  ensip10_support_handler_->DisableSupport();
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Onchain) {
+  // No consent required for onchain names.
+  EXPECT_EQ(
+      decentralized_dns::EnsOffchainResolveMethod::kAsk,
+      decentralized_dns::GetEnsOffchainResolveMethod(local_state_prefs()));
 
   base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
-  EXPECT_CALL(callback,
-              Run("", false, mojom::ProviderError::kInvalidParams,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)));
-  json_rpc_service_->EnsGetEthAddr(ens_subdomain_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  EXPECT_CALL(callback, Run(onchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(onchain_host(), callback.Get());
+  WaitAndVerify(&callback);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_NoResolver) {
@@ -5918,39 +5673,25 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_NoResolver) {
   base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
   EXPECT_CALL(callback,
               Run("", false, mojom::ProviderError::kInternalError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetEthAddr("unknown-host.eth", callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
-TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_NoEnsip10Support) {
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_InvalidOffchainLookupSender) {
   json_rpc_service_->SetEnsOffchainLookupResolveMethod(
       mojom::ResolveMethod::kEnabled);
 
-  // Turning off Ensip-10 support for resolver so addr(bytes32) is called.
-  ensip10_support_handler_->DisableSupport();
+  universal_resolver_handler_->SetInvalidOffchainLookupSender();
 
   base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
-  EXPECT_CALL(callback, Run(onchain_eth_addr().ToHex(), false,
-                            mojom::ProviderError::kSuccess, ""));
+  EXPECT_CALL(callback,
+              Run("", false, mojom::ProviderError::kInternalError,
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
-  task_environment_.RunUntilIdle();
-}
-
-TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_NoEnsip10Support_GoOffchain) {
-  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
-      mojom::ResolveMethod::kEnabled);
-
-  // Turning off Ensip-10 support for resolver so addr(bytes32) is called.
-  ensip10_support_handler_->DisableSupport();
-  // addr(bytes32) will go offchain.
-  ens_get_record_handler_->RespondWithOffchainLookup(gateway_url());
-
-  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
-  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
-                            mojom::ProviderError::kSuccess, ""));
-  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Gateway500Error) {
@@ -5963,9 +5704,131 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Gateway500Error) {
   base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
   EXPECT_CALL(callback,
               Run("", false, mojom::ProviderError::kInternalError,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Gateway500Fallback) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetRespondWith500();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_GatewayNetworkErrorFallback) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetSimulateNetworkError();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest,
+       GetWalletAddr_GatewayBodyDownloadErrorFallback) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetSimulateBodyDownloadError();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Gateway4xxNoFallback) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetResponseCode(net::HTTP_BAD_REQUEST);
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback,
+              Run("", false, mojom::ProviderError::kInternalError,
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  // EIP-3668 #8: 4xx errors must stop immediately without calling fallback.
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 0);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_GatewayAllFail500) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetRespondWith500();
+  fallback_gateway_handler_->SetRespondWith500();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback,
+              Run("", false, mojom::ProviderError::kInternalError,
+                  l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest,
+       GetWalletAddr_GatewaySkipsInvalidAndNonHttpsUrls) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {"http://insecure.example/{sender}/{data}.json", "not-a-valid-url",
+       gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetRespondWith500();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_GatewayNoRecord) {
@@ -5978,9 +5841,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_GatewayNoRecord) {
   base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
   EXPECT_CALL(callback,
               Run("", false, mojom::ProviderError::kInvalidParams,
-                  l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)));
+                  l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Consent) {
@@ -5992,9 +5856,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Consent) {
   {
     base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
     // Called with `require_offchain_consent` == true.
-    EXPECT_CALL(callback, Run("", true, mojom::ProviderError::kSuccess, ""));
+    EXPECT_CALL(callback, Run("", true, mojom::ProviderError::kSuccess, ""))
+        .WillOnce(CallbackSignal());
     json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
-    task_environment_.RunUntilIdle();
+    WaitAndVerify(&callback);
     EXPECT_EQ(
         decentralized_dns::EnsOffchainResolveMethod::kAsk,
         decentralized_dns::GetEnsOffchainResolveMethod(local_state_prefs()));
@@ -6010,9 +5875,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Consent) {
 
     base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
     EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
-                              mojom::ProviderError::kSuccess, ""));
+                              mojom::ProviderError::kSuccess, ""))
+        .WillOnce(CallbackSignal());
     json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
-    task_environment_.RunUntilIdle();
+    WaitAndVerify(&callback);
   }
 
   // Disable in prefs.
@@ -6025,9 +5891,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_Consent) {
     base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
     EXPECT_CALL(callback,
                 Run("", false, mojom::ProviderError::kInternalError,
-                    l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+                    l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+        .WillOnce(CallbackSignal());
     json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
-    task_environment_.RunUntilIdle();
+    WaitAndVerify(&callback);
   }
 }
 
@@ -6039,11 +5906,12 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash) {
   base::MockCallback<JsonRpcService::EnsGetContentHashCallback> callback;
 
   EXPECT_CALL(callback, Run(offchain_contenthash(), false,
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
 
   json_rpc_service_->EnsGetContentHash(ens_host(), callback.Get());
 
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Subdomain) {
@@ -6053,26 +5921,24 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Subdomain) {
 
   base::MockCallback<JsonRpcService::EnsGetContentHashCallback> callback;
   EXPECT_CALL(callback, Run(offchain_subdomain_contenthash(), false,
-                            mojom::ProviderError::kSuccess, ""));
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetContentHash(ens_subdomain_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
-TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Subdomain_NoEnsip10Support) {
-  // Turning off Ensip-10 support for resolver so addr(bytes32) is called.
-  ensip10_support_handler_->DisableSupport();
-
-  decentralized_dns::SetEnsOffchainResolveMethod(
-      local_state_prefs(),
-      decentralized_dns::EnsOffchainResolveMethod::kEnabled);
+TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Onchain) {
+  // No consent required for onchain names.
+  EXPECT_EQ(
+      decentralized_dns::EnsOffchainResolveMethod::kAsk,
+      decentralized_dns::GetEnsOffchainResolveMethod(local_state_prefs()));
 
   base::MockCallback<JsonRpcService::EnsGetContentHashCallback> callback;
-  EXPECT_CALL(
-      callback,
-      Run(std::vector<uint8_t>(), false, mojom::ProviderError::kInvalidParams,
-          l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)));
-  json_rpc_service_->EnsGetContentHash(ens_subdomain_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  EXPECT_CALL(callback, Run(onchain_contenthash(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetContentHash(onchain_host(), callback.Get());
+  WaitAndVerify(&callback);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_NoResolver) {
@@ -6084,44 +5950,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_NoResolver) {
   EXPECT_CALL(
       callback,
       Run(std::vector<uint8_t>(), false, mojom::ProviderError::kInternalError,
-          l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+          l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetContentHash("unknown-host.eth", callback.Get());
-  task_environment_.RunUntilIdle();
-}
-
-TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_NoEnsip10Support) {
-  decentralized_dns::SetEnsOffchainResolveMethod(
-      local_state_prefs(),
-      decentralized_dns::EnsOffchainResolveMethod::kEnabled);
-
-  // Turning off Ensip-10 support for resolver so contenthash(bytes32) is
-  // called.
-  ensip10_support_handler_->DisableSupport();
-
-  base::MockCallback<JsonRpcService::EnsGetContentHashCallback> callback;
-  EXPECT_CALL(callback, Run(onchain_contenthash(), false,
-                            mojom::ProviderError::kSuccess, ""));
-  json_rpc_service_->EnsGetContentHash(ens_host(), callback.Get());
-  task_environment_.RunUntilIdle();
-}
-
-TEST_F(ENSL2JsonRpcServiceUnitTest,
-       GetContentHash_NoEnsip10Support_GoOffchain) {
-  decentralized_dns::SetEnsOffchainResolveMethod(
-      local_state_prefs(),
-      decentralized_dns::EnsOffchainResolveMethod::kEnabled);
-
-  // Turning off Ensip-10 support for resolver so contenthash(bytes32) is
-  // called.
-  ensip10_support_handler_->DisableSupport();
-  // contenthash(bytes32) will go offchain.
-  ens_get_record_handler_->RespondWithOffchainLookup(gateway_url());
-
-  base::MockCallback<JsonRpcService::EnsGetContentHashCallback> callback;
-  EXPECT_CALL(callback, Run(offchain_contenthash(), false,
-                            mojom::ProviderError::kSuccess, ""));
-  json_rpc_service_->EnsGetContentHash(ens_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Gateway500Error) {
@@ -6136,9 +5968,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Gateway500Error) {
   EXPECT_CALL(
       callback,
       Run(std::vector<uint8_t>(), false, mojom::ProviderError::kInternalError,
-          l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+          l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetContentHash(ens_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_GatewayNoRecord) {
@@ -6153,9 +5986,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_GatewayNoRecord) {
   EXPECT_CALL(
       callback,
       Run(std::vector<uint8_t>(), false, mojom::ProviderError::kInvalidParams,
-          l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)));
+          l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS)))
+      .WillOnce(CallbackSignal());
   json_rpc_service_->EnsGetContentHash(ens_host(), callback.Get());
-  task_environment_.RunUntilIdle();
+  WaitAndVerify(&callback);
 }
 
 TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Consent) {
@@ -6167,9 +6001,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Consent) {
   {
     base::MockCallback<JsonRpcService::EnsGetContentHashCallback> callback;
     EXPECT_CALL(callback, Run(std::vector<uint8_t>(), true,
-                              mojom::ProviderError::kSuccess, ""));
+                              mojom::ProviderError::kSuccess, ""))
+        .WillOnce(CallbackSignal());
     json_rpc_service_->EnsGetContentHash(ens_host(), callback.Get());
-    task_environment_.RunUntilIdle();
+    WaitAndVerify(&callback);
   }
 
   decentralized_dns::SetEnsOffchainResolveMethod(
@@ -6179,9 +6014,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Consent) {
   {
     base::MockCallback<JsonRpcService::EnsGetContentHashCallback> callback;
     EXPECT_CALL(callback, Run(offchain_contenthash(), false,
-                              mojom::ProviderError::kSuccess, ""));
+                              mojom::ProviderError::kSuccess, ""))
+        .WillOnce(CallbackSignal());
     json_rpc_service_->EnsGetContentHash(ens_host(), callback.Get());
-    task_environment_.RunUntilIdle();
+    WaitAndVerify(&callback);
   }
 
   // Disable in prefs.
@@ -6195,9 +6031,10 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetContentHash_Consent) {
     EXPECT_CALL(
         callback,
         Run(std::vector<uint8_t>(), false, mojom::ProviderError::kInternalError,
-            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)));
+            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR)))
+        .WillOnce(CallbackSignal());
     json_rpc_service_->EnsGetContentHash(ens_host(), callback.Get());
-    task_environment_.RunUntilIdle();
+    WaitAndVerify(&callback);
   }
 }
 
@@ -6383,6 +6220,8 @@ class SnsJsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
       } else {
         url_loader_factory_.AddResponse(request.url.spec(), *json_response);
       }
+    } else {
+      RejectUnexpectedRpcRequest(url_loader_factory_, request);
     }
   }
 
@@ -7084,7 +6923,7 @@ TEST_F(JsonRpcServiceUnitTest, GetEthTokenInfo) {
       "0x0D8775F648430679A709E98d2b0Cb6250d2887EF", "Basic Attention Token", "",
       false, false, false, false, mojom::SPLTokenProgram::kUnsupported, false,
       false, "BAT", 18, true, "", "basic-attention-token", "0x1",
-      mojom::CoinType::ETH, false);
+      mojom::CoinType::ETH, mojom::ZCashTokenType::kNone);
 
   TestGetEthTokenInfo("0x0D8775F648430679A709E98d2b0Cb6250d2887EF",
                       mojom::kMainnetChainId, bat_token.Clone(),
@@ -7129,23 +6968,25 @@ TEST_F(JsonRpcServiceUnitTest, GetEthTokenInfo) {
 }
 
 TEST_F(JsonRpcServiceUnitTest, AnkrGetAccountBalances) {
+  TestFuture<std::vector<mojom::AnkrAssetBalancePtr>, mojom::ProviderError,
+             const std::string&>
+      future;
   // Ensure MethodNotFound error is returned if feature is disabled
-  base::RunLoop run_loop_1;
+  base::test::ScopedFeatureList disabled_feature_list;
+  disabled_feature_list.InitAndDisableFeature(
+      features::kBraveWalletAnkrBalancesFeature);
   json_rpc_service_->AnkrGetAccountBalances(
       "0xa92d461a9a988a7f11ec285d39783a637fdd6ba4",
       test::MakeVectorFromArgs(mojom::ChainId::New(
           mojom::CoinType::ETH, mojom::kPolygonMainnetChainId)),
-      base::BindLambdaForTesting(
-          [&](std::vector<mojom::AnkrAssetBalancePtr> response,
-              mojom::ProviderError error, const std::string& error_string) {
-            EXPECT_EQ(response.size(), 0u);
-            EXPECT_EQ(error, mojom::ProviderError::kMethodNotFound);
-            EXPECT_EQ(error_string, l10n_util::GetStringUTF8(
-                                        IDS_WALLET_REQUEST_PROCESSING_ERROR));
-
-            run_loop_1.Quit();
-          }));
-  run_loop_1.Run();
+      future.GetCallback());
+  {
+    auto [response, error, error_string] = future.Take();
+    EXPECT_EQ(response.size(), 0u);
+    EXPECT_EQ(error, mojom::ProviderError::kMethodNotFound);
+    EXPECT_EQ(error_string,
+              l10n_util::GetStringUTF8(IDS_WALLET_REQUEST_PROCESSING_ERROR));
+  }
 
   // Enable feature
   base::test::ScopedFeatureList feature_list;
@@ -7229,64 +7070,58 @@ TEST_F(JsonRpcServiceUnitTest, AnkrGetAccountBalances) {
   BlockchainRegistry::GetInstance()->UpdateCoingeckoIdsMap(
       std::move(*coingecko_ids_map));
 
-  base::RunLoop run_loop_2;
   json_rpc_service_->AnkrGetAccountBalances(
       "0xa92d461a9a988a7f11ec285d39783a637fdd6ba4",
       test::MakeVectorFromArgs(mojom::ChainId::New(
           mojom::CoinType::ETH, mojom::kPolygonMainnetChainId)),
-      base::BindLambdaForTesting(
-          [&](std::vector<mojom::AnkrAssetBalancePtr> response,
-              mojom::ProviderError error, const std::string& error_string) {
-            ASSERT_EQ(response.size(), 2u);
-            EXPECT_EQ(response.at(0)->asset->contract_address, "");
-            EXPECT_EQ(response.at(0)->asset->name, "Matic");
-            EXPECT_EQ(response.at(0)->asset->logo, "polygon.svg");
-            EXPECT_FALSE(response.at(0)->asset->is_erc20);
-            EXPECT_FALSE(response.at(0)->asset->is_erc721);
-            EXPECT_FALSE(response.at(0)->asset->is_erc1155);
-            EXPECT_FALSE(response.at(0)->asset->is_nft);
-            EXPECT_FALSE(response.at(0)->asset->is_spam);
-            EXPECT_EQ(response.at(0)->asset->symbol, "MATIC");
-            EXPECT_EQ(response.at(0)->asset->decimals, 18);
-            EXPECT_TRUE(response.at(0)->asset->visible);
-            EXPECT_EQ(response.at(0)->asset->token_id, "");
-            EXPECT_EQ(response.at(0)->asset->coingecko_id, "");
-            EXPECT_EQ(response.at(0)->asset->chain_id,
-                      mojom::kPolygonMainnetChainId);
-            EXPECT_EQ(response.at(0)->asset->coin, mojom::CoinType::ETH);
-            EXPECT_EQ(response.at(0)->balance, "120275036899888325666");
-            EXPECT_EQ(response.at(0)->formatted_balance,
-                      "120.275036899888325666");
-            EXPECT_EQ(response.at(0)->balance_usd, "66.534394147826631446");
-            EXPECT_EQ(response.at(0)->price_usd, "0.553185397924316979");
+      future.GetCallback());
+  {
+    auto [response, error, error_string] = future.Take();
+    ASSERT_EQ(response.size(), 2u);
+    EXPECT_EQ(response.at(0)->asset->contract_address, "");
+    EXPECT_EQ(response.at(0)->asset->name, "Matic");
+    EXPECT_EQ(response.at(0)->asset->logo, "polygon.svg");
+    EXPECT_FALSE(response.at(0)->asset->is_erc20);
+    EXPECT_FALSE(response.at(0)->asset->is_erc721);
+    EXPECT_FALSE(response.at(0)->asset->is_erc1155);
+    EXPECT_FALSE(response.at(0)->asset->is_nft);
+    EXPECT_FALSE(response.at(0)->asset->is_spam);
+    EXPECT_EQ(response.at(0)->asset->symbol, "MATIC");
+    EXPECT_EQ(response.at(0)->asset->decimals, 18);
+    EXPECT_TRUE(response.at(0)->asset->visible);
+    EXPECT_EQ(response.at(0)->asset->token_id, "");
+    EXPECT_EQ(response.at(0)->asset->coingecko_id, "");
+    EXPECT_EQ(response.at(0)->asset->chain_id, mojom::kPolygonMainnetChainId);
+    EXPECT_EQ(response.at(0)->asset->coin, mojom::CoinType::ETH);
+    EXPECT_EQ(response.at(0)->balance, "120275036899888325666");
+    EXPECT_EQ(response.at(0)->formatted_balance, "120.275036899888325666");
+    EXPECT_EQ(response.at(0)->balance_usd, "66.534394147826631446");
+    EXPECT_EQ(response.at(0)->price_usd, "0.553185397924316979");
 
-            EXPECT_EQ(response.at(1)->asset->contract_address,
-                      "0x2791bca1f2de4661ed88a30c99a7a9449aa84174");
-            EXPECT_EQ(response.at(1)->asset->name, "USD Coin");
-            EXPECT_EQ(response.at(1)->asset->logo, "usdc.png");
-            EXPECT_TRUE(response.at(1)->asset->is_erc20);
-            EXPECT_FALSE(response.at(1)->asset->is_erc721);
-            EXPECT_FALSE(response.at(1)->asset->is_erc1155);
-            EXPECT_FALSE(response.at(1)->asset->is_nft);
-            EXPECT_FALSE(response.at(1)->asset->is_spam);
-            EXPECT_EQ(response.at(1)->asset->symbol, "USDC");
-            EXPECT_EQ(response.at(1)->asset->decimals, 6);
-            EXPECT_TRUE(response.at(1)->asset->visible);
-            EXPECT_EQ(response.at(1)->asset->token_id, "");
-            EXPECT_EQ(response.at(1)->asset->coingecko_id, "usd-coin");
-            EXPECT_EQ(response.at(1)->asset->chain_id,
-                      mojom::kPolygonMainnetChainId);
-            EXPECT_EQ(response.at(1)->asset->coin, mojom::CoinType::ETH);
-            EXPECT_EQ(response.at(1)->balance, "8202765");
-            EXPECT_EQ(response.at(1)->formatted_balance, "8.202765");
-            EXPECT_EQ(response.at(1)->balance_usd, "8.202765");
-            EXPECT_EQ(response.at(1)->price_usd, "1");
+    EXPECT_EQ(response.at(1)->asset->contract_address,
+              "0x2791bca1f2de4661ed88a30c99a7a9449aa84174");
+    EXPECT_EQ(response.at(1)->asset->name, "USD Coin");
+    EXPECT_EQ(response.at(1)->asset->logo, "usdc.png");
+    EXPECT_TRUE(response.at(1)->asset->is_erc20);
+    EXPECT_FALSE(response.at(1)->asset->is_erc721);
+    EXPECT_FALSE(response.at(1)->asset->is_erc1155);
+    EXPECT_FALSE(response.at(1)->asset->is_nft);
+    EXPECT_FALSE(response.at(1)->asset->is_spam);
+    EXPECT_EQ(response.at(1)->asset->symbol, "USDC");
+    EXPECT_EQ(response.at(1)->asset->decimals, 6);
+    EXPECT_TRUE(response.at(1)->asset->visible);
+    EXPECT_EQ(response.at(1)->asset->token_id, "");
+    EXPECT_EQ(response.at(1)->asset->coingecko_id, "usd-coin");
+    EXPECT_EQ(response.at(1)->asset->chain_id, mojom::kPolygonMainnetChainId);
+    EXPECT_EQ(response.at(1)->asset->coin, mojom::CoinType::ETH);
+    EXPECT_EQ(response.at(1)->balance, "8202765");
+    EXPECT_EQ(response.at(1)->formatted_balance, "8.202765");
+    EXPECT_EQ(response.at(1)->balance_usd, "8.202765");
+    EXPECT_EQ(response.at(1)->price_usd, "1");
 
-            EXPECT_EQ(error, mojom::ProviderError::kSuccess);
-            EXPECT_EQ(error_string, "");
-            run_loop_2.Quit();
-          }));
-  run_loop_2.Run();
+    EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+    EXPECT_EQ(error_string, "");
+  }
 
   // Handle known provider errors
   SetInterceptor(R"(
@@ -7299,21 +7134,17 @@ TEST_F(JsonRpcServiceUnitTest, AnkrGetAccountBalances) {
       }
     }
   )");
-  base::RunLoop run_loop_3;
   json_rpc_service_->AnkrGetAccountBalances(
       "0xa92d461a9a988a7f11ec285d39783a637fdd6ba4",
       test::MakeVectorFromArgs(mojom::ChainId::New(
           mojom::CoinType::ETH, mojom::kPolygonMainnetChainId)),
-      base::BindLambdaForTesting(
-          [&](std::vector<mojom::AnkrAssetBalancePtr> response,
-              mojom::ProviderError error, const std::string& error_string) {
-            EXPECT_EQ(response.size(), 0u);
-            EXPECT_EQ(error, mojom::ProviderError::kInvalidParams);
-            EXPECT_EQ(error_string, "invalid argument 0: invalid params");
-
-            run_loop_3.Quit();
-          }));
-  run_loop_3.Run();
+      future.GetCallback());
+  {
+    auto [response, error, error_string] = future.Take();
+    EXPECT_EQ(response.size(), 0u);
+    EXPECT_EQ(error, mojom::ProviderError::kInvalidParams);
+    EXPECT_EQ(error_string, "invalid argument 0: invalid params");
+  }
 
   // Invalid response yields parsing error
   SetInterceptor(R"(
@@ -7323,22 +7154,17 @@ TEST_F(JsonRpcServiceUnitTest, AnkrGetAccountBalances) {
       "foo": "bar"
     }
   )");
-  base::RunLoop run_loop_4;
   json_rpc_service_->AnkrGetAccountBalances(
       "0xa92d461a9a988a7f11ec285d39783a637fdd6ba4",
       test::MakeVectorFromArgs(mojom::ChainId::New(
           mojom::CoinType::ETH, mojom::kPolygonMainnetChainId)),
-      base::BindLambdaForTesting(
-          [&](std::vector<mojom::AnkrAssetBalancePtr> response,
-              mojom::ProviderError error, const std::string& error_string) {
-            EXPECT_EQ(response.size(), 0u);
-            EXPECT_EQ(error, mojom::ProviderError::kParsingError);
-            EXPECT_EQ(error_string,
-                      l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
-
-            run_loop_4.Quit();
-          }));
-  run_loop_4.Run();
+      future.GetCallback());
+  {
+    auto [response, error, error_string] = future.Take();
+    EXPECT_EQ(response.size(), 0u);
+    EXPECT_EQ(error, mojom::ProviderError::kParsingError);
+    EXPECT_EQ(error_string, l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
+  }
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetSPLTokenProgramByMint) {
@@ -7386,14 +7212,15 @@ TEST_F(JsonRpcServiceUnitTest, GetSPLTokenProgramByMint) {
   auto asset = mojom::BlockchainToken::New(
       tsla_mint_addr, "Tesla", "tsla.png", false, false, false, false,
       mojom::SPLTokenProgram::kToken2022, false, false, "TSLA", 8, true, "", "",
-      mojom::kSolanaMainnet, mojom::CoinType::SOL, false);
+      mojom::kSolanaMainnet, mojom::CoinType::SOL,
+      mojom::ZCashTokenType::kNone);
   ASSERT_TRUE(AddUserAsset(prefs(), asset.Clone()));
 
   auto asset2 = mojom::BlockchainToken::New(
       "So11111111111111111111111111111111111111112", "Wrapped SOL", "sol.png",
       false, false, false, false, mojom::SPLTokenProgram::kUnknown, false,
       false, "WSOL", 8, true, "", "", mojom::kSolanaMainnet,
-      mojom::CoinType::SOL, false);
+      mojom::CoinType::SOL, mojom::ZCashTokenType::kNone);
   ASSERT_TRUE(AddUserAsset(prefs(), asset2.Clone()));
 
   std::string json = R"(
@@ -7436,7 +7263,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSPLTokenProgramByMint) {
   // network and the pref value should be updated based on the result.
   auto user_asset =
       GetUserAsset(prefs(), mojom::CoinType::SOL, mojom::kSolanaMainnet,
-                   asset2->contract_address, "", false, false, false);
+                   asset2->contract_address, "", false, false);
   ASSERT_TRUE(user_asset);
   EXPECT_EQ(user_asset->spl_token_program, mojom::SPLTokenProgram::kUnknown);
 
@@ -7450,7 +7277,7 @@ TEST_F(JsonRpcServiceUnitTest, GetSPLTokenProgramByMint) {
 
   user_asset =
       GetUserAsset(prefs(), mojom::CoinType::SOL, mojom::kSolanaMainnet,
-                   asset2->contract_address, "", false, false, false);
+                   asset2->contract_address, "", false, false);
   ASSERT_TRUE(user_asset);
   EXPECT_EQ(user_asset->spl_token_program, mojom::SPLTokenProgram::kToken);
 
@@ -8004,7 +7831,7 @@ TEST_F(JsonRpcServiceUnitTest, GetNftBalances) {
   auto nft_identifier2 = mojom::NftIdentifier::New();
   nft_identifier2->chain_id = SolMainnetChainId();
   nft_identifier2->contract_address =
-      "2izbbrgnlveezh6jdsansto66s2uxx7dtchvwku8oisr";
+      "2iZBbRGnLVEEZH6JDsaNsTo66s2uxx7DTchVWKU8oisR";
   nft_identifier2->token_id = "";
   nft_identifiers.push_back(std::move(nft_identifier2));
 
@@ -8012,7 +7839,7 @@ TEST_F(JsonRpcServiceUnitTest, GetNftBalances) {
   responses[GURL(
       "https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
       "assets?nft_ids=solana.3knghmwnuaMxkiuqXrqzjL7gLDuRw6DkkZcW7F4mvkK8%"
-      "2Csolana.2izbbrgnlveezh6jdsansto66s2uxx7dtchvwku8oisr")] = json;
+      "2Csolana.2iZBbRGnLVEEZH6JDsaNsTo66s2uxx7DTchVWKU8oisR")] = json;
 
   // Add the expected balances
   expected_balances.push_back(999);

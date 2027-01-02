@@ -32,10 +32,12 @@
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/sessions/session_restore_test_helper.h"
 #include "chrome/browser/sessions/session_restore_test_utils.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/test/base/chrome_test_utils.h"
 #include "chrome/test/base/platform_browser_test.h"
 #include "chrome/test/base/search_test_utils.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
@@ -165,10 +167,10 @@ class TestHttpsServerBuilder {
 };
 
 #if !BUILDFLAG(IS_ANDROID)
-Browser* CreateProfileAndOpenBrowser() {
+BrowserWindowInterface* CreateProfileAndOpenBrowser() {
   base::FilePath profile_path =
       g_browser_process->profile_manager()->GenerateNextProfileDirectoryPath();
-  base::test::TestFuture<Browser*> browser_test_future;
+  base::test::TestFuture<BrowserWindowInterface*> browser_test_future;
   profiles::SwitchToProfile(profile_path, /*always_create=*/false,
                             browser_test_future.GetCallback());
   EXPECT_TRUE(browser_test_future.Wait());
@@ -251,6 +253,16 @@ IN_PROC_BROWSER_TEST_F(SerpMetricsTabHelperTest,
   content::NavigateToURLBlockUntilNavigationsComplete(
       GetWebContents(),
       https_server_->GetURL("search.brave.com", "/search?q=test"),
+      /*number_of_navigations=*/1, /*ignore_uncommitted_navigations=*/true);
+  EXPECT_EQ(1U,
+            GetSerpMetrics()->GetSearchCountForTesting(SerpMetricType::kBrave));
+}
+
+IN_PROC_BROWSER_TEST_F(SerpMetricsTabHelperTest,
+                       RecordAskBraveSearchEngineResultsPage) {
+  content::NavigateToURLBlockUntilNavigationsComplete(
+      GetWebContents(),
+      https_server_->GetURL("search.brave.com", "/ask?q=test"),
       /*number_of_navigations=*/1, /*ignore_uncommitted_navigations=*/true);
   EXPECT_EQ(1U,
             GetSerpMetrics()->GetSearchCountForTesting(SerpMetricType::kBrave));
@@ -775,39 +787,37 @@ IN_PROC_BROWSER_TEST_F(SerpMetricsTabHelperTest,
       SerpMetricsServiceFactory::GetFor(GetProfile());
   EXPECT_TRUE(serp_metrics_service);
 
-  SerpMetricsTabHelper* serp_metrics_tab_helper =
-      SerpMetricsTabHelper::FromWebContents(GetWebContents());
+  SerpMetricsTabHelper* serp_metrics_tab_helper = SerpMetricsTabHelper::From(
+      tabs::TabInterface::GetFromContents(GetWebContents()));
   EXPECT_TRUE(serp_metrics_tab_helper);
 }
 
 #if !BUILDFLAG(IS_ANDROID)
 IN_PROC_BROWSER_TEST_F(SerpMetricsTabHelperTest,
                        DoNotCreateTabHelperForIncognitoProfile) {
-  Browser* incognito_browser = CreateIncognitoBrowser();
+  BrowserWindowInterface* incognito_browser = CreateIncognitoBrowser();
   ASSERT_TRUE(incognito_browser);
 
   SerpMetricsService* serp_metrics_service =
-      SerpMetricsServiceFactory::GetFor(incognito_browser->profile());
+      SerpMetricsServiceFactory::GetFor(incognito_browser->GetProfile());
   EXPECT_FALSE(serp_metrics_service);
 
-  SerpMetricsTabHelper* serp_metrics_tab_helper =
-      SerpMetricsTabHelper::FromWebContents(
-          incognito_browser->tab_strip_model()->GetActiveWebContents());
+  SerpMetricsTabHelper* serp_metrics_tab_helper = SerpMetricsTabHelper::From(
+      incognito_browser->GetTabStripModel()->GetActiveTab());
   EXPECT_FALSE(serp_metrics_tab_helper);
 }
 
 IN_PROC_BROWSER_TEST_F(SerpMetricsTabHelperTest,
                        DoNotCreateTabHelperForGuestProfile) {
-  Browser* guest_browser = CreateGuestBrowser();
+  BrowserWindowInterface* guest_browser = CreateGuestBrowser();
   ASSERT_TRUE(guest_browser);
 
   SerpMetricsService* serp_metrics_service =
-      SerpMetricsServiceFactory::GetFor(guest_browser->profile());
+      SerpMetricsServiceFactory::GetFor(guest_browser->GetProfile());
   EXPECT_FALSE(serp_metrics_service);
 
-  SerpMetricsTabHelper* serp_metrics_tab_helper =
-      SerpMetricsTabHelper::FromWebContents(
-          guest_browser->tab_strip_model()->GetActiveWebContents());
+  SerpMetricsTabHelper* serp_metrics_tab_helper = SerpMetricsTabHelper::From(
+      guest_browser->GetTabStripModel()->GetActiveTab());
   EXPECT_FALSE(serp_metrics_tab_helper);
 }
 
@@ -851,7 +861,7 @@ IN_PROC_BROWSER_TEST_F(SerpMetricsTabHelperTest, RecordForMultipleProfiles) {
       https_server_->GetURL("www.google.com", "/search?q=test"),
       /*number_of_navigations=*/1, /*ignore_uncommitted_navigations=*/true);
 
-  Browser* other_browser = CreateProfileAndOpenBrowser();
+  BrowserWindowInterface* other_browser = CreateProfileAndOpenBrowser();
   ASSERT_TRUE(other_browser);
   content::NavigateToURLBlockUntilNavigationsComplete(
       other_browser->tab_strip_model()->GetActiveWebContents(),

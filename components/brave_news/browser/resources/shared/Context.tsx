@@ -14,7 +14,6 @@ import { FeedView, useFeedV2 } from './useFeedV2'
 // Leave possibility for more pages open.
 type NewsPage = null
   | 'news'
-  | 'suggestions'
   | 'popular'
 
 interface BraveNewsContext {
@@ -34,9 +33,6 @@ interface BraveNewsContext {
   filteredPublisherIds: string[]
   // Publishers the user is directly subscribed to
   subscribedPublisherIds: string[]
-  // Publishers to suggest to the user.
-  suggestedPublisherIds: string[]
-  updateSuggestedPublisherIds: () => void
   isOptInPrefEnabled: boolean | undefined
   isShowOnNTPPrefEnabled: boolean | undefined
   toggleBraveNewsOnNTP: (enabled: boolean) => void
@@ -65,8 +61,6 @@ export const BraveNewsContext = React.createContext<BraveNewsContext>({
   filteredPublisherIds: [],
   subscribedPublisherIds: [],
   channels: {},
-  suggestedPublisherIds: [],
-  updateSuggestedPublisherIds: () => { },
   isOptInPrefEnabled: undefined,
   isShowOnNTPPrefEnabled: undefined,
   toggleBraveNewsOnNTP: (enabled: boolean) => { },
@@ -85,6 +79,10 @@ interface BraveNewsContextProviderProps {
   // subtree. Used by surfaces like the sidebar, where articles must always open
   // in the main browser tab regardless of the configured preference.
   openArticlesInNewTab?: boolean
+  // Set by surfaces where the feed is on screen as soon as it mounts (e.g. the
+  // sidebar). The NTP defers images until the first scroll because its feed
+  // starts below the fold, but that scroll never comes on these surfaces.
+  renderImagesImmediately?: boolean
 }
 
 export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
@@ -107,8 +105,8 @@ export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
   const [customizePage, setCustomizePage] = useState<NewsPage>(null)
   const [channels, setChannels] = useState<Channels>({})
   const [publishers, setPublishers] = useState<Publishers>({})
-  const [suggestedPublisherIds, setSuggestedPublisherIds] = useState<string[]>([])
-  const [shouldRenderImages, setShouldRenderImages] = useState(false)
+  const [hasScrolled, setHasScrolled] = useState(false)
+  const shouldRenderImages = props.renderImagesImmediately || hasScrolled
 
   // Get the default locale on load.
   useEffect(() => {
@@ -116,8 +114,7 @@ export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
   }, [configuration.isOptedIn, configuration.showOnNTP])
 
   React.useEffect(() => {
-    const handler = (channels: Channels) => setChannels(channels)
-
+    const handler = (next: Channels) => setChannels(next)
     channelsCache.addListener(handler)
     return () => channelsCache.removeListener(handler)
   }, [])
@@ -127,23 +124,18 @@ export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
     return () => configurationCache.removeListener(setConfiguration)
   }, [])
 
-  const updateSuggestedPublisherIds = useCallback(async () => {
-    setSuggestedPublisherIds([])
-    const { suggestedPublisherIds } = await getBraveNewsController().getSuggestedPublisherIds()
-    setSuggestedPublisherIds(suggestedPublisherIds)
-  }, [])
-
   React.useEffect(() => {
-    const handler = (publishers: Publishers) => setPublishers(publishers)
+    const handler = (next: Publishers) => setPublishers(next)
     publishersCache.addListener(handler)
-    return () => { publishersCache.removeListener(handler) }
+    return () => publishersCache.removeListener(handler)
   }, [])
 
   React.useEffect(() => {
-    const handleScroll = () => setShouldRenderImages(true)
+    if (props.renderImagesImmediately) return
+    const handleScroll = () => setHasScrolled(true)
     document.addEventListener('scroll', handleScroll, { once: true })
     return () => document.removeEventListener('scroll', handleScroll)
-  }, [])
+  }, [props.renderImagesImmediately])
 
   const sortedPublishers = useMemo(() =>
     Object.values(publishers)
@@ -206,11 +198,9 @@ export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
     setCustomizePage,
     channels,
     publishers,
-    suggestedPublisherIds,
     sortedPublishers,
     filteredPublisherIds,
     subscribedPublisherIds,
-    updateSuggestedPublisherIds,
     isOptInPrefEnabled: configuration.isOptedIn,
     isShowOnNTPPrefEnabled: configuration.showOnNTP,
     toggleBraveNewsOnNTP,
@@ -221,7 +211,7 @@ export function BraveNewsContextProvider(props: BraveNewsContextProviderProps) {
     reportSidebarFilterUsage,
     reportSessionStart,
     shouldRenderImages,
-  }), [customizePage, setFeedView, feedV2, feedV2UpdatesAvailable, channels, publishers, suggestedPublisherIds, filteredPublisherIds, updateSuggestedPublisherIds, configuration, props.openArticlesInNewTab, toggleBraveNewsOnNTP, reportSidebarFilterUsage, reportViewCount, reportVisit, reportSessionStart, shouldRenderImages])
+  }), [customizePage, setFeedView, feedV2, feedV2UpdatesAvailable, channels, publishers, filteredPublisherIds, configuration, props.openArticlesInNewTab, toggleBraveNewsOnNTP, reportSidebarFilterUsage, reportViewCount, reportVisit, reportSessionStart, shouldRenderImages])
 
   return <BraveNewsContext.Provider value={context}>
     {props.children}

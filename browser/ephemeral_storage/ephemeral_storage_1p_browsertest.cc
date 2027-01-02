@@ -4,9 +4,10 @@
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "brave/browser/ephemeral_storage/ephemeral_storage_browsertest.h"
+#include "brave/browser/ephemeral_storage/ephemeral_storage_service_factory.h"
+#include "brave/browser/ephemeral_storage/ephemeral_storage_tab_helper.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/content_settings/core/browser/cookie_settings.h"
@@ -30,7 +31,8 @@ class EphemeralStorage1pBrowserTest : public EphemeralStorageBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest, FirstPartyIsEphemeral) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* first_party_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
 
@@ -65,9 +67,12 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest, FirstPartyIsEphemeral) {
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        StorageIsPartitionedAndCleared) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
-  SetCookieSetting(c_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(c_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* first_party_tab = LoadURLInNewTab(b_site_ephemeral_storage_url_);
   WebContents* site_a_tab1 = LoadURLInNewTab(a_site_ephemeral_storage_url_);
@@ -154,8 +159,10 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        IndexedDbAvailabilityInES) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* site_a = LoadURLInNewTab(a_site_ephemeral_storage_url_);
   WebContents* site_b = LoadURLInNewTab(b_site_ephemeral_storage_url_);
@@ -180,8 +187,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        ServiceWorkerUnavailable) {
   GURL a_site_ephemeral_storage_worker_url =
       https_server_.GetURL("a.com", "/workers/service_worker_setup.html");
-  SetCookieSetting(a_site_ephemeral_storage_worker_url,
-                   CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_worker_url,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   // Ephemeral website should not allow service worker registration.
   WebContents* site_a_tab =
@@ -198,7 +205,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        LocalStorageWorksBetweenFrames) {
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* site_b_tab1 = LoadURLInNewTab(b_site_ephemeral_storage_url_);
   WebContents* site_b_tab2 = LoadURLInNewTab(b_site_ephemeral_storage_url_);
@@ -243,8 +251,10 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        NavigationCookiesAreCleared) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   GURL a_site_set_cookie_url = https_server_.GetURL(
       "a.com", "/set-cookie?name=acom;path=/;SameSite=None;Secure");
@@ -257,10 +267,12 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
   WebContents* site_b = LoadURLInNewTab(b_site_ephemeral_storage_url_);
 
   // Default cookie storage request should return empty results.
-  EXPECT_TRUE(content::GetCookies(browser()->profile(), GURL("https://a.com/"))
-                  .empty());
-  EXPECT_TRUE(content::GetCookies(browser()->profile(), GURL("https://b.com/"))
-                  .empty());
+  EXPECT_TRUE(
+      content::GetCookies(browser()->GetProfile(), GURL("https://a.com/"))
+          .empty());
+  EXPECT_TRUE(
+      content::GetCookies(browser()->GetProfile(), GURL("https://b.com/"))
+          .empty());
 
   // JS cookie request should return valid results.
   EXPECT_EQ("name=acom",
@@ -289,8 +301,9 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
   // The cookie set in the ephemeral area should not be visible in the main
   // cookie storage.
-  EXPECT_TRUE(content::GetCookies(browser()->profile(), GURL("https://b.com/"))
-                  .empty());
+  EXPECT_TRUE(
+      content::GetCookies(browser()->GetProfile(), GURL("https://b.com/"))
+          .empty());
   EXPECT_EQ("name=bcom", GetCookiesInFrame(site_b->GetPrimaryMainFrame()));
 
   // Navigating to a new TLD should clear all ephemeral cookies after keep-alive
@@ -318,7 +331,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        FirstPartyNestedInThirdParty) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
 
@@ -366,7 +380,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        NetworkCookiesAreSetIn1p) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
   GURL a_site_set_cookie_url = https_server_.GetURL(
       "a.com", "/set-cookie?name=acom;path=/;SameSite=None;Secure");
 
@@ -482,7 +497,8 @@ IN_PROC_BROWSER_TEST_F(
   brave_shields::SetBraveShieldsEnabled(content_settings(), false,
                                         a_site_ephemeral_storage_url_);
   // Enable 1PES on b.com.
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   // Navigate to a.com which includes b.com.
   WebContents* site_a_tab_network_cookies =
@@ -539,7 +555,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
   }
 
   // Enable 1p Ephemeral Storage mode.
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   {
     ValuesFromFrame first_party_values =
@@ -572,7 +589,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
   }
 
   // Disable 1p Ephemeral Storage mode.
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_DEFAULT);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_DEFAULT);
 
   // Reload the page.
   first_party_tab->GetController().Reload(content::ReloadType::NORMAL, true);
@@ -588,7 +606,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
   }
 
   // Re-enable 1p Ephemeral Storage mode.
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   // Reload the page.
   first_party_tab->GetController().Reload(content::ReloadType::NORMAL, true);
@@ -606,7 +625,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
                        FarblingTokenIsEphemeral) {
-  SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(a_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* first_party_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
 
@@ -654,7 +674,8 @@ class EphemeralStorage1pDisabledBrowserTest
 // option is enabled.
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pDisabledBrowserTest,
                        SessionOnlyModeUsesEphemeralStorage) {
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   WebContents* first_party_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
 
@@ -701,7 +722,8 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pDisabledBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(EphemeralStorage1pDisabledBrowserTest,
                        SessionOnlyModeUsesEphemeralStorageForNetworkCookies) {
-  SetCookieSetting(b_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+  SetCookieSettingAndFlush(b_site_ephemeral_storage_url_,
+                           CONTENT_SETTING_SESSION_ONLY);
 
   // Navigate to a.com which includes b.com.
   WebContents* site_a_tab_network_cookies =
@@ -737,4 +759,48 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pDisabledBrowserTest,
   EXPECT_EQ("name=acom_simple", site_a_tab_values.main_frame.cookies);
   EXPECT_EQ("", site_a_tab_values.iframe_1.cookies);
   EXPECT_EQ("", site_a_tab_values.iframe_2.cookies);
+}
+
+// Regression test for https://github.com/brave/brave-browser/issues/59566:
+// Disabling both kBraveFirstPartyEphemeralStorage and
+// kBraveForgetFirstPartyStorage used to crash.
+class EphemeralStorageBothFeaturesDisabledBrowserTest
+    : public EphemeralStorageBrowserTest {
+ public:
+  EphemeralStorageBothFeaturesDisabledBrowserTest() {
+    scoped_feature_list_.InitWithFeatures(
+        {}, {net::features::kBraveFirstPartyEphemeralStorage,
+             net::features::kBraveForgetFirstPartyStorage});
+  }
+  ~EphemeralStorageBothFeaturesDisabledBrowserTest() override = default;
+
+ private:
+  base::test::ScopedFeatureList scoped_feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(EphemeralStorageBothFeaturesDisabledBrowserTest,
+                       NoCrashAndStorageIsNotEphemeral) {
+  // No EphemeralStorageService exists, so EphemeralStorageTabHelper should
+  // not be created either.
+  ASSERT_FALSE(
+      EphemeralStorageServiceFactory::GetForContext(browser()->GetProfile()));
+
+  WebContents* first_party_tab = LoadURLInNewTab(a_site_ephemeral_storage_url_);
+  EXPECT_FALSE(ephemeral_storage::EphemeralStorageTabHelper::FromWebContents(
+      first_party_tab));
+  SetValuesInFrame(first_party_tab->GetPrimaryMainFrame(), "a.com",
+                   "from=a.com");
+
+  // Storage should behave like regular, persistent storage instead.
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), b_site_ephemeral_storage_url_));
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), a_site_ephemeral_storage_url_));
+
+  // Verify that storage has not been cleared.
+  ValuesFromFrame first_party_values =
+      GetValuesFromFrame(first_party_tab->GetPrimaryMainFrame());
+  EXPECT_EQ("a.com", first_party_values.local_storage);
+  EXPECT_EQ("a.com", first_party_values.session_storage);
+  EXPECT_EQ("from=a.com", first_party_values.cookies);
 }

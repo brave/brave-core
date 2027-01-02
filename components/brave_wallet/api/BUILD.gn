@@ -9,7 +9,7 @@ import("//tools/json_schema_compiler/json_schema_api.gni")
 assert(enable_brave_wallet)
 
 generated_types("api") {
-  sources = [ "asset_ratio.idl" ]
+  sources = [ "asset_ratio.webidl" ]
 
   root_namespace = "brave_wallet::api::%(namespace)s"
 }

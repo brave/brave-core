@@ -7,69 +7,157 @@
 
 #include <utility>
 
+#include "base/auto_reset.h"
 #include "base/check.h"
 #include "base/command_line.h"
-#include "base/containers/fixed_flat_set.h"
-#include "base/containers/flat_set.h"
+#include "base/feature_list.h"
 #include "base/functional/bind.h"
-#include "base/functional/callback.h"
-#include "base/task/sequenced_task_runner.h"
 #include "brave/components/brave_wayback_machine/brave_wayback_machine_utils.h"
+#include "brave/components/brave_wayback_machine/features.h"
 #include "brave/components/brave_wayback_machine/pref_names.h"
 #include "brave/components/constants/brave_switches.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/storage_partition.h"
 #include "content/public/browser/web_contents.h"
+#include "net/base/ip_address.h"
+#include "net/base/ip_endpoint.h"
 #include "net/http/http_response_headers.h"
-#include "net/http/http_status_code.h"
+#include "url/gurl.h"
+#include "url/origin.h"
+
+DEFINE_USER_DATA(BraveWaybackMachineTabHelper);
 
 // static
-void BraveWaybackMachineTabHelper::CreateIfNeeded(
-    content::WebContents* web_contents) {
+BraveWaybackMachineTabHelper* BraveWaybackMachineTabHelper::From(
+    tabs::TabInterface* tab) {
+  return tab ? Get(tab->GetUnownedUserDataHost()) : nullptr;
+}
+
+// static
+std::unique_ptr<BraveWaybackMachineTabHelper>
+BraveWaybackMachineTabHelper::MaybeCreate(tabs::TabInterface& tab) {
   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
           switches::kDisableBraveWaybackMachineExtension)) {
-    return;
+    return nullptr;
   }
 
-  BraveWaybackMachineTabHelper::CreateForWebContents(web_contents);
+  return std::make_unique<BraveWaybackMachineTabHelper>(tab);
 }
 
 BraveWaybackMachineTabHelper::BraveWaybackMachineTabHelper(
-    content::WebContents* contents)
-    : WebContentsObserver(contents),
-      content::WebContentsUserData<BraveWaybackMachineTabHelper>(*contents),
-      pref_service_(*user_prefs::UserPrefs::Get(contents->GetBrowserContext())),
+    tabs::TabInterface& tab)
+    : WebContentsObserver(tab.GetContents()),
+      tab_(tab),
+      pref_service_(
+          *user_prefs::UserPrefs::Get(tab.GetContents()->GetBrowserContext())),
       wayback_machine_url_fetcher_(
           this,
-          contents->GetBrowserContext()
+          tab.GetContents()
+              ->GetBrowserContext()
               ->GetDefaultStoragePartition()
-              ->GetURLLoaderFactoryForBrowserProcess()) {
+              ->GetURLLoaderFactoryForBrowserProcess()),
+      will_discard_contents_subscription_(tab.RegisterWillDiscardContents(
+          base::BindRepeating(&BraveWaybackMachineTabHelper::OnDiscardContents,
+                              base::Unretained(this)))),
+      scoped_unowned_user_data_(tab.GetUnownedUserDataHost(), *this) {
   // Unretained() is safe as |wayback_enabled_| is owned by this class.
   wayback_enabled_.Init(
       kBraveWaybackMachineEnabled, &*pref_service_,
       base::BindRepeating(
           &BraveWaybackMachineTabHelper::OnWaybackEnabledChanged,
           base::Unretained(this)));
-
 }
 
-BraveWaybackMachineTabHelper::~BraveWaybackMachineTabHelper() {
-  CHECK(!wayback_state_changed_callback_);
+BraveWaybackMachineTabHelper::~BraveWaybackMachineTabHelper() = default;
+
+bool BraveWaybackMachineTabHelper::CanAutoCheck() const {
+  if (wayback_state_ != WaybackState::kNeedToCheck ||
+      !has_public_remote_endpoint_ || !has_auto_check_status_code_) {
+    return false;
+  }
+  if (!base::FeatureList::IsEnabled(
+          brave_wayback_machine::features::kWaybackMachineAutoCheck)) {
+    return false;
+  }
+  if (!wayback_enabled_.GetValue() ||
+      !pref_service_->GetBoolean(kBraveWaybackMachineAutoCheckEnabled)) {
+    return false;
+  }
+  if (!tab_->IsActivated()) {
+    return false;
+  }
+  content::WebContents* contents = web_contents();
+  if (!contents || contents->GetBrowserContext()->IsOffTheRecord()) {
+    return false;
+  }
+  content::NavigationEntry* entry =
+      contents->GetController().GetLastCommittedEntry();
+  if (!entry || !IsWaybackMachineEnabledFor(entry->GetVirtualURL())) {
+    return false;
+  }
+  const GURL& url = contents->GetLastCommittedURL();
+  return IsWaybackMachineEnabledFor(url) && !url.has_query() &&
+         !url.has_username() && !url.has_password();
 }
 
-void BraveWaybackMachineTabHelper::FetchWaybackURL() {
+void BraveWaybackMachineTabHelper::FetchSnapshotInfo() {
   CHECK(wayback_enabled_.GetValue());
+  snapshot_info_.reset();
   SetWaybackState(WaybackState::kFetching);
-  wayback_machine_url_fetcher_.Fetch(web_contents()->GetVisibleURL());
+  wayback_machine_url_fetcher_.Fetch(web_contents()->GetLastCommittedURL());
 }
 
-void BraveWaybackMachineTabHelper::SetWaybackStateChangedCallback(
+void BraveWaybackMachineTabHelper::MaybeNavigateToSnapshot() {
+  if (!snapshot_info_ || wayback_state_ == WaybackState::kLoaded) {
+    return;
+  }
+
+  const GURL url = snapshot_info_->url;
+  SetWaybackState(WaybackState::kLoaded);
+
+  content::NavigationController::LoadURLParams params(url);
+  params.transition_type = ui::PAGE_TRANSITION_LINK;
+  params.initiator_origin =
+      web_contents()->GetPrimaryMainFrame()->GetLastCommittedOrigin();
+
+  base::AutoReset<bool> loading_wayback_url(&loading_wayback_url_, true);
+  if (auto navigation_handle =
+          web_contents()->GetController().LoadURLWithParams(params)) {
+    wayback_url_navigation_id_ = navigation_handle->GetNavigationId();
+  }
+}
+
+base::CallbackListSubscription
+BraveWaybackMachineTabHelper::RegisterWaybackStateChangedCallback(
     WaybackStateChangedCallback callback) {
-  wayback_state_changed_callback_ = std::move(callback);
+  return wayback_state_changed_callbacks_.Add(std::move(callback));
+}
+
+void BraveWaybackMachineTabHelper::DidStartNavigation(
+    content::NavigationHandle* navigation_handle) {
+  if (!navigation_handle->IsInPrimaryMainFrame() ||
+      navigation_handle->IsSameDocument()) {
+    return;
+  }
+
+  if (loading_wayback_url_) {
+    wayback_url_navigation_id_ = navigation_handle->GetNavigationId();
+    return;
+  }
+
+  if (wayback_url_navigation_id_ &&
+      wayback_url_navigation_id_ == navigation_handle->GetNavigationId()) {
+    return;
+  }
+
+  ResetState();
 }
 
 void BraveWaybackMachineTabHelper::DidFinishNavigation(
@@ -94,13 +182,19 @@ void BraveWaybackMachineTabHelper::DidFinishNavigation(
 
   ResetState();
 
+  if (!navigation_handle->HasCommitted()) {
+    return;
+  }
+
   if (!IsWaybackMachineEnabledFor(navigation_handle->GetURL())) {
     return;
   }
 
   // Double check with user visible url to check user visible only schemes such
   // as "view-source:"
-  if (!IsWaybackMachineEnabledFor(web_contents()->GetLastCommittedURL())) {
+  content::NavigationEntry* entry =
+      web_contents()->GetController().GetLastCommittedEntry();
+  if (!entry || !IsWaybackMachineEnabledFor(entry->GetVirtualURL())) {
     return;
   }
 
@@ -111,30 +205,30 @@ void BraveWaybackMachineTabHelper::DidFinishNavigation(
   }
 
   if (ShouldCheckWaybackMachine(header->response_code())) {
+    const net::IPAddress remote_address =
+        navigation_handle->GetSocketAddress().address();
+    has_public_remote_endpoint_ =
+        remote_address.IsValid() && remote_address.IsPubliclyRoutable();
+    has_auto_check_status_code_ =
+        ShouldAutoCheckWaybackMachine(header->response_code());
     SetWaybackState(WaybackState::kNeedToCheck);
   }
 }
 
 void BraveWaybackMachineTabHelper::OnWaybackURLFetched(
-    const GURL& latest_wayback_url) {
+    std::optional<WaybackSnapshotInfo> snapshot) {
   // Ignore the result if disabled.
   if (!wayback_enabled_.GetValue()) {
     return;
   }
 
-  // wayback url is not available.
-  if (latest_wayback_url.is_empty()) {
+  if (!snapshot) {
     SetWaybackState(WaybackState::kNotAvailable);
     return;
   }
 
-  SetWaybackState(WaybackState::kLoaded);
-
-  if (auto navigation_handle = web_contents()->GetController().LoadURL(
-          latest_wayback_url, content::Referrer(), ui::PAGE_TRANSITION_LINK,
-          std::string())) {
-    wayback_url_navigation_id_ = navigation_handle->GetNavigationId();
-  }
+  snapshot_info_ = std::move(snapshot);
+  SetWaybackState(WaybackState::kFound);
 }
 
 void BraveWaybackMachineTabHelper::SetWaybackState(WaybackState state) {
@@ -144,32 +238,20 @@ void BraveWaybackMachineTabHelper::SetWaybackState(WaybackState state) {
 
   wayback_state_ = state;
 
-  if (wayback_state_changed_callback_) {
-    wayback_state_changed_callback_.Run(wayback_state_);
+  // Avoid reentrancy (and the out-of-order notifications that can result) by
+  // queueing state notifications. Iteratively flush the queue after each
+  // notification.
+  pending_state_notifications_.push(state);
+  if (notifying_state_changed_) {
+    return;
   }
-}
 
-bool BraveWaybackMachineTabHelper::ShouldCheckWaybackMachine(
-    int response_code) const {
-  static constexpr auto responses = base::MakeFixedFlatSet<int>({
-      net::HTTP_NOT_FOUND,              // 404
-      net::HTTP_REQUEST_TIMEOUT,        // 408
-      net::HTTP_GONE,                   // 410
-      451,                              // Unavailable For Legal Reasons
-      net::HTTP_INTERNAL_SERVER_ERROR,  // 500
-      net::HTTP_BAD_GATEWAY,            // 502,
-      net::HTTP_SERVICE_UNAVAILABLE,    // 503,
-      net::HTTP_GATEWAY_TIMEOUT,        // 504,
-      509,                              // Bandwidth Limit Exceeded
-      520,                              // Web Server Returned an Unknown Error
-      521,                              // Web Server Is Down
-      523,                              // Origin Is Unreachable
-      524,                              // A Timeout Occurred
-      525,                              // SSL Handshake Failed
-      526                               // Invalid SSL Certificate
-  });
-
-  return responses.contains(response_code);
+  base::AutoReset<bool> notifying(&notifying_state_changed_, true);
+  while (!pending_state_notifications_.empty()) {
+    const WaybackState next = pending_state_notifications_.front();
+    pending_state_notifications_.pop();
+    wayback_state_changed_callbacks_.Notify(next);
+  }
 }
 
 void BraveWaybackMachineTabHelper::OnWaybackEnabledChanged(
@@ -181,8 +263,18 @@ void BraveWaybackMachineTabHelper::OnWaybackEnabledChanged(
 }
 
 void BraveWaybackMachineTabHelper::ResetState() {
+  wayback_machine_url_fetcher_.Cancel();
   wayback_url_navigation_id_ = std::nullopt;
+  has_public_remote_endpoint_ = false;
+  has_auto_check_status_code_ = false;
+  snapshot_info_.reset();
   SetWaybackState(WaybackState::kInitial);
 }
 
-WEB_CONTENTS_USER_DATA_KEY_IMPL(BraveWaybackMachineTabHelper);
+void BraveWaybackMachineTabHelper::OnDiscardContents(
+    tabs::TabInterface* tab,
+    content::WebContents* old_contents,
+    content::WebContents* new_contents) {
+  ResetState();
+  Observe(new_contents);
+}

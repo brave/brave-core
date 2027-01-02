@@ -1,17 +1,28 @@
-# Copyright (c) 2021 The Brave Authors. All rights reserved.
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-source_set("unittest") {
-  testonly = true
-  assert(!is_android)
-  sources = [ "bookmark_helper_unittest.cc" ]
+source_set("brave_bookmark_prefs") {
+  sources = [ "brave_bookmark_prefs.h" ]
 
-  deps = [
-    "//chrome/browser/ui",
-    "//components/bookmarks/browser",
-    "//components/sync_preferences:test_support",
-    "//testing/gtest",
-  ]
+  if (!is_android) {
+    sources += [ "brave_bookmark_prefs.cc" ]
+    deps = [ "//components/prefs" ]
+  }
+}
+
+if (!is_android) {
+  source_set("bookmark_helper") {
+    sources = [
+      "bookmark_helper.cc",
+      "bookmark_helper.h",
+    ]
+
+    deps = [
+      "//brave/components/constants",
+      "//components/bookmarks/common",
+      "//components/prefs",
+    ]
+  }
 }

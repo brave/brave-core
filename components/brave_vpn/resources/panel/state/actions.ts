@@ -58,6 +58,8 @@ export const showLoadingView = createAction('showLoadingView')
 export const resetConnectionState = createAction('resetConnectionState')
 export const connectToNewRegionAutomatically =
   createAction('connectToNewRegionAutomatically')
+export const reconnectToAgent = createAction('reconnectToAgent')
+export const agentFailure = createAction('agentFailure')
 
 export const purchaseFailed =
   createAction<purchasedStatePayload>('purchaseFailed')
@@ -67,4 +69,6 @@ export const toggleRegionSelector = createAction<ToggleRegionSelectorPayload>('t
 export const connectionStateChanged = createAction<ConnectionStatePayload>('connectionStateChanged')
 export const connectToNewRegion = createAction<ConnectToNewRegionPayload>('connectToNewRegion', (region) => ({ region }))
 export const selectedRegionChanged = createAction<selectedRegionPayload>('selectedRegionChanged')
+export const autoReconnectStateChanged = createAction<boolean>('autoReconnectStateChanged')
 export const smartProxyRoutingStateChanged = createAction<boolean>('smartProxyRoutingStateChanged')
+export const allowLanTrafficStateChanged = createAction<boolean>('allowLanTrafficStateChanged')

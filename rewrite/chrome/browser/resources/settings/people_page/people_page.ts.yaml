@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: >-
+      Free `settings-people-page` for the Brave subclass to register.
+    drop_custom_element_registration:
+      class_name: SettingsPeoplePageElement
+
+  - description: |-
+      Let the Brave subclass force `signinAllowed_` on.
+
+      Its constructor sets it to true: Brave sets `signin.allowed` to false,
+      which would otherwise hide `#edit-profile`.
+    regex:
+      pattern: 'protected readonly signinAllowed_: boolean ='
+      replace: 'protected signinAllowed_: boolean ='

@@ -5,7 +5,12 @@ script/audit_deps.py @brave/sec-team
 /README.md @bsclifton
 script/deps.py @brave/deps-reviewers
 package*.json @brave/js-deps-reviewers
-rewrite/ @brave/brave-core-owners
+# Explicit rule for the root package.json to be owned by both js-deps-reviewers
+# and build-commands-reviewers as it is used by the build system. Any team can
+# approve changes to this file.
+/package.json @brave/js-deps-reviewers @brave/build-commands-reviewers
+pnpm*.yaml @brave/js-deps-reviewers
+rewrite/ @brave/chromium-src-reviewers
 
 # Views
 # Do not add to BRAVE_VIEW_OWNED_BY_CLIENT_PASS_KEY
@@ -38,14 +43,18 @@ components/brave_rewards/core/engine/util/request_signer.cc @brave/sec-team
 components/brave_rewards/core/engine/util/request_signer.h @brave/sec-team
 
 # Network
-browser/net/ @brave/brave-core-owners
 chromium_src/chrome/browser/net/profile_network_context_service.cc @brave/sec-team
 chromium_src/net/tools/transport_security_state_generator/input_file_parsers.cc @brave/sec-team
 
 # Tor
 browser/tor/ @brave/tor-reviewers
+browser/resources/settings/brave_tor_page/ @brave/tor-reviewers
+browser/search_engines/tor_window_search_engine_provider_service.* @brave/tor-reviewers
+browser/ui/views/page_action/onion_location_page_action_controller* @brave/tor-reviewers
 browser/ui/webui/tor_internals_ui.* @brave/tor-reviewers
 browser/ui/webui/settings/brave_tor*.* @brave/tor-reviewers
+components/definitions/torInternals.d.ts @brave/tor-reviewers
+components/services/tor/ @brave/tor-reviewers
 components/tor/ @brave/tor-reviewers
 net/proxy_resolution/ @brave/tor-reviewers
 
@@ -63,7 +72,7 @@ tools/chromium_src/lit_mangler/ @brave/chromium-src-web-reviewers
 
 # Licensing of third-party components
 common/licenses/ @brave/license-reviewer
-script/brave_license_helper.py @brave/license-reviewer
+**/tools/licenses/ @brave/license-reviewer
 script/check_npm_licenses.py @brave/license-reviewer
 script/generate_licenses.py @brave/license-reviewer
 
@@ -111,9 +120,7 @@ browser/net/brave_network_audit_search_ad_browsertest.cc @brave/sec-team
 # Chromium and Toolchains
 tools/cr/ @brave/chromium-rebase-team
 tools/recipes/ @brave/chromium-rebase-team
-
-# Android tests
-android/android_browser_tests.gni @brave/android-tests-reviewers
+infra/ @brave/chromium-rebase-team
 
 # Android res
 android/java/res @brave/Android
@@ -124,7 +131,7 @@ android/java/res @brave/Android
 android/java/org/chromium/chrome/browser/preferences/BravePrefServiceBridge.java @AlexeyBarabash @samartnik @SergeyZhukovsky
 
 # GitHub configuration
-/.github/ @brave/devops-team
+/.github/ @brave/devops-team @brave/brave-core-owners
 /.github/CODEOWNERS @brave/codeowners
 /.github/PULL_REQUEST_TEMPLATE.md @bsclifton
 
@@ -133,8 +140,6 @@ android/java/org/chromium/chrome/browser/preferences/BravePrefServiceBridge.java
 
 # Deprecated android util directory
 android/java/org/chromium/chrome/browser/util @bridiver
-# This file should be removed once our UI is adjusted to Dynamic Colors
-android/java/org/chromium/chrome/browser/util/BraveDynamicColors.java @brave/Android
 
 # mojo interfaces should be implemented directly by the underlying classes
 browser/ai_chat/ai_chat_settings_helper.* @bridiver @petemill
@@ -194,7 +199,6 @@ components/skus/common/skus_utils.h @brave/sec-team
 # for brave_exec_script_allowlist
 build/dotfile_settings.gni @brave/brave-core-owners
 
-docs/gni_sources.md @bridiver
 docs/keyed_services.md @bridiver
 
 build/commands/lib/branding.js @brave/branding-code-reviewer
@@ -205,13 +209,11 @@ content_settings_registry.cc @brave/content-settings-reviewers
 # new content settings need review
 content_settings_types.mojom @brave/content-settings-reviewers
 
-# Keyed service factories need special attention for browser context handling
-# See docs/keyed_services.md
-*_service_factory.cc @brave/brave-core-owners
-*_service_factory.mm @brave/brave-core-owners
-*_service_factory_ios.mm @brave/brave-core-owners
-
-
 # These rules are last to take precedence over directory rules. Do not add any
 # new rules at the end of this file or below the comment above that indicates
 # the start of this list
+
+# BraveProxyingURLLoaderFactory and BraveProxyingWebSocket are deprecated.
+# New functionality should use URLLoaderThrottle, NavigationThrottle or
+# rule sets that can be applied with DocumentSubresourceFilter
+brave/browser/net/brave_request_handler.cc @brave/brave-core-owners

@@ -25,6 +25,7 @@ inline constexpr char kAdBlockRegionalFilters[] =
     "brave.ad_block.regional_filters";
 inline constexpr char kAdBlockListSubscriptions[] =
     "brave.ad_block.list_subscriptions";
+inline constexpr char kAdBlockDebugMode[] = "brave.ad_block.debug_mode";
 inline constexpr char kAdBlockDeveloperMode[] = "brave.ad_block.developer_mode";
 
 inline constexpr char kMigratedAdblockSocialMediaBlockingSettings[] =
@@ -36,6 +37,8 @@ inline constexpr char kLinkedInEmbedControlType[] =
     "brave.shields.linkedin_embed_default";
 
 inline constexpr char kReduceLanguageEnabled[] = "brave.reduce_language";
+inline constexpr char kHttpsUpgradeSettingsMigrated[] =
+    "brave.https_upgrade_settings_migrated";
 
 inline constexpr char kAdBlockOnlyModeEnabled[] =
     "brave.shields.adblock_only_mode_enabled";
@@ -48,6 +51,15 @@ inline constexpr char kAllowElementBlockerInPrivateMode[] =
     "brave.allow_element_blocker_in_private_mode";
 inline constexpr char kShredBrowsingHistoryEnabled[] =
     "brave.shields.shred_browsing_history";
+
+inline constexpr char kAdsBlocked[] = "brave.stats.ads_blocked";
+// We no longer update this pref, but we keep it around for now because it's
+// added to kAdsBlocked when being displayed.
+inline constexpr char kTrackersBlocked[] = "brave.stats.trackers_blocked";
+inline constexpr char kJavascriptBlocked[] = "brave.stats.javascript_blocked";
+inline constexpr char kHttpsUpgradesStat[] = "brave.stats.https_upgrades";
+inline constexpr char kFingerprintingBlocked[] =
+    "brave.stats.fingerprinting_blocked";
 
 }  // namespace prefs
 }  // namespace brave_shields

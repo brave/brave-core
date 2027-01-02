@@ -6,6 +6,7 @@
 package org.chromium.chrome.browser.app;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PictureInPictureParams;
@@ -15,7 +16,6 @@ import android.content.Intent;
 import android.content.IntentSender;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
-import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.net.Uri;
@@ -28,7 +28,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -80,6 +80,8 @@ import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.base.ui.KeyboardUtils;
 import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
+import org.chromium.brave.browser.extensions.BraveExtensionWindowFeatures;
+import org.chromium.brave.browser.extensions.BraveExtensionsMenuCoordinator;
 import org.chromium.brave.browser.quick_search_engines.settings.QuickSearchEnginesCallback;
 import org.chromium.brave.browser.quick_search_engines.settings.QuickSearchEnginesFragment;
 import org.chromium.brave.browser.quick_search_engines.settings.QuickSearchEnginesModel;
@@ -93,7 +95,6 @@ import org.chromium.brave_wallet.mojom.EthTxManagerProxy;
 import org.chromium.brave_wallet.mojom.JsonRpcService;
 import org.chromium.brave_wallet.mojom.KeyringService;
 import org.chromium.brave_wallet.mojom.NetworkInfo;
-import org.chromium.brave_wallet.mojom.SignDataUnion;
 import org.chromium.brave_wallet.mojom.SolanaTxManagerProxy;
 import org.chromium.brave_wallet.mojom.TxService;
 import org.chromium.build.annotations.MonotonicNonNull;
@@ -111,7 +112,9 @@ import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.InternetConnection;
 import org.chromium.chrome.browser.LaunchIntentDispatcher;
 import org.chromium.chrome.browser.OpenYtInBraveDialogFragment;
+import org.chromium.chrome.browser.app.domain.DappsModel;
 import org.chromium.chrome.browser.app.domain.WalletModel;
+import org.chromium.chrome.browser.app.tabwindow.TabWindowManagerSingleton;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.PurchaseModel;
 import org.chromium.chrome.browser.bookmarks.TabBookmarker;
@@ -143,6 +146,7 @@ import org.chromium.chrome.browser.crypto_wallet.model.CryptoAccountTypeInfo;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 import org.chromium.chrome.browser.customtabs.CustomTabActivity;
 import org.chromium.chrome.browser.customtabs.FullScreenCustomTabActivity;
+import org.chromium.chrome.browser.day_zero.DayZeroHelper;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.flags.ChromeSwitches;
 import org.chromium.chrome.browser.fullscreen.BrowserControlsManager;
@@ -152,6 +156,7 @@ import org.chromium.chrome.browser.informers.BraveSyncAccountDeletedInformer;
 import org.chromium.chrome.browser.layouts.LayoutType;
 import org.chromium.chrome.browser.lifetime.ApplicationLifetime;
 import org.chromium.chrome.browser.media.BraveYouTubePictureInPictureController;
+import org.chromium.chrome.browser.media.YouTubePictureInPictureHost;
 import org.chromium.chrome.browser.misc_metrics.MiscAndroidMetricsConnectionErrorHandler;
 import org.chromium.chrome.browser.misc_metrics.MiscAndroidMetricsFactory;
 import org.chromium.chrome.browser.multiwindow.BraveMultiWindowUtils;
@@ -162,6 +167,7 @@ import org.chromium.chrome.browser.notifications.permissions.NotificationPermiss
 import org.chromium.chrome.browser.notifications.retention.RetentionNotificationUtil;
 import org.chromium.chrome.browser.ntp.BraveFreshNtpHelper;
 import org.chromium.chrome.browser.ntp.NewTabPageManager;
+import org.chromium.chrome.browser.omaha.BraveUpdateStatusHelper;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
 import org.chromium.chrome.browser.onboarding.v2.HighlightDialogFragment;
 import org.chromium.chrome.browser.playlist.PlaylistHostActivity;
@@ -177,7 +183,6 @@ import org.chromium.chrome.browser.prefetch.settings.PreloadPagesSettingsBridge;
 import org.chromium.chrome.browser.prefetch.settings.PreloadPagesState;
 import org.chromium.chrome.browser.privacy.settings.BravePrivacySettings;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.rate.BraveRateDialogFragment;
 import org.chromium.chrome.browser.rate.RateUtils;
 import org.chromium.chrome.browser.rewards.adaptive_captcha.AdaptiveCaptchaHelper;
@@ -185,13 +190,12 @@ import org.chromium.chrome.browser.safe_browsing.SafeBrowsingBridge;
 import org.chromium.chrome.browser.safe_browsing.SafeBrowsingState;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.browser.set_default_browser.BraveSetDefaultBrowserUtils;
+import org.chromium.chrome.browser.settings.BraveExtensionsPreferences;
 import org.chromium.chrome.browser.settings.BraveNewsPreferencesV2;
 import org.chromium.chrome.browser.settings.BraveSearchEngineUtils;
 import org.chromium.chrome.browser.settings.BraveWalletPreferences;
 import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
 import org.chromium.chrome.browser.settings.developer.BraveQAPreferences;
-import org.chromium.chrome.browser.share.ShareDelegate;
-import org.chromium.chrome.browser.share.ShareDelegate.ShareOrigin;
 import org.chromium.chrome.browser.shields.ContentFilteringFragment;
 import org.chromium.chrome.browser.shields.CreateCustomFiltersFragment;
 import org.chromium.chrome.browser.site_settings.BraveWalletEthereumConnectedSites;
@@ -203,11 +207,14 @@ import org.chromium.chrome.browser.tabmodel.TabClosureParams;
 import org.chromium.chrome.browser.tabmodel.TabList;
 import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tabmodel.TabModelUtils;
+import org.chromium.chrome.browser.tabwindow.TabWindowManager;
+import org.chromium.chrome.browser.theme.BraveAccentColorBridge;
 import org.chromium.chrome.browser.toolbar.BraveToolbarManager;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 import org.chromium.chrome.browser.toolbar.top.BraveToolbarLayoutImpl;
 import org.chromium.chrome.browser.ui.RootUiCoordinator;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuPropertiesDelegate;
+import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask;
 import org.chromium.chrome.browser.ui.messages.snackbar.Snackbar;
 import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager;
 import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager.SnackbarController;
@@ -229,11 +236,14 @@ import org.chromium.chrome.browser.vpn.utils.BraveVpnProfileUtils;
 import org.chromium.chrome.browser.vpn.utils.BraveVpnUtils;
 import org.chromium.chrome.browser.vpn.wireguard.WireguardConfigUtils;
 import org.chromium.chrome.browser.widget.quickactionsearchandbookmark.promo.SearchWidgetPromoPanel;
+import org.chromium.components.browser_ui.bottomsheet.BottomSheetController;
+import org.chromium.components.browser_ui.bottomsheet.BottomSheetControllerProvider;
 import org.chromium.components.browser_ui.settings.SettingsNavigation;
 import org.chromium.components.browser_ui.util.motion.MotionEventInfo;
 import org.chromium.components.embedder_support.util.UrlConstants;
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.components.omnibox.AutocompleteRequestType;
+import org.chromium.components.omnibox.OmniboxFocusReason;
 import org.chromium.components.prefs.PrefChangeRegistrar;
 import org.chromium.components.prefs.PrefChangeRegistrar.PrefObserver;
 import org.chromium.components.safe_browsing.BraveSafeBrowsingApiHandler;
@@ -245,12 +255,14 @@ import org.chromium.content_public.browser.WebContents;
 import org.chromium.misc_metrics.mojom.MiscAndroidMetrics;
 import org.chromium.mojo.bindings.ConnectionErrorHandler;
 import org.chromium.mojo.system.MojoException;
+import org.chromium.ui.base.ActivityWindowAndroid;
 import org.chromium.ui.widget.Toast;
 import org.chromium.url.GURL;
 
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -269,16 +281,14 @@ public abstract class BraveActivity extends ChromeActivity
                 MiscAndroidMetricsConnectionErrorHandler
                         .MiscAndroidMetricsConnectionErrorHandlerDelegate,
                 QuickSearchEnginesCallback,
+                BraveExtensionsMenuCoordinator.Provider,
                 KeyboardVisibilityHelper.KeyboardVisibilityListener,
                 OnSharedPreferenceChangeListener,
-                FirstPartyStorageCleanerInterface {
+                FirstPartyStorageCleanerInterface,
+                YouTubePictureInPictureHost {
     public static final String BRAVE_WALLET_HOST = "wallet";
     public static final String BRAVE_WALLET_ORIGIN = "brave://wallet/";
     public static final String BRAVE_WALLET_URL = "brave://wallet/crypto/portfolio/assets";
-    public static final String BRAVE_BUY_URL = "brave://wallet/crypto/fund-wallet";
-    public static final String BRAVE_SEND_URL = "brave://wallet/send";
-    public static final String BRAVE_SWAP_URL = "brave://wallet/swap";
-    public static final String BRAVE_DEPOSIT_URL = "brave://wallet/crypto/deposit-funds";
     public static final String BRAVE_REWARDS_SETTINGS_URL = "brave://rewards/";
     public static final String BRAVE_REWARDS_SETTINGS_WALLET_VERIFICATION_URL =
             "brave://rewards/#verify";
@@ -292,7 +302,6 @@ public abstract class BraveActivity extends ChromeActivity
     public static final String BRAVE_TERMS_PAGE =
             "https://basicattentiontoken.org/user-terms-of-service/";
     public static final String BRAVE_PRIVACY_POLICY = "https://brave.com/privacy/browser/#rewards";
-    public static final String OPEN_URL = "open_url";
     public static final String BRAVE_WEBCOMPAT_INFO_WIKI_URL =
             "https://github.com/brave/brave-browser/wiki/Web-compatibility-reports";
     private static final String TAG = "BraveActivity";
@@ -324,6 +333,13 @@ public abstract class BraveActivity extends ChromeActivity
             Arrays.asList("AM", "AZ", "BY", "KG", "KZ", "MD", "RU", "TJ", "TM", "UZ");
 
     private static final int PIP_UPDATE_DELAY_MS = 500;
+
+    // The kinds of DApps panel this window has open. Providers ask for a panel once per request
+    // they queue (see EthereumProviderImpl::SignMessageInternal), and a kind that already has one
+    // is not opened again.
+    private final EnumSet<BraveWalletDAppsActivity.ActivityType> mOpenDAppsPanels =
+            EnumSet.noneOf(BraveWalletDAppsActivity.ActivityType.class);
+
     private boolean mIsVerification;
     public boolean mIsDeepLink;
     private BraveWalletService mBraveWalletService;
@@ -349,7 +365,6 @@ public abstract class BraveActivity extends ChromeActivity
     private MiscAndroidMetricsConnectionErrorHandler mMiscAndroidMetricsConnectionErrorHandler;
     private AppUpdateManager mAppUpdateManager;
     private boolean mWalletBadgeVisible;
-    private boolean mSpoofCustomTab;
 
     // Owns YouTube Picture-in-Picture session state and lifecycle.
     // Lazily created the first time a hook needs it; never null after first access.
@@ -367,6 +382,11 @@ public abstract class BraveActivity extends ChromeActivity
     private boolean mIsColdStart;
     // One-shot guard so the app-close shred notification fires at most once per cold start.
     private boolean mAppCloseShredTriggered;
+
+    // Day Zero experiment variant, read in finishNativeInitialization().
+    private String mDayZeroVariant;
+
+    private @Nullable BraveExtensionWindowFeatures mExtensionWindowFeatures;
 
     /** Serves as a general exception for failed attempts to get BraveActivity. */
     public static class BraveActivityNotFoundException extends Exception {
@@ -431,17 +451,19 @@ public abstract class BraveActivity extends ChromeActivity
 
         executeInitSafeBrowsing(0);
 
-        if (mAppUpdateManager == null) {
-            mAppUpdateManager = AppUpdateManagerFactory.create(BraveActivity.this);
+        if (!isUpstreamInAppUpdateFlowEnabled()) {
+            if (mAppUpdateManager == null) {
+                mAppUpdateManager = AppUpdateManagerFactory.create(BraveActivity.this);
+            }
+            mAppUpdateManager
+                    .getAppUpdateInfo()
+                    .addOnSuccessListener(
+                            appUpdateInfo -> {
+                                if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
+                                    completeUpdateSnackbar();
+                                }
+                            });
         }
-        mAppUpdateManager
-                .getAppUpdateInfo()
-                .addOnSuccessListener(
-                        appUpdateInfo -> {
-                            if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
-                                completeUpdateSnackbar();
-                            }
-                        });
         // Executes Leo voice prompt if it was triggered from quick search app widget
         maybeExecuteLeoVoicePrompt();
 
@@ -481,11 +503,7 @@ public abstract class BraveActivity extends ChromeActivity
             @Nullable MotionEventInfo triggeringMotion) {
         final Tab currentTab = getActivityTab();
         // Handle items replaced by Brave.
-        if (id == R.id.info_menu_id && currentTab != null) {
-            ShareDelegate shareDelegate = (ShareDelegate) getShareDelegateSupplier().get();
-            shareDelegate.share(currentTab, false, ShareOrigin.OVERFLOW_MENU);
-            return true;
-        } else if (id == R.id.reload_menu_id) {
+        if (id == R.id.reload_menu_id) {
             setComesFromNewTab(true);
         } else if (id == R.id.preferences_id) {
             final AppMenuPropertiesDelegate delegate = createAppMenuPropertiesDelegate();
@@ -516,8 +534,6 @@ public abstract class BraveActivity extends ChromeActivity
             return false;
         } else if (id == R.id.exit_id) {
             exitBrave();
-        } else if (id == R.id.set_default_browser) {
-            BraveSetDefaultBrowserUtils.openDefaultAppsSettings(BraveActivity.this);
         } else if (id == R.id.brave_rewards_id) {
             showRewardsPage();
         } else if (id == R.id.brave_wallet_id) {
@@ -572,10 +588,54 @@ public abstract class BraveActivity extends ChromeActivity
                     braveTabbedAppMenuPropertiesDelegate.buildPageActionsModelList());
         } else if (id == R.id.brave_shred_id) {
             shredData(currentTab);
+        } else if (id == R.id.brave_extensions_menu_id) {
+            openExtensionsMenu();
+        } else if (id == R.id.brave_pinned_extension_menu_id) {
+            runPinnedExtension(menuItemData);
         } else {
             return false;
         }
         return true;
+    }
+
+    private void openExtensionsMenu() {
+        BraveExtensionsMenuCoordinator coordinator = getExtensionsMenuCoordinator();
+        if (coordinator != null) coordinator.showSheet();
+    }
+
+    private void runPinnedExtension(@Nullable Bundle menuItemData) {
+        String actionId =
+                menuItemData != null
+                        ? menuItemData.getString(
+                                BraveTabbedAppMenuPropertiesDelegate.EXTENSION_ACTION_ID_BUNDLE_KEY)
+                        : null;
+        BraveExtensionsMenuCoordinator coordinator = getExtensionsMenuCoordinator();
+        if (actionId == null || coordinator == null) return;
+        coordinator.executeAction(actionId);
+    }
+
+    /** The phone extensions menu, created on first use. */
+    @Override
+    public @Nullable BraveExtensionsMenuCoordinator getExtensionsMenuCoordinator() {
+        ChromeAndroidTask task = getChromeAndroidTaskSupplier().get();
+        Profile profile = getTabModelSelector().getCurrentModel().getProfile();
+        ActivityWindowAndroid windowAndroid = getWindowAndroid();
+        if (task == null || profile == null || windowAndroid == null) return null;
+        BottomSheetController bottomSheetController =
+                BottomSheetControllerProvider.from(windowAndroid);
+        if (bottomSheetController == null) return null;
+
+        return BraveExtensionsMenuCoordinator.from(
+                this,
+                task,
+                profile,
+                windowAndroid,
+                bottomSheetController,
+                getTabModelSelector().getCurrentTabSupplier(),
+                this::openNewOrSelectExistingTab,
+                () ->
+                        SettingsNavigationFactory.createSettingsNavigation()
+                                .startSettings(this, BraveExtensionsPreferences.class));
     }
 
     // Handles only wallet related mojo failures. Don't add handlers for mojo connections that
@@ -615,9 +675,96 @@ public abstract class BraveActivity extends ChromeActivity
             mAppUpdateManager.unregisterListener(mInstallStateUpdatedListener);
         }
         getYouTubePictureInPictureController().onDestroy();
+        if (mExtensionWindowFeatures != null) {
+            mExtensionWindowFeatures.detach();
+            mExtensionWindowFeatures = null;
+        }
         super.onDestroyInternal();
         cleanUpWalletNativeServices();
         cleanUpMiscAndroidMetrics();
+    }
+
+    @Override
+    public void onNightModeStateChanged() {
+        // A dark/light theme change recreates the activity, which while a Brave-managed YouTube PiP
+        // session is active destroys the activity backing the PiP window. Let the controller decide
+        // whether to defer it; it re-applies the change on PiP exit via
+        // applyDeferredNightModeRecreate().
+        if (getYouTubePictureInPictureController().maybeDeferNightModeRecreate()) {
+            return;
+        }
+        super.onNightModeStateChanged();
+    }
+
+    @Override
+    protected boolean isStartedUpCorrectly(Intent intent) {
+        if (maybeRedirectLaunchToYouTubePictureInPictureWindow(intent)) {
+            return false;
+        }
+        return super.isStartedUpCorrectly(intent);
+    }
+
+    /**
+     * Hands a launcher tap to the window that owns a Brave YouTube Picture-in-Picture session,
+     * rather than letting it open a second window holding someone else's tabs.
+     *
+     * <p>PiP pins the browser task, leaving the launcher nothing to resume. Where the OS reads
+     * ChromeTabbedActivity as {@code singleInstancePerTask} (Samsung, via the {@code
+     * android.activity.launch_mode} meta-data) it answers by creating a second task, and {@code
+     * MultiInstanceManagerApi31#allocInstanceId} gives that unmapped task a different window id: a
+     * stale or empty set of tabs, while the real session sits behind the PiP window.
+     *
+     * <p>Fronting the PiP window unpins it, and aborting this activity drops the task it would have
+     * used.
+     *
+     * @return true if the launch was handed over and this activity should not start.
+     */
+    private boolean maybeRedirectLaunchToYouTubePictureInPictureWindow(Intent intent) {
+        // Launcher taps only. Upstream already routes stray VIEW intents to an existing window
+        // from maybeDispatchIntentInExistingActivity, and its own new window intents carry no
+        // action at all (MultiWindowUtils#createNewWindowIntent), so neither reaches this.
+        if (!Intent.ACTION_MAIN.equals(intent.getAction())
+                || !intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            return false;
+        }
+
+        // The bytecode rewrite re-parents only ChromeTabbedActivity onto BraveActivity, so this
+        // instanceof picks out exactly the browser windows. isInPictureInPictureMode() goes first
+        // because it just reads a field; the other call would build a controller for every window.
+        BraveActivity pictureInPictureActivity = null;
+        for (Activity activity : ApplicationStatus.getRunningActivities()) {
+            if (activity == this || !(activity instanceof BraveActivity braveActivity)) {
+                continue;
+            }
+            if (!braveActivity.isInPictureInPictureMode()
+                    || !braveActivity.isYouTubePictureInPictureActive()) {
+                // An ordinary window is still alive, so the launcher had something to resume
+                // and this launch really is a request for another one.
+                return false;
+            }
+            pictureInPictureActivity = braveActivity;
+        }
+        if (pictureInPictureActivity == null) {
+            return false;
+        }
+
+        // Last, because it copies the whole shared-preference map. Only a task that never hosted
+        // a window can be the one Android just made for this launch. A window being recreated or
+        // restored reuses its own task and reaches here looking like a launcher tap too, since
+        // IntentHandler#rewriteFromHistoryIntent swaps in a synthetic MAIN/LAUNCHER intent;
+        // redirecting that would strand the user and remove the restored window's task.
+        if (BraveMultiWindowUtils.isTaskMappedToInstance(ApplicationStatus.getTaskId(this))) {
+            return false;
+        }
+
+        // Cannot select ourselves: this activity has no tab model selector yet, so it resolves
+        // to no window id.
+        final int windowId =
+                TabWindowManagerSingleton.getInstance().getIdForWindow(pictureInPictureActivity);
+        if (windowId == TabWindowManager.INVALID_WINDOW_ID) {
+            return false;
+        }
+        return MultiWindowUtils.launchIntentInInstance(intent, windowId);
     }
 
     @Override
@@ -694,9 +841,10 @@ public abstract class BraveActivity extends ChromeActivity
                     if (errors != null && errors.length != 0) {
                         openBraveWalletDAppsActivity(
                                 BraveWalletDAppsActivity.ActivityType.SIGN_MESSAGE_ERROR);
+                        return;
                     }
+                    maybeShowSignMessageRequestLayout(openWalletPanelRunnable);
                 });
-        maybeShowSignMessageRequestLayout(openWalletPanelRunnable);
     }
 
     private void maybeShowSignMessageRequestLayout(
@@ -705,11 +853,7 @@ public abstract class BraveActivity extends ChromeActivity
         mBraveWalletService.getPendingSignMessageRequests(
                 requests -> {
                     if (requests != null && requests.length != 0) {
-                        BraveWalletDAppsActivity.ActivityType activityType =
-                                (requests[0].signData.which() == SignDataUnion.Tag.EthSiweData)
-                                        ? BraveWalletDAppsActivity.ActivityType.SIWE_MESSAGE
-                                        : BraveWalletDAppsActivity.ActivityType.SIGN_MESSAGE;
-                        openBraveWalletDAppsActivity(activityType);
+                        openBraveWalletDAppsActivity(DappsModel.getSignMessagePanel(requests[0]));
                         return;
                     }
                     maybeShowChainRequestLayout(openWalletPanelRunnable);
@@ -753,36 +897,6 @@ public abstract class BraveActivity extends ChromeActivity
                     if (requests != null && requests.length != 0) {
                         openBraveWalletDAppsActivity(
                                 BraveWalletDAppsActivity.ActivityType.ADD_TOKEN);
-
-                        return;
-                    }
-                    maybeShowGetEncryptionPublicKeyRequestLayout(openWalletPanelRunnable);
-                });
-    }
-
-    private void maybeShowGetEncryptionPublicKeyRequestLayout(
-            @NonNull final Runnable openWalletPanelRunnable) {
-        assert mBraveWalletService != null;
-        mBraveWalletService.getPendingGetEncryptionPublicKeyRequests(
-                requests -> {
-                    if (requests != null && requests.length != 0) {
-                        openBraveWalletDAppsActivity(
-                                BraveWalletDAppsActivity.ActivityType
-                                        .GET_ENCRYPTION_PUBLIC_KEY_REQUEST);
-
-                        return;
-                    }
-                    maybeShowDecryptRequestLayout(openWalletPanelRunnable);
-                });
-    }
-
-    private void maybeShowDecryptRequestLayout(@NonNull final Runnable openWalletPanelRunnable) {
-        assert mBraveWalletService != null;
-        mBraveWalletService.getPendingDecryptRequests(
-                requests -> {
-                    if (requests != null && requests.length != 0) {
-                        openBraveWalletDAppsActivity(
-                                BraveWalletDAppsActivity.ActivityType.DECRYPT_REQUEST);
 
                         return;
                     }
@@ -839,15 +953,6 @@ public abstract class BraveActivity extends ChromeActivity
                                 maybeShowSignSolTransactionsRequestLayout(openWalletPanelRunnable);
                             });
                 });
-    }
-
-    public void showWalletOnboarding() {
-        BraveToolbarLayoutImpl layout = getBraveToolbarLayout();
-        layout.showWalletIcon(true);
-        if (!BraveWalletPreferences.getPrefWeb3NotificationsEnabled()) {
-            return;
-        }
-        layout.showWalletPanel();
     }
 
     public void walletInteractionDetected(WebContents webContents) {
@@ -1026,7 +1131,8 @@ public abstract class BraveActivity extends ChromeActivity
         setLoadedFeed(false);
         setComesFromNewTab(false);
         setNewsItemsFeedCards(null);
-        BraveSearchEngineUtils.initializeBraveSearchEngineStates(getTabModelSelector());
+        BraveSearchEngineUtils.initializeBraveSearchEngineStates(
+                getTabModelSelector(), getOriginalProfile());
         if (intent != null
                 && intent.getBooleanExtra(BraveWalletActivity.RESTART_WALLET_ACTIVITY, false)) {
             openBraveWallet(
@@ -1077,9 +1183,6 @@ public abstract class BraveActivity extends ChromeActivity
     public void onResume() {
         super.onResume();
         mIsProcessingPendingDappsTxRequest = false;
-
-        PostTask.postTask(
-                TaskTraits.BEST_EFFORT_MAY_BLOCK, () -> { BraveStatsUtil.removeShareStatsFile(); });
 
         // We need to enable widget promo for later release
         /* int appOpenCountForWidgetPromo = SharedPreferencesManager.getInstance().readInt(
@@ -1143,21 +1246,11 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     @Override
-    protected void initializeStartupMetrics() {
-        super.initializeStartupMetrics();
-
-        // Disable FRE for arm64 builds where ChromeActivity is the one that
-        // triggers FRE instead of ChromeLauncherActivity on arm32 build.
-        BraveHelper.disableFREDRP();
-    }
-
-    @Override
     public void onPreferenceChange() {
         String captchaID =
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                        .getString(BravePref.SCHEDULED_CAPTCHA_ID);
+                UserPrefs.get(getOriginalProfile()).getString(BravePref.SCHEDULED_CAPTCHA_ID);
         String paymentID =
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+                UserPrefs.get(getOriginalProfile())
                         .getString(BravePref.SCHEDULED_CAPTCHA_PAYMENT_ID);
         if (BraveQAPreferences.shouldVlogRewards()) {
             Log.e(
@@ -1194,10 +1287,9 @@ public abstract class BraveActivity extends ChromeActivity
 
     public void maybeSolveAdaptiveCaptcha() {
         String captchaID =
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                        .getString(BravePref.SCHEDULED_CAPTCHA_ID);
+                UserPrefs.get(getOriginalProfile()).getString(BravePref.SCHEDULED_CAPTCHA_ID);
         String paymentID =
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+                UserPrefs.get(getOriginalProfile())
                         .getString(BravePref.SCHEDULED_CAPTCHA_PAYMENT_ID);
         if (!TextUtils.isEmpty(captchaID) && !TextUtils.isEmpty(paymentID)) {
             AdaptiveCaptchaHelper.startAttestation(captchaID, paymentID);
@@ -1206,6 +1298,10 @@ public abstract class BraveActivity extends ChromeActivity
 
     @Override
     public void finishNativeInitialization() {
+        // Before super, so the accent is in place before restored tabs (e.g. WebUI pages loading
+        // chrome://theme/colors.css) start loading.
+        BraveAccentColorBridge.update(this);
+
         super.finishNativeInitialization();
 
         boolean isFirstInstall = PackageUtils.isFirstInstall(this);
@@ -1214,15 +1310,15 @@ public abstract class BraveActivity extends ChromeActivity
 
         BraveVpnNativeWorker.getInstance().reloadPurchasedState();
 
-        BraveHelper.maybeMigrateSettings();
+        BraveHelper.maybeMigrateSettings(getOriginalProfile());
 
         PrefChangeRegistrar mPrefChangeRegistrar = PrefServiceUtil.createFor(getCurrentProfile());
         mPrefChangeRegistrar.addObserver(BravePref.SCHEDULED_CAPTCHA_ID, this);
 
-        if (UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+        if (UserPrefs.get(getOriginalProfile())
                         .getInteger(BravePref.SCHEDULED_CAPTCHA_FAILED_ATTEMPTS)
                 >= MAX_FAILED_CAPTCHA_ATTEMPTS) {
-            UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            UserPrefs.get(getOriginalProfile())
                     .setBoolean(BravePref.SCHEDULED_CAPTCHA_PAUSED, true);
         }
 
@@ -1230,11 +1326,10 @@ public abstract class BraveActivity extends ChromeActivity
             Log.e(
                     AdaptiveCaptchaHelper.TAG,
                     "Failed attempts : "
-                            + UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+                            + UserPrefs.get(getOriginalProfile())
                                     .getInteger(BravePref.SCHEDULED_CAPTCHA_FAILED_ATTEMPTS));
         }
-        if (!UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                .getBoolean(BravePref.SCHEDULED_CAPTCHA_PAUSED)) {
+        if (!UserPrefs.get(getOriginalProfile()).getBoolean(BravePref.SCHEDULED_CAPTCHA_PAUSED)) {
             maybeSolveAdaptiveCaptcha();
         }
 
@@ -1291,6 +1386,7 @@ public abstract class BraveActivity extends ChromeActivity
 
         initMiscAndroidMetrics();
         checkForNotificationData();
+        mDayZeroVariant = getDayZeroVariant();
 
         if (RateUtils.getInstance().isLastSessionShown()) {
             RateUtils.getInstance().setPrefNextRateDate();
@@ -1385,7 +1481,10 @@ public abstract class BraveActivity extends ChromeActivity
             BraveOriginSubscriptionPrefs.requestCredentialSummary(
                     profile,
                     (isActive) -> {
-                        if (!BraveOriginSubscriptionPrefs.getIsSubscriptionActive(profile)
+                        // The summary request is asynchronous, so the profile captured above may
+                        // already be destroyed by the time this runs.
+                        if (BraveOriginSubscriptionPrefs.isProfileUsable(profile)
+                                && !BraveOriginSubscriptionPrefs.getIsSubscriptionActive(profile)
                                 && !isActive) {
                             BraveOriginSubscriptionPrefs.verifyPurchase(profile);
                         }
@@ -1470,7 +1569,9 @@ public abstract class BraveActivity extends ChromeActivity
             BraveMultiWindowUtils.setCheckUpgradeEnableMultiWindows(true);
         }
 
-        if (System.currentTimeMillis()
+        if (isUpstreamInAppUpdateFlowEnabled()) {
+            checkAppUpdateForUpstreamFlow();
+        } else if (System.currentTimeMillis()
                 > ChromeSharedPreferences.getInstance()
                         .readLong(BravePreferenceKeys.BRAVE_IN_APP_UPDATE_TIMING, 0)) {
             checkAppUpdate();
@@ -1503,7 +1604,7 @@ public abstract class BraveActivity extends ChromeActivity
                                 removeQuickActionSearchEnginesView();
                             } else {
                                 if (getBraveToolbarLayout().isUrlBarFocused()
-                                        && KeyboardUtils.isAndroidSoftKeyboardShowing(urlBar)) {
+                                        && KeyboardUtils.isAndroidSoftKeyboardVisible(urlBar)) {
                                     View rootView = findViewById(android.R.id.content);
                                     Rect r = new Rect();
                                     rootView.getWindowVisibleDisplayFrame(r);
@@ -1557,6 +1658,21 @@ public abstract class BraveActivity extends ChromeActivity
         }
     }
 
+    /**
+     * Returns the active Day Zero experiment variant, or {@link
+     * DayZeroHelper#DAY_ZERO_DEFAULT_VARIANT} when the stored one is unset or unknown to this
+     * build.
+     */
+    private String getDayZeroVariant() {
+        final String variant = DayZeroHelper.getDayZeroVariant();
+        // Filter out day zero variants different from A and B.
+        if (DayZeroHelper.DAY_ZERO_VARIANT_A.equals(variant)
+                || DayZeroHelper.DAY_ZERO_VARIANT_B.equals(variant)) {
+            return variant;
+        }
+        return DayZeroHelper.DAY_ZERO_DEFAULT_VARIANT;
+    }
+
     private void applyChangesForYahooJp() {
         boolean isDefaultSearchEngineChanged =
                 ChromeSharedPreferences.getInstance()
@@ -1596,10 +1712,7 @@ public abstract class BraveActivity extends ChromeActivity
                             BraveSearchEngineUtils.getTemplateUrlByShortName(
                                     getCurrentProfile(), OnboardingPrefManager.BRAVE);
                     if (braveTemplateUrl != null) {
-                        BraveSearchEngineUtils.setDSEPrefs(
-                                braveTemplateUrl,
-                                getCurrentProfile()
-                                        .getPrimaryOtrProfile(/* createIfNeeded= */ true));
+                        BraveSearchEngineUtils.setPrivateDSEPrefs(braveTemplateUrl);
                     }
                 };
         TemplateUrlServiceFactory.getForProfile(getCurrentProfile())
@@ -1625,6 +1738,10 @@ public abstract class BraveActivity extends ChromeActivity
         ChromeSharedPreferences.getInstance()
                 .writeLong(
                         BravePreferenceKeys.BRAVE_IN_APP_UPDATE_TIMING, calendar.getTimeInMillis());
+    }
+
+    private static boolean isUpstreamInAppUpdateFlowEnabled() {
+        return ChromeFeatureList.isEnabled(ChromeFeatureList.IN_APP_UPDATE_FLOW);
     }
 
     private void completeUpdateSnackbar() {
@@ -1683,7 +1800,37 @@ public abstract class BraveActivity extends ChromeActivity
                 });
     }
 
+    // Flexible updates are handled by upstream's InAppUpdateController.
+    private void checkAppUpdateForUpstreamFlow() {
+        mAppUpdateManager = AppUpdateManagerFactory.create(BraveActivity.this);
+        mAppUpdateManager
+                .getAppUpdateInfo()
+                .addOnSuccessListener(
+                        appUpdateInfo -> {
+                            int availability = appUpdateInfo.updateAvailability();
+                            if (availability == UpdateAvailability.UPDATE_NOT_AVAILABLE) {
+                                BraveUpdateStatusHelper.clearLatestVersion();
+                                return;
+                            }
+                            if (availability != UpdateAvailability.UPDATE_AVAILABLE) return;
+
+                            BraveUpdateStatusHelper.setLatestVersionCode(
+                                    appUpdateInfo.availableVersionCode());
+                            if (appUpdateInfo.updatePriority() >= 4 /* high priority */
+                                    && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+                                    && System.currentTimeMillis()
+                                            > ChromeSharedPreferences.getInstance()
+                                                    .readLong(
+                                                            BravePreferenceKeys
+                                                                    .BRAVE_IN_APP_UPDATE_TIMING,
+                                                            0)) {
+                                startAppUpdateFlow(appUpdateInfo, AppUpdateType.IMMEDIATE);
+                            }
+                        });
+    }
+
     private void startAppUpdateFlow(AppUpdateInfo appUpdateInfo, int appUpdateType) {
+        if (isActivityFinishingOrDestroyed()) return;
         try {
             mAppUpdateManager.startUpdateFlowForResult(
                     appUpdateInfo, appUpdateType, BraveActivity.this, 1);
@@ -1771,7 +1918,8 @@ public abstract class BraveActivity extends ChromeActivity
 
     public void focusSearchBox() {
         if (mNewTabPageManager != null) {
-            mNewTabPageManager.focusSearchBox(false, AutocompleteRequestType.SEARCH, false, null);
+            mNewTabPageManager.focusSearchBox(
+                    false, AutocompleteRequestType.SEARCH, OmniboxFocusReason.FAKE_BOX_TAP, null);
         }
     }
 
@@ -1785,14 +1933,14 @@ public abstract class BraveActivity extends ChromeActivity
                             .readBoolean(BravePrivacySettings.PREF_FINGERPRINTING_PROTECTION, true);
             if (value) {
                 BraveShieldsContentSettings.setShieldsValue(
-                        ProfileManager.getLastUsedRegularProfile(),
+                        getOriginalProfile(),
                         "",
                         BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FINGERPRINTING,
                         BraveShieldsContentSettings.DEFAULT,
                         false);
             } else {
                 BraveShieldsContentSettings.setShieldsValue(
-                        ProfileManager.getLastUsedRegularProfile(),
+                        getOriginalProfile(),
                         "",
                         BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FINGERPRINTING,
                         BraveShieldsContentSettings.ALLOW_RESOURCE,
@@ -1867,8 +2015,51 @@ public abstract class BraveActivity extends ChromeActivity
 
     public void openBraveWalletDAppsActivity(
             final BraveWalletDAppsActivity.ActivityType activityType) {
+        if (!mOpenDAppsPanels.add(getDAppsPanelKey(activityType))) {
+            // The open panel reads the pending requests itself, so it covers this one too.
+            return;
+        }
         final Intent braveWalletIntent = BraveWalletDAppsActivity.getIntent(this, activityType);
-        startActivity(braveWalletIntent);
+        startActivityForResult(braveWalletIntent, BraveConstants.DAPPS_PANEL_REQUEST_CODE);
+    }
+
+    private void onDAppsPanelClosed(final int resultCode, @Nullable final Intent result) {
+        final BraveWalletDAppsActivity.ActivityType panel =
+                BraveWalletDAppsActivity.getActivityType(result);
+        if (panel != null) {
+            mOpenDAppsPanels.remove(getDAppsPanelKey(panel));
+        } else {
+            // Without its kind the closed panel cannot be identified, so tracking starts over and
+            // no kind stays blocked.
+            mOpenDAppsPanels.clear();
+        }
+        if (resultCode == RESULT_OK) {
+            // Requests may have queued up while the panel was open: after it last read its queue,
+            // or of a kind the selection chain stopped short of.
+            showPendingDAppsRequests();
+        }
+    }
+
+    /** Opens a panel for the first pending DApps request, as a provider asking for one does. */
+    private void showPendingDAppsRequests() {
+        if (mKeyringService == null || !BraveWalletPreferences.getPrefWeb3NotificationsEnabled()) {
+            return;
+        }
+        mKeyringService.isLocked(
+                locked -> {
+                    if (!locked) {
+                        maybeShowSignSolTransactionsRequestLayout(() -> {});
+                    }
+                });
+    }
+
+    /** Returns the key DApps panels of {@code activityType} are recorded under. */
+    private static BraveWalletDAppsActivity.ActivityType getDAppsPanelKey(
+            final BraveWalletDAppsActivity.ActivityType activityType) {
+        // The two sign panels hand requests over to each other, so one covers both.
+        return activityType == BraveWalletDAppsActivity.ActivityType.SIWE_MESSAGE
+                ? BraveWalletDAppsActivity.ActivityType.SIGN_MESSAGE
+                : activityType;
     }
 
     public MiscAndroidMetrics getMiscAndroidMetrics() {
@@ -1883,20 +2074,23 @@ public abstract class BraveActivity extends ChromeActivity
         }
         String countryCode = Locale.getDefault().getCountry();
         if (sYandexRegions.contains(countryCode)) {
-            Profile lastUsedRegularProfile = ProfileManager.getLastUsedRegularProfile();
+            Profile regularProfile = getOriginalProfile();
             TemplateUrl yandexTemplateUrl =
                     BraveSearchEngineUtils.getTemplateUrlByShortName(
-                            lastUsedRegularProfile, OnboardingPrefManager.YANDEX);
+                            regularProfile, OnboardingPrefManager.YANDEX);
             if (yandexTemplateUrl != null) {
-                BraveSearchEngineUtils.setDSEPrefs(yandexTemplateUrl, lastUsedRegularProfile);
+                BraveSearchEngineUtils.setDSEPrefs(yandexTemplateUrl, regularProfile);
             }
         }
     }
 
     private void checkForNotificationData() {
         Intent notifIntent = getIntent();
-        if (notifIntent != null && notifIntent.getStringExtra(RetentionNotificationUtil.NOTIFICATION_TYPE) != null) {
-            String notificationType = notifIntent.getStringExtra(RetentionNotificationUtil.NOTIFICATION_TYPE);
+        if (notifIntent != null
+                && notifIntent.getStringExtra(RetentionNotificationUtil.NOTIFICATION_TYPE)
+                        != null) {
+            String notificationType =
+                    notifIntent.getStringExtra(RetentionNotificationUtil.NOTIFICATION_TYPE);
             switch (notificationType) {
                 case RetentionNotificationUtil.HOUR_3:
                 case RetentionNotificationUtil.HOUR_24:
@@ -2010,7 +2204,7 @@ public abstract class BraveActivity extends ChromeActivity
     public Profile getCurrentProfile() {
         Tab tab = getActivityTab();
         if (tab == null) {
-            return ProfileManager.getLastUsedRegularProfile();
+            return getOriginalProfile();
         }
 
         return Profile.fromWebContents(tab.getWebContents());
@@ -2255,7 +2449,7 @@ public abstract class BraveActivity extends ChromeActivity
 
         mWalletModel
                 .getCryptoModel()
-                .getNetworkModel()
+                .getPanelNetworkModel()
                 .mNeedToCreateAccountForNetwork
                 .observe(
                         this,
@@ -2282,7 +2476,7 @@ public abstract class BraveActivity extends ChromeActivity
                                                     (dialog, which) -> {
                                                         mWalletModel
                                                                 .getCryptoModel()
-                                                                .getNetworkModel()
+                                                                .getPanelNetworkModel()
                                                                 .clearCreateAccountState();
                                                         dialog.dismiss();
                                                     });
@@ -2304,7 +2498,7 @@ public abstract class BraveActivity extends ChromeActivity
         mWalletModel.getDappsModel().mWalletIconNotificationVisible.removeObservers(this);
         mWalletModel
                 .getCryptoModel()
-                .getNetworkModel()
+                .getPanelNetworkModel()
                 .mNeedToCreateAccountForNetwork
                 .removeObservers(this);
     }
@@ -2360,6 +2554,7 @@ public abstract class BraveActivity extends ChromeActivity
     /**
      * @see BraveYouTubePictureInPictureController#onSessionRequested
      */
+    @Override
     public void onYouTubePictureInPictureRequested(final WebContents webContents) {
         getYouTubePictureInPictureController().onSessionRequested(webContents);
     }
@@ -2367,6 +2562,7 @@ public abstract class BraveActivity extends ChromeActivity
     /**
      * @see BraveYouTubePictureInPictureController#onSessionEnterFailed
      */
+    @Override
     public void onYouTubePictureInPictureEnterFailed() {
         getYouTubePictureInPictureController().onSessionEnterFailed();
     }
@@ -2374,6 +2570,7 @@ public abstract class BraveActivity extends ChromeActivity
     /**
      * @see BraveYouTubePictureInPictureController#isActive
      */
+    @Override
     public boolean isYouTubePictureInPictureActive() {
         return getYouTubePictureInPictureController().isActive();
     }
@@ -2381,6 +2578,7 @@ public abstract class BraveActivity extends ChromeActivity
     /**
      * @see BraveYouTubePictureInPictureController#onFullscreenInterrupted
      */
+    @Override
     public void onYouTubePictureInPictureFullscreenInterrupted() {
         getYouTubePictureInPictureController().onFullscreenInterrupted();
     }
@@ -2388,8 +2586,20 @@ public abstract class BraveActivity extends ChromeActivity
     /**
      * @see BraveYouTubePictureInPictureController#onNewTabDuringPictureInPicture
      */
+    @Override
     public void onYouTubePictureInPictureNewTab() {
         getYouTubePictureInPictureController().onNewTabDuringPictureInPicture();
+    }
+
+    /**
+     * Applies a night-mode theme recreation from the controller while a YouTube PiP session was
+     * active. Exists as a shim because {@code super.onNightModeStateChanged()} is not reachable
+     * from the controller.
+     *
+     * @see BraveYouTubePictureInPictureController#maybeDeferNightModeRecreate
+     */
+    public void applyDeferredNightModeRecreate() {
+        super.onNightModeStateChanged();
     }
 
     /**
@@ -2447,38 +2657,20 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     @Override
-    public void onNewIntent(Intent intent) {
+    public void onNewIntent(Intent intent, Intent oldIntent) {
         boolean isOriginPromoDeepLink = BraveOriginDeepLinkHandler.consumeFromIntent(intent);
-        super.onNewIntent(intent);
+        super.onNewIntent(intent, oldIntent);
         if (isOriginPromoDeepLink) {
             mIsDeepLink = true;
             BraveOriginDeepLinkHandler.open(this);
-        }
-        if (intent != null) {
-            String openUrl = intent.getStringExtra(BraveActivity.OPEN_URL);
-            if (!TextUtils.isEmpty(openUrl)) {
-                try {
-                    openNewOrSelectExistingTab(openUrl);
-                } catch (NullPointerException e) {
-                    Log.e("BraveActivity", "opening new tab " + e.getMessage());
-                }
-            }
         }
         checkForNotificationData();
     }
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (resultCode == RESULT_OK
-                && (requestCode == BraveConstants.VERIFY_WALLET_ACTIVITY_REQUEST_CODE
-                        || requestCode == BraveConstants.USER_WALLET_ACTIVITY_REQUEST_CODE
-                        || requestCode == BraveConstants.SITE_BANNER_REQUEST_CODE)) {
-            if (data != null) {
-                String open_url = data.getStringExtra(BraveActivity.OPEN_URL);
-                if (!TextUtils.isEmpty(open_url)) {
-                    openNewOrSelectExistingTab(open_url);
-                }
-            }
+        if (requestCode == BraveConstants.DAPPS_PANEL_REQUEST_CODE) {
+            onDAppsPanelClosed(resultCode, data);
         } else if (resultCode == RESULT_OK
                 && requestCode == BraveConstants.DEFAULT_BROWSER_ROLE_REQUEST_CODE) {
             // We don't need to anything with the result here.
@@ -2496,12 +2688,6 @@ public abstract class BraveActivity extends ChromeActivity
         if (fragment != null) {
             fragment.onRequestPermissionsResult(requestCode, permissions, grantResults);
         }
-
-        if (requestCode == BraveStatsUtil.SHARE_STATS_WRITE_EXTERNAL_STORAGE_PERM
-                && grantResults.length != 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            BraveStatsUtil.shareStats(R.layout.brave_stats_share_layout);
-        }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
@@ -2510,8 +2696,9 @@ public abstract class BraveActivity extends ChromeActivity
         BraveDbUtil dbUtil = BraveDbUtil.getInstance();
         if (dbUtil.dbOperationRequested()) {
             AlertDialog dialog =
-                    new AlertDialog.Builder(this)
-                            .setMessage(dbUtil.performDbExportOnStart()
+                    new AlertDialog.Builder(this, R.style.ThemeOverlay_BrowserUI_AlertDialog)
+                            .setMessage(
+                                    dbUtil.performDbExportOnStart()
                                             ? getString(
                                                     R.string.brave_db_processing_export_alert_info)
                                             : getString(
@@ -2729,7 +2916,8 @@ public abstract class BraveActivity extends ChromeActivity
 
     public void addOrEditBookmark(final Tab tabToBookmark) {
         RateUtils.getInstance().setPrefAddedBookmarkCount();
-        ((TabBookmarker) mTabBookmarkerSupplier.get()).addOrEditBookmark(tabToBookmark);
+        ((TabBookmarker) mTabBookmarkerSupplier.get())
+                .addOrEditBookmark(tabToBookmark, /* anchorView= */ null);
     }
 
     public void showBookmarkManager(Profile profile, Tab currentTab) {
@@ -2817,7 +3005,11 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     private int getBottomOffsetForWidgetPromo() {
-        if (!BottomToolbarConfiguration.isBraveBottomControlsEnabled()) return 0;
+        // The bottom address bar is part of the bottom controls height, like the bottom toolbar.
+        if (BottomToolbarConfiguration.isToolbarTopAnchored()
+                && !BottomToolbarConfiguration.isBraveBottomControlsEnabled()) {
+            return 0;
+        }
 
         final BrowserControlsManager browserControlsManager = mBrowserControlsManagerSupplier.get();
         if (browserControlsManager == null) {
@@ -2864,6 +3056,26 @@ public abstract class BraveActivity extends ChromeActivity
                         ChromeTabbedActivity.class, "mMultiInstanceManager", this);
     }
 
+    /**
+     * Removes the browser's tasks from the Recents screen. Terminating only finishes the activities
+     * and kills the process, which leaves the task behind, so Brave still looks like it is running
+     * after the user chose to exit.
+     */
+    private void removeTasksFromRecents() {
+        // Activity#finishAndRemoveTask() is preferred for this instance because it sets
+        // isFinishing() synchronously, see MultiInstanceManagerApi31#closeInstance. AppTask covers
+        // the remaining windows, including those whose activity is no longer loaded.
+        finishAndRemoveTask();
+        final ActivityManager activityManager =
+                (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        if (activityManager == null) {
+            return;
+        }
+        for (ActivityManager.AppTask task : activityManager.getAppTasks()) {
+            task.finishAndRemoveTask();
+        }
+    }
+
     private void exitBrave() {
         LayoutInflater inflater =
                 (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
@@ -2871,6 +3083,7 @@ public abstract class BraveActivity extends ChromeActivity
         DialogInterface.OnClickListener onClickListener =
                 (dialog, button) -> {
                     if (button == AlertDialog.BUTTON_POSITIVE) {
+                        removeTasksFromRecents();
                         ApplicationLifetime.terminate(false);
                     } else {
                         dialog.dismiss();
@@ -2955,23 +3168,6 @@ public abstract class BraveActivity extends ChromeActivity
         alertDialog.show();
     }
 
-    /*
-     * Whether we want to pretend to be a custom tab. May be usefull to avoid certain patches,
-     * when we want to have the same behaviour as in custom tabs.
-     */
-    public void spoofCustomTab(boolean spoof) {
-        mSpoofCustomTab = spoof;
-    }
-
-    @Override
-    public boolean isCustomTab() {
-        if (mSpoofCustomTab) {
-            return true;
-        }
-
-        return super.isCustomTab();
-    }
-
     public void showQuickActionSearchEnginesView(int keypadHeight) {
         if (mQuickSearchEnginesView != null
                 || !QuickSearchEnginesUtil.getQuickSearchEnginesFeature()) {
@@ -3032,28 +3228,23 @@ public abstract class BraveActivity extends ChromeActivity
         }
 
         QuickSearchEnginesViewAdapter adapter =
-                new QuickSearchEnginesViewAdapter(BraveActivity.this, searchEngines, this);
+                new QuickSearchEnginesViewAdapter(searchEngines, this);
         recyclerView.setAdapter(adapter);
         if (mQuickSearchEnginesView.getParent() == null) {
-            WindowManager.LayoutParams params =
-                    new WindowManager.LayoutParams(
-                            WindowManager.LayoutParams.MATCH_PARENT,
-                            WindowManager.LayoutParams.WRAP_CONTENT,
-                            WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
-                            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                            WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+            ViewGroup rootView = findViewById(android.R.id.content);
+            FrameLayout.LayoutParams params =
+                    new FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.WRAP_CONTENT);
             params.gravity = Gravity.BOTTOM;
-            params.y = keypadHeight; // Position the view above the keyboard
-
-            WindowManager windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-            windowManager.addView(mQuickSearchEnginesView, params);
+            params.bottomMargin = keypadHeight; // Position the view above the keyboard
+            rootView.addView(mQuickSearchEnginesView, params);
         }
     }
 
     public void removeQuickActionSearchEnginesView() {
         if (mQuickSearchEnginesView != null && mQuickSearchEnginesView.getParent() != null) {
-            WindowManager windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-            windowManager.removeView(mQuickSearchEnginesView);
+            ((ViewGroup) mQuickSearchEnginesView.getParent()).removeView(mQuickSearchEnginesView);
             mQuickSearchEnginesView = null;
         }
     }
@@ -3099,12 +3290,31 @@ public abstract class BraveActivity extends ChromeActivity
                     GOOGLE_SEARCH_ENGINE_KEYWORD.equals(quickSearchEnginesModel.getKeyword())
                             ? QuickSearchEnginesUtil.GOOGLE_SEARCH_ENGINE_URL
                             : quickSearchEnginesModel.getUrl();
-            LoadUrlParams loadUrlParams =
-                    new LoadUrlParams(
-                            quickSearchEngineUrl
-                                    .replace("{searchTerms}", query)
-                                    .replace("{inputEncoding}", "UTF-8"));
-            getActivityTab().loadUrl(loadUrlParams);
+            String searchUrl =
+                    quickSearchEngineUrl
+                            .replace("{searchTerms}", query)
+                            .replace("{inputEncoding}", "UTF-8");
+
+            final String quickSearchVariation;
+            if (mDayZeroVariant != null
+                    && mDayZeroVariant.equals(DayZeroHelper.DAY_ZERO_VARIANT_A)) {
+                // Control variant.
+                quickSearchVariation = "-c";
+            } else if (mDayZeroVariant != null
+                    && mDayZeroVariant.equals(DayZeroHelper.DAY_ZERO_VARIANT_B)) {
+                // Test variant.
+                quickSearchVariation = "-t";
+            } else {
+                // Default.
+                quickSearchVariation = "";
+            }
+            // Tells the Brave search backend the query started from the quick search bar.
+            // Leaves any other engine's URL untouched.
+            searchUrl =
+                    BraveIntentHandler.maybeReplaceBraveSearchSource(
+                            searchUrl,
+                            BraveIntentHandler.ANDROID_QUICK_SEARCH + quickSearchVariation);
+            getActivityTab().loadUrl(new LoadUrlParams(searchUrl));
         }
         getBraveToolbarLayout().clearOmniboxFocus();
     }
@@ -3140,6 +3350,9 @@ public abstract class BraveActivity extends ChromeActivity
     public void onSharedPreferenceChanged(
             SharedPreferences sharedPreferences, @Nullable String key) {
         if (ChromePreferenceKeys.TOOLBAR_TOP_ANCHORED.equals(key)) {
+            // Upstream moves the address bar live. Only Brave's bottom controls, which the bottom
+            // bar replaces, are built once per run.
+            if (BottomToolbarConfiguration.isAndroidBottomBarEnabled()) return;
             Activity currentActivity = ApplicationStatus.getLastTrackedFocusedActivity();
             if (currentActivity == null) {
                 currentActivity = this;
@@ -3184,5 +3397,15 @@ public abstract class BraveActivity extends ChromeActivity
             mAppCloseShredTriggered = true;
             BraveFirstPartyStorageCleanerUtils.triggerCurrentAppStateNotification(profile);
         }
+    }
+
+    // Upstream adds the extension window features only for the startup profile.
+    @Override
+    protected void addWindowingFeatures(
+            ChromeAndroidTask chromeAndroidTask,
+            Profile profile,
+            ActivityWindowAndroid activityWindowAndroid) {
+        mExtensionWindowFeatures =
+                BraveExtensionWindowFeatures.attach(chromeAndroidTask, activityWindowAndroid);
     }
 }

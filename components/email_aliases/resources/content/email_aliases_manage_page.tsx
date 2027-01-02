@@ -3,20 +3,19 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { font, typography } from '@brave/leo/tokens/css/variables'
+import { font, typography } from '@brave/nala/tokens/css/variables'
 import { Introduction } from './email_aliases_introduction'
 import { AliasList } from './email_aliases_list'
 import * as React from 'react'
-import Alert from '@brave/leo/react/alert'
+import Alert from '@brave/nala/react/alert'
 import Col from './styles/Col'
 import styled from 'styled-components'
 import {
   AliasesUpdate,
-  AuthState,
-  AuthenticationStatus,
   EmailAliasesMetricsRemote,
   EmailAliasesServiceInterface,
-} from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
+} from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
+import { useBraveAccountState, isAccountLoggedIn } from './use_email_aliases'
 
 const PageCol = styled(Col)`
   font: ${font.default.regular};
@@ -30,40 +29,53 @@ const PageCol = styled(Col)`
 `
 
 const BraveAccountSignIn = () => {
-  return React.createElement('settings-brave-account-row', {
-    'initiating-service-name': 'email-aliases',
-  })
+  return React.createElement('brave-account-compact-row')
 }
 
-export const SignInPage = () => (
-  <PageCol>
-    <Introduction />
-    <BraveAccountSignIn />
-  </PageCol>
-)
+export const SignInPage = ({
+  onLoggedInChange,
+}: {
+  onLoggedInChange?: (loggedIn: boolean) => void
+} = {}) => {
+  const accountState = useBraveAccountState()
+  const loggedIn = isAccountLoggedIn(accountState)
+
+  React.useEffect(() => {
+    onLoggedInChange?.(loggedIn)
+  }, [loggedIn, onLoggedInChange])
+
+  return (
+    <PageCol>
+      <Introduction />
+      <BraveAccountSignIn />
+    </PageCol>
+  )
+}
 
 export const ManagePage = ({
   aliasesUpdate,
-  authState,
+  aliasLimit,
+  authEmail,
   emailAliasesService,
   metrics,
 }: {
   aliasesUpdate: AliasesUpdate
-  authState: AuthState
+  aliasLimit: number
+  authEmail: string
   emailAliasesService: EmailAliasesServiceInterface
   metrics?: EmailAliasesMetricsRemote
 }) => (
   <PageCol>
-    {authState.status === AuthenticationStatus.kAuthenticated
-      && (aliasesUpdate.error ? (
-        <Alert type='error'>{aliasesUpdate.error}</Alert>
-      ) : (
-        <AliasList
-          aliases={aliasesUpdate.aliases!}
-          authEmail={authState.email}
-          emailAliasesService={emailAliasesService}
-          metrics={metrics}
-        />
-      ))}
+    {aliasesUpdate.error ? (
+      <Alert type='error'>{aliasesUpdate.error}</Alert>
+    ) : (
+      <AliasList
+        aliases={aliasesUpdate.aliases!}
+        authEmail={authEmail}
+        aliasLimit={aliasLimit}
+        emailAliasesService={emailAliasesService}
+        metrics={metrics}
+      />
+    )}
   </PageCol>
 )

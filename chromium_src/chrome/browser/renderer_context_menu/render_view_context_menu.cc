@@ -17,7 +17,6 @@
 #include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/autocomplete/brave_autocomplete_scheme_classifier.h"
-#include "brave/browser/brave_browser_process.h"
 #include "brave/browser/brave_shields/brave_shields_tab_helper.h"
 #include "brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h"
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
@@ -27,14 +26,16 @@
 #include "brave/browser/ui/brave_pages.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/browser_dialogs.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/email_aliases/buildflags/buildflags.h"
+#include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
+#include "brave/components/vector_icons/vector_icons.h"
 #include "brave/grit/brave_theme_resources.h"
 #include "chrome/browser/autocomplete/chrome_autocomplete_provider_client.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/common/channel_info.h"
 #include "components/grit/brave_components_strings.h"
@@ -42,6 +43,7 @@
 #include "components/omnibox/browser/autocomplete_classifier.h"
 #include "components/omnibox/browser/autocomplete_controller.h"
 #include "components/omnibox/browser/autocomplete_match_type.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/security_principal.h"
 #include "content/public/browser/web_contents.h"
 #include "net/base/filename_util.h"
@@ -60,6 +62,7 @@
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/browser/ui/ai_chat/utils.h"
+#include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
 #include "brave/components/ai_chat/content/browser/ai_chat_tab_helper.h"
 #include "brave/components/ai_chat/content/browser/associated_web_contents_content.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_metrics.h"
@@ -84,6 +87,10 @@
 #include "brave/components/email_aliases/features.h"
 #endif
 
+#if BUILDFLAG(ENABLE_SPEEDREADER)
+#include "brave/components/speedreader/common/features.h"
+#endif
+
 namespace {
 
 AutocompleteMatch GetAutocompleteMatchForText(Profile* profile,
@@ -97,19 +104,31 @@ AutocompleteMatch GetAutocompleteMatchForText(Profile* profile,
                   AutocompleteClassifier::DefaultOmniboxProviders()}),
       std::make_unique<BraveAutocompleteSchemeClassifier>(profile));
   classifier.Classify(text, false, false,
-                      metrics::OmniboxEventProto::INVALID_SPEC, &match, NULL);
+                      metrics::OmniboxEventProto::INVALID_SPEC, &match,
+                      nullptr);
   classifier.Shutdown();
   return match;
 }
 
-GURL GetSelectionNavigationURL(Profile* profile, const std::u16string& text) {
+// Upstream classifies the selection with AutocompleteClassifierFactory, which
+// has no service for off-the-record profiles, so classify with a temporary
+// classifier for those.
+GURL BraveResolveSelectionNavigationURL(Profile* profile,
+                                        const std::u16string& text,
+                                        const GURL& upstream_url) {
+  if (!profile->IsOffTheRecord()) {
+    return upstream_url;
+  }
   return GetAutocompleteMatchForText(profile, text).destination_url;
 }
 
 std::optional<GURL> GetSelectedURL(Profile* profile,
                                    const std::u16string& text) {
+  if (text.empty()) {
+    return std::nullopt;
+  }
   auto match = GetAutocompleteMatchForText(profile, text);
-  if (match.type != AutocompleteMatchType::URL_WHAT_YOU_TYPED) {
+  if (match.type != omnibox::AutocompleteMatchType::kUrlWhatYouTyped) {
     return std::nullopt;
   }
   return match.destination_url;
@@ -123,33 +142,7 @@ base::OnceCallback<void(RenderViewContextMenu*)>* BraveGetMenuShownCallback() {
 
 }  // namespace
 
-void RenderViewContextMenu_Chromium::RegisterMenuShownCallbackForTesting(
-    base::OnceCallback<void(RenderViewContextMenu*)> cb) {
-  *BraveGetMenuShownCallback() = std::move(cb);
-}
-
-#define BRAVE_APPEND_SEARCH_PROVIDER                                     \
-  if (GetProfile()->IsOffTheRecord()) {                                  \
-    selection_navigation_url_ =                                          \
-        GetSelectionNavigationURL(GetProfile(), params_.selection_text); \
-    if (!selection_navigation_url_.is_valid())                           \
-      return;                                                            \
-  }
-
-// Use our subclass to initialize SpellingOptionsSubMenuObserver.
-#define SpellingOptionsSubMenuObserver BraveSpellingOptionsSubMenuObserver
-#define RegisterMenuShownCallbackForTesting \
-  RegisterMenuShownCallbackForTesting_unused
-#define RenderViewContextMenu RenderViewContextMenu_Chromium
-
 #include <chrome/browser/renderer_context_menu/render_view_context_menu.cc>
-
-#undef SpellingOptionsSubMenuObserver
-#undef RegisterMenuShownCallbackForTesting
-
-// Make it clear which class we mean here.
-#undef RenderViewContextMenu
-#undef BRAVE_APPEND_SEARCH_PROVIDER
 
 namespace {
 
@@ -170,6 +163,24 @@ constexpr char kAIChatRewriteDataKey[] = "ai_chat_rewrite_data";
 struct AIChatRewriteData : public base::SupportsUserData::Data {
   std::string accumulated_text;
 };
+
+// Opens (or focuses) AI Chat for `conversation` from a context-menu action on
+// `web_contents`. With the global side panel, open the panel directly on this
+// exact conversation (the one the selected text is submitted to). With a
+// per-tab / contextual side panel, open the tab-scoped panel instead - which
+// binds the tab-associated conversation, the same one used here.
+void OpenAIChatForContextMenuConversation(
+    content::WebContents* web_contents,
+    ai_chat::ConversationHandler* conversation) {
+  Profile* profile =
+      Profile::FromBrowserContext(web_contents->GetBrowserContext());
+  if (ai_chat::ShouldSidePanelBeGlobal(profile)) {
+    ai_chat::OpenConversationInSidePanel(profile,
+                                         conversation->get_conversation_uuid());
+  } else {
+    ai_chat::OpenAIChatForTab(web_contents);
+  }
+}
 
 bool IsRewriteCommand(int command) {
   static constexpr auto kRewriteCommands = base::MakeFixedFlatSet<int>(
@@ -284,8 +295,8 @@ void OnRewriteSuggestionCompleted(
     if (!ai_chat_service) {
       return;
     }
-    ai_chat::AIChatTabHelper* helper =
-        ai_chat::AIChatTabHelper::FromWebContents(web_contents.get());
+    ai_chat::AIChatTabHelper* helper = ai_chat::AIChatTabHelper::From(
+        tabs::TabInterface::MaybeGetFromContents(web_contents.get()));
     if (!helper) {
       return;
     }
@@ -298,7 +309,7 @@ void OnRewriteSuggestionCompleted(
     }
     conversation->MaybeUnlinkAssociatedContent();
 
-    ai_chat::OpenAIChatForTab(web_contents.get());
+    OpenAIChatForContextMenuConversation(web_contents.get(), conversation);
 
     conversation->AddSubmitSelectedTextError(selected_text, action_type,
                                              result.error().api_error);
@@ -314,7 +325,7 @@ email_aliases::EmailAliasesController* GetEmailAliasesController(
   if (!browser) {
     return nullptr;
   }
-  return browser->GetFeatures().email_aliases_controller();
+  return email_aliases::EmailAliasesController::From(browser);
 }
 #endif  // BUILDFLAG(ENABLE_EMAIL_ALIASES)
 
@@ -457,7 +468,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
       if (auto* email_aliases = GetEmailAliasesController(GetBrowser())) {
         email_aliases->ShowBubble(
             source_web_contents_, GetRenderFrameHost(),
-            params_.field_renderer_id,
+            params_.field_renderer_id.value(),
             email_aliases::SettingsPageMethod::kContextMenu);
       }
       break;
@@ -540,8 +551,8 @@ void RenderViewContextMenu::ExecuteAIChatCommand(int command) {
                        source_web_contents_->GetWeakPtr(), selected_text,
                        action_type));
   } else {
-    ai_chat::AIChatTabHelper* helper =
-        ai_chat::AIChatTabHelper::FromWebContents(embedder_web_contents_);
+    ai_chat::AIChatTabHelper* helper = ai_chat::AIChatTabHelper::From(
+        tabs::TabInterface::MaybeGetFromContents(embedder_web_contents_));
     if (!helper) {
       VLOG(1) << "Can't get AI chat tab helper";
       return;
@@ -558,8 +569,8 @@ void RenderViewContextMenu::ExecuteAIChatCommand(int command) {
     // current state.
     conversation->MaybeUnlinkAssociatedContent();
 
-    // Active the panel.
-    ai_chat::OpenAIChatForTab(embedder_web_contents_);
+    // Open the panel on this conversation.
+    OpenAIChatForContextMenuConversation(embedder_web_contents_, conversation);
     conversation->SubmitSelectedText(selected_text, action_type);
   }
 
@@ -680,8 +691,8 @@ void RenderViewContextMenu::BuildContainersMenu() {
   }
 }
 
-Browser* RenderViewContextMenu::GetBrowserToOpenSettings() {
-  return GetBrowser()->GetBrowserForMigrationOnly();
+BrowserWindowInterface* RenderViewContextMenu::GetBrowserToOpenSettings() {
+  return GetBrowser();
 }
 
 float RenderViewContextMenu::GetScaleFactor() {
@@ -715,14 +726,38 @@ void RenderViewContextMenu::AddAccessibilityLabelsServiceItem(bool is_checked) {
   // Suppress adding "Get image descriptions from Brave"
 }
 
+void RenderViewContextMenu::AppendReadAnythingItem() {
+  // Hide upstream's Reading Mode item when Speedreader is enabled (we have our
+  // own entry point); otherwise show it with the Speedreader icon.
+#if BUILDFLAG(ENABLE_SPEEDREADER)
+  if (base::FeatureList::IsEnabled(
+          speedreader::features::kSpeedreaderFeature)) {
+    return;
+  }
+#endif  // BUILDFLAG(ENABLE_SPEEDREADER)
+  RenderViewContextMenu_Chromium::AppendReadAnythingItem();
+  if (features::IsMenuSimplificationEnabled() &&
+      menu_model_.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_OPEN_IN_READING_MODE)
+          .has_value()) {
+    menu_model_.SetIconForCommandId(
+        IDC_CONTENT_CONTEXT_OPEN_IN_READING_MODE,
+        ui::ImageModel::FromVectorIcon(kLeoProductSpeedreaderIcon,
+                                       ui::kColorMenuIcon, kTabMenuIconSize));
+  }
+}
+
 void RenderViewContextMenu::AppendDeveloperItems() {
   RenderViewContextMenu_Chromium::AppendDeveloperItems();
 
-  auto* shields_tab_helper =
-      brave_shields::BraveShieldsTabHelper::FromWebContents(
-          source_web_contents_);
-  bool add_block_elements = shields_tab_helper &&
-                            shields_tab_helper->GetBraveShieldsEnabled() &&
+  auto* shields_tab_helper = brave_shields::BraveShieldsTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(source_web_contents_));
+  // Null for contents outside a tab, e.g. DevTools, extension popups or
+  // side panels.
+  if (!shields_tab_helper) {
+    return;
+  }
+
+  bool add_block_elements = shields_tab_helper->IsBraveShieldsEnabled() &&
                             shields_tab_helper->GetAdBlockMode() !=
                                 brave_shields::mojom::AdBlockMode::ALLOW;
   add_block_elements &=
@@ -759,7 +794,9 @@ void RenderViewContextMenu::OnContainerSelected(
     return;
   }
 
-  brave::OpenUrlInContainer(GetBrowser(), params_.link_url, container);
+  brave::OpenUrlInContainer(GetBrowser(), params_.link_url, container,
+                            /*is_link=*/true, params_.frame_origin,
+                            /*started_from_context_menu=*/true);
 }
 
 void RenderViewContextMenu::OnNoContainerSelected() {
@@ -767,7 +804,9 @@ void RenderViewContextMenu::OnNoContainerSelected() {
     return;
   }
 
-  brave::OpenUrlWithoutContainer(GetBrowser(), params_.link_url);
+  brave::OpenUrlWithoutContainer(GetBrowser(), params_.link_url,
+                                 /*is_link=*/true, params_.frame_origin,
+                                 /*started_from_context_menu=*/true);
 }
 
 void RenderViewContextMenu::OnNewTemporaryContainerSelected() {
@@ -775,7 +814,9 @@ void RenderViewContextMenu::OnNewTemporaryContainerSelected() {
     return;
   }
 
-  brave::CreateTemporaryContainerAndOpenUrl(GetBrowser(), params_.link_url);
+  brave::CreateTemporaryContainerAndOpenUrl(
+      GetBrowser(), params_.link_url, /*is_link=*/true, params_.frame_origin,
+      /*started_from_context_menu=*/true);
 }
 
 base::flat_set<std::string> RenderViewContextMenu::GetCurrentContainerIds() {
@@ -805,6 +846,13 @@ void RenderViewContextMenu::InitMenu() {
   // before the first separator) when present.
   std::optional<size_t> split_index =
       menu_model_.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_OPENLINKSPLITVIEW);
+  // The new split is paired with the active tab, and the sidebar web panel's
+  // tab must never join a split.
+  if (split_index.has_value() && GetBrowser() &&
+      sidebar::IsWebPanelTabActive(GetBrowser())) {
+    menu_model_.RemoveItemAt(split_index.value());
+    split_index.reset();
+  }
   if (split_index.has_value()) {
     std::optional<size_t> separator_index;
     for (size_t i = 0; i < menu_model_.GetItemCount(); ++i) {
@@ -873,7 +921,10 @@ void RenderViewContextMenu::InitMenu() {
                : IDS_CONTENT_CONTEXT_OPENLINKTOR);
   }
 #endif
-  if (!params_.link_url.is_empty() && params_.link_url.SchemeIsHTTPOrHTTPS()) {
+  // Only offer "Copy clean link" when cleaning would actually change the link.
+  if (!params_.link_url.is_empty() && params_.link_url.SchemeIsHTTPOrHTTPS() &&
+      brave::GetLinkWithStrictCleaning(GetProfile(), params_.link_url) !=
+          params_.link_url) {
     std::optional<size_t> link_index =
         menu_model_.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_COPYLINKLOCATION);
     if (link_index.has_value()) {
@@ -902,6 +953,12 @@ void RenderViewContextMenu::InitMenu() {
 #if BUILDFLAG(ENABLE_EMAIL_ALIASES)
   BuildEmailAliasesMenu();
 #endif
+}
+
+// static
+void RenderViewContextMenu::RegisterMenuShownCallbackForTesting(
+    base::OnceCallback<void(RenderViewContextMenu*)> cb) {
+  *BraveGetMenuShownCallback() = std::move(cb);
 }
 
 void RenderViewContextMenu::NotifyMenuShown() {

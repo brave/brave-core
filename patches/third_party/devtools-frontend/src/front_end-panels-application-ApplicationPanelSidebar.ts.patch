@@ -1,12 +1,13 @@
 diff --git a/front_end/panels/application/ApplicationPanelSidebar.ts b/front_end/panels/application/ApplicationPanelSidebar.ts
-index 63c6c5ecab5fbdbe4d9f7cd1e85e24b21bcf0f97..eb5dda09a8094efd8abca84553126c302fe7eeb0 100644
+index 7a412f766d4ee27751a01c4f8b4963f9e7bf520c..2dd3b67348ec5cb26f467d609097db2e4f0e9414 100644
 --- a/front_end/panels/application/ApplicationPanelSidebar.ts
 +++ b/front_end/panels/application/ApplicationPanelSidebar.ts
-@@ -561,6 +561,7 @@ export class ApplicationPanelSidebar extends UI.Widget.VBox implements SDK.Targe
-         new Common.ObjectWrapper.ObjectWrapper<SharedStorageTreeElementDispatcher.EventTypes>();
+@@ -576,6 +576,8 @@ export class ApplicationPanelSidebar extends UI.Widget.VBox implements SDK.Targe
  
-     this.contentElement.style.contain = 'layout style';
-+    [this.trustTokensTreeElement, this.interestGroupTreeElement, this.sharedStorageListTreeElement].forEach(e => storageTreeElement.removeChild(e)); [this.backgroundFetchTreeElement, this.backgroundSyncTreeElement, this.periodicBackgroundSyncTreeElement, this.reportingApiTreeElement].forEach(e => backgroundServiceTreeElement.removeChild(e));
-   }
+     // Render synchronously so that `<devtools-tree>` queues its mutation observer callback to attach
+     // the section tree items and their children before our post-attach microtask below runs.
++    const braveHidden = new Set<UI.TreeOutline.TreeElement>([this.trustTokensTreeElement, this.backgroundFetchTreeElement, this.backgroundSyncTreeElement, this.periodicBackgroundSyncTreeElement]);
++    [this.#storageChildren, this.#backgroundServiceChildren].forEach(c => c.splice(0, c.length, ...c.filter(e => !braveHidden.has(e))));
+     this.performUpdate();
  
-   private addSidebarSection(title: string, jslogContext: string): UI.TreeOutline.TreeElement {
+     const selection = this.panel.lastSelectedItemPath();

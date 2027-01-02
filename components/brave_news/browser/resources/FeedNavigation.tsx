@@ -2,8 +2,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
-import Icon from '@brave/leo/react/icon';
-import { effect, font, radius, spacing } from '@brave/leo/tokens/css/variables';
+import Icon from '@brave/nala/react/icon';
+import { effect, font, radius, spacing } from '@brave/nala/tokens/css/variables';
 import * as React from 'react';
 import styled, { css } from 'styled-components';
 import { useInspectContext } from './context';
@@ -114,7 +114,7 @@ const PlaceholderMarker = <Icon />
 
 export function Item(props: { id: FeedView, name: string }) {
   const { feedView, setFeedView, reportSidebarFilterUsage } = useBraveNews()
-  const topLevel = ['all', 'following'].includes(props.id)
+  const topLevel = props.id === 'following'
   return <CustomButton
     selected={props.id === feedView}
     onClick={() => {
@@ -147,7 +147,6 @@ export default function Sidebar() {
     .slice(0, showingMoreChannels ? undefined : DEFAULT_SHOW_COUNT), [subscribedChannels, showingMoreChannels])
 
   return <Container>
-    <Item id='all' name={getLocale(S.BRAVE_NEWS_FOR_YOU_FEED)} />
     <Item id='following' name={getLocale(S.BRAVE_NEWS_FOLLOWING_FEED)} />
     <Section open>
       <summary>

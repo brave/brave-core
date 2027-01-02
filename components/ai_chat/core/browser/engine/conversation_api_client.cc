@@ -19,8 +19,8 @@
 #include "base/json/json_writer.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/strcat.h"
-#include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/time/time.h"
 #include "base/types/expected.h"
 #include "brave/components/ai_chat/core/browser/constants.h"
 #include "brave/components/ai_chat/core/browser/engine/deep_research_parsing.h"
@@ -31,12 +31,12 @@
 #include "brave/components/ai_chat/core/browser/utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/ai_chat/core/common/features.h"
-#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/api_request_helper/api_request_helper.h"
 #include "brave/components/brave_service_keys/brave_service_key_utils.h"
 #include "brave/components/constants/brave_services_key.h"
 #include "brave/components/l10n/common/locale_util.h"
+#include "net/base/net_errors.h"
 #include "net/http/http_request_headers.h"
 #include "net/http/http_status_code.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
@@ -48,6 +48,10 @@ namespace {
 
 // https://github.com/brave/aichat/blob/8fc09e023e8674e1069b7c1c30f848c74c4c1154/aichat/serve/open_ai_api.py#L47
 constexpr char kRemotePath[] = "v1/chat/completions";
+
+// Error type returned with a 429 when the premium rate limit for the specific
+// model has been reached.
+constexpr char kModelRateLimitErrorType[] = "42904";
 
 net::NetworkTrafficAnnotationTag GetNetworkTrafficAnnotationTag() {
   return net::DefineNetworkTrafficAnnotation("ai_chat", R"(
@@ -131,15 +135,38 @@ std::string_view GetContentBlockTypeString(
   }
 }
 
+const base::DictValue* GetErrorDict(const base::Value& body) {
+  if (!body.is_dict()) {
+    return nullptr;
+  }
+  return body.GetDict().FindDict("error");
+}
+
 std::string ParseErrorCode(const base::Value& body) {
-  if (body.is_dict()) {
-    if (auto* error_dict = body.GetDict().FindDict("error")) {
-      if (auto* type_str = error_dict->FindString("type")) {
-        return *type_str;
-      }
+  if (const auto* error_dict = GetErrorDict(body)) {
+    if (const auto* type_str = error_dict->FindString("type")) {
+      return *type_str;
     }
   }
   return std::string();
+}
+
+std::optional<base::Time> ParseRateLimitExpiresAt(const base::Value& body) {
+  const auto* error_dict = GetErrorDict(body);
+  if (!error_dict) {
+    return std::nullopt;
+  }
+
+  const auto* timestamp_str = error_dict->FindString("rate_limit_expires_at");
+  if (!timestamp_str) {
+    return std::nullopt;
+  }
+
+  base::Time time;
+  if (!base::Time::FromUTCString(timestamp_str->c_str(), &time)) {
+    return std::nullopt;
+  }
+  return time;
 }
 
 }  // namespace
@@ -426,10 +453,12 @@ void ConversationAPIClient::PerformRequestWithCredentials(
                        weak_ptr_factory_.GetWeakPtr(), std::move(credential),
                        std::move(completed_callback));
 
+    api_request_helper::APIRequestOptions options;
+    options.max_body_size = kMaxStreamedResponseBytes;
     api_request_helper_->RequestSSE(net::HttpRequestHeaders::kPostMethod,
                                     api_url, request_body, "application/json",
                                     std::move(on_received),
-                                    std::move(on_complete), headers, {});
+                                    std::move(on_complete), headers, options);
   } else {
     DVLOG(2) << "Making non-streaming AI Chat Conversation API Request";
     auto on_complete =
@@ -447,6 +476,19 @@ void ConversationAPIClient::OnQueryCompleted(
     std::optional<CredentialCacheEntry> credential,
     GenerationCompletedCallback callback,
     api_request_helper::APIRequestResult result) {
+  // A response over the size limit keeps its HTTP status. It isn't a
+  // connection issue, as a retry would reach the limit again, and the server
+  // accepted the request, so its credential is spent.
+  if (result.error_code() == net::ERR_INSUFFICIENT_RESOURCES) {
+    auto details =
+        mojom::APIErrorDetails::New(result.error_code(), /*error_type=*/"",
+                                    /*inner_status_code=*/0,
+                                    /*rate_limit_expires_at=*/std::nullopt);
+    std::move(callback).Run(base::unexpected(EngineConsumer::Error(
+        mojom::APIError::InternalError, std::move(details))));
+    return;
+  }
+
   const bool success = result.Is2XXResponseCode();
   // Handle successful request
   if (success) {
@@ -484,18 +526,25 @@ void ConversationAPIClient::OnQueryCompleted(
 
   // Handle error
   mojom::APIError error;
+  std::string error_type = ParseErrorCode(result.value_body());
+  std::optional<base::Time> rate_limit_expires_at;
 
   if (net::HTTP_TOO_MANY_REQUESTS == result.response_code()) {
-    error = mojom::APIError::RateLimitReached;
+    if (error_type == kModelRateLimitErrorType) {
+      error = mojom::APIError::ModelRateLimitReached;
+      rate_limit_expires_at = ParseRateLimitExpiresAt(result.value_body());
+    } else {
+      error = mojom::APIError::RateLimitReached;
+    }
   } else if (net::HTTP_REQUEST_ENTITY_TOO_LARGE == result.response_code()) {
     error = mojom::APIError::ContextLimitReached;
   } else {
     error = mojom::APIError::ConnectionIssue;
   }
 
-  auto details =
-      mojom::APIErrorDetails::New(static_cast<int32_t>(result.response_code()),
-                                  ParseErrorCode(result.value_body()));
+  auto details = mojom::APIErrorDetails::New(
+      static_cast<int32_t>(result.response_code()), std::move(error_type),
+      /*inner_status_code=*/0, rate_limit_expires_at);
 
   std::move(callback).Run(
       base::unexpected(EngineConsumer::Error(error, std::move(details))));

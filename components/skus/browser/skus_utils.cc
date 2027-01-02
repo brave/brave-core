@@ -8,7 +8,6 @@
 #include <utility>
 
 #include "base/check.h"
-#include "base/command_line.h"
 #include "base/notimplemented.h"
 #include "base/notreached.h"
 #include "brave/components/skus/browser/pref_names.h"
@@ -31,6 +30,10 @@ std::string GetDefaultEnvironment() {
 #else
   return kEnvDevelopment;
 #endif
+}
+
+std::string GetVpnProductPrefix() {
+  return kProductVPN;
 }
 
 std::string GetDomain(const std::string& prefix,
@@ -83,7 +86,7 @@ void MigrateSkusSettings(PrefService* profile_prefs, PrefService* local_prefs) {
   if (local_prefs->GetBoolean(prefs::kSkusStateMigratedToLocalState)) {
     return;
   }
-  local_prefs->Set(prefs::kSkusState, base::Value(std::move(obsolete_pref)));
+  local_prefs->SetDict(prefs::kSkusState, std::move(obsolete_pref));
   local_prefs->SetBoolean(prefs::kSkusStateMigratedToLocalState, true);
   profile_prefs->ClearPref(prefs::kSkusState);
 }

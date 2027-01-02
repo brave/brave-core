@@ -54,8 +54,22 @@ public final class FakeTabState: TabState {
   public var favicon: Favicon?
   public var faviconStatus: FaviconStatus? { nil }
   public var url: URL? { visibleURL }
-  public var visibleURL: URL?
-  public var lastCommittedURL: URL?
+  private var lastKnownURL: URL?
+  private var _visibleURL: URL?
+  public var visibleURL: URL? {
+    get { _visibleURL ?? lastKnownURL }
+    set { _visibleURL = newValue }
+  }
+  private var _lastCommittedURL: URL?
+  public var lastCommittedURL: URL? {
+    get { _lastCommittedURL ?? lastKnownURL }
+    set {
+      _lastCommittedURL = newValue
+      if newValue != nil {
+        lastKnownURL = nil
+      }
+    }
+  }
   public var previousCommittedURL: URL? { nil }
   public var contentsMimeType: String? { nil }
   public var title: String?
@@ -64,14 +78,13 @@ public final class FakeTabState: TabState {
   public var canGoBack: Bool { false }
   public var canGoForward: Bool { false }
   public var backForwardList: (any BackForwardListProxy)? { nil }
-  public var redirectChain: [URL] = []
   public var currentInitialURL: URL? { nil }
   public var currentUserAgentType: UserAgentType { .automatic }
 
   // MARK: - Interaction
 
   public func loadRequest(_ request: URLRequest) {}
-  public func setVirtualURL(_ url: URL?) { visibleURL = url }
+  public func setLastKnownURL(_ url: URL?) { lastKnownURL = url }
   public func reload() {}
   public func reloadWithUserAgentType(_ userAgentType: UserAgentType) {}
   public func stopLoading() {}
@@ -80,7 +93,11 @@ public final class FakeTabState: TabState {
   public func goToBackForwardListItem(_ item: any BackForwardListItemProxy) {}
   public var canTakeSnapshot: Bool { false }
   public func takeSnapshot(rect: CGRect, handler: @escaping (UIImage?) -> Void) { handler(nil) }
-  public func createFullPagePDF() async throws -> Data? { nil }
+  public func createPDF(rect: CGRect) async throws -> Data? { nil }
+  public func downloadCurrentPage(to fileURL: URL) async throws {}
+  public func suggestedFilenameForCurrentPage(contentDisposition: String?) -> String {
+    "document"
+  }
   public var isFindNavigatorVisible: Bool { false }
   public func presentFindInteraction(with text: String) {}
   public func dismissFindInteraction() {}

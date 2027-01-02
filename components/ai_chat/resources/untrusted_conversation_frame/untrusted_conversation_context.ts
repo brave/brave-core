@@ -11,10 +11,15 @@ import { loadTimeData } from '$web-common/loadTimeData'
 // Props required to provide the context
 export interface UntrustedConversationContextProps {
   api: UntrustedConversationAPI
+  isReadOnly?: boolean
 }
 
 const IS_MOBILE = loadTimeData.getBoolean('isMobile')
 const IS_HISTORY_FEATURE_ENABLED = loadTimeData.getBoolean('isHistoryEnabled')
+const IS_THREADS_FEATURE_ENABLED = loadTimeData.getBoolean('isThreadsEnabled')
+const MAX_THREADS_PER_ORIGIN_ENTRY = Number(
+  loadTimeData.getString('maxThreadsPerOriginEntry'),
+)
 
 /**
  * Provides the untrusted conversation context with API hooks
@@ -32,13 +37,19 @@ export function useProvideUntrustedConversationContext(
   // Use API hooks for state
   const state = api.useState().data
   const serviceState = api.useServiceState().data
-  const conversationHistory = api.useGetConversationHistoryData()
+  const conversationHistory = api.useGetConversationHistoryData(null)
 
-  const associatedContent = api.useCurrentAssociatedContentChanged().data?.[0]
+  const threads = api.useGetConversationThreadsData()
+
+  const associatedContent = api.useAssociatedContentData()
   const contentTaskTabId = api.useCurrentContentTaskStarted().data?.[0]
 
   return {
     api,
+
+    isReadOnly: props.isReadOnly ?? false,
+
+    threads,
 
     showPremiumSuggestionForRegenerate,
     setShowPremiumSuggestionForRegenerate,
@@ -119,9 +130,11 @@ export function useProvideUntrustedConversationContext(
     // using typed LoadTimeData.
     isHistoryFeatureEnabled: IS_HISTORY_FEATURE_ENABLED,
 
+    isThreadsFeatureEnabled: IS_THREADS_FEATURE_ENABLED,
+    maxThreadsPerOriginEntry: MAX_THREADS_PER_ORIGIN_ENTRY,
+
     /**
-     * @deprecated Use `api.useCurrentAssociatedContentChanged().data` or
-     * subscribe to `api.useAssociatedContentChanged()` directly.
+     * @deprecated Use `api.useAssociatedContentData()` instead
      */
     associatedContent,
 
@@ -163,6 +176,11 @@ export function useProvideUntrustedConversationContext(
      * @deprecated Use `api.actions.conversationHandler` instead
      */
     conversationHandler: api.conversationHandler,
+
+    /**
+     * @deprecated Use `api.actions.userActions` instead
+     */
+    userActions: api.userActions,
 
     /**
      * @deprecated Use `api.actions.uiHandler` instead

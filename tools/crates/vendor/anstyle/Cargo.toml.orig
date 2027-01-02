@@ -1,6 +1,6 @@
 [package]
 name = "anstyle"
-version = "1.0.13"
+version = "1.0.15"
 description = "ANSI text styling"
 categories = ["command-line-interface"]
 keywords = ["ansi", "terminal", "color", "no_std"]
@@ -21,7 +21,7 @@ pre-release-replacements = [
   {file="CHANGELOG.md", search="\\.\\.\\.HEAD", replace="...{{tag_name}}", exactly=1},
   {file="CHANGELOG.md", search="ReleaseDate", replace="{{date}}", min=1},
   {file="CHANGELOG.md", search="<!-- next-header -->", replace="<!-- next-header -->\n## [Unreleased] - ReleaseDate\n", exactly=1},
-  {file="CHANGELOG.md", search="<!-- next-url -->", replace="<!-- next-url -->\n[Unreleased]: https://github.com/rust-cli/anstyle/compare/{{tag_name}}...HEAD", exactly=1},
+  {file="CHANGELOG.md", search="<!-- next-url -->", replace="<!-- next-url -->\n[Unreleased]: {{repository}}/compare/{{tag_name}}...HEAD", exactly=1},
 ]
 
 [features]
@@ -31,8 +31,8 @@ std = []
 [dependencies]
 
 [dev-dependencies]
-lexopt = "0.3.0"
-snapbox = "0.6.5"
+lexopt = "0.3.1"
+snapbox = "0.6.23"
 
 [lints]
 workspace = true

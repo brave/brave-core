@@ -5,6 +5,8 @@
 
 #include "brave/browser/brave_content_browser_client.h"
 
+#include "base/files/file_path.h"
+#include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/skus/common/skus_utils.h"
 #include "build/build_config.h"
@@ -19,6 +21,10 @@
 #if BUILDFLAG(IS_WIN)
 #include "base/test/scoped_os_info_override_win.h"
 #include "brave/components/windows_recall/windows_recall.h"
+#endif
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_AI_CHAT)
+#include "brave/browser/ai_chat/file_text_extractor_base.h"
 #endif
 
 #if BUILDFLAG(IS_WIN)
@@ -103,3 +109,21 @@ TEST_F(BraveContentBrowserClientWindowsRecallTest, IsWindowsRecallDisabled) {
   EXPECT_FALSE(client.IsWindowsRecallDisabled());
 #endif
 }
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_AI_CHAT)
+TEST_F(BraveContentBrowserClientTest, AllowsFileAccessToAIChatTempFileDir) {
+  BraveContentBrowserClient client;
+  const auto temp_file_dir = ai_chat::FileTextExtractorBase::GetTempFileDir();
+  ASSERT_TRUE(temp_file_dir);
+
+  const base::FilePath temp_file = temp_file_dir->AppendASCII("file.txt");
+  EXPECT_TRUE(client.IsFileAccessAllowed(temp_file, temp_file, {}));
+
+  const base::FilePath outside_file =
+      temp_file_dir->DirName().AppendASCII("file.txt");
+  EXPECT_FALSE(client.IsFileAccessAllowed(outside_file, outside_file, {}));
+  const base::FilePath traversal_file =
+      temp_file_dir->AppendASCII("..").AppendASCII("file.txt");
+  EXPECT_FALSE(client.IsFileAccessAllowed(traversal_file, traversal_file, {}));
+}
+#endif  // BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_AI_CHAT)

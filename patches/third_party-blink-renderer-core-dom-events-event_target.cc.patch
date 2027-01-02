@@ -1,16 +1,16 @@
 diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_party/blink/renderer/core/dom/events/event_target.cc
-index b834347d83d66615aa1214576e630c4d496c72f0..26c6c93ee8223fe5e86847e1071334488e37f153 100644
+index db606d1318a18104a8ff9d9797f1a5995dbf7a58..f0a55e077850dde3f730a644f22357483eeb9439 100644
 --- a/third_party/blink/renderer/core/dom/events/event_target.cc
 +++ b/third_party/blink/renderer/core/dom/events/event_target.cc
-@@ -649,6 +649,7 @@ bool EventTarget::AddEventListenerInternal(
+@@ -695,6 +695,7 @@ bool EventTarget::AddEventListenerInternal(
        event_type, listener, options, &registered_listener);
    if (added) {
      CHECK(registered_listener);
 +    BRAVE_EVENT_TARGET_ADD_EVENT_LISTENER_INTERNAL
-     if (options->hasSignal()) {
-       // Instead of passing the entire |options| here, which could create a
-       // circular reference due to |options| holding a Member<AbortSignal>, just
-@@ -785,6 +786,7 @@ bool EventTarget::RemoveEventListenerInternal(
+     if (options.HasSignal()) {
+       // Capture only the boolean that removeEventListener uses instead of the
+       // temporary options object.
+@@ -832,6 +833,7 @@ bool EventTarget::RemoveEventListenerInternal(
                                      &registered_listener)) {
      return false;
    }

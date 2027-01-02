@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-index d306eefe15ddf88532e2c2999cb57e091c5d86e0..9e3d94dafd4d2d200d3c1a77a20f773922bafd10 100644
+index 7d10a1e92d4bc65767fd623f550104ea040460ec..149b3587c0fd354934f681932c1b8e1a996165cb 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -16,6 +16,7 @@ import '../icons.html.js';
- import '../privacy_icons.html.js';
- import '../settings_page/settings_section.js';
- import '../settings_shared.css.js';
+@@ -7,6 +7,7 @@
+  * 'settings-privacy-page' is the settings page containing privacy and
+  * security settings.
+  */
 +import './personalization_options.js';
- import './privacy_guide/privacy_guide_dialog.js';
- 
- import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
+ import 'chrome://resources/cr_elements/icons.html.js';
+ import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
+ import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';

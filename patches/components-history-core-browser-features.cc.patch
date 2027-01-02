@@ -1,0 +1,13 @@
+diff --git a/components/history/core/browser/features.cc b/components/history/core/browser/features.cc
+index 082f3dc1ced7ed96c8564e259590f0122f1b4ba4..61791c9c39a68e9ef38dd74ba0f47844e90f636e 100644
+--- a/components/history/core/browser/features.cc
++++ b/components/history/core/browser/features.cc
+@@ -27,7 +27,7 @@ constexpr int kMaxNumRepeatableQueriesDefaultValue =
+ 
+ // If enabled, the most repeated queries from the user browsing history are
+ // shown in the Most Visited tiles.
+-BASE_FEATURE(kOrganicRepeatableQueries, kOrganicRepeatableQueriesDefaultValue);
++BASE_OVERRIDDEN_FEATURE(kOrganicRepeatableQueries, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // The maximum number of repeatable queries to show in the Most Visited tiles.
+ const base::FeatureParam<int> kMaxNumRepeatableQueries(

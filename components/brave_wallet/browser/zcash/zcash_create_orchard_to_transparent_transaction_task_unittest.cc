@@ -6,14 +6,15 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_create_orchard_to_transparent_transaction_task.h"
 
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/callback_helpers.h"
-#include "base/test/gmock_callback_support.h"
-#include "base/test/mock_callback.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
+#include "base/types/expected.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
@@ -21,9 +22,10 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_wallet_service.h"
 #include "brave/components/brave_wallet/common/features.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "testing/gmock/include/gmock/gmock.h"
+#include "testing/gtest/include/gtest/gtest.h"
 
 using testing::_;
-using testing::SaveArg;
 
 namespace brave_wallet {
 
@@ -47,10 +49,11 @@ class MockOrchardSyncState : public OrchardSyncState {
       : OrchardSyncState(path_to_database) {}
   ~MockOrchardSyncState() override {}
 
-  MOCK_METHOD2(
+  MOCK_METHOD3(
       GetSpendableNotes,
       base::expected<std::optional<OrchardSyncState::SpendableNotesBundle>,
                      OrchardStorage::Error>(
+          OrchardPool pool,
           const mojom::AccountIdPtr& account_id,
           const OrchardAddrRawPart& internal_addr));
 };
@@ -64,9 +67,6 @@ class ZCashCreateOrchardToTransparentTransactionTaskTest
     feature_list_.InitWithFeaturesAndParameters(
         {{features::kBraveWalletZCashFeature,
           {{"zcash_shielded_transactions_enabled", "true"}}},
-#if BUILDFLAG(IS_IOS)
-         {features::kBraveWalletWebUIFeature, {}}
-#endif
         },
         {}  // disabled features
     );
@@ -118,6 +118,15 @@ class ZCashCreateOrchardToTransparentTransactionTaskTest
 
   base::test::TaskEnvironment& task_environment() { return task_environment_; }
 
+  // Starts `task` and waits for its one-shot callback.
+  base::expected<ZCashTransaction, std::string> RunTask(
+      ZCashCreateOrchardToTransparentTransactionTask& task) {
+    base::test::TestFuture<base::expected<ZCashTransaction, std::string>>
+        future;
+    task.Start(future.GetCallback());
+    return future.Take();
+  }
+
  private:
   base::test::ScopedFeatureList feature_list_;
   base::test::TaskEnvironment task_environment_;
@@ -132,14 +141,16 @@ class ZCashCreateOrchardToTransparentTransactionTaskTest
 };
 
 TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest, TransactionCreated) {
-  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _))
-      .WillByDefault([&](const mojom::AccountIdPtr& account_id,
+  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+      .WillByDefault([&](OrchardPool /*pool*/,
+                         const mojom::AccountIdPtr& account_id,
                          const OrchardAddrRawPart& addr) {
         OrchardSyncState::SpendableNotesBundle spendable_notes_bundle;
         {
           OrchardNote note;
           note.block_id = 1u;
           note.amount = 70000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
@@ -147,6 +158,7 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest, TransactionCreated) {
           OrchardNote note;
           note.block_id = 2u;
           note.amount = 80000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
         spendable_notes_bundle.anchor_block_id = 10u;
@@ -154,53 +166,60 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest, TransactionCreated) {
         return spendable_notes_bundle;
       });
 
-  base::MockCallback<ZCashWalletService::CreateTransactionCallback> callback;
-
   std::unique_ptr<ZCashCreateOrchardToTransparentTransactionTask> task =
       std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
           pass_key(), zcash_wallet_service(), action_context(),
           kTransparentAddress, 100000u);
 
-  base::expected<ZCashTransaction, std::string> tx_result;
-  EXPECT_CALL(callback, Run(_))
-      .WillOnce(::testing::DoAll(
-          SaveArg<0>(&tx_result),
-          base::test::RunOnceClosure(task_environment().QuitClosure())));
+  auto tx_result = RunTask(*task);
 
-  task->Start(callback.Get());
+  ASSERT_TRUE(tx_result.has_value());
+  ASSERT_TRUE(tx_result.value().is_v6());
 
-  task_environment().RunUntilQuit();
+  ASSERT_EQ(tx_result.value().v6_part().legacy_orchard.inputs.size(), 2u);
+  ASSERT_EQ(tx_result.value().v6_part().legacy_orchard.outputs.size(), 1u);
+  ASSERT_EQ(tx_result.value().transparent_part().outputs.size(), 1u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.anchor_block_height,
+            10u);
 
-  EXPECT_TRUE(tx_result.has_value());
-
-  EXPECT_EQ(tx_result.value().orchard_part().inputs.size(), 2u);
-  EXPECT_EQ(tx_result.value().orchard_part().outputs.size(), 1u);
-  EXPECT_EQ(tx_result.value().transparent_part().outputs.size(), 1u);
-  EXPECT_EQ(tx_result.value().orchard_part().anchor_block_height.value(), 10u);
-
-  EXPECT_EQ(tx_result.value().orchard_part().inputs[0].note.amount, 70000u);
-  EXPECT_EQ(tx_result.value().orchard_part().inputs[1].note.amount, 80000u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.inputs[0].note.amount,
+            70000u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.inputs[1].note.amount,
+            80000u);
 
   EXPECT_EQ(tx_result.value().transparent_part().outputs[0].amount, 100000u);
   EXPECT_EQ(tx_result.value().transparent_part().outputs[0].address,
             kTransparentAddress);
 
   // Should have change output
-  EXPECT_EQ(tx_result.value().orchard_part().outputs.size(), 1u);
-  EXPECT_EQ(tx_result.value().orchard_part().outputs[0].value,
-            50000u - 3 * 5000u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.outputs.size(), 1u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.outputs[0].value,
+            50000u - 4 * 5000u);
+
+  // Change is routed to the account's internal Orchard address.
+  auto internal_addr = keyring_service().GetOrchardRawBytes(
+      account_id(), mojom::ZCashKeyId::New(account_id()->account_index, 1, 0));
+  ASSERT_TRUE(internal_addr);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.outputs[0].addr,
+            internal_addr.value());
+
+  // Transaction metadata used by tx history / confirmation UI.
+  EXPECT_EQ(tx_result.value().to(), kTransparentAddress);
+  EXPECT_EQ(tx_result.value().amount(), 100000u);
 }
 
 TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
        TransactionCreated_NoAnchorBlockId) {
-  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _))
-      .WillByDefault([&](const mojom::AccountIdPtr& account_id,
+  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+      .WillByDefault([&](OrchardPool /*pool*/,
+                         const mojom::AccountIdPtr& account_id,
                          const OrchardAddrRawPart& addr) {
         OrchardSyncState::SpendableNotesBundle spendable_notes_bundle;
         {
           OrchardNote note;
           note.block_id = 1u;
           note.amount = 70000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
@@ -208,42 +227,35 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
           OrchardNote note;
           note.block_id = 2u;
           note.amount = 80000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
         return spendable_notes_bundle;
       });
 
-  base::MockCallback<ZCashWalletService::CreateTransactionCallback> callback;
-
   std::unique_ptr<ZCashCreateOrchardToTransparentTransactionTask> task =
       std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
           pass_key(), zcash_wallet_service(), action_context(),
           kTransparentAddress, 100000u);
 
-  base::expected<ZCashTransaction, std::string> tx_result;
-  EXPECT_CALL(callback, Run(_))
-      .WillOnce(::testing::DoAll(
-          SaveArg<0>(&tx_result),
-          base::test::RunOnceClosure(task_environment().QuitClosure())));
-
-  task->Start(callback.Get());
-
-  task_environment().RunUntilQuit();
+  auto tx_result = RunTask(*task);
 
   EXPECT_FALSE(tx_result.has_value());
 }
 
 TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
        TransactionCreated_MaxAmount) {
-  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _))
-      .WillByDefault([&](const mojom::AccountIdPtr& account_id,
+  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+      .WillByDefault([&](OrchardPool /*pool*/,
+                         const mojom::AccountIdPtr& account_id,
                          const OrchardAddrRawPart& addr) {
         OrchardSyncState::SpendableNotesBundle spendable_notes_bundle;
         {
           OrchardNote note;
           note.block_id = 1u;
           note.amount = 70000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
@@ -251,6 +263,7 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
           OrchardNote note;
           note.block_id = 2u;
           note.amount = 80000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
         spendable_notes_bundle.anchor_block_id = 10u;
@@ -258,33 +271,29 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
         return spendable_notes_bundle;
       });
 
-  base::MockCallback<ZCashWalletService::CreateTransactionCallback> callback;
-
   std::unique_ptr<ZCashCreateOrchardToTransparentTransactionTask> task =
       std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
           pass_key(), zcash_wallet_service(), action_context(),
           kTransparentAddress, kZCashFullAmount);
 
-  base::expected<ZCashTransaction, std::string> tx_result;
-  EXPECT_CALL(callback, Run(_))
-      .WillOnce(::testing::DoAll(
-          SaveArg<0>(&tx_result),
-          base::test::RunOnceClosure(task_environment().QuitClosure())));
+  auto tx_result = RunTask(*task);
 
-  task->Start(callback.Get());
+  ASSERT_TRUE(tx_result.has_value());
+  ASSERT_TRUE(tx_result.value().is_v6());
 
-  task_environment().RunUntilQuit();
+  ASSERT_EQ(tx_result.value().v6_part().legacy_orchard.inputs.size(), 2u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.outputs.size(), 0u);
+  ASSERT_EQ(tx_result.value().transparent_part().outputs.size(), 1u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.anchor_block_height,
+            10u);
 
-  EXPECT_TRUE(tx_result.has_value());
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.inputs[0].note.amount,
+            70000u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.inputs[1].note.amount,
+            80000u);
 
-  EXPECT_EQ(tx_result.value().orchard_part().inputs.size(), 2u);
-  EXPECT_EQ(tx_result.value().orchard_part().outputs.size(), 0u);
-  EXPECT_EQ(tx_result.value().transparent_part().outputs.size(), 1u);
-  EXPECT_EQ(tx_result.value().orchard_part().anchor_block_height.value(), 10u);
-
-  EXPECT_EQ(tx_result.value().orchard_part().inputs[0].note.amount, 70000u);
-  EXPECT_EQ(tx_result.value().orchard_part().inputs[1].note.amount, 80000u);
-
+  // Max amount, so there is no change output (asserted above). Actions =
+  // max(0, 1) + (spends(2) + outputs(0)) = 3.
   EXPECT_EQ(tx_result.value().transparent_part().outputs[0].amount,
             70000u + 80000u - 3 * 5000u);
   EXPECT_EQ(tx_result.value().transparent_part().outputs[0].address,
@@ -293,14 +302,16 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
 
 TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
        TransactionCreated_AllAmount) {
-  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _))
-      .WillByDefault([&](const mojom::AccountIdPtr& account_id,
+  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+      .WillByDefault([&](OrchardPool /*pool*/,
+                         const mojom::AccountIdPtr& account_id,
                          const OrchardAddrRawPart& addr) {
         OrchardSyncState::SpendableNotesBundle spendable_notes_bundle;
         {
           OrchardNote note;
           note.block_id = 1u;
           note.amount = 70000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
@@ -308,6 +319,7 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
           OrchardNote note;
           note.block_id = 2u;
           note.amount = 80000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
         spendable_notes_bundle.anchor_block_id = 10u;
@@ -315,49 +327,45 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
         return spendable_notes_bundle;
       });
 
-  base::MockCallback<ZCashWalletService::CreateTransactionCallback> callback;
-
   std::unique_ptr<ZCashCreateOrchardToTransparentTransactionTask> task =
       std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
           pass_key(), zcash_wallet_service(), action_context(),
-          kTransparentAddress, 70000u + 80000u - 3 * 5000u);
+          kTransparentAddress, 70000u + 80000u - 4 * 5000u);
 
-  base::expected<ZCashTransaction, std::string> tx_result;
-  EXPECT_CALL(callback, Run(_))
-      .WillOnce(::testing::DoAll(
-          SaveArg<0>(&tx_result),
-          base::test::RunOnceClosure(task_environment().QuitClosure())));
+  auto tx_result = RunTask(*task);
 
-  task->Start(callback.Get());
+  ASSERT_TRUE(tx_result.has_value());
+  ASSERT_TRUE(tx_result.value().is_v6());
 
-  task_environment().RunUntilQuit();
+  ASSERT_EQ(tx_result.value().v6_part().legacy_orchard.inputs.size(), 2u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.outputs.size(), 0u);
+  ASSERT_EQ(tx_result.value().transparent_part().outputs.size(), 1u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.anchor_block_height,
+            10u);
 
-  EXPECT_TRUE(tx_result.has_value());
-
-  EXPECT_EQ(tx_result.value().orchard_part().inputs.size(), 2u);
-  EXPECT_EQ(tx_result.value().orchard_part().outputs.size(), 0u);
-  EXPECT_EQ(tx_result.value().transparent_part().outputs.size(), 1u);
-  EXPECT_EQ(tx_result.value().orchard_part().anchor_block_height.value(), 10u);
-
-  EXPECT_EQ(tx_result.value().orchard_part().inputs[0].note.amount, 70000u);
-  EXPECT_EQ(tx_result.value().orchard_part().inputs[1].note.amount, 80000u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.inputs[0].note.amount,
+            70000u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.inputs[1].note.amount,
+            80000u);
 
   EXPECT_EQ(tx_result.value().transparent_part().outputs[0].amount,
-            70000u + 80000u - 3 * 5000u);
+            70000u + 80000u - 4 * 5000u);
   EXPECT_EQ(tx_result.value().transparent_part().outputs[0].address,
             kTransparentAddress);
 }
 
 TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
        TransactionCreated_MaxAmount_OverflowCheck) {
-  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _))
-      .WillByDefault([&](const mojom::AccountIdPtr& account_id,
+  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+      .WillByDefault([&](OrchardPool /*pool*/,
+                         const mojom::AccountIdPtr& account_id,
                          const OrchardAddrRawPart& addr) {
         OrchardSyncState::SpendableNotesBundle spendable_notes_bundle;
         {
           OrchardNote note;
           note.block_id = 1u;
           note.amount = 70000000000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
@@ -365,6 +373,7 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
           OrchardNote note;
           note.block_id = 2u;
           note.amount = 80000000000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
         spendable_notes_bundle.anchor_block_id = 10u;
@@ -372,35 +381,29 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
         return spendable_notes_bundle;
       });
 
-  base::MockCallback<ZCashWalletService::CreateTransactionCallback> callback;
-
   std::unique_ptr<ZCashCreateOrchardToTransparentTransactionTask> task =
       std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
           pass_key(), zcash_wallet_service(), action_context(),
           kTransparentAddress, kZCashFullAmount);
 
-  base::expected<ZCashTransaction, std::string> tx_result;
-  EXPECT_CALL(callback, Run(_))
-      .WillOnce(::testing::DoAll(
-          SaveArg<0>(&tx_result),
-          base::test::RunOnceClosure(task_environment().QuitClosure())));
+  auto tx_result = RunTask(*task);
 
-  task->Start(callback.Get());
+  ASSERT_TRUE(tx_result.has_value());
+  ASSERT_TRUE(tx_result.value().is_v6());
 
-  task_environment().RunUntilQuit();
+  ASSERT_EQ(tx_result.value().v6_part().legacy_orchard.inputs.size(), 2u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.outputs.size(), 0u);
+  ASSERT_EQ(tx_result.value().transparent_part().outputs.size(), 1u);
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.anchor_block_height,
+            10u);
 
-  EXPECT_TRUE(tx_result.has_value());
-
-  EXPECT_EQ(tx_result.value().orchard_part().inputs.size(), 2u);
-  EXPECT_EQ(tx_result.value().orchard_part().outputs.size(), 0u);
-  EXPECT_EQ(tx_result.value().transparent_part().outputs.size(), 1u);
-  EXPECT_EQ(tx_result.value().orchard_part().anchor_block_height.value(), 10u);
-
-  EXPECT_EQ(tx_result.value().orchard_part().inputs[0].note.amount,
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.inputs[0].note.amount,
             70000000000u);
-  EXPECT_EQ(tx_result.value().orchard_part().inputs[1].note.amount,
+  EXPECT_EQ(tx_result.value().v6_part().legacy_orchard.inputs[1].note.amount,
             80000000000u);
 
+  // Max amount, so there is no change output (asserted above). Actions =
+  // max(0, 1) + (spends(2) + outputs(0)) = 3.
   EXPECT_EQ(tx_result.value().transparent_part().outputs[0].amount,
             70000000000u + 80000000000u - 3 * 5000u);
   EXPECT_EQ(tx_result.value().transparent_part().outputs[0].address,
@@ -409,14 +412,16 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
 
 TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
        TransactionCreated_OverflowCheck_FullAmount) {
-  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _))
-      .WillByDefault([&](const mojom::AccountIdPtr& account_id,
+  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+      .WillByDefault([&](OrchardPool /*pool*/,
+                         const mojom::AccountIdPtr& account_id,
                          const OrchardAddrRawPart& addr) {
         OrchardSyncState::SpendableNotesBundle spendable_notes_bundle;
         {
           OrchardNote note;
           note.block_id = 1u;
           note.amount = 0xFFFFFFFFFFFFFFFFu;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
@@ -424,43 +429,36 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
           OrchardNote note;
           note.block_id = 2u;
           note.amount = 0x2222222222222222u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
         spendable_notes_bundle.anchor_block_id = 10u;
 
         return spendable_notes_bundle;
       });
-
-  base::MockCallback<ZCashWalletService::CreateTransactionCallback> callback;
 
   std::unique_ptr<ZCashCreateOrchardToTransparentTransactionTask> task =
       std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
           pass_key(), zcash_wallet_service(), action_context(),
           kTransparentAddress, kZCashFullAmount);
 
-  base::expected<ZCashTransaction, std::string> tx_result;
-  EXPECT_CALL(callback, Run(_))
-      .WillOnce(::testing::DoAll(
-          SaveArg<0>(&tx_result),
-          base::test::RunOnceClosure(task_environment().QuitClosure())));
-
-  task->Start(callback.Get());
-
-  task_environment().RunUntilQuit();
+  auto tx_result = RunTask(*task);
 
   EXPECT_FALSE(tx_result.has_value());
 }
 
 TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
        TransactionCreated_OverflowCheck_CustomAmount) {
-  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _))
-      .WillByDefault([&](const mojom::AccountIdPtr& account_id,
+  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+      .WillByDefault([&](OrchardPool /*pool*/,
+                         const mojom::AccountIdPtr& account_id,
                          const OrchardAddrRawPart& addr) {
         OrchardSyncState::SpendableNotesBundle spendable_notes_bundle;
         {
           OrchardNote note;
           note.block_id = 1u;
           note.amount = 0xFFFFFFFFFFFFFFFFu;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
@@ -468,6 +466,7 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
           OrchardNote note;
           note.block_id = 2u;
           note.amount = 0x2222222222222222u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
         spendable_notes_bundle.anchor_block_id = 10u;
@@ -475,35 +474,27 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest,
         return spendable_notes_bundle;
       });
 
-  base::MockCallback<ZCashWalletService::CreateTransactionCallback> callback;
-
   std::unique_ptr<ZCashCreateOrchardToTransparentTransactionTask> task =
       std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
           pass_key(), zcash_wallet_service(), action_context(),
           kTransparentAddress, 0x2222222222222222u);
 
-  base::expected<ZCashTransaction, std::string> tx_result;
-  EXPECT_CALL(callback, Run(_))
-      .WillOnce(::testing::DoAll(
-          SaveArg<0>(&tx_result),
-          base::test::RunOnceClosure(task_environment().QuitClosure())));
-
-  task->Start(callback.Get());
-
-  task_environment().RunUntilQuit();
+  auto tx_result = RunTask(*task);
 
   EXPECT_FALSE(tx_result.has_value());
 }
 
 TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest, NotEnoughFunds) {
-  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _))
-      .WillByDefault([&](const mojom::AccountIdPtr& account_id,
+  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+      .WillByDefault([&](OrchardPool /*pool*/,
+                         const mojom::AccountIdPtr& account_id,
                          const OrchardAddrRawPart& internal_address) {
         OrchardSyncState::SpendableNotesBundle spendable_notes_bundle;
         {
           OrchardNote note;
           note.block_id = 1u;
           note.amount = 70000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
@@ -511,56 +502,38 @@ TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest, NotEnoughFunds) {
           OrchardNote note;
           note.block_id = 2u;
           note.amount = 80000u;
+          note.note_version = 2;
           spendable_notes_bundle.spendable_notes.push_back(std::move(note));
         }
 
         return spendable_notes_bundle;
       });
 
-  base::MockCallback<ZCashWalletService::CreateTransactionCallback> callback;
-
   std::unique_ptr<ZCashCreateOrchardToTransparentTransactionTask> task =
       std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
           pass_key(), zcash_wallet_service(), action_context(),
           kTransparentAddress, 1000000u);
 
-  base::expected<ZCashTransaction, std::string> tx_result;
-  EXPECT_CALL(callback, Run(_))
-      .WillOnce(::testing::DoAll(
-          SaveArg<0>(&tx_result),
-          base::test::RunOnceClosure(task_environment().QuitClosure())));
-
-  task->Start(callback.Get());
-
-  task_environment().RunUntilQuit();
+  auto tx_result = RunTask(*task);
 
   EXPECT_FALSE(tx_result.has_value());
 }
 
 TEST_F(ZCashCreateOrchardToTransparentTransactionTaskTest, Error) {
-  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _))
-      .WillByDefault([&](const mojom::AccountIdPtr& account_id,
+  ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+      .WillByDefault([&](OrchardPool /*pool*/,
+                         const mojom::AccountIdPtr& account_id,
                          const OrchardAddrRawPart& internal_addr) {
         return base::unexpected(OrchardStorage::Error{
             OrchardStorage::ErrorCode::kConsistencyError, ""});
       });
-
-  base::MockCallback<ZCashWalletService::CreateTransactionCallback> callback;
 
   std::unique_ptr<ZCashCreateOrchardToTransparentTransactionTask> task =
       std::make_unique<ZCashCreateOrchardToTransparentTransactionTask>(
           pass_key(), zcash_wallet_service(), action_context(),
           kTransparentAddress, 100000u);
 
-  base::expected<ZCashTransaction, std::string> tx_result;
-  EXPECT_CALL(callback, Run(_))
-      .WillOnce(::testing::DoAll(
-          SaveArg<0>(&tx_result),
-          base::test::RunOnceClosure(task_environment().QuitClosure())));
-
-  task->Start(callback.Get());
-
-  task_environment().RunUntilQuit();
+  auto tx_result = RunTask(*task);
 
   EXPECT_FALSE(tx_result.has_value());
 }

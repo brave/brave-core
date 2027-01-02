@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Keep the profile MediaDialogView was created with
+
+      `profile_` is the original profile, which is never a Tor/OTR profile.
+      This keeps the creation profile so BuildDeviceSelector can skip Tor.
+    add_to_protected:
+      class_name: MediaDialogView
+      code: raw_ptr<Profile> profile_to_check_ = nullptr;

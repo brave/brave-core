@@ -28,6 +28,7 @@ class PrefRegistrySyncable;
 
 class TorLauncherFactory;
 class PrefRegistrySimple;
+class PrefService;
 
 namespace tor {
 
@@ -40,8 +41,13 @@ class TorProfileService : public KeyedService {
 
   static void RegisterLocalStatePrefs(PrefRegistrySimple* registry);
   static void RegisterProfilePrefs(PrefRegistrySimple* registry);
+  static void RegisterProfilePrefsForMigration(PrefRegistrySimple* registry);
+  static void MigrateObsoleteProfilePrefs(PrefService* prefs);
 
-  virtual void RegisterTorClientUpdater() = 0;
+  // Starts Tor for a new Tor profile: connects to the user's own Tor proxy
+  // when one is set, or else registers the Tor client component, whose
+  // download launches the bundled Tor.
+  virtual void StartTor() = 0;
   virtual void UnregisterTorClientUpdater() = 0;
   virtual void SetNewTorCircuit(content::WebContents* web_contents) = 0;
   virtual std::unique_ptr<net::ProxyConfigService>

@@ -13,7 +13,6 @@
 #include "base/containers/flat_set.h"
 #include "base/strings/string_util.h"
 #include "brave/components/brave_ads/core/internal/common/database/database_column_util.h"
-#include "brave/components/brave_ads/core/internal/common/database/database_table_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/creative_daypart_info.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 
@@ -25,8 +24,8 @@ constexpr char kTableName[] = "dayparts";
 
 size_t BindColumns(
     const mojom::DBActionInfoPtr& mojom_db_action,
-    const std::map</*campaign_id*/ std::string,
-                   base::flat_set<CreativeDaypartInfo>>& dayparts) {
+    const absl::flat_hash_map</*campaign_id*/ std::string,
+                              base::flat_set<CreativeDaypartInfo>>& dayparts) {
   CHECK(mojom_db_action);
   CHECK(!dayparts.empty());
 
@@ -49,8 +48,8 @@ size_t BindColumns(
 
 std::string BuildInsertSql(
     const mojom::DBActionInfoPtr& mojom_db_action,
-    const std::map</*campaign_id*/ std::string,
-                   base::flat_set<CreativeDaypartInfo>>& dayparts) {
+    const absl::flat_hash_map</*campaign_id*/ std::string,
+                              base::flat_set<CreativeDaypartInfo>>& dayparts) {
   CHECK(mojom_db_action);
   CHECK(!dayparts.empty());
 
@@ -72,8 +71,8 @@ std::string BuildInsertSql(
 
 void InsertDayparts(
     const mojom::DBTransactionInfoPtr& mojom_db_transaction,
-    const std::map</*campaign_id*/ std::string,
-                   base::flat_set<CreativeDaypartInfo>>& dayparts) {
+    const absl::flat_hash_map</*campaign_id*/ std::string,
+                              base::flat_set<CreativeDaypartInfo>>& dayparts) {
   CHECK(mojom_db_transaction);
 
   if (dayparts.empty()) {

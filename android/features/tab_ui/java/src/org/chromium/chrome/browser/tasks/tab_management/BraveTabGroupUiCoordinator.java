@@ -8,6 +8,7 @@ package org.chromium.chrome.browser.tasks.tab_management;
 import android.app.Activity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import org.chromium.base.Callback;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
@@ -21,17 +22,17 @@ import org.chromium.chrome.browser.data_sharing.DataSharingTabManager;
 import org.chromium.chrome.browser.layouts.LayoutStateProvider;
 import org.chromium.chrome.browser.share.ShareDelegate;
 import org.chromium.chrome.browser.tab_ui.TabContentManager;
+import org.chromium.chrome.browser.tab_ui.undo_tab_close_snackbar.UndoBarThrottle;
 import org.chromium.chrome.browser.tabmodel.TabCreatorManager;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.tabmodel.TabModelSelectorObserver;
 import org.chromium.chrome.browser.theme.ThemeColorProvider;
 import org.chromium.chrome.browser.toolbar.bottom.BottomControlsCoordinator;
-import org.chromium.chrome.browser.undo_tab_close_snackbar.UndoBarThrottle;
 import org.chromium.chrome.tab_ui.R;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetController;
 import org.chromium.components.browser_ui.widget.scrim.ScrimManager;
+import org.chromium.ui.base.WindowAndroid;
 import org.chromium.ui.modaldialog.ModalDialogManager;
-import org.chromium.ui.widget.ChromeImageView;
 
 import java.util.function.Supplier;
 
@@ -45,6 +46,7 @@ public class BraveTabGroupUiCoordinator extends TabGroupUiCoordinator {
 
     public BraveTabGroupUiCoordinator(
             Activity activity,
+            WindowAndroid windowAndroid,
             ViewGroup parentView,
             BrowserControlsStateProvider browserControlsStateProvider,
             ScrimManager scrimManager,
@@ -62,6 +64,7 @@ public class BraveTabGroupUiCoordinator extends TabGroupUiCoordinator {
             Supplier<@Nullable ShareDelegate> shareDelegateSupplier) {
         super(
                 activity,
+                windowAndroid,
                 parentView,
                 browserControlsStateProvider,
                 scrimManager,
@@ -81,19 +84,17 @@ public class BraveTabGroupUiCoordinator extends TabGroupUiCoordinator {
         mTabModelSelector = tabModelSelector;
 
         assert mToolbarView != null : "Make sure mToolbarView is properly patched in bytecode.";
-        ChromeImageView fadingEdgeStart =
-                mToolbarView.findViewById(R.id.tab_strip_fading_edge_start);
+        ImageView fadingEdgeStart = mToolbarView.findViewById(R.id.tab_strip_fading_edge_start);
         assert fadingEdgeStart != null : "Something has changed in upstream.";
         if (fadingEdgeStart != null) {
             fadingEdgeStart.setVisibility(View.GONE);
         }
-        ChromeImageView fadingEdgeEnd = mToolbarView.findViewById(R.id.tab_strip_fading_edge_end);
+        ImageView fadingEdgeEnd = mToolbarView.findViewById(R.id.tab_strip_fading_edge_end);
         assert fadingEdgeEnd != null : "Something has changed in upstream.";
         if (fadingEdgeEnd != null) {
             fadingEdgeEnd.setVisibility(View.GONE);
         }
-        ChromeImageView toolbarNewTabButton =
-                mToolbarView.findViewById(R.id.toolbar_new_tab_button);
+        ImageView toolbarNewTabButton = mToolbarView.findViewById(R.id.toolbar_new_tab_button);
         assert toolbarNewTabButton != null : "Something has changed in upstream.";
         if (toolbarNewTabButton != null) {
             toolbarNewTabButton.setImageResource(R.drawable.brave_new_group_tab);
@@ -115,12 +116,17 @@ public class BraveTabGroupUiCoordinator extends TabGroupUiCoordinator {
         // TabModelSelector.getModel returns EmptyTabModel with null profile when the model is not
         // found.
         // Upstream does not have this issue because they don't use BottomControlsCoordinator
+        //
+        // Upstream removed TabModelSelectorObserver.onChange() (see the Chromium change below), so
+        // we now wait on the more specific onTabStateInitialized() event, which fires once the tab
+        // count and tab model states are reliable - exactly the readiness the guard below needs.
+        // https://chromium.googlesource.com/chromium/src/+/e8bb4c2d0dfadb240bb8a3f46d90da58510b9930
         if (mTabModelSelector.getModels().size() < 2
                 || mTabModelSelector.getModel(false).getProfile() == null) {
             mTabModelSelector.addObserver(
                     new TabModelSelectorObserver() {
                         @Override
-                        public void onChange() {
+                        public void onTabStateInitialized() {
                             if (mTabModelSelector.getModels().size() >= 2
                                     && mTabModelSelector.getModel(false).getProfile() != null) {
                                 callSuperInitializeWithNative(

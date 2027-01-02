@@ -4,11 +4,14 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // types
-import { BlockExplorerUrlTypes, BraveWallet } from '../constants/types'
+import { BlockExplorerUrlTypes, BraveWallet } from '$wallet/constants/types'
 
 // utils
-import { getLocale } from '../../common/locale'
+import { getLocale } from '$web-common/locale'
 import Amount from './amount'
+
+// Proxy
+import getAPIProxy from '../common/async/bridge'
 
 export const buildExplorerUrl = (
   network: Pick<BraveWallet.NetworkInfo, 'chainId' | 'blockExplorerUrls'>,
@@ -56,6 +59,13 @@ export const buildExplorerUrl = (
     network.chainId === BraveWallet.CARDANO_MAINNET
     || network.chainId === BraveWallet.CARDANO_TESTNET
 
+  const isPolkadotNet =
+    network.chainId === BraveWallet.POLKADOT_MAINNET
+    || network.chainId === BraveWallet.POLKADOT_MAINNET_ASSET_HUB
+    || network.chainId === BraveWallet.POLKADOT_TESTNET
+    || network.chainId === BraveWallet.POLKADOT_TESTNET_ASSET_HUB
+    || network.chainId === BraveWallet.POLKADOT_PASEO_ASSET_HUB
+
   if (isFileCoinNet) {
     return `${explorerURL}?cid=${value}`
   }
@@ -74,6 +84,18 @@ export const buildExplorerUrl = (
 
   if (isCardanoNet) {
     return `${explorerURL}/${type}/${value}`
+  }
+
+  if (isPolkadotNet) {
+    // Subscan uses /account/<ss58> for addresses and /extrinsic/<hash> for
+    // transactions, rather than the /address/ and /tx/ paths used elsewhere.
+    if (type === 'address') {
+      return `${explorerURL}/account/${value}`
+    }
+    if (type === 'tx') {
+      return `${explorerURL}/extrinsic/${value}`
+    }
+    return `${explorerURL}/${value}`
   }
 
   if (isSolanaMainNet && type === 'token') {
@@ -122,22 +144,19 @@ export const openBlockExplorerURL = ({
 
     const explorerBaseURL = network.blockExplorerUrls[0]
     if (!explorerBaseURL || !value) {
-      alert(getLocale('braveWalletTransactionExplorerMissing'))
+      alert(getLocale(S.BRAVE_WALLET_TRANSACTION_EXPLORER_MISSING))
       return
     }
 
-    const url = buildExplorerUrl(network, type, value, id)
-
-    if (!chrome.tabs) {
-      window.open(url, '_blank', 'noreferrer')
-    } else {
-      chrome.tabs.create({ url: url }, () => {
-        if (chrome.runtime.lastError) {
-          console.error(
-            'tabs.create failed: ' + chrome.runtime.lastError.message,
-          )
-        }
-      })
-    }
+    openCrossSiteUrl(buildExplorerUrl(network, type, value, id))
   }
+}
+
+// chrome.tabs has no web initiator (Sec-Fetch-Site: none, Strict cookies).
+// The wallet origin is cross-site to an https target. getAPIProxy returns
+// the handler bound for this WebUI.
+export const openCrossSiteUrl = (url: string) => {
+  const { panelHandler, pageHandler } = getAPIProxy()
+  const handler = panelHandler ?? pageHandler
+  handler?.openCrossSiteUrl({ url })
 }

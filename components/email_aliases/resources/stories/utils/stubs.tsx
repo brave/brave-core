@@ -7,11 +7,10 @@ import { getLocale } from '$web-common/locale'
 import {
   Alias,
   AliasesUpdate,
-  AuthState,
   EmailAliasesServiceInterface,
   EmailAliasesServiceObserverInterface,
   EmailAliasesServiceObserverRemote,
-} from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
+} from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
 
 export const demoData = {
   email: 'aguscr182@gmail.com',
@@ -19,7 +18,7 @@ export const demoData = {
     {
       email: 'horse.radish.record57@bravealias.com',
       note: 'Alias for all my newsletters',
-      domains: undefined,
+      domains: null,
     },
     {
       email: 'start.plane.division.laser42@bravealias.com',
@@ -29,22 +28,19 @@ export const demoData = {
     {
       email: 'racoon.pencil.test14@bravealias.com',
       note: 'Marketplace email for Facebook',
-      domains: undefined,
+      domains: null,
     },
   ],
 } satisfies { email: string; aliases: Alias[] }
 
 export class StubEmailAliasesService implements EmailAliasesServiceInterface {
   aliases: Map<string, Alias>
-  authState: AuthState
-  accountRequestId: number
   listRefreshError: string | null
   observers: Set<
     EmailAliasesServiceObserverRemote | EmailAliasesServiceObserverInterface
   >
 
-  constructor(authState: AuthState, listRefreshError: string | null = null) {
-    this.authState = authState
+  constructor(listRefreshError: string | null = null) {
     this.listRefreshError = listRefreshError
     this.observers = new Set<
       EmailAliasesServiceObserverRemote | EmailAliasesServiceObserverInterface
@@ -61,7 +57,6 @@ export class StubEmailAliasesService implements EmailAliasesServiceInterface {
       | EmailAliasesServiceObserverInterface,
   ) {
     this.observers.add(observer)
-    observer.onAuthStateChanged(this.authState)
     if (this.listRefreshError !== null) {
       observer.onAliasesUpdated({
         error: this.listRefreshError,
@@ -80,7 +75,7 @@ export class StubEmailAliasesService implements EmailAliasesServiceInterface {
         getLocale(S.SETTINGS_EMAIL_ALIASES_UPDATE_ALIAS_ERROR),
       )
     }
-    const alias = { email: aliasEmail, note: note ?? '', domains: undefined }
+    const alias = { email: aliasEmail, note: note ?? '', domains: null }
     this.aliases.set(aliasEmail, alias)
     this.observers.forEach((observer) => {
       observer.onAliasesUpdated({
@@ -106,7 +101,6 @@ export class StubEmailAliasesService implements EmailAliasesServiceInterface {
     return Promise.resolve()
   }
 
-  // @ts-expect-error https://github.com/brave/brave-browser/issues/48960
   async generateAlias(): Promise<string> {
     await new Promise((resolve) => setTimeout(resolve, 1000))
     if (Math.random() < 1 / 3) {

@@ -85,7 +85,7 @@ void CreativeSearchResultAdHandler::
     return std::move(callback).Run(/*placement_ids=*/{});
   }
 
-  std::vector<mojom::CreativeSearchResultAdInfoPtr> creative_search_result_ads =
+  CreativeSearchResultAdList creative_search_result_ads =
       ExtractCreativeSearchResultAdsFromMojomWebPageEntities(
           mojom_web_page->entities);
 
@@ -98,13 +98,8 @@ void CreativeSearchResultAdHandler::MaybeTriggerCreativeAdViewedEvent(
     return;
   }
 
-  if (!creative_search_result_ad) {
-    // No creative search result ads are present on the web page.
-    return;
-  }
-
   ads_service_->TriggerSearchResultAdEvent(
-      creative_search_result_ad->Clone(),
+      std::move(creative_search_result_ad),
       mojom::SearchResultAdEventType::kViewedImpression,
       /*intentional*/ base::DoNothing());
 }

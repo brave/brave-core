@@ -64,7 +64,6 @@ describe('AssistantTask', () => {
         <AssistantTask
           assistantEntries={mockAssistantEntries}
           isActiveTask={true}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -101,7 +100,6 @@ describe('AssistantTask', () => {
         <AssistantTask
           assistantEntries={mockAssistantEntries}
           isActiveTask={true}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -128,7 +126,6 @@ describe('AssistantTask', () => {
         <AssistantTask
           assistantEntries={mockAssistantEntries}
           isActiveTask={false}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -163,7 +160,6 @@ describe('AssistantTask', () => {
         <AssistantTask
           assistantEntries={mockAssistantEntries}
           isActiveTask={true}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -222,7 +218,6 @@ describe('AssistantTask', () => {
         <AssistantTask
           assistantEntries={mockAssistantEntries}
           isActiveTask={true}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -266,7 +261,6 @@ describe('AssistantTask', () => {
         <AssistantTask
           assistantEntries={mockAssistantEntries}
           isActiveTask={true}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -332,7 +326,6 @@ describe('AssistantTask', () => {
         <AssistantTask
           assistantEntries={entriesWithInlineSearch}
           isActiveTask={false}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -363,7 +356,6 @@ describe('AssistantTask', () => {
         <AssistantTask
           assistantEntries={mockAssistantEntries}
           isActiveTask={true}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -391,7 +383,6 @@ describe('AssistantTask', () => {
         <AssistantTask
           assistantEntries={mockAssistantEntries}
           isActiveTask={false}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -401,6 +392,40 @@ describe('AssistantTask', () => {
     await waitFor(() => {
       expect(removeTabFromThumbnailTracker).toHaveBeenCalledWith(testTabId)
     })
+  })
+})
+
+describe('AssistantTask pending tool', () => {
+  test('Progress view puts a pending permission card first, under the header', () => {
+    const { container } = render(
+      <MockContext>
+        <AssistantTask
+          assistantEntries={[
+            createConversationTurnWithDefaults({
+              characterType: Mojom.CharacterType.ASSISTANT,
+              events: [
+                getToolUseEvent({
+                  toolName: Mojom.NAVIGATE_TOOL_NAME,
+                  id: '1',
+                  argumentsJson: '{"website_url":"https://example.com"}',
+                  output: undefined,
+                  permissionChallenge: {
+                    plan: 'plan',
+                  } as Mojom.PermissionChallenge,
+                }),
+              ],
+            }),
+          ]}
+          isActiveTask={true}
+          allowedLinks={[]}
+        />
+      </MockContext>,
+    )
+
+    const card = screen.getByTestId('tool-permission-challenge')
+    const pendingTool = card.closest('.pendingTool')
+    expect(pendingTool).toBeInTheDocument()
+    expect(pendingTool?.parentElement?.firstElementChild).toBe(pendingTool)
   })
 })
 
@@ -463,7 +488,6 @@ describe('AssistantTask web sources', () => {
         <AssistantTask
           assistantEntries={entriesWithSourcesInEarlierEntry}
           isActiveTask={false}
-          isLeoModel={true}
           allowedLinks={[]}
         />
       </MockContext>,
@@ -482,7 +506,6 @@ describe('AssistantTask web sources', () => {
           <AssistantTask
             assistantEntries={entriesWithSourcesInEarlierEntry}
             isActiveTask={false}
-            isLeoModel={true}
             allowedLinks={[]}
           />
         </ProgressBubbleContextProvider>
@@ -517,7 +540,6 @@ describe('AssistantTask web sources', () => {
           <AssistantTask
             assistantEntries={entriesWithSourcesInEarlierEntry}
             isActiveTask={false}
-            isLeoModel={true}
             allowedLinks={[]}
           />
         </ProgressBubbleContextProvider>

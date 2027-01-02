@@ -1,12 +1,28 @@
 diff --git a/chrome/browser/ui/color/BUILD.gn b/chrome/browser/ui/color/BUILD.gn
-index 1cf56251482cb801ff6b995962260a363cfd6ca8..d848a791217cbe9d4d04c1f00ac582f04467a60b 100644
+index 9899d84c434bc199df1f75a90a69b6338c94ba61..1827789343aa296820dfa3a544d4e11f94b9e1ae 100644
 --- a/chrome/browser/ui/color/BUILD.gn
 +++ b/chrome/browser/ui/color/BUILD.gn
-@@ -65,6 +65,7 @@ source_set("mixers") {
-     "//ui/color",
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/browser/ui/color/sources.gni")
+ import("//components/compose/features.gni")
+ 
+ assert(!is_ios, "Chromium/iOS shouldn't use anything in //chrome")
+@@ -45,6 +46,7 @@ source_set("mixers") {
+     "tab_strip_color_mixer.cc",
+     "tab_strip_color_mixer.h",
+   ]
++  sources += brave_browser_ui_color_mixers_sources
+ 
+   deps = [
+     ":color_headers",
+@@ -61,6 +63,7 @@ source_set("mixers") {
+     "//ui/color:color_provider_utils_internal",
      "//ui/color:mixers",
    ]
-+  sources += brave_browser_ui_color_mixers_sources deps += brave_browser_ui_color_mixers_deps
++  deps += brave_browser_ui_color_mixers_deps
  
-   if (is_chromeos) {
-     sources += [ "chromeos/native_chrome_color_mixer_chromeos.cc" ]
+   if (is_android) {
+     sources += [ "android/native_chrome_color_mixer_android.cc" ]

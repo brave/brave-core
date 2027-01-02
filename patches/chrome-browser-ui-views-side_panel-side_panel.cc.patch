@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/views/side_panel/side_panel.cc b/chrome/browser/ui/views/side_panel/side_panel.cc
-index 767354aa29145298e41a155b8a0355433436e691..62cf2c1d7b8a16b769fa0230be8a7ad2bab89ead 100644
+index 47c0674daf81594aa6da41bcb10db4e2f180c562..31775630526d847ef13dab07ac197e5688d04983 100644
 --- a/chrome/browser/ui/views/side_panel/side_panel.cc
 +++ b/chrome/browser/ui/views/side_panel/side_panel.cc
-@@ -218,6 +218,7 @@ class ContentParentView : public views::View, public views::ViewObserver {
+@@ -221,6 +221,7 @@ class ContentParentView : public views::View, public views::ViewObserver {
    }
  
    gfx::RoundedCornersF GetRoundedCorners() {
 +    return brave::GetPanelContentsRoundedCorners(browser_view_);
-     ChromeDistanceMetric corner_radius =
-         ChromeDistanceMetric::DISTANCE_SIDE_PANEL_CONTENT_RADIUS;
-     return GetLayoutProvider()
+     return GetLayoutProvider() ? gfx::RoundedCornersF(
+                                      GetLayoutProvider()->GetCornerRadiusMetric(
+                                          kSidePanelContentRadius))

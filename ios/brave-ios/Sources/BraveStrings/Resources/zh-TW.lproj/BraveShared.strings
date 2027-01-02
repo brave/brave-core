@@ -1,18 +1,6 @@
 /* About settings section title */
 "About" = "關於";
 
-/* The title of the screen explaining Brave Shields */
-"AboutBraveShields" = "關於 Brave Shields";
-
-/* The body of the screen explaining Brave Shields */
-"AboutBraveShieldsBody" = "網站通常會透過 Cookie 和指令碼嘗試識別您和您使用的裝置，藉此掌握您的身分及瞭解您使用網路的情形，進而追蹤您在每個網站上的行為。\n\nBrave 會封鎖這些項目，讓您能在不受追蹤的情況下自在瀏覽。";
-
-/* See http://mzl.la/1G7uHo7 */
-"AccessPhotoDeniedAlertMessage" = "這可讓您將影像儲存至您的相機膠卷。";
-
-/* See http://mzl.la/1G7uHo7 */
-"AccessPhotoDeniedAlertTitle" = "Brave 希望能存取您的相片";
-
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "addBookmarkTitle" = "新增書籤";
 
@@ -36,9 +24,6 @@
 
 /* Text for the toggle switch to clear 'Brave Ads' data in settings */
 "ads.braveAdsDataToggleOption" = "Brave 廣告資料";
-
-/* individual blocking statistic title */
-"AdsAndTrackers" = "廣告和追蹤器";
 
 /* Setting to always request the desktop version of a website. */
 "AlwaysRequestDesktopSite" = "一律請求桌面網站";
@@ -73,11 +58,11 @@
 /* Username textbox in Authentication prompt */
 "AuthPromptAlertUsernamePlaceholderText" = "使用者名稱";
 
-/* Settings autofill section title */
-"Autofill" = "自動填入";
-
 /* Label for account when indicating that a domain has multiple accounts */
 "autofill.managePassword.multipleAccounts" = "帳戶";
+
+/* The reason string shown in the biometric/passcode authentication prompt when the user tries to access autofill management. */
+"autofill.managePasswords.authenticationReason" = "請驗證以管理您的密碼.";
 
 /* Alert message warning the user that deleting non-synced passwords will permanently remove them */
 "autofill.managePasswords.deleteCredentialConfirmMessage" = "這將從您的同步鏈和裝置中移除 %@ 的已儲存密碼。";
@@ -87,6 +72,9 @@
 
 /* Label for the button used to delete the current login. */
 "autofill.managePasswords.deleteManagePasswordButtonTitle" = "刪除";
+
+/* Label for the button used to confirm delete action for the current password. */
+"autofill.managePasswords.deleteManagePasswordConfrimButtonTitle" = "刪除密碼";
 
 /* Title for the section header in the Manage Passwords list screen, that lists the saved sites */
 "autofill.managePasswords.headerTitle" = "已儲存";
@@ -100,6 +88,18 @@
 /* Display text for the option to offer to save passwords */
 "autofill.managePasswords.offerToSavePasswords" = "提示儲存密碼";
 
+/* Navigation title when creating a new saved login from password management */
+"autofill.managePasswords.passwordDetail.addCredentialTitle" = "新增密碼";
+
+/* Alert message warning the user that deleting the password will remove it from their sync chain and device */
+"autofill.managePasswords.passwordDetail.deleteConfirmMessage" = "此密碼將從您的同步鏈和您的裝置中移除。";
+
+/* Placeholder for the password field when adding or editing a login */
+"autofill.managePasswords.passwordDetail.inputPasswordPlaceholder" = "輸入密碼";
+
+/* Reveal password label */
+"autofill.managePasswords.passwordDetail.revealPassword" = "顯示";
+
 /* Prompt that is diplayed in the search bar of the Manage Passwords list screen */
 "autofill.managePasswords.searchWebsitesPrompt" = "搜尋網站";
 
@@ -112,20 +112,17 @@
 /* Settings autofill section title */
 "autofill.settings.title" = "自動填入";
 
-/* This is a title for a setting toggle that enables/disables auto-redirect of Google's AMP (Accelerated Mobile Page) pages to the original (non-AMP) pages. The text 'AMP' is not to be translated. */
-"AutoRedirectAMPPages" = "自動重新導向 AMP 頁面";
+/* A subtitle that appears in the dynamic island when a download is continuing while Brave is backgrounded. The %@'s are replaced with the current downloaded amount (e.g. '20MB') */
+"backgroundDownloadingSubtitle" = "%@";
 
-/* This is a description for a setting toggle that enables/disables auto-redirect of Google's AMP (Accelerated Mobile Page) pages to the original (non-AMP) pages. The text 'AMP' and 'Accelerated Mobile Page' is not to be translated. */
-"AutoRedirectAMPPagesDescription" = "一律造訪原始 (非 AMP) 頁面 URL，而不開啟 Google 的 Accelerated Mobile Page 版本";
+/* A subtitle that appears in the dynamic island when a download is continuing while Brave is backgrounded. The %@'s are replaced with a progress and a file size. E.g. '1MB of 20MB' */
+"backgroundDownloadingSubtitleWithExpectedSize" = "%1$@ / %2$@";
 
-/* This is a title for a setting toggle that enables/disables auto-redirection of tracking pages (Debouncing). Debouncing skips certain intermediate tracker pages and goes directly to the target without the intermediate tracker page. */
-"AutoRedirectTrackingURLs" = "自動重新導向追蹤 URL";
+/* A title that appears in the dynamic island when a download is continuing while Brave is backgrounded. %lld is replaced with the number of active downloads */
+"backgroundDownloadingTitleMultiDownload" = "正在下載 %lld 個檔案";
 
-/* This is a description for a setting toggle that enables/disables auto-redirect of tracking URLs (i.e. Debouncing). */
-"AutoRedirectTrackingURLsDescription" = "啟用對繞過頂層重新導向追蹤 URL 的支援";
-
-/* cookie settings option */
-"Block3rdPartyCookies" = "拦截第三方 cookies";
+/* A title that appears in the dynamic island when a download is continuing while Brave is backgrounded. %@ is replaced with a file name */
+"backgroundDownloadingTitleSingleDownload" = "正在下載「%@」";
 
 /* Title for setting to block all website cookies. */
 "BlockAllCookies" = "封鎖所有 Cookie";
@@ -142,29 +139,11 @@
 /* Message of alert displayed to user when block all cookie operation fails */
 "BlockAllCookiesFailedAlertMsg" = "無法設定偏好設定，請稍後再試。";
 
-/* A title for a setting that enables cookie consent notices */
-"BlockCookieConsentNotices" = "封鎖 Cookie 同意通知";
-
-/* title for section showing page blocking statistics */
-"BlockingMonitor" = "封鎖監控";
-
 /* Setting to enable popup blocking */
 "BlockPopups" = "封鎖彈出式視窗";
 
-/* No comment provided by engineer. */
-"BlockScripts" = "封鎖指令碼";
-
-/* No comment provided by engineer. */
-"BlockScriptsDescription" = "封鎖 JavaScript (可能會影響網站運作)。";
-
 /* Action item title of long press for Adding Bookmark for All Tabs in Tab List - The parameter indicates the number of tabs like Add Bookmark for 5 Tabs */
 "BookmarkAllTabsTitle" = "為 %lld 個分頁新增書籤";
-
-/* Bookmark Folder Section Title */
-"BookmarkFolder" = "書籤資料夾";
-
-/* Bookmark Info Section Title */
-"BookmarkInfo" = "書籤資訊";
 
 /* Title for root level bookmarks cell */
 "BookmarkRootLevelCellTitle" = "書籤";
@@ -221,49 +200,10 @@
 "braveSearchPromotion.braveSearchPromotionBannerDismissButtonTitle" = "關閉";
 
 /* No comment provided by engineer. */
-"BraveShieldsAdvancedControls" = "進階控制項";
-
-/* No comment provided by engineer. */
 "BraveShieldsAndPrivacy" = "Brave 防護 & 安全性";
 
 /* No comment provided by engineer. */
 "BraveShieldsAndPrivacyTitle" = "Shields & 隱私權";
-
-/* The number of ads and trackers blocked will be next to this */
-"BraveShieldsBlockedCountLabel" = "封鎖廣告和其他討人厭的追蹤程式";
-
-/* What the screen reader will read out when the user has VoiceOver on and taps on the question-mark info button on the shields panel */
-"BraveShieldsBlockedInfoButtonAccessibilityLabel" = "了解更多";
-
-/* No comment provided by engineer. */
-"BraveShieldsGlobalChangeButton" = "變更 Shields 全域預設值";
-
-/* No comment provided by engineer. */
-"BraveShieldsGlobalControls" = "全域控制項";
-
-/* Shields panel toggle label that would save webcompat report contact info data when enabled. */
-"BraveShieldsSaveContactInfo" = "儲存聯絡資訊，以備日後的網站損毀報告使用";
-
-/* Description for shields panel toggle label that would save webcompat report contact info data when enabled. */
-"BraveShieldsSaveContactInfoDescription" = "如果您提供聯絡資訊，該資訊將被儲存，以備日後的報告使用";
-
-/* No comment provided by engineer. */
-"BraveShieldsSiteBroken" = "如果這個網站貌似無法正常運作，請嘗試關閉 Shields";
-
-/* Context: 'Brave Shields Up' or 'Brave Shields Down' */
-"BraveShieldsStatusTitle" = "Brave Shields";
-
-/* Context: The 'Down' in 'Brave Shields Down' */
-"BraveShieldsStatusValueDown" = "關閉";
-
-/* Context: The 'Up' in 'Brave Shields Up' */
-"BraveShieldsStatusValueUp" = "開啟";
-
-/* The accessibility hint spoken when focused on the main shields toggle */
-"BraveShieldsToggleHint" = "點兩下即可切換 Brave Shields";
-
-/* The name of the feature */
-"bravetalk.braveTalkTitle" = "Brave Talk";
 
 /* Title for the button that allows you go to the language selection screen, to select a language you want to translate to/from. */
 "BraveTranslate.languageSelectionButtonTitle" = "選擇語言";
@@ -451,14 +391,8 @@
 /* Section title in settings panel */
 "ClearPrivateData" = "清除隱私資料";
 
-/* The cancel button when confirming clear private data. */
-"ClearPrivateDataAlertCancelButtonTitle" = "取消";
-
 /* No comment provided by engineer. */
 "ClearPrivateDataAlertMessage" = "是否確定？";
-
-/* The button that clears private data. */
-"ClearPrivateDataAlertOkButtonTitle" = "好";
 
 /* No comment provided by engineer. */
 "ClearPrivateDataAlertTitle" = "清除資料";
@@ -477,9 +411,6 @@
 
 /* The confirmation button that clears history even when Sync is connected. */
 "ClearSyncedHistoryAlertOkButtoTitle" = "好";
-
-/* Client is in an invalid state which caused the error */
-"clientErrorMessage" = "用戶端錯誤";
 
 /* Button title to close a menu. */
 "Close" = "關閉";
@@ -517,17 +448,11 @@
 /* A menu option available when long pressing on a link which allows you to copy a clean version of the url which strips out some query parameters. */
 "CopyCleanLink" = "複製清除連結";
 
-/* Context menu item for copying an image to the clipboard */
-"CopyImageActionTitle" = "複製圖片";
-
 /* Context menu item for copying a link URL to the clipboard */
 "CopyLinkActionTitle" = "複製連結";
 
 /* Copy Tabs info to clipboard action sheet action. */
 "copyTabsDebugToClipboard" = "將分頁資訊複製到剪貼簿。";
-
-/* Copy rewards internals info for support */
-"CopyWalletSupportInfo" = "複製客服資訊";
 
 /* Create PDF share action. */
 "CreatePDF" = "建立 PDF";
@@ -540,9 +465,6 @@
 
 /* Label explaining how to add search engine. */
 "customSearchEngine.addEngineDescription" = "輸入搜尋網址，並將查詢內容改成「%1$s」。\n例如：https://youtube.com/search?q=%2$s \n(如果網站支援 OpenSearch，在您編輯此欄位時，畫面會顯示自動新增搜尋引擎的選項。)";
-
-/* Button title for Auto Add in header */
-"customSearchEngine.autoAddTitle" = "自動新增";
 
 /* A title explaining that an error shown while adding custom search engine */
 "customSearchEngine.customSearchEngineAddErrorTitle" = "新增自訂搜尋引擎時出現錯誤";
@@ -626,12 +548,6 @@
 "defaultBrowserCallout.notificationTitle" = "每次點選連結都能獲得 Brave 保護";
 
 /* No comment provided by engineer. */
-"defaultBrowserCalloutCloseAccesabilityLabel" = "關閉預設瀏覽器標註";
-
-/* Name for default Brave theme. */
-"defaultThemeName" = "Brave 預設";
-
-/* No comment provided by engineer. */
 "Delete" = "刪除";
 
 /* Message for the alert shown when the user tries to delete a bookmarks folder */
@@ -685,9 +601,6 @@
 /* Title for downloads menu item */
 "DownloadsMenuItem" = "下載";
 
-/* Title for when a user has nothing downloaded onto their device, and the list is empty. */
-"DownloadsPanelEmptyStateTitle" = "下載的檔案將於此顯示。";
-
 /* Action item title of long press for Opening the existing - active Tab url in a new Tab */
 "DuplicateActiveTab" = "複製已開啟的分頁";
 
@@ -718,53 +631,32 @@
 /* Accessibility Title for the button that edits the quick-search engines list. */
 "EditQuickSearchEnginesAccessibilityTitle" = "編輯快速搜尋引擎";
 
+/* The message on an alert presented to the user after the app crashes */
+"EnableCrashReporterAlertMessage" = "如果您遇到當機或凍結，Brave 可以自動傳送匿名診斷報告以修復此問題。您稍後可以隨時在設定中關閉此功能。";
+
+/* The title on an alert presented to the user after the app crashes */
+"EnableCrashReporterAlertTitle" = "啟用自動當機報告";
+
+/* The confirmation button title on an alert presented to the user after the app crashes which will enable crash reporting */
+"EnableCrashReporterConfirmButtonTitle" = "啟用";
+
+/* The button title on an alert presented to the user after the app crashes that ignores the alert */
+"EnableCrashReporterDenyButtonTitle" = "現在不要";
+
 /* Describes whether or not the feature that allows the user to pull down from the top of a web page a certain amount before it triggers a page refresh */
 "enablePullToRefresh" = "啟用下拉重新整理";
 
 /* Description for new folder popup */
 "EnterFolderName" = "輸入資料夾名稱";
 
-/* Additional warning text when clicking the Advanced button on error pages. %@ is a placeholder, do not localize it. Do not localize <br />. */
-"ErrorPagesAdvancedErrorPinningDetails" = "%1$@ 一般使用加密保護您的資訊。Brave 這次嘗試連線至 %2$@ 時，網站傳回異常的錯誤憑證。攻擊者正在嘗試假冒 %3$@，或 Wi-Fi 登入畫面中斷連線時，就可能發生這種情況。您的資訊仍安全無虞，因 Brave 在交換資料前已停止連線。<br />由於網站使用憑證綁定，您無法立即造訪 %4$@。網路錯誤和攻擊通常為暫時性，因此這個頁面可能稍後就恢復正常。";
+/* Button to exclude a topsite url from the most visited list */
+"ExcludeMostVisitedSite" = "移除";
 
-/* Additional warning text when clicking the Advanced button on error pages */
-"ErrorPagesAdvancedWarningDetails" = "此伺服器無法證明它是 %@；您裝置的作業系統不信任其安全憑證。原因可能是設定錯誤，或攻擊者嘗試攔截您的連線。";
+/* Message for the alert shown before excluding a site from the most visited list */
+"ExcludeMostVisitedSiteAlertMessage" = "此網站不會出現在您的最常瀏覽清單中，但不會從您的歷史記錄中移除。";
 
-/* Warning text when clicking the Advanced button on error pages */
-"ErrorPagesAdvancedWarningTitle" = "攻擊者可能會嘗試從 %@ 竊取您的資訊 (例如密碼、訊息或信用卡資料)。";
-
-/* Label for button to go back from the error page */
-"ErrorPagesBackToSafetyButton" = "返回安全頁面";
-
-/* Title on the certificate error page */
-"ErrorPagesCertErrorTitle" = "此網站無法提供安全連線";
-
-/* Title on the certificate error page */
-"ErrorPagesCertWarningTitle" = "您的連線並非隱私瀏覽";
-
-/* Label for button to hide advanced actions on the error page */
-"ErrorPagesHideDetailsButton" = "隱藏詳細資訊";
-
-/* Label for learn more link on error page */
-"ErrorPagesLearnMoreButton" = "了解更多";
-
-/* Label for button to perform advanced actions on the error page */
-"ErrorPagesMoreDetailsButton" = "更多詳細資訊";
-
-/* Title of the No Internet error page */
-"ErrorPagesNoInternetTitle" = "無法存取網際網路";
-
-/* Text telling the user to Try: The following list of things */
-"ErrorPagesNoInternetTry" = "您目前未上線。若要修正，請嘗試";
-
-/* List of things to try when internet is not working */
-"ErrorPagesNoInternetTryItem1" = "檢查網路線、數據機和路由器";
-
-/* List of things to try when internet is not working */
-"ErrorPagesNoInternetTryItem2" = "重新連線至 Wi-Fi";
-
-/* Button label to temporarily continue to the site from the certificate error page */
-"ErrorPagesProceedAnywayButton" = "繼續前往 %@ (不安全)";
+/* Title for the alert shown before excluding a site from the most visited list */
+"ExcludeMostVisitedSiteAlertTitle" = "從最常瀏覽中移除？";
 
 /* %@ will launch an external application */
 "ExternalAppURLAlertMessage" = "%@ 將會打開外部應用程序";
@@ -790,38 +682,14 @@
 /* Share action title */
 "FindInPage" = "在頁面中尋找";
 
-/* Done button in Find in Page Toolbar. */
-"FindInPageDoneButtonAccessibilityLabel" = "已完成";
-
 /* Find `search query` */
 "FindInPageFormat" = "尋找 ";
-
-/* Accessibility label for next result button in Find in Page Toolbar. */
-"FindInPageNextResultButtonAccessibilityLabel" = "下一個頁面搜尋結果";
-
-/* Accessibility label for previous result button in Find in Page Toolbar. */
-"FindInPagePreviousResultButtonAccessibilityLabel" = "上一個頁面搜尋結果";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "findInPageTitle" = "在頁面中尋找";
 
-/* Label to display in the Discoverability overlay for keyboard shortcuts */
-"findNextTitle" = "尋找下一個";
-
 /* Section header for find in page option */
 "FindOnPageSectionHeader" = "在此頁面上";
-
-/* Label to display in the Discoverability overlay for keyboard shortcuts */
-"findPreviousTitle" = "尋找上一個";
-
-/* individual blocking statistic title */
-"FingerprintingMethods" = "指紋識別法";
-
-/* No comment provided by engineer. */
-"FingerprintingProtection" = "封鎖指紋識別";
-
-/* No comment provided by engineer. */
-"FingerprintingProtectionDescription" = "使網站不易識別裝置的特徵。 ";
 
 /* Setting to follow universal links */
 "FollowUniversalLinks" = "允許所有連結在外部應用程式中開啟";
@@ -846,9 +714,6 @@
 
 /* Hides the rewards icon */
 "HideRewardsIcon" = "隱藏 Brave Rewards 圖示";
-
-/* Hide the rewards icon explination. */
-"HideRewardsIconSubtitle" = "未啟用 Brave Rewards 時隱藏 Brave Rewards 圖示";
 
 /* Title for history menu item */
 "HistortMenuItem" = "歷史記錄";
@@ -889,23 +754,11 @@
 /* No comment provided by engineer. */
 "Home" = "主畫面";
 
-/* No comment provided by engineer. */
-"HTTPSEverywhere" = "將連線升級為 HTTPS";
-
-/* No comment provided by engineer. */
-"HTTPSEverywhereDescription" = "盡量使用安全的 HTTPS 開啟網站，而不要使用 HTTP。";
-
-/* individual blocking statistic title */
-"HTTPSUpgrades" = "HTTPS 更新";
-
 /* Title of the button in settings where the user can import browsing data from other browsers. */
 "importBrowsingDataSettingsMenuTitle" = "匯入瀏覽資料";
 
-/* title for per-site shield toggles */
-"IndividualControls" = "個別控制項";
-
-/* Error message if details don't have the right type or values */
-"invalidDetailsMessage" = "付款要求的詳細資訊無效";
+/* Title of a JavaScript alert, confirm, or prompt dialog shown by an embedded frame that has no displayable origin, such as a sandboxed iframe */
+"JavaScriptDialogEmbeddedPageTitle" = "此頁面中的嵌入頁面";
 
 /* History tableview section header */
 "LastMonth" = "上個月";
@@ -918,6 +771,9 @@
 
 /* Title for Brave Leo menu item. Brave Leo is the name of a product and should not be translated */
 "LeoMenuItem" = "Leo";
+
+/* Title for Brave Leo voice input menu item. Brave Leo is the name of a product and should not be translated */
+"LeoVoiceInputMenuItem" = "Leo 語音輸入";
 
 /* The message displayed in alert when a login entry deleted */
 "login.loginEntryDeleteAlertMessage" = "已儲存的登入資訊將永久移除。";
@@ -958,30 +814,6 @@
 /* The text for placeholder inside search bar in login list */
 "login.loginListSearchBarPlaceHolderTitle" = "篩選";
 
-/* Footer label describing when the current login was last modified with the timestamp as the parameter. */
-"LoginDetailLastModifiedCellFormatTitle" = "上次修改的時間：%@";
-
-/* Label displayed above the password row in Login Detail View. */
-"LoginDetailPasswordCellTitle" = "密碼";
-
-/* Label displayed above the username row in Login Detail View. */
-"LoginDetailUsernameCellTitle" = "使用者名稱";
-
-/* Label displayed above the website row in Login Detail View. */
-"LoginDetailWebsiteCellTitle" = "網站";
-
-/* Label for the button used to deselect all logins. */
-"LoginListDeselectAllButtonTitle" = "取消選取所有項目";
-
-/* Label displayed when no logins are found after searching. */
-"LoginListNoLoginTitle" = "找不到登入資訊";
-
-/* Title for Logins List View screen. */
-"LoginListScreenTitle" = "登入";
-
-/* Label for the button used to select all logins. */
-"LoginListSelectAllButtonTitle" = "全選";
-
 /* Setting to allow media to play in the background */
 "MediaAutoBackgrounding" = "啟用背景音訊";
 
@@ -996,15 +828,6 @@
 
 /* Reveal password text selection menu item */
 "MenuItemRevealPasswordTitle" = "顯示";
-
-/* Abbreviation for 'Month', use full word' Month' if this word can't be shortened in your language */
-"monthAbbreviation" = "月";
-
-/* No comment provided by engineer. */
-"MyFirstAdBody" = "點選此處了解更多資訊。";
-
-/* No comment provided by engineer. */
-"MyFirstAdTitle" = "這是您的第一則 Brave 廣告";
 
 /* Bookmark title / Device name */
 "Name" = "名稱";
@@ -1081,9 +904,6 @@
 /* No comment provided by engineer. */
 "ntp.learnMoreAboutSI" = "深入了解贊助圖片";
 
-/* A setting to enable or disable the device's keyboard from opening automatically when creating a new tab. */
-"ntp.settingsAutoOpenKeyboard" = "自動打開鍵盤";
-
 /* A setting to enable or disable background on the NTP screen. */
 "ntp.settingsBackgroundImages" = "背景";
 
@@ -1092,9 +912,6 @@
 
 /* A selection to let the users only see a set of predefined, default images on the background of the app. */
 "ntp.settingsDefaultImagesOnly" = "預設圖片";
-
-/* A selection to let the users see sponsored image and video backgrounds when opening a new tab. */
-"ntp.settingsSponsoredImagesAndVideosSelection" = "贊助圖片 & 影片";
 
 /* A selection to let the users see sponsored image backgrounds when opening a new tab. */
 "ntp.settingsSponsoredImagesSelection" = "贊助圖片";
@@ -1108,56 +925,23 @@
 /* No comment provided by engineer. */
 "ntp.sponsoredImageDescription" = "查看這張贊助圖片，等同於支持內容創作者和發佈者。";
 
+/* The title of a picker for user to pick which type of topsites to show in NTP */
+"ntp.topsites" = "熱門網站";
+
+/* Favorites type of topsites. Selection means NTP will display favorites tiles if there is any. */
+"ntp.topsitesTypeFavorites" = "我的最愛";
+
+/* MostVisited type of topsites. Selection means NTP will display most visited tiles if there is any. */
+"ntp.topsitesTypeMostVisited" = "經常造訪";
+
+/* None type of topsites. Selection means there won't be any topsites tiles in NTP */
+"ntp.topsitesTypeNone" = "無";
+
 /* The placeholder says 'Terms of Service'. So full sentence goes like: 'By turning Rewards, you agree to the Terms of Service'. */
 "ntp.turnRewardsTos" = "開啟「獎勵」即表示您同意%@。";
 
-/* Message when opting into brave Ads when region becomes available */
-"OBAdsOptInMessage" = "一邊瀏覽，一邊賺取代幣，獎勵優質的內容創作者。";
-
-/* Message when opting into brave Ads when region becomes available */
-"OBAdsOptInMessageJapan" = "一邊瀏覽，一邊賺取點數，獎勵優質的內容創作者。";
-
-/* Title when opting into brave Ads when region becomes available */
-"OBAdsOptInTitle" = "Brave Ads 在這裡！";
-
-/* Title for ads onboarding screen */
-"OBAdsTitle" = "Brave 會在時限內展示您的第一個廣告";
-
-/* Title for when the user completes onboarding */
-"OBCompleteTitle" = "你現在可以開始了。";
-
-/* Button to show information on how to enable ads */
-"OBDidntSeeAdButton" = "我沒看到廣告";
-
-/* A generic error body for onboarding */
-"OBErrorDetails" = "建立錢包時出了點問題。 請再試一次";
-
 /* No comment provided by engineer. */
 "OBErrorOkay" = "好";
-
-/* A generic error title for onboarding */
-"OBErrorTitle" = "抱歉";
-
-/* Button to finish onboarding and start using the app. */
-"OBFinishButton" = "開始瀏覽";
-
-/* Button to join Brave Rewards. */
-"OBJoinButton" = "加入";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentClipboardPermission" = "允許 Brave 查看我的剪貼簿，尋找相符的推薦代碼";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentDetail" = "您可能為了支持推薦者而下載 Brave。為偵測您的推薦者，Brave 會查看您的剪貼簿一次，尋找相符的推薦代碼。Brave 只會檢查代碼，不會傳輸其他任何個人資料。如果您不允許查看，您的推薦者將無法獲得 Brave 獎勵。";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentNoButton" = "不允許查看";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentTitle" = "查看匿名推薦代碼";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentYesButton" = "允許查看一次剪貼簿";
 
 /* Detail text for rewards agreement onboarding screen */
 "OBRewardsAgreementDetail" = "點選「是」即代表您同意";
@@ -1174,32 +958,8 @@
 /* Detail text for rewards onboarding screen */
 "OBRewardsDetail" = "啟用 Brave Private Ads 後，瀏覽的所有廣告都是對發佈者和內容創作者的支持。";
 
-/* Detail text for rewards onboarding screen */
-"OBRewardsDetailInAdRegion" = "一邊瀏覽，一邊賺取代幣，獎勵優質的內容創作者。";
-
 /* Detail text for rewards agreement onboarding screen */
 "OBRewardsPrivacyPolicyDetailLink" = "隱私政策";
-
-/* Title for rewards onboarding screen */
-"OBRewardsTitle" = "勇敢奖赏";
-
-/* Save button to save current selection */
-"OBSaveButton" = "儲存";
-
-/* Detail text for search engine onboarding screen */
-"OBSearchEngineDetail" = "選擇您預設的搜尋引擎";
-
-/* Title for search engine onboarding screen */
-"OBSearchEngineTitle" = "歡迎使用 Brave 瀏覽器";
-
-/* Detail text for shields onboarding screen */
-"OBShieldsDetail" = "封鎖侵犯隱私的追蹤器，如此一來您就能在不被追蹤的情況下瀏覽網站。";
-
-/* Title for shields onboarding screen */
-"OBShieldsTitle" = "Brave Shields";
-
-/* Button to show the Brave Rewards Ads. */
-"OBShowMeButton" = "讓我看看";
 
 /* Button to show Brave Rewards. */
 "OBTurnOnButton" = "開始";
@@ -1234,20 +994,11 @@
 /* Context menu item for opening all folder bookmarks */
 "OpenAllBookmarks" = "開啟全部 (%i)";
 
-/* Button title for opening the Brave Rewards panel to settings */
-"OpenBraveRewardsSettings" = "開啟 Brave 獎勵設定";
-
 /* Error description when there is an error while navigating to Files App */
 "OpenDownloadsFolderErrorDescription" = "在「檔案」應用程式中開啟「下載」資料夾時發生不明錯誤。";
 
-/* This will be used to indicate which website is calling the action. %s will replace the name of the website for instance: 'google.com says:' */
-"openExternalAppURLHost" = "%@ 說：";
-
 /* This will be used to indicate which website is calling the action. %@ will replace the name of the website for instance: 'Allow google.com to switch apps?' */
 "openExternalAppURLTitle" = "要允許 %@ 切換應用程式嗎？";
-
-/* Context menu for opening image in new tab */
-"OpenImageInNewTab" = "在新分頁中打開圖像";
 
 /* Context menu item for opening a link in a new private browsing window */
 "OpenInNewPrivateWindowTitle" = "在新的無痕式視窗中開啟";
@@ -1384,12 +1135,6 @@
 /* Section name for other privacy settings */
 "OtherPrivacySettingsSection" = "其他隱私設定";
 
-/* Section name for other settings. */
-"OtherSettingsSection" = "其他設定";
-
-/* A button to proceed with the rest of the user onboarding after they see the P3A introduction. It means to continue browsing or continue with the rest of the onboarding */
-"p3a.continue" = "繼續";
-
 /* A subtitle shown on the setting that toggles analytics on Brave. */
 "p3a.settingSubtitle" = "這些私密回覆可協助 Brave 估計特定功能的整體使用量，並改善您的使用體驗。";
 
@@ -1420,12 +1165,6 @@
 /* Title for the section for the global/default zoom level */
 "pagezoom.settings.defaultZoomLevelSectionTitle" = "預設網頁縮放比例";
 
-/* Description for the empty Web-Page zoom view */
-"pagezoom.settings.emptyWebsitesDescription" = "一旦網站的縮放比例有所變動，網站就會以清單的形式顯示在這裡。目前沒有任何網站的頁面經過放大或縮小。";
-
-/* Title for the empty Web-Page zoom view */
-"pagezoom.settings.emptyWebsitesTitle" = "未新增任何網站";
-
 /* Title for the section for the Web-Page zoom level of other websites */
 "pagezoom.settings.otherWebsitesZoomLevelSectionTitle" = "其他所有網站";
 
@@ -1450,12 +1189,6 @@
 /* Setting to allow the app to restore private browsing tabs */
 "PersistentPrivateBrowsing" = "持續無痕式瀏覽";
 
-/* Persistent private browsing alert message to existing users */
-"PersistentPrivateBrowsingAlertMessage" = "允許 Brave 即使在關閉/重新開啟應用程式的情況下，仍可還原無痕式瀏覽分頁";
-
-/* Persistent private browsing alert title to existing users */
-"PersistentPrivateBrowsingAlertTitle" = "還原無痕式分頁";
-
 /* Label that says who took a photograph that will be displayed to the user. '%@' is a placeholder and will include be a specific person's name, example 'Bill Gates'. */
 "PhotoBy" = "圖片由 %@ 提供";
 
@@ -1470,12 +1203,6 @@
 
 /* The title of the screen in CarPlay that contains all the audio/playback options */
 "playlist.carplayOptionsScreenTitle" = "播放選項";
-
-/* The already disabled button title with instructions telling the user they can tap it to enable playback. */
-"playlist.carplayRestartPlaybackButtonStateDisabled" = "已停用。輕觸可啟用重新開始播放功能。";
-
-/* The already enabled button title with instructions telling the user they can tap it to disable playback. */
-"playlist.carplayRestartPlaybackButtonStateEnabled" = "已啟用。輕觸可停用重新開始播放功能。";
 
 /* The description of the checkbox that allows the user to restart audio/video playback */
 "playlist.carplayRestartPlaybackOptionDetailsTitle" = "針對已經在播放中的項目，決定選取時要重新開始播放，或是從上次中斷處繼續播放。";
@@ -1497,12 +1224,6 @@
 
 /* The title for the alert that shows up when an item is expired */
 "playList.expiredAlertTitle" = "影片已到期";
-
-/* Number of items in the playlsit folder. Example: '10 items' */
-"playlist.folderItemCountPlural" = "%d 個項目";
-
-/* Title for when there's a single item inside of a folder */
-"playlist.foldersCountSingular" = "%d 個項目";
 
 /* Description for load resources error alert */
 "playList.loadResourcesErrorAlertDescription" = "加載資源時出現問題！";
@@ -1534,7 +1255,7 @@
 /* Title for the Playlist Settings Option for Enable/Disable Auto-Play */
 "playlist.playlistAutoPlaySettingsOptionTitle" = "自動播放";
 
-/* Auto Download turn Off Option */
+/* Auto Cache turn Off Option */
 "playlist.playlistAutoSaveOptionOff" = "關閉";
 
 /* Auto Save turn On Option */
@@ -1543,10 +1264,10 @@
 /* Option Text for Auto Save Only Wi-Fi Option */
 "playlist.playlistAutoSaveOptionOnlyWifi" = "僅使用 Wi-Fi";
 
-/* Description for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi) */
-"playlist.playlistAutoSaveSettingsDescription" = "離線使用新增影片及音頻檔案可能佔用裝置的大量儲存空間及手機使用數據";
+/* Description for the Playlist Settings Option for Auto Caching media (Off/On/Only Wi-fi) */
+"playlist.playlistAutoSaveSettingsDescription" = "快取影片和音訊檔案可能會同時消耗您裝置上的行動數據和儲存空間";
 
-/* Footer Text for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi)) */
+/* Footer Text for the Playlist Settings Option for media Auto Cache (Off/On/Only Wi-fi)) */
 "playlist.playlistAutoSaveSettingsFooterText" = "在播放清單中開啟內容後，此選項會在裝置上保留已開啟的播放清單項目，因此您可以在沒有網路連線的情況下播放它們。";
 
 /* Title for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi) */
@@ -1556,7 +1277,7 @@
 "playlist.playlistDiskSpaceAddAnywayButtonTitle" = "仍然新增";
 
 /* When the user's disk space is almost full */
-"playlist.playlistDiskSpaceWarningMessage" = "您的裝置空間即將用盡。將此影片新增至播放清單可能會失敗或影響其他下載。";
+"playlist.playlistDiskSpaceWarningMessage" = "您的裝置空間即將用盡。將此影片新增至播放清單可能會失敗或影響其他已快取的影片。";
 
 /* When the user's disk space is almost full */
 "playlist.playlistDiskSpaceWarningTitle" = "儲存空間快要滿了";
@@ -1567,20 +1288,17 @@
 /* Title for the Playlist Settings Option for long press gesture */
 "playlist.playlistLongPressSettingsOptionTitle" = "啟用長按";
 
-/* Text for Playlist Media & Offline Data Toggle while clearing the offline data storage in settings */
-"playlist.playlistMediaAndOfflineDataToggleOption" = "Playlist 媒體 & 離線數據";
-
-/* Text for Playlist Offline Data Toggle while clearing the offline data storage in settings */
-"playlist.playlistOfflineDataToggleOption" = "播放清單離線數據";
+/* Text for Playlist Data Toggle for clearing the cache in settings */
+"playlist.playlistOfflineDataToggleOption" = "播放清單資料";
 
 /* Title of a button displayed when first adding some media to Playlist. Its shown next to the name of a folder that the item is recently added to to imply that you are changing the folder it was saved to */
 "playlist.playlistPopoverChangeFoldersButtonTitle" = "變更";
 
-/* The title for the alert that shows up when removing all videos and their offline mode storage. */
+/* The title for the alert that shows up when removing all playlist data. */
 "playList.playlistResetAlertTitle" = "重設";
 
 /* Footer Text for the Playlist Settings Option for resetting Playlist. */
-"playlist.playlistResetPlaylistOptionFooterText" = "此選項將刪除播放清單及離線模式下儲存的所有影片。";
+"playlist.playlistResetPlaylistOptionFooterText" = "此選項將移除所有播放清單資料。";
 
 /* Title Playlist (used for back button, and playlist settings) */
 "playList.playListSettingTitle" = "Playlist";
@@ -1591,7 +1309,7 @@
 /* Title for the Playlist Settings Option for Enable/Disable ability to start playing from the point where user last left-off */
 "playlist.playlistStartPlaybackSettingsOptionTitle" = "記住檔案播放位置";
 
-/* Title for removing offline mode storage */
+/* Title for removing cached media from the playlist */
 "playList.removeActionButtonTitle" = "移除";
 
 /* A message shown when the user removes media from the playlist. '%@' will be replaced by the folder it was added to. Example: 'Removed from Play Later' */
@@ -1611,9 +1329,6 @@
 
 /* The title for the toast that shows up on a page containing a playlist item */
 "playList.toastAddToPlaylistTitle" = "新增至播放清單";
-
-/* The title for the toast that shows up on a page when an item that has already been added, was updated. */
-"playList.toastExitingItemPlaylistTitle" = "檢視 Brave Playlist";
 
 /* A button title that when tapped will re-add the media item (undo the removal) that the user recently removed. */
 "playList.undoRemoveButtonTitle" = "復原";
@@ -1642,17 +1357,8 @@
 /* The title of the screen to create a new folder */
 "playlistFolders.newFolderScreenTitle" = "新增播放清單";
 
-/* The sub-title of the folder. Example: This folder contains 10 Items. This folder contains 3 Items. */
-"playlistFolders.subtitleItemCount" = "%lld 個項目";
-
-/* The sub-title of the folder. Example: This folder contains ONE item. This folder contains 1 Item. */
-"playlistFolders.subtitleItemSingleCount" = "1 個項目";
-
 /* The title of a folder when the user enters no name (untitled) */
 "playlistFolders.untitledFolderTitle" = "未命名的播放清單";
-
-/* Description for closing the `Brave Shields` popover menu that is displayed. */
-"PopoverShieldsMenuClose" = "關閉 Shields 選單";
 
 /* Settings privacy section title */
 "Privacy" = "隐私";
@@ -1703,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "清除隱私中心資料";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "要清除所有防護資料？";
+"privacyHub.clearAllDataPrompt" = "要清除所有隱私中心資料嗎?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "隱藏";
@@ -1744,9 +1450,6 @@
 /* Text of a button that opens up a Privacy Reports screen. */
 "privacyHub.onboardingButtonTitle" = "開啟隱私中心";
 
-/* The title of the button action which open the privacy hub */
-"privacyHub.openPrivacyHubWidgetActionTitle" = "開啟隱私中心";
-
 /* Text of a disclaimer that explains how the data for generating privacy reprots is stored. */
 "privacyHub.privacyReportsDisclaimer" = "隱私中心資料會儲存在本機，不會傳送至其他地方。";
 
@@ -1759,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "追蹤器最多的網站";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "清除隱私中心資料";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "隱私中心會顯示防護封鎖的數量。設定不會影響新分頁上的防護計數器。防護資料不會計入隱私視窗。";
 
@@ -1770,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "顯示 VPN 通知";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "重設防護已封鎖的所有項目數量。";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "清除防護資料";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "防護";
@@ -1816,32 +1516,38 @@
 /* Private button title */
 "Private" = "隱私";
 
-/* No comment provided by engineer. */
-"PrivateBrowsing" = "隱私瀏覽";
-
 /* Setting to keep app in private mode */
 "PrivateBrowsingOnly" = "僅限隱私瀏覽";
 
 /* When 'Private Browsing Only' is enabled, we need to alert the user of their normal tabs being destroyed */
 "PrivateBrowsingOnlyWarning" = "「僅限私人瀏覽」模式將關閉所有當前分頁，將您登出所有網站。";
 
-/* Private tab details */
-"PrivateTabBody" = "Brave 不會儲存隱私分頁，但這並不代表您在網路上為匿名狀態。您使用隱私分頁造訪的網站不會顯示在您的瀏覽記錄中，且一旦您關閉分頁，網站的 Cookie 也將一律刪除，也就是說，Brave 不會留下任何瀏覽記錄。不過，下載項目仍會儲存。即便使用隱私分頁，您的行動網路業者 (或是您所連線的 Wi-Fi 網路或 VPN 擁有者) 仍能看見您造訪哪些網站，而這些網站亦將取得您的公開 IP 位址。";
-
-/* Private tab detail text */
-"PrivateTabDetails" = "使用隱私分頁只會變更 Brave 可在您裝置上執行的作業，無法改變他人行為。\n\n當您造訪網站時，網站能得知您的 IP 位址。根據這項資訊，網站可以大略猜出您的所在位置，通常能知道您所在的城市，有時猜測的位置會更精確。網站也會知道您明確提供的所有內容，像是搜尋內容。當您登入網站時，網站也會知道您是該帳戶的所有人。若關閉隱私分頁，Brave 會捨棄那些將您保持登入的 Cookie，因此系統依然會將您隨即登出。\n\n將您連線至網際網路的公司 (您的 ISP 業者) 可以查看您在網路上的所有活動。這通常會是您的行動網路業者。如果您連線至 Wi-Fi 網路，該網路的所有者可以看到您的活動；如果您是使用 VPN，則是營運該 VPN 的一方。您的 ISP 業者可以在您造訪網站時，瞭解您瀏覽了哪些網站。如果這些網站使用 HTTPS，ISP 業者只能大略猜測您在網站上的活動；但如果網站僅使用 HTTP，則 ISP 業者可以看到所有活動，包括搜尋內容、讀取的頁面以及點選的連結。\n\n如果您的裝置是由雇主所管理，他們可能會追蹤您的裝置使用情形。即使您使用隱私分頁，雇主仍可知道您曾瀏覽過哪些網站。能存取您裝置的其他人士，可能也會安裝軟體以監控您的活動。這類情形下，即使使用隱私分頁，也無法保護您。";
-
-/* Private tab information link */
-"PrivateTabLink" = "深入了解隱私分頁。";
-
 /* Default engine for private search. */
 "PrivateTabSearch" = "隱私分頁";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "詢問 Leo";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "編輯快速搜尋";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "快速搜尋引擎";
 
 /* Accessibility text for an icon button which will go back to the previous page in QuickView mode. */
 "quickview.back.accessibility.label" = "上一頁";
+
+/* Button title to keep opening links in QuickView after the confirmation alert. */
+"quickview.confirmation.alert.keep.button.title" = "繼續使用 QuickView";
+
+/* Message of the alert shown the first time a user closes QuickView, explaining the feature and where to change it. */
+"quickview.confirmation.alert.message" = "QuickView 讓您無需離開頁面即可預覽連結。您可以隨時在「設定」中關閉此功能。";
+
+/* Title of the alert shown the first time a user closes QuickView, asking if they want to keep using it for future links. */
+"quickview.confirmation.alert.title" = "要繼續在 Quick View 中開啟對話連結嗎？";
+
+/* Button title to stop opening links in QuickView after the confirmation alert. */
+"quickview.confirmation.alert.turnOff.button.title" = "關閉";
 
 /* Accessibility text for an icon button which will go forward to the next page in QuickView mode. */
 "quickview.forward.accessibility.label" = "下一頁";
@@ -1879,12 +1585,6 @@
 /* Accessibility label for brightness adjustment slider in Reader Mode display settings */
 "ReaderModeBrightSliderAccessibilityLabel" = "亮度";
 
-/* Name for display settings button in reader mode. Display in the meaning of presentation, not monitor. */
-"ReaderModeDisplaySettingsButtonTitle" = "顯示設定";
-
-/* Error displayed when reader mode cannot be enabled */
-"ReaderModeErrorConvertDisplayText" = "轉換頁面時發生錯誤";
-
 /* Font type setting in the reading view settings */
 "ReaderModeFontButtonSansSerifTitle" = "Sans-serif";
 
@@ -1896,15 +1596,6 @@
 
 /* Accessibility hint for the font type buttons in reader mode display settings */
 "ReaderModeFontTypeButtonAccessibilityHint" = "變更字型。";
-
-/* Message displayed when the reader mode page is loading. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModeLoadingContentDisplayText" = "正在載入內容…";
-
-/* Link for going to the non-reader page when the reader view could not be loaded. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModeLoadOriginalLinkText" = "載入原始頁面";
-
-/* Message displayed when the reader mode page could not be loaded. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModePageCantShowDisplayText" = "頁面無法以閱讀檢視顯示。";
 
 /* Title of a bar that show up when you enter reader mode. */
 "readerModeSettingsButton" = "閱讀模式";
@@ -1927,14 +1618,8 @@
 /* Title for empty screen Recently Closed Tabs */
 "recently.closed.empty.list.title" = "沒有最近關閉的分頁。";
 
-/* Open Tab action title */
-"recently.closed.open" = "公開";
-
 /* Re-open Last Tab action title */
 "recently.closed.reopen.latest" = "重新開啟最近關閉的分頁";
-
-/* Description for alert to ask user for opening last closed tab in list */
-"recently.closed.shake.description" = "是否要開啟上次關閉的分頁？";
 
 /* Action item title of long press for Opening recently closed tab view */
 "recently.closed.title" = "最近關閉的分頁";
@@ -2002,41 +1687,8 @@
 /* Button to remove a favorite */
 "RemoveFavorite" = "移除我的最愛";
 
-/* No comment provided by engineer. */
-"ReportABrokenSite" = "回報壞掉的網站";
-
 /* Providers the user an email page where they can submit a but report. */
 "ReportABug" = "回報 Bug";
-
-/* A label for a text entry field where the user can provide additional details for a web-compatibility report */
-"ReportBrokenAdditionalDetails" = "其他詳細資訊 (選填)";
-
-/* A label for a text entry field where the user can provide additional details for a web-compatibility report */
-"reportBrokenAdditionalDetailsRequired" = "其他詳細資訊";
-
-/* A label for a drop down where the user provides a category for a web-compatibility report */
-"reportBrokenCategory" = "您看到的主要問題是什麼？";
-
-/* A label for a text entry field where the user can provide contact details within a web-compatibilty report */
-"ReportBrokenContactMe" = "聯絡方式：(選填)";
-
-/* Contact info storing description */
-"ReportBrokenContactMeDescription" = "如果您提供聯絡資訊，該資訊將被儲存，以便日後回報網站故障時使用。";
-
-/* A placeholder for a text entry field within a web-compatibilty report which shows a few suggestions of what the user should enter for their contact contact details (in a 'Contact me at: (optional)' field). */
-"ReportBrokenContactMeSuggestions" = "電子郵件、Twitter 等";
-
-/* A placeholder for a drop down where the user provides a category for a web-compatibility report */
-"ReportBrokenPlaceholder" = "選擇一個選項";
-
-/* First part of the report a broken site copy. After the colon is a new line and then a website address */
-"ReportBrokenSiteBody1" = "讓 Brave 的開發人員知道此網站無法如預期運作：";
-
-/* This is the info text that is presented when a user is submitting a web-compatibility report. */
-"ReportBrokenSiteBody2" = "注意：傳送至 Brave 伺服器的報告會包括網址、Brave 版本號碼、Shields 設定、VPN 狀態和語言設定。";
-
-/* No comment provided by engineer. */
-"ReportBrokenSubmitButtonTitle" = "提交";
 
 /* A title that appears on a permissions dialog on whether or not the user wants to allow a web page to access their device's camera & microphone. %@ will be replaced with the websites address (for example: "talk.brave.com") */
 "requestCameraAndMicrophonePermissionPrompt" = "「%@」想要存取攝影機和麥克風";
@@ -2053,12 +1705,6 @@
 /* A title that appears on a permissions dialog on whether or not the user wants to allow a web page to access their device's microphone. %@ will be replaced with the websites address (for example: "talk.brave.com") */
 "requestMicrophonePermissionPrompt" = "「%@」想要存取麥克風";
 
-/* Name of folder where restored bookmarks are retrieved */
-"RestoredBookmarksFolderName" = "恢復的書籤";
-
-/* Name of folder where restored favorites are retrieved */
-"RestoredFavoritesFolderName" = "恢復的最愛";
-
 /* Restore Tabs Affirmative Action */
 "RestoreTabAffirmativeButtonTitle" = "是";
 
@@ -2070,21 +1716,6 @@
 
 /* Restore Tabs Prompt Title */
 "RestoreTabOnCrashAlertTitle" = "Brave 意外關閉。";
-
-/* Body for Brave Talk rewards opt-in screen */
-"rewards.braveTalkRewardsOptInBody" = "有了 Brave Rewards，您可以查看來自 Brave Ads 網路的隱私保護廣告。無須追蹤器，無須減速，且您的資料也能絕對安全。";
-
-/* Title for Brave Talk rewards opt-in screen button */
-"rewards.braveTalkRewardsOptInButtonTitle" = "開啟 Rewards";
-
-/* Body for successful Brave Talk rewards opt-in */
-"rewards.braveTalkRewardsOptInSuccessBody" = "按下畫面上的任何位置以繼續 Brave 聊天。";
-
-/* Title for successful Brave Talk rewards opt-in */
-"rewards.braveTalkRewardsOptInSuccessTitle" = "您現在可以開始免費通話了";
-
-/* Title for Brave Talk rewards opt-in screen */
-"rewards.braveTalkRewardsOptInTitle" = "如要開始免費通話，請開啟 Brave Rewards";
 
 /* Displayed when Brave Rewards is disabled */
 "rewards.disabledBody" = "開啟以協助支持 Brave 和 BAT 社群。";
@@ -2098,8 +1729,14 @@
 /* Displayed in the status container when rewards is enabled but you're not currently supporting any publishers (0 AC count) */
 "rewards.enabledStatusBody" = "感謝您協助支持 Brave 和 BAT 社群！";
 
-/* The placeholders say 'Terms of Service' and 'Privacy Policy'. So full sentence goes like: 'By clicking, you agree to the Terms of Service and Privacy Policy...' */
-"rewards.optInDisclaimer" = "按下即表示您同意 %1$@ 和 %2$@。可在設定中隨時取消。";
+/* Message of a confirmation dialog shown before resetting Brave Rewards */
+"rewards.settingsResetConfirmationMessage" = "重設後，您目前的 Brave 獎勵設定檔將被刪除，且 Brave 獎勵將不再啟用。";
+
+/* Title of a confirmation dialog shown before resetting Brave Rewards */
+"rewards.settingsResetConfirmationTitle" = "重設 Brave Rewards";
+
+/* Title of a button that resets the user's Brave Rewards profile */
+"rewards.settingsResetTitle" = "重設";
 
 /* No comment provided by engineer. */
 "rewards.settingsToggleMessage" = "透過啟用 Brave Rewards 和查看 Brave 廣告，協助支持 Brave 和 BAT 社群。";
@@ -2110,80 +1747,11 @@
 /* Displayed under verified publishers */
 "rewards.supportingPublisher" = "此內容創作者已通過 Brave Creators 驗證";
 
-/* Displayed next to a number representing the total number of publishers supported */
-"rewards.totalSupportedCount" = "本月您支持的內容創作者人數。";
-
 /* Displayed under unverified publishers */
 "rewards.unverifiedPublisher" = "這位創作者尚未通過驗證，不會納入您支持的創作者名單";
 
 /* No comment provided by engineer. */
 "RewardsInternalsAmount" = "金額";
-
-/* No comment provided by engineer. */
-"RewardsInternalsAnonymous" = "匿名";
-
-/* No comment provided by engineer. */
-"RewardsInternalsBalanceInfoHeader" = "餘額資訊";
-
-/* No comment provided by engineer. */
-"RewardsInternalsClearLogsConfirmation" = "確定要清除所有 Rewards 記錄嗎？";
-
-/* No comment provided by engineer. */
-"RewardsInternalsClearLogsTitle" = "清除記錄";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionAmount" = "贊助金額";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorBraveTokens" = "Brave 代幣";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorNone" = "無";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorUphold" = "Uphold";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorUserFunds" = "使用者資金";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepACOff" = "已關閉自動贊助";
-
-/* 'AC' refers to Auto-Contribute */
-"RewardsInternalsContributionsStepACTableEmpty" = "自動贊助表空白";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepCompleted" = "已完成";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepCreds" = "憑證";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepExternalTransaction" = "外部交易";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepFailed" = "失敗";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepNotEnoughFunds" = "資金不足";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepPrepare" = "準備";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepReserve" = "保留";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepRewardsOff" = "Rewards 已關閉";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepStart" = "開始";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsTitle" = "贊助";
-
-/* No comment provided by engineer. */
-"RewardsInternalsCreatedAt" = "建立時間";
 
 /* No comment provided by engineer. */
 "RewardsInternalsDeviceInfoHeader" = "裝置資訊";
@@ -2203,9 +1771,6 @@
 /* No comment provided by engineer. */
 "RewardsInternalsKeyInfoSeed" = "关键信息栏";
 
-/* %d will be the number of logs currently being shown, i.e. '10 logs shown' */
-"RewardsInternalsLogsCount" = "顯示 %d 筆記錄";
-
 /* No comment provided by engineer. */
 "RewardsInternalsLogsTitle" = "記錄";
 
@@ -2216,34 +1781,13 @@
 "RewardsInternalsNotSupported" = "未支持";
 
 /* No comment provided by engineer. */
-"RewardsInternalsProcessor" = "處理器";
-
-/* No comment provided by engineer. */
 "RewardsInternalsPublisher" = "發佈者";
-
-/* No comment provided by engineer. */
-"RewardsInternalsPublishers" = "發佈者";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRetryCount" = "重試次數";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeAutoContribute" = "自動贊助";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeOneTimeTip" = "一次性小費";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeRecurringTip" = "定期小費";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableBasicDescription" = "獎勵個人資料、裝置 & 餘額資訊（一律分享）";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableBasicTitle" = "基本資訊";
-
-/* No comment provided by engineer. */
-"RewardsInternalsSharableContributionsDescription" = "透過小費或自動贊助給予發佈者的任何贊助";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableDatabaseDescription" = "內部資料存放區";
@@ -2279,9 +1823,6 @@
 "RewardsInternalsTitle" = "Rewards Internals";
 
 /* No comment provided by engineer. */
-"RewardsInternalsTotalAmount" = "總金額";
-
-/* No comment provided by engineer. */
 "RewardsInternalsTotalBalance" = "餘額總計";
 
 /* No comment provided by engineer. */
@@ -2308,23 +1849,14 @@
 /* Label for the button used to save data */
 "SaveButtonTitle" = "儲存";
 
-/* Label for the button used to save changes in some text input. */
-"SaveChangesButtonTitle" = "儲存變更";
-
 /* Settings item for clearing passwords and login data */
 "SavedLogins" = "已儲存的登入資訊";
 
 /* The title for the folder created when all bookmarks are being */
 "SavedTabsFolderTitle" = "已儲存分頁";
 
-/* Context menu item for saving an image */
-"SaveImageActionTitle" = "儲存圖片";
-
 /* Setting to enable the built-in password manager */
 "SaveLogins" = "儲存登入資訊";
-
-/* individual blocking statistic title */
-"ScriptsBlocked" = "已封鎖指令碼";
 
 /* The placeholder text for bookmark search */
 "searchBookmarksTitle" = "搜尋書籤";
@@ -2335,23 +1867,8 @@
 /* Search engines section of settings */
 "SearchEngines" = "搜尋引擎";
 
-/* Accessibility hint describing the action performed when a search suggestion is clicked */
-"SearchesForSuggestionButtonAccessibilityText" = "搜尋建議內容";
-
 /* Section header for history and bookmarks and open tabs option */
 "SearchHistorySectionHeader" = "在您的裝置上";
-
-/* Accessibility message e.g. spoken by VoiceOver after the user taps the close button in the search field to clear the search and exit search mode */
-"SearchInputViewClearButtonTitle" = "清除搜尋";
-
-/* Accessibility label for entering search mode for logins */
-"SearchInputViewOverlayAccessibilityLabel" = "進入搜尋模式";
-
-/* Accessibility label for the search input field in the Logins list */
-"SearchInputViewTextFieldAccessibilityLabel" = "搜尋輸入欄位";
-
-/* Title for the search field at the top of the Logins list screen */
-"SearchInputViewTitle" = "搜尋";
 
 /* The prefix of a user input search query displayed in the quick bar which is on the top of the search suggestion list. */
 "searchQuickBarPrefix" = "搜尋 「%@」";
@@ -2365,9 +1882,6 @@
 /* Label for showing browser suggestion setting */
 "SearchSettingBrowserSuggestionCellTitle" = "顯示瀏覽器建議";
 
-/* Navigation title for search settings. */
-"SearchSettingNavTitle" = "搜尋";
-
 /* Label for showing recent search setting. */
 "SearchSettingRecentSearchesCellTitle" = "顯示最近的搜尋";
 
@@ -2377,23 +1891,11 @@
 /* Label for show search suggestions setting. */
 "SearchSettingSuggestionCellTitle" = "顯示搜尋建議";
 
-/* Accessibility label for image of default search engine displayed left to the actual search suggestions from the engine. The parameter substituted for "%@" is the name of the search engine. E.g.: Search suggestions from Google */
-"SearchSuggestionFromFormatText" = "%@ 提供的搜尋建議";
-
 /* Action title for open a playlist item in Playlist. */
 "searchSuggestionOpenPlaylistActionTitle" = "在播放清單中開啟";
 
 /* Action title for Switching to an existing tab for the suggestion item shown on the table list */
 "searchSuggestionOpenTabActionTitle" = "切換至此分頁";
-
-/* Section Title when showing search suggestions. The parameter substituted for "%@" is the name of the search engine. E.g.: Google Search */
-"SearchSuggestionSectionTitleFormat" = "%@ 搜尋";
-
-/* Section Title when showing search suggestions and the engine does not contain the word 'Search'. */
-"SearchSuggestionSectionTitleNoSearchFormat" = "搜尋";
-
-/* Section header for search suggestions option */
-"SearchSuggestionsSectionHeader" = "搜尋建議";
 
 /* Search suggestions optin subtitle when prompting to turn on suggestions */
 "searchSuggestionsSubtitle" = "您要啟用「搜尋建議」嗎？";
@@ -2413,8 +1915,8 @@
 /* Used as a button label for crash dialog prompt */
 "SendReportButtonTitle" = "傳送報告";
 
-/* No comment provided by engineer. */
-"setDefaultBrowserCalloutTitle" = "現在能夠在 iOS 將 Brave 設定為預設瀏覽器。請點選此處以開啟設定。";
+/* A callout that explains how to set Brave as the default browser. This is a markdown string, the ** is for bold. */
+"setDefaultBrowserCalloutTitle" = "**將 Brave 設為您的預設瀏覽器，並在您造訪的每個網站上封鎖廣告。**點選此處開啟「設定」並將 Brave 設為預設。";
 
 /* Settings item to set the Brave as a default browser on the iOS device. */
 "setDefaultBrowserSettingsCell" = "設定為預設瀏覽器";
@@ -2482,26 +1984,29 @@
 /* Title for the quality settings view */
 "settings.qualitySettings" = "品質設定";
 
+/* Description to explain the send crash reports toggle */
+"settings.sendCrashReportsDescription" = "系統當機或停止回應時傳送匿名診斷報告。";
+
+/* Title to explain the send crash reports toggle */
+"settings.sendCrashReportsTitle" = "傳送當機報告";
+
 /* Description to explain the daily usage ping toggle */
 "settings.sendUsagePingDescription" = "這種私人的 ping 讓 Brave 可以估計活躍使用者。";
 
 /* Title to explain the daily usage ping toggle */
 "settings.sendUsagePingTitle" = "自動傳送每日使用 ping 到 Brave";
 
-/* Description to explain the survey panelist toggle */
-"settings.surveyPanelistDescription" = "允許 Brave 在新分頁中顯示私人調查的連結。調查有助於我們建立更好的功能，並衡量基於瀏覽器的廣告活動其有效性。 [進一步了解](%@)";
+/* Markdown formatted description under the settings toggle that enables Sponsored Ads. %@ is replaced by a URL and should not be localized. */
+"settings.sponsoredAdsEnabledDescription" = "以贊助廣告支持 Brave 打造獨立、以使用者為先的網路使命。我們以隱私方式衡量廣告成效，不會識別您的身分。[深入瞭解](%@)";
 
-/* Title to explain the survey panelist toggle */
-"settings.surveyPanelistTitle" = "允許 Brave 調查";
+/* Title of the settings toggle that enables Sponsored Ads */
+"settings.sponsoredAdsEnabledTitle" = "啟用贊助廣告";
 
 /* Header for the YouTube settings section */
 "settings.youtube" = "YouTube";
 
 /* Row name for licenses. */
 "SettingsLicenses" = "許可證";
-
-/* Title for settings menu item */
-"SettingsMenuItem" = "設定";
 
 /* An option for the URL bar position. (Top Bar and Bottom Bar). Refers to the location of the url bar */
 "SettingsTabsOptionBottomBar" = "底部列";
@@ -2514,9 +2019,6 @@
 
 /* Context menu item for sharing a link URL */
 "ShareLinkActionTitle" = "分享連結";
-
-/* Title for sharing url menu item */
-"ShareWithMenuItem" = "與...共享";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "shareWithTitle" = "與...共享";
@@ -2551,9 +2053,6 @@
 /* Action title for actionable Share warnings */
 "shieldEducation.shareTheNewsTitle" = "分享消息";
 
-/* Subtitle for Shield Education Tracker Ad Warning */
-"shieldEducation.trackerAdWarningSubTitle" = "Brave Shields 剛剛保護了您線上活動的隱私。";
-
 /* Subtitle for Shield Education Tracker Count Share */
 "shieldEducation.trackerCountShareSubtitle" = "恭喜，您已具有特別的地位。";
 
@@ -2566,20 +2065,17 @@
 /* Title for Shield Education Tracker Video Ad Block */
 "shieldEducation.videoAdBlockTitle" = "當您在此網站上觀看影片時，為您封鎖廣告。";
 
-/* Section title for adbblock, tracking protection, HTTPS-E, and cookies */
-"ShieldsDefaults" = "Brave Shields 全域預設";
+/* Title for the Brave Wallet shortcut. Brave Wallet is the name of a product and should not be translated */
+"shortcut.braveWallet" = "Brave 錢包";
 
-/* Section footer for global shields defaults */
-"ShieldsDefaultsFooter" = "這些是 Shields 對新網站的預設設定。變更這些設定不會影響現有的個別網站設定。";
+/* Title for the private tab shortcut. */
+"shortcut.privateTab" = "隱私分頁";
 
-/* No comment provided by engineer. */
-"ShieldsDownDisclaimer" = "您目前是在沒有 Brave 隱私防護的情況下瀏覽此網站。開啟 Shields 時無法正常瀏覽嗎？";
+/* Title for the QR Code shortcut. */
+"shortcut.qrCode" = "QR 碼";
 
-/* shields overview message */
-"ShieldsOverview" = "「網站防護」可控制您在造訪每個網站時，是否直接封鎖網站上的廣告與追踪器。若您希望在特定網站上顯示廣告，可以在這裡啟用廣告。";
-
-/* shields overview footer message */
-"ShieldsOverviewFooter" = "請注意：部分網站可能需要指令碼才能順利運作，所以此防護機制預設為關閉。";
+/* Title for the Search shortcut. */
+"shortcut.search" = "搜尋";
 
 /* Quick Action for 3D-Touch on the Application Icon */
 "ShortcutItemTitleNewPrivateTab" = "新增隱私分頁";
@@ -2740,14 +2236,8 @@
 /* No comment provided by engineer. */
 "shortcuts.shortcutSettingsTitle" = "Siri 快速鍵";
 
-/* Button to show the bookmarks list */
-"ShowBookmarks" = "顯示書籤";
-
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "showDownloadsTitle" = "顯示下載項目";
-
-/* Button to show the history list */
-"ShowHistory" = "顯示記錄";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "showHistoryTitle" = "顯示記錄";
@@ -2766,15 +2256,6 @@
 
 /* Settings item for clearing site-specific settings and shields settings. */
 "SiteAndShieldsSettings" = "網站與 Shields 設定";
-
-/* No comment provided by engineer. */
-"SiteReportedBody" = "感謝您讓 Brave 的開發人員知悉此網站發生錯誤。我們將盡力予以修正！";
-
-/* No comment provided by engineer. */
-"SiteReportedTitle" = "謝謝";
-
-/* Brave panel topmost title */
-"SiteShieldSettings" = "防護";
 
 /* Title used when in warning pop-over when domain specific data save appears */
 "socialSharing.domainSpecificDataSavedTitle" = "我每天使用 Brave 瀏覽網頁來節省數據用量。";
@@ -2884,9 +2365,6 @@
 /* Information Text underneath the toggles for enable/disable different sync types for the device */
 "sync.configurationInformationText" = "管理要在裝置之間保持同步的資訊。這些設定只會影響這部裝置。";
 
-/* Copied action complete title */
-"sync.copied" = "已複製！";
-
 /* Copied codewords title */
 "sync.copiedToClipboard" = "已複製到剪貼簿！";
 
@@ -2929,14 +2407,8 @@
 /* Sync enter code words */
 "sync.enterCodeWords" = "輸入代碼詞";
 
-/* Enter sync code words below */
-"sync.enterCodeWordsBelow" = "在下方輸入代碼詞";
-
 /* Sync Error message for when the sync code is expired */
 "sync.expiredError" = "這組同步代碼已過期，請產生新的同步代碼並再試一次。";
-
-/* Generic Sync Error Description */
-"sync.genericError" = "抱歉，出現錯誤";
 
 /* Grand camera access */
 "sync.grantCameraAccess" = "啟用相機";
@@ -2966,7 +2438,7 @@
 "sync.maximumDeviceReachedErrorTitle" = "裝置上限";
 
 /* New sync code button title */
-"sync.newSyncCode" = "啟動新的同步鏈接";
+"sync.newSyncCode" = "新的同步鏈";
 
 /* No internet connection alert body. */
 "sync.noConnectionBody" = "請檢查您的網絡連接並重試。";
@@ -2979,9 +2451,6 @@
 
 /* Error title for when the sync code does not have the correct amount of words */
 "sync.notEnoughWordsTitle" = "沒有足够詞語";
-
-/* Sync pair device settings section title */
-"sync.pair" = "配對";
 
 /* QR Code section title */
 "sync.qrCode" = "QR 碼";
@@ -3016,12 +2485,6 @@
 /* Title for removing other device from Sync */
 "sync.removeOtherDeviceTitle" = "從同步鏈中移除 %@？";
 
-/* Sync remove device. */
-"sync.removeThisDevice" = "移除此裝置";
-
-/* Sync remove device? */
-"sync.removeThisDeviceQuestionDesc" = "此裝置將會從同步群組中斷開連接，並且不能再接收或發送同步資料。所有現有資料將會保留在裝置中。";
-
 /* Scan sync code title */
 "sync.scan" = "掃瞄";
 
@@ -3040,20 +2503,11 @@
 /* Title for Sync Settings Toggle Header */
 "sync.settingsTitle" = "同步設定";
 
-/* Show code words instead */
-"sync.showCodeWords" = "改為顯示代碼詞";
-
 /* Switch back to camera button */
 "sync.switchBackToCameraButton" = "我將會使用我的相機......";
 
 /* Part 3 Description for Alert used action Delete Sync Account. */
 "sync.syncDeleteAccountAlertDescriptionPart3" = "一旦刪除即永久刪除，資料將無法復原。如果您決定再次使用 Sync，您將需要建立新帳戶，並逐一重新新增每部裝置。";
-
-/* Sync you browser settings across devices. */
-"sync.Syncdevices" = "裝置 & 設定";
-
-/* Sync remove device? */
-"sync.syncRemoveThisDeviceQuestion" = "移除此裝置？";
 
 /* Sync settings section title */
 "sync.syncTitle" = "同步";
@@ -3090,9 +2544,6 @@
 
 /* Word count title */
 "sync.wordCount" = "字數：%i";
-
-/* Accessibility label for action denoting closing a tab in tab list (tray) */
-"TabAccessibilityCloseActionLabel" = "關閉";
 
 /* Accessibility label for a close button that when tapped opens a new tab */
 "tabGrid.addTabAccessibilityLabel" = "新建標籤頁";
@@ -3133,14 +2584,11 @@
 /* A title shown when in private browsing mode with no tabs open */
 "tabGrid.privateBrowsingInfoTitle" = "隱私分頁";
 
-/* Accessibility label for the regular browsing option in the browsing mode picker */
-"tabGrid.privateBrowsingModeAccessibilityLabel" = "隱私瀏覽";
+/* A label in the tab tray mode switcher for private browsing mode */
+"tabGrid.privateBrowsingModeTitle" = "隱私";
 
 /* A button title which when tapped will present settings for private tabs */
 "tabGrid.privateTabsSettingsTitle" = "隱私分頁設定";
-
-/* Accessibility label for the regular browsing option in the browsing mode picker */
-"tabGrid.regularBrowsingModeAccessibilityLabel" = "定期瀏覽";
 
 /* A text label showing how many tabs the user has currently selected in edit mode. It is shown next to the number of selected tabs e.g. "Selected tabs: 4" */
 "tabGrid.selectedTabs" = "選取的分頁";
@@ -3163,26 +2611,32 @@
 /* Accessibility label for a button that when tapped presents the users history & recently closed tabs */
 "tabGrid.viewHistoryAccessibilityLabel" = "檢視記錄";
 
+/* Label for history menu item button that when tapped presents the users history & recently closed tabs */
+"tabGrid.viewHistoryMenuItemLabel" = "歷史記錄";
+
 /* Accessibility label for a button that when tapped presents the users synced tabs */
 "tabGrid.viewSyncedTabsAccessibilityLabel" = "檢視已同步分頁";
 
-/* Accessiblity hint for toggling on/off private mode */
-"TabPrivateModeToggleAccessibilityHint" = "開啟或關閉隱私模式";
-
-/* Accessibility label for toggling on/off private mode */
-"TabPrivateModeToggleAccessibilityLabel" = "隱私模式";
-
-/* Toggled OFF accessibility value */
-"TabPrivateModeToggleAccessibilityValueOff" = "關閉";
-
-/* Toggled ON accessibility value */
-"TabPrivateModeToggleAccessibilityValueOn" = "開啟";
+/* Label for synced tabs menu item that when tapped presents the users synced tabs */
+"tabGrid.viewSyncedTabsMenuItemLabel" = "同步";
 
 /* The description of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardDescription" = "建立新分頁時自動對焦地址欄";
 
 /* The title of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardTitle" = "自動打開鍵盤";
+
+/* A description next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar. Describes what gestures the user can perform and what will happen */
+"tabs.settings.enableToolbarGesturesDescription" = "在底部工具列上向左或向右滑動，即可快速切換分頁";
+
+/* A title next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar */
+"tabs.settings.enableToolbarGesturesTitle" = "啟用工具列手勢";
+
+/* The description of the toggle for user to turn on open link in quick view mode. */
+"tabs.settings.openLinkInQuickViewModeDescription" = "在預覽分頁中開啟來自 Ask Brave 和 Brave 搜尋的連結";
+
+/* The title of the toggle for user to turn on open link in quick view mode. */
+"tabs.settings.openLinkInQuickViewModeTitle" = "啟用快速檢視分頁";
 
 /* No comment provided by engineer. */
 "tabs.settings.persistentPrivateBrowsingDescription" = "關閉應用程式時保持無痕式瀏覽分頁開啟，確保無痕式瀏覽工作階段順利繼續。";
@@ -3232,9 +2686,6 @@
 /* Accessibility Label for the tab toolbar Forward button */
 "TabToolbarForwardButtonAccessibilityLabel" = "向前";
 
-/* Accessibility label for the lock icon, which is only present if the connection is secure */
-"TabToolbarLockImageAccessibilityLabel" = "安全連線";
-
 /* Accessibility Label for the browser toolbar Menu button */
 "TabToolbarMenuButtonAccessibilityLabel" = "選單";
 
@@ -3249,9 +2700,6 @@
 
 /* Accessibility label for the Reader View button */
 "TabToolbarReaderViewButtonAccessibilityLabel" = "閱讀檢視";
-
-/* Accessibility label for action adding current page to reading list. */
-"TabToolbarReaderViewButtonTitle" = "新增至閱讀清單";
 
 /* Accessibility Label for the tab toolbar Reload button */
 "TabToolbarReloadButtonAccessibilityLabel" = "重新載入";
@@ -3268,47 +2716,14 @@
 /* Accessibility Label for the tab toolbar voice search button */
 "tabToolbarVoiceSearchButtonAccessibilityLabel" = "語音搜尋";
 
-/* Accessibility label for the lock icon, which is only present if the connection is insecure */
-"TabToolbarWarningImageAccessibilityLabel" = "連線不安全";
-
-/* Accessibility label for the Tabs Tray view. */
-"TabTrayAccessibilityLabel" = "分頁列表";
-
-/* Accessibility label for the Add Tab button in the Tab Tray. */
-"TabTrayAddTabAccessibilityLabel" = "新增分頁";
-
-/* Accessibility hint for tab tray's displayed tab. */
-"TabTrayCellCloseAccessibilityHint" = "以三指左右滑動即可關閉分頁。";
-
-/* Accessibility label (used by assistive technology) notifying the user that the tab is being closed. */
-"TabTrayClosingTabAccessibilityNotificationText" = "關閉分頁中";
-
-/* Message spoken by VoiceOver to indicate that there are no tabs in the Tabs Tray */
-"TabTrayEmptyVoiceOverText" = "沒有分頁";
-
-/* Message spoken by VoiceOver saying the range of tabs that are currently visible in Tabs Tray, along with the total number of tabs. E.g. "Tabs 8 to 10 of 15" says tabs 8, 9 and 10 are visible, out of 15 tabs total. */
-"TabTrayMultiTabPositionFormatVoiceOverText" = "分頁 %1$@ 至 %2$@，共 %3$@ 個";
-
-/* Accessibility label for the New Tab button in the tab toolbar. */
-"TabTrayNewTabButtonAccessibilityLabel" = "新建標籤頁";
-
 /* Title displayed for placeholder inside Search Bar in Tab Tray */
 "TabTraySearchBarTitle" = "搜尋分頁";
-
-/* Message spoken by VoiceOver saying the position of the single currently visible tab in Tabs Tray, along with the total number of tabs. E.g. "Tab 2 of 5" says that tab 2 is visible (and is the only visible tab), out of 5 tabs total. */
-"TabTraySingleTabPositionFormatVoiceOverText" = "分頁 %1$@，共 %2$@ 個";
 
 /* No comment provided by engineer. */
 "TermsOfService" = "服務條款";
 
 /* Show Brave Browser TOS page from the Privacy section in the settings. */
 "TermsOfUse" = "使用條款";
-
-/* Text for button to share referral's QR code. */
-"themeQRCodeShareButton" = "分享...";
-
-/* Title for QR popup encouraging users to share the code with their friends. */
-"themeQRCodeShareTitle" = "與好友分享 Brave！";
 
 /* Selection to automatically color/style the user interface. */
 "ThemesAutomaticOption" = "自動";
@@ -3321,9 +2736,6 @@
 
 /* Selection to color/style the user interface with a light theme. */
 "ThemesLightOption" = "淺色";
-
-/* Name for app theme settings */
-"themesSettings" = "主題";
 
 /* No comment provided by engineer. */
 "Title" = "標題";
@@ -3454,9 +2866,6 @@
 /* A title at the top of the screen that shows a list of sources that are ranked the highest */
 "today.popularSourcesTitle" = "熱門來源";
 
-/* A button title that is placed on promoted cards */
-"today.promoted" = "推廣內容";
-
 /* Title for long press action sheet list which has item for rate / hide */
 "today.rateBraveCardActionSheetTitle" = "在 App Store 為 Brave 評分";
 
@@ -3511,14 +2920,8 @@
 /* Title of an action that allows the user to translate the current web-page to another language */
 "TranslatePage" = "翻譯頁面";
 
-/* Prompt shown before enabling provider search queries */
-"Turn on search suggestions?" = "開啟搜尋建議？";
-
 /* No comment provided by engineer. */
 "UnlockButtonTitle" = "解鎖";
-
-/* Error message if list of Payment Instruments doesn't include BAT */
-"unsupportedInstrumentMessage" = "不支援的付款方式";
 
 /* Bookmark URL */
 "URL" = "網址";
@@ -3528,21 +2931,6 @@
 
 /* Setting title for option to automatically redirect a url to another url */
 "urlRedirectsSettings" = "網站重新導向";
-
-/* Error message if the payment workflow is canceled by the user */
-"userCancelledMessage" = "用戶已取消";
-
-/* Setting to allow user in non-english locale to use adblock rules specifc to their language */
-"UseRegionalAdblock" = "使用區域性廣告封鎖程式";
-
-/* No comment provided by engineer. */
-"UserWalletCloseButtonTitle" = "關閉";
-
-/* No comment provided by engineer. */
-"UserWalletGenericErrorMessage" = "登入您的 Uphold 帳戶時出現問題。請再試一次。";
-
-/* No comment provided by engineer. */
-"UserWalletGenericErrorTitle" = "抱歉，出現錯誤";
 
 /* Message for error alert when a VCard contact file cannot be parsed or opened */
 "VCard.unableToOpenContactErrorMessage" = "無法讀取聯絡人檔案。該檔案可能已損壞或格式不受支援。";
@@ -3607,9 +2995,6 @@
 /* Title of the settings for widgets part */
 "widgets.widgetTitle" = "小工具";
 
-/* Abbreviation for 'Year', use full word' Yeara' if this word can't be shortened in your language */
-"yearAbbreviation" = "年";
-
 /* For search suggestions prompt. This string should be short so it fits nicely on the prompt row. */
 "Yes" = "是";
 
@@ -3619,20 +3004,11 @@
 /* History tableview section header */
 "Yesterday" = "昨天";
 
-/* Setting to enable high quality youtube videos */
-"YoutubeMediaQuality" = "啟用高畫質 YouTube 影片";
-
-/* Description of setting to enable high quality youtube videos */
-"YoutubeMediaQualityDetails" = "啟用此實驗性功能將以可用的最高畫質播放影片，並將使用額外的數據流量。";
-
 /* Setting that disables highest quality video playback */
 "YoutubeMediaQualityOff" = "關閉";
 
 /* Setting that enables high quality playback always */
 "YoutubeMediaQualityOn" = "開啟";
-
-/* Title for youtube playback quality settings */
-"YoutubeMediaQualitySettingsTitle" = "YouTube 播放品質";
 
 /* Setting that enables high quality playback on wifi only */
 "YoutubeMediaQualityWifi" = "允許透過 Wi-Fi";

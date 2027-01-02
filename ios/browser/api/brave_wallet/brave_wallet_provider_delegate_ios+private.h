@@ -29,24 +29,17 @@ class BraveWalletProviderDelegateBridge
   bool IsTabVisible() override;
   void ShowPanel(const url::Origin& origin) override;
   void WalletInteractionDetected() override;
-  void ShowWalletOnboarding(const url::Origin& origin) override;
   void ShowWalletBackup() override;
   void UnlockWallet() override;
   void ShowAccountCreation(mojom::CoinType type,
                            const url::Origin& origin) override;
-  void RequestPermissions(mojom::CoinType type,
-                          const std::vector<std::string>& accounts,
+  void RequestPermissions(const std::vector<mojom::AccountIdPtr>& accounts,
                           const url::Origin& origin,
                           RequestPermissionsCallback) override;
-  bool IsAccountAllowed(mojom::CoinType type,
-                        const std::string& account) override;
-  std::optional<std::vector<std::string>> GetAllowedAccounts(
-      mojom::CoinType type,
-      const std::vector<std::string>& accounts) override;
+  bool IsAccountAllowed(const mojom::AccountIdPtr& account) override;
+  std::vector<mojom::AccountIdPtr> GetAllowedAccounts(
+      const std::vector<mojom::AccountIdPtr>& accounts) override;
   bool IsPermissionDenied(mojom::CoinType type) override;
-  void AddSolanaConnectedAccount(const std::string& account) override;
-  void RemoveSolanaConnectedAccount(const std::string& account) override;
-  bool IsSolanaAccountConnected(const std::string& account) override;
 };
 
 }  // namespace brave_wallet

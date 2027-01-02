@@ -5,8 +5,8 @@
 
 #include "brave/browser/ui/views/side_panel/side_panel_utils.h"
 
+#include "brave/browser/ui/views/brave_layout_provider.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
-#include "brave/common/pref_names.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/views/side_panel/side_panel.h"
 #include "chrome/common/pref_names.h"
@@ -14,29 +14,23 @@
 #include "ui/views/layout/layout_provider.h"
 #include "ui/views/view.h"
 
-using views::ShapeContextTokensOverride::kRoundedCornersBorderRadius;
-using views::ShapeContextTokensOverride::
-    kRoundedCornersBorderRadiusAtWindowCorner;
 
 namespace brave {
 
 bool ShouldShowSidePanelHeader(SidePanelEntryId id) {
   return id == SidePanelEntryId::kReadingList ||
-         id == SidePanelEntryId::kBookmarks;
+         id == SidePanelEntryId::kBookmarks ||
+         id == SidePanelEntryId::kReadAnything;
 }
 
-gfx::RoundedCornersF GetPanelContentsRoundedCorners(BrowserView* browser_view) {
+gfx::RoundedCornersF GetPanelContentsRoundedCorners(
+    BrowserView* browser_view,
+    bool flatten_top_for_header) {
   auto* brave_browser_view = BraveBrowserView::From(browser_view);
   CHECK(brave_browser_view);
   auto* prefs = brave_browser_view->GetProfile()->GetPrefs();
   const bool has_header =
       browser_view->side_panel()->GetHeaderView<views::View>() != nullptr;
-
-  // When Brave's rounded corners are off, the panel has no rounded border, so
-  // the content shouldn't be rounded either.
-  if (!prefs->GetBoolean(kWebViewRoundedCorners)) {
-    return gfx::RoundedCornersF();
-  }
 
   auto* layout_provider = views::LayoutProvider::Get();
   gfx::RoundedCornersF rounded_corners(
@@ -44,7 +38,7 @@ gfx::RoundedCornersF GetPanelContentsRoundedCorners(BrowserView* browser_view) {
 
   // When a Brave header is attached it paints the rounded top, so flatten the
   // content's top corners to avoid double-rounding.
-  if (has_header) {
+  if (has_header && flatten_top_for_header) {
     rounded_corners.set_upper_left(0);
     rounded_corners.set_upper_right(0);
   }

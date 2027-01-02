@@ -8,12 +8,13 @@
 #include "base/functional/bind.h"
 #include "base/location.h"
 #include "base/time/time.h"
+#include "brave/components/brave_ads/core/internal/account/confirmations/queue/confirmation_queue_database_util.h"
 #include "brave/components/brave_ads/core/internal/account/deposits/deposits_database_util.h"
 #include "brave/components/brave_ads/core/internal/account/transactions/transactions_database_util.h"
 #include "brave/components/brave_ads/core/internal/ads_client/ads_client_util.h"
 #include "brave/components/brave_ads/core/internal/common/logging_util.h"
 #include "brave/components/brave_ads/core/internal/common/time/time_formatting_util.h"
-#include "brave/components/brave_ads/core/internal/creatives/conversions/creative_set_conversion_database_util.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_database_util.h"
 #include "brave/components/brave_ads/core/internal/database/database_manager.h"
 #include "brave/components/brave_ads/core/internal/history/ad_history_database_util.h"
 #include "brave/components/brave_ads/core/internal/prefs/pref_path_util.h"
@@ -41,7 +42,7 @@ void MaybePurgeNewTabPageAdEvents() {
     return;
   }
 
-  if (!UserHasOptedInToNewTabPageAds()) {
+  if (!IsNewTabPageAdsEnabled()) {
     PurgeAdEventsForType(mojom::AdType::kNewTabPageAd);
   }
 }
@@ -69,7 +70,8 @@ void Maintenance::RepeatedlyScheduleAfter(base::TimeDelta after) {
 void Maintenance::RepeatedlyScheduleAfterCallback() {
   PurgeExpiredAdEvents();
   PurgeExpiredAdHistory();
-  PurgeExpiredCreativeSetConversions();
+  PurgeExpiredCampaignConversions();
+  PurgeExpiredConfirmationQueueItems();
   PurgeExpiredDeposits();
   PurgeExpiredTransactions();
 
@@ -77,7 +79,7 @@ void Maintenance::RepeatedlyScheduleAfterCallback() {
 }
 
 void Maintenance::OnNotifyPrefDidChange(const std::string& path) {
-  if (DoesMatchUserHasOptedInToNewTabPageAdsPrefPath(path)) {
+  if (DoesMatchNewTabPageAdsEnabledPrefPath(path)) {
     MaybePurgeNewTabPageAdEvents();
   }
 }

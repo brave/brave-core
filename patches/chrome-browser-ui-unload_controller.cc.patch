@@ -1,0 +1,69 @@
+diff --git a/chrome/browser/ui/unload_controller.cc b/chrome/browser/ui/unload_controller.cc
+index e359e9cc62b7ed934bb44b4c7fe7aeec0b799e12..d7219826e66a3cb862805ebf924531079dd98e1a 100644
+--- a/chrome/browser/ui/unload_controller.cc
++++ b/chrome/browser/ui/unload_controller.cc
+@@ -82,6 +82,10 @@ std::pair<bool, bool> IsLastWindow(const BrowserWindowInterface* browser) {
+           return true;
+         }
+ 
++        if (IsWindowPutAwayByWorkspaces(other_browser)) {
++          return true;
++        }
++
+         last_window = false;
+ 
+         if (other_browser->GetProfile() == browser->GetProfile()) {
+@@ -183,6 +187,7 @@ void UnloadController::OnWindowClosing() {
+   if (!HandleBeforeClose()) {
+     return;
+   }
++  sidebar::MaybeCloseWebPanelForShutdown(browser_);
+ 
+   // Don't use GetForProfileIfExisting here, we want to force creation of the
+   // session service so that user can restore what was open.
+@@ -209,6 +214,9 @@ void UnloadController::OnWindowClosing() {
+   if (tab_restore_service && notify_restore_service) {
+     tab_restore_service->BrowserClosing(BrowserLiveTabContext::From(browser_));
+   }
++  if (MaybeHandleSharedPinnedTabsClosing(browser_)) {
++    return;
++  }
+ 
+   if (!browser_->GetTabStripModel()->empty()) {
+     // Closing all the tabs results in eventually calling back to
+@@ -531,6 +539,7 @@ UnloadController::GetBrowserClosingStatus() const {
+ bool UnloadController::RunBeforeUnloadForShutdown(
+     bool skip_beforeunload,
+     const base::RepeatingCallback<void(bool)>& on_close_confirmed) {
++  confirmed_to_close_ = true;
+   cancel_download_confirmation_state_ =
+       CancelDownloadConfirmationState::kResponseReceived;
+   // The devtools browser gets its beforeunload events as the results of
+@@ -554,6 +563,7 @@ bool UnloadController::RunBeforeUnloadForShutdown(
+ }
+ 
+ void UnloadController::ResetBeforeUnloadForShutdown() {
++  confirmed_to_close_ = false;
+   cancel_download_confirmation_state_ =
+       CancelDownloadConfirmationState::kNotPrompted;
+   if (state_ != State::kRunningBeforeUnloadForShutdown &&
+@@ -686,6 +696,9 @@ void UnloadController::OnTabStripModelChanged(
+ }
+ 
+ void UnloadController::TabStripEmpty() {
++  if (!browser_->GetProfile()->GetPrefs()->GetBoolean(brave_tabs::kEnableClosingLastTab)) {
++    return;
++  }
+   // Set state_ here, so that extensions, etc, do not attempt to add tabs to the
+   // browser before it closes.
+   if (state_ == State::kIdle) {
+@@ -1189,6 +1202,9 @@ void UnloadController::InProgressDownloadResponse(bool cancel_downloads) {
+ }
+ 
+ void UnloadController::FinishWarnBeforeClosing(WarnBeforeClosingResult result) {
++  if (result == WarnBeforeClosingResult::kDoNotClose) {
++    confirmed_to_close_ = false;
++  }
+   switch (result) {
+     case WarnBeforeClosingResult::kOkToClose:
+       chrome::CloseWindow(browser_);

@@ -3,9 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import Favicon
 import Shared
-import Storage
 import UIKit
 import Web
 import WebKit
@@ -31,8 +31,9 @@ extension BrowserViewController {
   /// - Parameter webView: webview triggered open seach engine
   @discardableResult
   func evaluateWebsiteSupportOpenSearchEngine(in tab: some TabState) -> Bool {
+    guard !FeatureList.kUseChromiumSearchEngines.enabled else { return false }
     if let openSearchMetaData = tab.pageMetadataHelper?.metadata?.search,
-      let url = tab.visibleURL,
+      let url = tab.lastCommittedURL,
       url.isSecureWebPage()
     {
       return updateAddOpenSearchEngine(
@@ -133,6 +134,8 @@ extension BrowserViewController {
   }
 
   @objc func addCustomSearchEngineForFocusedElement() {
+    guard !FeatureList.kUseChromiumSearchEngines.enabled else { return }
+
     guard var reference = openSearchEngine?.reference,
       let title = openSearchEngine?.title,
       var url = URL(string: reference)
@@ -142,8 +145,8 @@ extension BrowserViewController {
       return
     }
 
-    guard let scheme = tabManager.selectedTab?.visibleURL?.scheme,
-      let host = tabManager.selectedTab?.visibleURL?.host
+    guard let scheme = tabManager.selectedTab?.lastCommittedURL?.scheme,
+      let host = tabManager.selectedTab?.lastCommittedURL?.host
     else {
       Logger.module.error("Selected Tab doesn't have URL")
       return

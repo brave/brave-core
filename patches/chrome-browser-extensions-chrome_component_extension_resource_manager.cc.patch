@@ -1,12 +1,58 @@
 diff --git a/chrome/browser/extensions/chrome_component_extension_resource_manager.cc b/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
-index a5ccd45f787612c22eb8c04fd167b9d464bb96d9..b6b1c7ee49882633964bf62ffeac70368d1760ab 100644
+index 2f5f748741ce0c0359f7a2197325e42456ea3f3c..d1314f600b1a453d5c8a15ab643f1916b4b842fa 100644
 --- a/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
 +++ b/chrome/browser/extensions/chrome_component_extension_resource_manager.cc
-@@ -164,6 +164,7 @@ ChromeComponentExtensionResourceManager::Data::Data() {
+@@ -12,6 +12,7 @@
+ #include "base/files/file_path.h"
+ #include "base/path_service.h"
+ #include "base/values.h"
++#include "build/android_buildflags.h"
+ #include "build/build_config.h"
+ #include "build/chromeos_buildflags.h"
+ #include "chrome/common/chrome_features.h"
+@@ -60,6 +61,11 @@
+ #include "chrome/browser/indigo/indigo_extension_utils.h"
+ #endif  // !BUILDFLAG(IS_ANDROID)
+ 
++#if BUILDFLAG(ENABLE_EXTENSIONS)
++#include "brave/components/brave_extension/grit/brave_extension_generated_map.h"
++#include "brave/components/brave_extension/grit/brave_extension_resources_map.h"
++#endif  // BUILDFLAG(ENABLE_EXTENSIONS)
++
+ static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
+ 
+ namespace extensions {
+@@ -108,6 +114,8 @@ class ChromeComponentExtensionResourceManager::Data {
+ };
+ 
+ ChromeComponentExtensionResourceManager::Data::Data() {
++  [&]() -> void {
++#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
+   static const webui::ResourcePath kExtraComponentExtensionResources[] = {
+ #if BUILDFLAG(IS_CHROMEOS)
+     {"web_store/webstore_icon_128.png", IDR_WEBSTORE_APP_ICON_128},
+@@ -122,9 +130,12 @@ ChromeComponentExtensionResourceManager::Data::Data() {
+     {"chrome_app/chrome_app_icon_192.png", IDR_CHROME_APP_ICON_192},
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+   };
++#endif  // !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
+ 
+   AddComponentResourceEntries(kComponentExtensionResources);
++#if !BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_DESKTOP_ANDROID)
+   AddComponentResourceEntries(kExtraComponentExtensionResources);
++#endif
+   if (base::FeatureList::IsEnabled(
+           omnibox::kAimEligibilityComponentExtension)) {
+     AddComponentResourceEntries(kAimEligibilityExtensionResources);
+@@ -204,6 +215,11 @@ ChromeComponentExtensionResourceManager::Data::Data() {
          std::move(pdf_viewer_replacements);
    }
  #endif
-+  BRAVE_CHROME_COMPONENT_EXTENSION_RESOURCE_MANAGER_DATA_DATA
++  }();
++  #if BUILDFLAG(ENABLE_EXTENSIONS)
++  AddComponentResourceEntries(kBraveExtension);
++  AddComponentResourceEntries(kBraveExtensionGenerated);
++  #endif
  }
  
  void ChromeComponentExtensionResourceManager::Data::AddComponentResourceEntries(

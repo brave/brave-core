@@ -1,12 +1,21 @@
 diff --git a/net/proxy_resolution/configured_proxy_resolution_service.cc b/net/proxy_resolution/configured_proxy_resolution_service.cc
-index b2451fa810f677b7c6c4dde8cee678fc5b915f0a..483ba25897895a767f18b29cecb33cf8f26cdaa7 100644
+index d1f353024cd6fccb3be9f017630b8ac97869e09d..79a0a02bfc96536d3c8419075b04bd2a3b4269f5 100644
 --- a/net/proxy_resolution/configured_proxy_resolution_service.cc
 +++ b/net/proxy_resolution/configured_proxy_resolution_service.cc
-@@ -1005,6 +1005,7 @@ int ConfiguredProxyResolutionService::ResolveProxy(
-   // using a direct connection for example).
-   int rv = TryToCompleteSynchronously(url, /*bypass_override_rules=*/false,
-                                       net_log, result);
-+  BRAVE_CONFIGURED_PROXY_RESOLUTION_SERVICE_RESOLVE_PROXY
-   if (rv != ERR_IO_PENDING) {
-     rv = DidFinishResolvingProxy(url, network_anonymization_key, method, result,
-                                  rv, net_log);
+@@ -1174,6 +1174,7 @@ int ConfiguredProxyResolutionService::TryResolveSynchronously(
+ }
+ 
+ ConfiguredProxyResolutionService::~ConfiguredProxyResolutionService() {
++  ProxyConfigServiceTor::ClearProxyAuthorization(this);
+   DCHECK_CALLED_ON_VALID_THREAD(thread_checker_);
+   in_destruction_ = true;
+   MaybeEndDynamicRoutingPause();
+@@ -1364,6 +1365,8 @@ int ConfiguredProxyResolutionService::ProcessResolutionResult(
+     ProxyInfo* result,
+     int result_code,
+     const NetLogWithSource& net_log) {
++  MaybeSetTorCircuitIsolation(result_code, config_, url,
++                              network_anonymization_key, result, this);
+   DCHECK_CALLED_ON_VALID_THREAD(thread_checker_);
+   const bool using_system_proxy_resolver =
+       config_ && ShouldUseSystemProxyResolver(config_->value());

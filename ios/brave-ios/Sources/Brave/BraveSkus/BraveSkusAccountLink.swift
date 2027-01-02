@@ -3,7 +3,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-import AIChat
 import BraveStore
 import Foundation
 import Preferences
@@ -75,7 +74,7 @@ class BraveSkusAccountLink {
     product: BraveStoreProduct
   ) async -> Bool {
     // The WebView has no URL so do nothing
-    guard let url = tab.visibleURL else {
+    guard let url = tab.lastCommittedURL else {
       return false
     }
 

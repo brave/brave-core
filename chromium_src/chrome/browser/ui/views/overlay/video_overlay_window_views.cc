@@ -5,8 +5,4 @@
 
 #include "brave/browser/ui/views/overlay/brave_video_overlay_window_views.h"
 
-#define BRAVE_UPDATE_MAX_SIZE max_size_ = work_area.size();
-
 #include <chrome/browser/ui/views/overlay/video_overlay_window_views.cc>
-
-#undef BRAVE_UPDATE_MAX_SIZE

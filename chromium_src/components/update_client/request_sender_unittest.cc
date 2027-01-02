@@ -12,7 +12,7 @@ namespace update_client {
 
 class RequestSenderTest;
 
-TEST_F(RequestSenderTest, UsesBraveCUPKey) {
+TEST_P(RequestSenderTest, UsesBraveCUPKey) {
   EXPECT_TRUE(post_interceptor_->ExpectRequest(
       std::make_unique<PartialMatch>("test"),
       GetTestFilePath("updatecheck_reply_1.json")));
@@ -26,14 +26,39 @@ TEST_F(RequestSenderTest, UsesBraveCUPKey) {
                      base::Unretained(this)));
   RunThreads();
 
-  EXPECT_EQ(1, post_interceptor_->GetHitCount())
+  ASSERT_EQ(1, post_interceptor_->GetHitCount())
       << post_interceptor_->GetRequestsAsString();
-  GURL request_url = std::get<2>(post_interceptor_->GetRequests()[0]);
+
   // It's hard to check the key contents. But it is easy to check the key
   // version. Ours differs from upstream. So we can use this as a proxy check
   // that our key is indeed being used.
-  EXPECT_NE(request_url.query().find("cup2key=1:"), std::string::npos)
-      << request_url.query();
+  const std::string query(
+      std::get<2>(post_interceptor_->GetRequests()[0]).query());
+  EXPECT_TRUE(base::StartsWith(query, "cup2key=ML-DSA-44-1:")) << query;
+}
+
+// This is our replacement for the disabled upstream `CupKeySelection` test. No
+// matter what key upstream's `kPqcCupSigning` flag would have selected,
+// `RequestSender` always signs with Brave's own key.
+TEST_P(RequestSenderTest, BraveKeyIgnoresPqcCupSigningFlag) {
+  EXPECT_TRUE(post_interceptor_->ExpectRequest(
+      std::make_unique<PartialMatch>("test"),
+      GetTestFilePath("updatecheck_reply_1.json")));
+
+  const std::vector<GURL> urls = {GURL(kUrl1)};
+  request_sender_ =
+      base::MakeRefCounted<RequestSender>(config_->GetNetworkFetcherFactory());
+  request_sender_->Send(
+      urls, {}, "test", true,
+      base::BindOnce(&RequestSenderTest::RequestSenderComplete,
+                     base::Unretained(this)));
+  RunThreads();
+
+  ASSERT_EQ(1, post_interceptor_->GetHitCount())
+      << post_interceptor_->GetRequestsAsString();
+  const std::string query(
+      std::get<2>(post_interceptor_->GetRequests()[0]).query());
+  EXPECT_TRUE(base::StartsWith(query, "cup2key=ML-DSA-44-1:")) << query;
 }
 
 }  // namespace update_client

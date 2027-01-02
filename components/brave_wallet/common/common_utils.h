@@ -12,31 +12,34 @@
 #include <string_view>
 #include <vector>
 
-#include "base/containers/to_vector.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "url/gurl.h"
+#include "url/origin.h"
 
 static_assert(BUILDFLAG(ENABLE_BRAVE_WALLET));
 
 namespace brave_wallet {
 
+bool IsFilecoinLedgerEnabled();
 bool IsBitcoinEnabled();
 bool IsBitcoinImportEnabled();
 bool IsBitcoinLedgerEnabled();
 bool IsZCashEnabled();
 bool IsPolkadotEnabled();
+bool IsPolkadotDAppSupportEnabled();
 bool IsCardanoEnabled();
 bool IsCardanoDAppSupportEnabled();
 bool IsZCashShieldedTransactionsEnabled();
+bool IsZCashIronwoodEnabled();
 bool IsAnkrBalancesEnabled();
 bool IsTransactionSimulationsEnabled();
 bool IsAccountHidingEnabled();
 bool IsWalletDebugEnabled();
-#if BUILDFLAG(IS_IOS)
-bool IsWalletWebUIEnabled();
-#endif
+bool IsMojoForLedgerEnabled();
+bool IsSnapFeatureEnabled();
+bool IsCardStackUiEnabled();
 
 bool IsEthereumKeyring(mojom::KeyringId keyring_id);
 bool IsEthereumAccount(const mojom::AccountIdPtr& account_id);
@@ -81,6 +84,7 @@ std::string GetNetworkForCardanoAccount(const mojom::AccountIdPtr& account_id);
 
 bool IsPolkadotKeyring(mojom::KeyringId keyring_id);
 bool IsPolkadotImportKeyring(mojom::KeyringId keyring_id);
+bool IsPolkadotAccount(const mojom::AccountIdPtr& account_id);
 std::vector<mojom::KeyringId> GetPolkadotKeyrings();
 bool IsPolkadotRelayNetwork(std::string_view network_id);
 
@@ -119,10 +123,8 @@ mojom::AccountIdPtr MakeIndexBasedAccountId(mojom::CoinType coin,
 
 bool IsHTTPSOrLocalhostURL(const std::string& url);
 
-template <typename T>
-std::vector<T> CloneVector(const std::vector<T>& v) {
-  return base::ToVector(v, &T::Clone);
-}
+// True for non-opaque http/https origins.
+bool IsValidDappOrigin(const url::Origin& origin);
 
 }  // namespace brave_wallet
 

@@ -1,12 +1,12 @@
 diff --git a/build/config/BUILDCONFIG.gn b/build/config/BUILDCONFIG.gn
-index 12595c1e366781b9a3da1973376d72005ea11d15..5bad523cc2ec016d7f55bb11383282fcf8788c96 100644
+index 4e1a4d6bb7fa8238729a159823d48a4db0269c75..b59e866214e6227689622eb1332115498860f1ac 100644
 --- a/build/config/BUILDCONFIG.gn
 +++ b/build/config/BUILDCONFIG.gn
-@@ -353,6 +353,7 @@ is_posix = !is_win && !is_fuchsia
+@@ -392,6 +392,7 @@ default_compiler_configs = [
+   "//build/config/sanitizers:default_sanitizer_flags",
+   "//build/config:feature_flags",
+ ]
++default_compiler_configs += [ "//brave/build:compiler" ]
  
- # Holds all configs used for running the compiler.
- default_compiler_configs = [
-+  "//brave/build:compiler",
-   "//build/config/compiler/pgo:default_pgo_flags",
-   "//build/config/compiler:afdo",
-   "//build/config/compiler:afdo_optimize_size",
+ if (is_win) {
+   default_compiler_configs += [

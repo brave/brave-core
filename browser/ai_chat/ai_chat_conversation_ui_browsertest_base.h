@@ -19,8 +19,9 @@
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "content/public/browser/render_frame_host.h"
+#include "content/public/test/browser_test_utils.h"
 
-class Browser;
+class BrowserWindowInterface;
 
 namespace ai_chat {
 
@@ -51,8 +52,9 @@ class AIChatConversationUIBrowserTestBase : public InProcessBrowserTest {
 
  protected:
   // Navigates to the conversation's WebUI
-  void NavigateToConversationUI(const std::string& conversation_uuid,
-                                Browser* target_browser = nullptr);
+  void NavigateToConversationUI(
+      const std::string& conversation_uuid,
+      BrowserWindowInterface* target_browser = nullptr);
 
   // Gets the conversation entries iframe render frame host
   content::RenderFrameHost* GetConversationEntriesFrame();
@@ -85,6 +87,15 @@ class AIChatConversationUIBrowserTestBase : public InProcessBrowserTest {
                          content::RenderFrameHost* frame = nullptr,
                          base::Location location = base::Location::Current());
 
+  // Helper to check that an element with a specific data-testid in the
+  // conversation entries frame has the background colour of the CSS custom
+  // property `color_variable`, such as a Nala colour token. Waits up to 10
+  // seconds for it to match.
+  bool VerifyConversationFrameElementBackground(
+      const std::string& test_id,
+      const std::string& color_variable,
+      base::Location location = base::Location::Current());
+
   // Helper to click an element with a specific data-testid
   bool ClickElement(const std::string& test_id,
                     content::RenderFrameHost* frame = nullptr);
@@ -110,6 +121,12 @@ class AIChatConversationUIBrowserTestBase : public InProcessBrowserTest {
   // Create mock tool use event
   mojom::ToolUseEventPtr CreateToolUseEvent(const std::string& tool_name,
                                             const std::string& tool_id);
+
+  // Options for the content::EvalJs calls the element helpers above make.
+  // Fixtures that assert on user activation must set
+  // EXECUTE_SCRIPT_NO_USER_GESTURE: EvalJs otherwise hands the frame a
+  // transient activation that outlives the call.
+  int eval_js_options_ = content::EXECUTE_SCRIPT_DEFAULT_OPTIONS;
 
   raw_ptr<content::RenderFrameHost> conversation_rfh_ = nullptr;
   raw_ptr<AIChatService> service_ = nullptr;

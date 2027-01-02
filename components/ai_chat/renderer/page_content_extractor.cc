@@ -18,7 +18,6 @@
 #include "base/logging.h"
 #include "base/strings/string_util.h"
 #include "base/time/time.h"
-#include "base/unguessable_token.h"
 #include "base/values.h"
 #include "brave/components/ai_chat/core/common/mojom/page_content_extractor.mojom.h"
 #include "brave/components/ai_chat/core/common/utils.h"
@@ -29,6 +28,7 @@
 #include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/struct_ptr.h"
+#include "third_party/blink/public/common/tokens/tokens.h"
 #include "third_party/blink/public/platform/web_string.h"
 #include "third_party/blink/public/web/web_document.h"
 #include "third_party/blink/public/web/web_element.h"
@@ -107,6 +107,7 @@ PageContentExtractor::PageContentExtractor(
     int32_t isolated_world_id)
     : content::RenderFrameObserver(render_frame),
       RenderFrameObserverTracker<PageContentExtractor>(render_frame),
+      blink::WebLocalFrameObserver(render_frame->GetWebFrame()),
       global_world_id_(global_world_id),
       isolated_world_id_(isolated_world_id),
       weak_ptr_factory_(this) {
@@ -165,7 +166,8 @@ void PageContentExtractor::ExtractPageContent(
           blink::mojom::LoadEventBlockingOption::kDoNotBlock,
           std::move(script_callback), blink::BackForwardCacheAware::kAllow,
           blink::mojom::WantResultOption::kWantResult,
-          blink::mojom::PromiseResultOption::kAwait);
+          blink::mojom::PromiseResultOption::kAwait,
+          /*script_injector_id=*/blink::WebString());
       return;
     } else if (kVideoTrackHosts.contains(host)) {
       VLOG(1) << "Video track transcript type";
@@ -188,7 +190,8 @@ void PageContentExtractor::ExtractPageContent(
           blink::mojom::LoadEventBlockingOption::kDoNotBlock,
           std::move(script_callback), blink::BackForwardCacheAware::kAllow,
           blink::mojom::WantResultOption::kWantResult,
-          blink::mojom::PromiseResultOption::kAwait);
+          blink::mojom::PromiseResultOption::kAwait,
+          /*script_injector_id=*/blink::WebString());
       return;
     }
   }
@@ -203,8 +206,7 @@ void PageContentExtractor::ExtractPageContent(
 void PageContentExtractor::BindReceiver(
     mojo::PendingReceiver<mojom::PageContentExtractor> receiver) {
   VLOG(1) << "AIChat PageContentExtractor handler bound.";
-  receiver_.reset();
-  receiver_.Bind(std::move(receiver));
+  receivers_.Add(this, std::move(receiver));
 }
 
 void PageContentExtractor::OnDistillResult(
@@ -353,8 +355,8 @@ void PageContentExtractor::ExecuteContentTool(
   // mojo reply is still sent with nullopt.
   auto wrapped = mojo::WrapCallbackWithDefaultInvokeIfNotRun(
       std::move(callback), std::optional<std::string>(std::nullopt));
-  document.ExecuteScriptTool(
-      base::UnguessableToken::Create(), blink::WebString::FromUtf8(name),
+  document.ExecuteScriptToolByName(
+      blink::ToolInvocationToken(), blink::WebString::FromUtf8(name),
       blink::WebString::FromUtf8(input_json),
       base::BindOnce(
           [](mojom::PageContentExtractor::ExecuteContentToolCallback cb,
@@ -368,6 +370,29 @@ void PageContentExtractor::ExecuteContentTool(
             }
           },
           std::move(wrapped)));
+}
+
+void PageContentExtractor::SetContentToolsListener(
+    mojo::PendingRemote<mojom::ContentToolsListener> listener) {
+  content_tools_listener_.reset();
+  if (!listener) {
+    return;
+  }
+  content_tools_listener_.Bind(std::move(listener));
+  content_tools_listener_.reset_on_disconnect();
+
+  // Report tools registered before the subscription was established.
+  content_tools_listener_->OnContentToolsChanged();
+}
+
+void PageContentExtractor::OnScriptToolsChanged() {
+  if (content_tools_listener_) {
+    content_tools_listener_->OnContentToolsChanged();
+  }
+}
+
+void PageContentExtractor::OnFrameDetached() {
+  // Teardown is driven by RenderFrameObserver::OnDestruct().
 }
 
 void PageContentExtractor::GetSearchSummarizerKey(

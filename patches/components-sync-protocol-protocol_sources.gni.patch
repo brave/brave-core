@@ -1,9 +1,18 @@
 diff --git a/components/sync/protocol/protocol_sources.gni b/components/sync/protocol/protocol_sources.gni
-index d0ea064a23b8d9e41f8d89e4f388c267f75a15ad..9811e982a5bf58b4abb1f3e5c4cdc7582b44abd9 100644
+index 332e85397dcebcc8145627501c32dc7acbd9d076..bb57b2de97f2df382d0d2da46fccdc1e1329ace3 100644
 --- a/components/sync/protocol/protocol_sources.gni
 +++ b/components/sync/protocol/protocol_sources.gni
-@@ -94,3 +94,4 @@ sync_protocol_sources = [
+@@ -2,6 +2,8 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/components/sync/protocol/protocol_sources.gni")
++
+ sync_protocol_sources = [
+   "account_setting_specifics.proto",
+   "agile_encryption_keys.proto",
+@@ -100,3 +102,4 @@ sync_protocol_sources = [
    "wifi_configuration_specifics.proto",
    "workspace_desk_specifics.proto",
  ]
-+import("//brave/components/sync/protocol/protocol_sources.gni") sync_protocol_sources += brave_sync_protocol_sources
++sync_protocol_sources += brave_sync_protocol_sources

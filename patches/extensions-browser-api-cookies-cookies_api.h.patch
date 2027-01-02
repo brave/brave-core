@@ -1,0 +1,20 @@
+diff --git a/extensions/browser/api/cookies/cookies_api.h b/extensions/browser/api/cookies/cookies_api.h
+index dea0ea746a0014c5cd0010a12bbd026da2c48a06..7d7c20ccc4216aefecacbf047f93d9c20a5d5884 100644
+--- a/extensions/browser/api/cookies/cookies_api.h
++++ b/extensions/browser/api/cookies/cookies_api.h
+@@ -51,6 +51,7 @@ class CookiesEventRouter : public BrowserContextLifetimeObserver {
+       content::BrowserContext& off_the_record_context) override;
+ 
+  private:
++  friend struct OnCookieChangeExposeForTesting;
+   FRIEND_TEST_ALL_PREFIXES(ExtensionApiTest, OTRReceiverMojoConnectionError);
+ 
+   // This helper class connects to the CookieMonster over Mojo, and relays Mojo
+@@ -262,6 +263,7 @@ class CookiesAPI : public BrowserContextKeyedAPI, public EventRouter::Observer {
+   }
+ 
+  private:
++  friend struct OnCookieChangeExposeForTesting;
+   friend class BrowserContextKeyedAPIFactory<CookiesAPI>;
+ 
+   raw_ptr<content::BrowserContext> browser_context_;

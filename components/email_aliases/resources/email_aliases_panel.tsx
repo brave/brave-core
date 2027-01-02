@@ -6,7 +6,8 @@
 import { createRoot } from 'react-dom/client'
 import * as React from 'react'
 import { StyleSheetManager } from 'styled-components'
-import { setIconBasePath } from '@brave/leo/react/icon'
+import { shouldForwardProp } from '$web-common/StyledComponentsProvider'
+import { setIconBasePath } from '@brave/nala/react/icon'
 import {
   EmailAliasModal,
   EmailAliasModalResultType,
@@ -19,25 +20,31 @@ import {
   EmailAliasesService,
   EmailAliasesPanelHandlerInterface,
   EmailAliasesPanelHandler,
-  MAX_ALIASES,
-} from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
-import { useEmailAliases } from './content/use_email_aliases'
+} from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
+import {
+  useEmailAliases,
+  useBraveAccountState,
+  getLoggedInEmail,
+  isAccountLoggedIn,
+} from './content/use_email_aliases'
 
 export const EmailAliasesPanelConnected = ({
+  authEmail,
   emailAliasesService,
   emailAliasesPanelHandler,
   bindObserver,
 }: {
+  authEmail: string
   emailAliasesService: EmailAliasesServiceInterface
   emailAliasesPanelHandler: EmailAliasesPanelHandlerInterface
   bindObserver: (observer: EmailAliasesServiceObserverInterface) => () => void
 }) => {
-  const { authState, aliasesUpdate } = useEmailAliases(bindObserver)
+  const { aliasesUpdate, accountInfo } = useEmailAliases(bindObserver)
   const aliases = aliasesUpdate.error ? [] : (aliasesUpdate.aliases ?? [])
   return (
     <EmailAliasModal
       aliases={aliases}
-      aliasLimit={MAX_ALIASES}
+      aliasLimit={accountInfo.maxAliasesCount}
       onReturnToMain={(action: EmailAliasModalResult) => {
         switch (action.type) {
           case EmailAliasModalResultType.Cancelled:
@@ -52,9 +59,32 @@ export const EmailAliasesPanelConnected = ({
         }
       }}
       editing={false}
-      mainEmail={authState.email}
+      mainEmail={authEmail}
       emailAliasesService={emailAliasesService}
       bubble
+    />
+  )
+}
+
+export const EmailAliasesPanel = ({
+  emailAliasesService,
+  emailAliasesPanelHandler,
+  bindObserver,
+}: {
+  emailAliasesService: EmailAliasesServiceInterface
+  emailAliasesPanelHandler: EmailAliasesPanelHandlerInterface
+  bindObserver: (observer: EmailAliasesServiceObserverInterface) => () => void
+}) => {
+  const accountState = useBraveAccountState()
+  if (!isAccountLoggedIn(accountState)) {
+    return null
+  }
+  return (
+    <EmailAliasesPanelConnected
+      authEmail={getLoggedInEmail(accountState)}
+      emailAliasesService={emailAliasesService}
+      emailAliasesPanelHandler={emailAliasesPanelHandler}
+      bindObserver={bindObserver}
     />
   )
 }
@@ -71,8 +101,8 @@ const mount = () => {
   }
   setIconBasePath('//resources/brave-icons')
   createRoot(rootElement).render(
-    <StyleSheetManager>
-      <EmailAliasesPanelConnected
+    <StyleSheetManager shouldForwardProp={shouldForwardProp}>
+      <EmailAliasesPanel
         emailAliasesService={emailAliasesService}
         emailAliasesPanelHandler={emailAliasesPanelHandler}
         bindObserver={bindObserver}

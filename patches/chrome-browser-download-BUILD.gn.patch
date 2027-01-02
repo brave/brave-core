@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/download/BUILD.gn b/chrome/browser/download/BUILD.gn
+index 5a353a9e4ba6ba127d7a8163518ec17909407934..5f06b1cb621d98614101a68da9ee2c8101951c4a 100644
+--- a/chrome/browser/download/BUILD.gn
++++ b/chrome/browser/download/BUILD.gn
+@@ -237,6 +237,7 @@ source_set("impl") {
+     "//ui/base/unowned_user_data",
+     "//url",
+   ]
++  deps += [ "//brave/components/brave_shields/core/browser" ]
+ 
+   if (is_android) {
+     sources += [
+@@ -380,7 +381,7 @@ source_set("impl") {
+     sources += [ "drag_download_item_aura.cc" ]
+   }
+ 
+-  if (is_android && !enable_desktop_android_extensions) {
++  if (is_android && !enable_extensions_core) {
+     sources += [ "download_crx_util_android.cc" ]
+   }
+ 

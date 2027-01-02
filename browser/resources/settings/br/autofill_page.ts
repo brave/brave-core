@@ -3,143 +3,136 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {
-  html,
-  RegisterPolymerTemplateModifications,
-  RegisterPolymerComponentReplacement,
-  RegisterPolymerPrototypeModification
-} from 'chrome://resources/brave/polymer_overriding.js'
-import {
-  BraveSettingsAutofillPageElement
-} from '../brave_autofill_page/brave_autofill_page.js'
+import { injectStyle } from '//resources/brave/lit_overriding.js'
+import { css } from '//resources/lit/v3_0/lit.rollup.js'
+import { CategoryReferenceCardElement } from '../autofill_page/category_reference_card.js'
+import { SettingsAutofillPageElement } from '../autofill_page/autofill_page.js'
+import { SettingsAutofillPageIndexElement } from '../autofill_page/autofill_page_index.js'
+
+// <if expr="enable_email_aliases">
+import '../email_aliases_page/email_aliases_page.js'
 import { loadTimeData } from '../i18n_setup.js'
 import { routes } from '../route.js'
 import { Router } from '../router.js'
 import type { Route } from '../router.js'
-
-// <if expr="enable_email_aliases">
-import '../email_aliases_page/email_aliases_page.js'
-import { EmailAliasesStrings } from '../brave_components_webui_strings.js'
 // </if>
 
-RegisterPolymerComponentReplacement(
-  'settings-autofill-page', BraveSettingsAutofillPageElement
-)
-
-RegisterPolymerPrototypeModification({
-  'settings-autofill-page-index': (prototype) => {
-    const originalCurrentRouteChanged = prototype.currentRouteChanged
-    prototype.currentRouteChanged =
-      function (newRoute: Route, oldRoute?: Route) {
-      if (newRoute === routes.EMAIL_ALIASES) {
-        this.$.viewManager.switchView('email-aliases', 'no-animation',
-                                      'no-animation')
-        return
-      }
-      originalCurrentRouteChanged.call(this, newRoute, oldRoute)
-    }
+// Used by the lit_manglers for the Email Aliases card and view.
+declare module '../autofill_page/autofill_page.js' {
+  interface SettingsAutofillPageElement {
+    isEmailAliasesEnabled_(): boolean
+    onEmailAliasesDataCategoryClick(e: Event): void
   }
-})
+}
+declare module '../autofill_page/autofill_page_index.js' {
+  interface SettingsAutofillPageIndexElement {
+    isEmailAliasesEnabled_(): boolean
+  }
+}
 
-RegisterPolymerTemplateModifications({
-  'settings-autofill-page': (templateContent) => {
-    const controlsDiv = templateContent.querySelector('div[route-path=default]')
-    if (!controlsDiv) {
-      throw new Error(
-        '[Settings] Unable to find div[route-path=default] on autofill-page')
-    }
-    controlsDiv.appendChild(html`
-        <settings-toggle-button
-          class="hr"
-          label="${loadTimeData.getString('autofillInPrivateSettingLabel')}"
-          sub-label="${loadTimeData.getString('autofillInPrivateSettingDesc')}"
-          id="autofill-private-profies"
-          pref="{{prefs.brave.autofill_private_windows}}"
-          hidden=[[!isAutofillPage_]]
-        </settings-toggle-button>
-      `)
-
-    // <if expr="enable_email_aliases">
-    // Add a link-row style item (like Password Manager / Payment methods)
-    // that navigates to the Email Aliases subpage when the feature is enabled.
-    if (loadTimeData.getBoolean('isEmailAliasesEnabled')) {
-      const linkRow = html`
-        <cr-link-row
-          id="emailAliasesLinkRow"
-          class="hr"
-          start-icon="email-shield"
-          label="${loadTimeData.getString(
-            EmailAliasesStrings.SETTINGS_EMAIL_ALIASES_LABEL,
-          )}"
-          on-click="onEmailAliasesClick"
-          role="link"
-        >
-        </cr-link-row>
-      `
-      // Insert just before Payment methods if present.
-      const paymentsAnchor = controlsDiv.querySelector('#paymentManagerButton')
-      if (paymentsAnchor && paymentsAnchor.parentElement === controlsDiv) {
-        controlsDiv.insertBefore(linkRow, paymentsAnchor)
-      }
-    }
-    // </if>
-  },
+function isEmailAliasesEnabled() {
+  let enabled = false
   // <if expr="enable_email_aliases">
-  'settings-autofill-page-index': (templateContent) => {
-    if (!loadTimeData.getBoolean('isEmailAliasesEnabled')) {
-      return
-    }
-    const viewManager = templateContent.querySelector('cr-view-manager')
-    if (!viewManager) {
-      throw new Error(
-        '[Settings] Unable to find cr-view-manager on autofill-page')
-    }
-    viewManager.append(html`
-      <settings-email-aliases-page page-title="Email Aliases" slot="view"
-         id="email-aliases" data-parent-view-id="parent">
-      </settings-email-aliases-page>
-    `)
-  }
+  enabled = loadTimeData.getBoolean('isEmailAliasesEnabled')
   // </if>
-})
+  return enabled
+}
+SettingsAutofillPageElement.prototype.isEmailAliasesEnabled_ =
+  isEmailAliasesEnabled
+SettingsAutofillPageIndexElement.prototype.isEmailAliasesEnabled_ =
+  isEmailAliasesEnabled
 
-RegisterPolymerTemplateModifications({
-  'settings-autofill-section': (templateContent) => {
-    const emailSharedMenu = templateContent.querySelector('#emailSharedMenu')
-    if (!emailSharedMenu) {
-      console.error('[Settings] Could not find #emailSharedMenu to hide email verification card')
-      return
-    }
-    const emailCard = emailSharedMenu.closest('.card') as HTMLElement | null
-    if (!emailCard) {
-      console.error('[Settings] Could not find email verification card')
-      return
-    }
-    emailCard.hidden = true
+// Each entry should act purely as a link, as it did before the "Your saved
+// info" redesign, so drop the chip grid and the separator above it.
+injectStyle(CategoryReferenceCardElement, css`
+  hr,
+  .chips-container {
+    display: none;
   }
-})
+`)
+
+// Make this page's section-header title style the same as the
+// settings-section's '#header .title' style, and stack the category cards into
+// a single card of plain rows, as the page looked before the "Your saved info"
+// redesign. These rules are included *after* upstream's, so any property
+// upstream also declares needs `!important` to win.
+injectStyle(SettingsAutofillPageElement, css`
+  h2.section-header
+  {
+    margin-top: calc(var(--cr-section-vertical-margin) - var(--leo-spacing-xl)) !important;
+    font-size: var(--leo-typography-heading-h4-font-size) !important;
+    font-weight: 600 !important;
+    padding-top: var(--leo-spacing-xl) !important;
+    padding-bottom: var(--leo-spacing-xl) !important;
+    margin-bottom: 0 !important;
+    letter-spacing: 0 !important;
+  }
+
+  /* Carry the card chrome here instead of on each child, so the whole
+     stack reads as one card. These are the Leo tokens br/settings_section
+     gives a <settings-section> #card, so this matches every other settings
+     card rather than upstream's unthemed --cr-card-* values. Hiding the
+     overflow keeps row hover from bleeding past the rounded corners. */
+  .card-container {
+    background-color: var(--leo-color-container-background);
+    border-radius: var(--leo-radius-m);
+    box-shadow: var(--leo-effect-elevation-01);
+    margin-bottom: var(--leo-spacing-xl);
+    overflow: hidden;
+    gap: 0 !important;
+  }
+
+  .card-container > category-reference-card {
+    background-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Same separator rule the page used before the redesign. The general
+     sibling combinator keeps this correct wherever the hidden identity
+     docs and travel cards sit in the order. */
+  .card-container > category-reference-card:not([hidden]) ~
+      :is(category-reference-card, settings-toggle-button):not([hidden]) {
+    border-top: var(--cr-separator-line);
+  }
+`)
 
 // <if expr="enable_email_aliases">
-if (loadTimeData.getBoolean('isEmailAliasesEnabled')) {
-  RegisterPolymerPrototypeModification({
-    'settings-autofill-page': (prototype) => {
-      // Add the click handler to the Autofill page prototype to navigate to the
-      // Email Aliases route when the button is pressed.
-      prototype.onEmailAliasesClick = function () {
-        Router.getInstance().navigateTo(routes.EMAIL_ALIASES,
-          /* dynamicParams =*/ undefined, /* removeSearch =*/ true)
-      }
-      // Add the associated control for the Email Aliases route to the Autofill
-      // page prototype.
-      const originalGetAssociatedControlFor :
-        (childViewId: string) => HTMLElement = prototype.getAssociatedControlFor
-      prototype.getAssociatedControlFor =
-        function (childViewId: string) : HTMLElement  {
-          return childViewId === 'email-aliases' ?
-            this.shadowRoot.querySelector('#emailAliasesLinkRow') :
-            originalGetAssociatedControlFor.call(this, childViewId)
-        }
-    }
-  })
+SettingsAutofillPageElement.prototype.onEmailAliasesDataCategoryClick = function (
+  e: Event
+) {
+  // The card container handles `data-category-click` for every card it holds
+  // and only knows about the upstream category ids, so this one must not reach
+  // it.
+  e.stopPropagation()
+  Router.getInstance().navigateTo(routes.EMAIL_ALIASES,
+    /* dynamicParams =*/ undefined, /* removeSearch =*/ true)
+}
+
+// Point the search result bubble for the Email Aliases view at its card.
+const originalGetAssociatedControlFor =
+  SettingsAutofillPageElement.prototype.getAssociatedControlFor
+SettingsAutofillPageElement.prototype.getAssociatedControlFor = function (
+  childViewId: string
+): HTMLElement {
+  return childViewId === 'email-aliases'
+    ? this.shadowRoot.querySelector<HTMLElement>('#emailAliasesCard')!
+    : originalGetAssociatedControlFor.call(this, childViewId)
+}
+
+const originalCurrentRouteChanged =
+  SettingsAutofillPageIndexElement.prototype.currentRouteChanged
+SettingsAutofillPageIndexElement.prototype.currentRouteChanged = function (
+  newRoute: Route,
+  oldRoute?: Route
+) {
+  originalCurrentRouteChanged.call(this, newRoute, oldRoute)
+  if (newRoute === routes.EMAIL_ALIASES) {
+    // Upstream switches views in a microtask, so queue ours behind it.
+    queueMicrotask(() => {
+      this.$.viewManager.switchView('email-aliases', 'no-animation',
+                                    'no-animation')
+    })
+  }
 }
 // </if>

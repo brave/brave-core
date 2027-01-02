@@ -6,8 +6,10 @@
 // This file is included into //ios/chrome/browser/flags/about_flags.mm
 
 #include "brave/components/ai_chat/core/common/features.h"
+#include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_component_updater/browser/features.h"
 #include "brave/components/brave_origin/features.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_rewards/core/features.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_sync/features.h"
@@ -18,6 +20,12 @@
 #include "brave/components/playlist/core/common/features.h"
 #include "brave/components/skus/common/features.h"
 #include "brave/ios/browser/api/translate/features.h"
+#include "brave/ios/browser/most_visited_sites/features.h"
+#include "brave/ios/browser/playlist/features.h"
+#include "brave/ios/browser/saved_tab_groups/features.h"
+#include "brave/ios/browser/search_engines/features.h"
+#include "brave/ios/browser/toolbar/features.h"
+#include "brave/ios/browser/ui/quick_search/features.h"
 #include "brave/ios/browser/ui/quick_view/features.h"
 #include "brave/ios/browser/ui/web_view/features.h"
 #include "build/build_config.h"
@@ -25,6 +33,10 @@
 #include "components/webui/flags/feature_entry_macros.h"
 #include "components/webui/flags/flags_state.h"
 #include "net/base/features.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+#include "brave/components/brave_ads/core/public/ads_internals/ads_internals_verbose_mode_feature.h"
+#endif
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/components/brave_wallet/common/features.h"
@@ -39,11 +51,15 @@ const flags_ui::FeatureEntry::FeatureParam
         {"zcash_shielded_transactions_enabled", "false"}};
 const flags_ui::FeatureEntry::FeatureParam kZCashShieldedTransactionsEnabled[] =
     {{"zcash_shielded_transactions_enabled", "true"}};
+const flags_ui::FeatureEntry::FeatureParam kZCashIronwoodEnabled[] = {
+    {"zcash_ironwood_enabled", "true"},
+    {"zcash_shielded_transactions_enabled", "true"}};
 const flags_ui::FeatureEntry::FeatureVariation kZCashFeatureVariations[] = {
     {"- Shielded support disabled", kZCashShieldedTransactionsDisabled,
      nullptr},
     {"- Shielded support enabled (WebUI Only)",
-     kZCashShieldedTransactionsEnabled, nullptr}};
+     kZCashShieldedTransactionsEnabled, nullptr},
+    {"- Ironwood support enabled", kZCashIronwoodEnabled, nullptr}};
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
 
 const flags_ui::FeatureEntry::FeatureParam kBraveIOSUserAgentVersion[] = {
@@ -134,13 +150,12 @@ const flags_ui::FeatureEntry::FeatureVariation
           FEATURE_VALUE_TYPE(brave_shields::features::kBraveShredCacheData),   \
       },                                                                       \
       {                                                                        \
-          "brave-shields-content-settings",                                    \
-          "Brave Shields use Content Settings",                                \
-          "Brave Shields will use content settings for persisting Shields "    \
-          "preferences",                                                       \
+          "brave-show-updated-shields-panel",                                  \
+          "Show updated shields panel",                                        \
+          "Shows an updated design for the Brave Shields panel.",              \
           flags_ui::kOsIos,                                                    \
           FEATURE_VALUE_TYPE(                                                  \
-              brave_shields::features::kBraveShieldsContentSettingsIOS),       \
+              brave_shields::features::kShowUpdatedShieldsPanel),              \
       },                                                                       \
       {                                                                        \
           "https-by-default",                                                  \
@@ -156,6 +171,14 @@ const flags_ui::FeatureEntry::FeatureVariation
           "If the feature flag is on, we show the Block all Cookies toggle",   \
           flags_ui::kOsIos,                                                    \
           FEATURE_VALUE_TYPE(brave_shields::features::kBlockAllCookiesToggle), \
+      },                                                                       \
+      {                                                                        \
+          "block-element-feature",                                             \
+          "Enable Block Element feature",                                      \
+          "Allows to block selected HTML element on the page",                 \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(                                                  \
+              brave_shields::features::kBraveShieldsElementPicker),            \
       },                                                                       \
       {                                                                        \
           "ios-debug-adblock",                                                 \
@@ -179,6 +202,24 @@ const flags_ui::FeatureEntry::FeatureVariation
           flags_ui::kOsIos,                                                    \
           FEATURE_VALUE_TYPE(                                                  \
               brave_shields::features::kWebKitAdvancedPrivacyProtections),     \
+      },                                                                       \
+      {                                                                        \
+          "ios-webkit-global-privacy-control",                                 \
+          "Enable WebKit Global Privacy Control",                              \
+          "Attach the Global Privacy Control signal to navigation request "    \
+          "headers",                                                           \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(                                                  \
+              brave_shields::features::kWebKitGlobalPrivacyControl),           \
+      },                                                                       \
+      {                                                                        \
+          "transition-to-upstream-https-upgrades",                             \
+          "Transition to use upstream HTTPS upgrades",                         \
+          "Transition to upstream HTTPS upgrade implementation instead of "    \
+          "Brave's own.",                                                      \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(                                                  \
+              brave_shields::features::kTransitionToUpstreamHttpsUpgrades),    \
       })
 
 #define BRAVE_AI_CHAT_FEATURE_ENTRIES                                       \
@@ -196,13 +237,6 @@ const flags_ui::FeatureEntry::FeatureVariation
           "Enables AI Chat History persistence and management",             \
           flags_ui::kOsIos,                                                 \
           FEATURE_VALUE_TYPE(ai_chat::features::kAIChatHistory),            \
-      },                                                                    \
-      {                                                                     \
-          "brave-ai-chat-webui",                                            \
-          "Brave AI Chat WebUI",                                            \
-          "Enables the use of Leo via WebUI",                               \
-          flags_ui::kOsIos,                                                 \
-          FEATURE_VALUE_TYPE(ai_chat::features::kAIChatWebUIEnabled),       \
       },                                                                    \
       {                                                                     \
           "brave-ai-chat-allow-private-ips",                                \
@@ -230,14 +264,6 @@ const flags_ui::FeatureEntry::FeatureVariation
 #define BRAVE_WALLET_FEATURE_ENTRIES                                      \
   EXPAND_FEATURE_ENTRIES(                                                 \
       {                                                                   \
-          "brave-wallet-webui-ios",                                       \
-          "Enable WebUI for Brave Wallet iOS",                            \
-          "Enables WebUI for Brave Wallet",                               \
-          flags_ui::kOsIos,                                               \
-          FEATURE_VALUE_TYPE(                                             \
-              brave_wallet::features::kBraveWalletWebUIFeature),          \
-      },                                                                  \
-      {                                                                   \
           "brave-wallet-cardano-dapp-support-ios",                        \
           "Enable Cardano dApp Support for Brave Wallet(WebUI) iOS",      \
           "Enables Cardano dApp Support for Brave Wallet(WebUI)",         \
@@ -250,6 +276,19 @@ const flags_ui::FeatureEntry::FeatureVariation
 #define BRAVE_WALLET_FEATURE_ENTRIES
 #endif
 
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+#define ADS_INTERNALS_VERBOSE_MODE_FEATURE_ENTRIES                      \
+  EXPAND_FEATURE_ENTRIES({                                              \
+      "ads-internals-verbose-mode",                                     \
+      "Enable brave://ads-internals verbose mode",                      \
+      "Shows extra debugging tabs and tools on brave://ads-internals.", \
+      flags_ui::kOsIos,                                                 \
+      FEATURE_VALUE_TYPE(brave_ads::kAdsInternalsVerboseModeFeature),   \
+  })
+#else
+#define ADS_INTERNALS_VERBOSE_MODE_FEATURE_ENTRIES
+#endif
+
 #define BRAVE_PLAYLIST_FEATURE_ENTRIES                   \
   EXPAND_FEATURE_ENTRIES({                               \
       "brave-playlist",                                  \
@@ -259,6 +298,14 @@ const flags_ui::FeatureEntry::FeatureVariation
       FEATURE_VALUE_TYPE(playlist::features::kPlaylist), \
   })
 
+#define TOPSITES_FEATURE_ENTRIES                                \
+  EXPAND_FEATURE_ENTRIES({                                      \
+      "topsites",                                               \
+      "Enable Top Sites",                                       \
+      "Enables Top Sites Feature",                              \
+      flags_ui::kOsIos,                                         \
+      FEATURE_VALUE_TYPE(topsites::features::kTopsitesEnabled), \
+  })
 // Keep the last item empty.
 #define LAST_BRAVE_FEATURE_ENTRIES_ITEM
 
@@ -368,16 +415,54 @@ const flags_ui::FeatureEntry::FeatureVariation
           FEATURE_VALUE_TYPE(brave::features::kQuickViewEnabled),              \
       },                                                                       \
       {                                                                        \
+          "brave-browser-toolbar-refactor",                                    \
+          "Enable browser toolbar refactor",                                   \
+          "Enables the refactored browser toolbar hierarchy",                  \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(brave::features::kBrowserToolbarRefactorEnabled), \
+      },                                                                       \
+      {                                                                        \
+          "brave-use-chromium-search-engines",                                 \
+          "Use Chromium search engines",                                       \
+          "Manage search engines using Chromium's TemplateURLService",         \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(brave::features::kUseChromiumSearchEngines),      \
+      },                                                                       \
+      {                                                                        \
+          "brave-tab-groups",                                                  \
+          "Enable tab groups",                                                 \
+          "Enables organizing tabs into groups in the tab tray",               \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(brave::features::kTabGroupsEnabled),              \
+      },                                                                       \
+      {                                                                        \
+          "brave-search-engines-verticals-in-quick-search",                    \
+          "Enable 5 Brave Search Verticals in Quick Search",                   \
+          "Enable 5 Brave Search Verticals in Quick Search",                   \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(brave::features::kBraveSearchVerticalsEnabled),   \
+      },                                                                       \
+      {                                                                        \
           "brave-origin",                                                      \
           "Enable Brave Origin",                                               \
           "Enables Brave Origin features and settings.",                       \
           flags_ui::kOsIos,                                                    \
           FEATURE_VALUE_TYPE(brave_origin::features::kBraveOrigin),            \
+      },                                                                       \
+      {                                                                        \
+          "brave-recap",                                                       \
+          "Brave Recap",                                                       \
+          "Enables brave://recap, a shareable summary of what Shields has "    \
+          "blocked over the lifetime of the profile",                          \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(brave_recap::features::kBraveRecap),              \
       })                                                                       \
   BRAVE_SHIELDS_FEATURE_ENTRIES                                                \
+  ADS_INTERNALS_VERBOSE_MODE_FEATURE_ENTRIES                                   \
   BRAVE_NATIVE_WALLET_FEATURE_ENTRIES                                          \
   BRAVE_SKU_SDK_FEATURE_ENTRIES                                                \
   BRAVE_AI_CHAT_FEATURE_ENTRIES                                                \
   BRAVE_WALLET_FEATURE_ENTRIES                                                 \
   BRAVE_PLAYLIST_FEATURE_ENTRIES                                               \
+  TOPSITES_FEATURE_ENTRIES                                                     \
   LAST_BRAVE_FEATURE_ENTRIES_ITEM  // Keep it as the last item.

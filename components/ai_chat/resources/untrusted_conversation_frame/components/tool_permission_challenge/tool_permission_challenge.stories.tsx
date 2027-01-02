@@ -5,7 +5,7 @@
 
 import * as React from 'react'
 import { Meta } from '@storybook/react'
-import { InferControlsFromArgs } from '../../../../../../.storybook/utils'
+import { InferControlsFromArgs } from '$storybook/utils'
 import * as Mojom from '../../../common/mojom'
 import MockContext from '../../mock_untrusted_conversation_context'
 import ToolPermissionChallenge from './tool_permission_challenge'
@@ -15,6 +15,8 @@ type CustomArgs = {
   hasAssessment: boolean
   hasPlan: boolean
   hasImplications: boolean
+  isWebTool: boolean
+  argumentsJson: string
 }
 
 const args: CustomArgs = {
@@ -22,16 +24,34 @@ const args: CustomArgs = {
   hasAssessment: true,
   hasPlan: false,
   hasImplications: true,
+  isWebTool: false,
+  argumentsJson: JSON.stringify({
+    action: 'group',
+    group_title: 'Recipes',
+    tab_ids: [12, 13, 14],
+    options: { collapse: true, color: 'blue' },
+  }),
 }
 
 export const _ToolPermissionChallenge = {
   render: (args: CustomArgs) => {
+    // Mirrors what tool_event.tsx does before rendering this component: the
+    // arguments are parsed from LLM output, so parsing can fail.
+    let toolInput: any = null
+    try {
+      toolInput = JSON.parse(args.argumentsJson)
+    } catch (e) {
+      toolInput = null
+    }
+
     const toolUseEvent: Mojom.ToolUseEvent = {
-      toolName: args.hasImplications
-        ? Mojom.TAB_MANAGEMENT_TOOL_NAME
-        : Mojom.CODE_EXECUTION_TOOL_NAME,
+      toolName: args.isWebTool
+        ? 'web_example_com_get_stock_price'
+        : args.hasImplications
+          ? Mojom.TAB_MANAGEMENT_TOOL_NAME
+          : Mojom.CODE_EXECUTION_TOOL_NAME,
       id: 'toolId',
-      argumentsJson: 'toolArguments',
+      argumentsJson: args.argumentsJson,
       output: undefined,
       isServerResult: false,
       artifacts: undefined,
@@ -42,6 +62,12 @@ export const _ToolPermissionChallenge = {
         plan: args.hasPlan
           ? 'I am going to group your tabs by category.'
           : undefined,
+        title: args.isWebTool ? 'Tool permission request' : undefined,
+        description: args.isWebTool
+          ? 'Brave AI would like to execute **get_stock_price** on **https://example.com**'
+          : undefined,
+        implications: undefined,
+        supportsAllowSession: args.isWebTool,
       },
     }
     return (
@@ -49,6 +75,7 @@ export const _ToolPermissionChallenge = {
         <ToolPermissionChallenge
           isInteractive={args.isInteractive}
           toolUseEvent={toolUseEvent}
+          toolInput={toolInput}
           toolLabel={
             args.hasPlan
               ? 'Managing your tabs'

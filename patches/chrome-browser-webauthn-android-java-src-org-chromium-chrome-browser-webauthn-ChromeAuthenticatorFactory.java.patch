@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/webauthn/android/java/src/org/chromium/chrome/browser/webauthn/ChromeAuthenticatorFactory.java b/chrome/browser/webauthn/android/java/src/org/chromium/chrome/browser/webauthn/ChromeAuthenticatorFactory.java
+index a53892e56205305a3d166029bdb0b0982a4ff0a4..e0c25824e2d14779396e8b5a0742bd0b0cf8d8df 100644
+--- a/chrome/browser/webauthn/android/java/src/org/chromium/chrome/browser/webauthn/ChromeAuthenticatorFactory.java
++++ b/chrome/browser/webauthn/android/java/src/org/chromium/chrome/browser/webauthn/ChromeAuthenticatorFactory.java
+@@ -25,7 +25,7 @@ public class ChromeAuthenticatorFactory extends AuthenticatorFactory {
+                 Optional.ofNullable(WebContentsStatics.fromRenderFrameHost(renderFrameHost))
+                         .map(Profile::fromWebContents)
+                         .map(UserPrefs::get)
+-                        .map(AutofillClientProviderUtils::getAndroidAutofillFrameworkAvailability)
++                        .map(org.chromium.chrome.browser.autofill.BraveAutofillClientProviderUtils::getAndroidAutofillFrameworkAvailability)
+                         .orElse(AndroidAutofillAvailabilityStatus.SETTING_TURNED_OFF);
+         WebauthnModeProvider.getInstance()
+                 .setGlobalWebauthnMode(

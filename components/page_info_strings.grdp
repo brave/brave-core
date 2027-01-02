@@ -20,6 +20,18 @@
   <message name="IDS_PAGE_INFO_SAFE_BROWSING_SUMMARY" desc="A one-line summary at the top of the Page Info bubble (which shows when you click the security indicator) if the current website has been flagged as unsafe.">
     Dangerous site
   </message>
+  <message name="IDS_PAGE_INFO_SUSPICIOUS_SITE_SUMMARY" desc="Title of the page info bubble for a suspicious site (e.g. associated with phishing or malware).">
+    Be careful on this site
+  </message>
+  <message name="IDS_PAGE_INFO_SUSPICIOUS_SITE_DETAILS" desc="Description of the page info bubble for a suspicious site.">
+    Brave has detected details that are common on sites associated with phishing, malware, or scams. <ph name="BEGIN_LINK">&lt;link&gt;<ex>&lt;link&gt;</ex></ph>Learn more<ph name="END_LINK">&lt;/link&gt;<ex>&lt;/link&gt;</ex></ph>
+  </message>
+  <message name="IDS_PAGE_INFO_SUSPICIOUS_SITE_BUTTON_MARK_AS_SAFE" desc="Button text to mark a suspicious site as safe." formatter_data="android_java">
+    Mark as safe
+  </message>
+  <message name="IDS_PAGE_INFO_SUSPICIOUS_SITE_BUTTON_BACK_TO_SAFETY" desc="Button text to leave a suspicious site." formatter_data="android_java">
+    Back to safety
+  </message>
 
   <!-- Internal page summary strings -->
   <!-- Note: IDS_PAGE_INFO_INTERNAL_PAGE would be here, but it is in components_{chromium,google_chrome}_strings.grd because it uses the browser name. -->
@@ -194,6 +206,15 @@
     <!-- QWAC Certificate Info strings -->
     <message name="IDS_PAGE_INFO_QWAC_STATUS_TITLE" desc="The text of the title of the Page Info row that shows EU Qualified Certificate status." formatter_data="android_java">
       EU Qualified Status
+    </message>
+    <message name="IDS_PAGE_INFO_QWAC_ICON_A11Y_LABEL" desc="The accessibility label for the EU trust mark logo icon in the Page Info row that shows EU Qualified Certificate status." formatter_data="android_java" is_accessibility_with_no_ui="true">
+      EU trust mark
+    </message>
+    <message name="IDS_PAGE_INFO_OPEN_CERTIFICATE_DETAILS_A11Y_LABEL" desc="The accessibility label for the button icon that opens the certificate details dialog in Page Info." formatter_data="android_java" is_accessibility_with_no_ui="true">
+      Open certificate details
+    </message>
+    <message name="IDS_PAGE_INFO_OPEN_QWAC_A11Y_LABEL" desc="The accessibility label for the button icon that opens the EU Qualified Certificate (QWAC) dialog in Page Info." formatter_data="android_java" is_accessibility_with_no_ui="true">
+      Open EU Qualified Certificate (QWAC)
     </message>
 
     <!-- Certificate Info strings -->
@@ -389,15 +410,17 @@
     <message name="IDS_PAGE_INFO_DELETE_HID_DEVICE_WITH_NAME" desc="The tooltip displayed when hovering over the button that will remove permission to access a HID device that the user previously granted to the site.">
       Revoke access for <ph name="DEVICE_NAME">$1<ex>Stadia Controller</ex></ph>
     </message>
-    <message name="IDS_PAGE_INFO_SMART_CARD_READER_ALLOWED_BY_POLICY_LABEL" desc="The label displayed underneath the device name to inform the user that the item listed is refering to a Smart card reader device explicitly allowed by the user's enterprise policy.">
-      Smart card reader allowed by your administrator
-    </message>
-    <message name="IDS_PAGE_INFO_SMART_CARD_READER_SECONDARY_LABEL" desc="The label displayed underneath the device name to inform the user that the item refers to a smart card reader.">
-      Smart card reader
-    </message>
-    <message name="IDS_PAGE_INFO_DELETE_SMART_CARD_READER_WITH_NAME" desc="The tooltip displayed when hovering over the button that will remove permission to access a Smart Card Reader that the user previously granted to the site.">
-      Revoke access for <ph name="DEVICE_NAME">$1<ex>Reader 1</ex></ph>
-    </message>
+    <if expr="enable_smart_card">
+      <message name="IDS_PAGE_INFO_SMART_CARD_READER_ALLOWED_BY_POLICY_LABEL" desc="The label displayed underneath the device name to inform the user that the item listed is refering to a Smart card reader device explicitly allowed by the user's enterprise policy.">
+        Smart card reader allowed by your administrator
+      </message>
+      <message name="IDS_PAGE_INFO_SMART_CARD_READER_SECONDARY_LABEL" desc="The label displayed underneath the device name to inform the user that the item refers to a smart card reader.">
+        Smart card reader
+      </message>
+      <message name="IDS_PAGE_INFO_DELETE_SMART_CARD_READER_WITH_NAME" desc="The tooltip displayed when hovering over the button that will remove permission to access a Smart Card Reader that the user previously granted to the site.">
+        Revoke access for <ph name="DEVICE_NAME">$1<ex>Reader 1</ex></ph>
+      </message>
+    </if>
 
     <!-- Site settings link -->
     <message name="IDS_PAGE_INFO_SITE_SETTINGS_LINK" desc="This is the text of the link pointing to Brave's Site Settings page. This appears at the bottom of the Permissions pane of the Page Information Window.">
@@ -761,6 +784,14 @@
     <message name="IDS_CERT_OID_ML_DSA_87" desc="description of public key algorithm ML-DSA-87">
       ML-DSA-87
     </message>
+    <message name="IDS_CERT_OID_MTC_PROOF" desc="label for certificate signing algorithm for Merkle Tree Certificates. Translator note: this refers to evidence that proves that the certificate is in a Merkle Tree.">
+      Merkle Tree proof
+    </message>
+
+    <!-- Name attribute strings shared across platforms -->
+    <message name="IDS_CERT_OID_TRUST_ANCHOR_ID" desc="label for the X.509 name attribute type id-rdna-trustAnchorID" translateable="false">
+      trustAnchorID
+    </message>
 
     <!-- Extended Key Usage strings shared across platforms -->
     <message name="IDS_CERT_EKU_ANY_EKU" desc="description of X.509 certificate extended key usage value `anyExtendedKeyUsage`. This indicates that the certificate may be used for any purpose.">
@@ -775,20 +806,44 @@
     <message name="IDS_CERT_EKU_TIME_STAMPING" desc="description of extended key usage Time Stamping">
       Time Stamping
     </message>
-    <message name="IDS_CERT_EKU_TLS_WEB_SERVER_AUTHENTICATION" desc="description of extended key usage TLS WWW Server Authentication">
-      TLS WWW Server Authentication
-    </message>
-    <message name="IDS_CERT_EKU_TLS_WEB_CLIENT_AUTHENTICATION" desc="description of extended key usage TLS WWW Client Authentication">
-      TLS WWW Client Authentication
-    </message>
-    <message name="IDS_CERT_EKU_OCSP_SIGNING" desc="description of extended key usage Signing OCSP Responses">
-      Signing OCSP Responses
-    </message>
+    <if expr="is_ios">
+      <then>
+        <message name="IDS_CERT_EKU_TLS_WEB_SERVER_AUTHENTICATION" desc="description of extended key usage Server Authentication">
+          Server Authentication
+        </message>
+        <message name="IDS_CERT_EKU_TLS_WEB_CLIENT_AUTHENTICATION" desc="description of extended key usage Client Authentication">
+          Client Authentication
+        </message>
+        <message name="IDS_CERT_EKU_OCSP_SIGNING" desc="description of extended key usage OCSP Signing">
+          OCSP Signing
+        </message>
+      </then>
+      <else>
+        <message name="IDS_CERT_EKU_TLS_WEB_SERVER_AUTHENTICATION" desc="description of extended key usage TLS WWW Server Authentication">
+          TLS WWW Server Authentication
+        </message>
+        <message name="IDS_CERT_EKU_TLS_WEB_CLIENT_AUTHENTICATION" desc="description of extended key usage TLS WWW Client Authentication">
+          TLS WWW Client Authentication
+        </message>
+        <message name="IDS_CERT_EKU_OCSP_SIGNING" desc="description of extended key usage Signing OCSP Responses">
+          Signing OCSP Responses
+        </message>
+      </else>
+    </if>
 
     <!-- Certificate Key Usage strings shared across platforms -->
-    <message name="IDS_CERT_X509_KEY_USAGE_SIGNING" desc="description of certificate usage Signing">
-      Signing
-    </message>
+    <if expr="is_ios">
+      <then>
+        <message name="IDS_CERT_X509_KEY_USAGE_SIGNING" desc="description of certificate usage Digital Signature">
+          Digital Signature
+        </message>
+      </then>
+      <else>
+        <message name="IDS_CERT_X509_KEY_USAGE_SIGNING" desc="description of certificate usage Signing">
+          Signing
+        </message>
+      </else>
+    </if>
     <message name="IDS_CERT_X509_KEY_USAGE_NONREP" desc="description of certificate usage Non-repudiation">
       Non-repudiation
     </message>
@@ -871,6 +926,9 @@
   </message>
 
   <!-- Cookies subpage -->
+  <message name="IDS_PAGE_INFO_EXTENSIONS" desc="The label of the Extensions row in the Page Info bubble to open the extensions menu.">
+    Extensions
+  </message>
   <message name="IDS_PAGE_INFO_COOKIES_HEADER" desc="The header label of cookies subpage in Page Info bubble.">
     Cookies and site data
   </message>
@@ -892,20 +950,8 @@
   <message name="IDS_PAGE_INFO_COOKIES_DIALOG_BUTTON_TOOLTIP" desc="A tooltip that appears when the user hovers over the 'Manage on-device site data' button. The following screen shows on-device site data used by the site the user is viewing.">
     Review a list of on-device site data in a new window
   </message>
-  <message name="IDS_PAGE_INFO_RWS_BUTTON_TOOLTIP" desc="The tooltip of related website sets button in cookies subpage, which opens 'All Sites' settings page in a new tab with a filter for this set's pages.">
-    See related sites in a new tab
-  </message>
-  <message name="IDS_PAGE_INFO_RWS_BUTTON_TITLE" desc="The title of related website sets button in cookies subpage with placeholder for name of the owner of this set.">
-    See related sites
-  </message>
-  <message name="IDS_PAGE_INFO_RWS_BUTTON_SUBTITLE" desc="The subtitle of related website sets button in cookies subpage with placeholder for name of the owner of this set.">
-    This site is in a group, defined by <ph name="SET_OWNER">$1<ex>gannett.com</ex></ph>, that can see your activity
-  </message>
   <message name="IDS_PAGE_INFO_COOKIES_SITE_NOT_WORKING_TITLE" desc="A heading in the page info bubble guiding the user where to go if the site they're on appears broken because of a third-party cookie dependency">
     Site not working?
-  </message>
-  <message name="IDS_PAGE_INFO_TRACKING_PROTECTION_SITE_NOT_WORKING_DESCRIPTION_TEMPORARY" desc="Descriptive text in the page info bubble explaining the trade-off of temporarily allowing third-party cookies for this site, a change that will automatically expire in the future.">
-    Try temporarily allowing third-party cookies, which means less browsing protection but site features are more likely to work as expected.
   </message>
   <message name="IDS_PAGE_INFO_COOKIES_SITE_NOT_WORKING_DESCRIPTION_PERMANENT" desc="Descriptive text in the page info third-party cookies subpage explaining the trade-off of allowing third-party cookies for this site.">
     Try allowing third-party cookies, which means less browsing protection but site features are more likely to work as expected.
@@ -1014,26 +1060,6 @@
   </message>
   <message name="IDS_PAGE_INFO_ENTERPRISE_BLOCK_DETAILS" desc="A more detailed summary at the top of the Page Info bubble (which shows when you click the security indicator) if the website has been blocked by your admin">
     Your organization has blocked this site because it violates a policy.
-  </message>
-
-  <!-- Ad privacy strings -->
-  <message name="IDS_PAGE_INFO_AD_PRIVACY_HEADER" desc="A label that represents the new ad-related settings. 1) Navigate to any site. 2) Click the icon (often a lock) to the left of the URL in the address bar. Information about the page you're viewing appears. The 'Ad privacy' label will appear above the 'Site settings' button.">
-    Ad privacy
-  </message>
-  <message name="IDS_PAGE_INFO_AD_PRIVACY_TOOLTIP" desc="A tooltip label that appears when a user hovers over the 'Ad privacy' button label. 1) Navigate to any site. 2) Click the icon (often a lock) to the left of the URL in the address bar. Information about the page you're viewing appears. The 'Ad privacy' label will appear above the 'Site settings' button. 3) Hover over the 'Ad privacy' button label and this text will appear to help users understand why they might want to open 'Ad privacy'.">
-    See info used to show you ads
-  </message>
-  <message name="IDS_PAGE_INFO_AD_PRIVACY_TOPICS_DESCRIPTION" desc="1 of 3 possible descriptions a user might see when they choose 'Ad privacy' from page info for a specific site. 1) Navigate to any site. 2) Click the icon (often a lock) to the left of the URL in the address bar. Information about the page you're viewing appears. The 'Ad privacy' label will appear above the 'Site settings' button. 3) Click on Ad privacy. This string describes the case that the site being viewed uses the Ad topics setting. What's the Ad topics setting? When on, Brave will estimate the user's topics of interest based on their recent browsing history and then show up to 3 of those topics with a site so that the site can better personalize ads (a privacy-preserving way to replicate some of the functionality of third-party cookies). In this case, we're informing the user that this site uses the Ad topics API and we're showing the user the ad topics Brave has shared with the site. A button 'Manage ad privacy' allows the user to turn 'Ad privacy' settings on/off or to block specific ad topics.">
-    This site gets your ad topics from Brave to show you more relevant ads
-  </message>
-  <message name="IDS_PAGE_INFO_AD_PRIVACY_FLEDGE_DESCRIPTION" desc="2 of 3 possible descriptions a user might see when they choose 'Ad privacy' from page info for a specific site. 1) Navigate to any site. 2) Click the icon (often a lock) to the left of the URL in the address bar. Information about the page you're viewing appears. The 'Ad privacy' label will appear above the 'Site settings' button. 3) Click on Ad privacy. This string describes the case that the site being viewed uses the Site-suggested ads setting. What's the Site-suggested ads setting? When on, a site can determine a user's interests, save info with Brave relative to those interests. Later, as a user continues browsing, a site can ask Brave for a user's interests and the first site can (through Brave) suggest ads the user might like. In this case, we're informing the user that this site uses the Site-suggested ads API. A button 'Manage ad privacy' allows the user to turn 'Ad privacy' settings on/off or to block specific ad topics.">
-    This site determines things you like and then suggests ads to other sites
-  </message>
-  <message name="IDS_PAGE_INFO_AD_PRIVACY_TOPICS_AND_FLEDGE_DESCRIPTION" desc="3 of 3 possible descriptions a user might see when they choose 'Ad privacy' from page info for a specific site. 1) Navigate to any site. 2) Click the icon (often a lock) to the left of the URL in the address bar. Information about the page you're viewing appears. The 'Ad privacy' label will appear above the 'Site settings' button. 3) Click on Ad privacy. This string describes the case that the site being viewed uses both the Ad topics &amp; Site-suggested ads settings. AD TOPICS: When on, Brave will estimate the user's topics of interest based on their recent browsing history and then show up to 3 of those topics with a site so that the site can better personalize ads (a privacy-preserving way to replicate some of the functionality of third-party cookies). SITE-SUGGESTED ADS: When on, a site can determine a user's interests, save info with Brave relative to those interests. Later, as a user continues browsing, a site can ask Brave for a user's interests and the first site can (through Brave) suggest ads the user might like. In this case, we're informing the user that this site 1) has asked Brave for the user's interests (the Ad topics setting), and 2) uses the Site-suggested ads API (this site determines the user's interests and then can suggest ads to other sites as the user continues browsing). A button 'Manage ad privacy' allows the user to turn 'Ad privacy' settings on/off or to block specific ad topics or sites.">
-    This site determines things you like and then suggests ads to other sites. This site also gets your ad topics from Brave to show you more relevant ads.
-  </message>
-  <message name="IDS_PAGE_INFO_AD_PRIVACY_SUBPAGE_MANAGE_BUTTON" desc="A button label that opens the Ad privacy page, allowing a user to turn on / off the ad privacy settings and to manage the topics and sites that influence ad personalization.">
-    Manage ad privacy
   </message>
 
 </grit-part>

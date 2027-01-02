@@ -1,8 +1,8 @@
 diff --git a/chrome/installer/linux/rpm/build.py b/chrome/installer/linux/rpm/build.py
-index 5cced7e815d642472c54f78edcc9a829eaf8503d..26970e02fbe86a167cb6dc3af88d70afb3f0d15e 100755
+index e8a6f6d30f6f91a71abeea6d03ad14fef6f5b04d..fedd393460e76caac0edffc963980deeda1a444e 100755
 --- a/chrome/installer/linux/rpm/build.py
 +++ b/chrome/installer/linux/rpm/build.py
-@@ -29,6 +29,7 @@ def gen_spec(config: installer.InstallerConfig,
+@@ -31,6 +31,7 @@ def gen_spec(
          spec_file.unlink()
  
      config.rpm_package_filename = f"{config.package_orig}-{config.channel}"
@@ -10,7 +10,7 @@ index 5cced7e815d642472c54f78edcc9a829eaf8503d..26970e02fbe86a167cb6dc3af88d70af
  
      script_dir = pathlib.Path(__file__).parent.absolute()
      installer.process_template(
-@@ -77,6 +78,7 @@ def main() -> None:
+@@ -88,6 +89,7 @@ def main() -> None:
      script_dir = pathlib.Path(__file__).parent.absolute()
      output_dir = pathlib.Path(args.output_dir).absolute()
      channel = args.channel
@@ -18,7 +18,7 @@ index 5cced7e815d642472c54f78edcc9a829eaf8503d..26970e02fbe86a167cb6dc3af88d70af
  
      staging_dir = output_dir / f"rpm-staging-{channel}"
      tmp_file_dir = output_dir / f"rpm-tmp-{channel}"
-@@ -119,6 +121,8 @@ def main() -> None:
+@@ -155,6 +157,8 @@ def main() -> None:
          with rpm_common_deps_file.open("r") as f:
              depends = f.read().replace("\n", ",")
          config.rpm_depends = depends

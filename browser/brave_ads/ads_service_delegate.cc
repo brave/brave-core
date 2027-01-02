@@ -5,6 +5,8 @@
 
 #include "brave/browser/brave_ads/ads_service_delegate.h"
 
+#include "base/strings/string_util.h"
+#include "base/types/to_address.h"
 #include "brave/browser/brave_ads/application_state/notification_helper/notification_helper.h"
 #include "brave/components/brave_adaptive_captcha/brave_adaptive_captcha_service.h"
 #include "build/build_config.h"
@@ -15,6 +17,7 @@
 #include "components/prefs/pref_service.h"
 #include "components/variations/service/variations_service.h"
 #include "components/variations/service/variations_service_utils.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/message_center/public/cpp/notification.h"
 #include "ui/message_center/public/cpp/notification_types.h"
 #include "ui/message_center/public/cpp/notifier_id.h"
@@ -26,9 +29,9 @@
 #include "content/public/browser/page_navigator.h"
 #else
 #include "chrome/browser/fullscreen.h"
-#include "chrome/browser/ui/browser.h"
-#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/lifetime/browser_shutdown.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #endif
 
 namespace brave_ads {
@@ -52,20 +55,25 @@ AdsServiceDelegate::~AdsServiceDelegate() {}
 void AdsServiceDelegate::OpenNewTabWithUrl(const GURL& url) {
 #if BUILDFLAG(IS_ANDROID)
   // ServiceTabLauncher can currently only launch new tabs
-  const content::OpenURLParams params(url, content::Referrer(),
-                                      WindowOpenDisposition::NEW_FOREGROUND_TAB,
-                                      ui::PAGE_TRANSITION_LINK, true);
+  const content::OpenURLParams params(
+      url, content::Referrer(),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+      ui::PAGE_TRANSITION_LINK, true);
   ServiceTabLauncher::GetInstance()->LaunchTab(
-      &*profile_, params, base::BindOnce([](content::WebContents*) {}));
+      base::to_address(profile_), params,
+      base::BindOnce([](content::WebContents*) {}));
 #else
-  auto* browser = ProfileBrowserCollection::GetForProfile(&*profile_)
-                      ->FindTabbedBrowser()
-                      ->GetBrowserForMigrationOnly();
-  if (!browser) {
-    browser = Browser::Create(Browser::CreateParams(&*profile_, true));
+  if (browser_shutdown::HasShutdownStarted()) {
+    // The last browser window can close, and `browser_shutdown` can start,
+    // before `AdsServiceImpl::Shutdown()` runs for this profile. Bail out
+    // here rather than creating a new `Browser` and navigating on a profile
+    // that is mid-teardown.
+    return;
   }
-  NavigateParams nav_params(browser, url, ui::PAGE_TRANSITION_LINK);
-  nav_params.disposition = WindowOpenDisposition::SINGLETON_TAB;
+
+  NavigateParams nav_params(base::to_address(profile_), url,
+                            ui::PAGE_TRANSITION_LINK);
+  nav_params.disposition = ui::mojom::WindowOpenDisposition::kSingletonTab;
   nav_params.window_action = NavigateParams::WindowAction::kShowWindow;
   nav_params.path_behavior = NavigateParams::RESPECT;
   Navigate(&nav_params);
@@ -73,7 +81,7 @@ void AdsServiceDelegate::OpenNewTabWithUrl(const GURL& url) {
 }
 
 void AdsServiceDelegate::MaybeInitNotificationHelper() {
-  notification_helper_->MaybeInitForProfile(&*profile_);
+  notification_helper_->MaybeInitForProfile(base::to_address(profile_));
 }
 
 bool AdsServiceDelegate::
@@ -190,7 +198,8 @@ std::string AdsServiceDelegate::GetVariationsCountryCode() {
 
 NotificationDisplayService*
 AdsServiceDelegate::GetNotificationDisplayService() {
-  return NotificationDisplayServiceFactory::GetForProfile(&*profile_);
+  return NotificationDisplayServiceFactory::GetForProfile(
+      base::to_address(profile_));
 }
 
 }  // namespace brave_ads

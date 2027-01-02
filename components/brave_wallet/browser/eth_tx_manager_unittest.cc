@@ -14,21 +14,26 @@
 #include <vector>
 
 #include "base/files/scoped_temp_dir.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/test/bind.h"
+#include "base/test/run_until.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/eip1559_transaction.h"
+#include "brave/components/brave_wallet/browser/eth_data_builder.h"
 #include "brave/components/brave_wallet/browser/eth_data_parser.h"
 #include "brave/components/brave_wallet/browser/eth_nonce_tracker.h"
 #include "brave/components/brave_wallet/browser/eth_transaction.h"
 #include "brave/components/brave_wallet/browser/eth_tx_meta.h"
 #include "brave/components/brave_wallet/browser/eth_tx_state_manager.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
+#include "brave/components/brave_wallet/browser/json_rpc_service_test_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/network_manager.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
@@ -37,6 +42,7 @@
 #include "brave/components/brave_wallet/browser/tx_storage.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
+#include "components/grit/brave_components_strings.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
 #include "components/value_store/value_store_frontend.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
@@ -44,7 +50,6 @@
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
 #include "services/network/test/test_url_loader_factory.h"
-#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "url/origin.h"
@@ -78,21 +83,18 @@ void AddUnapprovedTransactionFailureCallback(bool* callback_called,
   *callback_called = true;
 }
 
-void MakeERC721TransferFromDataCallback(base::RunLoop* run_loop,
-                                        bool expected_success,
-                                        mojom::TransactionType expected_type,
-                                        bool success,
-                                        const std::vector<uint8_t>& data) {
+void VerifyERC721TransferFromData(bool expected_success,
+                                  mojom::TransactionType expected_type,
+                                  bool success,
+                                  const std::vector<uint8_t>& data) {
   ASSERT_EQ(expected_success, success);
 
   // Verify tx type.
   if (success) {
-    auto tx_info = GetTransactionInfoFromData(data);
+    auto tx_info = GetTransactionInfoFromData(mojom::kMainnetChainId, "", data);
     ASSERT_NE(tx_info, std::nullopt);
     EXPECT_EQ(expected_type, std::get<0>(*tx_info));
   }
-
-  run_loop->Quit();
 }
 
 }  // namespace
@@ -138,13 +140,22 @@ class TestTxServiceObserver : public brave_wallet::mojom::TxServiceObserver {
 
   void OnTransactionStatusChanged(mojom::TransactionInfoPtr tx) override {
     tx_status_changed_ = true;
-    EXPECT_EQ(tx->tx_status, expected_status_);
+    statuses_.push_back(tx->tx_status);
+    if (check_each_status_) {
+      EXPECT_EQ(tx->tx_status, expected_status_);
+    }
   }
 
   void OnTxServiceReset() override {}
 
   bool TxUpdated() { return tx_updated_; }
   bool TxStatusChanged() { return tx_status_changed_; }
+  // For flows that notify more than one status; compare statuses() instead of
+  // checking each notification against the single expected status.
+  void DisableEachStatusCheck() { check_each_status_ = false; }
+  const std::vector<mojom::TransactionStatus>& statuses() const {
+    return statuses_;
+  }
   void Reset() {
     tx_status_changed_ = false;
     tx_updated_ = false;
@@ -163,6 +174,8 @@ class TestTxServiceObserver : public brave_wallet::mojom::TxServiceObserver {
   mojom::TransactionStatus expected_status_;
   bool tx_updated_ = false;
   bool tx_status_changed_ = false;
+  bool check_each_status_ = true;
+  std::vector<mojom::TransactionStatus> statuses_;
   std::vector<uint8_t> expected_data_;
   mojo::Receiver<brave_wallet::mojom::TxServiceObserver> observer_receiver_{
       this};
@@ -177,13 +190,13 @@ class EthTxManagerUnitTest : public testing::Test {
     url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
         [&](const network::ResourceRequest& request) {
           url_loader_factory_.ClearResponses();
-          std::string_view request_string(request.request_body->elements()
-                                              ->at(0)
-                                              .As<network::DataElementBytes>()
-                                              .AsStringPiece());
+          std::string_view request_string = GetRpcRequestBody(request);
           base::DictValue request_value = ParseJsonDict(request_string);
           std::string* method = request_value.FindString("method");
-          ASSERT_TRUE(method);
+          if (!method) {
+            RejectUnexpectedRpcRequest(url_loader_factory_, request);
+            return;
+          }
 
           if (*method == "eth_estimateGas") {
             url_loader_factory_.AddResponse(
@@ -231,6 +244,8 @@ class EthTxManagerUnitTest : public testing::Test {
                     ]
                   }
                 })");
+          } else {
+            RejectUnexpectedRpcRequest(url_loader_factory_, request);
           }
         }));
 
@@ -248,7 +263,10 @@ class EthTxManagerUnitTest : public testing::Test {
     tx_storage_ptr_ = tx_storage.get();
     tx_service_ = std::make_unique<TxService>(
         json_rpc_service_.get(), nullptr, nullptr, nullptr, nullptr,
-        *keyring_service_, GetPrefs(), std::move(tx_storage));
+        *keyring_service_, GetPrefs(), std::move(tx_storage),
+        base::BindRepeating([](bool* granted, const url::Origin&,
+                               const mojom::AccountIdPtr&) { return *granted; },
+                            base::Unretained(&permission_granted_)));
 
     GetAccountUtils().CreateWallet(kMnemonicAbandonAbandon,
                                    kTestWalletPassword);
@@ -322,8 +340,7 @@ class EthTxManagerUnitTest : public testing::Test {
         orig_meta_id, cancel,
         base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
                        &callback_called, tx_meta_id));
-    task_environment_.RunUntilIdle();
-    EXPECT_TRUE(callback_called);
+    ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   }
 
   void DoSpeedupOrCancel1559TransactionSuccess(
@@ -356,8 +373,7 @@ class EthTxManagerUnitTest : public testing::Test {
         orig_meta_id, cancel,
         base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
                        &callback_called, tx_meta_id));
-    task_environment_.RunUntilIdle();
-    EXPECT_TRUE(callback_called);
+    ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   }
 
   void DoSpeedupOrCancelTransactionFailure(const std::string& chain_id,
@@ -368,8 +384,7 @@ class EthTxManagerUnitTest : public testing::Test {
         orig_meta_id, false,
         base::BindOnce(&AddUnapprovedTransactionFailureCallback,
                        &callback_called));
-    task_environment_.RunUntilIdle();
-    EXPECT_TRUE(callback_called);
+    ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   }
 
   void AddUnapprovedEvmTransaction(
@@ -397,6 +412,53 @@ class EthTxManagerUnitTest : public testing::Test {
         std::move(callback));
   }
 
+  // Adds a dApp transaction with no nonce, so that ApproveTransaction() has to
+  // make an eth_getTransactionCount request and the test gets control back
+  // while that request is still in flight.
+  std::string AddUnapprovedDappTxWithoutNonce() {
+    auto tx_data =
+        mojom::TxData::New("0x1", "" /* nonce */, "0x09184e72a000", "0x0974",
+                           "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c",
+                           "0x016345785d8a0000", data_);
+
+    base::test::TestFuture<bool, const std::string&, const std::string&>
+        add_tx_future;
+    eth_tx_manager()->AddUnapprovedEvmDappTransaction(
+        std::move(tx_data), from(), GetOrigin(), false,
+        add_tx_future.GetCallback());
+    auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+    EXPECT_TRUE(added);
+    return tx_meta_id;
+  }
+
+  void AddSubmittedDappTx(const std::string& orig_meta_id,
+                          const std::string& nonce) {
+    auto tx_data = mojom::TxData::New(
+        mojom::kMainnetChainId, nonce, "0x2540BE4000" /* 160 gwei */, "0x0974",
+        "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c", "0x016345785d8a0000",
+        data_);
+    auto tx = EthTransaction::FromTxData(tx_data, false);
+    ASSERT_TRUE(tx);
+
+    EthTxMeta meta(from(), std::make_unique<EthTransaction>(*tx));
+    meta.set_id(orig_meta_id);
+    meta.set_chain_id(mojom::kMainnetChainId);
+    meta.set_status(mojom::TransactionStatus::Submitted);
+    meta.set_dapp_origin(GetOrigin());
+    ASSERT_TRUE(eth_tx_manager()->tx_state_manager().AddOrUpdateTx(meta));
+  }
+
+  std::string DoSpeedupOrCancel(const std::string& orig_meta_id, bool cancel) {
+    std::string tx_meta_id;
+    bool callback_called = false;
+    eth_tx_manager()->SpeedupOrCancelTransaction(
+        orig_meta_id, cancel,
+        base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
+                       &callback_called, &tx_meta_id));
+    EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+    return tx_meta_id;
+  }
+
   void TestMakeERC1155TransferFromDataTxType(
       const std::string& from,
       const std::string& to,
@@ -405,40 +467,38 @@ class EthTxManagerUnitTest : public testing::Test {
       const std::string& contract_address,
       bool expected_success,
       mojom::TransactionType expected_type) {
-    base::RunLoop run_loop;
+    base::test::TestFuture<bool, const std::vector<uint8_t>&> future;
     eth_tx_manager()->MakeERC1155TransferFromData(
-        from, to, token_id, value, contract_address,
-        base::BindLambdaForTesting(
-            [&](bool success, const std::vector<uint8_t>& data) {
-              EXPECT_EQ(expected_success, success);
-              if (success) {
-                mojom::TransactionType tx_type;
-                std::vector<std::string> tx_params;
-                std::vector<std::string> tx_args;
-                mojom::SwapInfoPtr swap_info;
+        from, to, token_id, value, contract_address, future.GetCallback());
 
-                auto tx_info = GetTransactionInfoFromData(data);
-                ASSERT_NE(tx_info, std::nullopt);
-                std::tie(tx_type, tx_params, tx_args, swap_info) =
-                    std::move(*tx_info);
+    const auto& [success, data] = future.Get();
+    EXPECT_EQ(expected_success, success);
+    if (success) {
+      mojom::TransactionType tx_type;
+      std::vector<std::string> tx_params;
+      std::vector<std::string> tx_args;
+      mojom::SwapInfoPtr swap_info;
 
-                EXPECT_EQ(expected_type, tx_type);
-                EXPECT_EQ(tx_args[0], from);
-                EXPECT_EQ(tx_args[1], to);
-                EXPECT_EQ(tx_args[2], token_id);
-                EXPECT_EQ(tx_args[3], value);
-                EXPECT_EQ(tx_args[4], "0x");  // empty bytes data
-                EXPECT_EQ(tx_params[0], "address");
-                EXPECT_EQ(tx_params[1], "address");
-                EXPECT_EQ(tx_params[2], "uint256");
-                EXPECT_EQ(tx_params[3], "uint256");
-                EXPECT_EQ(tx_params[4], "bytes");
-                EXPECT_FALSE(swap_info);
-              }
-              run_loop.Quit();
-            }));
+      auto tx_info =
+          GetTransactionInfoFromData(mojom::kMainnetChainId, "", data);
+      ASSERT_NE(tx_info, std::nullopt);
+      std::tie(tx_type, tx_params, tx_args, swap_info) = std::move(*tx_info);
 
-    run_loop.Run();
+      EXPECT_EQ(expected_type, tx_type);
+      ASSERT_EQ(tx_args.size(), 5u);
+      ASSERT_EQ(tx_params.size(), 5u);
+      EXPECT_EQ(tx_args[0], from);
+      EXPECT_EQ(tx_args[1], to);
+      EXPECT_EQ(tx_args[2], token_id);
+      EXPECT_EQ(tx_args[3], value);
+      EXPECT_EQ(tx_args[4], "0x");  // empty bytes data
+      EXPECT_EQ(tx_params[0], "address");
+      EXPECT_EQ(tx_params[1], "address");
+      EXPECT_EQ(tx_params[2], "uint256");
+      EXPECT_EQ(tx_params[3], "uint256");
+      EXPECT_EQ(tx_params[4], "bytes");
+      EXPECT_FALSE(swap_info);
+    }
   }
 
  protected:
@@ -450,6 +510,7 @@ class EthTxManagerUnitTest : public testing::Test {
   std::unique_ptr<NetworkManager> network_manager_;
   std::unique_ptr<JsonRpcService> json_rpc_service_;
   std::unique_ptr<KeyringService> keyring_service_;
+  bool permission_granted_ = true;
   std::unique_ptr<TxService> tx_service_;
   raw_ptr<TxStorage> tx_storage_ptr_ = nullptr;
   std::vector<uint8_t> data_;
@@ -470,10 +531,9 @@ TEST_F(EthTxManagerUnitTest, AddUnapprovedTransactionWithGasPriceAndGasLimit) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_price_value;
   uint256_t gas_limit_value;
@@ -500,12 +560,11 @@ TEST_F(EthTxManagerUnitTest, AddUnapprovedEvmTransaction) {
         base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
                        &callback_called, &tx_meta_id));
 
-    task_environment_.RunUntilIdle();
-    EXPECT_TRUE(callback_called);
+    ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
     auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-    EXPECT_TRUE(tx_meta);
+    ASSERT_TRUE(tx_meta);
 
-    EXPECT_EQ(tx_meta->origin(), url::Origin::Create(GURL("chrome://wallet")));
+    EXPECT_FALSE(tx_meta->dapp_origin());
     EXPECT_EQ(tx_meta->tx()->type(), EthTransactionType::kEip1559);
   }
 
@@ -524,12 +583,11 @@ TEST_F(EthTxManagerUnitTest, AddUnapprovedEvmTransaction) {
         base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
                        &callback_called, &tx_meta_id));
 
-    task_environment_.RunUntilIdle();
-    EXPECT_TRUE(callback_called);
+    ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
     auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-    EXPECT_TRUE(tx_meta);
+    ASSERT_TRUE(tx_meta);
 
-    EXPECT_EQ(tx_meta->origin(), url::Origin::Create(GURL("chrome://wallet")));
+    EXPECT_FALSE(tx_meta->dapp_origin());
     EXPECT_EQ(tx_meta->tx()->type(), EthTransactionType::kLegacy);
   }
 
@@ -547,19 +605,18 @@ TEST_F(EthTxManagerUnitTest, AddUnapprovedEvmTransaction) {
         base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
                        &callback_called, &tx_meta_id));
 
-    task_environment_.RunUntilIdle();
-    EXPECT_TRUE(callback_called);
+    ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
     auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-    EXPECT_TRUE(tx_meta);
+    ASSERT_TRUE(tx_meta);
 
-    EXPECT_EQ(tx_meta->origin(), url::Origin::Create(GURL("chrome://wallet")));
+    EXPECT_FALSE(tx_meta->dapp_origin());
     EXPECT_EQ(tx_meta->tx()->type(), EthTransactionType::kLegacy);
   }
 }
 
 TEST_F(EthTxManagerUnitTest, WalletOrigin) {
   auto tx_data =
-      mojom::TxData::New(mojom::kLocalhostChainId, "0x06", "0x09184e72a000",
+      mojom::TxData::New(mojom::kMainnetChainId, "0x06", "0x09184e72a000",
                          "0x0974", "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c",
                          "0x016345785d8a0000", data_);
   bool callback_called = false;
@@ -572,12 +629,11 @@ TEST_F(EthTxManagerUnitTest, WalletOrigin) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
-  EXPECT_EQ(tx_meta->origin(), url::Origin::Create(GURL("chrome://wallet")));
+  EXPECT_FALSE(tx_meta->dapp_origin());
 }
 
 TEST_F(EthTxManagerUnitTest, SomeSiteOrigin) {
@@ -594,12 +650,11 @@ TEST_F(EthTxManagerUnitTest, SomeSiteOrigin) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
-  EXPECT_EQ(tx_meta->origin(),
+  EXPECT_EQ(tx_meta->dapp_origin(),
             url::Origin::Create(GURL("https://some.site.com")));
 }
 
@@ -664,6 +719,130 @@ TEST_F(EthTxManagerUnitTest, RestrictedFromAddress) {
   }
 }
 
+TEST_F(EthTxManagerUnitTest, RestrictedRecipientInCalldata) {
+  struct TestData {
+    std::string label;
+    std::vector<uint8_t> tx;
+    std::string encoded_tx;
+  };
+
+  constexpr char kRestricted[] = "0xbfb30a082f650c2a15d0632f0e87be4f8e64460a";
+  constexpr char kAllowed[] = "0xbfb30a082f650c2a15d0632f0e87be4f8e64460f";
+  // What the dApp asks us to call: never the party being paid.
+  constexpr char kTokenContract[] =
+      "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c";
+
+  // Every call flavor that names a counterparty in the calldata, whether it is
+  // paid directly or authorized as a spender/operator.
+  auto calldata_paying = [kAllowed](const std::string& recipient) {
+    std::vector<TestData> test_data(6);
+
+    test_data[0].label = "erc20::Transfer";
+    EXPECT_TRUE(erc20::Transfer(recipient, 10, &test_data[0].encoded_tx));
+    EXPECT_TRUE(
+        PrefixedHexStringToBytes(test_data[0].encoded_tx, &test_data[0].tx));
+
+    test_data[1].label = "erc20::Approve";
+    EXPECT_TRUE(erc20::Approve(recipient, 10, &test_data[1].encoded_tx));
+    EXPECT_TRUE(
+        PrefixedHexStringToBytes(test_data[1].encoded_tx, &test_data[1].tx));
+
+    test_data[2].label = "erc721::TransferFromOrSafeTransferFrom";
+    EXPECT_TRUE(erc721::TransferFromOrSafeTransferFrom(
+        false, kAllowed, recipient, 10, &test_data[2].encoded_tx));
+    EXPECT_TRUE(
+        PrefixedHexStringToBytes(test_data[2].encoded_tx, &test_data[2].tx));
+
+    test_data[3].label = "erc721::TransferFromOrSafeTransferFrom";
+    EXPECT_TRUE(erc721::TransferFromOrSafeTransferFrom(
+        true, kAllowed, recipient, 10, &test_data[3].encoded_tx));
+    EXPECT_TRUE(
+        PrefixedHexStringToBytes(test_data[3].encoded_tx, &test_data[3].tx));
+
+    test_data[4].label = "erc1155::SafeTransferFrom";
+    EXPECT_TRUE(erc1155::SafeTransferFrom(kAllowed, recipient, 10, 1,
+                                          &test_data[4].encoded_tx));
+    EXPECT_TRUE(
+        PrefixedHexStringToBytes(test_data[4].encoded_tx, &test_data[4].tx));
+
+    // There is no setApprovalForAll data builder, so encode the call here:
+    // selector + address operator + bool approved.
+    test_data[5].label = "erc721::SetApprovalForAll";
+    test_data[5].encoded_tx = base::StrCat(
+        {"0xa22cb465", "000000000000000000000000",
+         std::string_view(recipient).substr(2),
+         "0000000000000000000000000000000000000000000000000000000000000001"});
+    EXPECT_TRUE(
+        PrefixedHexStringToBytes(test_data[5].encoded_tx, &test_data[5].tx));
+
+    return test_data;
+  };
+
+  BlockchainRegistry::ScopedRestrictedAddressesForTesting scoped_restricted(
+      {kRestricted});
+
+  for (const auto& [label, data, encoded_data] : calldata_paying(kRestricted)) {
+    base::test::TestFuture<bool, const std::string&, const std::string&>
+        unapproved_future;
+
+    AddUnapprovedEvmDappTransaction(
+        mojom::TxData::New(mojom::kMainnetChainId, "0x06", "0x09184e72a000",
+                           "0x0974", kTokenContract, "0x0", data),
+        from(), unapproved_future.GetCallback());
+
+    const auto& [success, tx_meta_id, error] = unapproved_future.Take();
+    EXPECT_FALSE(success) << label;
+    EXPECT_TRUE(tx_meta_id.empty());
+    EXPECT_EQ(error, WalletInternalErrorMessage());
+  }
+
+  // The same calls to an address that is not on the list still go through.
+  for (const auto& [label, data, encoded_data] : calldata_paying(kAllowed)) {
+    base::test::TestFuture<bool, const std::string&, const std::string&>
+        unapproved_future;
+
+    AddUnapprovedEvmDappTransaction(
+        mojom::TxData::New(mojom::kMainnetChainId, "0x06", "0x09184e72a000",
+                           "0x0974", kTokenContract, "0x0", data),
+        from(), unapproved_future.GetCallback());
+
+    const auto& [success, tx_meta_id, error] = unapproved_future.Take();
+    EXPECT_TRUE(success) << label;
+    EXPECT_FALSE(tx_meta_id.empty());
+    EXPECT_TRUE(error.empty());
+  }
+
+  // A transaction stored before the address was listed cannot be retried onto
+  // it either.
+  {
+    std::string hex_data;
+    ASSERT_TRUE(erc20::Transfer(kRestricted, 10, &hex_data));
+    std::vector<uint8_t> data;
+    ASSERT_TRUE(PrefixedHexStringToBytes(hex_data, &data));
+
+    auto tx = EthTransaction::FromTxData(
+        mojom::TxData::New(mojom::kMainnetChainId, "0x07", "0x17fcf18322",
+                           "0x0974", kTokenContract, "0x0", data),
+        false);
+    ASSERT_TRUE(tx);
+
+    EthTxMeta meta(from(), std::make_unique<EthTransaction>(*tx));
+    meta.set_id("001");
+    meta.set_chain_id(mojom::kMainnetChainId);
+    meta.set_status(mojom::TransactionStatus::Error);
+    ASSERT_TRUE(eth_tx_manager()->tx_state_manager().AddOrUpdateTx(meta));
+
+    base::test::TestFuture<bool, const std::string&, const std::string&>
+        retry_future;
+    eth_tx_manager()->RetryTransaction("001", retry_future.GetCallback());
+
+    const auto& [success, tx_meta_id, error] = retry_future.Take();
+    EXPECT_FALSE(success);
+    EXPECT_TRUE(tx_meta_id.empty());
+    EXPECT_EQ(error, WalletInternalErrorMessage());
+  }
+}
+
 TEST_F(EthTxManagerUnitTest, AddUnapprovedTransactionWithoutGasLimit) {
   std::string gas_price = "0x09184e72a000";
   auto tx_data =
@@ -678,10 +857,9 @@ TEST_F(EthTxManagerUnitTest, AddUnapprovedTransactionWithoutGasLimit) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_price_value;
   uint256_t gas_limit_value;
@@ -726,10 +904,9 @@ TEST_F(EthTxManagerUnitTest, AddUnapprovedTransactionWithoutGasLimit) {
         std::move(tx_data), from(),
         base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
                        &callback_called, &tx_meta_id));
-    task_environment_.RunUntilIdle();
-    EXPECT_TRUE(callback_called);
+    ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
     tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-    EXPECT_TRUE(tx_meta);
+    ASSERT_TRUE(tx_meta);
     EXPECT_TRUE(HexValueToUint256(gas_price, &gas_price_value));
     EXPECT_TRUE(
         HexValueToUint256(Uint256ValueToHex(kv.second), &gas_limit_value));
@@ -751,10 +928,9 @@ TEST_F(EthTxManagerUnitTest, AddUnapprovedTransactionWithoutGasPrice) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_price_value;
   uint256_t gas_limit_value;
@@ -770,8 +946,7 @@ TEST_F(EthTxManagerUnitTest, AddUnapprovedTransactionWithoutGasPrice) {
       std::move(tx_data), from(),
       base::BindOnce(&AddUnapprovedTransactionFailureCallback,
                      &callback_called));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(EthTxManagerUnitTest,
@@ -788,10 +963,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_price_value;
   uint256_t gas_limit_value;
@@ -806,8 +980,7 @@ TEST_F(EthTxManagerUnitTest,
       std::move(tx_data), from(),
       base::BindOnce(&AddUnapprovedTransactionFailureCallback,
                      &callback_called));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(EthTxManagerUnitTest,
@@ -824,10 +997,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_price_value;
   EXPECT_TRUE(HexValueToUint256("0x17fcf18321", &gas_price_value));
@@ -850,10 +1022,9 @@ TEST_F(EthTxManagerUnitTest, SetGasPriceAndLimitForUnapprovedTransaction) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_price_value;
   EXPECT_TRUE(HexValueToUint256("0x17fcf18321", &gas_price_value));
@@ -870,8 +1041,7 @@ TEST_F(EthTxManagerUnitTest, SetGasPriceAndLimitForUnapprovedTransaction) {
         EXPECT_FALSE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Fail if passing an empty gas price.
   callback_called = false;
@@ -881,8 +1051,7 @@ TEST_F(EthTxManagerUnitTest, SetGasPriceAndLimitForUnapprovedTransaction) {
         EXPECT_FALSE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Fail if passing an empty gas limit.
   callback_called = false;
@@ -891,8 +1060,7 @@ TEST_F(EthTxManagerUnitTest, SetGasPriceAndLimitForUnapprovedTransaction) {
         EXPECT_FALSE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   const std::string update_gas_price_hex_string = "0x20000000000";
   const std::string update_gas_limit_hex_string = "0xFDE8";
@@ -915,13 +1083,12 @@ TEST_F(EthTxManagerUnitTest, SetGasPriceAndLimitForUnapprovedTransaction) {
         EXPECT_TRUE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
-  EXPECT_TRUE(observer.TxUpdated());
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxUpdated(); }));
 
   // Get the updated TX.
   tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
   EXPECT_EQ(tx_meta->tx()->gas_price(), update_gas_price);
   EXPECT_EQ(tx_meta->tx()->gas_limit(), update_gas_limit);
 }
@@ -938,43 +1105,39 @@ TEST_F(EthTxManagerUnitTest, SetDataForUnapprovedTransaction) {
       std::move(tx_data), from(),
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   EXPECT_EQ(tx_meta->tx()->data(), initial_data);
 
   // Invalid tx_meta id should fail
   std::vector<uint8_t> new_data1;
-  base::RunLoop run_loop;
-  eth_tx_manager()->SetDataForUnapprovedTransaction(
-      "", new_data1, base::BindLambdaForTesting([&](bool success) {
-        EXPECT_FALSE(success);
-        run_loop.Quit();
-      }));
-  run_loop.Run();
+  {
+    base::test::TestFuture<bool> future;
+    eth_tx_manager()->SetDataForUnapprovedTransaction("", new_data1,
+                                                      future.GetCallback());
+    EXPECT_FALSE(future.Get());
+  }
 
   std::vector<uint8_t> new_data2{1U, 3U, 3U, 7U};
   TestTxServiceObserver observer("0x6", "0x11", "0x22", "", "", new_data2);
   tx_service_->AddObserver(observer.GetReceiver());
 
   // Change the data
-  base::RunLoop run_loop2;
-  eth_tx_manager()->SetDataForUnapprovedTransaction(
-      tx_meta_id, new_data2, base::BindLambdaForTesting([&](bool success) {
-        EXPECT_TRUE(success);
-        run_loop2.Quit();
-      }));
-  run_loop2.Run();
+  {
+    base::test::TestFuture<bool> future;
+    eth_tx_manager()->SetDataForUnapprovedTransaction(tx_meta_id, new_data2,
+                                                      future.GetCallback());
+    EXPECT_TRUE(future.Get());
+  }
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(observer.TxUpdated());
+  ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxUpdated(); }));
 
   // Get the updated TX.
   tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
   EXPECT_EQ(tx_meta->tx()->data(), new_data2);
 }
 
@@ -989,71 +1152,64 @@ TEST_F(EthTxManagerUnitTest, SetNonceForUnapprovedTransaction) {
       std::move(tx_data), from(),
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   EXPECT_EQ(tx_meta->tx()->nonce(), 6ULL);
 
   // Invalid tx_meta id should fail
-  base::RunLoop run_loop;
-  eth_tx_manager()->SetNonceForUnapprovedTransaction(
-      "", "0x02", base::BindLambdaForTesting([&](bool success) {
-        EXPECT_FALSE(success);
-        run_loop.Quit();
-      }));
-  run_loop.Run();
+  {
+    base::test::TestFuture<bool> future;
+    eth_tx_manager()->SetNonceForUnapprovedTransaction("", "0x02",
+                                                       future.GetCallback());
+    EXPECT_FALSE(future.Get());
+  }
   EXPECT_EQ(tx_meta->tx()->nonce(), 6ULL);
 
   // Invalid nonce value should fail
-  base::RunLoop run_loop2;
-  eth_tx_manager()->SetNonceForUnapprovedTransaction(
-      tx_meta_id, "invalid nonce",
-      base::BindLambdaForTesting([&](bool success) {
-        EXPECT_FALSE(success);
-        run_loop2.Quit();
-      }));
-  run_loop2.Run();
+  {
+    base::test::TestFuture<bool> future;
+    eth_tx_manager()->SetNonceForUnapprovedTransaction(
+        tx_meta_id, "invalid nonce", future.GetCallback());
+    EXPECT_FALSE(future.Get());
+  }
   EXPECT_EQ(tx_meta->tx()->nonce(), 6ULL);
 
   TestTxServiceObserver observer("0x3", "0x11", "0x22");
   tx_service_->AddObserver(observer.GetReceiver());
 
   // Change the nonce
-  base::RunLoop run_loop3;
-  eth_tx_manager()->SetNonceForUnapprovedTransaction(
-      tx_meta_id, "0x3", base::BindLambdaForTesting([&](bool success) {
-        EXPECT_TRUE(success);
-        run_loop3.Quit();
-      }));
-  run_loop3.Run();
+  {
+    base::test::TestFuture<bool> future;
+    eth_tx_manager()->SetNonceForUnapprovedTransaction(tx_meta_id, "0x3",
+                                                       future.GetCallback());
+    EXPECT_TRUE(future.Get());
+  }
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(observer.TxUpdated());
+  ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxUpdated(); }));
 
   // Get the updated TX.
   tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
   EXPECT_EQ(tx_meta->tx()->nonce(), 3ULL);
 
   // Change the nonce back to blank
   observer.SetExpectedNonce("");
-  base::RunLoop run_loop4;
-  eth_tx_manager()->SetNonceForUnapprovedTransaction(
-      tx_meta_id, "", base::BindLambdaForTesting([&](bool success) {
-        EXPECT_TRUE(success);
-        run_loop4.Quit();
-      }));
-  run_loop4.Run();
+  observer.Reset();
+  {
+    base::test::TestFuture<bool> future;
+    eth_tx_manager()->SetNonceForUnapprovedTransaction(tx_meta_id, "",
+                                                       future.GetCallback());
+    EXPECT_TRUE(future.Get());
+  }
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(observer.TxUpdated());
+  ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxUpdated(); }));
 
   // Get the updated TX.
   tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
   EXPECT_EQ(tx_meta->tx()->nonce(), std::nullopt);
 }
 
@@ -1141,15 +1297,17 @@ TEST_F(EthTxManagerUnitTest, ProcessEthHardwareSignature) {
                      &tx_meta_id));
   TestTxServiceObserver observer("0x6", "", "", "", "", std::vector<uint8_t>(),
                                  mojom::TransactionStatus::Approved);
+  // Processing a hardware signature notifies Approved and then Submitted.
+  observer.DisableEachStatusCheck();
   tx_service_->AddObserver(observer.GetReceiver());
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Set an interceptor and just fake a common response for
   // eth_getTransactionCount and eth_sendRawTransaction
   SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<bool, mojom::ProviderError, const std::string&>
+      sign_future;
   eth_tx_manager()->ProcessEthHardwareSignature(
       tx_meta_id,
       mojom::EthereumSignatureVRS::New(
@@ -1158,24 +1316,73 @@ TEST_F(EthTxManagerUnitTest, ProcessEthHardwareSignature) {
                                     "76a194f8b11f50d2eade744e"),
           *PrefixedHexStringToBytes("0x7aa705c9144742836b7fbbd0745c57f67b60df7b"
                                     "8d1790fe59f91ed8d2bfc11d")),
-      base::BindLambdaForTesting([&](bool success,
-                                     mojom::ProviderError error_out,
-                                     const std::string& error_message_out) {
-        EXPECT_TRUE(success);
-        EXPECT_EQ(error_out, mojom::ProviderError::kSuccess);
-        EXPECT_TRUE(error_message_out.empty());
-        auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-        EXPECT_TRUE(tx_meta);
-        EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Submitted);
-        run_loop.Quit();
-      }));
-  run_loop.Run();
-  ASSERT_TRUE(observer.TxStatusChanged());
+      sign_future.GetCallback());
+  const auto& [success, error_out, error_message_out] = sign_future.Get();
+  EXPECT_TRUE(success);
+  EXPECT_EQ(error_out, mojom::ProviderError::kSuccess);
+  EXPECT_TRUE(error_message_out.empty());
+  auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Submitted);
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return observer.statuses().size() >= 2u; }));
+  EXPECT_EQ(observer.statuses(), (std::vector<mojom::TransactionStatus>{
+                                     mojom::TransactionStatus::Approved,
+                                     mojom::TransactionStatus::Submitted}));
+}
+
+// Regression test: a hardware signature that arrives after the user has
+// already rejected the transaction must not resurrect and broadcast it.
+TEST_F(EthTxManagerUnitTest, ProcessEthHardwareSignatureAfterRejected) {
+  auto tx_data =
+      mojom::TxData::New("0x1", "0x06", "" /* gas_price */, "" /* gas_limit */,
+                         "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c",
+                         "0x016345785d8a0000", data_);
+  bool callback_called = false;
+  std::string tx_meta_id;
+
+  AddUnapprovedEvmDappTransaction(
+      tx_data.Clone(), from(),
+      base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
+                     &tx_meta_id));
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+
+  // User rejects the transaction while the hardware device is still
+  // producing a signature for it (e.g. "Cancel" was clicked, but the device
+  // itself later approves the stale request).
+  base::test::TestFuture<bool> reject_future;
+  eth_tx_manager()->RejectTransaction(tx_meta_id, reject_future.GetCallback());
+  EXPECT_TRUE(reject_future.Get());
+  auto rejected_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(rejected_meta);
+  EXPECT_EQ(rejected_meta->status(), mojom::TransactionStatus::Rejected);
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  // The late-arriving hardware signature must be rejected and must not
+  // publish/broadcast the transaction or move it off Rejected.
+  base::test::TestFuture<bool, mojom::ProviderError, const std::string&>
+      sign_future;
+  eth_tx_manager()->ProcessEthHardwareSignature(
+      tx_meta_id,
+      mojom::EthereumSignatureVRS::New(
+          *PrefixedHexStringToBytes("0x00"),
+          *PrefixedHexStringToBytes("0x93b9121e82df014428924df439ff044f89c205dd"
+                                    "76a194f8b11f50d2eade744e"),
+          *PrefixedHexStringToBytes("0x7aa705c9144742836b7fbbd0745c57f67b60df7b"
+                                    "8d1790fe59f91ed8d2bfc11d")),
+      sign_future.GetCallback());
+  const auto& [success, error_out, error_message_out] = sign_future.Get();
+  EXPECT_FALSE(success);
+  EXPECT_EQ(error_out, mojom::ProviderError::kResourceNotFound);
+  auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Rejected);
 }
 
 TEST_F(EthTxManagerUnitTest, ProcessEthHardwareSignatureFail) {
   auto tx_data = mojom::TxData::New(
-      mojom::kLocalhostChainId, "0x06", "" /* gas_price */, "" /* gas_limit */,
+      mojom::kMainnetChainId, "0x06", "" /* gas_price */, "" /* gas_limit */,
       "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c", "0x016345785d8a0000",
       data_);
   bool callback_called = false;
@@ -1188,8 +1395,7 @@ TEST_F(EthTxManagerUnitTest, ProcessEthHardwareSignatureFail) {
   TestTxServiceObserver observer("0x6", "", "", "", "", std::vector<uint8_t>(),
                                  mojom::TransactionStatus::Error);
   tx_service_->AddObserver(observer.GetReceiver());
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   callback_called = false;
   eth_tx_manager()->ProcessEthHardwareSignature(
       tx_meta_id,
@@ -1207,13 +1413,12 @@ TEST_F(EthTxManagerUnitTest, ProcessEthHardwareSignatureFail) {
                   l10n_util::GetStringUTF8(
                       IDS_BRAVE_WALLET_HARDWARE_PROCESS_TRANSACTION_ERROR));
         auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-        EXPECT_TRUE(tx_meta);
+        ASSERT_TRUE(tx_meta);
         EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Error);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_called);
-  ASSERT_TRUE(observer.TxStatusChanged());
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxStatusChanged(); }));
   observer.Reset();
   callback_called = false;
   eth_tx_manager()->ProcessEthHardwareSignature(
@@ -1233,14 +1438,13 @@ TEST_F(EthTxManagerUnitTest, ProcessEthHardwareSignatureFail) {
             l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   ASSERT_FALSE(observer.TxStatusChanged());
 }
 
 TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransaction) {
   auto tx_data = mojom::TxData::New(
-      mojom::kLocalhostChainId, "", "" /* gas_price */, "" /* gas_limit */,
+      mojom::kMainnetChainId, "", "" /* gas_price */, "" /* gas_limit */,
       "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c", "0x016345785d8a0000",
       data_);
   bool callback_called = false;
@@ -1251,8 +1455,7 @@ TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransaction) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   TestTxServiceObserver observer("", "", "", "", "", std::vector<uint8_t>(),
                                  mojom::TransactionStatus::Unapproved);
   tx_service_->AddObserver(observer.GetReceiver());
@@ -1260,33 +1463,33 @@ TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransaction) {
   eth_tx_manager()->GetNonceForHardwareTransaction(
       tx_meta_id,
       base::BindLambdaForTesting([&](const std::optional<std::string>& nonce) {
-        EXPECT_TRUE(nonce);
+        ASSERT_TRUE(nonce);
         EXPECT_FALSE(nonce->empty());
         auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-        EXPECT_TRUE(tx_meta);
+        ASSERT_TRUE(tx_meta);
         EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Unapproved);
+        ASSERT_TRUE(tx_meta->tx()->nonce().has_value());
         EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->nonce().value()), nonce);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   eth_tx_manager()->GetEthTransactionMessageToSign(
       tx_meta_id,
       base::BindLambdaForTesting(
           [&](const std::optional<std::string>& hex_message) {
+            ASSERT_TRUE(hex_message);
             EXPECT_EQ(
                 *hex_message,
-                "f873018517fcf1832182960494be862ad9abfe6f22bcb087716c7d89a260"
+                "f871018517fcf1832182960494be862ad9abfe6f22bcb087716c7d89a260"
                 "51f74c88016345785d8a0000b844095ea7b3000000000000000000000000bf"
                 "b30a082f650c2a15d0632f0e87be4f8e64460f000000000000000000000000"
-                "0000000000000000000000003fffffffffffffff8205398080");
+                "0000000000000000000000003fffffffffffffff018080");
             callback_called = true;
           }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_called);
-  ASSERT_TRUE(observer.TxStatusChanged());
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxStatusChanged(); }));
 }
 
 TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransaction1559) {
@@ -1304,8 +1507,7 @@ TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransaction1559) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   TestTxServiceObserver observer("0x0", "", "", "", "", std::vector<uint8_t>(),
                                  mojom::TransactionStatus::Unapproved);
   tx_service_->AddObserver(observer.GetReceiver());
@@ -1313,30 +1515,30 @@ TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransaction1559) {
   eth_tx_manager()->GetNonceForHardwareTransaction(
       tx_meta_id,
       base::BindLambdaForTesting([&](const std::optional<std::string>& nonce) {
-        EXPECT_TRUE(nonce);
+        ASSERT_TRUE(nonce);
         EXPECT_FALSE(nonce->empty());
         auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-        EXPECT_TRUE(tx_meta);
+        ASSERT_TRUE(tx_meta);
         EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Unapproved);
+        ASSERT_TRUE(tx_meta->tx()->nonce().has_value());
         EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->nonce().value()), nonce);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   eth_tx_manager()->GetEthTransactionMessageToSign(
       tx_meta_id,
       base::BindLambdaForTesting([&](const std::optional<std::string>&
                                          hex_message) {
+        ASSERT_TRUE(hex_message);
         EXPECT_EQ(
             *hex_message,
             "02dd04800101019401010101010101010101010101010101010101018080c0");
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_called);
-  ASSERT_TRUE(observer.TxStatusChanged());
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxStatusChanged(); }));
 }
 
 TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransactionFail) {
@@ -1349,8 +1551,7 @@ TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransactionFail) {
         EXPECT_FALSE(nonce);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   callback_called = false;
   eth_tx_manager()->GetEthTransactionMessageToSign(
@@ -1359,8 +1560,7 @@ TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransactionFail) {
                            ASSERT_FALSE(hex_message);
                            callback_called = true;
                          }));
-  task_environment_.RunUntilIdle();
-  ASSERT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   ASSERT_FALSE(observer.TxStatusChanged());
 }
 
@@ -1381,10 +1581,9 @@ TEST_F(EthTxManagerUnitTest, AddUnapproved1559TransactionWithGasFeeAndLimit) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_limit_value;
   EXPECT_TRUE(HexValueToUint256(gas_limit, &gas_limit_value));
@@ -1409,10 +1608,9 @@ TEST_F(EthTxManagerUnitTest, AddUnapproved1559TransactionWithoutGasLimit) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_limit_value;
   EXPECT_TRUE(HexValueToUint256("0x9604", &gas_limit_value));
@@ -1438,10 +1636,9 @@ TEST_F(EthTxManagerUnitTest, AddUnapproved1559TransactionWithoutGasFee) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_limit_value;
   EXPECT_TRUE(HexValueToUint256(gas_limit, &gas_limit_value));
@@ -1467,10 +1664,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_limit_value;
   EXPECT_TRUE(HexValueToUint256("0x9604", &gas_limit_value));
@@ -1486,8 +1682,7 @@ TEST_F(EthTxManagerUnitTest,
       [this](const network::ResourceRequest& request) {
         url_loader_factory_.ClearResponses();
         auto header_value = request.headers.GetHeader("X-Eth-Method");
-        ASSERT_TRUE(header_value);
-        if (*header_value == "eth_getBlockByNumber") {
+        if (header_value == "eth_getBlockByNumber") {
           url_loader_factory_.AddResponse(request.url.spec(), R"(
             {
               "jsonrpc": "2.0",
@@ -1496,7 +1691,7 @@ TEST_F(EthTxManagerUnitTest,
               },
               "id": 1
             })");
-        } else if (*header_value == "eth_feeHistory") {
+        } else if (header_value == "eth_feeHistory") {
           url_loader_factory_.AddResponse(request.url.spec(), R"(
             {
               "jsonrpc": "2.0",
@@ -1507,6 +1702,8 @@ TEST_F(EthTxManagerUnitTest,
               "id": 1
             }
           )");
+        } else {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
         }
       }));
 
@@ -1525,10 +1722,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->gas_limit()), gas_limit);
   auto* tx1559 = static_cast<Eip1559Transaction*>(tx_meta->tx());
@@ -1542,8 +1738,7 @@ TEST_F(EthTxManagerUnitTest,
       [this](const network::ResourceRequest& request) {
         url_loader_factory_.ClearResponses();
         auto header_value = request.headers.GetHeader("X-Eth-Method");
-        ASSERT_TRUE(header_value);
-        if (*header_value == "eth_getBlockByNumber") {
+        if (header_value == "eth_getBlockByNumber") {
           url_loader_factory_.AddResponse(request.url.spec(), R"(
             {
               "jsonrpc": "2.0",
@@ -1552,7 +1747,7 @@ TEST_F(EthTxManagerUnitTest,
               },
               "id": 1
             })");
-        } else if (*header_value == "eth_feeHistory") {
+        } else if (header_value == "eth_feeHistory") {
           url_loader_factory_.AddResponse(request.url.spec(), R"(
             {
               "jsonrpc": "2.0",
@@ -1563,13 +1758,15 @@ TEST_F(EthTxManagerUnitTest,
               "id": 1
             }
           )");
-        } else if (*header_value == "eth_estimateGas") {
+        } else if (header_value == "eth_estimateGas") {
           url_loader_factory_.AddResponse(request.url.spec(), R"(
             {
               "jsonrpc": "2.0",
               "result": "0x00000000000009604",
               "id": 1
             })");
+        } else {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
         }
       }));
 
@@ -1587,10 +1784,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->gas_limit()), "0x9604");
   auto* tx1559 = static_cast<Eip1559Transaction*>(tx_meta->tx());
@@ -1603,8 +1799,7 @@ TEST_F(EthTxManagerUnitTest, AddUnapproved1559TransactionFeeHistoryFailed) {
       [this](const network::ResourceRequest& request) {
         url_loader_factory_.ClearResponses();
         auto header_value = request.headers.GetHeader("X-Eth-Method");
-        ASSERT_TRUE(header_value);
-        if (*header_value == "eth_feeHistory") {
+        if (header_value == "eth_feeHistory") {
           url_loader_factory_.AddResponse(request.url.spec(), R"(
             {
               "jsonrpc": "2.0",
@@ -1615,6 +1810,8 @@ TEST_F(EthTxManagerUnitTest, AddUnapproved1559TransactionFeeHistoryFailed) {
               "id": 1
             }
           )");
+        } else {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
         }
       }));
 
@@ -1630,8 +1827,7 @@ TEST_F(EthTxManagerUnitTest, AddUnapproved1559TransactionFeeHistoryFailed) {
       base::BindOnce(&AddUnapprovedTransactionFailureCallback,
                      &callback_called));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(EthTxManagerUnitTest,
@@ -1650,10 +1846,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   // Gas limit obtained by querying eth_estimateGas.
   EXPECT_EQ(tx_meta->tx()->gas_limit(), 38404ULL);
@@ -1681,10 +1876,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_limit_value;
   EXPECT_TRUE(HexValueToUint256(gas_limit, &gas_limit_value));
@@ -1709,10 +1903,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   // Gas limit obtained by querying eth_estimateGas.
   EXPECT_EQ(tx_meta->tx()->gas_limit(), 38404ULL);
@@ -1739,10 +1932,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   uint256_t gas_limit_value;
   EXPECT_TRUE(HexValueToUint256(gas_limit, &gas_limit_value));
@@ -1768,10 +1960,9 @@ TEST_F(EthTxManagerUnitTest, SetGasFeeAndLimitForUnapprovedTransaction) {
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   // Gas limit should be filled by requesting eth_estimateGas.
   uint256_t gas_limit_value;
@@ -1791,8 +1982,7 @@ TEST_F(EthTxManagerUnitTest, SetGasFeeAndLimitForUnapprovedTransaction) {
         EXPECT_FALSE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Fail if passing an empty gas limit.
   callback_called = false;
@@ -1802,8 +1992,7 @@ TEST_F(EthTxManagerUnitTest, SetGasFeeAndLimitForUnapprovedTransaction) {
         EXPECT_FALSE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Fail if passing an empty max_priority_fee_per_gas.
   callback_called = false;
@@ -1813,8 +2002,7 @@ TEST_F(EthTxManagerUnitTest, SetGasFeeAndLimitForUnapprovedTransaction) {
         EXPECT_FALSE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Fail if passing an empty max_fee_per_gas.
   callback_called = false;
@@ -1824,8 +2012,7 @@ TEST_F(EthTxManagerUnitTest, SetGasFeeAndLimitForUnapprovedTransaction) {
         EXPECT_FALSE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   const std::string update_max_priority_fee_per_gas_hex_string = "0x3344";
   const std::string update_max_fee_per_gas_hex_string = "0x5566";
@@ -1854,13 +2041,12 @@ TEST_F(EthTxManagerUnitTest, SetGasFeeAndLimitForUnapprovedTransaction) {
         EXPECT_TRUE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
-  EXPECT_TRUE(observer.TxUpdated());
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxUpdated(); }));
 
   // Get the updated TX.
   tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
   EXPECT_EQ(tx_meta->tx()->gas_limit(), update_gas_limit);
   tx1559 = static_cast<Eip1559Transaction*>(tx_meta->tx());
   EXPECT_EQ(tx1559->max_priority_fee_per_gas(),
@@ -1882,10 +2068,9 @@ TEST_F(EthTxManagerUnitTest,
       base::BindOnce(&AddUnapprovedTransactionSuccessCallback, &callback_called,
                      &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-  EXPECT_TRUE(tx_meta);
+  ASSERT_TRUE(tx_meta);
 
   callback_called = false;
   eth_tx_manager()->SetGasFeeAndLimitForUnapprovedTransaction(
@@ -1894,15 +2079,13 @@ TEST_F(EthTxManagerUnitTest,
         EXPECT_FALSE(success);
         callback_called = true;
       }));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(EthTxManagerUnitTest, TestSubmittedToConfirmed) {
-  task_environment_.RunUntilIdle();
   EthTxMeta meta(EthAccount(0), std::make_unique<EthTransaction>());
   meta.set_id("001");
-  meta.set_chain_id(mojom::kLocalhostChainId);
+  meta.set_chain_id(mojom::kPolygonMainnetChainId);
   meta.set_status(mojom::TransactionStatus::Submitted);
   ASSERT_TRUE(eth_tx_manager()->tx_state_manager().AddOrUpdateTx(meta));
   meta.set_id("002");
@@ -1912,21 +2095,30 @@ TEST_F(EthTxManagerUnitTest, TestSubmittedToConfirmed) {
   meta.set_status(mojom::TransactionStatus::Submitted);
   ASSERT_TRUE(eth_tx_manager()->tx_state_manager().AddOrUpdateTx(meta));
 
+  // Receipt requests sent by UpdatePendingTransactions() are intentionally left
+  // unanswered so nothing is confirmed before the block tracker fires.
+  url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
+      [this](const network::ResourceRequest& request) {
+        auto header_value = request.headers.GetHeader("X-Eth-Method");
+        if (header_value != "eth_getTransactionReceipt") {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
+        }
+      }));
+
   eth_tx_manager()->UpdatePendingTransactions(std::nullopt);
 
   url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
       [this](const network::ResourceRequest& request) {
         url_loader_factory_.ClearResponses();
         auto header_value = request.headers.GetHeader("X-Eth-Method");
-        ASSERT_TRUE(header_value);
-        if (*header_value == "eth_blockNumber") {
+        if (header_value == "eth_blockNumber") {
           url_loader_factory_.AddResponse(request.url.spec(), R"(
             {
               "jsonrpc":"2.0",
               "result":"0x65a8db",
               "id":1
             })");
-        } else if (*header_value == "eth_getTransactionReceipt") {
+        } else if (header_value == "eth_getTransactionReceipt") {
           url_loader_factory_.AddResponse(request.url.spec(), R"(
             {
               "jsonrpc": "2.0",
@@ -1944,6 +2136,8 @@ TEST_F(EthTxManagerUnitTest, TestSubmittedToConfirmed) {
                 "status": "0x1"
               }
             })");
+        } else {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
         }
       }));
 
@@ -1951,19 +2145,23 @@ TEST_F(EthTxManagerUnitTest, TestSubmittedToConfirmed) {
   task_environment_.FastForwardBy(
       base::Seconds(kBlockTrackerDefaultTimeInSeconds - 1));
   auto tx_meta1 = eth_tx_manager()->GetTxForTesting("001");
+  ASSERT_TRUE(tx_meta1);
   EXPECT_EQ(mojom::TransactionStatus::Submitted, tx_meta1->status());
   auto tx_meta2 = eth_tx_manager()->GetTxForTesting("002");
+  ASSERT_TRUE(tx_meta2);
   EXPECT_EQ(mojom::TransactionStatus::Submitted, tx_meta2->status());
 
   task_environment_.FastForwardBy(base::Seconds(2));
   tx_meta1 = eth_tx_manager()->GetTxForTesting("001");
+  ASSERT_TRUE(tx_meta1);
   EXPECT_EQ(mojom::TransactionStatus::Confirmed, tx_meta1->status());
   tx_meta2 = eth_tx_manager()->GetTxForTesting("002");
+  ASSERT_TRUE(tx_meta2);
   EXPECT_EQ(mojom::TransactionStatus::Confirmed, tx_meta2->status());
 
   // If the keyring is locked, nothing should update
   meta.set_id("001");
-  meta.set_chain_id(mojom::kLocalhostChainId);
+  meta.set_chain_id(mojom::kPolygonMainnetChainId);
   meta.set_from(EthAccount(0));
   meta.set_status(mojom::TransactionStatus::Submitted);
   ASSERT_TRUE(eth_tx_manager()->tx_state_manager().AddOrUpdateTx(meta));
@@ -1977,9 +2175,11 @@ TEST_F(EthTxManagerUnitTest, TestSubmittedToConfirmed) {
   task_environment_.FastForwardBy(
       base::Seconds(kBlockTrackerDefaultTimeInSeconds + 1));
   tx_meta1 = eth_tx_manager()->GetTxForTesting("001");
+  ASSERT_TRUE(tx_meta1);
   EXPECT_EQ(mojom::TransactionStatus::Submitted, tx_meta1->status());
   tx_meta2 = eth_tx_manager()->GetTxForTesting("002");
-  EXPECT_EQ(mojom::TransactionStatus::Submitted, tx_meta1->status());
+  ASSERT_TRUE(tx_meta2);
+  EXPECT_EQ(mojom::TransactionStatus::Submitted, tx_meta2->status());
 }
 
 TEST_F(EthTxManagerUnitTest, SpeedupTransaction) {
@@ -1992,7 +2192,7 @@ TEST_F(EthTxManagerUnitTest, SpeedupTransaction) {
   std::string orig_meta_id = "001";
   std::string tx_meta_id;
   DoSpeedupOrCancelTransactionSuccess(
-      mojom::kLocalhostChainId, "0x05", "0xa", std::vector<uint8_t>(),
+      mojom::kMainnetChainId, "0x05", "0xa", std::vector<uint8_t>(),
       orig_meta_id, mojom::TransactionStatus::Submitted, false, &tx_meta_id);
 
   auto expected_tx_meta = eth_tx_manager()->GetTxForTesting(orig_meta_id);
@@ -2010,7 +2210,7 @@ TEST_F(EthTxManagerUnitTest, SpeedupTransaction) {
   //    eth_getGasPrice => 0x17fcf18321 (103 Gwei)
   orig_meta_id = "002";
   DoSpeedupOrCancelTransactionSuccess(
-      mojom::kLocalhostChainId, "0x06", "0xa", data_, orig_meta_id,
+      mojom::kMainnetChainId, "0x06", "0xa", data_, orig_meta_id,
       mojom::TransactionStatus::Submitted, false, &tx_meta_id);
 
   expected_tx_meta = eth_tx_manager()->GetTxForTesting(orig_meta_id);
@@ -2028,7 +2228,7 @@ TEST_F(EthTxManagerUnitTest, SpeedupTransaction) {
   //    eth_getGasPrice => 0x17fcf18321 (103 Gwei)
   orig_meta_id = "003";
   DoSpeedupOrCancelTransactionSuccess(
-      mojom::kLocalhostChainId, "0x07", "0x174876e800", data_, orig_meta_id,
+      mojom::kMainnetChainId, "0x07", "0x174876e800", data_, orig_meta_id,
       mojom::TransactionStatus::Submitted, false, &tx_meta_id);
 
   expected_tx_meta = eth_tx_manager()->GetTxForTesting(orig_meta_id);
@@ -2039,14 +2239,14 @@ TEST_F(EthTxManagerUnitTest, SpeedupTransaction) {
   EXPECT_EQ(*expected_tx_meta->tx(), *tx_meta->tx());
 
   // Non-exist transaction should fail.
-  DoSpeedupOrCancelTransactionFailure(mojom::kLocalhostChainId, "123", false);
+  DoSpeedupOrCancelTransactionFailure(mojom::kMainnetChainId, "123", false);
 
   // Unapproved transaction should fail.
-  DoSpeedupOrCancelTransactionFailure(mojom::kLocalhostChainId, tx_meta_id,
+  DoSpeedupOrCancelTransactionFailure(mojom::kMainnetChainId, tx_meta_id,
                                       false);
 
   SetErrorInterceptor();
-  DoSpeedupOrCancelTransactionFailure(mojom::kLocalhostChainId, orig_meta_id,
+  DoSpeedupOrCancelTransactionFailure(mojom::kMainnetChainId, orig_meta_id,
                                       false);
 }
 
@@ -2056,7 +2256,7 @@ TEST_F(EthTxManagerUnitTest, Speedup1559Transaction) {
   std::string orig_meta_id = "001";
   std::string tx_meta_id;
   DoSpeedupOrCancel1559TransactionSuccess(
-      mojom::kLocalhostChainId, "0x05", data_, "0x77359400" /* 2 Gwei */,
+      mojom::kMainnetChainId, "0x05", data_, "0x77359400" /* 2 Gwei */,
       "0xb2d05e000" /* 48 Gwei */, orig_meta_id,
       mojom::TransactionStatus::Submitted, false, &tx_meta_id);
 
@@ -2076,7 +2276,7 @@ TEST_F(EthTxManagerUnitTest, Speedup1559Transaction) {
   // gas fees (2 gwei for priority fee and 48 gwei for max fee).
   orig_meta_id = "002";
   DoSpeedupOrCancel1559TransactionSuccess(
-      mojom::kLocalhostChainId, "0x06", data_, "0x7735940" /* 0.125 Gwei */,
+      mojom::kMainnetChainId, "0x06", data_, "0x7735940" /* 0.125 Gwei */,
       "0xb2d05e00" /* 3 Gwei */, orig_meta_id,
       mojom::TransactionStatus::Submitted, false, &tx_meta_id);
 
@@ -2092,14 +2292,14 @@ TEST_F(EthTxManagerUnitTest, Speedup1559Transaction) {
   EXPECT_EQ(*expected_tx1559_ptr, *tx1559_ptr);
 
   // Non-exist transaction should fail.
-  DoSpeedupOrCancelTransactionFailure(mojom::kLocalhostChainId, "123", false);
+  DoSpeedupOrCancelTransactionFailure(mojom::kMainnetChainId, "123", false);
 
   // Unapproved transaction should fail.
-  DoSpeedupOrCancelTransactionFailure(mojom::kLocalhostChainId, tx_meta_id,
+  DoSpeedupOrCancelTransactionFailure(mojom::kMainnetChainId, tx_meta_id,
                                       false);
 
   SetErrorInterceptor();
-  DoSpeedupOrCancelTransactionFailure(mojom::kLocalhostChainId, orig_meta_id,
+  DoSpeedupOrCancelTransactionFailure(mojom::kMainnetChainId, orig_meta_id,
                                       false);
 }
 
@@ -2113,7 +2313,7 @@ TEST_F(EthTxManagerUnitTest, CancelTransaction) {
   std::string orig_meta_id = "001";
   std::string tx_meta_id;
   DoSpeedupOrCancelTransactionSuccess(
-      mojom::kLocalhostChainId, "0x06", "0x2540BE4000" /* 160 gwei */, data_,
+      mojom::kMainnetChainId, "0x06", "0x2540BE4000" /* 160 gwei */, data_,
       orig_meta_id, mojom::TransactionStatus::Submitted, true, &tx_meta_id);
 
   auto orig_tx_meta = eth_tx_manager()->GetTxForTesting(orig_meta_id);
@@ -2121,6 +2321,7 @@ TEST_F(EthTxManagerUnitTest, CancelTransaction) {
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
   ASSERT_TRUE(tx_meta);
   EXPECT_EQ(tx_meta->tx()->nonce(), orig_tx_meta->tx()->nonce());
+  ASSERT_TRUE(tx_meta->tx()->nonce().has_value());
   EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->nonce().value()), "0x6");
   EXPECT_EQ(tx_meta->tx()->gas_price(), 176000000000ULL);  // 160*1.1 gwei
   EXPECT_EQ(tx_meta->tx()->GetToChecksumAddress(),
@@ -2136,7 +2337,7 @@ TEST_F(EthTxManagerUnitTest, CancelTransaction) {
   //    eth_getGasPrice => 0x17fcf18321 (103 Gwei)
   orig_meta_id = "002";
   DoSpeedupOrCancelTransactionSuccess(
-      mojom::kLocalhostChainId, "0x07", "0x1", data_, orig_meta_id,
+      mojom::kMainnetChainId, "0x07", "0x1", data_, orig_meta_id,
       mojom::TransactionStatus::Submitted, true, &tx_meta_id);
 
   orig_tx_meta = eth_tx_manager()->GetTxForTesting(orig_meta_id);
@@ -2144,6 +2345,7 @@ TEST_F(EthTxManagerUnitTest, CancelTransaction) {
   tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
   ASSERT_TRUE(tx_meta);
   EXPECT_EQ(tx_meta->tx()->nonce(), orig_tx_meta->tx()->nonce());
+  ASSERT_TRUE(tx_meta->tx()->nonce().has_value());
   EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->nonce().value()), "0x7");
   EXPECT_EQ(tx_meta->tx()->gas_price(), 0x17fcf18321ULL);  // 0x17fcf18321
   EXPECT_EQ(tx_meta->tx()->GetToChecksumAddress(),
@@ -2156,7 +2358,7 @@ TEST_F(EthTxManagerUnitTest, CancelTransaction) {
   // original gas fees + 10%.
   orig_meta_id = "004";
   DoSpeedupOrCancel1559TransactionSuccess(
-      mojom::kLocalhostChainId, "0x08", data_, "0x77359400" /* 2 Gwei */,
+      mojom::kMainnetChainId, "0x08", data_, "0x77359400" /* 2 Gwei */,
       "0xb2d05e000" /* 48 Gwei */, orig_meta_id,
       mojom::TransactionStatus::Submitted, true, &tx_meta_id);
 
@@ -2167,6 +2369,7 @@ TEST_F(EthTxManagerUnitTest, CancelTransaction) {
   auto* orig_tx1559_ptr = static_cast<Eip1559Transaction*>(orig_tx_meta->tx());
   auto* tx1559_ptr = static_cast<Eip1559Transaction*>(tx_meta->tx());
   EXPECT_EQ(tx1559_ptr->nonce(), orig_tx1559_ptr->nonce());
+  ASSERT_TRUE(tx1559_ptr->nonce().has_value());
   EXPECT_EQ(Uint256ValueToHex(tx1559_ptr->nonce().value()), "0x8");
   EXPECT_EQ(tx1559_ptr->max_priority_fee_per_gas(),
             2200000000ULL);                                  // 2*1.1 gwei
@@ -2177,14 +2380,13 @@ TEST_F(EthTxManagerUnitTest, CancelTransaction) {
   EXPECT_TRUE(tx_meta->tx()->data().empty());
 
   // Non-exist transaction should fail.
-  DoSpeedupOrCancelTransactionFailure(mojom::kLocalhostChainId, "123", true);
+  DoSpeedupOrCancelTransactionFailure(mojom::kMainnetChainId, "123", true);
 
   // Unapproved transaction should fail.
-  DoSpeedupOrCancelTransactionFailure(mojom::kLocalhostChainId, tx_meta_id,
-                                      true);
+  DoSpeedupOrCancelTransactionFailure(mojom::kMainnetChainId, tx_meta_id, true);
 
   SetErrorInterceptor();
-  DoSpeedupOrCancelTransactionFailure(mojom::kLocalhostChainId, orig_meta_id,
+  DoSpeedupOrCancelTransactionFailure(mojom::kMainnetChainId, orig_meta_id,
                                       true);
 }
 
@@ -2209,8 +2411,7 @@ TEST_F(EthTxManagerUnitTest, RetryTransaction) {
       "001", base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
                             &callback_called, &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
   ASSERT_TRUE(tx_meta);
   EXPECT_EQ(*tx_meta->tx(), tx.value());
@@ -2236,8 +2437,7 @@ TEST_F(EthTxManagerUnitTest, RetryTransaction) {
       "002", base::BindOnce(&AddUnapprovedTransactionSuccessCallback,
                             &callback_called, &tx_meta_id));
 
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
   ASSERT_TRUE(tx_meta);
   auto* tx1559_ptr = static_cast<Eip1559Transaction*>(tx_meta->tx());
@@ -2248,16 +2448,14 @@ TEST_F(EthTxManagerUnitTest, RetryTransaction) {
   eth_tx_manager()->RetryTransaction(
       "123", base::BindOnce(&AddUnapprovedTransactionFailureCallback,
                             &callback_called));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 
   // Retry unapproved transaction should fail.
   callback_called = false;
   eth_tx_manager()->RetryTransaction(
       tx_meta_id, base::BindOnce(&AddUnapprovedTransactionFailureCallback,
                                  &callback_called));
-  task_environment_.RunUntilIdle();
-  EXPECT_TRUE(callback_called);
+  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
 }
 
 TEST_F(EthTxManagerUnitTest, MakeERC721TransferFromDataTxType) {
@@ -2268,10 +2466,7 @@ TEST_F(EthTxManagerUnitTest, MakeERC721TransferFromDataTxType) {
 
   url_loader_factory_.SetInterceptor(
       base::BindLambdaForTesting([&](const network::ResourceRequest& request) {
-        std::string_view request_string(request.request_body->elements()
-                                            ->at(0)
-                                            .As<network::DataElementBytes>()
-                                            .AsStringPiece());
+        std::string_view request_string = GetRpcRequestBody(request);
         if (request_string.find(contract_safe_transfer_from) !=
             std::string::npos) {
           url_loader_factory_.AddResponse(
@@ -2286,47 +2481,58 @@ TEST_F(EthTxManagerUnitTest, MakeERC721TransferFromDataTxType) {
               "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":"
               "\"0x0000000000000000000000000000000000000000000000000000000000"
               "000000\"}");
+        } else {
+          RejectUnexpectedRpcRequest(url_loader_factory_, request);
         }
       }));
 
-  auto run_loop = std::make_unique<base::RunLoop>();
-  eth_tx_manager()->MakeERC721TransferFromData(
-      "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460f",
-      "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460a", "0xf",
-      contract_safe_transfer_from,
-      base::BindOnce(&MakeERC721TransferFromDataCallback, run_loop.get(), true,
-                     mojom::TransactionType::ERC721SafeTransferFrom));
-  run_loop->Run();
+  {
+    base::test::TestFuture<bool, const std::vector<uint8_t>&> future;
+    eth_tx_manager()->MakeERC721TransferFromData(
+        "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460f",
+        "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460a", "0xf",
+        contract_safe_transfer_from, future.GetCallback());
+    const auto& [success, data] = future.Get();
+    VerifyERC721TransferFromData(
+        true, mojom::TransactionType::ERC721SafeTransferFrom, success, data);
+  }
 
-  run_loop = std::make_unique<base::RunLoop>();
-  eth_tx_manager()->MakeERC721TransferFromData(
-      "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460f",
-      "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460a", "0xf",
-      contract_transfer_from,
-      base::BindOnce(&MakeERC721TransferFromDataCallback, run_loop.get(), true,
-                     mojom::TransactionType::ERC721TransferFrom));
-  run_loop->Run();
+  {
+    base::test::TestFuture<bool, const std::vector<uint8_t>&> future;
+    eth_tx_manager()->MakeERC721TransferFromData(
+        "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460f",
+        "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460a", "0xf",
+        contract_transfer_from, future.GetCallback());
+    const auto& [success, data] = future.Get();
+    VerifyERC721TransferFromData(
+        true, mojom::TransactionType::ERC721TransferFrom, success, data);
+  }
 
   // Invalid token ID should fail.
-  run_loop = std::make_unique<base::RunLoop>();
-  eth_tx_manager()->MakeERC721TransferFromData(
-      "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460f",
-      "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460a", "1", contract_transfer_from,
-      base::BindOnce(&MakeERC721TransferFromDataCallback, run_loop.get(), false,
-                     mojom::TransactionType::Other));
-  run_loop->Run();
+  {
+    base::test::TestFuture<bool, const std::vector<uint8_t>&> future;
+    eth_tx_manager()->MakeERC721TransferFromData(
+        "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460f",
+        "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460a", "1",
+        contract_transfer_from, future.GetCallback());
+    const auto& [success, data] = future.Get();
+    VerifyERC721TransferFromData(false, mojom::TransactionType::Other, success,
+                                 data);
+  }
 
   // Address on the restricted list should fail.
   BlockchainRegistry::ScopedRestrictedAddressesForTesting
       scoped_erc721_restricted({"0xbfb30a082f650c2a15d0632f0e87be4f8e64460a"});
-  run_loop = std::make_unique<base::RunLoop>();
-  eth_tx_manager()->MakeERC721TransferFromData(
-      "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460f",
-      "0xbfb30a082f650c2a15d0632f0e87be4f8e64460a", "0xf",
-      contract_safe_transfer_from,
-      base::BindOnce(&MakeERC721TransferFromDataCallback, run_loop.get(), false,
-                     mojom::TransactionType::Other));
-  run_loop->Run();
+  {
+    base::test::TestFuture<bool, const std::vector<uint8_t>&> future;
+    eth_tx_manager()->MakeERC721TransferFromData(
+        "0xBFb30a082f650C2A15D0632f0e87bE4F8e64460f",
+        "0xbfb30a082f650c2a15d0632f0e87be4f8e64460a", "0xf",
+        contract_safe_transfer_from, future.GetCallback());
+    const auto& [success, data] = future.Get();
+    VerifyERC721TransferFromData(false, mojom::TransactionType::Other, success,
+                                 data);
+  }
 }
 
 TEST_F(EthTxManagerUnitTest, MakeERC1155TransferFromData) {
@@ -2382,14 +2588,14 @@ TEST_F(EthTxManagerUnitTest, MakeERC1155TransferFromData) {
 }
 
 TEST_F(EthTxManagerUnitTest, Reset) {
-  eth_tx_manager()->pending_chain_ids_.emplace(mojom::kLocalhostChainId);
-  eth_tx_manager()->block_tracker().Start(mojom::kLocalhostChainId,
+  eth_tx_manager()->pending_chain_ids_.emplace(mojom::kMainnetChainId);
+  eth_tx_manager()->block_tracker().Start(mojom::kMainnetChainId,
                                           base::Seconds(10));
   EXPECT_TRUE(
-      eth_tx_manager()->block_tracker().IsRunning(mojom::kLocalhostChainId));
+      eth_tx_manager()->block_tracker().IsRunning(mojom::kMainnetChainId));
   EthTxMeta meta(from(), std::make_unique<EthTransaction>());
   meta.set_id("001");
-  meta.set_chain_id(mojom::kLocalhostChainId);
+  meta.set_chain_id(mojom::kMainnetChainId);
   meta.set_status(mojom::TransactionStatus::Unapproved);
   auto tx_data =
       mojom::TxData::New(mojom::kMainnetChainId, "0x1", "0x1", "0x0974",
@@ -2404,7 +2610,7 @@ TEST_F(EthTxManagerUnitTest, Reset) {
 
   EXPECT_TRUE(eth_tx_manager()->pending_chain_ids().empty());
   EXPECT_FALSE(
-      eth_tx_manager()->block_tracker().IsRunning(mojom::kLocalhostChainId));
+      eth_tx_manager()->block_tracker().IsRunning(mojom::kMainnetChainId));
   // cache should be empty
   EXPECT_TRUE(tx_storage_ptr_->GetTxs().empty());
   // db should be empty
@@ -2486,6 +2692,243 @@ TEST_F(EthTxManagerUnitTest, GetSignedTransaction) {
             "6c7d89a26051f74c88016345785d8a000083000102c080a0353cfbd58e495f3f39"
             "32e9f39c21358ea1bddf6bc873b2c56ec18d21ba19226da016f887fee07e5fa871"
             "591135699691adda8d2df99383a4a16172eca36421077a");
+}
+
+TEST_F(EthTxManagerUnitTest,
+       RejectUnapprovedTransactionsWithoutPermission_RejectsPendingTx) {
+  auto tx_data =
+      mojom::TxData::New("0x1", "0x06", "0x09184e72a000", "0x0974",
+                         "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c",
+                         "0x016345785d8a0000", data_);
+
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      add_tx_future;
+  eth_tx_manager()->AddUnapprovedEvmDappTransaction(
+      std::move(tx_data), from(), GetOrigin(), false,
+      add_tx_future.GetCallback());
+  auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  ASSERT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Unapproved);
+
+  permission_granted_ = false;
+
+  tx_service_->RejectUnapprovedTransactionsWithoutPermission();
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+}
+
+TEST_F(EthTxManagerUnitTest,
+       ApproveTransaction_PermissionRevokedDuringNonceFetch) {
+  // Simulate a dapp having its permission revoked, which causes transactions
+  // without a approval to be explicitly rejected.
+
+  std::string tx_meta_id = AddUnapprovedDappTxWithoutNonce();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+
+  // Synthetic rejection of dapp origin permissions. Should be passively set
+  // when RejectUnapprovedTransactionsWithoutPermission() runs, but we use a
+  // mock here instead of instantiating a real OriginPermissionChecker.
+  // This is normally run by BraveWalletService::OnContentSettingChanged().
+  permission_granted_ = false;
+  tx_service_->RejectUnapprovedTransactionsWithoutPermission();
+  ASSERT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  EXPECT_EQ(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
+}
+
+TEST_F(EthTxManagerUnitTest,
+       ApproveTransaction_PermissionRevokedWithoutSweepStillRejects) {
+  // Revoke dapp permission and test that we explicitly reject the transaction,
+  // even before the RejectUnapprovedTransactionsWithoutPermission() is hit due
+  // to the BraveWalletService::OnContentSettingChanged().
+
+  std::string tx_meta_id = AddUnapprovedDappTxWithoutNonce();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+
+  permission_granted_ = false;
+  ASSERT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Unapproved);
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  EXPECT_EQ(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
+}
+
+TEST_F(EthTxManagerUnitTest, ApproveTransaction_RejectedDuringNonceFetch) {
+  // Simulate the user rejecting a transaction in the panel.
+
+  std::string tx_meta_id = AddUnapprovedDappTxWithoutNonce();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+
+  base::test::TestFuture<bool> reject_future;
+  eth_tx_manager()->RejectTransaction(tx_meta_id, reject_future.GetCallback());
+  ASSERT_TRUE(reject_future.Get());
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  EXPECT_EQ(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
+}
+
+TEST_F(EthTxManagerUnitTest,
+       ApproveTransaction_WalletOriginatedIgnoresDappPermission) {
+  // Prove that wallet-initiated transactions are not subject to origin
+  // permission checks.
+
+  auto params = mojom::NewEvmTransactionParams::New();
+  params->chain_id = mojom::kMainnetChainId;
+  params->from = from();
+  params->to = "0xbe862ad9abfe6f22bcb087716c7d89a26051f74c";
+  params->value = "0x016345785d8a0000";
+  params->data = std::vector<uint8_t>({0x00, 0x01, 0x02});
+
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      add_tx_future;
+  eth_tx_manager()->AddUnapprovedEvmTransaction(std::move(params),
+                                                add_tx_future.GetCallback());
+  auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  permission_granted_ = false;
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_TRUE(approved);
+  EXPECT_NE(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
+}
+
+TEST_F(EthTxManagerUnitTest,
+       GetNonceForHardwareTransaction_RejectedDuringNonceFetch) {
+  // Prove that rejecting a transaction in the middle of a nonce fetch for a
+  // hardware transaction doesn't override the previous reject.
+
+  std::string tx_meta_id = AddUnapprovedDappTxWithoutNonce();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<const std::optional<std::string>&> nonce_future;
+  eth_tx_manager()->GetNonceForHardwareTransaction(tx_meta_id,
+                                                   nonce_future.GetCallback());
+
+  base::test::TestFuture<bool> reject_future;
+  eth_tx_manager()->RejectTransaction(tx_meta_id, reject_future.GetCallback());
+  ASSERT_TRUE(reject_future.Get());
+
+  EXPECT_FALSE(nonce_future.Get().has_value());
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  ASSERT_TRUE(eth_tx_manager()->GetTxForTesting(tx_meta_id));
+  EXPECT_FALSE(
+      eth_tx_manager()->GetTxForTesting(tx_meta_id)->tx()->nonce().has_value());
+}
+
+TEST_F(EthTxManagerUnitTest, CancelTransaction_AllowedAfterDappDisconnect) {
+  // Test the edge case where we submit a transaction through a dapp and then
+  // disconnect the site, revoking its permissions. The transaction is still in
+  // its submitted state and a user should always be able to cancel it.
+
+  AddSubmittedDappTx("001", "0x06");
+
+  // Simulates revocation of the site.
+  permission_granted_ = false;
+
+  std::string tx_meta_id = DoSpeedupOrCancel("001", true);
+  ASSERT_FALSE(tx_meta_id.empty());
+  ASSERT_NE(tx_meta_id, "001");
+
+  auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+
+  // The cancel transaction no longer carries the dapp origin so that it gets
+  // excluded by our origin checking.
+  EXPECT_FALSE(tx_meta->dapp_origin().has_value());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_TRUE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Submitted);
+  EXPECT_TRUE(eth_tx_manager()->GetSignedTransaction(tx_meta_id).has_value());
+}
+
+TEST_F(EthTxManagerUnitTest, SpeedupTransaction_BlockedAfterDappDisconnect) {
+  // Prove that if a user submits a transaction through dapp and then we revoke
+  // the permission for that site that attempting to speed it up still fails
+  // origin permission checking.
+
+  AddSubmittedDappTx("001", "0x06");
+
+  // Simulates revocation of the site.
+  permission_granted_ = false;
+
+  std::string tx_meta_id = DoSpeedupOrCancel("001", false);
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->dapp_origin(), GetOrigin());
+
+  SetInterceptor("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x0\"}");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  eth_tx_manager()->ApproveTransaction(tx_meta_id,
+                                       approve_future.GetCallback());
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  EXPECT_EQ(eth_tx_manager()->GetTransactionInfo(tx_meta_id)->tx_status,
+            mojom::TransactionStatus::Rejected);
+  EXPECT_EQ(eth_tx_manager()->GetSignedTransaction(tx_meta_id), std::nullopt);
 }
 
 }  //  namespace brave_wallet

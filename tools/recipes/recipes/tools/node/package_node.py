@@ -4,43 +4,87 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 """Download and package Node into version-free tarballs for the build-deps
 bucket.
-
-Runs `third_party/node/download_node.py` (which fetches the official Node
-archives from nodejs.org and lays them out version-free) followed by
-`package_node.py` (which tars each into `node-<version>-<suffix>.tar.gz` under
-the job's output dir).
-
-Unlike the ast-grep/rust recipes, this needs neither a Chromium checkout nor
-depot_tools/vpython3: the scripts are stdlib-only `python3` and download
-prebuilt binaries, so all this recipe needs is the scripts themselves (a sparse
-brave-core checkout) and the interpreter already running the engine.
 """
 
 from __future__ import annotations
 
-import sys
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
 
-if TYPE_CHECKING:
-    from engine import RecipeScriptApi
+import post_process
+from recipe_api import RecipeScriptApi
+from recipe_modules.base import depot_tools, path, step
+from recipe_modules.browser import brave_core_checkout
+from recipe_test_api import RecipeTestApi
 
-DEPS = ['path', 'step', 'brave_core_shallow']
+
+@dataclass
+class DEPS(RecipeScriptApi):
+    brave_core_checkout: brave_core_checkout.API
+    depot_tools: depot_tools.API
+    path: path.API
+    step: step.API
 
 
-def RunSteps(api: RecipeScriptApi, _: object) -> None:
-    brave_root = api.brave_core_shallow.deploy(api.path.brave_core,
-                                               'third_party/node')
+@dataclass
+class TEST_DEPS(RecipeTestApi):
+    brave_core_checkout: brave_core_checkout.TEST_API
 
+
+def RunSteps(api: DEPS) -> None:
+    brave_root = api.brave_core_checkout.deploy(
+        [
+            'third_party/node',
+            'tools/cr',
+        ]
+    )
+
+    vpython3 = api.depot_tools.vpython3()
     node_dir = brave_root / 'third_party/node'
     # `--clear` wipes any prior node-* deployment so every run starts clean.
-    api.step('download node', [
-        sys.executable,
-        node_dir / 'download_node.py',
-        '--clear',
-    ])
-    api.step('package node', [
-        sys.executable,
-        node_dir / 'package_node.py',
-        '--output-dir',
-        api.path.out,
-    ])
+    api.step(
+        'download node',
+        [
+            vpython3,
+            node_dir / 'download_node.py',
+            '--clear',
+        ],
+    )
+    api.step(
+        'package node',
+        [
+            vpython3,
+            node_dir / 'package_node.py',
+            '--output-dir',
+            api.path.out,
+            '--upload',
+        ],
+    )
+
+
+def GenTests(api: TEST_DEPS):
+    # brave-core is deployed (sparse), then node is downloaded and packaged.
+    # `deployed(...)` seeds the sparse path so the existence check passes.
+    yield api.test(
+        'basic',
+        api.brave_core_checkout.with_git_cache(),
+        api.brave_core_checkout.deployed('third_party/node', 'tools/cr'),
+        api.post_process(
+            post_process.MustRun, 'clone brave-core (shallow, sparse)'
+        ),
+        api.post_process(post_process.MustRun, 'download node'),
+        api.post_process(post_process.MustRun, 'package node'),
+        api.post_process(post_process.StatusSuccess),
+    )
+    # An existing brave-core checkout is fetched/updated rather than re-cloned.
+    yield api.test(
+        'reuse checkout',
+        api.brave_core_checkout.existing_checkout(),
+        api.brave_core_checkout.with_git_cache(),
+        api.brave_core_checkout.deployed('third_party/node', 'tools/cr'),
+        api.post_process(post_process.MustRun, 'fetch brave-core ref'),
+        api.post_process(
+            post_process.DoesNotRun, 'clone brave-core (shallow, sparse)'
+        ),
+        api.post_process(post_process.MustRun, 'package node'),
+        api.post_process(post_process.StatusSuccess),
+    )

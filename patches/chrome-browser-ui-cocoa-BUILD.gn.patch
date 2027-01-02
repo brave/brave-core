@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/cocoa/BUILD.gn b/chrome/browser/ui/cocoa/BUILD.gn
+index a39cadf8cf4f5fe94c7054b4d8185f4381ca69f8..65d90d0a5b8529d555efafd07d6139beb85ef7c3 100644
+--- a/chrome/browser/ui/cocoa/BUILD.gn
++++ b/chrome/browser/ui/cocoa/BUILD.gn
+@@ -118,6 +118,11 @@ source_set("cocoa") {
+   public_deps = [ "//chrome/browser/ui:browser_live_tab_context" ]
+ 
+   deps = [
++    "//brave/app:brave_generated_resources_grit",
++    "//brave/app:command_ids",
++    "//brave/browser/ui/commander",
++    "//brave/components/resources:strings",
++    "//brave/components/tor/buildflags",
+     "//chrome/app:command_ids",
+     "//chrome/app/theme:chrome_unscaled_resources_grit",
+     "//chrome/browser:app_controller_mac",

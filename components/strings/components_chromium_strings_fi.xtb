@@ -24,6 +24,7 @@
 <translation id="4949828774841497663">Siirry kohtaan Sovellukset &gt; Järjestelmäasetukset &gt; Verkko, valitse
           aktiivinen verkko, klikkaa Tiedot…-painiketta ja poista valinta kaikista mahdollisesti
           valituista välityspalvelimista.</translation>
+<translation id="8478154085901340543">Muistutus: Bravein parhaat turvaominaisuudet taskussasi</translation>
 <translation id="3269554930871094325">Siirry
           Brave-valikkoon &gt;
           <ph name="SETTINGS_TITLE"/>
@@ -39,6 +40,7 @@
 <translation id="9156965752763025780">Muutokset tulevat voimaan, kun käynnistät Bravein seuraavan kerran.</translation>
 <translation id="8828443087767259398">Brave tarvitsee Bluetoothia jatkaakseen 
  laiteparin muodostusta. <ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
+<translation id="6828757829023033545">Brave-sovelluksella saat Bravein turvallisuuden mukaan minne tahansa</translation>
 <translation id="6477625882876869143">Bravein mahdollistivat avoimen lähdekoodin projekti <ph name="BEGIN_LINK_CHROMIUM"/>Brave<ph name="END_LINK_CHROMIUM"/>.</translation>
 <translation id="4068928808254189629">Avaa
         Brave-valikko &gt;

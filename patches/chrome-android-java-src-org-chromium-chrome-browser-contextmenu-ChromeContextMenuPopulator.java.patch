@@ -1,30 +1,40 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-index 65a5792397cd1db848c79c3ab5a7a78f00a06ca3..3250848a21f89fc24867362b11749927ec8078f3 100644
+index 6cb7d74d71e790744122fb02274b368a0aed60de..42724a7da38f8bf6bf0479eaaf4bb7d1be21c5a9 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-@@ -250,6 +250,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
-             Action.VIEW_PAGE_SOURCE,
-             Action.COPY_VIDEO_FRAME,
-             Action.DOWNLOAD_VIDEO_FRAME,
+@@ -282,6 +282,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+             Action.ASK_GEMINI_IMAGE,
+             Action.ASK_GOOGLE_ABOUT_PAGE,
+             Action.ASK_GOOGLE_ABOUT_IMAGE,
 +            Action.COPY_CLEAN_LINK,
          })
          @Retention(RetentionPolicy.SOURCE)
          public @interface Action {
-@@ -308,7 +309,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
-             int VIEW_PAGE_SOURCE = 52;
-             int COPY_VIDEO_FRAME = 53;
-             int DOWNLOAD_VIDEO_FRAME = 54;
--            int NUM_ENTRIES = 55;
-+            int COPY_CLEAN_LINK = 55;
+@@ -348,7 +349,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+             int ASK_GEMINI_IMAGE = 60;
+             int ASK_GOOGLE_ABOUT_PAGE = 61;
+             int ASK_GOOGLE_ABOUT_IMAGE = 62;
+-            int NUM_ENTRIES = 63;
++            int COPY_CLEAN_LINK = 63;
 +            int NUM_ENTRIES = COPY_CLEAN_LINK + 1;
          }
  
-         // LINT.ThenChange(/tools/metrics/histograms/enums.xml:ContextMenuOptionAndroid)
-@@ -551,6 +553,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+         // LINT.ThenChange(//tools/metrics/histograms/metadata/android/enums.xml:ContextMenuOptionAndroid)
+@@ -775,6 +777,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              if (!MailTo.isMailTo(mParams.getLinkUrl().getSpec())
                      && !UrlUtilities.isTelScheme(mParams.getLinkUrl())) {
                  linkGroup.add(createListItem(Item.COPY_LINK_ADDRESS));
 +                linkGroup.add(createListItem(Item.COPY_CLEAN_LINK));
-                 if (!mParams.getLinkText().trim().isEmpty() && !mParams.isImage()) {
-                     linkGroup.add(createListItem(Item.COPY_LINK_TEXT));
-                 }
+                 if (!mParams.getLinkText().trim().isEmpty()
+                         && !mParams.isImage()
+                         && !mParams.isCanvas()) {
+@@ -1065,7 +1068,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+             }
+         }
+ 
+-        if (mMode != ContextMenuMode.THIN_WEB_VIEW) {
++        if (mMode != ContextMenuMode.THIN_WEB_VIEW
++                && BraveChromeContextMenuPopulator.shouldAddMenuModelBridgeItems(mParams)) {
+             ModelList modelList = mParams.getMenuModelBridge().populateModelList();
+             if (!modelList.isEmpty()) groupedItems.add(modelList);
+         }

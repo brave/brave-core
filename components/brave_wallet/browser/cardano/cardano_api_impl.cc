@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/json/json_writer.h"
 #include "base/notimplemented.h"
 #include "base/numerics/checked_math.h"
 #include "base/strings/string_number_conversions.h"
@@ -20,6 +21,7 @@
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/cardano/cardano_dapp_utils.h"
 #include "brave/components/brave_wallet/browser/cardano/cardano_rpc_schema.h"
+#include "brave/components/brave_wallet/browser/cardano/cardano_tx_decoder.h"
 #include "brave/components/brave_wallet/browser/tx_service.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/cardano_address.h"
@@ -33,9 +35,9 @@ namespace {
 
 // APIErrorCode
 constexpr int kAPIErrorInvalidRequest = -1;
-[[maybe_unused]] constexpr int kAPIErrorInternalError = -2;
+constexpr int kAPIErrorInternalError = -2;
 constexpr int kAPIErrorRefused = -3;
-[[maybe_unused]] constexpr int kAPIErrorAccountChange = -4;
+constexpr int kAPIErrorAccountChange = -4;
 
 constexpr char kUnknownAddressError[] = "Address is unknown";
 constexpr char kAccountNotConnectedError[] = "Account not connected";
@@ -45,7 +47,7 @@ constexpr char kNotImplemented[] = "Not implemented";
 // DataSignErrorCode
 [[maybe_unused]] constexpr int kDataSignProofGeneration = 1;
 [[maybe_unused]] constexpr int kDataSignAddressNotPK = 2;
-[[maybe_unused]] constexpr int kDataSignUserDeclined = 3;
+constexpr int kDataSignUserDeclined = 3;
 
 // TxSendErrorCode
 [[maybe_unused]] constexpr int kTxSendRefused = 1;
@@ -170,28 +172,19 @@ ApplyPaginate(base::span<const cardano_rpc::UnspentOutput> utxos,
   return requested_page;
 }
 
-std::optional<cardano_rpc::UnspentOutput> FindUtxoByOutpoint(
-    const cardano_rpc::UnspentOutputs& utxos,
-    const CardanoTxDecoder::SerializableTxInput& input) {
-  for (const auto& utxo : utxos) {
-    if (utxo.tx_hash == input.tx_hash && utxo.output_index == input.index) {
-      return utxo;
-    }
-  }
-  return std::nullopt;
-}
-
 }  // namespace
 
 CardanoApiImpl::CardanoApiImpl(
     BraveWalletService& brave_wallet_service,
     std::unique_ptr<BraveWalletProviderDelegate> delegate,
     mojom::AccountIdPtr selected_account,
-    const url::Origin& origin)
+    const url::Origin& dapp_origin)
     : brave_wallet_service_(brave_wallet_service),
       delegate_(std::move(delegate)),
       selected_account_(std::move(selected_account)),
-      origin_(origin) {}
+      dapp_origin_(dapp_origin) {
+  CHECK(IsValidDappOrigin(dapp_origin_));
+}
 
 CardanoApiImpl::~CardanoApiImpl() = default;
 
@@ -509,52 +502,22 @@ void CardanoApiImpl::OnGetUtxosForSignTx(
                      weak_ptr_factory_.GetWeakPtr(), std::move(decoded_tx),
                      std::move(payment_key_ids), std::move(callback)));
 
-  delegate_->ShowPanel(origin_);
+  delegate_->ShowPanel(dapp_origin_);
 }
 
 mojom::SignCardanoTransactionRequestPtr
 CardanoApiImpl::MakeSignCardanoTransactionRequest(
     const CardanoTxDecoder::DecodedTx& decoded_tx,
     const cardano_rpc::UnspentOutputs& utxos) {
-  std::vector<mojom::CardanoTxInputPtr> inputs;
-  std::vector<mojom::CardanoTxOutputPtr> outputs;
-
-  // Fill destination address and value of known inputs.
-  for (const auto& input : decoded_tx.tx.tx_body.inputs) {
-    auto& inserted = inputs.emplace_back(mojom::CardanoTxInput::New(
-        "", base::HexEncode(input.tx_hash), input.index, 0u,
-        std::vector<mojom::CardanoTxTokenValuePtr>()));
-
-    if (auto utxo = FindUtxoByOutpoint(utxos, input)) {
-      inserted->address = utxo->address_to.ToString();
-      inserted->value = utxo->coin_value.lovelace_amount;
-      for (auto& token : utxo->coin_value.tokens) {
-        inserted->tokens.push_back(mojom::CardanoTxTokenValue::New(
-            base::HexEncodeLower(token.first), token.second));
-      }
-    }
-  }
-
-  for (const auto& output : decoded_tx.tx.tx_body.outputs) {
-    auto cardano_address = CardanoAddress::FromCborBytes(output.address_bytes);
-    if (!cardano_address) {
-      return nullptr;
-    }
-    outputs.emplace_back(mojom::CardanoTxOutput::New(
-        cardano_address->ToString(), output.coin_value.lovelace_amount,
-        std::vector<mojom::CardanoTxTokenValuePtr>()));
-    for (auto& [token_id, amount] : output.coin_value.tokens) {
-      outputs.back()->tokens.push_back(mojom::CardanoTxTokenValue::New(
-          base::HexEncodeLower(token_id), amount));
-    }
-  }
+  std::string details =
+      base::WriteJson(FormatCardanoTxDetails(decoded_tx.tx.tx_body, utxos))
+          .value_or("");
 
   return mojom::SignCardanoTransactionRequest::New(
-      -1, selected_account_.Clone(), MakeOriginInfo(origin_),
+      -1, selected_account_.Clone(), MakeDappOriginInfo(dapp_origin_),
       mojom::ChainId::New(mojom::CoinType::ADA,
                           GetNetworkForCardanoAccount(selected_account_)),
-      base::HexEncode(decoded_tx.raw_tx_bytes), std::move(inputs),
-      std::move(outputs));
+      base::HexEncode(decoded_tx.raw_tx_bytes), std::move(details));
 }
 
 base::flat_set<mojom::CardanoKeyIdPtr> CardanoApiImpl::GetPaymentKeyIds(
@@ -690,12 +653,12 @@ void CardanoApiImpl::SignData(const std::string& address,
   }
 
   auto request = mojom::SignMessageRequest::New(
-      MakeOriginInfo(origin_), 0, selected_account_.Clone(),
+      MakeDappOriginInfo(dapp_origin_), 0, selected_account_.Clone(),
       mojom::SignDataUnion::NewCardanoSignData(mojom::CardanoSignData::New(
           std::string(base::as_string_view(message)))),
       mojom::CoinType::ADA,
       brave_wallet_service_->network_manager()->GetCurrentChainId(
-          mojom::CoinType::ADA, origin_));
+          mojom::CoinType::ADA, dapp_origin_));
 
   brave_wallet_service_->AddSignMessageRequest(
       std::move(request),
@@ -703,7 +666,7 @@ void CardanoApiImpl::SignData(const std::string& address,
                      weak_ptr_factory_.GetWeakPtr(), selected_account_.Clone(),
                      std::move(supported_signing_address->payment_key_id),
                      std::move(message), std::move(callback)));
-  delegate_->ShowPanel(origin_);
+  delegate_->ShowPanel(dapp_origin_);
 }
 
 void CardanoApiImpl::OnSignMessageRequestProcessed(

@@ -14,6 +14,9 @@ import {
 } from '../../constants/types'
 import type { TokenBalancesRegistry } from '../slices/entities/token-balance.entity'
 
+// utils
+import { bigIntToUint128 } from '$wallet/utils/polkadot-utils'
+
 // images
 import {
   ETHIcon,
@@ -29,18 +32,12 @@ import {
   mockBinanceCoinErc20TokenId,
   mockBitcoinErc20TokenId,
   mockDaiTokenId,
-  mockEthToken,
-  mockMoonCatNFT,
   mockSplBasicAttentionTokenId,
-  mockSplBat,
-  mockSplNft,
   mockSplNftId,
   mockSplUSDCoinId,
   mockUSDCoinId,
   mockZrxErc20TokenId,
 } from '../../stories/mock-data/mock-asset-options'
-import { mockNFTMetadata } from '../../stories/mock-data/mock-nft-metadata'
-import { mockEthMainnet } from '../../stories/mock-data/mock-networks'
 
 type EIP1559SerializableTransactionInfo = SerializableTransactionInfo & {
   txDataUnion: { ethTxData1559: BraveWallet.TxData1559 }
@@ -49,14 +46,14 @@ type EIP1559SerializableTransactionInfo = SerializableTransactionInfo & {
 export const getMockedTransactionInfo =
   (): EIP1559SerializableTransactionInfo => {
     return {
-      chainId: BraveWallet.LOCALHOST_CHAIN_ID,
+      chainId: BraveWallet.MAINNET_CHAIN_ID,
       id: '1',
       fromAccountId: mockEthAccount.accountId,
       txHash: '',
       txDataUnion: {
         ethTxData1559: {
           baseData: {
-            chainId: BraveWallet.LOCALHOST_CHAIN_ID,
+            chainId: BraveWallet.MAINNET_CHAIN_ID,
             to: '0x8b52c24d6e2600bdb8dbb6e8da849ed38ab7e81f',
             value: '0x01706a99bf354000', // 103700000000000000 wei (0.1037 ETH)
             // data: new Uint8Array(0),
@@ -78,10 +75,10 @@ export const getMockedTransactionInfo =
       txType: BraveWallet.TransactionType.Other,
       txParams: [],
       txArgs: [],
-      createdTime: { microseconds: 0 },
-      submittedTime: { microseconds: 0 },
-      confirmedTime: { microseconds: 0 },
-      originInfo: {
+      createdTime: { msec: 0 },
+      submittedTime: { msec: 0 },
+      confirmedTime: { msec: 0 },
+      dappOriginInfo: {
         originSpec: 'https://brave.com',
         eTldPlusOne: 'brave.com',
       },
@@ -232,6 +229,20 @@ export const mockZecTestnetNetwork: BraveWallet.NetworkInfo = {
   supportedKeyrings: [BraveWallet.KeyringId.kZCashTestnet],
 }
 
+export const mockPolkadotMainnetNetwork: BraveWallet.NetworkInfo = {
+  chainId: BraveWallet.POLKADOT_MAINNET,
+  chainName: 'Polkadot Mainnet',
+  activeRpcEndpointIndex: 0,
+  rpcEndpoints: [{ url: 'https://polkadot-mainnet.wallet.brave.com/' }],
+  blockExplorerUrls: ['https://polkadot.subscan.io'],
+  symbol: 'DOT',
+  symbolName: 'Polkadot',
+  decimals: 10,
+  iconUrls: [],
+  coin: BraveWallet.CoinType.DOT,
+  supportedKeyrings: [BraveWallet.KeyringId.kPolkadotMainnet],
+}
+
 export const mockAccount: BraveWallet.AccountInfo = {
   name: 'mockAccountName',
   address: '0x00c0f72E601C31DEb7890612cB92Ac0Fb7090EB0',
@@ -358,6 +369,20 @@ export const mockCardanoAccount: BraveWallet.AccountInfo = {
   hardware: undefined,
 }
 
+export const mockPolkadotAccount: BraveWallet.AccountInfo = {
+  name: 'mockDotAccountName',
+  address: '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY',
+  accountId: {
+    coin: BraveWallet.CoinType.DOT,
+    keyringId: BraveWallet.KeyringId.kPolkadotMainnet,
+    kind: BraveWallet.AccountKind.kDerived,
+    address: '',
+    accountIndex: 0,
+    uniqueKey: '354_14_0_0',
+  },
+  hardware: undefined,
+}
+
 export const mockSpotPriceRegistry: BraveWallet.AssetPrice[] = [
   {
     coin: BraveWallet.CoinType.ETH,
@@ -418,7 +443,7 @@ export const mockFilInvalilAddresses: string[] = [
 
 export const mockSolDappSignTransactionRequest: //
 BraveWallet.SignSolTransactionsRequest = {
-  originInfo: {
+  dappOriginInfo: {
     originSpec: 'https://f40y4d.csb.app',
     eTldPlusOne: 'csb.app',
   },
@@ -561,10 +586,10 @@ SerializableTransactionInfo = {
   txType: 11,
   txParams: [],
   txArgs: [],
-  createdTime: { microseconds: 1654540245386000 },
-  submittedTime: { microseconds: 0 },
-  confirmedTime: { microseconds: 0 },
-  originInfo: {
+  createdTime: { msec: 1654540245386 },
+  submittedTime: { msec: 0 },
+  confirmedTime: { msec: 0 },
+  dappOriginInfo: {
     originSpec: 'https://f40y4d.csb.app',
     eTldPlusOne: 'csb.app',
   },
@@ -576,7 +601,7 @@ SerializableTransactionInfo = {
 
 export const mockSolDappSignAllTransactionsRequest: //
 BraveWallet.SignSolTransactionsRequest = {
-  originInfo: {
+  dappOriginInfo: {
     originSpec: 'https://f40y4d.csb.app',
     eTldPlusOne: 'csb.app',
   },
@@ -683,7 +708,7 @@ BraveWallet.SignSolTransactionsRequest = {
 
 export const mockSignCardanoTransactionRequest: //
 BraveWallet.SignCardanoTransactionRequest = {
-  originInfo: {
+  dappOriginInfo: {
     originSpec: 'https://f40y4d.csb.app',
     eTldPlusOne: 'csb.app',
   },
@@ -703,935 +728,167 @@ BraveWallet.SignCardanoTransactionRequest = {
     + 'f19f1433da96a108ea8bdda693fb1bea748f89adbfa7c2af58404dd83381fdc64b'
     + '6123f193e23c983a99c979a1af44b1bda5ea15d06cf7364161b7b3609bca439b62'
     + 'e232731fb5290c495601cf40b358f915ade8bcff1eb7b802f5f6',
-  inputs: [
-    {
-      address:
-        'addr1q9zwt6rfn2e3mc63hesal6muyg807cwjnkwg3j5azkvmxm0tyqeyc8eu034zzmj4z53l7lh5u7z08l0rvp49ht88s5uskl6tsl',
-      outpointTxid:
-        'a7b4c1021fa375a4fccb1ac1b3bb01743b3989b5eb732cc6240add8c71edb925',
-      outpointIndex: 0,
-      value: BigInt(10000000),
-      tokens: [],
-    },
-    {
-      address:
-        'addr1q9zwt6rfn2e3mc63hesal6muyg807cwjnkwg3j5azkvmxm0tyqeyc8eu034zzmj4z53l7lh5u7z08l0rvp49ht88s5uskl6tsl',
-      outpointTxid:
-        'addr1v83gkkw3nqzakg5xynlurqcfqhgd65vkfvf5xv8tx25ufds2yvy2h',
-      outpointIndex: 1,
-      value: BigInt(12345678),
-      tokens: [],
-    },
-  ],
-  outputs: [
-    {
-      address:
-        'addr1qy8ampwn98c9y6gcea9cturevw2njm9pcs8apt8aunljymuy88wktx2awyus6hccdu76k3n6gjvkvl3zunyc47k4tgns5k87m6',
-      value: BigInt(10000000),
-      tokens: [],
-    },
-    {
-      address:
-        'addr1q9dl94auumrxp5vxtlxq3e24tfugw6fx05tvqd8rueaa4vz5d8cwkwqtlz2xuvequaczm98tccrcrxfeeu4049fxdqgqccrkze',
-      value: BigInt(1234567),
-      tokens: [],
-    },
-  ],
-}
-
-//
-// EVM Simulations
-//
-export const mockBlowfishAssetPrice: BraveWallet.BlowfishPrice = {
-  dollarValuePerToken: '100',
-  lastUpdatedAt: new Date().toUTCString(),
-  source: BraveWallet.BlowfishAssetPriceSource.kCoingecko,
-}
-
-const mockTokenVerificationListNames = [
-  'COINGECKO',
-  'ZERION',
-  'ONE_INCH',
-  'UNISWAP',
-  'MY_CRYPTO_API',
-  'KLEROS_TOKENS',
-]
-
-export const BlowfishEVMAssets = {
-  mainnetETH: {
-    address: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
-    decimals: mockEthMainnet.decimals,
-    imageUrl:
-      mockEthToken.logo
-      || 'https://d1ts37qlq4uz4s.cloudfront.net/evm__evm%3A%3Aethereum__'
-        + 'evm%3A%3Aethereum%3A%3Amainnet__'
-        + '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2.png',
-    tokenId: '',
-    collection: '',
-    lists: [],
-    name: mockEthToken.name,
-    price: {
-      dollarValuePerToken: '1600.92',
-      lastUpdatedAt: new Date().toISOString(),
-      source: BraveWallet.BlowfishAssetPriceSource.kCoingecko,
-    },
-    symbol: mockEthToken.symbol,
-    verified: true,
-  } as BraveWallet.BlowfishEVMAsset,
-  sepoliaLink: {
-    address: '0x326c977e6efc84e512bb9c30f76e30c160ed06fb',
-    symbol: 'LINK',
-    name: 'ChainLink Token',
-    decimals: 18,
-    verified: false,
-    lists: [],
-    imageUrl: '',
-    tokenId: '',
-    collection: '',
-    price: mockBlowfishAssetPrice,
-  } as BraveWallet.BlowfishEVMAsset,
-  mainnetDai: {
-    address: '0x6b175474e89094c44da98b954eedeac495271d0f',
-    symbol: 'DAI',
-    name: 'Dai Stablecoin',
-    decimals: 18,
-    verified: true,
-    lists: mockTokenVerificationListNames,
-    imageUrl:
-      'https://d1ts37qlq4uz4s.cloudfront.net/evm__'
-      + 'evm%3A%3Aethereum__evm%3A%3Aethereum%3A%3Amainnet__'
-      + '0x6b175474e89094c44da98b954eedeac495271d0f.png',
-    tokenId: '',
-    collection: '',
-    price: {
-      source: BraveWallet.BlowfishAssetPriceSource.kCoingecko,
-      lastUpdatedAt: '1679331222',
-      dollarValuePerToken: '0.99',
-    },
-  } as BraveWallet.BlowfishEVMAsset,
-  mainnetTetherUSD: {
-    address: '0xdac17f958d2ee523a2206206994597c13d831ec7',
-    name: 'Tether USD',
-    decimals: 6,
-    lists: mockTokenVerificationListNames,
-    symbol: 'USDT',
-    verified: true,
-    imageUrl:
-      'https://d1ts37qlq4uz4s.cloudfront.net'
-      + '/evm__evm%3A%3Aethereum__evm%3A%3Aethereum%3A%3Amainnet__'
-      + '0xdac17f958d2ee523a2206206994597c13d831ec7.png',
-    tokenId: '',
-    collection: '',
-    price: {
-      source: BraveWallet.BlowfishAssetPriceSource.kCoingecko,
-      lastUpdatedAt: '1679331222',
-      dollarValuePerToken: '0.99',
-    },
-  } as BraveWallet.BlowfishEVMAsset,
-  moonCat: {
-    address: mockMoonCatNFT.contractAddress,
-    name: mockMoonCatNFT.name,
-    decimals: 0,
-    lists: [],
-    symbol: mockMoonCatNFT.symbol,
-    verified: false,
-    imageUrl: '',
-    tokenId: mockMoonCatNFT.tokenId,
-    collection: 'MoonCat',
-    price: {
-      source: BraveWallet.BlowfishAssetPriceSource.kSimplehash,
-      lastUpdatedAt: new Date().toUTCString(),
-      dollarValuePerToken: '572.50',
-    },
-  } as BraveWallet.BlowfishEVMAsset,
-  pudgyPenguins: {
-    address: '0xbd3531da5cf5857e7cfaa92426877b022e612cf8',
-    name: 'PudgyPenguins',
-    collection: 'PudgyPenguins',
-    symbol: 'PPG',
-    decimals: 0,
-    tokenId: '7238',
-    verified: false,
-    lists: [],
-    imageUrl: '',
-    price: {
-      source: BraveWallet.BlowfishAssetPriceSource.kSimplehash,
-      lastUpdatedAt: new Date().toUTCString(),
-      dollarValuePerToken: '594.99',
-    },
-  } as BraveWallet.BlowfishEVMAsset,
-  bayc: {
-    address: '0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d',
-    name: 'BoredApeYachtClub',
-    collection: 'BoredApeYachtClub',
-    symbol: 'BAYC',
-    decimals: 0,
-    tokenId: '6603',
-    verified: false,
-    lists: [],
-    imageUrl: '',
-    price: {
-      source: BraveWallet.BlowfishAssetPriceSource.kSimplehash,
-      lastUpdatedAt: new Date().toUTCString(),
-      dollarValuePerToken: '7865.43',
-    },
-  } as BraveWallet.BlowfishEVMAsset,
-  corgi: {
-    address: '0x51e613727fdd2e0b91b51c3e5427e9440a7957e4',
-    tokenId: '1234',
-    collection: '',
-    symbol: '',
-    name: 'Corgi #1234',
-    decimals: 0,
-    verified: false,
-    lists: [],
-    imageUrl: '',
-    price: {
-      source: BraveWallet.BlowfishAssetPriceSource.kSimplehash,
-      lastUpdatedAt: new Date().toUTCString(),
-      dollarValuePerToken: '232.43',
-    },
-  } as BraveWallet.BlowfishEVMAsset,
-} as const
-
-const sepoliaLinkTransferData: BraveWallet.BlowfishERC20TransferData = {
-  counterparty: {
-    address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-    kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-  },
-  // send
-  amount: {
-    after: '28907865866843658798',
-    before: '14453965866843658798',
-  },
-  asset: BlowfishEVMAssets.sepoliaLink,
-}
-
-const mockedSimulationWarnings: BraveWallet.BlowfishWarning[] = [
-  {
-    kind: BraveWallet.BlowfishWarningKind.kApprovalToEOA,
-    message: 'APPROVAL_TO_E_O_A',
-    severity: BraveWallet.BlowfishWarningSeverity.kCritical,
-  },
-]
-
-const emptyEvmRawInfo: BraveWallet.BlowfishEVMStateChangeRawInfoDataUnion = {
-  erc20TransferData: undefined,
-  erc1155ApprovalForAllData: undefined,
-  erc1155TransferData: undefined,
-  erc20ApprovalData: undefined,
-  erc721ApprovalData: undefined,
-  erc721ApprovalForAllData: undefined,
-  erc721TransferData: undefined,
-  nativeAssetTransferData: undefined,
-}
-
-// EVM Events
-export const mockedReceiveDaiEvent: BraveWallet.BlowfishEVMStateChange = {
-  humanReadableDiff: 'Receive 1530.81307 DAI',
-  rawInfo: {
-    kind: BraveWallet.BlowfishEVMRawInfoKind.kErc20Transfer,
-    data: {
-      ...emptyEvmRawInfo,
-      erc20TransferData: {
-        amount: {
-          after: '557039306766411381864245',
-          before: '555508493698012633714742',
-        },
-        counterparty: {
-          address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-        asset: BlowfishEVMAssets.mainnetDai,
+  detailsJson: JSON.stringify({
+    inputs: [
+      {
+        txHash:
+          'a7b4c1021fa375a4fccb1ac1b3bb01743b3989b5eb732cc6240add8c71edb925',
+        index: '0',
+        value: '10000000',
+        tokens: [],
+        address:
+          'addr1q9zwt6rfn2e3mc63hesal6muyg807cwjnkwg3j5azkvmxm0tyqeyc8eu034zzmj'
+          + '4z53l7lh5u7z08l0rvp49ht88s5uskl6tsl',
       },
-    },
-  },
-}
-
-export const mockSendEthEvent: BraveWallet.BlowfishEVMStateChange = {
-  humanReadableDiff: 'Send 1 ETH',
-  rawInfo: {
-    kind: BraveWallet.BlowfishEVMRawInfoKind.kNativeAssetTransfer,
-    data: {
-      ...emptyEvmRawInfo,
-      nativeAssetTransferData: {
-        amount: {
-          after: '1182957389356504134754',
-          before: '1183957389356504134754',
-        },
-        counterparty: {
-          address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-        asset: BlowfishEVMAssets.mainnetETH,
+    ],
+    outputs: [
+      {
+        address:
+          'addr1qy8ampwn98c9y6gcea9cturevw2njm9pcs8apt8aunljymuy88wktx2awyus6hc'
+          + 'cdu76k3n6gjvkvl3zunyc47k4tgns5k87m6',
+        value: '10000000',
+        tokens: [],
       },
-    },
-  },
-}
-
-export const mockApproveUsdtEvent: BraveWallet.BlowfishEVMStateChange = {
-  humanReadableDiff: 'Approve to transfer up to 1000 USDT',
-  rawInfo: {
-    kind: BraveWallet.BlowfishEVMRawInfoKind.kErc20Approval,
-    data: {
-      ...emptyEvmRawInfo,
-      erc20ApprovalData: {
-        amount: {
-          after: '1000000000',
-          before: '0',
-        },
-        asset: BlowfishEVMAssets.mainnetTetherUSD,
-        owner: {
-          address: '0xd8da6bf26964af9d7eed9e03e53415d37aa96045',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-        spender: {
-          address: '0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-      },
-    },
-  },
-}
-
-export const mockReceiveNftEvent: BraveWallet.BlowfishEVMStateChange = {
-  humanReadableDiff: 'Receive PudgyPenguins #7238',
-  rawInfo: {
-    data: {
-      ...emptyEvmRawInfo,
-      erc721TransferData: {
-        amount: {
-          after: '1',
-          before: '0',
-        },
-        counterparty: {
-          address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-        metadata: {
-          rawImageUrl:
-            'https://cdn.simplehash.com/assets/'
-            + '97e1c9e3e9eb21a1114351f9c5c14fe611c94916f360c4eb3aa9263afd8b837b.png',
-        },
-        asset: BlowfishEVMAssets.pudgyPenguins,
-      },
-    },
-    kind: BraveWallet.BlowfishEVMRawInfoKind.kErc721Transfer,
-  },
-}
-
-export const mockApproveBoredApeNftTransferEvent: //
-BraveWallet.BlowfishEVMStateChange = {
-  humanReadableDiff: 'Approve to transfer BoredApeYachtClub',
-  rawInfo: {
-    kind: BraveWallet.BlowfishEVMRawInfoKind.kErc721Approval,
-    data: {
-      ...emptyEvmRawInfo,
-      erc721ApprovalData: {
-        amount: {
-          after: '1',
-          before: '0',
-        },
-        metadata: {
-          rawImageUrl:
-            'https://cdn.simplehash.com/assets/beca5f0f88c267276318'
-            + 'edd8a6019b6b47327f42efd0ba22a3835e77f27732e5.png',
-        },
-        owner: {
-          address: '0xed2ab4948ba6a909a7751dec4f34f303eb8c7236',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-        spender: {
-          address: '0x1e0049783f008a0085193e00003d00cd54003c71',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-        asset: BlowfishEVMAssets.bayc,
-      },
-    },
-  },
-}
-
-export const mockApproveAllBoredApeNFTsEvent: //
-BraveWallet.BlowfishEVMStateChange = {
-  humanReadableDiff: 'Approve to transfer all your BoredApeYachtClub',
-  rawInfo: {
-    kind: BraveWallet.BlowfishEVMRawInfoKind.kErc721ApprovalForAll,
-    data: {
-      ...emptyEvmRawInfo,
-      erc721ApprovalForAllData: {
-        amount: {
-          after: '1157920892373161954235709850086879078532699846656405640394',
-          before: '0',
-        },
-        owner: {
-          address: '0x38191ca1307ebf67ca1a7caf5346dbd91d882ca6',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-        spender: {
-          address: '0x1e0049783f008a0085193e00003d00cd54003c71',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-        asset: BlowfishEVMAssets.bayc,
-      },
-    },
-  },
+    ],
+  }),
 }
 
 /**
- * - Receive 14.4539 LINK
- * - Approve 10 LINK
- * - Send 1 Pudgy Pengiuns NFT
- * - Receive 1 Bored Apes NFT
- * - Send 1 ETH
- * - Approve 1 Mooncat NFT
+ * DOT has 10 decimals, so these planck amounts render as 0.0158 DOT and
+ * 0.5 DOT.
  */
-export const mockEvmSimulatedResponse: BraveWallet.EVMSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kNone,
-  warnings: mockedSimulationWarnings,
-  error: undefined,
-  expectedStateChanges: [
-    {
-      humanReadableDiff: 'Receive 14.4539 LINK',
-      rawInfo: {
-        kind: BraveWallet.BlowfishEVMRawInfoKind.kErc20Transfer,
-        data: {
-          ...emptyEvmRawInfo,
-          erc20TransferData: sepoliaLinkTransferData,
-        },
-      },
+const mockPolkadotPartialFeePlanck = BigInt(158000000)
+const mockPolkadotTipPlanck = BigInt(5000000000)
+
+const mockPolkadotChainProperties: BraveWallet.PolkadotChainProperties = {
+  ss58Format: { val: 0 },
+  tokenDecimals: [10],
+  tokenSymbol: ['DOT'],
+}
+
+const toU128Hex = (planck: bigint) =>
+  `0x${planck.toString(16).padStart(32, '0')}`
+
+/**
+ * The `SignerPayloadJSON` polkadot-js hands the extension. The panel only
+ * renders this raw, behind the warning, when the call could not be described.
+ */
+const makeMockPolkadotSignerPayload = (method: string, tip: bigint) =>
+  JSON.stringify({
+    address: mockPolkadotAccount.address,
+    assetId: null,
+    blockHash:
+      '0x4f8e2a4a1d2c04f6b3e9b2d1c0a7f5e3d9c8b7a695847362514'
+      + '0f3e2d1c0b9a8f7e6',
+    blockNumber: '0x017d7840',
+    era: '0xb502',
+    genesisHash:
+      '0x91b171bb158e2d3848fa23a9f1c25182fb8e20313b2c1eb49219da7a70ce90c3',
+    metadataHash: null,
+    method,
+    mode: 0,
+    nonce: '0x00000011',
+    signedExtensions: [
+      'CheckNonZeroSender',
+      'CheckSpecVersion',
+      'CheckTxVersion',
+      'CheckGenesis',
+      'CheckMortality',
+      'CheckNonce',
+      'CheckWeight',
+      'ChargeAssetTxPayment',
+      'CheckMetadataHash',
+    ],
+    specVersion: '0x0010222e',
+    tip: toU128Hex(tip),
+    transactionVersion: '0x0000001a',
+    version: 4,
+    withSignedTransaction: true,
+  })
+
+const makeMockSignPolkadotTransactionRequest = (
+  id: number,
+  method: string,
+  tip: bigint,
+): BraveWallet.SignPolkadotTransactionRequest => ({
+  id,
+  accountId: mockPolkadotAccount.accountId,
+  dappOriginInfo: {
+    originSpec: 'https://polkadot.js.org',
+    eTldPlusOne: 'polkadot.js.org',
+  },
+  chainId: {
+    chainId: BraveWallet.POLKADOT_MAINNET,
+    coin: BraveWallet.CoinType.DOT,
+  },
+  rawPayloadJson: makeMockPolkadotSignerPayload(method, tip),
+  // The UI decodes the call from the browser's details rather than from these,
+  // so stories can leave them empty.
+  metadataBytes: [],
+  chainProperties: mockPolkadotChainProperties,
+  signaturePayload: undefined,
+})
+
+// `balances.transferKeepAlive(dest, value)`.
+export const mockSignPolkadotTransactionRequest =
+  makeMockSignPolkadotTransactionRequest(
+    1,
+    '0x05030062d3e6e0e6a1b2a7f4f3b2d1c0a7f5e3d9c8b7a69584736251'
+      + '40f3e2070010a5d4e8',
+    BigInt(0),
+  )
+
+// `staking.bond(value, payee)`, with a tip on top of the network fee.
+export const mockSignPolkadotTransactionRequestWithTip =
+  makeMockSignPolkadotTransactionRequest(
+    2,
+    '0x07000b00407a10f35a00',
+    mockPolkadotTipPlanck,
+  )
+
+// A call whose index is not in the chain's metadata, so nothing can name it.
+export const mockUndescribableSignPolkadotTransactionRequest =
+  makeMockSignPolkadotTransactionRequest(3, '0x6300', BigInt(0))
+
+export const mockPolkadotSignRequestDetails: //
+BraveWallet.PolkadotSignRequestDetails = {
+  asHuman: JSON.stringify({
+    args: {
+      dest: { Id: '14Gjs1TD93gnwEBfDMHoCgsuf1s2TVKUP6Z1qKmAZnZ8cW5q' },
+      value: '12.3456 DOT',
     },
-    {
-      humanReadableDiff: 'Approve 10 LINK',
-      rawInfo: {
-        kind: BraveWallet.BlowfishEVMRawInfoKind.kErc20Approval,
-        data: {
-          ...emptyEvmRawInfo,
-          erc20ApprovalData: {
-            amount: {
-              after: '10000000000000000000',
-              before: '1',
-            },
-            asset: BlowfishEVMAssets.sepoliaLink,
-            owner: {
-              address: mockAccount.address,
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-            spender: {
-              address: mockAccount.address,
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-          },
-        },
-      },
+    method: 'transferKeepAlive',
+    section: 'balances',
+  }),
+  tip: bigIntToUint128(BigInt(0)),
+  fee: { partialFee: bigIntToUint128(mockPolkadotPartialFeePlanck) },
+}
+
+export const mockPolkadotSignRequestDetailsWithTip: //
+BraveWallet.PolkadotSignRequestDetails = {
+  asHuman: JSON.stringify({
+    args: {
+      value: '250.0000 DOT',
+      payee: { Staked: null },
     },
-    {
-      humanReadableDiff: `Send ${
-        BlowfishEVMAssets.pudgyPenguins.name //
-      } #${BlowfishEVMAssets.pudgyPenguins.tokenId}`,
-      rawInfo: {
-        kind: BraveWallet.BlowfishEVMRawInfoKind.kErc721Transfer,
-        data: {
-          ...emptyEvmRawInfo,
-          erc721TransferData: {
-            amount: {
-              after: '0',
-              before: '1',
-            },
-            counterparty: {
-              address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-            metadata: {
-              rawImageUrl: mockNFTMetadata[0].imageURL || '',
-            },
-            asset: BlowfishEVMAssets.pudgyPenguins,
-          },
-        },
-      },
-    },
-    {
-      humanReadableDiff: `Receive ${
-        BlowfishEVMAssets.bayc.symbol //
-      } #${BlowfishEVMAssets.bayc.tokenId}`,
-      rawInfo: {
-        kind: BraveWallet.BlowfishEVMRawInfoKind.kErc1155Transfer,
-        data: {
-          ...emptyEvmRawInfo,
-          erc1155TransferData: {
-            amount: {
-              after: '1',
-              before: '0',
-            },
-            counterparty: {
-              address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-            metadata: {
-              rawImageUrl: mockNFTMetadata[0].imageURL || '',
-            },
-            asset: BlowfishEVMAssets.bayc,
-          },
-        },
-      },
-    },
-    {
-      humanReadableDiff: 'Send 1 ETH',
-      rawInfo: {
-        kind: BraveWallet.BlowfishEVMRawInfoKind.kNativeAssetTransfer,
-        data: {
-          ...emptyEvmRawInfo,
-          nativeAssetTransferData: {
-            amount: {
-              after: '0',
-              before: '1000000000000000000',
-            },
-            asset: BlowfishEVMAssets.mainnetETH,
-            counterparty: {
-              address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-          },
-        },
-      },
-    },
-    {
-      humanReadableDiff: `Approve ${
-        BlowfishEVMAssets.moonCat.name //
-      } #${BlowfishEVMAssets.moonCat.tokenId}`,
-      rawInfo: {
-        kind: BraveWallet.BlowfishEVMRawInfoKind.kErc721Approval,
-        data: {
-          ...emptyEvmRawInfo,
-          erc721ApprovalData: {
-            amount: {
-              after: '0',
-              before: '1',
-            },
-            metadata: {
-              rawImageUrl: mockMoonCatNFT.logo,
-            },
-            owner: {
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-              address: mockAccount.address,
-            },
-            spender: {
-              address: mockAccount.address,
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-            asset: BlowfishEVMAssets.moonCat,
-          },
-        },
-      },
-    },
-  ],
+    method: 'bond',
+    section: 'staking',
+  }),
+  tip: bigIntToUint128(mockPolkadotTipPlanck),
+  fee: { partialFee: bigIntToUint128(mockPolkadotPartialFeePlanck) },
 }
 
 /**
- * ERC20 Swap ETH For DAI
- * - Send 1 ETH
- * - Receive 1530.81307 DAI
+ * polkadot-js leaves `method`/`section` unset for a call index it cannot find
+ * in the chain's metadata, which is what the panel reads as undescribable.
+ * The fee is null too: the chain cannot price a call it cannot decode.
  */
-export const mockSimulatedSwapETHForDAI: BraveWallet.EVMSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kNone,
-  warnings: [],
-  error: undefined,
-  expectedStateChanges: [mockedReceiveDaiEvent, mockSendEthEvent],
+export const mockUndescribablePolkadotSignRequestDetails: //
+BraveWallet.PolkadotSignRequestDetails = {
+  asHuman: JSON.stringify({ args: {}, callIndex: '0x6300' }),
+  tip: bigIntToUint128(BigInt(0)),
+  fee: undefined,
 }
-
-/**
- * ERC20 Approval
- * - Approve to transfer up to 1000 USDT
- */
-export const mockEvmSimulatedERC20Approval: BraveWallet.EVMSimulationResponse =
-  {
-    action: BraveWallet.BlowfishSuggestedAction.kNone,
-    warnings: [],
-    error: undefined,
-    expectedStateChanges: [mockApproveUsdtEvent],
-  }
-
-/**
- * Buy An ERC721 NFT With ETH (Simulated)
- * - Receive PudgyPenguins #7238
- * - Send 3.181 ETH
- */
-export const mockSimulatedBuyNFTWithETH: BraveWallet.EVMSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kNone,
-  warnings: [],
-  error: undefined,
-  expectedStateChanges: [
-    mockReceiveNftEvent,
-    {
-      humanReadableDiff: 'Send 3.181 ETH',
-      rawInfo: {
-        kind: BraveWallet.BlowfishEVMRawInfoKind.kNativeAssetTransfer,
-        data: {
-          ...emptyEvmRawInfo,
-          nativeAssetTransferData: {
-            amount: {
-              after: '998426264937289938488',
-              before: '1001607264937289938488',
-            },
-            counterparty: {
-              address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-            asset: BlowfishEVMAssets.mainnetETH,
-          },
-        },
-      },
-    },
-  ],
-}
-
-/**
- * ERC721 Approve (Simulated)
- * Approve to transfer BoredApeYachtClub
- */
-export const mockSimulatedERC721Approve: BraveWallet.EVMSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kNone,
-  warnings: [],
-  error: undefined,
-  expectedStateChanges: [mockApproveBoredApeNftTransferEvent],
-}
-
-/**
- * Simulated ERC721 Approve For All
- * - Approve to transfer all your BoredApeYachtClub
- */
-export const mockERC721ApproveForAllSim: BraveWallet.EVMSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kWarn,
-  warnings: [
-    {
-      kind: BraveWallet.BlowfishWarningKind.kUnlimitedAllowanceToNfts,
-      message:
-        'You are allowing this website '
-        + 'to withdraw funds from your account in the future',
-      severity: BraveWallet.BlowfishWarningSeverity.kWarning,
-    },
-  ],
-  error: undefined,
-  expectedStateChanges: [mockApproveAllBoredApeNFTsEvent],
-}
-
-export const mockReceiveMultiStandardTokenEvent: //
-BraveWallet.BlowfishEVMStateChange = {
-  humanReadableDiff: 'Receive Corgi',
-  rawInfo: {
-    kind: BraveWallet.BlowfishEVMRawInfoKind.kErc1155Transfer,
-    data: {
-      ...emptyEvmRawInfo,
-      erc1155TransferData: {
-        amount: {
-          'after': '1',
-          'before': '0',
-        },
-        counterparty: {
-          address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-          kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-        },
-        metadata: {
-          rawImageUrl:
-            'https://cdn.simplehash.com/'
-            + 'assets/4bedd702e7ea8c4a9d04d83302138fa5b63d0cca0f06df9b87bdb09cff253b88.png',
-        },
-        asset: BlowfishEVMAssets.corgi,
-      },
-    },
-  },
-}
-
-/**
- * Buy An ERC1155 Token With ETH
- * - Send 0.033 ETH
- * - Receive Corgi
- */
-export const mockSimulatedBuyERC1155Token: BraveWallet.EVMSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kNone,
-  warnings: [],
-  error: undefined,
-  expectedStateChanges: [
-    {
-      humanReadableDiff: 'Send 0.033 ETH',
-      rawInfo: {
-        kind: BraveWallet.BlowfishEVMRawInfoKind.kNativeAssetTransfer,
-        data: {
-          ...emptyEvmRawInfo,
-          nativeAssetTransferData: {
-            amount: {
-              after: '71057321770366572',
-              before: '104057321770366572',
-            },
-            counterparty: {
-              address: '0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4',
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-            asset: BlowfishEVMAssets.mainnetETH,
-          },
-        },
-      },
-    },
-    mockReceiveMultiStandardTokenEvent,
-  ],
-}
-
-/**
- * ERC1155 Approve For All (Simulated)
- * - Approve to transfer all your Sandbox's ASSETs
- */
-export const mockEvmERC1155ApproveForAll: BraveWallet.EVMSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kNone,
-  warnings: [
-    {
-      kind: BraveWallet.BlowfishWarningKind.kUnlimitedAllowanceToNfts,
-      message:
-        'You are allowing this website to withdraw funds '
-        + 'from your account in the future',
-      severity: BraveWallet.BlowfishWarningSeverity.kWarning,
-    },
-  ],
-  error: undefined,
-  expectedStateChanges: [
-    {
-      humanReadableDiff: `Approve to transfer all your Corgi's ASSETs`,
-      rawInfo: {
-        kind: BraveWallet.BlowfishEVMRawInfoKind.kErc1155ApprovalForAll,
-        data: {
-          ...emptyEvmRawInfo,
-          erc1155ApprovalForAllData: {
-            amount: {
-              after:
-                '1157920892373161954235709850086879078532699846656405640394',
-              before: '0',
-            },
-            owner: {
-              address: '0xed2ab4948ba6a909a7751dec4f34f303eb8c7236',
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-            spender: {
-              address: '0x00000000006c3852cbef3e08e8df289169ede581',
-              kind: BraveWallet.BlowfishEVMAddressKind.kAccount,
-            },
-            asset: BlowfishEVMAssets.corgi,
-          },
-        },
-      },
-    },
-  ],
-}
-
-//
-// Solana SVM Simulations
-//
-const BlowfishSolanaAssets = {
-  mainnetSol: {
-    name: 'Solana',
-    symbol: 'SOL',
-    mint: '',
-    decimals: 9,
-    imageUrl:
-      'https://d1ts37qlq4uz4s.cloudfront.net/solana__solana%3A%3Asolana__solana%3A%3Asolana%3A%3Amainnet__So11111111111111111111111111111111111111112.png',
-    price: {
-      source: BraveWallet.BlowfishAssetPriceSource.kCoingecko,
-      lastUpdatedAt: new Date().toUTCString(),
-      dollarValuePerToken: '98.54',
-    },
-    metaplexTokenStandard:
-      BraveWallet.BlowfishMetaplexTokenStandardKind.kNonFungible,
-  } satisfies BraveWallet.BlowfishSolanaAsset,
-  bat: {
-    decimals: mockSplBat.decimals,
-    metaplexTokenStandard:
-      BraveWallet.BlowfishMetaplexTokenStandardKind.kFungible,
-    mint: mockSplBat.contractAddress,
-    name: mockSplBat.name,
-    symbol: mockSplBat.symbol,
-    imageUrl: mockSplBat.logo,
-    price: {
-      source: BraveWallet.BlowfishAssetPriceSource.kCoingecko,
-      lastUpdatedAt: new Date().toUTCString(),
-      dollarValuePerToken: '0.54',
-    },
-  } satisfies BraveWallet.BlowfishSolanaAsset,
-  degenNft: {
-    price: mockBlowfishAssetPrice,
-    decimals: mockSplNft.decimals,
-    imageUrl: mockSplNft.logo,
-    metaplexTokenStandard:
-      BraveWallet.BlowfishMetaplexTokenStandardKind.kNonFungible,
-    mint: mockSplNft.tokenId,
-    name: mockSplNft.name,
-    symbol: mockSplNft.symbol,
-  } satisfies BraveWallet.BlowfishSolanaAsset,
-}
-
-const emptySvmRawInfo: BraveWallet.BlowfishSolanaStateChangeRawInfoDataUnion = {
-  solStakeAuthorityChangeData: undefined,
-  solTransferData: undefined,
-  splApprovalData: undefined,
-  splTransferData: undefined,
-  userAccountOwnerChangeData: undefined,
-}
-
-const mockSendSolEvent: BraveWallet.BlowfishSolanaStateChange = {
-  humanReadableDiff: 'Send 0.0005 SOL',
-  suggestedColor: BraveWallet.BlowfishSuggestedColor.kCredit,
-  rawInfo: {
-    kind: BraveWallet.BlowfishSolanaRawInfoKind.kSolTransfer,
-    data: {
-      ...emptySvmRawInfo,
-      solTransferData: {
-        asset: BlowfishSolanaAssets.mainnetSol,
-        diff: {
-          digits: BigInt(500000).toString(),
-          sign: BraveWallet.BlowfishDiffSign.kMinus,
-        },
-      },
-    },
-  },
-}
-
-const mockReceiveSolEvent: BraveWallet.BlowfishSolanaStateChange = {
-  humanReadableDiff: 'Receive 0.0005 SOL',
-  suggestedColor: BraveWallet.BlowfishSuggestedColor.kCredit,
-  rawInfo: {
-    kind: BraveWallet.BlowfishSolanaRawInfoKind.kSolTransfer,
-    data: {
-      ...emptySvmRawInfo,
-      solTransferData: {
-        asset: BlowfishSolanaAssets.mainnetSol,
-        diff: {
-          digits: BigInt(500000).toString(),
-          sign: BraveWallet.BlowfishDiffSign.kPlus,
-        },
-      },
-    },
-  },
-}
-
-export const mockReceiveSolSimulation: BraveWallet.SolanaSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kBlock,
-  error: undefined,
-  expectedStateChanges: [mockReceiveSolEvent],
-  warnings: [
-    {
-      kind: BraveWallet.BlowfishWarningKind.kApprovalToEOA,
-      message: '',
-      severity: BraveWallet.BlowfishWarningSeverity.kCritical,
-    },
-  ],
-}
-
-export const mockNoChangeSolSimulation: BraveWallet.SolanaSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kBlock,
-  error: undefined,
-  expectedStateChanges: [],
-  warnings: [],
-}
-
-export const mockSolStakingChangeEvent: BraveWallet.BlowfishSolanaStateChange =
-  {
-    humanReadableDiff: 'Re-stake 0.05657 SOL',
-    suggestedColor: BraveWallet.BlowfishSuggestedColor.kCredit,
-    rawInfo: {
-      kind: BraveWallet.BlowfishSolanaRawInfoKind.kSolStakeAuthorityChange,
-      data: {
-        ...emptySvmRawInfo,
-        solStakeAuthorityChangeData: {
-          currentAuthorities: {
-            staker: mockSolanaAccount.address,
-            withdrawer: mockSolanaAccount.address,
-          },
-          futureAuthorities: {
-            staker: mockSplNft.contractAddress,
-            withdrawer: mockSplNft.contractAddress,
-          },
-          asset: BlowfishSolanaAssets.mainnetSol,
-          solStaked: BigInt(5657).toString(),
-          stakeAccount: mockSolanaAccount.address,
-        },
-      },
-    },
-  }
-
-export const mockSendSplTokenEvent: BraveWallet.BlowfishSolanaStateChange = {
-  humanReadableDiff: 'Send SPL BAT',
-  suggestedColor: BraveWallet.BlowfishSuggestedColor.kDebit,
-  rawInfo: {
-    kind: BraveWallet.BlowfishSolanaRawInfoKind.kSplTransfer,
-    data: {
-      ...emptySvmRawInfo,
-      splTransferData: {
-        asset: BlowfishSolanaAssets.bat,
-        diff: {
-          digits: BigInt(1000000).toString(),
-          sign: BraveWallet.BlowfishDiffSign.kMinus,
-        },
-        counterparty: 'sConterpartyAddress',
-      },
-    },
-  },
-}
-
-export const mockSendSolNftEvent: BraveWallet.BlowfishSolanaStateChange = {
-  humanReadableDiff: 'Send Brave NFT',
-  suggestedColor: BraveWallet.BlowfishSuggestedColor.kDebit,
-  rawInfo: {
-    kind: BraveWallet.BlowfishSolanaRawInfoKind.kSplTransfer,
-    data: {
-      ...emptySvmRawInfo,
-      splTransferData: {
-        asset: BlowfishSolanaAssets.degenNft,
-        counterparty: 'sCounterpartyAddress',
-        diff: {
-          digits: BigInt(1).toString(),
-          sign: BraveWallet.BlowfishDiffSign.kMinus,
-        },
-      },
-    },
-  },
-}
-
-export const mockSvmSimulationResult: BraveWallet.SolanaSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kNone,
-  error: undefined,
-  expectedStateChanges: [
-    mockSendSolEvent,
-    mockReceiveSolEvent,
-    mockSendSplTokenEvent,
-    mockSendSolNftEvent,
-    mockSolStakingChangeEvent,
-  ],
-  warnings: mockedSimulationWarnings,
-}
-
-export const mockSolStakingChangeSimulation: //
-BraveWallet.SolanaSimulationResponse = {
-  action: BraveWallet.BlowfishSuggestedAction.kBlock,
-  error: undefined,
-  expectedStateChanges: [mockSolStakingChangeEvent],
-  warnings: [],
-}
-
-export const mockOnRampCurrency: BraveWallet.OnRampCurrency = {
-  currencyCode: 'USD',
-  currencyName: 'United States Dollar',
-  providers: [],
-}
-
-export const mockOnRampCurrencies: BraveWallet.OnRampCurrency[] = [
-  mockOnRampCurrency,
-  {
-    currencyCode: 'EUR',
-    currencyName: 'Euro',
-    providers: [],
-  },
-  {
-    currencyCode: 'GBP',
-    currencyName: 'British Pound Sterling',
-    providers: [],
-  },
-]
 
 export type NativeAssetBalanceRegistry = Record<
   string, // account address
@@ -1666,7 +923,6 @@ export const mockNativeBalanceRegistry: NativeAssetBalanceRegistry = {
     [BraveWallet.ZK_SYNC_ERA_CHAIN_ID]: '2621',
     // Test Networks
     [BraveWallet.FILECOIN_ETHEREUM_TESTNET_CHAIN_ID]: '0',
-    [BraveWallet.LOCALHOST_CHAIN_ID]: '133',
     [BraveWallet.SEPOLIA_CHAIN_ID]: '7798',
     // Other
     [BraveWallet.GODWOKEN_CHAIN_ID]: '777',
@@ -1695,7 +951,6 @@ export const mockNativeBalanceRegistry: NativeAssetBalanceRegistry = {
     [BraveWallet.ZK_SYNC_ERA_CHAIN_ID]: '5377',
     // Test Networks
     [BraveWallet.FILECOIN_ETHEREUM_TESTNET_CHAIN_ID]: '1',
-    [BraveWallet.LOCALHOST_CHAIN_ID]: '3',
     [BraveWallet.SEPOLIA_CHAIN_ID]: '9',
     // Other
     [BraveWallet.GODWOKEN_CHAIN_ID]: '727',
@@ -1717,7 +972,6 @@ export const mockNativeBalanceRegistry: NativeAssetBalanceRegistry = {
     [BraveWallet.POLYGON_MAINNET_CHAIN_ID]: '330',
     // Test Networks
     [BraveWallet.FILECOIN_ETHEREUM_TESTNET_CHAIN_ID]: '220',
-    [BraveWallet.LOCALHOST_CHAIN_ID]: '11110',
     [BraveWallet.SEPOLIA_CHAIN_ID]: '5550',
     // Other
     [BraveWallet.GODWOKEN_CHAIN_ID]: '40',
@@ -1733,7 +987,6 @@ export const mockNativeBalanceRegistry: NativeAssetBalanceRegistry = {
     [BraveWallet.POLYGON_MAINNET_CHAIN_ID]: '30',
     // Test Networks
     [BraveWallet.FILECOIN_ETHEREUM_TESTNET_CHAIN_ID]: '20',
-    [BraveWallet.LOCALHOST_CHAIN_ID]: '110',
     [BraveWallet.SEPOLIA_CHAIN_ID]: '50',
     // Other
     [BraveWallet.GODWOKEN_CHAIN_ID]: '4',
@@ -1855,48 +1108,53 @@ export const mockMeldFiatCurrencies: MeldFiatCurrency[] = [
 
 export const mockMeldCryptoCurrencies: MeldCryptoCurrency[] = [
   {
+    'coin': BraveWallet.CoinType.ETH,
+    'chainId': '0x1',
+    'symbol': '00',
     'currencyCode': '00',
     'name': '00 Token',
     'chainCode': 'ETH',
-    'chainName': 'Ethereum',
-    'chainId': '0x1',
     'contractAddress': undefined,
     'symbolImageUrl': 'https://images-currency.meld.io/crypto/00/symbol.png',
   },
   {
+    'coin': BraveWallet.CoinType.ETH,
+    'chainId': '0x1',
+    'symbol': 'ZRX',
     'currencyCode': 'ZRX',
     'name': '0x',
     'chainCode': 'ETH',
-    'chainName': 'Ethereum',
-    'chainId': '0x1',
     'contractAddress': '0xe41d2489571d322189246dafa5ebde1f4699f498',
     'symbolImageUrl': 'https://images-currency.meld.io/crypto/ZRX/symbol.png',
   },
   {
+    'coin': BraveWallet.CoinType.ETH,
+    'chainId': '0xfa',
+    'symbol': 'OXD',
     'currencyCode': 'OXD_FTM',
     'name': '0xDAO',
     'chainCode': 'FTM',
-    'chainName': 'Fantom',
-    'chainId': '0xfa',
     'contractAddress': undefined,
     'symbolImageUrl':
       'https://images-currency.meld.io/crypto/OXD_FTM/symbol.png',
   },
   {
+    'coin': BraveWallet.CoinType.ETH,
+    'chainId': '0x1',
+    'symbol': '1INCH',
     'currencyCode': '1INCH',
     'name': '1inch',
     'chainCode': 'ETH',
-    'chainName': 'Ethereum',
-    'chainId': '0x1',
     'contractAddress': '0x111111111117dc0aa78b770fa6a738034120c302',
     'symbolImageUrl': 'https://images-currency.meld.io/crypto/1INCH/symbol.png',
   },
   {
+    'coin': BraveWallet.CoinType.ETH,
+    'chainId': '0x38',
+    'symbol': '1INCH',
     'currencyCode': '1INCH_BSC',
     'name': '1inch',
     'chainCode': 'BSC',
-    'chainName': 'BNB Smart Chain',
-    'chainId': '0x38',
     'contractAddress': '0x111111111117dc0aa78b770fa6a738034120c302',
     'symbolImageUrl':
       'https://images-currency.meld.io/crypto/1INCH_BSC/symbol.png',
@@ -1935,15 +1193,10 @@ export const mockServiceProviders = [
       'CRYPTO_OFFRAMP': 'LIVE',
       'CRYPTO_ONRAMP': 'LIVE',
     },
-    'logoImages': {
-      'darkUrl': 'https://images-serviceprovider.meld.io/TRANSAK/logo_dark.png',
-      'darkShortUrl':
-        'https://images-serviceprovider.meld.io/TRANSAK/short_logo_dark.png',
-      'lightUrl':
-        'https://images-serviceprovider.meld.io/TRANSAK/logo_light.png',
-      'lightShortUrl':
-        'https://images-serviceprovider.meld.io/TRANSAK/short_logo_light.png',
-    },
+    'darkShortUrl':
+      'https://images-serviceprovider.meld.io/TRANSAK/short_logo_dark.png',
+    'lightShortUrl':
+      'https://images-serviceprovider.meld.io/TRANSAK/short_logo_light.png',
   },
 ]
 
@@ -1951,105 +1204,70 @@ export const mockMeldCountries = [
   {
     'countryCode': 'AF',
     'name': 'Afghanistan',
-    'flagImageUrl': 'https://images-country.meld.io/AF/flag.svg',
-    'regions': null,
   },
   {
     'countryCode': 'AL',
     'name': 'Albania',
-    'flagImageUrl': 'https://images-country.meld.io/AL/flag.svg',
-    'regions': null,
   },
   {
     'countryCode': 'DZ',
     'name': 'Algeria',
-    'flagImageUrl': 'https://images-country.meld.io/DZ/flag.svg',
-    'regions': null,
   },
   {
     'countryCode': 'AS',
     'name': 'American Samoa',
-    'flagImageUrl': 'https://images-country.meld.io/AS/flag.svg',
-    'regions': null,
   },
   {
     'countryCode': 'AD',
     'name': 'Andorra',
-    'flagImageUrl': 'https://images-country.meld.io/AD/flag.svg',
-    'regions': null,
   },
-] as unknown as MeldCountry[]
+] as MeldCountry[]
 
 export const mockMeldPaymentMethods = [
   {
     'paymentMethod': 'APPLE_PAY',
     'name': 'Apple Pay',
     'paymentType': 'MOBILE_WALLET',
-    'logoImages': {
-      'darkUrl': 'https://images-paymentMethod.meld.io/APPLE_PAY/logo_dark.png',
-      'darkShortUrl': null,
-      'lightUrl':
-        'https://images-paymentMethod.meld.io/APPLE_PAY/logo_light.png',
-      'lightShortUrl': null,
-    },
+    'darkUrl': 'https://images-paymentMethod.meld.io/APPLE_PAY/logo_dark.png',
+    'lightUrl': 'https://images-paymentMethod.meld.io/APPLE_PAY/logo_light.png',
   },
   {
     'paymentMethod': 'CREDIT_DEBIT_CARD',
     'name': 'Credit & Debit Card',
     'paymentType': 'CARD',
-    'logoImages': {
-      'darkUrl':
-        'https://images-paymentMethod.meld.io/CREDIT_DEBIT_CARD/logo_dark.png',
-      'darkShortUrl': null,
-      'lightUrl':
-        'https://images-paymentMethod.meld.io/CREDIT_DEBIT_CARD/logo_light.png',
-      'lightShortUrl': null,
-    },
+    'darkUrl':
+      'https://images-paymentMethod.meld.io/CREDIT_DEBIT_CARD/logo_dark.png',
+    'lightUrl':
+      'https://images-paymentMethod.meld.io/CREDIT_DEBIT_CARD/logo_light.png',
   },
   {
     'paymentMethod': 'FAST',
     'name': 'FAST',
     'paymentType': 'BANK_TRANSFER',
-    'logoImages': {
-      'darkUrl': 'https://images-paymentMethod.meld.io/FAST/logo_dark.png',
-      'darkShortUrl': null,
-      'lightUrl': 'https://images-paymentMethod.meld.io/FAST/logo_light.png',
-      'lightShortUrl': null,
-    },
+    'darkUrl': 'https://images-paymentMethod.meld.io/FAST/logo_dark.png',
+    'lightUrl': 'https://images-paymentMethod.meld.io/FAST/logo_light.png',
   },
   {
     'paymentMethod': 'NG_BANK_TRANSFER',
     'name': 'Local Manual Bank Transfer',
     'paymentType': 'BANK_TRANSFER',
-    'logoImages': {
-      'darkUrl':
-        'https://images-paymentMethod.meld.io/NG_BANK_TRANSFER/logo_dark.png',
-      'darkShortUrl': null,
-      'lightUrl':
-        'https://images-paymentMethod.meld.io/NG_BANK_TRANSFER/logo_light.png',
-      'lightShortUrl': null,
-    },
+    'darkUrl':
+      'https://images-paymentMethod.meld.io/NG_BANK_TRANSFER/logo_dark.png',
+    'lightUrl':
+      'https://images-paymentMethod.meld.io/NG_BANK_TRANSFER/logo_light.png',
   },
   {
     'paymentMethod': 'SEPA',
     'name': 'SEPA',
     'paymentType': 'BANK_TRANSFER',
-    'logoImages': {
-      'darkUrl': 'https://images-paymentMethod.meld.io/SEPA/logo_dark.png',
-      'darkShortUrl': null,
-      'lightUrl': 'https://images-paymentMethod.meld.io/SEPA/logo_light.png',
-      'lightShortUrl': null,
-    },
+    'darkUrl': 'https://images-paymentMethod.meld.io/SEPA/logo_dark.png',
+    'lightUrl': 'https://images-paymentMethod.meld.io/SEPA/logo_light.png',
   },
   {
     'paymentMethod': 'SPEI',
     'name': 'SPEI',
     'paymentType': 'BANK_TRANSFER',
-    'logoImages': {
-      'darkUrl': 'https://images-paymentMethod.meld.io/SPEI/logo_dark.png',
-      'darkShortUrl': null,
-      'lightUrl': 'https://images-paymentMethod.meld.io/SPEI/logo_light.png',
-      'lightShortUrl': null,
-    },
+    'darkUrl': 'https://images-paymentMethod.meld.io/SPEI/logo_dark.png',
+    'lightUrl': 'https://images-paymentMethod.meld.io/SPEI/logo_light.png',
   },
-] as unknown as MeldPaymentMethod[]
+] as MeldPaymentMethod[]

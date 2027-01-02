@@ -4,15 +4,18 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
-import Label from '@brave/leo/react/label'
-import Tooltip from '@brave/leo/react/tooltip'
+import Button from '@brave/nala/react/button'
+import Label from '@brave/nala/react/label'
+import Tooltip from '@brave/nala/react/tooltip'
 import { skipToken } from '@reduxjs/toolkit/query/react'
 
 // Mutations
 import {
   useProcessSignMessageRequestMutation, //
 } from '../../../common/slices/api.slice'
+
+// Hooks
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
 
 // Types
 import { BraveWallet } from '../../../constants/types'
@@ -61,8 +64,8 @@ import {
 
 // Helpers
 export const getKeyLocale = (key: string) => {
-  const capitalized = key.charAt(0).toUpperCase() + key.slice(1)
-  const localeString = `braveWallet${capitalized}`
+  const snakeCaseKey = key.replace(/([A-Z])/g, '_$1').toUpperCase()
+  const localeString = `BRAVE_WALLET_${snakeCaseKey}`
   return getLocale(localeString) === localeString
     ? key
     : getLocale(localeString)
@@ -133,9 +136,11 @@ export const SignInWithEthereum = (props: Props) => {
   const hasMessageAndResource =
     data.signData.ethSiweData?.statement && data.signData.ethSiweData?.resources
 
+  const isConfirmDelayed = useDisabledDelay(data.id)
+
   // Methods
   const onSignIn = async () => {
-    if (!account) {
+    if (isConfirmDelayed || !account) {
       return
     }
     await processSignMessageRequest({
@@ -162,7 +167,7 @@ export const SignInWithEthereum = (props: Props) => {
           justifyContent='space-between'
         >
           <DetailsTitle textColor='primary'>
-            {getLocale('braveWalletSeeDetails')}
+            {getLocale(S.BRAVE_WALLET_SEE_DETAILS)}
           </DetailsTitle>
           <IconButton onClick={() => setShowDetails(false)}>
             <CloseIcon />
@@ -212,21 +217,19 @@ export const SignInWithEthereum = (props: Props) => {
           marginBottom='16px'
         >
           <HeaderText textColor='primary'>
-            {getLocale('braveWalletSignInWithBraveWallet')}
+            {getLocale(S.BRAVE_WALLET_SIGN_IN_WITH_BRAVE_WALLET)}
           </HeaderText>
         </Row>
 
-        {data.originInfo && (
-          <Row
-            justifyContent='flex-start'
-            padding='0px 10px 24px 10px'
-          >
-            <OriginInfoCard
-              origin={data.originInfo}
-              noBackground={true}
-            />
-          </Row>
-        )}
+        <Row
+          justifyContent='flex-start'
+          padding='0px 10px 24px 10px'
+        >
+          <OriginInfoCard
+            origin={data.dappOriginInfo}
+            noBackground={true}
+          />
+        </Row>
 
         <Column
           fullWidth={true}
@@ -265,10 +268,9 @@ export const SignInWithEthereum = (props: Props) => {
               </Column>
             )}
             <MessageText textColor='primary'>
-              {getLocale('braveWalletSignInWithBraveWalletMessage').replaceAll(
-                '$1',
-                data.originInfo.eTldPlusOne,
-              )}
+              {getLocale(
+                S.BRAVE_WALLET_SIGN_IN_WITH_BRAVE_WALLET_MESSAGE,
+              ).replaceAll('$1', data.dappOriginInfo.eTldPlusOne)}
             </MessageText>
             {hasMessageAndResource && (
               <Column
@@ -278,7 +280,7 @@ export const SignInWithEthereum = (props: Props) => {
                 <VerticalDivider />
                 <VerticalSpace space='16px' />
                 <SectionTitle textColor='primary'>
-                  {getLocale('braveWalletSignTransactionMessageTitle')}:
+                  {getLocale(S.BRAVE_WALLET_SIGN_TRANSACTION_MESSAGE_TITLE)}:
                 </SectionTitle>
                 <VerticalSpace space='4px' />
                 <MessageText textColor='primary'>
@@ -286,7 +288,7 @@ export const SignInWithEthereum = (props: Props) => {
                 </MessageText>
                 <VerticalSpace space='16px' />
                 <SectionTitle textColor='primary'>
-                  {getLocale('braveWalletResources')}:
+                  {getLocale(S.BRAVE_WALLET_RESOURCES)}:
                 </SectionTitle>
                 <VerticalSpace space='4px' />
                 {data.signData.ethSiweData?.resources?.map((resource) => (
@@ -303,7 +305,7 @@ export const SignInWithEthereum = (props: Props) => {
               kind='plain'
               onClick={() => setShowDetails(true)}
             >
-              {getLocale('braveWalletSeeDetails')}
+              {getLocale(S.BRAVE_WALLET_SEE_DETAILS)}
             </Button>
           </Row>
         </Column>
@@ -313,10 +315,16 @@ export const SignInWithEthereum = (props: Props) => {
           kind='outline'
           onClick={onCancel}
         >
-          {getLocale('braveWalletButtonCancel')}
+          {getLocale(S.BRAVE_WALLET_BUTTON_CANCEL)}
         </Button>
         <HorizontalSpace space='16px' />
-        <Button onClick={onSignIn}>{getLocale('braveWalletSignIn')}</Button>
+        <Button
+          onClick={onSignIn}
+          disabled={isConfirmDelayed}
+          isDisabled={isConfirmDelayed}
+        >
+          {getLocale(S.BRAVE_WALLET_SIGN_IN)}
+        </Button>
       </Row>
     </StyledWrapper>
   )

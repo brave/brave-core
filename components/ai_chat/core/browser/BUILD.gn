@@ -5,6 +5,7 @@
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/text_recognition/common/buildflags/buildflags.gni")
+import("//build/config/features.gni")
 import("//tools/json_schema_compiler/json_schema_api.gni")
 
 assert(enable_ai_chat)
@@ -37,6 +38,10 @@ static_library("browser") {
     "constants.h",
     "conversation_handler.cc",
     "conversation_handler.h",
+    "conversation_share_manager.cc",
+    "conversation_share_manager.h",
+    "conversation_share_store.cc",
+    "conversation_share_store.h",
     "conversation_tools.cc",
     "conversation_tools.h",
     "customization_settings_handler.cc",
@@ -69,10 +74,22 @@ static_library("browser") {
     "model_service.h",
     "model_validator.cc",
     "model_validator.h",
+    "remote_models_disk_cache.cc",
+    "remote_models_disk_cache.h",
     "remote_models_fetcher.cc",
     "remote_models_fetcher.h",
+    "remote_models_provider.cc",
+    "remote_models_provider.h",
+    "remote_models_serialization.cc",
+    "remote_models_serialization.h",
     "skills_metrics.cc",
     "skills_metrics.h",
+    "sync/ai_chat_sync_backend.cc",
+    "sync/ai_chat_sync_backend.h",
+    "sync/ai_chat_sync_bridge.cc",
+    "sync/ai_chat_sync_bridge.h",
+    "sync/ai_chat_sync_conversions.cc",
+    "sync/ai_chat_sync_conversions.h",
     "tab_tracker_service.cc",
     "tab_tracker_service.h",
     "tools/bignumber_code_plugin.cc",
@@ -81,6 +98,8 @@ static_library("browser") {
     "tools/chart_code_plugin.h",
     "tools/code_plugin.cc",
     "tools/code_plugin.h",
+    "tools/interface_removal_code_plugin.cc",
+    "tools/interface_removal_code_plugin.h",
     "tools/memory_storage_tool.cc",
     "tools/memory_storage_tool.h",
     "tools/tool.cc",
@@ -95,6 +114,8 @@ static_library("browser") {
     "types.h",
     "utils.cc",
     "utils.h",
+    "workspace_data_deleter.cc",
+    "workspace_data_deleter.h",
   ]
 
   if (is_android) {
@@ -112,12 +133,12 @@ static_library("browser") {
 
   deps = [
     ":generated_brave_search_responses",
-    "//brave/brave_domains",
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/ai_chat/core/common/mojom",
     "//brave/components/ai_chat/core/proto",
     "//brave/components/api_request_helper",
+    "//brave/components/brave_domains",
     "//brave/components/brave_service_keys",
     "//brave/components/brave_stats/browser",
     "//brave/components/constants",
@@ -135,6 +156,7 @@ static_library("browser") {
     "//components/keyed_service/core",
     "//components/os_crypt/async/browser",
     "//components/prefs",
+    "//components/sync/base",
     "//components/sync/protocol",
     "//components/update_client",
     "//components/user_prefs",
@@ -147,7 +169,9 @@ static_library("browser") {
     "//sql",
     "//third_party/abseil-cpp:absl",
     "//third_party/re2",
+    "//third_party/zlib/google:compression_utils",
     "//ui/base",
+    "//ui/base/clipboard",
     "//url",
   ]
 
@@ -168,6 +192,9 @@ source_set("unit_tests") {
     "associated_content_manager_unittest.cc",
     "bookmarks_page_handler_unittest.cc",
     "conversation_handler_unittest.cc",
+    "conversation_share_manager_unittest.cc",
+    "conversation_share_store_unittest.cc",
+    "conversation_tools_unittest.cc",
     "customization_settings_handler_unittest.cc",
     "engine/conversation_api_client_unittest.cc",
     "engine/deep_research_parsing_unittest.cc",
@@ -185,12 +212,15 @@ source_set("unit_tests") {
     "history_ui_handler_unittest.cc",
     "model_service_unittest.cc",
     "model_validator_unittest.cc",
+    "remote_models_disk_cache_unittest.cc",
     "remote_models_fetcher_unittest.cc",
+    "remote_models_provider_unittest.cc",
     "skills_metrics_unittest.cc",
     "tab_tracker_service_unittest.cc",
     "tools/chart_code_plugin_unittest.cc",
     "tools/memory_storage_tool_unittest.cc",
     "tools/tool_input_properties_unittest.cc",
+    "tools/tool_unittest.cc",
     "utils_unittest.cc",
   ]
 
@@ -200,14 +230,17 @@ source_set("unit_tests") {
     ":test_support",
     "//base/test:test_support",
     "//brave/components/ai_chat/core/browser",
+    "//brave/components/ai_chat/core/browser/mcp:unit_tests",
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common:test_support",
     "//brave/components/ai_chat/core/common/mojom",
+    "//brave/components/ai_chat/core/proto",
     "//brave/components/api_request_helper",
     "//brave/components/api_request_helper:test_support",
     "//brave/components/constants",
     "//brave/components/l10n/common:test_support",
     "//brave/components/resources:strings_grit",
+    "//brave/components/sidebar/common",
     "//brave/components/skus/browser",
     "//brave/components/skus/common",
     "//brave/components/skus/common:mojom",
@@ -218,6 +251,7 @@ source_set("unit_tests") {
     "//components/history/core/test",
     "//components/os_crypt/async/browser:test_support",
     "//components/prefs:test_support",
+    "//components/sync:test_support",
     "//components/sync/protocol",
     "//components/sync_preferences:test_support",
     "//net/traffic_annotation:test_support",
@@ -232,7 +266,20 @@ source_set("unit_tests") {
   if (!is_ios) {
     # TODO(https://github.com/brave/brave-browser/issues/47827)
     # to initialize the database
-    sources += [ "ai_chat_database_unittest.cc" ]
+    sources += [
+      "ai_chat_database_unittest.cc",
+      "sync/ai_chat_sync_bridge_unittest.cc",
+      "sync/ai_chat_sync_conversions_unittest.cc",
+    ]
+  }
+
+  if (use_blink) {
+    # The ShareConversation tests verify the clipboard copy with
+    # ui::TestClipboard, which the clipboard test support target only builds
+    # when use_blink is true. Kept in a separate file so gn check never scans
+    # its clipboard includes on non-blink builds (e.g. iOS).
+    sources += [ "ai_chat_service_share_conversation_unittest.cc" ]
+    deps += [ "//ui/base/clipboard:clipboard_test_support" ]
   }
 }
 
@@ -257,6 +304,7 @@ source_set("test_support") {
 
   deps = [
     "//brave/components/ai_chat/core/browser",
+    "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common:test_support",
     "//brave/components/ai_chat/core/common/mojom",
     "//services/network/public/cpp",
@@ -267,7 +315,7 @@ source_set("test_support") {
 }
 
 generated_types("generated_brave_search_responses") {
-  sources = [ "brave_search_responses.idl" ]
+  sources = [ "brave_search_responses.webidl" ]
   deps = [ "//base" ]
   root_namespace = "ai_chat::%(namespace)s"
   visibility = [ ":browser" ]

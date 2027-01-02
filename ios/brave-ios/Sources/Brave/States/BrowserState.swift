@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import Foundation
 import UIKit
 
@@ -64,6 +65,24 @@ public class BrowserState {
       return nil
     }
     return userInfo[SessionState.windowIDKey] as? String
+  }
+
+  /// Shreds sites whose tabs were open in the given discarded windows. Must be called before the
+  /// windows' persisted sessions are deleted.
+  @MainActor public static func forgetDataForDiscardedWindows(_ windowIds: [UUID]) {
+    TabManager.forgetDataForDiscardedWindows(windowIds)
+  }
+
+  /// Drops the shared non-persistent data store and private web configuration if no connected
+  /// window still has private tabs. Tabs in `disconnectingScene` are not counted. Does nothing
+  /// when `kUseProfileWebViewConfiguration` is enabled
+  @MainActor public static func resetPrivateDataStoreIfNoPrivateTabs(
+    excluding disconnectingScene: UIScene? = nil
+  ) {
+    guard !FeatureList.kUseProfileWebViewConfiguration.enabled else { return }
+    let excludedTabManager = (disconnectingScene as? UIWindowScene)?.browserViewController?
+      .tabManager
+    TabManager.resetPrivateDataStoreIfNoPrivateTabs(excluding: excludedTabManager)
   }
 
   public static func getNewWindowInfo(from activity: NSUserActivity) -> SessionState {

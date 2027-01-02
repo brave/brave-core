@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
+import Button from '@brave/nala/react/button'
 
 // utils
 import { getLocale } from '../../../../../common/locale'
@@ -29,16 +29,16 @@ export const SkipWarningDialog = ({
       isOpen={isOpen}
       onClose={onBack}
     >
-      <WarningText>{getLocale('braveWalletSkipBackupWarning')}</WarningText>
+      <WarningText>{getLocale(S.BRAVE_WALLET_SKIP_BACKUP_WARNING)}</WarningText>
       <div slot='actions'>
         <Button
           kind='plain-faint'
           onClick={onBack}
         >
-          {getLocale('braveWalletGoBack')}
+          {getLocale(S.BRAVE_WALLET_GO_BACK)}
         </Button>
         <ContinueButton onClick={onSkip}>
-          {getLocale('braveWalletSkipBackup')}
+          {getLocale(S.WALLET_SKIP_BACKUP)}
         </ContinueButton>
       </div>
     </SkipDialog>

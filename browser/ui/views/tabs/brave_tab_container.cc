@@ -15,21 +15,25 @@
 #include "base/check_is_test.h"
 #include "base/check_op.h"
 #include "base/containers/flat_map.h"
+#include "base/containers/map_util.h"
 #include "base/debug/stack_trace.h"
 #include "base/feature_list.h"
 #include "base/notimplemented.h"
+#include "base/task/sequenced_task_runner.h"
+#include "brave/browser/resources/tab_strip/grit/tab_strip_resources.h"
 #include "brave/browser/ui/color/brave_color_id.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
-#include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
+#include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
 #include "brave/browser/ui/views/tabs/brave_tab.h"
 #include "brave/browser/ui/views/tabs/brave_tab_group_header.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip_layout_helper.h"
-#include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/ui/color/nala/nala_color_id.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/sessions/session_restore.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
@@ -38,15 +42,14 @@
 #include "chrome/browser/ui/tabs/tab_style.h"
 #include "chrome/browser/ui/views/tabs/dragging/tab_drag_controller.h"
 #include "chrome/browser/ui/views/tabs/tab_container.h"
-#include "chrome/browser/ui/views/tabs/tab_container_impl.h"
 #include "chrome/browser/ui/views/tabs/tab_group_highlight.h"
 #include "chrome/browser/ui/views/tabs/tab_group_views.h"
 #include "chrome/browser/ui/views/tabs/tab_strip_layout_helper.h"
-#include "chrome/grit/theme_resources.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/split_tab_data.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/color/color_id.h"
 #include "ui/compositor/paint_recorder.h"
 #include "ui/display/screen.h"
@@ -87,10 +90,10 @@ BraveTabContainer::BraveTabContainer(
     TabHoverCardController* hover_card_controller,
     TabDragPositioningDelegateBase* drag_position_delegate,
     TabSlotController& tab_slot_controller)
-    : TabContainerImpl(controller,
-                       hover_card_controller,
-                       drag_position_delegate,
-                       tab_slot_controller),
+    : TabContainer(controller,
+                   hover_card_controller,
+                   drag_position_delegate,
+                   tab_slot_controller),
       drag_context_(drag_position_delegate->GetContext()),
       tab_style_(TabStyle::Get()),
       controller_(controller) {
@@ -109,20 +112,12 @@ BraveTabContainer::BraveTabContainer(
             base::Unretained(this)));
   }
 
-  if (!tabs::utils::SupportsBraveVerticalTabs(browser)) {
+  if (!VerticalTabController::From(browser)->SupportsBraveVerticalTabs()) {
     return;
   }
 
   show_vertical_tabs_.Init(
-      brave_tabs::kVerticalTabsEnabled, prefs,
-      base::BindRepeating(&BraveTabContainer::UpdateLayoutOrientation,
-                          base::Unretained(this)));
-  vertical_tabs_floating_mode_enabled_.Init(
-      brave_tabs::kVerticalTabsFloatingEnabled, prefs,
-      base::BindRepeating(&BraveTabContainer::UpdateLayoutOrientation,
-                          base::Unretained(this)));
-  vertical_tabs_collapsed_.Init(
-      brave_tabs::kVerticalTabsCollapsed, prefs,
+      prefs::kBraveVerticalTabsEnabled, prefs,
       base::BindRepeating(&BraveTabContainer::UpdateLayoutOrientation,
                           base::Unretained(this)));
   if (base::FeatureList::IsEnabled(tabs::kBraveTreeTab)) {
@@ -132,7 +127,11 @@ BraveTabContainer::BraveTabContainer(
                             base::Unretained(this)));
   }
   should_show_scroll_bar_.Init(
-      brave_tabs::kVerticalTabsShowScrollbar, prefs,
+      prefs::kVerticalTabsShowScrollbar, prefs,
+      base::BindRepeating(&BraveTabContainer::UpdateScrollBarVisibility,
+                          base::Unretained(this)));
+  floating_mode_pref_.Init(
+      prefs::kVerticalTabsFloatingEnabled, prefs,
       base::BindRepeating(&BraveTabContainer::UpdateScrollBarVisibility,
                           base::Unretained(this)));
 
@@ -159,20 +158,30 @@ BraveTabContainer::~BraveTabContainer() {
   // closed tabs were cleaned up from OnTabCloseAnimationCompleted().
   CancelAnimation();
   DCHECK(closing_tabs_.empty()) << "There are dangling closed tabs.";
-  DCHECK(!layout_locked_)
-      << "The lock returned by LockLayout() shouldn't outlive this object";
+  // Note: |layout_locked_| may still be true here. The unlock closure
+  // returned by LockLayout() is bound to a weak pointer, so a lock that
+  // outlives this object is benign (e.g. the window is closed while a
+  // session-restore insert batch holds the lock).
 }
 
 base::OnceClosure BraveTabContainer::LockLayout() {
   DCHECK(!layout_locked_) << "LockLayout() doesn't allow reentrance";
   layout_locked_ = true;
+  // Bind weakly: during session restore the closure is posted to the task
+  // queue, and the window (with this container) can be closed before it runs.
   return base::BindOnce(&BraveTabContainer::OnUnlockLayout,
-                        base::Unretained(this));
+                        weak_factory_.GetWeakPtr());
 }
 
 bool BraveTabContainer::ShouldShowVerticalTabs() const {
-  return tabs::utils::ShouldShowBraveVerticalTabs(
+  auto* vtc = VerticalTabController::From(
       tab_slot_controller_->GetBrowserWindowInterface());
+  return vtc && vtc->ShouldShowBraveVerticalTabs();
+}
+
+void BraveTabContainer::SetVerticalTabStripRegionView(
+    BraveVerticalTabStripRegionView* region_view) {
+  vertical_tab_strip_region_view_ = region_view;
 }
 
 views::ScrollView::ScrollBarMode BraveTabContainer::GetScrollBarMode() const {
@@ -180,9 +189,24 @@ views::ScrollView::ScrollBarMode BraveTabContainer::GetScrollBarMode() const {
     return views::ScrollView::ScrollBarMode::kDisabled;
   }
 
-  return *should_show_scroll_bar_
-             ? views::ScrollView::ScrollBarMode::kEnabled
-             : views::ScrollView::ScrollBarMode::kHiddenButEnabled;
+  if (!*should_show_scroll_bar_) {
+    return views::ScrollView::ScrollBarMode::kHiddenButEnabled;
+  }
+
+  // Even when the scroll bar pref is on, don't show it while the vertical
+  // tab strip is collapsed to a floating mode. It's because when a user tries
+  // to grab the scrollbar, vertical tab will be expanded so showing scroll bar
+  // has no point.
+  auto* vtc = VerticalTabController::From(
+      tab_slot_controller_->GetBrowserWindowInterface());
+  if (vtc && vtc->IsFloatingVerticalTabsEnabled() &&
+      vertical_tab_strip_region_view_ &&
+      vertical_tab_strip_region_view_->state() ==
+          BraveVerticalTabStripRegionView::State::kCollapsed) {
+    return views::ScrollView::ScrollBarMode::kHiddenButEnabled;
+  }
+
+  return views::ScrollView::ScrollBarMode::kEnabled;
 }
 
 gfx::Size BraveTabContainer::CalculatePreferredSize(
@@ -194,7 +218,14 @@ gfx::Size BraveTabContainer::CalculatePreferredSize(
   }
 
   if (!ShouldShowVerticalTabs()) {
-    return TabContainerImpl::CalculatePreferredSize(available_size);
+    if (IsHorizontalScrollableTabStripEnabled()) {
+      // Scrolled tab bounds cannot determine the viewport's preferred width.
+      // In particular, animation bounds already include the scroll offset.
+      return gfx::Size(override_available_width_for_tabs_.value_or(
+                           layout_helper_->CalculatePreferredWidth()),
+                       GetLayoutConstant(LayoutConstant::kTabStripHeight));
+    }
+    return TabContainer::CalculatePreferredSize(available_size);
   }
 
   const int tab_count = tabs_view_model_.view_size();
@@ -212,7 +243,7 @@ gfx::Size BraveTabContainer::CalculatePreferredSize(
     // When closing trailing tabs, the last tab's current bottom could be
     // greater than ideal bounds bottom. Note that closing tabs are not in
     // tabs_view_model_ so we have to check again here.
-    for (auto* tab : closing_tabs_) {
+    for (Tab* tab : closing_tabs_) {
       height = std::max(height, tab->bounds().bottom());
     }
   }
@@ -241,15 +272,14 @@ void BraveTabContainer::UpdateClosingModeOnRemovedTab(int model_index,
     return;
   }
 
-  TabContainerImpl::UpdateClosingModeOnRemovedTab(model_index, was_active);
+  TabContainer::UpdateClosingModeOnRemovedTab(model_index, was_active);
 }
 
 gfx::Rect BraveTabContainer::GetTargetBoundsForClosingTab(
     Tab* tab,
     int former_model_index) const {
   if (!ShouldShowVerticalTabs()) {
-    return TabContainerImpl::GetTargetBoundsForClosingTab(tab,
-                                                          former_model_index);
+    return TabContainer::GetTargetBoundsForClosingTab(tab, former_model_index);
   }
 
   gfx::Rect target_bounds = tab->bounds();
@@ -272,7 +302,7 @@ void BraveTabContainer::EnterTabClosingMode(std::optional<int> override_width,
     return;
   }
 
-  TabContainerImpl::EnterTabClosingMode(override_width, source);
+  TabContainer::EnterTabClosingMode(override_width, source);
 }
 
 bool BraveTabContainer::ShouldTabBeVisible(const Tab* tab) const {
@@ -290,40 +320,74 @@ bool BraveTabContainer::ShouldTabBeVisible(const Tab* tab) const {
       return true;
     }
 
-    // Handle unpinned tabs in vertical tabs mode.
-    // Only show tab if it is not hidden under the pinned tab area.
-    if (auto tab_index = tabs_view_model_.GetIndexOfView(tab)) {
-      const auto tab_bottom =
-          tabs_view_model_.ideal_bounds(*tab_index).bottom();
-      return tab_bottom > GetPinnedTabsAreaBottom();
+    // Handle unpinned tabs in vertical tabs mode. Only show tabs that
+    // intersect the viewport: tabs scrolled up under the pinned tab area and
+    // tabs scrolled down below the container bottom are hidden. Ideal bounds
+    // already include the current scroll offset (see UpdateIdealBounds), so
+    // comparing against [pinned area bottom, height()] tests viewport
+    // intersection.
+    if (auto tab_index = GetTabIndex(tab)) {
+      const auto& ideal_bounds = tabs_view_model_.ideal_bounds(*tab_index);
+      const int pinned_tabs_area_bottom =
+          visibility_pass_cache_
+              ? visibility_pass_cache_->pinned_tabs_area_bottom
+              : GetPinnedTabsAreaBottom();
+      if (ideal_bounds.bottom() <= pinned_tabs_area_bottom) {
+        return false;
+      }
+      return ideal_bounds.y() < height();
     }
   } else if (scroll_direction == views::LayoutOrientation::kHorizontal) {
     if (tab->data().pinned || tab->dragging()) {
-      return TabContainerImpl::ShouldTabBeVisible(tab);
+      return TabContainer::ShouldTabBeVisible(tab);
     }
 
-    if (auto tab_index = tabs_view_model_.GetIndexOfView(tab)) {
+    if (auto tab_index = GetTabIndex(tab)) {
       // Show unpinned tabs only if they are within unpinned tab area.
       // If tabs are fully occluded by pinned tabs area, we should hide the
       // tabs.
+      const int pinned_tabs_area_boundary =
+          visibility_pass_cache_
+              ? visibility_pass_cache_->pinned_tabs_area_boundary
+              : GetPinnedTabsAreaBoundary();
       return tabs_view_model_.ideal_bounds(*tab_index).right() >
-             GetPinnedTabsAreaBoundary();
+             pinned_tabs_area_boundary;
     }
   }
 
-  return TabContainerImpl::ShouldTabBeVisible(tab);
+  return TabContainer::ShouldTabBeVisible(tab);
 }
 
 std::vector<Tab*> BraveTabContainer::AddTabs(
     std::vector<TabInsertionParams> tabs_params) {
-  std::vector<Tab*> added_tabs =
-      TabContainerImpl::AddTabs(std::move(tabs_params));
-  if (GetScrollDirection()) {
+  // Session restore inserts tabs one batch after another, and every insert
+  // triggers a full O(tab count) strip layout. Lock the layout for the rest
+  // of the current task batch and post the unlock closure, so all inserts
+  // that pile up in the task queue are laid out in a single pass.
+  if (GetScrollDirection() && !layout_locked_ && IsSessionRestoreInProgress()) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
+                                                             LockLayout());
+  }
+
+  std::vector<Tab*> added_tabs = TabContainer::AddTabs(std::move(tabs_params));
+  // Session restore inserts many background tabs back-to-back; scrolling to
+  // each one forces an extra full strip relayout per insert. The active tab
+  // is scrolled into view on activation anyway (see SetActiveTab).
+  if (GetScrollDirection() && !layout_locked_ &&
+      !IsSessionRestoreInProgress() && !added_tabs.empty()) {
+    // TabContainer::AddTabs() may only post its AnimateToIdealBounds() pass,
+    // so the new tabs have no ideal bounds to scroll to yet.
+    UpdateIdealBounds();
     for (Tab* const tab : added_tabs) {
       ScrollTabToBeVisible(tab);
     }
   }
   return added_tabs;
+}
+
+bool BraveTabContainer::IsSessionRestoreInProgress() const {
+  auto* browser = tab_slot_controller_->GetBrowserWindowInterface();
+  return browser && SessionRestore::IsRestoring(browser->GetProfile());
 }
 
 void BraveTabContainer::StartInsertTabAnimation(int model_index) {
@@ -334,7 +398,7 @@ void BraveTabContainer::StartInsertTabAnimation(int model_index) {
   }
 
   if (!ShouldShowVerticalTabs()) {
-    TabContainerImpl::StartInsertTabAnimation(model_index);
+    TabContainer::StartInsertTabAnimation(model_index);
     return;
   }
 
@@ -347,13 +411,13 @@ void BraveTabContainer::StartInsertTabAnimation(int model_index) {
                                            : tab_style_->GetStandardWidth(true);
   bounds.set_width(tab_width);
   bounds.set_x(-tab_width);
+  // TabContainer::AddTabs() animates to the ideal bounds once for all the tabs
+  // it inserts, so a tab inserted just before this one in the same batch has
+  // its starting bounds only, not ideal ones.
   bounds.set_y((model_index > 0)
-                   ? tabs_view_model_.ideal_bounds(model_index - 1).bottom()
+                   ? GetTabAtModelIndex(model_index - 1)->bounds().bottom()
                    : 0);
   GetTabAtModelIndex(model_index)->SetBoundsRect(bounds);
-
-  // Animate in to the full width.
-  AnimateToIdealBounds();
 }
 
 void BraveTabContainer::RemoveTab(int index, bool was_active) {
@@ -361,7 +425,7 @@ void BraveTabContainer::RemoveTab(int index, bool was_active) {
     closing_tabs_.insert(tabs_view_model_.view_at(index));
   }
 
-  TabContainerImpl::RemoveTab(index, was_active);
+  TabContainer::RemoveTab(index, was_active);
   ClampScrollOffset();
   UpdatePinnedUnpinnedSeparator();
 }
@@ -371,7 +435,7 @@ void BraveTabContainer::OnTabCloseAnimationCompleted(Tab* tab) {
     closing_tabs_.erase(tab);
   }
 
-  TabContainerImpl::OnTabCloseAnimationCompleted(tab);
+  TabContainer::OnTabCloseAnimationCompleted(tab);
 
   // we might have to hide this container entirely
   if (!tabs_view_model_.view_size()) {
@@ -420,13 +484,13 @@ void BraveTabContainer::UpdateLayoutOrientation() {
 
 void BraveTabContainer::OnBoundsChanged(const gfx::Rect& previous_bounds) {
   if (!GetScrollDirection()) {
-    TabContainerImpl::OnBoundsChanged(previous_bounds);
+    TabContainer::OnBoundsChanged(previous_bounds);
     return;
   }
 
   ClampScrollOffset();
 
-  TabContainerImpl::OnBoundsChanged(previous_bounds);
+  TabContainer::OnBoundsChanged(previous_bounds);
 }
 
 void BraveTabContainer::PaintBoundingBoxForSplitTabs(gfx::Canvas& canvas) {
@@ -486,13 +550,14 @@ void BraveTabContainer::PaintBoundingBoxForSplitTab(
 
   if (!is_vertical_tab) {
     // In order to make margin between the bounding box and tab strip.
-    int vertical_margin = tab1->data().pinned ? 4 : 2;
+    constexpr int vertical_margin =
+        tabs::kHorizontalSplitViewTileVerticalMargin;
     bounding_rects.Inset(
-        gfx::Insets::VH(vertical_margin, tabs::kHorizontalTabInset));
+        gfx::Insets::VH(vertical_margin, tabs::GetHorizontalTabInset()));
   }
 
   const float corner_radius =
-      !is_vertical_tab && tabs::UseCompactHorizontalTabs() ? 9.0f : 12.f;
+      tabs::GetSplitViewTileCornerRadius(*tab1, is_vertical_tab);
 
   auto* cp = GetColorProvider();
   DCHECK(cp);
@@ -504,27 +569,6 @@ void BraveTabContainer::PaintBoundingBoxForSplitTab(
 
   canvas.DrawRoundRect(bounding_rects, corner_radius, flags);
 
-  auto* tab_strip_model =
-      tab_slot_controller_->GetBrowserWindowInterface()->GetTabStripModel();
-  const auto active_tab_index = tab_strip_model->active_index();
-  if (!is_vertical_tab && active_tab_index != indices[0] &&
-      active_tab_index != indices[1] && !tab1->IsMouseHovered() &&
-      !tab2->IsMouseHovered()) {
-    constexpr int kSplitViewSeparatorHeight = 24;
-    auto separator_top = bounding_rects.top_center();
-    if (bounding_rects.height() <= kSplitViewSeparatorHeight) {
-      // Bounding rect can be too small during shutdown.
-      return;
-    }
-    // Calculate gap between tab bounds top and separator top.
-    const int gap = (bounding_rects.height() - kSplitViewSeparatorHeight) / 2;
-    separator_top.Offset(0, gap);
-    auto separator_bottom = separator_top;
-    separator_bottom.Offset(0, kSplitViewSeparatorHeight);
-    canvas.DrawLine(separator_top, separator_bottom,
-                    cp->GetColor(kColorBraveSplitViewTileDivider));
-  }
-
   bounding_rects.Outset(1);
   flags.setStyle(cc::PaintFlags::kStroke_Style);
   flags.setColor(cp->GetColor(kColorBraveSplitViewTileBackgroundBorder));
@@ -532,11 +576,29 @@ void BraveTabContainer::PaintBoundingBoxForSplitTab(
 }
 
 void BraveTabContainer::OnUnlockLayout() {
+  if (IsSessionRestoreInProgress()) {
+    // Session restore for this profile is still (or again) in progress by
+    // the time this deferred task runs (e.g. during the profile chooser
+    // startup flow). Wait for it to finish rather than unlocking early.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(&BraveTabContainer::OnUnlockLayout,
+                                  weak_factory_.GetWeakPtr()));
+    return;
+  }
+
   layout_locked_ = false;
 
   InvalidateIdealBounds();
   PreferredSizeChanged();
   CompleteAnimationAndLayout();
+
+  // SetActiveTab() skipped scrolling while the layout was locked.
+  if (GetScrollDirection()) {
+    if (auto active_index = controller_->GetActiveIndex();
+        active_index && controller_->IsValidModelIndex(*active_index)) {
+      ScrollTabToBeVisible(GetTabAtModelIndex(*active_index));
+    }
+  }
 }
 
 void BraveTabContainer::CompleteAnimationAndLayout() {
@@ -550,7 +612,7 @@ void BraveTabContainer::CompleteAnimationAndLayout() {
     last_layout_size_ = size();
   }
 
-  TabContainerImpl::CompleteAnimationAndLayout();
+  TabContainer::CompleteAnimationAndLayout();
 
   UpdateClipPathForSlotViews();
   SetTabSlotVisibility();
@@ -558,17 +620,6 @@ void BraveTabContainer::CompleteAnimationAndLayout() {
 }
 
 void BraveTabContainer::PaintChildren(const views::PaintInfo& paint_info) {
-  // Exclude tabs that own layer.
-  std::vector<ZOrderableTabContainerElement> orderable_children;
-  for (views::View* child : children()) {
-    if (!ZOrderableTabContainerElement::CanOrderView(child)) {
-      continue;
-    }
-    orderable_children.emplace_back(child);
-  }
-
-  std::stable_sort(orderable_children.begin(), orderable_children.end());
-
   auto* tab_strip =
       static_cast<TabStrip*>(base::to_address(tab_slot_controller_));
   if (!tab_strip->controller() || !tab_strip->GetBrowserWindowInterface()) {
@@ -584,8 +635,19 @@ void BraveTabContainer::PaintChildren(const views::PaintInfo& paint_info) {
     PaintBoundingBoxForSplitTabs(*recorder.canvas());
   }
 
-  for (const ZOrderableTabContainerElement& child : orderable_children) {
-    child.view()->Paint(paint_info);
+  // Paint slot views in z-order using the cache maintained by
+  // TabContainer, exactly like TabContainer::PaintChildren() does.
+  // The cache is only rebuilt after tabs are added, removed, reordered,
+  // activated, grouped or split, so the steady state costs nothing per paint.
+  // Collecting and sorting every slot view here on each paint was O(n log n)
+  // per frame, which is noticeable with many tabs since a scrollable strip
+  // repaints on every wheel tick and every animation frame.
+  UpdateZOrderCacheIfDirty();
+  for (const ZOrderableTabContainerElement& child : z_ordered_children_cache_) {
+    // Views that own a layer are composited separately.
+    if (!child.view()->layer()) {
+      child.view()->Paint(paint_info);
+    }
   }
 
   if (!ShouldShowVerticalTabs()) {
@@ -615,10 +677,29 @@ void BraveTabContainer::SetTabSlotVisibility() {
     }
   }
 
-  TabContainerImpl::SetTabSlotVisibility();
+  // The superclass call below queries ShouldTabBeVisible() for every tab;
+  // precompute what those queries need so one pass is O(n log n) instead of
+  // O(n^2).
+  if (GetScrollDirection()) {
+    VisibilityPassCache cache;
+    cache.pinned_tab_count = layout_helper_->GetPinnedTabCount();
+    cache.pinned_tabs_area_bottom = GetPinnedTabsAreaBottom();
+    cache.pinned_tabs_area_boundary = GetPinnedTabsAreaBoundary();
+    std::vector<std::pair<const Tab*, size_t>> indices;
+    indices.reserve(tabs_view_model_.view_size());
+    for (size_t i = 0; i < tabs_view_model_.view_size(); ++i) {
+      indices.emplace_back(tabs_view_model_.view_at(i), i);
+    }
+    cache.tab_indices = base::flat_map<const Tab*, size_t>(std::move(indices));
+    visibility_pass_cache_.emplace(std::move(cache));
+  }
+
+  TabContainer::SetTabSlotVisibility();
+
+  visibility_pass_cache_.reset();
 
   if (GetScrollDirection()) {
-    // Even though TabContainerImpl::SetTabSlotVisibility() already updates the
+    // Even though TabContainer::SetTabSlotVisibility() already updates the
     // bounds of the group views for certain cases, we need to update them again
     // https://github.com/brave/brave-browser/issues/51786#issuecomment-3716778522
     for (auto& [_, group_views] : group_views_) {
@@ -639,28 +720,35 @@ void BraveTabContainer::InvalidateIdealBounds() {
     CancelAnimation();
   }
 
-  TabContainerImpl::InvalidateIdealBounds();
+  TabContainer::InvalidateIdealBounds();
   UpdatePinnedUnpinnedSeparator();
 }
 
 void BraveTabContainer::Layout(PassKey) {
   const auto scroll_direction = GetScrollDirection();
   if (!scroll_direction) {
-    LayoutSuperclass<TabContainerImpl>(this);
+    LayoutSuperclass<TabContainer>(this);
     return;
   }
 
   // We don't need to layout if the height is 0 as it's invisible.
   if (scroll_direction == views::LayoutOrientation::kVertical && !height()) {
+    UpdateAccessibleTabIndicesIfNeeded();
     return;
   }
 
-  // If size hasn't changed since last layout, no need to relayout tabs.
-  if (last_layout_size_ == size()) {
+  // If size hasn't changed since last layout, no need to relayout tabs. This
+  // doesn't hold for the horizontal strip: tabs are sized for the width
+  // available to the tab strip, which can change while its size doesn't (e.g.
+  // scroll buttons are shown or hidden). TabStrip::Layout() relies on this
+  // layout to pick up such changes.
+  if (scroll_direction == views::LayoutOrientation::kVertical &&
+      last_layout_size_ == size()) {
+    UpdateAccessibleTabIndicesIfNeeded();
     return;
   }
 
-  LayoutSuperclass<TabContainerImpl>(this);
+  LayoutSuperclass<TabContainer>(this);
 
   // After superclass layout, update clip path based on scroll_offset
   SetTabSlotVisibility();
@@ -739,6 +827,14 @@ void BraveTabContainer::ScrollTabToBeVisible(Tab* tab) {
 
 void BraveTabContainer::OnScrollableHorizontalTabStripPrefChanged() {
   // only called when tabs::kBraveScrollableTabStrip feature flag is enabled.
+
+  // Refreshs all small accent icon layers of tabs.
+  int tab_count = GetTabCount();
+  for (int i = 0; i < tab_count; ++i) {
+    BraveTab* tab = views::AsViewClass<BraveTab>(GetTabAtModelIndex(i));
+    CHECK(tab);
+    tab->UpdateSmallAccentIconLayer();
+  }
 
   if (!IsHorizontalScrollableTabStripEnabled()) {
     SetScrollOffset(0);
@@ -854,10 +950,16 @@ std::optional<views::LayoutOrientation> BraveTabContainer::GetScrollDirection()
 
 void BraveTabContainer::OnSplitCreated(const std::vector<int>& indices) {
   UpdateTabsBorderInSplitTab(indices);
+  // TabContainer::OnSplitCreated() is intentionally not called, so mirror
+  // its cache invalidation: tabs joining a split become selected, which
+  // changes their z-value (see Tab::GetZValue()).
+  MarkZOrderCacheDirty();
 }
 
 void BraveTabContainer::OnSplitRemoved(const std::vector<int>& indices) {
   UpdateTabsBorderInSplitTab(indices);
+  // See OnSplitCreated().
+  MarkZOrderCacheDirty();
 }
 
 void BraveTabContainer::OnSplitContentsChanged(
@@ -868,20 +970,20 @@ void BraveTabContainer::OnSplitContentsChanged(
 bool BraveTabContainer::OnMouseWheel(const ui::MouseWheelEvent& event) {
   const auto scroll_direction = GetScrollDirection();
   if (!scroll_direction) {
-    return TabContainerImpl::OnMouseWheel(event);
+    return TabContainer::OnMouseWheel(event);
   }
 
   if (HandleScroll(CalculateScrollOffset(event, *scroll_direction))) {
     return true;
   }
 
-  return TabContainerImpl::OnMouseWheel(event);
+  return TabContainer::OnMouseWheel(event);
 }
 
 void BraveTabContainer::OnScrollEvent(ui::ScrollEvent* event) {
   const auto scroll_direction = GetScrollDirection();
   if (!scroll_direction.has_value()) {
-    TabContainerImpl::OnScrollEvent(event);
+    TabContainer::OnScrollEvent(event);
     return;
   }
 
@@ -890,14 +992,14 @@ void BraveTabContainer::OnScrollEvent(ui::ScrollEvent* event) {
     return;
   }
 
-  TabContainerImpl::OnScrollEvent(event);
+  TabContainer::OnScrollEvent(event);
 }
 
 views::View* BraveTabContainer::TargetForRect(views::View* root,
                                               const gfx::Rect& rect) {
   const auto scroll_direction = GetScrollDirection();
   if (!scroll_direction) {
-    return TabContainerImpl::TargetForRect(root, rect);
+    return TabContainer::TargetForRect(root, rect);
   }
 
   if (scroll_bar_ && scroll_bar_->GetVisible() &&
@@ -907,7 +1009,7 @@ views::View* BraveTabContainer::TargetForRect(views::View* root,
     return scroll_bar_->GetEventHandlerForRect(rect_in_scroll_bar_coords);
   }
 
-  auto* target = TabContainerImpl::TargetForRect(root, rect);
+  auto* target = TabContainer::TargetForRect(root, rect);
   if (!target || target->clip_path().isEmpty()) {
     return target;
   }
@@ -935,7 +1037,7 @@ views::View* BraveTabContainer::TargetForRect(views::View* root,
 bool BraveTabContainer::IsPointInTab(
     Tab* tab,
     const gfx::Point& point_in_tabstrip_coords) {
-  auto in_point = TabContainerImpl::IsPointInTab(tab, point_in_tabstrip_coords);
+  auto in_point = TabContainer::IsPointInTab(tab, point_in_tabstrip_coords);
   if (!in_point || tab->clip_path().isEmpty()) {
     return in_point;
   }
@@ -947,6 +1049,12 @@ bool BraveTabContainer::IsPointInTab(
 }
 
 void BraveTabContainer::AnimateToIdealBounds() {
+  // TabContainer::AddTabs() runs or posts this pass after its inserts. While
+  // locked, OnUnlockLayout() lays out the whole strip instead.
+  if (layout_locked_) {
+    return;
+  }
+
   if (GetScrollDirection() == views::LayoutOrientation::kVertical) {
     // Pre-compute ideal bounds so we can snap expanding tabs before the base
     // method sets up animations. When a collapsed group is expanded, its tabs
@@ -965,21 +1073,21 @@ void BraveTabContainer::AnimateToIdealBounds() {
     }
   }
 
-  TabContainerImpl::AnimateToIdealBounds();
+  TabContainer::AnimateToIdealBounds();
 
   if (!GetScrollDirection()) {
     return;
   }
 
   // We need to update the visibility of the tab slot views after the animation
-  // is kicked off. TabContainerImpl::AnimateToIdealBounds() calls
+  // is kicked off. TabContainer::AnimateToIdealBounds() calls
   // UpdateIdealBounds() but it doesn't call SetTabSlotVisibility().
   // https://github.com/brave/brave-browser/issues/51781
   SetTabSlotVisibility();
 }
 
 void BraveTabContainer::UpdateIdealBounds() {
-  TabContainerImpl::UpdateIdealBounds();
+  TabContainer::UpdateIdealBounds();
 
   auto scroll_direction = GetScrollDirection();
   if (!scroll_direction) {
@@ -1020,7 +1128,7 @@ void BraveTabContainer::UpdateIdealBounds() {
 }
 
 void BraveTabContainer::OnTabSlotAnimationProgressed(TabSlotView* view) {
-  TabContainerImpl::OnTabSlotAnimationProgressed(view);
+  TabContainer::OnTabSlotAnimationProgressed(view);
 
   if (!GetScrollDirection()) {
     return;
@@ -1049,10 +1157,12 @@ void BraveTabContainer::OnTabSlotAnimationProgressed(TabSlotView* view) {
 
 void BraveTabContainer::SetActiveTab(std::optional<size_t> prev_active_index,
                                      std::optional<size_t> new_active_index) {
-  TabContainerImpl::SetActiveTab(prev_active_index, new_active_index);
+  TabContainer::SetActiveTab(prev_active_index, new_active_index);
   // Scroll to make the active tab visible for both vertical and horizontal
   // scrollable tab strip. ScrollTabToBeVisible no-ops when not scrollable.
-  if (GetScrollDirection() && new_active_index.has_value()) {
+  // While the layout is locked (session restore) ideal bounds aren't computed
+  // yet. OnUnlockLayout() scrolls to the active tab once they are.
+  if (GetScrollDirection() && !layout_locked_ && new_active_index.has_value()) {
     ScrollTabToBeVisible(GetTabAtModelIndex(*new_active_index));
   }
 }
@@ -1060,7 +1170,7 @@ void BraveTabContainer::SetActiveTab(std::optional<size_t> prev_active_index,
 std::optional<BrowserRootView::DropIndex> BraveTabContainer::GetDropIndex(
     const ui::DropTargetEvent& event) {
   if (!ShouldShowVerticalTabs()) {
-    return TabContainerImpl::GetDropIndex(event);
+    return TabContainer::GetDropIndex(event);
   }
 
   // Force animations to stop, otherwise it makes the index calculation
@@ -1194,7 +1304,7 @@ void BraveTabContainer::DropArrow::SetWindowBounds(const gfx::Rect& bounds) {
 void BraveTabContainer::HandleDragUpdate(
     const std::optional<BrowserRootView::DropIndex>& index) {
   if (!ShouldShowVerticalTabs()) {
-    TabContainerImpl::HandleDragUpdate(index);
+    TabContainer::HandleDragUpdate(index);
     return;
   }
   SetDropArrow(index);
@@ -1202,7 +1312,7 @@ void BraveTabContainer::HandleDragUpdate(
 
 void BraveTabContainer::HandleDragExited() {
   if (!ShouldShowVerticalTabs()) {
-    TabContainerImpl::HandleDragExited();
+    TabContainer::HandleDragExited();
     return;
   }
   SetDropArrow({});
@@ -1440,16 +1550,60 @@ void BraveTabContainer::SetScrollOffset(int offset) {
     return;
   }
 
-  // When offset changes, relayout tabs even when size doesn't change.
   // Callers must pass offset in [0, GetMaxScrollOffset()].
+  const int delta = offset - scroll_offset_;
   scroll_offset_ = offset;
-  last_layout_size_ = std::nullopt;
-  CompleteAnimationAndLayout();
+
+  if (!ScrollByDelta(delta)) {
+    // The fast path declined: the strip is not settled (a layout is
+    // pending, an animation or drag session is running, or the layout is
+    // locked), so the new offset needs the full layout. Reset the layout
+    // size so it runs even though the size did not change.
+    last_layout_size_ = std::nullopt;
+    CompleteAnimationAndLayout();
+  }
   UpdateScrollBarState();
 
   if (scroll_direction == views::LayoutOrientation::kHorizontal) {
     horizontal_scroll_offset_changed_callbacks_.Notify();
   }
+}
+
+bool BraveTabContainer::ScrollByDelta(int delta) {
+  // The fast path only applies to a settled vertical strip: ideal bounds and
+  // view bounds agree and were computed for the current size. Anything else
+  // (pending layout, running animation, drag session, locked layout) goes
+  // through the full layout, which also handles those cases today.
+  if (GetScrollDirection() != views::LayoutOrientation::kVertical ||
+      layout_locked_ || last_layout_size_ != size() || IsAnimating() ||
+      IsDragSessionActive()) {
+    return false;
+  }
+
+  // A scroll does not change the layout, only where it is placed relative
+  // to the viewport. Shift the ideal bounds that UpdateIdealBounds() already
+  // produced instead of recomputing them: the result is identical to what
+  // UpdateIdealBounds() would compute for the new offset.
+  const int tab_count = GetTabCount();
+  for (int i = 0; i < tab_count; ++i) {
+    if (GetTabAtModelIndex(i)->data().pinned) {
+      continue;
+    }
+    gfx::Rect bounds = tabs_view_model_.ideal_bounds(i);
+    bounds.Offset(0, -delta);
+    tabs_view_model_.set_ideal_bounds(i, bounds);
+  }
+  for (auto& [group_id, _] : group_views_) {
+    layout_helper_->group_header_ideal_bounds().at(group_id).Offset(0, -delta);
+  }
+
+  // The visibility pass reads the ideal bounds shifted above, so it sees the
+  // new offset without recomputing anything.
+  SnapToIdealBounds();
+  SetTabSlotVisibility();
+  UpdateClipPathForSlotViews();
+  SchedulePaint();
+  return true;
 }
 
 base::CallbackListSubscription
@@ -1529,8 +1683,12 @@ gfx::Rect BraveTabContainer::GetIdealBoundsOf(TabSlotView* slot_view) const {
     // Group header
     TabGroupHeader* group_header = static_cast<TabGroupHeader*>(slot_view);
     if (group_header->group().has_value()) {
-      return layout_helper_->group_header_ideal_bounds().at(
-          group_header->group().value());
+      // The bounds may not be computed yet, e.g. while the layout is locked.
+      if (const auto* bounds =
+              base::FindOrNull(layout_helper_->group_header_ideal_bounds(),
+                               group_header->group().value())) {
+        return *bounds;
+      }
     }
   }
   return gfx::Rect();
@@ -1697,7 +1855,7 @@ void BraveTabContainer::UpdateClipPathForChildren(
 }
 
 void BraveTabContainer::SetTabPinned(int model_index, TabPinned pinned) {
-  TabContainerImpl::SetTabPinned(model_index, pinned);
+  TabContainer::SetTabPinned(model_index, pinned);
 
   GetTabAtModelIndex(model_index)->UpdateInsets();
   UpdatePinnedUnpinnedSeparator();
@@ -1706,7 +1864,7 @@ void BraveTabContainer::SetTabPinned(int model_index, TabPinned pinned) {
 void BraveTabContainer::MoveTab(int from_model_index, int to_model_index) {
   // When pinning a tab requires moving it, the SetTabPinned() won't be called.
   // So we need to update insets here as well.
-  TabContainerImpl::MoveTab(from_model_index, to_model_index);
+  TabContainer::MoveTab(from_model_index, to_model_index);
   GetTabAtModelIndex(to_model_index)->UpdateInsets();
   ClampScrollOffset();
   UpdatePinnedUnpinnedSeparator();
@@ -1714,14 +1872,14 @@ void BraveTabContainer::MoveTab(int from_model_index, int to_model_index) {
 
 void BraveTabContainer::OnGroupContentsChanged(
     const tab_groups::TabGroupId& group) {
-  TabContainerImpl::OnGroupContentsChanged(group);
+  TabContainer::OnGroupContentsChanged(group);
 
   if (!GetScrollDirection()) {
     return;
   }
 
   // Here, group bounds might have changed by
-  // TabContainerImpl::OnGroupContentsChanged(). We need to update the clip path
+  // TabContainer::OnGroupContentsChanged(). We need to update the clip path
   // for the group views.
   auto& group_views = group_views_[group];
   for (auto* view : std::initializer_list<views::View*>{
@@ -1732,14 +1890,14 @@ void BraveTabContainer::OnGroupContentsChanged(
 }
 
 void BraveTabContainer::UpdateTabGroupVisuals(tab_groups::TabGroupId group_id) {
-  TabContainerImpl::UpdateTabGroupVisuals(group_id);
+  TabContainer::UpdateTabGroupVisuals(group_id);
 
   if (!GetScrollDirection()) {
     return;
   }
 
   // Here, group bounds might have changed by
-  // TabContainerImpl::UpdateTabGroupVisuals(). We need to update the clip path
+  // TabContainer::UpdateTabGroupVisuals(). We need to update the clip path
   // for the group views. Note that |group_views_| may not contain the
   // |group_id| as per the upstream implementation.
   auto group_views = group_views_.find(group_id);
@@ -1826,9 +1984,22 @@ bool BraveTabContainer::IsPinned(const Tab* tab) const {
   // AddTabToViewModel -> layout_helper_->InsertTabAt) before calling
   // StartInsertTabAnimation, so GetIndexOfView(tab) returns the correct index
   // and GetPinnedTabCount() is already accurate when IsPinned() is called.
-  const auto pinned_tab_count = layout_helper_->GetPinnedTabCount();
-  auto tab_index = tabs_view_model_.GetIndexOfView(tab);
+  const size_t pinned_tab_count = visibility_pass_cache_
+                                      ? visibility_pass_cache_->pinned_tab_count
+                                      : layout_helper_->GetPinnedTabCount();
+  auto tab_index = GetTabIndex(tab);
   return tab_index && *tab_index < pinned_tab_count;
+}
+
+std::optional<size_t> BraveTabContainer::GetTabIndex(const Tab* tab) const {
+  if (visibility_pass_cache_) {
+    auto it = visibility_pass_cache_->tab_indices.find(tab);
+    if (it == visibility_pass_cache_->tab_indices.end()) {
+      return std::nullopt;
+    }
+    return it->second;
+  }
+  return tabs_view_model_.GetIndexOfView(tab);
 }
 
 bool BraveTabContainer::ShouldShowHorizontalScrollButton() const {

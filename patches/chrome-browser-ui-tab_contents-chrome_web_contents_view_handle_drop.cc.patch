@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/tab_contents/chrome_web_contents_view_handle_drop.cc b/chrome/browser/ui/tab_contents/chrome_web_contents_view_handle_drop.cc
+index d946fe3eb121d8f24da994a959240bdaf94389fe..453c16aa844de1bda4bc2fc5451f6ffe887ceb48 100644
+--- a/chrome/browser/ui/tab_contents/chrome_web_contents_view_handle_drop.cc
++++ b/chrome/browser/ui/tab_contents/chrome_web_contents_view_handle_drop.cc
+@@ -246,6 +246,8 @@ void HandleOnPerformingDrop(
+     content::WebContents* web_contents,
+     content::DropData drop_data,
+     content::WebContentsViewDelegate::DropCompletionCallback callback) {
++  callback = brave::MaybeStripImageMetadataForDrop(web_contents,
++                                                   std::move(callback));
+   CHECK(callback);
+ 
+   content::WebContents* scan_target =

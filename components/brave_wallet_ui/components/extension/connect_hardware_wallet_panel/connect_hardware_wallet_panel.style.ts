@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import styled from 'styled-components'
-import * as leo from '@brave/leo/tokens/css/variables'
+import * as leo from '@brave/nala/tokens/css/variables'
 
 // Shared Styles
 import { Column, Text } from '../../shared/style'
@@ -23,10 +23,4 @@ export const IconWrapper = styled(Column)`
 export const Title = styled(Text)`
   font: ${leo.font.heading.h4};
   letter-spacing: ${leo.typography.letterSpacing.large};
-`
-
-export const EmptySpace = styled.div`
-  display: flex;
-  height: 44px;
-  width: 100%;
 `

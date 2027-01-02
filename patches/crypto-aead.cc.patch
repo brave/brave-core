@@ -1,8 +1,8 @@
 diff --git a/crypto/aead.cc b/crypto/aead.cc
-index 0ffd7e43e94391e8fe83b2c37f18638b06c06067..6376abc2e1c51a6244ad6a18943d7121daa9e7da 100644
+index 127c13dd02c712b0377e8a21816fc2fb6dd44af5..5187aeb0a9a65369d67a3745596395a8ad56ab44 100644
 --- a/crypto/aead.cc
 +++ b/crypto/aead.cc
-@@ -184,6 +184,7 @@ size_t Aead::KeyLength() const {
+@@ -176,6 +176,7 @@ size_t Aead::KeyLength() const {
  }
  
  size_t Aead::NonceLength() const {

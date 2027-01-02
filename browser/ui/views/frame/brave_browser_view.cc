@@ -10,16 +10,16 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
+#include "base/auto_reset.h"
 #include "base/check.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
 #include "brave/browser/brave_browser_features.h"
-#include "brave/browser/sparkle_buildflags.h"
 #include "brave/browser/translate/brave_translate_utils.h"
-#include "brave/browser/ui/brave_browser.h"
 #include "brave/browser/ui/color/brave_color_id.h"
 #include "brave/browser/ui/commands/accelerator_service.h"
 #include "brave/browser/ui/commands/accelerator_service_factory.h"
@@ -28,13 +28,11 @@
 #include "brave/browser/ui/page_info/features.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
-#include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
+#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/brave_actions/brave_actions_container.h"
-#include "brave/browser/ui/views/brave_help_bubble/brave_help_bubble_host_view.h"
-#include "brave/browser/ui/views/frame/brave_contents_layout_manager.h"
-#include "brave/browser/ui/views/frame/brave_contents_view_util.h"
-#include "brave/browser/ui/views/frame/brave_side_panel_shadow_overlay_view.h"
+#include "brave/browser/ui/views/frame/focus_mode_title_bar_view.h"
 #include "brave/browser/ui/views/frame/focus_mode_top_overlay.h"
 #include "brave/browser/ui/views/frame/split_view/brave_contents_container_view.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
@@ -42,13 +40,13 @@
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
-#include "brave/browser/ui/views/omnibox/brave_omnibox_view_views.h"
-#include "brave/browser/ui/views/side_panel/brave_side_panel_resize_area.h"
 #include "brave/browser/ui/views/sidebar/sidebar_container_view.h"
-#include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
-#include "brave/browser/ui/views/window_closing_confirm_dialog_view.h"
+#include "brave/browser/ui/views/toolbar/screenshot_button.h"
+#include "brave/browser/ui/window_closing_confirm/window_closing_confirm_controller.h"
+#include "brave/browser/workspaces/workspace_service.h"
+#include "brave/browser/workspaces/workspace_service_factory.h"
 #include "brave/common/pref_names.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/commands/common/features.h"
@@ -63,33 +61,27 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/devtools/devtools_ui_controller.h"
 #include "chrome/browser/devtools/devtools_window.h"
+#include "chrome/browser/ui/actions/chrome_action_id.h"
+#include "chrome/browser/ui/bookmarks/bookmark_tab_helper.h"
 #include "chrome/browser/ui/browser_actions.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
-#include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
-#include "chrome/browser/ui/exclusive_access/fullscreen_controller.h"
 #include "chrome/browser/ui/frame/window_frame_util.h"
-#include "chrome/browser/ui/side_panel/side_panel_entry.h"
-#include "chrome/browser/ui/side_panel/side_panel_ui.h"
-#include "chrome/browser/ui/tab_search_feature.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
-#include "chrome/browser/ui/views/frame/contents_layout_manager.h"
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
 #include "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h"
 #include "chrome/browser/ui/views/frame/layout/browser_view_layout.h"
 #include "chrome/browser/ui/views/frame/multi_contents_view.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
-#include "chrome/browser/ui/views/interaction/browser_elements_views.h"
+#include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
 #include "chrome/browser/ui/views/side_panel/side_panel.h"
 #include "chrome/browser/ui/views/tab_search_bubble_host.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h"
-#include "chrome/browser/ui/views/tabs/tab_search_button.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/browser/ui/views/toolbar/browser_app_menu_button.h"
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
@@ -97,7 +89,9 @@
 #include "components/javascript_dialogs/tab_modal_dialog_manager.h"
 #include "components/omnibox/browser/location_bar_model.h"
 #include "components/permissions/permission_request_manager.h"
+#include "components/tabs/public/tab_interface.h"
 #include "components/web_modal/web_contents_modal_dialog_manager.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/page_navigator.h"
 #include "content/public/browser/web_contents.h"
 #include "extensions/buildflags/buildflags.h"
@@ -107,11 +101,10 @@
 #include "ui/base/hit_test.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
-#include "ui/compositor/layer.h"
 #include "ui/display/screen.h"
 #include "ui/events/event.h"
 #include "ui/events/event_observer.h"
-#include "ui/gfx/geometry/rounded_corners_f.h"
+#include "ui/gfx/color_utils.h"
 #include "ui/views/border.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/controls/native/native_view_host.h"
@@ -119,63 +112,28 @@
 #include "ui/views/layout/fill_layout.h"
 #include "ui/views/view_class_properties.h"
 #include "ui/views/view_utils.h"
+#include "ui/views/widget/widget.h"
 
 #if BUILDFLAG(ENABLE_EXTENSIONS)
 #include "brave/browser/ui/views/brave_actions/brave_shields_action_view.h"
 #include "brave/browser/ui/views/brave_actions/brave_shields_toolbar_button.h"
 #endif
 
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-#include "brave/browser/ui/views/toolbar/wallet_button.h"
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-#include "brave/browser/ui/views/toolbar/brave_vpn_button.h"
-#include "brave/components/brave_vpn/common/pref_names.h"
-#endif
-
-#if BUILDFLAG(ENABLE_SPARKLE)
-#include "brave/browser/ui/views/update_recommended_message_box_mac.h"
-#endif
-
 #if BUILDFLAG(ENABLE_SPEEDREADER)
-#include "brave/browser/ui/speedreader/speedreader_tab_helper.h"
-#include "brave/browser/ui/views/speedreader/reader_mode_bubble.h"
+#include "brave/browser/ui/speedreader/reader_mode_toolbars.h"
 #include "brave/browser/ui/views/speedreader/reader_mode_toolbar_view.h"
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_WAYBACK_MACHINE)
-#include "brave/browser/ui/views/wayback_machine_bubble_view.h"
 #endif
 
 namespace {
 
-// Exposed for testing.
-constexpr float kBraveMinimumContrastRatioForOutlines = 1.0816f;
-
 std::optional<bool> g_download_confirm_return_allow_for_testing;
 
-bool IsUnsupportedCommand(int command_id, Browser* browser) {
+bool IsUnsupportedCommand(int command_id, BrowserWindowInterface* browser) {
   return IsRunningInForcedAppMode() &&
-         !IsCommandAllowedInAppMode(command_id, browser->is_type_popup());
+         !IsCommandAllowedInAppMode(
+             command_id,
+             browser->GetType() == BrowserWindowInterface::Type::TYPE_POPUP);
 }
-
-// A view that paints a background under the content area of the browser view so
-// that the web content area can be displayed with rounded corners and a shadow.
-class ContentsBackground : public views::View {
-  METADATA_HEADER(ContentsBackground, views::View)
- public:
-  ContentsBackground() {
-    SetBackground(views::CreateSolidBackground(kColorToolbar));
-    SetEnabled(false);
-
-    // Prevent to eat any events that goes to web contents because web contents
-    // could be behind this background.
-    SetCanProcessEventsWithinSubtree(false);
-  }
-};
-BEGIN_METADATA(ContentsBackground)
-END_METADATA
 
 }  // namespace
 
@@ -192,10 +150,15 @@ class BraveBrowserView::BrowserWindowMouseEventHandler
     auto* widget = browser_view_->GetWidget();
     CHECK(widget && widget->GetNativeWindow());
 
-    // Use application monitor to get events when browser widget is inactive
-    // while application is active. This can happen in fullscreen and other
-    // overlay widget is focused. (ex, immersive mode on macOS)
-    monitor_ = views::EventMonitor::CreateApplicationMonitor(
+    // Use a window-scoped monitor so that mouse moves in other browser
+    // windows don't get handled here. An application-wide monitor was used
+    // previously to also get events when the browser widget is inactive
+    // while an overlay widget is focused (ex, immersive mode on macOS), but
+    // that observes mouse moves across *all* browser windows in the process,
+    // causing hover-expand (vertical tabs/sidebar) to trigger in every open
+    // window instead of just the one being hovered. See AddOverlayWidget()
+    // for how the overlay-widget case is handled instead.
+    monitor_ = views::EventMonitor::CreateWindowMonitor(
         this, widget->GetNativeWindow(), {ui::EventType::kMouseMoved});
   }
 
@@ -205,6 +168,18 @@ class BraveBrowserView::BrowserWindowMouseEventHandler
       delete;
   BrowserWindowMouseEventHandler& operator=(
       const BrowserWindowMouseEventHandler&) = delete;
+
+  // Adds a window-scoped monitor for an overlay widget belonging to this same
+  // browser window (ex, immersive-fullscreen overlay widgets on macOS), so
+  // that hover-expand keeps working while the overlay widget is focused
+  // instead of the main browser widget.
+  void AddOverlayWidget(views::Widget* overlay_widget) {
+    if (!overlay_widget || !overlay_widget->GetNativeWindow()) {
+      return;
+    }
+    overlay_monitors_.push_back(views::EventMonitor::CreateWindowMonitor(
+        this, overlay_widget->GetNativeWindow(), {ui::EventType::kMouseMoved}));
+  }
 
  private:
   // ui::EventObserver overrides:
@@ -217,92 +192,41 @@ class BraveBrowserView::BrowserWindowMouseEventHandler
 
   raw_ptr<BraveBrowserView> browser_view_ = nullptr;
   std::unique_ptr<views::EventMonitor> monitor_;
-};
-
-class BraveBrowserView::TabCyclingEventHandler : public ui::EventObserver,
-                                                 public views::WidgetObserver {
- public:
-  explicit TabCyclingEventHandler(BraveBrowserView* browser_view)
-      : browser_view_(browser_view) {
-    Start();
-  }
-
-  ~TabCyclingEventHandler() override { Stop(); }
-
-  TabCyclingEventHandler(const TabCyclingEventHandler&) = delete;
-  TabCyclingEventHandler& operator=(const TabCyclingEventHandler&) = delete;
-
- private:
-  // ui::EventObserver overrides:
-  void OnEvent(const ui::Event& event) override {
-    if (event.type() == ui::EventType::kKeyReleased &&
-        event.AsKeyEvent()->key_code() == ui::VKEY_CONTROL) {
-      // Ctrl key was released, stop the tab cycling
-      Stop();
-      return;
-    }
-
-    if (event.type() == ui::EventType::kMousePressed) {
-      Stop();
-    }
-  }
-
-  // views::WidgetObserver overrides:
-  void OnWidgetActivationChanged(views::Widget* widget, bool active) override {
-    // We should stop cycling if other application gets active state.
-    if (!active) {
-      Stop();
-    }
-  }
-
-  // Handle Browser widget closing while tab Cycling is in-progress.
-  void OnWidgetClosing(views::Widget* widget) override { Stop(); }
-
-  void Start() {
-    // Add the event handler
-    auto* widget = browser_view_->GetWidget();
-    if (widget->GetNativeWindow()) {
-      monitor_ = views::EventMonitor::CreateWindowMonitor(
-          this, widget->GetNativeWindow(),
-          {ui::EventType::kMousePressed, ui::EventType::kKeyReleased});
-    }
-
-    widget->AddObserver(this);
-  }
-
-  void Stop() {
-    if (!monitor_.get()) {
-      // We already stopped
-      return;
-    }
-
-    // Remove event handler
-    auto* widget = browser_view_->GetWidget();
-    monitor_.reset();
-    widget->RemoveObserver(this);
-    browser_view_->StopTabCycling();
-  }
-
-  raw_ptr<BraveBrowserView> browser_view_ = nullptr;
-  std::unique_ptr<views::EventMonitor> monitor_;
+  std::vector<std::unique_ptr<views::EventMonitor>> overlay_monitors_;
 };
 
 // static
 BraveBrowserView* BraveBrowserView::From(BrowserView* view) {
-  return static_cast<BraveBrowserView*>(view);
+  return views::AsViewClass<BraveBrowserView>(view);
+}
+
+// static
+const BraveBrowserView* BraveBrowserView::From(const BrowserView* view) {
+  return views::AsViewClass<const BraveBrowserView>(view);
+}
+
+// static
+BraveBrowserView* BraveBrowserView::GetBrowserViewForBrowser(
+    const BrowserWindowInterface* browser) {
+  return From(BrowserView::GetBrowserViewForBrowser(browser));
 }
 
 bool BraveBrowserView::ShouldUseBraveWebViewRoundedCornersForContents(
-    const Browser* browser) {
-  if (!browser->is_type_normal()) {
+    const BrowserWindowInterface* browser) {
+  if (browser->GetType() != BrowserWindowInterface::Type::TYPE_NORMAL) {
     return false;
   }
 
-  if (browser->profile()->GetPrefs()->GetBoolean(kWebViewRoundedCorners)) {
+  if (browser->GetProfile()->GetPrefs()->GetBoolean(kWebViewRoundedCorners)) {
     return true;
   }
 
-  auto* model = browser->tab_strip_model();
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
+  if (!browser_view) {
+    return false;
+  }
+
+  auto* model = browser->GetTabStripModel();
   if (model->empty()) {
     return false;
   }
@@ -311,20 +235,39 @@ bool BraveBrowserView::ShouldUseBraveWebViewRoundedCornersForContents(
     return false;
   }
 
+  // Use rounded corners while the side panel opens.
+  if (auto* side_panel = browser_view->side_panel();
+      side_panel && side_panel->GetVisible()) {
+    return true;
+  }
+
+  auto* multi_contents_view =
+      BraveMultiContentsView::From(browser_view->multi_contents_view());
+
+  // Use rounded corners while the web panel opens.
+  if (multi_contents_view->IsWebPanelVisible()) {
+    return true;
+  }
+
   // Use rounded corners when browser view shows split view.
-  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
-  return browser_view->multi_contents_view()->IsInSplitView();
+  return multi_contents_view->IsInSplitView();
 }
 
-BraveBrowserView::BraveBrowserView(Browser* browser) : BrowserView(browser) {
+BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
+    : BrowserView(browser) {
+  CHECK(multi_contents_view_);
+
+  // Upstream doesn't set icon because kFeatureTitleBar is not supported by
+  // default via WindowFeatureController::SupportsWindowfeatures. In brave, we
+  // support kFeatureTitleBar so it's set to true when browser is launched with
+  // vertical tab mode. Set to false as we don't want to icon in title bar.
+  if (browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
+    SetShowIcon(false);
+  }
+
   tab_strip_placement_ = std::make_unique<TabStripPlacementCoordinator>(
       base::PassKey<BraveBrowserView>(), browser,
       horizontal_tab_strip_region_view_);
-
-  // Need this background view always as we have contents margin/rounded corners
-  // when split view is active regardless of rounded corners feature.
-  contents_background_view_ =
-      AddChildViewAt(std::make_unique<ContentsBackground>(), 0);
 
   compact_horizontal_tabs_.Init(
       brave_tabs::kCompactHorizontalTabs, g_browser_process->local_state(),
@@ -334,25 +277,24 @@ BraveBrowserView::BraveBrowserView(Browser* browser) : BrowserView(browser) {
   pref_change_registrar_.Init(GetProfile()->GetPrefs());
 
   pref_change_registrar_.Add(
-      kTabsSearchShow,
-      base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
-                          base::Unretained(this)));
-  // Show the correct value in settings on initial start
-  UpdateSearchTabsButtonState();
-
-  pref_change_registrar_.Add(
       kWebViewRoundedCorners,
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 
+  side_panel_visible_subscription_ =
+      side_panel_->AddVisibleChangedCallback(base::BindRepeating(
+          &BraveBrowserView::OnPanelVisibilityChanged, base::Unretained(this)));
+
   pref_change_registrar_.Add(
-      brave_tabs::kVerticalTabsEnabled,
+      prefs::kBraveVerticalTabsEnabled,
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
+#if BUILDFLAG(IS_LINUX)
+  // Unlike Windows and Mac, Linux frame views don't observe this pref. The
+  // frame lays out its title bar when the client view's layout is invalidated.
   pref_change_registrar_.Add(
-      brave_vpn::prefs::kBraveVPNShowButton,
+      prefs::kVerticalTabsShowTitleOnWindow,
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 #endif
@@ -360,40 +302,41 @@ BraveBrowserView::BraveBrowserView(Browser* browser) : BrowserView(browser) {
   // Only normal window (tabbed) should have sidebar.
   const bool can_have_sidebar = sidebar::CanUseSidebar(browser_);
   if (can_have_sidebar) {
+    std::optional<size_t> sidebar_index;
+    if (tabs::IsUpstreamVerticalTabsForceEnabled() &&
+        vertical_tab_strip_region_view_) {
+      // As vertical tab strip could be drawn over atop the sidebar, we need to
+      // make sidebar the prior to the vertical tab strip for z-ordering.
+
+      auto vertical_tab_strip_region_view_index =
+          GetIndexOf(vertical_tab_strip_region_view_);
+      CHECK(vertical_tab_strip_region_view_index);
+      sidebar_index = *vertical_tab_strip_region_view_index;
+    }
+
     sidebar_container_view_ =
-        AddChildView(std::make_unique<SidebarContainerView>(browser_));
-    // Recompute the panel's content corners whenever the sidebar control view
-    // shows or hides, since the bottom corner radius depends on sidebar
-    // control view visibility. Unretained() is safe: `this` owns
-    // `sidebar_container_view_` (added via AddChildView), so the container
-    // cannot outlive the callback target.
-    sidebar_container_view_->SetSidebarControlViewVisibilityChangedCallback(
-        base::BindRepeating(
-            &BraveBrowserView::OnSidebarControlViewVisibilityChanged,
-            base::Unretained(this)));
-
-    side_panel_->SetResizeArea(
-        std::make_unique<views::BraveSidePanelResizeArea>(side_panel_));
-
-    side_panel_shadow_overlay_ =
-        AddChildView(std::make_unique<BraveSidePanelShadowOverlayView>(*this));
-    // Render the overlay just below `side_panel_` so the panel covers the
-    // inner part of the shadow (a higher child index paints on top).
-    ReorderChildView(side_panel_shadow_overlay_,
-                     GetIndexOf(side_panel_).value());
+        AddChildViewAt(std::make_unique<SidebarContainerView>(browser_),
+                       sidebar_index.value_or(children().size()));
 
 #if defined(USE_AURA)
-    sidebar_host_view_ = AddChildView(std::make_unique<views::View>());
+    sidebar_host_view_ =
+        AddChildViewAt(std::make_unique<views::View>(),
+                       sidebar_index.value_or(children().size()));
 #endif
 
     pref_change_registrar_.Add(
         prefs::kSidePanelHorizontalAlignment,
         base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                             base::Unretained(this)));
+
+    sidebar::SidebarController::From(browser_)->SetSidebar(
+        *sidebar_container_view_);
+
+    UpdateSideBarHorizontalAlignment();
   }
 
   const bool supports_vertical_tabs =
-      tabs::utils::SupportsBraveVerticalTabs(browser_);
+      VerticalTabController::From(browser_)->SupportsBraveVerticalTabs();
   if (supports_vertical_tabs) {
     vertical_tab_strip_host_view_ =
         AddChildView(std::make_unique<views::View>());
@@ -402,9 +345,16 @@ BraveBrowserView::BraveBrowserView(Browser* browser) : BrowserView(browser) {
   }
 
   if (BrowserSupportsFocusMode(browser_)) {
-    auto* controller = browser_->GetFeatures().focus_mode_controller();
+    auto* controller = FocusModeController::From(browser_);
     CHECK(controller);
     focus_mode_observation_.Observe(controller);
+
+    if (features::kFocusModeUrlDisplay.Get() ==
+        features::FocusModeUrlDisplay::kTitleBar) {
+      focus_mode_title_bar_view_ =
+          AddChildView(std::make_unique<FocusModeTitleBarView>());
+      focus_mode_title_bar_view_->SetVisible(false);
+    }
 
     focus_mode_top_overlay_ =
         AddChildView(std::make_unique<FocusModeTopOverlay>(
@@ -427,15 +377,17 @@ void BraveBrowserView::OnCompactModePrefChanged() {
 }
 
 void BraveBrowserView::OnPreferenceChanged(const std::string& pref_name) {
-  if (pref_name == brave_tabs::kVerticalTabsEnabled) {
+  if (pref_name == prefs::kBraveVerticalTabsEnabled) {
     UpdateTabSearchBubbleHost();
     return;
   }
 
-  if (pref_name == kTabsSearchShow) {
-    UpdateSearchTabsButtonState();
+#if BUILDFLAG(IS_LINUX)
+  if (pref_name == prefs::kVerticalTabsShowTitleOnWindow) {
+    InvalidateLayout();
     return;
   }
+#endif
 
   if (pref_name == kWebViewRoundedCorners) {
     UpdateRoundedCornersUI();
@@ -447,12 +399,6 @@ void BraveBrowserView::OnPreferenceChanged(const std::string& pref_name) {
     return;
   }
 
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-  if (pref_name == brave_vpn::prefs::kBraveVPNShowButton) {
-    vpn_panel_controller_.ResetBubbleManager();
-    return;
-  }
-#endif
 }
 
 void BraveBrowserView::UpdateSideBarHorizontalAlignment() {
@@ -461,34 +407,16 @@ void BraveBrowserView::UpdateSideBarHorizontalAlignment() {
   const bool on_left = !GetProfile()->GetPrefs()->GetBoolean(
       prefs::kSidePanelHorizontalAlignment);
 
-  // Panel has different border per horizontal alignment.
-  side_panel_->UpdateBorder();
-
   sidebar_container_view_->SetSidebarOnLeft(on_left);
 
-  if (multi_contents_view_ &&
-      base::FeatureList::IsEnabled(sidebar::features::kSidebarWebPanel)) {
+  if (base::FeatureList::IsEnabled(sidebar::features::kSidebarWebPanel)) {
     GetBraveMultiContentsView()->SetWebPanelOnLeft(on_left);
   }
 
   DeprecatedLayoutImmediately();
 }
 
-void BraveBrowserView::UpdateSearchTabsButtonState() {
-  const bool is_vertical_tabs =
-      tabs::utils::ShouldShowBraveVerticalTabs(browser());
-  const bool use_search_button =
-      browser()->profile()->GetPrefs()->GetBoolean(kTabsSearchShow);
-  if (features::HasTabSearchToolbarButton()) {
-    if (auto* tab_search_button = toolbar()->tab_search_button()) {
-      tab_search_button->SetVisible(!is_vertical_tabs && use_search_button);
-    }
-  }
-}
-
 BraveBrowserView::~BraveBrowserView() {
-  tab_cycling_event_handler_.reset();
-
   // Destroying delegate view to clear vertical tab state. See its dtor.
   if (vertical_tab_strip_container_view_) {
     auto container_view = RemoveChildViewT(vertical_tab_strip_container_view_);
@@ -496,91 +424,9 @@ BraveBrowserView::~BraveBrowserView() {
   }
 }
 
-sidebar::Sidebar* BraveBrowserView::InitSidebar() {
-  // Start Sidebar UI initialization.
-  DCHECK(sidebar_container_view_);
-  sidebar_container_view_->Init();
-
-  // Ask BraveMultiContentsView for preparing web panel feature.
-  if (multi_contents_view_ &&
-      base::FeatureList::IsEnabled(sidebar::features::kSidebarWebPanel)) {
-    GetBraveMultiContentsView()->SetWebPanelWidth(
-        SidePanelEntry::kSidePanelDefaultContentWidth);
-    GetBraveMultiContentsView()->UseContentsContainerViewForWebPanel();
-  }
-
-  UpdateSideBarHorizontalAlignment();
-
-  return sidebar_container_view_;
-}
-
-void BraveBrowserView::ToggleSidebar() {
-  browser_->GetFeatures().side_panel_ui()->Toggle();
-}
-
-void BraveBrowserView::ShowBraveVPNBubble(bool show_select) {
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-  vpn_panel_controller_.ShowBraveVPNPanel(show_select);
-#endif
-}
-
-views::View* BraveBrowserView::GetAnchorViewForBraveVPNPanel() {
-#if BUILDFLAG(ENABLE_BRAVE_VPN)
-  auto* vpn_button =
-      static_cast<BraveToolbarView*>(toolbar())->brave_vpn_button();
-  if (vpn_button->GetVisible()) {
-    return vpn_button;
-  }
-  return toolbar()->app_menu_button();
-#else
-  return nullptr;
-#endif
-}
-
-gfx::Rect BraveBrowserView::GetShieldsBubbleRect() {
-  if (web_app::AppBrowserController::IsWebApp(browser())) {
-    if (page_info::features::IsShowBraveShieldsInPageInfoEnabled()) {
-      // No PWA title-bar Shields anchor; the Page Info surface owns Shields, so
-      // we do not add a second Shields toolbar button or bubble anchor here.
-      return gfx::Rect();
-    }
-
-#if BUILDFLAG(ENABLE_EXTENSIONS)
-    if (BraveShieldsToolbarButton* pwa = GetPwaShieldsToolbarButton()) {
-      if (views::Widget* bubble = pwa->GetBubbleWidget()) {
-        return bubble->GetClientAreaBoundsInScreen();
-      }
-    }
-#endif
-
-    // PWA window without a visible title-bar Shields control (e.g. bubble not
-    // created yet, or install path did not add the button).
-    return gfx::Rect();
-  }
-
-  auto* brave_location_bar_view =
-      static_cast<BraveLocationBarView*>(GetLocationBarView());
-  if (!brave_location_bar_view) {
-    return gfx::Rect();
-  }
-
-  auto* shields_action_view =
-      brave_location_bar_view->brave_actions_contatiner_view()
-          ->GetShieldsActionView();
-  if (!shields_action_view) {
-    return gfx::Rect();
-  }
-
-  auto* bubble_widget = shields_action_view->GetBubbleWidget();
-  if (!bubble_widget) {
-    return gfx::Rect();
-  }
-
-  return bubble_widget->GetClientAreaBoundsInScreen();
-}
-
 bool BraveBrowserView::GetTabStripVisible() const {
-  if (tabs::utils::ShouldShowBraveVerticalTabs(browser())) {
+  if (auto* vtc = VerticalTabController::From(browser());
+      vtc->ShouldShowBraveVerticalTabs()) {
     return false;
   }
 
@@ -595,6 +441,39 @@ void BraveBrowserView::SetStarredState(bool is_starred) {
   }
 }
 
+void BraveBrowserView::URLStarredChanged(content::WebContents* web_contents,
+                                         bool starred,
+                                         bool is_bookmark_added_or_removed) {
+  if (web_contents == GetActiveWebContents()) {
+    SetStarredState(starred);
+  }
+}
+
+void BraveBrowserView::ObserveBookmarkTabHelper(
+    content::WebContents* contents) {
+  bookmark_tab_helper_observation_.Reset();
+  if (auto* bookmark_helper =
+          contents ? BookmarkTabHelper::FromWebContents(contents) : nullptr) {
+    bookmark_tab_helper_observation_.Observe(bookmark_helper);
+    SetStarredState(bookmark_helper->is_starred());
+  } else {
+    SetStarredState(false);
+  }
+}
+
+void BraveBrowserView::OnActiveTabWillDiscardContents(
+    tabs::TabInterface* tab,
+    content::WebContents* old_contents,
+    content::WebContents* new_contents) {
+  ObserveBookmarkTabHelper(new_contents);
+}
+
+void BraveBrowserView::OnActiveTabWillDetach(
+    tabs::TabInterface* tab,
+    tabs::TabInterface::DetachReason reason) {
+  bookmark_tab_helper_observation_.Reset();
+}
+
 #if BUILDFLAG(ENABLE_SPEEDREADER)
 ReaderModeToolbarView* BraveBrowserView::reader_mode_toolbar() {
   return BraveContentsContainerView::From(
@@ -602,62 +481,7 @@ ReaderModeToolbarView* BraveBrowserView::reader_mode_toolbar() {
       ->reader_mode_toolbar();
 }
 
-speedreader::SpeedreaderBubbleView* BraveBrowserView::ShowSpeedreaderBubble(
-    speedreader::SpeedreaderTabHelper* tab_helper,
-    speedreader::SpeedreaderBubbleLocation location) {
-  views::View* anchor = nullptr;
-  views::BubbleBorder::Arrow arrow = views::BubbleBorder::NONE;
-  switch (location) {
-    case speedreader::SpeedreaderBubbleLocation::kLocationBar:
-      anchor = GetLocationBarView();
-      arrow = views::BubbleBorder::TOP_RIGHT;
-      break;
-    case speedreader::SpeedreaderBubbleLocation::kToolbar:
-      anchor = reader_mode_toolbar()->toolbar();
-      arrow = views::BubbleBorder::TOP_LEFT;
-      break;
-  }
-
-  auto* reader_mode_bubble =
-      new speedreader::ReaderModeBubble(anchor, tab_helper);
-  views::BubbleDialogDelegateView::CreateBubble(reader_mode_bubble);
-  reader_mode_bubble->SetArrow(arrow);
-  reader_mode_bubble->Show();
-  return reader_mode_bubble;
-}
-
-void BraveBrowserView::UpdateReaderModeToolbar() {
-  auto is_distilled = [](content::WebContents* web_contents) {
-    if (!web_contents) {
-      return false;
-    }
-    if (auto* th =
-            speedreader::SpeedreaderTabHelper::FromWebContents(web_contents)) {
-      return speedreader::DistillStates::IsDistilled(th->PageDistillState());
-    }
-    return false;
-  };
-  reader_mode_toolbar()->SetVisible(
-      is_distilled(browser()->tab_strip_model()->GetActiveWebContents()));
-
-  // Need to update inactive split tabs' reader mode toolbar because
-  // it's also visible.
-  auto* contents_container = BraveContentsContainerView::From(
-      GetBraveMultiContentsView()->GetInactiveContentsContainerView());
-  auto* reader_mode_toolbar = contents_container->reader_mode_toolbar();
-  reader_mode_toolbar->SetVisible(
-      is_distilled(contents_container->contents_view()->web_contents()));
-}
 #endif  // BUILDFLAG(ENABLE_SPEEDREADER)
-
-void BraveBrowserView::ShowUpdateChromeDialog() {
-#if BUILDFLAG(ENABLE_SPARKLE)
-  // On mac, sparkle frameworks's relaunch api is used.
-  UpdateRecommendedMessageBoxMac::Show(GetNativeWindow());
-#else
-  BrowserView::ShowUpdateChromeDialog();
-#endif
-}
 
 gfx::Rect BraveBrowserView::GetBoundingBoxInScreenForMouseOverHandling() const {
   gfx::Rect browser_bounds = GetBoundsInScreen();
@@ -667,56 +491,30 @@ gfx::Rect BraveBrowserView::GetBoundingBoxInScreenForMouseOverHandling() const {
                    browser_bounds.bottom() - top);
 }
 
-bool BraveBrowserView::HasSelectedURL() const {
-  if (!GetLocationBarView() || !GetLocationBarView()->HasFocus()) {
-    return false;
+std::optional<int> BraveBrowserView::GetVerticalTabStripWidthAtWindowEdge()
+    const {
+  if (!vertical_tab_strip_host_view_ || !vertical_tab_strip_container_view_ ||
+      !VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs()) {
+    return std::nullopt;
   }
-  auto* brave_omnibox_view =
-      static_cast<BraveOmniboxViewViews*>(GetLocationBarView()->omnibox_view());
-  return brave_omnibox_view && brave_omnibox_view->SelectedTextIsURL();
-}
 
-void BraveBrowserView::CleanAndCopySelectedURL() {
-  if (!GetLocationBarView()) {
-    return;
+  // The host view's preferred size comes from the region view's minimum size,
+  // which is zero while the strip overlaps the contents.
+  if (vertical_tab_strip_host_view_->GetPreferredSize().width() == 0) {
+    return std::nullopt;
   }
-  auto* brave_omnibox_view =
-      static_cast<BraveOmniboxViewViews*>(GetLocationBarView()->omnibox_view());
-  if (!brave_omnibox_view) {
-    return;
+
+  // While floating, the strip keeps the width it occupies at rest but draws
+  // over the contents next to it.
+  if (vertical_tab_strip_container_view_->vertical_tab_strip_region_view()
+          ->state() == BraveVerticalTabStripRegionView::State::kFloating) {
+    return std::nullopt;
   }
-  brave_omnibox_view->CleanAndCopySelectedURL();
-}
 
-#if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
-void BraveBrowserView::ShowPlaylistBubble() {
-  static_cast<BraveLocationBarView*>(GetLocationBarView())
-      ->ShowPlaylistBubble();
+  // The rendered width rather than the occupied one: with rounded contents the
+  // strip draws a few pixels past the width the layout insets them by.
+  return vertical_tab_strip_container_view_->width();
 }
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_WAYBACK_MACHINE)
-void BraveBrowserView::ShowWaybackMachineBubble() {
-  if (auto* anchor = toolbar_button_provider()->GetPageActionIconView(
-          brave::kWaybackMachineActionIconType)) {
-    DCHECK(anchor->GetVisible());
-    // Launch bubble with this anchor.
-    WaybackMachineBubbleView::Show(browser(), anchor);
-  }
-}
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-WalletButton* BraveBrowserView::GetWalletButton() {
-  return static_cast<BraveToolbarView*>(toolbar())->wallet_button();
-}
-
-views::View* BraveBrowserView::GetWalletButtonAnchorView() {
-  return static_cast<BraveToolbarView*>(toolbar())
-      ->wallet_button()
-      ->GetAsAnchorView();
-}
-#endif
 
 void BraveBrowserView::OnAcceleratorsChanged(
     const commands::AcceleratorPrefManager::Accelerators& changed) {
@@ -764,24 +562,6 @@ void BraveBrowserView::OnFocusModeToggled(bool enabled) {
   UpdateFocusModeState();
 }
 
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-void BraveBrowserView::CreateWalletBubble() {
-  DCHECK(GetWalletButton());
-  GetWalletButton()->ShowWalletBubble();
-}
-
-void BraveBrowserView::CreateApproveWalletBubble() {
-  DCHECK(GetWalletButton());
-  GetWalletButton()->ShowApproveWalletBubble();
-}
-
-void BraveBrowserView::CloseWalletBubble() {
-  if (GetWalletButton()) {
-    GetWalletButton()->CloseWalletBubble();
-  }
-}
-#endif
-
 void BraveBrowserView::AddedToWidget() {
   BrowserView::AddedToWidget();
 
@@ -789,11 +569,7 @@ void BraveBrowserView::AddedToWidget() {
       std::make_unique<BrowserWindowMouseEventHandler>(this);
 
   // we must call all new views once BraveBrowserView is added to widget
-
-  GetBrowserViewLayout()->set_contents_background(contents_background_view_);
   GetBrowserViewLayout()->set_sidebar_container(sidebar_container_view_);
-
-  UpdateWebViewRoundedCorners();
 
   if (vertical_tab_strip_host_view_) {
     vertical_tab_strip_container_view_ =
@@ -801,6 +577,11 @@ void BraveBrowserView::AddedToWidget() {
             this, vertical_tab_strip_host_view_));
     GetBrowserViewLayout()->set_vertical_tab_strip_host(
         vertical_tab_strip_host_view_.get());
+  }
+
+  if (focus_mode_title_bar_view_) {
+    GetBrowserViewLayout()->set_focus_mode_title_bar(
+        focus_mode_title_bar_view_);
   }
 
   UpdateFocusModeState();
@@ -812,50 +593,27 @@ void BraveBrowserView::RemovedFromWidget() {
   BrowserView::RemovedFromWidget();
 }
 
-bool BraveBrowserView::ShowBraveHelpBubbleView(const std::string& text) {
-  if (page_info::features::IsShowBraveShieldsInPageInfoEnabled()) {
-    // Shields in Page Info: no anchored toolbar / title-bar help target here.
-    return false;
-  }
+#if BUILDFLAG(IS_MAC)
+views::View* BraveBrowserView::CreateMacOverlayView() {
+  auto* overlay_view = BrowserView::CreateMacOverlayView();
 
-  views::View* shield_icon = nullptr;
-  if (web_app::AppBrowserController::IsWebApp(browser())) {
-#if BUILDFLAG(ENABLE_EXTENSIONS)
-    shield_icon = GetPwaShieldsToolbarButton();
-#endif  // BUILDFLAG(ENABLE_EXTENSIONS)
-  } else {
-    auto* brave_location_bar_view =
-        static_cast<BraveLocationBarView*>(GetLocationBarView());
-    if (!brave_location_bar_view) {
-      return false;
-    }
-    auto* c = brave_location_bar_view->brave_actions_contatiner_view();
-    if (!c) {
-      return false;
-    }
-    shield_icon = c->GetShieldsActionView();
-  }
-  if (!shield_icon || !shield_icon->GetVisible()) {
-    return false;
-  }
+  // Hover-expand (vertical tabs/sidebar) needs mouse events while the overlay
+  // widget is focused instead of this window's main widget (ex, immersive
+  // fullscreen). `browser_window_mouse_event_handler_` normally only monitors
+  // the main widget, so add the overlay widgets it created above too.
+  CHECK(browser_window_mouse_event_handler_);
+  browser_window_mouse_event_handler_->AddOverlayWidget(overlay_widget());
+  browser_window_mouse_event_handler_->AddOverlayWidget(tab_overlay_widget());
 
-  // When help bubble is closed, this host view gets hidden.
-  // For now, this help bubble host view is only used for shield icon, but it
-  // could be re-used for other icons or views in the future.
-  if (!brave_help_bubble_host_view_) {
-    brave_help_bubble_host_view_ =
-        AddChildView(std::make_unique<BraveHelpBubbleHostView>());
-  }
-  brave_help_bubble_host_view_->set_text(text);
-  brave_help_bubble_host_view_->set_tracked_element(shield_icon);
-  return brave_help_bubble_host_view_->Show();
+  return overlay_view;
 }
+#endif
 
 void BraveBrowserView::LoadAccelerators() {
   if (base::FeatureList::IsEnabled(commands::features::kBraveCommands)) {
     auto* accelerator_service =
         commands::AcceleratorServiceFactory::GetForContext(
-            browser()->profile());
+            browser()->GetProfile());
     if (accelerator_service) {
       accelerators_observation_.Observe(accelerator_service);
       return;
@@ -870,55 +628,65 @@ void BraveBrowserView::OnTabStripModelChanged(
     const TabStripSelectionChange& selection) {
   BrowserView::OnTabStripModelChanged(tab_strip_model, change, selection);
 
-  if (change.type() != TabStripModelChange::kSelectionOnly) {
-    // Stop tab cycling if tab is closed dusing the cycle.
-    // This can happen when tab is closed by shortcut (ex, ctrl + F4).
-    // After stopping, current tab cycling, new tab cycling will be started.
-    StopTabCycling();
+  if (change.type() == TabStripModelChange::kReplaced) {
+    // TabStripModel::DiscardWebContents() reports a selection change - and so
+    // reaches BrowserView::OnActiveTabChanged(), which re-attaches the panes -
+    // only for the active tab. A pane showing a tab that is visible but not
+    // active (a split sibling, or either pane while the web panel's tab is
+    // active) is left attached to the old contents, which another window may
+    // now own. Two hosts for one native view misrender and then crash.
+    const auto* replace = change.GetReplace();
+    if (replace->index != tab_strip_model->active_index()) {
+      GetBraveMultiContentsView()->ReplaceDisplayedContents(
+          replace->old_contents, replace->new_contents);
+    }
   }
 
-  if (selection.active_tab_changed() && brave_help_bubble_host_view_ &&
-      brave_help_bubble_host_view_->GetVisible()) {
-    brave_help_bubble_host_view_->Hide();
+  if (selection.active_tab_changed()) {
+    if (focus_mode_title_bar_view_ &&
+        focus_mode_title_bar_view_->GetVisible()) {
+      focus_mode_title_bar_view_->SetTab(
+          browser()->GetTabStripModel()->GetActiveTab());
+    }
   }
 }
 
+void BraveBrowserView::OnSplitTabChanged(const SplitTabChange& change) {
+  std::optional<base::AutoReset<bool>> ignore_web_panel;
+  if (change.type == SplitTabChange::Type::kRemoved &&
+      multi_contents_view_->IsInSplitView() &&
+      sidebar::IsWebPanelTabActive(browser())) {
+    // BrowserView::OnSplitTabChanged() checks GetActiveContentsView(), which
+    // this class redirects to the panel, so its check would never match a
+    // split closing behind the panel. Make it resolve to the real pane for
+    // the duration of the call.
+    ignore_web_panel =
+        GetBraveMultiContentsView()->IgnoreWebPanelActiveForScope();
+  }
+
+  BrowserView::OnSplitTabChanged(change);
+}
+
 views::CloseRequestResult BraveBrowserView::OnWindowCloseRequested() {
-  if (GetBraveBrowser()->ShouldAskForBrowserClosingBeforeHandlers()) {
-    if (!closing_confirm_dialog_activated_) {
-      WindowClosingConfirmDialogView::Show(
-          browser(),
-          base::BindOnce(&BraveBrowserView::OnWindowClosingConfirmResponse,
-                         weak_ptr_.GetWeakPtr()));
-      closing_confirm_dialog_activated_ = true;
-    }
+  if (auto* controller = WindowClosingConfirmController::From(browser());
+      controller && controller->MaybeAskBeforeClosing()) {
     return views::CloseRequestResult::kCannotClose;
+  }
+
+  // Recorded only once the close is going ahead. Workspaces needs to know a
+  // close came from the user rather than from the tab strip emptying, and
+  // the tabs are still here to tell them apart.
+  if (auto* service = WorkspaceServiceFactory::GetForProfileIfExists(
+          browser()->GetProfile())) {
+    service->NoteWindowCloseRequested(browser());
   }
 
   return BrowserView::OnWindowCloseRequested();
 }
 
-void BraveBrowserView::OnWindowClosingConfirmResponse(bool allowed_to_close) {
-  DCHECK(closing_confirm_dialog_activated_);
-  closing_confirm_dialog_activated_ = false;
-
-  auto* browser = GetBraveBrowser();
-  // Set to Browser instance because Browser instance knows about the result
-  // of any warning handlers or beforeunload handlers.
-  browser->set_confirmed_to_close(allowed_to_close);
-  if (allowed_to_close) {
-    // Start close window again as user allowed to close it.
-    // Confirm dialog will not be launched for this closing request
-    // as we set BraveBrowser::confirmed_to_closed_window_ to true.
-    // If user cancels this window closing via additional warnings
-    // or beforeunload handler, this dialog will be shown again.
-    chrome::CloseWindow(browser);
-  }
-}
-
 void BraveBrowserView::ConfirmBrowserCloseWithPendingDownloads(
     int download_count,
-    Browser::DownloadCloseType dialog_type,
+    UnloadController::DownloadCloseType dialog_type,
     base::OnceCallback<void(bool)> callback) {
   // Simulate user response.
   if (g_download_confirm_return_allow_for_testing) {
@@ -932,10 +700,6 @@ void BraveBrowserView::ConfirmBrowserCloseWithPendingDownloads(
       download_count, dialog_type, std::move(callback));
 }
 
-void BraveBrowserView::MaybeShowReadingListInSidePanelIPH() {
-  // Do nothing.
-}
-
 bool BraveBrowserView::MaybeUpdateDevtools(content::WebContents* web_contents) {
   CHECK(!web_contents || web_contents == GetActiveWebContents())
       << "This method is supposed to be called only for the active web "
@@ -945,30 +709,28 @@ bool BraveBrowserView::MaybeUpdateDevtools(content::WebContents* web_contents) {
   // split tab is active when MultiContentsView shows split view now.
   // But, it could not when web panel is active and split view is opened
   // together. Early return to avoid crash from that.
-  if (IsWebPanelContents(web_contents) && IsInSplitView()) {
-    return browser_->GetFeatures().devtools_ui_controller()->UpdateDevtools(
-        web_contents, false);
+  if (sidebar::IsWebPanelTab(browser_, web_contents) && IsInSplitView()) {
+    return DevtoolsUIController::From(browser_)->UpdateDevtools(web_contents,
+                                                                false);
   }
 
   bool result = BrowserView::MaybeUpdateDevtools(web_contents);
 
-  UpdateWebViewRoundedCorners();
+  // The devtools web view shares the contents area's corner radii, which are
+  // applied at the end of a layout pass.
+  InvalidateLayout();
   return result;
 }
 
 bool BraveBrowserView::MaybeUpdateSplitView(
     content::WebContents* web_contents) {
-  if (!multi_contents_view_) {
-    return BrowserView::MaybeUpdateSplitView(web_contents);
-  }
-
   // Don't need to update split view state if |web_contents| is web panel.
   // In BrowserView::MaybeUpdateSplitView(), there is assumption that
   // split tab is active when MultiContentsView shows split view now.
   // But, it could not when web panel is active and split view is opened
   // together. Early return to avoid crash from that. If |web_contents| is not
   // related with split tab, don't need to call base class' method.
-  if (IsWebPanelContents(web_contents) &&
+  if (sidebar::IsWebPanelTab(browser_, web_contents) &&
       multi_contents_view_->IsInSplitView()) {
     return false;
   }
@@ -1000,40 +762,6 @@ void BraveBrowserView::OnWidgetWindowModalVisibilityChanged(
   // parent class to make the scrim view visible
 }
 
-bool BraveBrowserView::IsBraveWebViewRoundedCornersEnabled() {
-  return browser_->profile()->GetPrefs()->GetBoolean(kWebViewRoundedCorners) &&
-         browser_->is_type_normal();
-}
-
-void BraveBrowserView::UpdateContentsShadowVisibility() {
-  bool show_contents_shadow = IsBraveWebViewRoundedCornersEnabled();
-
-  // With SideBySide, we use chromium's mini toolbar.
-  // Unfortunately, it's not rendered well with contents shadow.
-  // Fixed by hiding contents shadow when split view is active.
-  // As split view has another border around contents, we don't need
-  // contents shadow.
-  if (browser()->tab_strip_model()->IsActiveTabSplit() ||
-      (sidebar::IsWebPanelFeatureEnabled() &&
-       GetBraveMultiContentsView()->IsWebPanelVisible())) {
-    show_contents_shadow = false;
-  }
-
-  // Toggle shadow.
-  if (show_contents_shadow && !contents_shadow_) {
-    contents_shadow_ = BraveContentsViewUtil::CreateShadow(
-        contents_container_,
-        BraveContentsViewUtil::GetRoundedCornersForContentsView(browser_,
-                                                                nullptr));
-    return;
-  }
-
-  if (!show_contents_shadow && contents_shadow_) {
-    contents_shadow_.reset();
-    contents_container_->DestroyLayer();
-  }
-}
-
 void BraveBrowserView::ShowSplitView(bool focus_active_view) {
   BrowserView::ShowSplitView(focus_active_view);
 
@@ -1046,47 +774,19 @@ void BraveBrowserView::HideSplitView() {
   UpdateRoundedCornersUI();
 }
 
-void BraveBrowserView::ReparentTopContainerForEndOfImmersive() {
-  if (tabs::utils::ShouldShowBraveVerticalTabs(browser()) ||
+void BraveBrowserView::ReparentTopContainerToBrowserView() {
+  if (VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs() ||
       IsFocusModeEnabled(browser())) {
     return;
   }
 
-  BrowserView::ReparentTopContainerForEndOfImmersive();
+  BrowserView::ReparentTopContainerToBrowserView();
 }
 
 bool BraveBrowserView::ShouldDrawTabStrokes() const {
-  // TODO(simonhong): We can return false always here as horizontal tab design
-  // doesn't need additional stroke.
-  // Delete all below code when horizontal tab feature flag is removed.
-  if (tabs::HorizontalTabsUpdateEnabled()) {
-    // We never automatically draw strokes around tabs. For pinned tabs, we draw
-    // the stroke when generating the tab drawing path.
-    return false;
-  }
-
-  if (!BrowserView::ShouldDrawTabStrokes()) {
-    return false;
-  }
-
-  // Use a little bit lower minimum contrast ratio as our ratio is 1.08162
-  // between default tab background and frame color of light theme.
-  // With upstream's 1.3f minimum ratio, strokes are drawn and it causes weird
-  // border lines in the tab group.
-  // Set 1.0816f as a minimum ratio to prevent drawing stroke.
-  // We don't need the stroke for our default light theme.
-  // NOTE: We don't need to check features::kTabOutlinesInLowContrastThemes
-  // enabled state. Although TabStrip::ShouldDrawTabStrokes() has related code,
-  // that feature is already expired since cr82. See
-  // chrome/browser/flag-metadata.json.
-  const SkColor background_color = TabStyle::Get()->GetTabBackgroundColor(
-      TabStyle::TabSelectionState::kActive, /*hovered=*/false,
-      /*frame_active*/ true, GetColorProvider());
-  const SkColor frame_color =
-      GetFrameView()->GetFrameColor(BrowserFrameActiveState::kActive);
-  const float contrast_ratio =
-      color_utils::GetContrastRatio(background_color, frame_color);
-  return contrast_ratio < kBraveMinimumContrastRatioForOutlines;
+  // We never automatically draw strokes around tabs. For pinned tabs, we draw
+  // the stroke when generating the tab drawing path.
+  return false;
 }
 
 void BraveBrowserView::UpdateTabSearchBubbleHost() {
@@ -1096,17 +796,13 @@ void BraveBrowserView::UpdateTabSearchBubbleHost() {
 
   BrowserView::UpdateTabSearchBubbleHost();
 
-  if (!base::FeatureList::IsEnabled(tabs::kHorizontalTabStripComboButton)) {
-    return;
-  }
-
   auto* tab_search_action = actions::ActionManager::Get().FindAction(
-      kActionTabSearch, browser_->GetActions()->root_action_item());
+      kActionTabSearch, BrowserActions::From(browser_)->root_action_item());
   CHECK(tab_search_action);
 
   // As we use toolbar's combo button in vertical tab mode, host should be
   // re-initialzed with it.
-  if (tabs::utils::ShouldShowBraveVerticalTabs(browser())) {
+  if (VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs()) {
     auto* toolbar_view = views::AsViewClass<BraveToolbarView>(toolbar());
     auto* combo_button = toolbar_view->combo_button();
     tab_search_bubble_host_ = std::make_unique<TabSearchBubbleHost>(
@@ -1134,19 +830,24 @@ bool BraveBrowserView::ShouldShowWindowTitle() const {
     return true;
   }
 
-  if (tabs::utils::ShouldShowWindowTitleForVerticalTabs(browser())) {
+  if (VerticalTabController::From(browser())
+          ->ShouldShowWindowTitleForVerticalTabs()) {
     return true;
   }
 
   return false;
 }
 
+gfx::Size BraveBrowserView::GetContentsSize() const {
+  // Brave's contents container insets the web view (its rounded corners border
+  // and the reader mode toolbar), so report the size WebContents gets.
+  return multi_contents_view_->GetActiveContentsView()->size();
+}
+
 void BraveBrowserView::UpdateRoundedCornersUI() {
-  // Update various UI that can be affected by rounded corners.
-  UpdateContentsShadowVisibility();
-  UpdateWebViewRoundedCorners();
+  // Update various UI that can be affected by rounded corners. The contents
+  // corner radii themselves are applied by the layout.
   UpdateVerticalTabStripBorder();
-  UpdateSidebarBorder();
   InvalidateLayout();
 }
 
@@ -1158,54 +859,28 @@ void BraveBrowserView::UpdateVerticalTabStripBorder() {
   }
 }
 
-void BraveBrowserView::UpdateSidebarBorder() {
-  if (side_panel_) {
-    side_panel_->SetRoundedBorderEnabled(
-        ShouldUseBraveWebViewRoundedCornersForContents(browser_));
-    side_panel_->UpdateBorder();
-  }
-  if (side_panel_shadow_overlay_) {
-    side_panel_shadow_overlay_->UpdateShadowVisibility();
+void BraveBrowserView::OnPanelVisibilityChanged() {
+  // Either panel is also closed while the browser widget is being destroyed
+  // (see SidePanelCoordinator::TearDownPreBrowserWindowDestruction() and
+  // SidebarWebPanelController::CloseWebPanelForShutdown()), and by then the
+  // widget can no longer answer queries such as IsFullscreen().
+  auto* widget = GetWidget();
+  if (!widget || widget->IsClosed()) {
+    return;
   }
 
-  if (sidebar_container_view_) {
-    sidebar_container_view_->UpdateBorder();
-  }
+  UpdateRoundedCornersUI();
 }
 
-void BraveBrowserView::OnSidebarControlViewVisibilityChanged() {
-  // The panel's content corner radii depend on whether the sidebar control view
-  // is visible (see brave::GetPanelContentsRoundedCorners()), so re-apply the
-  // border to recompute them.
-  if (side_panel_) {
-    side_panel_->UpdateBorder();
-  }
-}
-
-views::View* BraveBrowserView::side_panel_shadow_overlay_for_testing() {
-  return side_panel_shadow_overlay_.get();
-}
-
-// PWA and omnibox Shields share kShieldsActionIcon; the PWA build uses
-// BraveShieldsToolbarButton with that id.
 BraveShieldsToolbarButton* BraveBrowserView::GetPwaShieldsToolbarButton() {
-  BrowserElementsViews* elements = BrowserElementsViews::From(browser());
-  if (!elements) {
-    return nullptr;
-  }
+  return pwa_shields_toolbar_button_.get();
+}
 
-  auto* shield = elements->GetView(BraveShieldsActionView::kShieldsActionIcon,
-                                   /*require_visible=*/true);
-  if (!shield) {
-    return nullptr;
-  }
-
-  if (!views::IsViewClass<BraveShieldsToolbarButton>(shield)) {
-    // This case, BraveShieldsActionView is visible.
-    return nullptr;
-  }
-
-  return views::AsViewClass<BraveShieldsToolbarButton>(shield);
+void BraveBrowserView::SetPwaShieldsToolbarButton(
+    BraveShieldsToolbarButton* button) {
+  CHECK(!pwa_shields_toolbar_button_)
+      << "PWA Shields toolbar button should only be set once";
+  pwa_shields_toolbar_button_ = button;
 }
 
 void BraveBrowserView::OnActiveTabChanged(content::WebContents* old_contents,
@@ -1216,6 +891,21 @@ void BraveBrowserView::OnActiveTabChanged(content::WebContents* old_contents,
       IsTabChangeInSplitView(old_contents, new_contents);
 
   BrowserView::OnActiveTabChanged(old_contents, new_contents, index, reason);
+
+  ObserveBookmarkTabHelper(new_contents);
+  active_tab_will_discard_contents_subscription_ = {};
+  active_tab_will_detach_subscription_ = {};
+  if (auto* tab = new_contents
+                      ? tabs::TabInterface::GetFromContents(new_contents)
+                      : nullptr) {
+    active_tab_will_discard_contents_subscription_ =
+        tab->RegisterWillDiscardContents(base::BindRepeating(
+            &BraveBrowserView::OnActiveTabWillDiscardContents,
+            base::Unretained(this)));
+    active_tab_will_detach_subscription_ =
+        tab->RegisterWillDetach(base::BindRepeating(
+            &BraveBrowserView::OnActiveTabWillDetach, base::Unretained(this)));
+  }
 
   // Switching between tabs may change state that is relevant for focus mode
   // (e.g. when switching between an https tab and an http tab).
@@ -1233,7 +923,7 @@ void BraveBrowserView::OnActiveTabChanged(content::WebContents* old_contents,
   UpdateRoundedCornersUI();
 
 #if BUILDFLAG(ENABLE_SPEEDREADER)
-  UpdateReaderModeToolbar();
+  speedreader::UpdateReaderModeToolbars(*browser());
 #endif
 
   // Some managers need to consider tab's active state with web content's
@@ -1284,20 +974,29 @@ void BraveBrowserView::UpdateToolbar(content::WebContents* contents) {
   // navigations that only change the security level between non-secure states
   // (e.g. an https page to a file:// page) do not produce a security-state
   // change, so `UpdateToolbarSecurityState` alone is not sufficient.
-  UpdateFocusModeState();
+  if (!HasVisiblePendingNavigation()) {
+    UpdateFocusModeState();
+  }
 }
 
 bool BraveBrowserView::UpdateToolbarSecurityState() {
   bool state_changed = BrowserView::UpdateToolbarSecurityState();
-  if (state_changed) {
+  if (state_changed && !HasVisiblePendingNavigation()) {
     UpdateFocusModeState();
   }
   return state_changed;
 }
 
 bool BraveBrowserView::AcceleratorPressed(const ui::Accelerator& accelerator) {
+  if (int command_id; FindCommandIdForAccelerator(accelerator, &command_id) &&
+                      command_id == IDC_CLOSE_TAB) {
+    auto* controller = PinnedTabResetController::From(browser());
+    if (controller && controller->ResetToRecordedUrl()) {
+      return true;
+    }
+  }
   if (base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs) &&
-      browser()->profile()->GetPrefs()->GetBoolean(
+      browser()->GetProfile()->GetPrefs()->GetBoolean(
           brave_tabs::kSharedPinnedTab)) {
     if (int command_id; FindCommandIdForAccelerator(accelerator, &command_id) &&
                         command_id == IDC_CLOSE_TAB) {
@@ -1310,28 +1009,6 @@ bool BraveBrowserView::AcceleratorPressed(const ui::Accelerator& accelerator) {
     }
   }
   return BrowserView::AcceleratorPressed(accelerator);
-}
-
-bool BraveBrowserView::IsInTabDragging() const {
-  return browser_widget()->tab_drag_kind() == TabDragKind::kAllTabs;
-}
-
-void BraveBrowserView::ReadyToListenFullscreenChanges() {
-  CHECK(browser_->GetFeatures().exclusive_access_manager());
-
-  if (vertical_tab_strip_container_view_) {
-    vertical_tab_strip_container_view_->vertical_tab_strip_region_view()
-        ->ListenFullscreenChanges();
-  }
-}
-
-void BraveBrowserView::StopListeningFullscreenChanges() {
-  CHECK(browser_->GetFeatures().exclusive_access_manager());
-
-  if (vertical_tab_strip_container_view_) {
-    vertical_tab_strip_container_view_->vertical_tab_strip_region_view()
-        ->StopListeningFullscreenChanges();
-  }
 }
 
 void BraveBrowserView::HandleBrowserWindowMouseEvent(
@@ -1349,30 +1026,34 @@ void BraveBrowserView::HandleBrowserWindowMouseEvent(
   }
 
   if (vertical_tab_strip_container_view_ &&
-      tabs::utils::ShouldShowBraveVerticalTabs(browser())) {
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs()) {
     vertical_tab_strip_container_view_->vertical_tab_strip_region_view()
-        ->ShowVerticalTabStripOnMouseOver(point_in_screen);
-  }
-}
-
-bool BraveBrowserView::IsWebPanelContents(content::WebContents* contents) {
-  if (!sidebar::IsWebPanelFeatureEnabled() || !contents) {
-    return false;
+        ->HandleMouseEvent(point_in_screen);
   }
 
-  if (auto* sidebar_controller = browser_->GetFeatures().sidebar_controller()) {
-    if (auto* web_panel_controller =
-            sidebar_controller->GetWebPanelController()) {
-      return web_panel_controller->panel_contents() == contents;
-    }
+  if (auto* region_view =
+          views::AsViewClass<VerticalTabStripRegionView>(tab_strip_view())) {
+    // When "Hide completely when collapsed" is enabled, the region view should
+    // handle mouse move events accordingly.
+    region_view->HandleMouseMoveEvent(point_in_screen);
   }
-
-  return false;
 }
 
 ClientFrameElementInfo BraveBrowserView::GetFrameElementInfo() const {
   ClientFrameElementInfo info = BrowserView::GetFrameElementInfo();
-  if (tabs::utils::ShouldShowBraveVerticalTabs(browser())) {
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  if (VerticalTabController::From(browser())
+          ->ShouldShowWindowTitleForVerticalTabs()) {
+    // When the window title is visible with vertical tabs, the caption
+    // buttons sit in the title bar above the toolbar, so they shouldn't be
+    // sized to the toolbar. Upstream vertical tabs set this so that the caption
+    // buttons are drawn over the toolbar.
+    // See BrowserFrameViewWin::TitlebarMaximizedVisualHeight() and
+    // OpaqueBrowserFrameView::GetTopAreaHeight().
+    info.toolbar_minimum_height = 0;
+  }
+#endif
+  if (VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs()) {
     // In case of Brave vertical tabs, we don't want to show the tabstrip.
     info.tabstrip_preferred_height = 0;
 
@@ -1380,7 +1061,8 @@ ClientFrameElementInfo BraveBrowserView::GetFrameElementInfo() const {
     // On Windows, we need to set |toolbar_minimum_height| to calculate
     // the correct caption button container height.
     // See BrowserFrameViewWin::TitlebarMaximizedVisualHeight().
-    if (!tabs::utils::ShouldShowWindowTitleForVerticalTabs(browser())) {
+    if (!VerticalTabController::From(browser())
+             ->ShouldShowWindowTitleForVerticalTabs()) {
       info.toolbar_minimum_height = toolbar_->GetMinimumSize().height();
     }
 #endif
@@ -1408,98 +1090,29 @@ bool BraveBrowserView::IsSidebarVisible() const {
   return sidebar_container_view_ && sidebar_container_view_->IsSidebarVisible();
 }
 
-BraveBrowser* BraveBrowserView::GetBraveBrowser() const {
-  return static_cast<BraveBrowser*>(browser_.get());
+bool BraveBrowserView::IsWebPanelVisible() const {
+  return GetBraveMultiContentsView()->IsWebPanelVisible();
 }
 
-void BraveBrowserView::UpdateWebViewRoundedCorners() {
-  gfx::RoundedCornersF corners;
+bool BraveBrowserView::IsWebPanelOnLeft() const {
+  return GetBraveMultiContentsView()->web_panel_on_left();
+}
 
-  if (ShouldUseBraveWebViewRoundedCornersForContents(browser_.get())) {
-    corners = BraveContentsViewUtil::GetRoundedCornersForContentsView(browser_,
-                                                                      nullptr);
-  }
+bool BraveBrowserView::IsSidePanelVisible() const {
+  return side_panel_ && side_panel_->GetVisible();
+}
 
-  // In fullscreen-for-tab mode (e.g. full-screen video), no corners should be
-  // rounded.
-  if (auto* exclusive_access_manager =
-          browser_->GetFeatures().exclusive_access_manager()) {
-    if (auto* controller = exclusive_access_manager->fullscreen_controller()) {
-      if (controller->IsWindowFullscreenForTabOrPending()) {
-        corners = gfx::RoundedCornersF(0);
-      }
-    }
-  }
+bool BraveBrowserView::IsSidebarOnLeft() const {
+  return sidebar_container_view_
+             ? sidebar_container_view_->sidebar_on_left()
+             : (side_panel_ && !side_panel_->IsRightAligned());
+}
 
-  // Set the appropriate corner radius for the view that contains both the web
-  // contents and devtools.
-  if (contents_container_->layer()) {
-    contents_container_->layer()->SetRoundedCornerRadius(corners);
-  }
-
-  if (contents_shadow_) {
-    contents_shadow_->SetCornerRadii(corners);
-  }
-
-  if (multi_contents_view_) {
-    GetBraveMultiContentsView()->UpdateCornerRadius();
-    return;
-  }
-
-  auto update_corner_radius =
-      [](views::WebView* contents, views::WebView* devtools,
-         ContentsContainerView::DevToolsDockedPlacement devtools_placement,
-         gfx::RoundedCornersF corners) {
-        // In addition to giving the contents container rounded corners, we also
-        // need to round the corners of the native view holder that displays the
-        // web contents.
-
-        // Devtools lies underneath the contents webview. Round all four
-        // corners.
-        if (devtools && devtools->holder()) {
-          devtools->holder()->SetCornerRadii(corners);
-        }
-
-        // In order to make the contents web view and devtools appear to be
-        // contained within a single rounded-corner view, square the contents
-        // webview corners that are adjacent to devtools.
-        // TODO(sko) We need to override
-        // BrowserView::GetDevToolsDockedPlacement(). It depends on coordinate
-        // of it but in split view mode, the calculation is not correct.
-        switch (devtools_placement) {
-          case ContentsContainerView::DevToolsDockedPlacement::kLeft:
-            corners.set_upper_left(0);
-            corners.set_lower_left(0);
-            break;
-          case ContentsContainerView::DevToolsDockedPlacement::kRight:
-            corners.set_upper_right(0);
-            corners.set_lower_right(0);
-            break;
-          case ContentsContainerView::DevToolsDockedPlacement::kBottom:
-            corners.set_lower_left(0);
-            corners.set_lower_right(0);
-            break;
-          case ContentsContainerView::DevToolsDockedPlacement::kNone:
-            break;
-          case ContentsContainerView::DevToolsDockedPlacement::kUnknown:
-            break;
-        }
-
-        if (contents && contents->holder()) {
-          // Upstream uses layer for its background.
-          CHECK(contents->layer());
-          contents->layer()->SetRoundedCornerRadius(corners);
-          contents->holder()->SetCornerRadii(corners);
-        }
-      };
-
-  auto* contents_container_view = GetActiveContentsContainerView();
-  if (contents_container_view) {
-    update_corner_radius(contents_container_view->contents_view(),
-                         contents_container_view->devtools_web_view(),
-                         contents_container_view->devtools_docked_placement(),
-                         corners);
-  }
+void BraveBrowserView::UpdateContentsCornerRadii(
+    const gfx::RoundedCornersF& corner_radii,
+    const gfx::RoundedCornersF& web_panel_corner_radii) {
+  GetBraveMultiContentsView()->UpdateContentsCornerRadii(
+      corner_radii, web_panel_corner_radii);
 }
 
 void BraveBrowserView::UpdateFocusModeState() {
@@ -1523,6 +1136,27 @@ void BraveBrowserView::UpdateFocusModeState() {
     EnsureFindBarHostViewIsLastChild();
     InvalidateLayout();
   }
+
+  if (focus_mode_title_bar_view_) {
+    focus_mode_title_bar_view_->SetVisible(enabled);
+    focus_mode_title_bar_view_->SetTab(
+        enabled ? browser()->tab_strip_model()->GetActiveTab() : nullptr);
+  }
+
+  const bool show_domain =
+      enabled && features::kFocusModeUrlDisplay.Get() ==
+                     features::FocusModeUrlDisplay::kMiniToolbar;
+  if (show_domain != show_active_contents_domain_) {
+    show_active_contents_domain_ = show_domain;
+    GetBraveMultiContentsView()->OnShowActiveContentsDomainChanged();
+  }
+
+  // The toolbar is given extra horizontal padding in vertical tabs mode when
+  // it is not hosted in the top overlay. Since the overlay's active state may
+  // have changed, trigger an update of the horizontal padding.
+  if (auto* toolbar_view = views::AsViewClass<BraveToolbarView>(toolbar())) {
+    toolbar_view->UpdateHorizontalPadding();
+  }
 }
 
 bool BraveBrowserView::ShouldDisableFocusModeForActiveTab() const {
@@ -1538,19 +1172,14 @@ bool BraveBrowserView::ShouldDisableFocusModeForActiveTab() const {
   return level != security_state::SecurityLevel::SECURE;
 }
 
-void BraveBrowserView::Layout(PassKey) {
-  LayoutSuperclass<BrowserView>(this);
-  UpdateWebViewRoundedCorners();
-}
-
-void BraveBrowserView::StartTabCycling() {
-  tab_cycling_event_handler_ = std::make_unique<TabCyclingEventHandler>(this);
-}
-
-void BraveBrowserView::StopTabCycling() {
-  tab_cycling_event_handler_.reset();
-  static_cast<BraveTabStripModel*>(browser()->tab_strip_model())
-      ->StopMRUCycling();
+bool BraveBrowserView::HasVisiblePendingNavigation() {
+  auto* web_contents = GetActiveWebContents();
+  if (!web_contents) {
+    return false;
+  }
+  auto& controller = web_contents->GetController();
+  auto* pending_entry = controller.GetPendingEntry();
+  return pending_entry && controller.GetVisibleEntry() == pending_entry;
 }
 
 BEGIN_METADATA(BraveBrowserView)

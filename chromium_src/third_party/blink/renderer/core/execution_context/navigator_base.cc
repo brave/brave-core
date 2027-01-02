@@ -8,6 +8,7 @@
 #include "base/compiler_specific.h"
 #include "base/notreached.h"
 #include "base/system/sys_info.h"
+#include "brave/components/brave_shields/core/common/farbling_prng.h"
 #include "brave/third_party/blink/renderer/core/farbling/brave_session_cache.h"
 #include "third_party/blink/renderer/core/execution_context/execution_context.h"
 #include "third_party/blink/renderer/core/frame/local_dom_window.h"
@@ -19,11 +20,11 @@ namespace blink::probe {
 
 void ApplyBraveHardwareConcurrencyOverride(blink::ExecutionContext* context,
                                            unsigned int* hardware_concurrency) {
-  static constexpr unsigned kFakeMinProcessors = 2;
+  static constexpr unsigned kFakeMinProcessors = 4;
   static constexpr unsigned kFakeMaxProcessors = 8;
   unsigned true_value =
       static_cast<unsigned>(base::SysInfo::NumberOfProcessors());
-  if (true_value <= 2) {
+  if (true_value < kFakeMinProcessors) {
     *hardware_concurrency = true_value;
     return;
   }
@@ -41,7 +42,7 @@ void ApplyBraveHardwareConcurrencyOverride(blink::ExecutionContext* context,
       [[fallthrough]];
     }
     case BraveFarblingLevel::BALANCED: {
-      brave::FarblingPRNG prng =
+      brave_shields::FarblingPRNG prng =
           brave::BraveSessionCache::From(*context).MakePseudoRandomGenerator();
       farbled_value =
           kFakeMinProcessors + (prng() % (true_value + 1 - kFakeMinProcessors));
@@ -69,7 +70,7 @@ namespace blink {
 
 String NavigatorBase::userAgent() const {
   if (ExecutionContext* context = GetExecutionContext()) {
-    if (!brave::AllowFingerprinting(
+    if (brave::IsStrictFingerprintingEnabled(
             context, ContentSettingsType::BRAVE_WEBCOMPAT_USER_AGENT)) {
       return brave::BraveSessionCache::From(*context).FarbledUserAgent(
           context->UserAgent());

@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">对 Brave 作出评价</translation>
 <translation id="4104400246019119780">谢谢！</translation>
 <translation id="5202255382948179481">添加您的建议</translation>
-<translation id="7759809451544302770">选填</translation>
 <translation id="4748689412569009273">以一个表情表达，您使用 Brave 的体验如何？</translation>
 <translation id="7335142069363686805">立即评分</translation>
 <translation id="6681362094306959654">喜欢 Brave 吗？</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">悲伤</translation>
 <translation id="5488843227043643519">为 Play Store 评分？</translation>
 <translation id="5867854497245948308">感谢您的宝贵意见！</translation>
-<translation id="4935400164159327304">让我们知道如何改善 Brave。</translation>
+<translation id="5578122562331038807">让我们知道如何改善 Brave</translation>
+<translation id="1483493594462132177">发送</translation>
+<translation id="3889034478061064651">添加您的建议(可选)</translation>
+<translation id="1769154760586570836">反馈已发送。谢谢!</translation>
+<translation id="4450893287417543264">不再显示</translation>
 <translation id="8966035543003363155">Brave 通知让一切变得更方便</translation>
 <translation id="7662771815233894695">管理下载，赚取代币，查看每周使用统计数据等。</translation>
 <translation id="4265429476391459783">您将不会获得奖励或收到隐私报告</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">始终访问原始（非 AMP）页面 URL，而非谷歌的”加速移动页面“版本</translation>
 <translation id="920638232916443453">自动重定向跟踪链接</translation>
 <translation id="1118970888826017401">启用绕过顶级重定向跟踪链接支持。</translation>
-<translation id="94154759592465111">拦截脚本</translation>
+<translation id="4824468494729001999">拦截脚本</translation>
 <translation id="7714773920987474116">拦截 JavaScript（可能导致一些网站无法正常运作）</translation>
 <translation id="2233004324252915283">屏蔽 YouTube 推荐内容</translation>
 <translation id="1005372663692637999">屏蔽 youtube.com 上的上一页和尾页卡元素。</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">根据您的书签和浏览历史显示网站建议。</translation>
 <translation id="924029461438529367">显示搜索建议</translation>
 <translation id="9148058034647219655">退出</translation>
+<translation id="2139186145475833000">添加到主屏幕</translation>
 <translation id="7534079972563542000">不可阻挡的域名</translation>
 <translation id="6486983549008741930">内容过滤</translation>
 <translation id="2398817776566547893">启用自定义过滤工具来阻止特定区域和语言的跟踪器和烦人的内容</translation>
@@ -107,9 +111,9 @@
 <translation id="4176463684765177261">已停用</translation>
 <translation id="59174027418879706">已启用</translation>
 <translation id="6920492760024499150">私密的今日热门新闻，专为您打造。</translation>
-<translation id="8300751939969131609">打开 Brave News，别错过任何一个故事</translation>
+<translation id="3803728444598576153">打开 Brave 新闻，别错过任何一个故事</translation>
 <translation id="7627131190984957214">Brave 新闻有广告支持，为您的设备匹配私密的匿名广告。</translation>
-<translation id="7699565323725789472">在单个提要中跟踪您最喜欢的来源。在 Brave 中打开一个标签，向下滚动，然后……就可以了！\nBrave News 支持私人匿名投放广告。</translation>
+<translation id="7897050360583141319">在单个提要中跟踪您最喜欢的来源。在 Brave 中打开一个标签，向下滚动，然后……就可以了！</translation>
 <translation id="1765217911817124376">开启 Brave 新闻</translation>
 <translation id="8981973962043893066">搜索网站、主题或 RSS 源</translation>
 <translation id="3225021799163709119">热门</translation>
@@ -151,7 +155,39 @@
 <translation id="6975864539539353406">关闭网站时清除 cookie 和其他网站数据</translation>
 <translation id="7740929262043547697">允许在无痕窗口中进行元素拦截</translation>
 <translation id="1260864846935682371">在无痕式窗口中启用盾牌元素拦截功能。请注意，在无痕式窗口中被拦截的元素在非无痕式窗口中也会被拦截。</translation>
+<translation id="4021136205151368133">注意：这可能会降低 Brave 的隐私保护。</translation>
+<translation id="2876155735620608356">已为此网站启用盾牌</translation>
+<translation id="8605306630462821888">已为此网站禁用盾牌</translation>
+<translation id="1574700443447059851">拦截了跟踪器、广告和其他内容。</translation>
+<translation id="4039014515785210563">选择如何处理跟踪器和广告</translation>
+<translation id="8423733350479881051">选择如何处理 Cookie</translation>
+<translation id="9064628362799094520">销毁网站的数据</translation>
+<translation id="2862348905922940916">将此网站重置为盾牌默认设置</translation>
+<translation id="269939061709857874">网站已重置为盾牌默认设置</translation>
+<translation id="3623708006387030755">盾牌全局设置</translation>
+<translation id="2387532482048804818">如果此站点在启用 Shields 后无法正常工作，请告诉我们。</translation>
+<translation id="5412004902081180614">报告</translation>
+<translation id="1209739344687072997">报告损坏的网站</translation>
+<translation id="2606165159306988240">让 Brave 的开发人员知道此网站无法在此网站正常运作。</translation>
+<translation id="6806248680442980382">感谢您帮助我们改善 Brave。本报告仅包含我们修复网站所需的信息。</translation>
+<translation id="7549123865054511884">此网站上什么无法正常运作？</translation>
+<translation id="9094461910562981998">联系方式（可选）</translation>
+<translation id="7645128170699559106">电子邮件、X 用户名等</translation>
+<translation id="446579367766109694">如果您提供联系信息，这些信息将会被储存起来，在日后的报告中使用</translation>
+<translation id="2653659639078652383">提交</translation>
+<translation id="8459191579769999214">查看截图</translation>
+<translation id="4530541918195747729">报告已提交。谢谢！</translation>
+<translation id="5528772406060281700">销毁网站数据</translation>
+<translation id="6795622376590884449">自动销毁</translation>
+<translation id="3520341243738311408">当网站标签页关闭时</translation>
+<translation id="3559735673608367395">当应用退出时</translation>
+<translation id="9140049656798805345">立即销毁网站数据</translation>
 <translation id="1680858055899097121">不要在浏览会话之间保留标签页</translation>
+<translation id="3640032588085310280">浏览器锁定</translation>
+<translation id="6801669043381499140">私有标签页已锁定</translation>
+<translation id="3923670775625289769">解锁私有标签页</translation>
+<translation id="1898641817963032998">打开普通标签页</translation>
+<translation id="7948624720465979899">使用设备屏幕锁定来锁定私有标签页或整个 Brave 应用</translation>
 <translation id="7142548388914389999">允许保留隐私的产品分析 (P3A)</translation>
 <translation id="5254037869598726291">匿名的 P3A 信息有助于 Brave 估计总体使用量，并确保我们’在改进受欢迎的功能。</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -160,9 +196,9 @@
 <translation id="5987838417172370108">Brave 浏览器崩溃或无响应时自动发送诊断报告，帮助提高 Brave\u2019s 产品稳定性。</translation>
 <translation id="7977176350719484850">预计\n节省的数据</translation>
 <translation id="9008534313521214777">预计节省的\n时间</translation>
-<translation id="8347743943525229984">允许 Brave 进行调查</translation>
-<translation id="6022939994702081659">允许 Brave 在新标签页中显示隐私调查链接。这些调查可以帮助我们开发更好的功能，以及衡量浏览器广告活动的有效性。</translation>
-<translation id="7746496306508543965">了解有关 Brave 调查的更多信息</translation>
+<translation id="5668852698659986622">启用赞助广告</translation>
+<translation id="431194936581466649">通过赞助广告帮助支持 Brave 构建独立、以用户为先的网络的使命。我们以私密方式衡量广告效果，不会识别您的身份。</translation>
+<translation id="1939813747486101115">进一步了解赞助广告</translation>
 <translation id="410351446219883937">自动播放</translation>
 <translation id="7445411102860286510">允许网站自动播放静音的视频（推荐）</translation>
 <translation id="7837721118676387834">允许特定网站自动播放静音的视频。</translation>
@@ -175,6 +211,7 @@
 <translation id="8026334261755873520">清除浏览数据</translation>
 <translation id="1690924763769415936">在后台播放</translation>
 <translation id="6332924730165919598">关闭所有标签页即会关闭 Brave</translation>
+<translation id="2557725907027944082">组别</translation>
 <translation id="8308305244351876417">当您切换到 Brave 或其他应用程序的另一个标签或设备屏幕关闭时，允许继续播放音频。</translation>
 <translation id="49147335255967913">在 Brave 中打开 YouTube 链接</translation>
 <translation id="4150201353443180367">显示</translation>
@@ -185,9 +222,12 @@
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>了解更多关于 Widevine 的信息<ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">允许（立即重新启动）</translation>
 <translation id="2433507940547922241">外观</translation>
+<translation id="316542773973815724">导航</translation>
 <translation id="9040069796107003510">Brave 奖励图标</translation>
 <translation id="6333347122924254968">在地址栏显示 Brave 奖励图标</translation>
-<translation id="1215433243238902715">启用底部导航工具栏</translation>
+<translation id="4393974575368329991">底部导航工具栏</translation>
+<translation id="1834226716203076292">显示底部栏以便快速访问主页、书签和搜索</translation>
+<translation id="4710427589850912983">底部工具栏</translation>
 <translation id="1422686363939271829">选择底部地址栏位置时，此设置将会被禁用</translation>
 <translation id="6587448235155023666">您所做的更改将在您下次重新启动 Brave 时生效</translation>
 <translation id="8701563696941209024">立即重新启动</translation>
@@ -198,42 +238,37 @@
 <translation id="7198716519700700181">防止流媒体广告干扰</translation>
 <translation id="7095369065154683007">加入“网络探索项目”，帮助扩充索引并改善搜索结果。 <ph name="LEARN_MORE_START"/>了解更多<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave 徽标</translation>
-<translation id="4767173360729868049">帮助 Brave 搜索插图</translation>
-<translation id="8241918461631453498">阻止中断插图</translation>
-<translation id="8213310572767907663">改进 Brave 插图</translation>
 <translation id="2427917529469438577">在您喜欢的流媒体网站上屏蔽烦人的广告干扰。</translation>
+<translation id="4449306641116952869">打造专属于你的 Brave</translation>
+<translation id="6277590914988156928">按你的喜好自定义浏览器：主题、地址栏位置、快捷方式等。</translation>
+<translation id="7180865173735832675">自定义</translation>
+<translation id="4485415417734000333">使用默认值</translation>
+<translation id="142389341645668510">自定义 Brave</translation>
+<translation id="157768355422369573">下一步：工具栏快捷方式</translation>
+<translation id="3267408532523306551">下一步：自定义菜单</translation>
+<translation id="7192842096576108479">下一步：主题</translation>
+<translation id="2453860139492968684">完成</translation>
+<translation id="4869146460927742717">地址栏位置</translation>
+<translation id="8595331512840078460">显示底部工具栏</translation>
 <translation id="7818938154803162778">没问题，我愿意协助</translation>
 <translation id="5298784657468199167">发送崩溃报告</translation>
 <translation id="6188781052835527980">如果遇到系统崩溃或冻结，请发送匿名诊断报告。</translation>
 <translation id="4780647518983772446">分享与 Brave 用户正在使用哪些功能有关的私密、匿名的产品见解。</translation>
 <translation id="5109496672133133896">私密产品见解</translation>
-<translation id="3545804467215833536">轻击以查看 Brave 防护盾</translation>
-<translation id="1724327820822194498">使用防护盾可在每一个页面上查看 Brave 阻止的所有不良内容。</translation>
-<translation id="5386259141409498372">已阻止 <ph name="BIG_TECH"/> 和其他 <ph name="TRACKER"/> 个广告和跟踪器</translation>
-<translation id="7256200875155794202">已屏蔽<ph name="BIG_TECH"/> 和其他广告及跟踪器</translation>
+<translation id="4340039903315468568">在每个页面上都能使用 Shields 查看 Brave 封锁的所有不速之客。点击查看</translation>
 <translation id="3092683655478890840">已阻止 <ph name="TRACKER_COUNT"/> 个广告和跟踪器</translation>
 <translation id="8281886186245836920">跳过</translation>
-<translation id="986879628471635371">对启动过程进行故障排除</translation>
 <translation id="5806601733251372221">Brave 屏蔽</translation>
-<translation id="8537217141725709400">赚取<ph name="TOKEN"/>s</translation>
-<translation id="3333887201479867589">Brave 奖励</translation>
-<translation id="5870330605209713397">默认查看尊重隐私的广告并支持你喜爱的站点和创作者</translation>
-<translation id="5302488867897327287">轻按 “开始使用 Brave 奖励” 意味着你同意</translation>
 <translation id="4281844954008187215">服务条款</translation>
 <translation id="6871397658902960384">开始浏览</translation>
-<translation id="454386012157232640">我没看到广告</translation>
-<translation id="1448877943847791441">Brave 会在以下月份展示您的第一个广告：</translation>
-<translation id="4410793187232041318">现在你可以从 Brave 广告中获得代币。</translation>
 <translation id="6511854390690723657">这是您的第一个 Brave 广告。点按以了解更多信息。</translation>
-<translation id="2070991379950719711">开始使用 Brave Rewards</translation>
-<translation id="48520986898237073">继续进入钱包</translation>
 <translation id="6213254277250932867">我有一个 12 字的恢复短语</translation>
 <translation id="4225265925807365011">我有一个 24 字的恢复密语</translation>
 <translation id="3570367516044491911">设置为默认浏览器</translation>
-<translation id="6800338374677644736">设置为默认浏览器</translation>
 <translation id="1545749641540134597">扫描二维码</translation>
 <translation id="5317781812114905957">说明</translation>
 <translation id="8515319483805157233">要按 QR 码搜索，请将 QR 码放在方框中央。</translation>
+<translation id="3333887201479867589">Brave 奖励</translation>
 <translation id="7658239707568436148">取消</translation>
 <translation id="1201402288615127009">下一步</translation>
 <translation id="8481779960444041069">要改善隐私，将 Brave 设为默认浏览器</translation>
@@ -261,8 +296,6 @@
 <translation id="5582839680698949063">主菜单</translation>
 <translation id="7002271985859760052">页面操作</translation>
 <translation id="7104487676473617844">以下项目仅在当前打开的网页支持时才会在菜单中显示。</translation>
-<translation id="4159764849281393303">网页应用</translation>
-<translation id="8428213095426709021">设置</translation>
 <translation id="8038539967102225446">Brave 的广告在这里！</translation>
 <translation id="222883304157347087">（此设备）</translation>
 <translation id="4157741509680155021">同步链上的设备</translation>
@@ -271,7 +304,7 @@
 <translation id="2569646144216067185">字数：<ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">同步代码错误</translation>
 <translation id="8284063834901328650">同步二维码错误</translation>
-<translation id="859506441384380749">此代码由已弃用的 Brave 版本生成，请先升级您的其他设备</translation>
+<translation id="4002014583969312635">代码可能创建于使用较低版本 Brave 的设备。请在您的设备上将 Brave 更新至最新版本，再创建同步代码。</translation>
 <translation id="3132642509209154999">此代码已过期。请在其他设备上生成新的代码，然后重试。</translation>
 <translation id="2859229680945501779">此代码无效。请检查您设备上的时间和时区设置是否正确。</translation>
 <translation id="3149880132460839085">Brave 同步</translation>
@@ -317,8 +350,6 @@
 <translation id="8185825081026121627">通过查看“Brave 奖励”计划中保护隐私的广告来赚取基本的代币。</translation>
 <translation id="5321518976657560663">重置错误</translation>
 <translation id="4114170343590425996">重置 Brave 奖励时出错。请重新启动 Brave，然后重试。</translation>
-<translation id="6417420737057016607">Brave广告</translation>
-<translation id="5611966874859284786">在不使用 Brave 时显示通知广告</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>重置 Brave 奖励数据…<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>清除 Brave 广告数据…<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">添加书签</translation>
@@ -339,10 +370,11 @@
 <translation id="2803313416453193357">打开文件夹</translation>
 <translation id="8985635554450124959">无法设置同步</translation>
 <translation id="7173114856073700355">打开“设置”</translation>
-<translation id="496896260395129787">此 Brave 同步账户已从其他设备删除。如果您未故意禁用同步，<ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/>重新创建账户</translation>
+<translation id="674078455841038219">此 Brave 同步账户已从其他设备删除。如果您未故意禁用同步，请重新创建账户。</translation>
+<translation id="8913415701676265311">重新创建</translation>
 <translation id="4094590686212463338">无法加入此同步链。同步链已删除。</translation>
 <translation id="4908081302669157000">电话号码、电子邮件和地址</translation>
+<translation id="1571419474754278280">Leo AI 对话</translation>
 <translation id="1056898198331236512">警告</translation>
 <translation id="1426410128494586442">是</translation>
 <translation id="7811264919113243207">这会与生成这此二维码的设备共享您的 Brave 数据，可能包括您的密码。
@@ -366,10 +398,9 @@
 <translation id="1413177583895309156">Brave VPN 可加密并保护您在网络上所做的所有活动，甚至在 Brave 浏览器之外亦不例外。</translation>
 <translation id="3974348661685061050">免费试用 7 天</translation>
 <translation id="5789441016350810005">浏览器在后台运行时发送 Brave 广告</translation>
-<translation id="1486343603936278248">代币</translation>
 <translation id="7781069478569868053">新标签页</translation>
-<translation id="5927196110206824867">赞助背景图片支持 Brave 实现构建独立与用户优先网络的使命。不同于大型科技公司，我们通过匿名方式衡量广告效果，以保护您的隐私。</translation>
-<translation id="8748471354357836070">了解更多/退出选择</translation>
+<translation id="1368293912421988271">赞助</translation>
+<translation id="4087245663782762873">通过赞助广告帮助支持 Brave 构建独立、以用户为先的网络的使命。我们以私密方式衡量广告效果，不会识别您的身份。<ph name="BEGIN_LINK"/>了解更多/退出选项<ph name="END_LINK"/>。</translation>
 <translation id="3171669670217312786">背景圖片</translation>
 <translation id="8522669544471808198">显示背景图片</translation>
 <translation id="6258554626602400736">显示新标签页广告</translation>
@@ -377,6 +408,14 @@
 <translation id="8793108040181436796">小工具</translation>
 <translation id="8643377320501056697">显示热门网站</translation>
 <translation id="7275773481201277457">显示 Brave 统计信息</translation>
+<translation id="8516804522688861636">显示经常访问的网站</translation>
+<translation id="4546260624932151782">显示收藏夹</translation>
+<translation id="5313967007315987356">添加网站</translation>
+<translation id="1773147648972887693">显示经常访问的菜单</translation>
+<translation id="7241895942170201367">长按图标即可在收藏夹和常访问的网站之间切换</translation>
+<translation id="7134741506051403308">隐藏小部件</translation>
+<translation id="1247759249260562308">编辑收藏夹</translation>
+<translation id="7461924472993315131">固定</translation>
 <translation id="7462178177755090262">启动屏幕</translation>
 <translation id="5365434987337264071">上次打开的标签页</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -400,7 +439,7 @@
 <translation id="7151914815476509258">拦截跟踪器和广告 （标准）</translation>
 <translation id="7384778069178817075">允许所有跟踪器和广告</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>“阻止所有 Cookie”选项已被弃用。如需了解如何强制启用该选项，请访问<ph name="END_LINK_0"/> <ph name="BEGIN_LINK_1"/>我们的帮助页面<ph name="END_LINK_1"/></translation>
-<translation id="3763681089644577874">阻止 Cookie</translation>
+<translation id="8823559166155093873">阻止 cookies</translation>
 <translation id="614747795780742163">阻止网站存储有关您以前访问的信息</translation>
 <translation id="6883611015375728278">拦截所有 cookies</translation>
 <translation id="6196640612572343990">阻止第三方 Cookie</translation>
@@ -411,7 +450,7 @@
 <translation id="1876882294512858963">始终不做记录</translation>
 <translation id="554464532999080267">在进行非公开之前先询问（标准）</translation>
 <translation id="926857659063503456">总是不做记录</translation>
-<translation id="3895527457258986253">区块指纹识别</translation>
+<translation id="6531019308847917584">阻止指纹识别</translation>
 <translation id="7854108565842971747">这些是新站点的默认 Shields 设置。更改这些设置不会影响现有针对单一站点的设置。</translation>
 <translation id="218587021686734263">通过语言设置防止指纹识别</translation>
 <translation id="1706099589708266367">根据浏览器的语言设置减少网站可以了解到您的信息的数量。</translation>
@@ -421,22 +460,13 @@
 <translation id="7445306466605902444">已拦截指纹识别（严格，可能破坏网站）</translation>
 <translation id="5582686930349810484">已拦截指纹识别（标准）</translation>
 <translation id="769702552748212954">允许所有指纹识别</translation>
-<translation id="876424292214881779">拦截了广告和其他令人毛骨悚然的东西</translation>
-<translation id="6849027612978668678">网站通常包括 cookie 和脚本，它们试图识别您和您的设备。它们想找出您是谁，然后在网上跟踪您在每个网站上做的事情。\n\nBrave 阻止这些事情，使得您可以在不被跟踪的情况下浏览。</translation>
-<translation id="8553998445606452168">关于 Brave Shields</translation>
-<translation id="8912304686498704084">开启</translation>
-<translation id="4963218453264888510">关闭</translation>
-<translation id="7474113515179313724">您在浏览这个网站时没有 Brave 的隐私保护。它是否与 Shields 无法正常配合使用？</translation>
 <translation id="4226543734057230801">以太坊网络</translation>
 <translation id="3504157706952484145">Filecoin 网络</translation>
 <translation id="1561541094377237745">Solana 网络</translation>
 <translation id="7141438739990875547">比特币网络</translation>
 <translation id="9055546041146396417">如果这个站点出现故障，请尝试关闭 Shields。</translation>
 <translation id="7898672232170410330">拦截元素</translation>
-<translation id="9064628362799094520">销毁网站的数据</translation>
-<translation id="8949611615512336262">自动销毁：<ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">立即销毁网站数据</translation>
-<translation id="6795622376590884449">自动销毁</translation>
+<translation id="7205939464631857223">清除所有已屏蔽的元素</translation>
 <translation id="7961015016161918242">一律不</translation>
 <translation id="3200744626782631683">浏览数据绝不会被自动销毁</translation>
 <translation id="1991004083507807299">当网站标签页关闭时</translation>
@@ -447,23 +477,11 @@
 <translation id="2997451887458851244">更新“自动粉碎”功能，并调整要粉碎的数据</translation>
 <translation id="363903976200491771">自动清除浏览数据</translation>
 <translation id="1028873002018537235">清除浏览历史记录</translation>
-<translation id="1209739344687072997">报告损坏的网站</translation>
-<translation id="8510478288840333677">让 Brave 的开发人员知道此网站无法与 Shields 一起正常使用：</translation>
-<translation id="1653405824851871276">感谢您帮助我们改善 Brave。本报告仅包含我们修复网站所需的信息。<ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">了解详情。</translation>
-<translation id="8740275226259417070">这是一个错误页面。不能作为网站故障报告。</translation>
 <translation id="721949491455392748">包括当前页面的截图</translation>
-<translation id="8459191579769999214">查看截图</translation>
 <translation id="6476216365964140603">其他详细信息（可选）</translation>
-<translation id="6145852496180774737">联系方式：（可选）</translation>
-<translation id="6367576083705149078">如果您提供联系信息，这些信息将会被储存起来，在日后的报告中使用。</translation>
-<translation id="7616645803364270729">电子邮箱、Twitter 等</translation>
-<translation id="5299848999918506028">谢谢！</translation>
-<translation id="76550953340008122">感谢您让 Brave 的开发人员知道此站点出了问题。我们会尽力解决问题！</translation>
 <translation id="3037432377946455872">您遇到的主要问题是什么？</translation>
 <translation id="8731661215617360873">选择一个选项</translation>
 <translation id="650318023204990401">高级控制</translation>
-<translation id="7205939464631857223">清除所有已拦截的元素</translation>
 <translation id="5370478469168390143">在线保存数据</translation>
 <translation id="1118508688433541158">利用 Brave 更快速的流量并能拦截广告</translation>
 <translation id="7427391215172269363">我每天都用 Brave 浏览网页，节省数据。</translation>
@@ -480,7 +498,6 @@
 <translation id="8903462729414407077">获取每周更新</translation>
 <translation id="7450323860390658083">知道你访问的站点中，哪些对用户隐私的侵犯最严重。\n\n只有你能看到这些隐私统计数据。没有个人数据或浏览历史会离开你的设备上的Brave浏览器。</translation>
 <translation id="6170159749517116894">打开隐私报告</translation>
-<translation id="1669047024429367828">可见性</translation>
 <translation id="5966707198760109579">周</translation>
 <translation id="8987927404178983737">月</translation>
 <translation id="4302754476737420523">3 个月</translation>
@@ -511,19 +528,29 @@
 <translation id="3980704343258720102">清除所有浏览数据</translation>
 <translation id="8089997572759938512">将您的隐私报告重置为零</translation>
 <translation id="2718046830255553131">隐私报告数据已清除。</translation>
-<translation id="8376263745431603066">启用“夜间模式”（实验性功能）</translation>
+<translation id="3623948252408240879">深色模式</translation>
+<translation id="1257950165130031194">强制网页内容使用深色模式</translation>
+<translation id="8710601165725654801">动态颜色</translation>
+<translation id="7865194971711852999">应用主题与壁纸颜色相匹配</translation>
 <translation id="1383876407941801731">搜索</translation>
 <translation id="6165508094623778733">了解详情</translation>
 <translation id="13296465911709339">您的文本已复制到剪贴板。</translation>
 <translation id="2735834606413553397">公共地址已复制到剪贴板。</translation>
 <translation id="2977461003134694205">隐私统计数据</translation>
+<translation id="5596627076506792578">更多选项</translation>
+<translation id="3679710115586761518">隐私报告</translation>
+<translation id="1339885674700561397">启动 Brave 回顾</translation>
+<translation id="8967142489858814610">隐藏隐私统计数据</translation>
+<translation id="2600529277811550000">您的盾牌回顾已准备就绪</translation>
+<translation id="8429031532928230614">Brave 一直在忙着为您拦截有害内容！<ph name="BEGIN_LINK"/>查看您的回顾<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">隐私政策</translation>
 <translation id="5705882733397021510">返回</translation>
+<translation id="8450375131309292971">下拉刷新</translation>
+<translation id="880475987868032564">启用下拉刷新手势。从页面顶部向下滑动将刷新页面。</translation>
 <translation id="7889432931837317731">可能时自动打开</translation>
 <translation id="1029304566263314007">显示下载进度通知</translation>
 <translation id="2977501775944575564">同步下载</translation>
 <translation id="6224180438946945617">启用同步下载，加快下载速度</translation>
-<translation id="8967385052772844086">查看完整的隐私报告</translation>
 <translation id="3479552764303398839">以后再说</translation>
 <translation id="7138272885617540195">允许在 Brave 之外的应用程序中打开应用程序链接</translation>
 <translation id="4954512758656527938">默认以太坊钱包</translation>
@@ -535,7 +562,6 @@
 <translation id="1822560017823072927">默认公共和私人接口</translation>
 <translation id="5825943197137337319">仅限默认公共接口</translation>
 <translation id="1689062823386843231">禁用无代理的 UDP</translation>
-<translation id="1483493594462132177">发送</translation>
 <translation id="538450413584738399">交换</translation>
 <translation id="4556086616242530072">浏览器本地化。\n自我监护\n和多链。</translation>
 <translation id="7909462264772842773">掌控你的加密货币和 NFT。Brave Wallet 支持以太坊、EVM 链、Solana、Filecoin 等。</translation>
@@ -611,7 +637,6 @@
 <translation id="569068482611873351">导入...</translation>
 <translation id="4522570452068850558">详细信息</translation>
 <translation id="3114681061018999547">正在保护</translation>
-<translation id="3784455785234192852">锁定</translation>
 <translation id="4412698727486357573">帮助中心</translation>
 <translation id="8239147115686034860">自动锁定 Brave 钱包</translation>
 <translation id="414639769490080648">自动锁定 Brave 钱包前等待的分钟数</translation>
@@ -723,6 +748,8 @@
 <translation id="1634828734222219955">总量</translation>
 <translation id="7995708795274219641">数量 + Gas</translation>
 <translation id="2186011161688824046">金额 + 费用</translation>
+<translation id="1118876217803190221">余额不足</translation>
+<translation id="275990379543116961">gas 资金不足</translation>
 <translation id="1950052789869821983">交易</translation>
 <translation id="2304783958703511257">高级设置</translation>
 <translation id="4220062530885628403">随机数</translation>
@@ -731,7 +758,7 @@
 <translation id="4979796155378508955">如果自定义 nonce 值不连续或有其他错误，则交易可能不会传播到网络。</translation>
 <translation id="750843150060816463">Gas 价格 (Gwei)</translation>
 <translation id="1426320910664514906">Gas Limit</translation>
-<translation id="6389441740143786465">禁用分享库</translation>
+<translation id="1784950057929740513">共享中心</translation>
 <translation id="473775607612524610">更新</translation>
 <translation id="479795390141144417">账户更新失败。</translation>
 <translation id="8084782383392198011">账户名不能为空。</translation>
@@ -787,13 +814,9 @@
 <translation id="2156993118928861787">无效地址</translation>
 <translation id="7791543448312431591">添加</translation>
 <translation id="6889920539620318793">设为活动</translation>
-<translation id="2653659639078652383">提交</translation>
 <translation id="4945690646623486292">选择网络</translation>
 <translation id="8006088103295786154">存取 Brave 钱包</translation>
 <translation id="5308380583665731573">连接</translation>
-<translation id="8030169304546394654">已断开连接</translation>
-<translation id="3423275441470187644">信任</translation>
-<translation id="2391762656119864333">撤消</translation>
 <translation id="3432029672560911238">用户帐户</translation>
 <translation id="5753378322046059140">切换帐号</translation>
 <translation id="3897092660631435901">菜单</translation>
@@ -807,10 +830,19 @@
 <translation id="1060221736464994328">允许此站点切换网络？</translation>
 <translation id="2478788592457735063">这将把网络切换到先前添加的网络。</translation>
 <translation id="8756686998207163764">切换网络</translation>
+<translation id="8905793906896555159">启用标签页组</translation>
+<translation id="6735749683447943955">停用标签页组?</translation>
+<translation id="4616687974503500682">所有现有的组都将被删除,这些组中的标签页将成为您浏览器窗口中打开的、未分组的标签页。您确定要继续吗?</translation>
+<translation id="4394049700291259645">停用</translation>
+<translation id="3859027502409073633">显示已同步的标签页组</translation>
+<translation id="7632160823264702523">标签页组栏</translation>
+<translation id="2477807195394450274">显示底部栏以便快速访问当前打开的标签页组中的标签页</translation>
+<translation id="8374720587111523381">在当前标签页组中打开链接</translation>
 <translation id="5324095733417835490">仅打开当前标签页组中的链接</translation>
-<translation id="2620277345862119868">自动打开当前标签页组中的所有链接</translation>
+<translation id="1227658541937938697">自动打开当前标签页组中的所有链接</translation>
 <translation id="5242300593039211344">锁定钱包</translation>
 <translation id="1108298724135935307">连接的站点</translation>
+<translation id="8428213095426709021">设置</translation>
 <translation id="4255623233927788178">在区块浏览器器上查看</translation>
 <translation id="8274201358637112807">此页面想与 Brave 互动</translation>
 <translation id="3355936511340229503">连接出错</translation>
@@ -828,9 +860,6 @@
 <translation id="4305817255990598646">切换</translation>
 <translation id="4804818685124855865">断开连接</translation>
 <translation id="8009571545960303544">正在请求你的签名</translation>
-<translation id="3484981968509595506">DApp 正在请求提供你的公共加密密钥</translation>
-<translation id="2300240008330189182"><ph name="URL"/>正在请求您的钱包的公共加密密钥。如果您同意，本站点就能编写要发送给您的加密消息。</translation>
-<translation id="3340247553212049934">提供</translation>
 <translation id="1982257600591932657">网络名称</translation>
 <translation id="5052727830821470769">网络 URL</translation>
 <translation id="4822132585477111396">链 ID</translation>
@@ -838,9 +867,6 @@
 <translation id="7982789257301363584">网络</translation>
 <translation id="6936860995365507185">将允许该网络在 Brave 钱包中使用。<ph name="CLICK_START"/>了解更多<ph name="CLICK_END"/>。</translation>
 <translation id="4717431746210146708">允许此站点添加一个网络？</translation>
-<translation id="4857321293515555666">此 DApp 想阅读此消息以完成您的请求。</translation>
-<translation id="714506544401754321">解密信息</translation>
-<translation id="5039804452771397117">允许</translation>
 <translation id="3378339846292573874">添加建议的代币</translation>
 <translation id="2322227405137827074">要导入此代币吗？</translation>
 <translation id="1324417023773393937">Brave 的浏览器</translation>
@@ -852,7 +878,6 @@
 <translation id="6458565248779152483">禁用 Brave VPN</translation>
 <translation id="9080536793704001825">暂停 15 分钟</translation>
 <translation id="803706420145725977">暂停 1 小时</translation>
-<translation id="4394049700291259645">停用</translation>
 <translation id="7733890291091968191">显示 Web3 通知</translation>
 <translation id="1371627247679035769">\n\n\n\n#### Brave 不会追踪您或了解您如何使用我们的应用程序，因此我们不知道您是如何设置 VPN 的。请分享有关您遇到的问题的信息，我们会尽最大努力尽快解决。####\n\n</translation>
 <translation id="3367162038532116157">\n\nVPN 主机名称\n <ph name="VALUE"/></translation>
@@ -915,6 +940,7 @@
 <translation id="616021855350068202">初始化铸币厂</translation>
 <translation id="4377316227435786423">初始化账户</translation>
 <translation id="7474306790151660826">初始化多重签名</translation>
+<translation id="2391762656119864333">撤消</translation>
 <translation id="363258595406850968">设定权限</translation>
 <translation id="2091563464450586155">铸造为</translation>
 <translation id="1252941298291625577">销毁</translation>
@@ -947,7 +973,7 @@
 <translation id="7751715172931488388">添加小部件</translation>
 <translation id="7285167584112910782">Brave 快捷搜索</translation>
 <translation id="2326703104633309781">使用 Brave 翻译</translation>
-<translation id="5802752138057422257">检测到非 ASCII 字符！</translation>
+<translation id="6980520267116175375">检测到意外字符</translation>
 <translation id="442709594176931966">查看原始消息</translation>
 <translation id="2239252396088484499">查看以 ASCII 编码编写的消息</translation>
 <translation id="4530494379350999373">来源</translation>
@@ -965,6 +991,7 @@
 <translation id="6365389672683343144">您的 Brave VPN 订阅可以保护多达 5 个设备，涵盖 Android, iOS 和桌面。只需将您的 Google Play 订阅连接到您的 Brave 账户即可使用。</translation>
 <translation id="6610899852831463073">无法启用安全浏览</translation>
 <translation id="7954263306665462056">您的裝置已停用安全浏览。想要启用，请确保 Google Play 服务已按照且保持最新版本。</translation>
+<translation id="6417420737057016607">Brave广告</translation>
 <translation id="7748944510530490017">主要网络</translation>
 <translation id="2781668117338732220">次要网络</translation>
 <translation id="282560918037172384">测试网络</translation>
@@ -991,6 +1018,13 @@
 <translation id="7530313002494358590">启用或禁用 Brave 功能需要重新启动浏览器才能应用更改。请在 Brave Origin 完成更新后点击<ph name="BEGIN_BOLD"/>立即重启<ph name="END_BOLD"/>。</translation>
 <translation id="1028940738207645746">确定要将所有设置重置为默认值吗?</translation>
 <translation id="5939518447894949180">重置</translation>
+<translation id="3222790865318305905">已达到激活上限</translation>
+<translation id="3787857711016546034">为防止欺诈，Origin 激活次数受到限制。但您随时可以请求更多激活次数，以便在更多设备上使用您的 Origin 许可证。只需点击“请求更多激活次数”选项，或 <ph name="CONTACT_SUPPORT"/> 寻求帮助。</translation>
+<translation id="6760819753412779585">联系支持</translation>
+<translation id="571697836019670200">请求更多激活次数</translation>
+<translation id="9019545131475425538">处理中……</translation>
+<translation id="7242700630179071243">准备激活</translation>
+<translation id="5463918917265356202">Brave Origin 现已在此设备上激活。要开始使用此功能，您需要重启浏览器。您想现在重启吗？</translation>
 <translation id="8554205386170195281">购买</translation>
 <translation id="8613144770663526433">用 Brave Wallet 登录</translation>
 <translation id="3696514931437952995">你正在登录<ph name="ORIGIN"/>。Brave 钱包将与<ph name="ORIGIN"/>共享钱包地址。</translation>
@@ -1090,7 +1124,7 @@ Leo AI 的所有对话。此操作无法撤销。</translation>
 <translation id="6393423486818299209">使用你当前的服务提供商或维基媒体 DNS</translation>
 <translation id="3401384982562827787">使用你当前的服务提供商或 Cloudflare</translation>
 <translation id="8812367543786936496">如果你当前的服务提供商不安全，Brave 会使用安全的替代 DNS 提供商</translation>
-<translation id="1381108437654541567">启用多个窗口</translation>
+<translation id="750538469281113679">多个窗口</translation>
 <translation id="6167344249617630304">同时打开最多 5 个窗口，并将标签页从一个窗口移至另一个窗口</translation>
 <translation id="1063948063403254568">检测到多个窗口</translation>
 <translation id="4661882208707630158">请将标签页合并至另一个 Brave 窗口，或关闭其他 Brave 窗口，然后停用多个窗口功能。</translation>
@@ -1111,12 +1145,18 @@ Leo AI 的所有对话。此操作无法撤销。</translation>
 <translation id="1336494649091412226">确定要退出 Brave 吗？</translation>
 <translation id="6061635824229591714">要销毁网站数据吗？</translation>
 <translation id="1265051174491933207">销毁操作将关闭所有“<ph name="SITE_NAME"/>”标签页，并删除所有网站数据。此操作无法撤销。</translation>
-<translation id="5528772406060281700">销毁网站数据</translation>
+<translation id="6723018374385654082">扩展程序在内部页面上不可用</translation>
+<translation id="7139930474949607640">已安装的扩展程序</translation>
+<translation id="5734827796031203983">扩展程序设置</translation>
+<translation id="4477067049793511066">扩展程序设置</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/>无法在此页面上运行</translation>
+<translation id="2695943520968279338">发现扩展程序</translation>
+<translation id="5600670687554041027">扩展程序支持仍处于实验阶段。部分扩展程序并非为移动设备打造，因此可能无法按预期运行。</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/>的更多选项</translation>
+<translation id="4350065043422286972">已固定</translation>
 <translation id="4426990318287827331">销毁数据</translation>
 <translation id="7942415993090181327">聊天记录</translation>
 <translation id="6859935199732075666">显示安全浏览时出错</translation>
-<translation id="2735247450315842119">允许在无痕标签页中截图</translation>
-<translation id="8420414929552321089">如果允许，在打开多个应用程序时，无痕标签页也将可见。</translation>
 <translation id="7956713633345437162">移动书签</translation>
 <translation id="7984508421152399880">立即购买</translation>
 <translation id="6261139507111008244">支持我们的使命 &amp; 开源工作</translation>

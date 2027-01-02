@@ -4,16 +4,26 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: 'Skip the sidebar web panel when encoding pinned tabs'
+    add_after_line:
+      line: 'content::WebContents* web_contents = tab->GetContents();'
+      code: |2-
+            if (BraveShouldSkipPinnedTab(browser, web_contents)) {
+              continue;
+            }
+
   - description: 'Add handler to modify encoded pinned tab'
-    re_pattern: |-
-      (.+)(serialized_tabs.Append\(EncodeTab.*)
-    replace: |-
-      \1\2
-      \1BraveModifyEncodedPinnedTab(web_contents, serialized_tabs.back());
+    regex:
+      re_pattern: |-
+        (.+)(serialized_tabs.Append\(EncodeTab.*)
+      replace: |-
+        \1\2
+        \1BraveModifyEncodedPinnedTab(web_contents, serialized_tabs.back());
 
   - description: 'Add handler to modify decoded pinned tab'
-    re_pattern: |-
-      (.+)(results.push_back\(tab.value.*)
-    replace: |-
-      \1BraveModifyDecodedPinnedTab(serialized_tab, tab.value());
-      \1\2
+    regex:
+      re_pattern: |-
+        (.+)(results.push_back\(tab.value.*)
+      replace: |-
+        \1BraveModifyDecodedPinnedTab(serialized_tab, tab.value());
+        \1\2

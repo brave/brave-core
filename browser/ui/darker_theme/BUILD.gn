@@ -31,9 +31,10 @@ source_set("browser_tests") {
     ":darker_theme",
     "//base",
     "//base/test:test_support",
-    "//chrome/browser/ui",
+    "//brave/browser/ui",
     "//chrome/browser/ui/color:mixers",
-    "//chrome/test:test_support_ui",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/test/base:in_process_browser_test",
     "//content/test:test_support",
     "//testing/gtest",
   ]

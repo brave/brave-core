@@ -9,7 +9,7 @@ import { isCI } from './ciDetect.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 import * as Log from './log.ts'
-import util from './util.js'
+import util from './util.ts'
 
 // The .disable_auto_update file in the depot_tools directory, regardless of
 // its content, disables auto-updates. If a specific depot_tools reference is
@@ -17,10 +17,9 @@ import util from './util.js'
 // store the enforced reference. Note: The presence of this file also prevents
 // the auto-bootstrapping of CIPD (Chrome Infrastructure Package Deployment),
 // Python, and other dependencies.
-const disableAutoUpdateFilePath = path.join(
-  config.depotToolsDir,
-  '.disable_auto_update',
-)
+function disableAutoUpdateFilePath() {
+  return path.join(config.depotToolsDir, '.disable_auto_update')
+}
 
 function isDepotToolsRefValid(ref) {
   // Only support git revision enforcement, because tags and branches may
@@ -31,10 +30,10 @@ function isDepotToolsRefValid(ref) {
 // Reads the enforced depot_tools ref from .disable_auto_update file. If the
 // file does not exist or the ref is not valid, returns null.
 function readEnforcedDepotToolsRef() {
-  if (!fs.existsSync(disableAutoUpdateFilePath)) {
+  if (!fs.existsSync(disableAutoUpdateFilePath())) {
     return null
   }
-  const ref = fs.readFileSync(disableAutoUpdateFilePath, 'utf8').trim()
+  const ref = fs.readFileSync(disableAutoUpdateFilePath(), 'utf8').trim()
   return isDepotToolsRefValid(ref) ? ref : null
 }
 
@@ -42,9 +41,9 @@ function readEnforcedDepotToolsRef() {
 // falsy value, the file is removed.
 function writeEnforcedDepotToolsRef(ref) {
   if (ref) {
-    fs.writeFileSync(disableAutoUpdateFilePath, ref)
-  } else if (fs.existsSync(disableAutoUpdateFilePath)) {
-    fs.unlinkSync(disableAutoUpdateFilePath)
+    fs.writeFileSync(disableAutoUpdateFilePath(), ref)
+  } else if (fs.existsSync(disableAutoUpdateFilePath())) {
+    fs.unlinkSync(disableAutoUpdateFilePath())
   }
 }
 
@@ -67,6 +66,64 @@ function removeDepotTools() {
   if (fs.existsSync(config.depotToolsDir)) {
     fs.rmSync(config.depotToolsDir, { recursive: true })
   }
+}
+
+function defaultDepotToolsDir() {
+  return path.resolve(config.braveCoreDir, 'vendor', 'depot_tools')
+}
+
+function isDepotToolsRelocated() {
+  return (
+    path.relative(defaultDepotToolsDir(), path.resolve(config.depotToolsDir))
+    !== ''
+  )
+}
+
+// Creates a symlink (or junction on Windows) at brave/vendor/depot_tools
+// pointing to config.depotToolsDir when the depot_tools path is overridden.
+function ensureDepotToolsSymlink() {
+  if (!isDepotToolsRelocated()) {
+    return
+  }
+
+  const defaultDir = defaultDepotToolsDir()
+  const depotToolsDir = path.resolve(config.depotToolsDir)
+
+  const stat = fs.lstatSync(defaultDir, { throwIfNoEntry: false })
+  if (stat) {
+    if (stat.isSymbolicLink()) {
+      const existingTarget = path.resolve(
+        path.dirname(defaultDir),
+        fs.readlinkSync(defaultDir),
+      )
+      if (path.relative(existingTarget, depotToolsDir) === '') {
+        return
+      }
+      fs.unlinkSync(defaultDir)
+    } else {
+      const rel = path.relative(defaultDir, depotToolsDir)
+      if (
+        rel !== '..'
+        && !rel.startsWith(`..${path.sep}`)
+        && !path.isAbsolute(rel)
+      ) {
+        Log.error(
+          `Overridden depot_tools path (${depotToolsDir}) cannot be inside `
+            + `${defaultDir}.`,
+        )
+        process.exit(1)
+      }
+      Log.status(
+        `Removing existing ${defaultDir} to link overridden `
+          + `depot_tools (${depotToolsDir}).`,
+      )
+      fs.rmSync(defaultDir, { recursive: true, force: true })
+    }
+  }
+
+  fs.mkdirSync(path.dirname(defaultDir), { recursive: true })
+  Log.status(`Linking ${defaultDir} -> ${depotToolsDir}`)
+  fs.symlinkSync(depotToolsDir, defaultDir, 'junction')
 }
 
 function installDepotTools(options = config.defaultOptions) {
@@ -93,6 +150,19 @@ function installDepotTools(options = config.defaultOptions) {
   )
 
   depotToolsGuard.run((wasInterrupted) => {
+    if (
+      !isDepotToolsRelocated()
+      && fs
+        .lstatSync(config.depotToolsDir, { throwIfNoEntry: false })
+        ?.isSymbolicLink()
+    ) {
+      Log.status(
+        `Removing symlink at ${config.depotToolsDir} because depot_tools path `
+          + 'is no longer overridden.',
+      )
+      fs.unlinkSync(config.depotToolsDir)
+    }
+
     // If we're modifying depot_tools reference, it's important to ensure a
     // clean checkout to re-bootstrap CIPD, Python and other dependencies.
     if (
@@ -113,6 +183,8 @@ function installDepotTools(options = config.defaultOptions) {
           ['clone', config.depotToolsRepo, config.depotToolsDir],
           options,
         )
+        // Bootstrap CIPD, Python and other dependencies.
+        bootstrapDepotTools(options)
       })
     }
 
@@ -128,7 +200,7 @@ function installDepotTools(options = config.defaultOptions) {
               config.depotToolsDir,
               enforcedDepotToolsRef,
             )
-            // Bootstrap CIPD, Python and other dependencies manually.
+            // Bootstrap CIPD, Python and other dependencies.
             bootstrapDepotTools(options)
           },
         )
@@ -136,13 +208,15 @@ function installDepotTools(options = config.defaultOptions) {
     }
 
     if (process.platform === 'win32' && isCI) {
-      // Bootstrap gsutil on Windows manually to fix random LockFile issues.
+      // Bootstrap gsutil on Windows to fix random LockFile issues.
       util.run(path.join(config.depotToolsDir, 'gsutil.py.bat'), [], {
         ...options,
         stdio: 'pipe',
       })
     }
   })
+
+  ensureDepotToolsSymlink()
 }
 
 // Opt-out of chromium build telemetry. See for details:

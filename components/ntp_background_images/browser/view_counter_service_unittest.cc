@@ -8,9 +8,12 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "base/files/file_path.h"
+#include "base/files/file_util.h"
+#include "base/files/scoped_temp_dir.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/test/bind.h"
@@ -20,27 +23,34 @@
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "brave/components/brave_ads/core/browser/service/test/ads_service_mock.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_registry.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "brave/components/brave_rewards/core/pref_registry.h"
 #include "brave/components/ntp_background_images/browser/features.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_data.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
-#include "brave/components/ntp_background_images/browser/ntp_sponsored_images_data.h"
+#include "brave/components/ntp_background_images/browser/ntp_background_images_service_waiter.h"
+#include "brave/components/ntp_background_images/browser/sponsored_content/new_tab_takeover/ntp_sponsored_content_data.h"
 #include "brave/components/ntp_background_images/browser/test/fake_ntp_background_images_service.h"
 #include "brave/components/ntp_background_images/browser/url_constants.h"
 #include "brave/components/ntp_background_images/browser/view_counter_model.h"
 #include "brave/components/ntp_background_images/buildflags/buildflags.h"
 #include "brave/components/ntp_background_images/common/pref_names.h"
 #include "brave/components/ntp_background_images/common/view_counter_pref_registry.h"
+#include "brave/components/sponsored_content/test/fake_sponsored_content_service.h"
 #include "build/build_config.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "components/prefs/testing_pref_service.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 #if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 #include "brave/components/ntp_background_images/browser/brave_ntp_custom_background_service.h"
+#include "brave/components/ntp_background_images/browser/wallpapers/ntp_custom_background_delegate.h"
+#include "brave/components/ntp_background_images/browser/wallpapers/test/fake_ntp_custom_background_delegate.h"
 #endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 
 namespace ntp_background_images {
@@ -137,63 +147,11 @@ brave_ads::mojom::NewTabPageAdInfoPtr BuildNewTabPageAd() {
   return mojom_ad;
 }
 
-int GetInitialCountToBrandedWallpaper() {
-  return features::kInitialCountToBrandedWallpaper.Get() - 1;
+int GetInitialCountToNewTabTakeoverWallpaper() {
+  return features::kInitialCountToNewTabTakeoverWallpaper.Get() - 1;
 }
 
 }  // namespace
-
-#if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
-class BraveNTPCustomBackgroundServiceDelegateMock
-    : public BraveNTPCustomBackgroundService::Delegate {
- public:
-  BraveNTPCustomBackgroundServiceDelegateMock() = default;
-
-  ~BraveNTPCustomBackgroundServiceDelegateMock() override = default;
-
-  void EnableCustomImageBackground() {
-    is_custom_image_background_enabled_ = true;
-  }
-
-  void DisableCustomImageBackground() {
-    is_custom_image_background_enabled_ = false;
-  }
-
-  void EnableColorBackground() { is_color_background_enabled_ = true; }
-
-  void DisableColorBackground() { is_color_background_enabled_ = false; }
-
-  // Delegate:
-  bool IsCustomImageBackgroundEnabled() const override {
-    return is_custom_image_background_enabled_;
-  }
-
-  base::FilePath GetCustomBackgroundImageLocalFilePath(
-      const GURL& /*url*/) const override {
-    return {};
-  }
-
-  GURL GetCustomBackgroundImageURL() const override {
-    return GURL(std::string(kCustomWallpaperURL) + "foo.jpg");
-  }
-
-  bool IsColorBackgroundEnabled() const override {
-    return is_color_background_enabled_;
-  }
-
-  std::string GetColor() const override { return "#ff0000"; }
-
-  bool ShouldUseRandomValue() const override { return false; }
-
-  bool HasPreferredBraveBackground() const override { return false; }
-
-  base::DictValue GetPreferredBraveBackground() const override { return {}; }
-
- private:
-  bool is_custom_image_background_enabled_ = false;
-  bool is_color_background_enabled_ = false;
-};
-#endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 
 class ViewCounterServiceTest : public testing::Test {
  public:
@@ -203,6 +161,7 @@ class ViewCounterServiceTest : public testing::Test {
 
   void SetUp() override {
     brave_rewards::RegisterProfilePrefs(prefs_.registry());
+    brave_ads::RegisterProfilePrefs(prefs_.registry());
     RegisterProfilePrefs(prefs_.registry());
     HostContentSettingsMap::RegisterProfilePrefs(prefs_.registry());
 
@@ -212,19 +171,19 @@ class ViewCounterServiceTest : public testing::Test {
         &prefs_, /* is_off_the_record=*/false, /*store_last_modified=*/false,
         /*restore_session=*/false, /*should_record_metrics=*/false);
 
+    sponsored_content_service_ = std::make_unique<
+        sponsored_content::test::FakeSponsoredContentService>();
     background_images_service_ =
         std::make_unique<FakeNTPBackgroundImagesService>(
-            /*variations_service=*/nullptr,
-            /*component_updater_service=*/nullptr, &local_state_);
+            /*component_update_service=*/nullptr, *sponsored_content_service_);
 
 #if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
-    auto custom_background_service_delegate =
-        std::make_unique<BraveNTPCustomBackgroundServiceDelegateMock>();
-    custom_background_service_delegate_mock_ =
-        custom_background_service_delegate.get();
+    auto custom_background_delegate =
+        std::make_unique<test::FakeNTPCustomBackgroundDelegate>();
+    custom_background_delegate_ = custom_background_delegate.get();
     custom_background_service_ =
         std::make_unique<BraveNTPCustomBackgroundService>(
-            std::move(custom_background_service_delegate));
+            std::move(custom_background_delegate));
 #endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 
     ON_CALL(ads_service_mock_, IsInitialized)
@@ -239,6 +198,12 @@ class ViewCounterServiceTest : public testing::Test {
     view_counter_service_->OnDidInitializeAdsService();
   }
 
+  void SimulateAdsServiceDataCleared() {
+    view_counter_service_->OnDidClearAdsServiceData();
+  }
+
+  void SimulateShutdown() { view_counter_service_->Shutdown(); }
+
   void CreateViewCounterService() {
     BraveNTPCustomBackgroundService* custom_background_service = nullptr;
 #if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
@@ -250,15 +215,14 @@ class ViewCounterServiceTest : public testing::Test {
         /*is_supported_locale=*/true);
   }
 
-  void SetSponsoredImagesVisibility(bool should_show) {
-    prefs_.SetBoolean(prefs::kNewTabPageShowSponsoredImagesBackgroundImage,
-                      should_show);
+  void SetNewTabTakeoverVisibility(bool should_show) {
+    prefs_.SetBoolean(brave_ads::prefs::kSponsoredEnabled, should_show);
   }
 
-  void MockSponsoredImagesData(WallpaperType wallpaper_type) {
-    auto images_data = std::make_unique<NTPSponsoredImagesData>();
+  void InstallNewTabTakeover(WallpaperType wallpaper_type) {
+    auto sponsored_content_data = std::make_unique<NTPSponsoredContentData>();
 
-    images_data->url_prefix = "chrome://branded-wallpaper/";
+    sponsored_content_data->url_prefix = "chrome://branded-wallpaper/";
 
     Logo logo;
     logo.company_name = kCompanyName;
@@ -267,7 +231,7 @@ class ViewCounterServiceTest : public testing::Test {
     logo.destination_url = kTargetUrl;
 
     Campaign campaign;
-    campaign.campaign_id = kCampaignId;
+    campaign.id = kCampaignId;
     campaign.creatives = {{wallpaper_type,
                            base::FilePath(FILE_PATH_LITERAL("wallpaper1.jpg")),
                            {3988, 2049},
@@ -283,17 +247,38 @@ class ViewCounterServiceTest : public testing::Test {
                            {0, 0},
                            logo,
                            "1744602b-253b-47b2-909b-f9b248a6b681"}};
-    images_data->campaigns.push_back(campaign);
+    sponsored_content_data->campaigns.push_back(campaign);
 
-    background_images_service_->sponsored_images_data_ = std::move(images_data);
+    background_images_service_->sponsored_content_data_ =
+        std::move(sponsored_content_data);
   }
 
-  void MockMalformedSponsoredImagesData() {
-    background_images_service_->OnGetSponsoredComponentJsonData(
-        "MALFORMED JSON");
+  void SimulateSponsoredContentData(std::string_view json) {
+    // Sponsored content only loads once something has subscribed to it.
+    background_images_service_->RegisterSponsoredImagesComponent();
+
+    // Filtering campaigns checks referenced creative files exist on disk, so
+    // `json`'s referenced files must exist here too.
+    CHECK(installed_dir_.IsValid() || installed_dir_.CreateUniqueTempDir());
+    for (const char* relative_path :
+         {"30244a36-561a-48f0-8d7a-780e9035c57a/background-1.jpg",
+          "30244a36-561a-48f0-8d7a-780e9035c57a/button-1.png",
+          "39d78863-327d-4b64-9952-cd0e5e330eb6/index.html"}) {
+      const base::FilePath file_path =
+          installed_dir_.GetPath().AppendASCII(relative_path);
+      CHECK(base::CreateDirectory(file_path.DirName()));
+      CHECK(base::WriteFile(file_path, ""));
+    }
+
+    // Filtering campaigns checks referenced creative files on disk, so it
+    // runs on the `ThreadPool`; wait for it to reply.
+    NTPBackgroundImagesServiceWaiter waiter(*background_images_service_);
+    sponsored_content_service_->NotifySponsoredNewTabTakeoverContent(
+        installed_dir_.GetPath(), base::test::ParseJsonDict(json));
+    waiter.WaitForOnSponsoredContentDidUpdate();
   }
 
-  void MockBackgroundImagesData() {
+  void InstallBackgroundImagesData() {
     auto images_data = std::make_unique<NTPBackgroundImagesData>();
     images_data->backgrounds = {
         {base::FilePath(FILE_PATH_LITERAL("wallpaper1.jpg")), "Brave",
@@ -303,7 +288,7 @@ class ViewCounterServiceTest : public testing::Test {
         std::move(images_data);
   }
 
-  void MockMalformedBackgroundImagesData() {
+  void SimulateMalformedBackgroundImagesData() {
     background_images_service_->OnGetComponentJsonData("MALFORMED JSON");
   }
 
@@ -312,46 +297,47 @@ class ViewCounterServiceTest : public testing::Test {
   }
 
   std::optional<base::DictValue> GetCurrentWallpaperForDisplay(
-      bool allow_sponsored_image) {
+      bool allow_sponsored_content) {
     std::optional<base::DictValue> result;
     view_counter_service_->GetCurrentWallpaperForDisplay(
         base::BindLambdaForTesting(
             [&result](std::optional<base::DictValue> dict) {
               result = std::move(dict);
             }),
-        allow_sponsored_image);
+        allow_sponsored_content);
     return result;
   }
 
-  std::optional<base::DictValue> GetCurrentBrandedWallpaper() {
-    base::test::TestFuture<std::optional<base::DictValue>> future;
-    view_counter_service_->GetCurrentBrandedWallpaper(future.GetCallback());
-    return future.Take();
+  std::optional<base::DictValue> GetNewTabTakeoverWallpaper() {
+    base::test::TestFuture<std::optional<base::DictValue>> test_future;
+    view_counter_service_->GetNewTabTakeoverWallpaper(
+        test_future.GetCallback());
+    return test_future.Take();
   }
 
-  void MockBackgroundImagesService() {
-    SetSponsoredImagesVisibility(true);
-    MockSponsoredImagesData(WallpaperType::kImage);
-    EXPECT_TRUE(view_counter_service_->CanShowSponsoredImages());
+  void EnableSponsoredAndBackgroundImages() {
+    SetNewTabTakeoverVisibility(true);
+    InstallNewTabTakeover(WallpaperType::kStaticNewTabTakeover);
+    EXPECT_TRUE(view_counter_service_->CanShowNewTabTakeover());
 
     SetBackgroundImagesVisibility(true);
-    MockBackgroundImagesData();
+    InstallBackgroundImagesData();
     EXPECT_TRUE(view_counter_service_->CanShowBackgroundImages());
   }
 
   std::optional<base::DictValue>
   CycleThroughPageViewsAndMaybeGetNewTabTakeoverWallpaper() {
     // Loading initial count times.
-    for (int i = 0; i < GetInitialCountToBrandedWallpaper(); ++i) {
+    for (int i = 0; i < GetInitialCountToNewTabTakeoverWallpaper(); ++i) {
       const auto wallpaper =
-          GetCurrentWallpaperForDisplay(/*allow_sponsored_image=*/true);
-      EXPECT_TRUE(wallpaper);
-      EXPECT_TRUE(wallpaper->FindBool(kIsBackgroundKey));
+          GetCurrentWallpaperForDisplay(/*allow_sponsored_content=*/true);
+      EXPECT_THAT(wallpaper, testing::Optional(base::test::DictionaryHasValue(
+                                 kIsBackgroundKey, base::Value(true))));
 
       view_counter_service_->RegisterPageView();
     }
 
-    return GetCurrentWallpaperForDisplay(/*allow_sponsored_image=*/true);
+    return GetCurrentWallpaperForDisplay(/*allow_sponsored_content=*/true);
   }
 
   void VerifyDoNotGetNewTabTakeoverWallpaperExpectation() {
@@ -375,14 +361,18 @@ class ViewCounterServiceTest : public testing::Test {
   TestingPrefServiceSimple local_state_;
   sync_preferences::TestingPrefServiceSyncable prefs_;
 
+  base::ScopedTempDir installed_dir_;
+
   scoped_refptr<HostContentSettingsMap> host_content_settings_map_;
 
+  std::unique_ptr<sponsored_content::test::FakeSponsoredContentService>
+      sponsored_content_service_;
   std::unique_ptr<FakeNTPBackgroundImagesService> background_images_service_;
 
 #if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
   std::unique_ptr<BraveNTPCustomBackgroundService> custom_background_service_;
-  raw_ptr<BraveNTPCustomBackgroundServiceDelegateMock>
-      custom_background_service_delegate_mock_ = nullptr;
+  raw_ptr<test::FakeNTPCustomBackgroundDelegate>
+      custom_background_delegate_ = nullptr;
 #endif  // BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
 
   brave_ads::AdsServiceMock ads_service_mock_;
@@ -391,31 +381,37 @@ class ViewCounterServiceTest : public testing::Test {
   base::HistogramTester histogram_tester_;
 };
 
-TEST_F(ViewCounterServiceTest, CanShowSponsoredImages) {
-  SetSponsoredImagesVisibility(true);
-  MockSponsoredImagesData(WallpaperType::kImage);
-  EXPECT_TRUE(view_counter_service_->CanShowSponsoredImages());
+TEST_F(ViewCounterServiceTest, CanShowNewTabTakeover) {
+  SetNewTabTakeoverVisibility(true);
+  InstallNewTabTakeover(WallpaperType::kStaticNewTabTakeover);
+  EXPECT_TRUE(view_counter_service_->CanShowNewTabTakeover());
 }
 
-TEST_F(ViewCounterServiceTest, CannotShowSponsoredImagesIfOptedOut) {
-  SetSponsoredImagesVisibility(false);
-  MockSponsoredImagesData(WallpaperType::kImage);
-  EXPECT_FALSE(view_counter_service_->CanShowSponsoredImages());
+TEST_F(ViewCounterServiceTest, CannotShowSponsoredContentIfOptedOut) {
+  SetNewTabTakeoverVisibility(false);
+  InstallNewTabTakeover(WallpaperType::kStaticNewTabTakeover);
+  EXPECT_FALSE(view_counter_service_->CanShowNewTabTakeover());
 }
 
-TEST_F(ViewCounterServiceTest, CannotShowSponsoredImagesIfUninitialized) {
-  EXPECT_FALSE(view_counter_service_->CanShowSponsoredImages());
+TEST_F(ViewCounterServiceTest, CannotShowSponsoredContentIfUninitialized) {
+  EXPECT_FALSE(view_counter_service_->CanShowNewTabTakeover());
 }
 
-TEST_F(ViewCounterServiceTest, CannotShowSponsoredImagesIfMalformed) {
-  SetSponsoredImagesVisibility(true);
-  MockMalformedSponsoredImagesData();
-  EXPECT_FALSE(view_counter_service_->CanShowSponsoredImages());
+TEST_F(ViewCounterServiceTest, CannotShowSponsoredContentIfMalformed) {
+  SetNewTabTakeoverVisibility(true);
+  background_images_service_->RegisterSponsoredImagesComponent();
+  ASSERT_TRUE(installed_dir_.CreateUniqueTempDir());
+
+  // `std::nullopt` simulates a missing or unreadable `campaigns.json`.
+  sponsored_content_service_->NotifySponsoredNewTabTakeoverContent(
+      installed_dir_.GetPath(), std::nullopt);
+
+  EXPECT_FALSE(view_counter_service_->CanShowNewTabTakeover());
 }
 
 TEST_F(ViewCounterServiceTest, CanShowBackgroundImages) {
   SetBackgroundImagesVisibility(true);
-  MockBackgroundImagesData();
+  InstallBackgroundImagesData();
   EXPECT_TRUE(view_counter_service_->CanShowBackgroundImages());
 }
 
@@ -429,19 +425,19 @@ TEST_F(ViewCounterServiceTest, CannotShowBackgroundImagesIfUninitialized) {
 
 TEST_F(ViewCounterServiceTest, CannotShowBackgroundImagesIfMalformed) {
   SetBackgroundImagesVisibility(true);
-  MockMalformedBackgroundImagesData();
+  SimulateMalformedBackgroundImagesData();
   EXPECT_FALSE(view_counter_service_->CanShowBackgroundImages());
 }
 
 TEST_F(ViewCounterServiceTest, ActiveOptedInWithNTPBackgoundOption) {
   SetBackgroundImagesVisibility(false);
-  MockSponsoredImagesData(WallpaperType::kImage);
-  EXPECT_FALSE(view_counter_service_->CanShowSponsoredImages());
+  InstallNewTabTakeover(WallpaperType::kStaticNewTabTakeover);
+  EXPECT_FALSE(view_counter_service_->CanShowNewTabTakeover());
 }
 
 TEST_F(ViewCounterServiceTest, CannotShowBackgroundImagesIfOptedOut) {
   SetBackgroundImagesVisibility(false);
-  MockBackgroundImagesData();
+  InstallBackgroundImagesData();
 
 #if BUILDFLAG(IS_ANDROID)
   // On android, |kNewTabPageShowBackgroundImage| prefs is not used for
@@ -454,34 +450,60 @@ TEST_F(ViewCounterServiceTest, CannotShowBackgroundImagesIfOptedOut) {
 
 // New tab takeover wallpaper is active if one of them is available.
 TEST_F(ViewCounterServiceTest, IsActiveOptedIn) {
-  SetSponsoredImagesVisibility(true);
-  MockSponsoredImagesData(WallpaperType::kImage);
-  EXPECT_TRUE(view_counter_service_->CanShowSponsoredImages());
+  SetNewTabTakeoverVisibility(true);
+  InstallNewTabTakeover(WallpaperType::kStaticNewTabTakeover);
+  EXPECT_TRUE(view_counter_service_->CanShowNewTabTakeover());
 }
 
 TEST_F(ViewCounterServiceTest, PrefsWithModelTest) {
-  EXPECT_EQ(view_counter_service_->model_.show_branded_wallpaper_,
-            features::kInitialCountToBrandedWallpaper.Get() - 1);
-  EXPECT_TRUE(view_counter_service_->model_.show_wallpaper_);
-  EXPECT_TRUE(view_counter_service_->model_.show_branded_wallpaper_);
+  SetNewTabTakeoverVisibility(true);
+  InstallBackgroundImagesData();
+  // Notifies the service, which refreshes its model from the prefs and data.
+  SimulateSponsoredContentData(kSponsoredImageCampaignsJson);
 
-  SetSponsoredImagesVisibility(false);
-  EXPECT_FALSE(view_counter_service_->model_.show_branded_wallpaper_);
+  EXPECT_CALL(ads_service_mock_, MaybeServeNewTabPageAd).Times(0);
+  for (int i = 0; i < GetInitialCountToNewTabTakeoverWallpaper(); ++i) {
+    EXPECT_THAT(GetCurrentWallpaperForDisplay(/*allow_sponsored_content=*/true),
+                testing::Optional(base::test::DictionaryHasValue(
+                    kIsBackgroundKey, base::Value(true))));
+    view_counter_service_->RegisterPageView();
+  }
+  ASSERT_TRUE(testing::Mock::VerifyAndClearExpectations(&ads_service_mock_));
 
-  SetBackgroundImagesVisibility(false);
-  EXPECT_FALSE(view_counter_service_->model_.show_wallpaper_);
+  // Only the threshold page requests an ad. Without a fill it shows the
+  // background wallpaper.
+  EXPECT_CALL(ads_service_mock_, MaybeServeNewTabPageAd)
+      .WillOnce(base::test::RunOnceCallback<0>(
+          brave_ads::mojom::NewTabPageAdInfoPtr()));
+  EXPECT_THAT(GetCurrentWallpaperForDisplay(/*allow_sponsored_content=*/true),
+              testing::Optional(base::test::DictionaryHasValue(
+                  kIsBackgroundKey, base::Value(true))));
+  ASSERT_TRUE(testing::Mock::VerifyAndClearExpectations(&ads_service_mock_));
+
+  // Once opted out, only background wallpapers are shown.
+  SetNewTabTakeoverVisibility(false);
+  EXPECT_CALL(ads_service_mock_, MaybeServeNewTabPageAd).Times(0);
+  const int page_view_count =
+      features::kInitialCountToNewTabTakeoverWallpaper.Get() +
+      features::kCountToNewTabTakeoverWallpaper.Get();
+  for (int i = 0; i < page_view_count; ++i) {
+    view_counter_service_->RegisterPageView();
+    EXPECT_THAT(GetCurrentWallpaperForDisplay(/*allow_sponsored_content=*/true),
+                testing::Optional(base::test::DictionaryHasValue(
+                    kIsBackgroundKey, base::Value(true))));
+  }
 }
 
 TEST_F(ViewCounterServiceTest, ActiveInitiallyOptedIn) {
   // Sanity check that the default is still to be opted-in.
   // If this gets manually changed, then this test should be manually changed
   // too.
-  MockSponsoredImagesData(WallpaperType::kImage);
-  EXPECT_TRUE(view_counter_service_->CanShowSponsoredImages());
+  InstallNewTabTakeover(WallpaperType::kStaticNewTabTakeover);
+  EXPECT_TRUE(view_counter_service_->CanShowNewTabTakeover());
 }
 
 TEST_F(ViewCounterServiceTest, GetCurrentWallpaper) {
-  MockBackgroundImagesData();
+  InstallBackgroundImagesData();
   EXPECT_TRUE(view_counter_service_->CanShowBackgroundImages());
 
   EXPECT_EQ(base::test::ParseJsonDict(R"JSON(
@@ -497,7 +519,8 @@ TEST_F(ViewCounterServiceTest, GetCurrentWallpaper) {
             view_counter_service_->GetCurrentWallpaper());
 
 #if BUILDFLAG(ENABLE_CUSTOM_BACKGROUND)
-  custom_background_service_delegate_mock_->EnableCustomImageBackground();
+  custom_background_delegate_
+      ->set_is_custom_image_background_enabled(true);
   EXPECT_EQ(base::test::ParseJsonDict(R"JSON(
       {
         "isBackground": true,
@@ -507,7 +530,8 @@ TEST_F(ViewCounterServiceTest, GetCurrentWallpaper) {
       })JSON"),
             view_counter_service_->GetCurrentWallpaper());
 
-  custom_background_service_delegate_mock_->DisableCustomImageBackground();
+  custom_background_delegate_
+      ->set_is_custom_image_background_enabled(false);
   EXPECT_EQ(base::test::ParseJsonDict(R"JSON(
       {
         "author": "Brave",
@@ -520,7 +544,9 @@ TEST_F(ViewCounterServiceTest, GetCurrentWallpaper) {
       })JSON"),
             view_counter_service_->GetCurrentWallpaper());
 
-  custom_background_service_delegate_mock_->EnableColorBackground();
+  custom_background_delegate_->set_is_color_background_enabled(
+      true);
+  custom_background_delegate_->set_color("#ff0000");
   EXPECT_EQ(base::test::ParseJsonDict(R"JSON(
       {
         "isBackground": true,
@@ -540,14 +566,13 @@ TEST_F(
   host_content_settings_map_->SetDefaultContentSetting(
       ContentSettingsType::JAVASCRIPT, CONTENT_SETTING_ALLOW);
 
-  background_images_service_->OnGetSponsoredComponentJsonData(
-      kSponsoredRichMediaCampaignsJson);
-  ASSERT_TRUE(view_counter_service_->CanShowSponsoredImages());
+  SimulateSponsoredContentData(kSponsoredRichMediaCampaignsJson);
+  ASSERT_TRUE(view_counter_service_->CanShowNewTabTakeover());
 
   brave_ads::mojom::NewTabPageAdInfoPtr ad = BuildNewTabPageAd();
   EXPECT_CALL(ads_service_mock_, MaybeServeNewTabPageAd)
       .WillOnce(base::test::RunOnceCallback<0>(std::move(ad)));
-  EXPECT_TRUE(GetCurrentBrandedWallpaper());
+  EXPECT_TRUE(GetNewTabTakeoverWallpaper());
 }
 
 TEST_F(
@@ -558,12 +583,11 @@ TEST_F(
   host_content_settings_map_->SetDefaultContentSetting(
       ContentSettingsType::JAVASCRIPT, CONTENT_SETTING_BLOCK);
 
-  background_images_service_->OnGetSponsoredComponentJsonData(
-      kSponsoredRichMediaCampaignsJson);
-  ASSERT_FALSE(view_counter_service_->CanShowSponsoredImages());
+  SimulateSponsoredContentData(kSponsoredRichMediaCampaignsJson);
+  ASSERT_FALSE(view_counter_service_->CanShowNewTabTakeover());
 
   EXPECT_CALL(ads_service_mock_, MaybeServeNewTabPageAd).Times(0);
-  EXPECT_FALSE(GetCurrentBrandedWallpaper());
+  EXPECT_FALSE(GetNewTabTakeoverWallpaper());
 }
 
 TEST_F(ViewCounterServiceTest,
@@ -573,14 +597,13 @@ TEST_F(ViewCounterServiceTest,
   host_content_settings_map_->SetDefaultContentSetting(
       ContentSettingsType::JAVASCRIPT, CONTENT_SETTING_ALLOW);
 
-  background_images_service_->OnGetSponsoredComponentJsonData(
-      kSponsoredImageCampaignsJson);
-  ASSERT_TRUE(view_counter_service_->CanShowSponsoredImages());
+  SimulateSponsoredContentData(kSponsoredImageCampaignsJson);
+  ASSERT_TRUE(view_counter_service_->CanShowNewTabTakeover());
 
   brave_ads::mojom::NewTabPageAdInfoPtr ad = BuildNewTabPageAd();
   EXPECT_CALL(ads_service_mock_, MaybeServeNewTabPageAd)
       .WillOnce(base::test::RunOnceCallback<0>(std::move(ad)));
-  EXPECT_TRUE(GetCurrentBrandedWallpaper());
+  EXPECT_TRUE(GetNewTabTakeoverWallpaper());
 }
 
 TEST_F(ViewCounterServiceTest,
@@ -590,21 +613,20 @@ TEST_F(ViewCounterServiceTest,
   host_content_settings_map_->SetDefaultContentSetting(
       ContentSettingsType::JAVASCRIPT, CONTENT_SETTING_BLOCK);
 
-  background_images_service_->OnGetSponsoredComponentJsonData(
-      kSponsoredImageCampaignsJson);
-  ASSERT_TRUE(view_counter_service_->CanShowSponsoredImages());
+  SimulateSponsoredContentData(kSponsoredImageCampaignsJson);
+  ASSERT_TRUE(view_counter_service_->CanShowNewTabTakeover());
 
   brave_ads::mojom::NewTabPageAdInfoPtr ad = BuildNewTabPageAd();
   EXPECT_CALL(ads_service_mock_, MaybeServeNewTabPageAd)
       .WillOnce(base::test::RunOnceCallback<0>(std::move(ad)));
-  EXPECT_TRUE(GetCurrentBrandedWallpaper());
+  EXPECT_TRUE(GetNewTabTakeoverWallpaper());
 }
 
 TEST_F(ViewCounterServiceTest,
        DoNotGetNewTabTakeoverWallpaperForMissingCreativeInstanceId) {
   prefs_.SetBoolean(brave_rewards::prefs::kEnabled, true);
 
-  MockBackgroundImagesService();
+  EnableSponsoredAndBackgroundImages();
 
   brave_ads::mojom::NewTabPageAdInfoPtr ad = BuildNewTabPageAd();
   ad->creative_instance_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx";
@@ -665,6 +687,40 @@ TEST_F(ViewCounterServiceTest,
   SimulateAdsServiceInitialized();
   EXPECT_EQ(1U, background_images_service_
                     ->register_sponsored_images_component_call_count());
+}
+
+TEST_F(ViewCounterServiceTest,
+       UnregistersSponsoredImagesComponentOnShutdownWhenOptedIn) {
+  SimulateAdsServiceInitialized();
+
+  SimulateShutdown();
+
+  EXPECT_EQ(1U, background_images_service_
+                    ->unregister_sponsored_images_component_call_count());
+}
+
+TEST_F(ViewCounterServiceTest,
+       DoesNotUnregisterSponsoredImagesComponentOnShutdownWhenNeverOptedIn) {
+  SimulateShutdown();
+
+  EXPECT_EQ(0U, background_images_service_
+                    ->unregister_sponsored_images_component_call_count());
+}
+
+TEST_F(
+    ViewCounterServiceTest,
+    DoesNotReRegisterSponsoredImagesComponentWhenClearingAdsDataAfterOptOut) {
+  SimulateAdsServiceInitialized();
+  SetBackgroundImagesVisibility(/*should_show=*/false);
+  const size_t register_call_count_after_opt_out =
+      background_images_service_
+          ->register_sponsored_images_component_call_count();
+
+  SimulateAdsServiceDataCleared();
+
+  EXPECT_EQ(register_call_count_after_opt_out,
+            background_images_service_
+                ->register_sponsored_images_component_call_count());
 }
 
 }  // namespace ntp_background_images

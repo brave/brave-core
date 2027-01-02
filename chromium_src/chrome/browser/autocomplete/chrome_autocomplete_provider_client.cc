@@ -9,12 +9,12 @@
 #include "brave/components/commander/common/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
@@ -30,8 +30,8 @@
 #if !BUILDFLAG(IS_ANDROID)
 #include "brave/browser/misc_metrics/profile_misc_metrics_service.h"
 #include "brave/browser/misc_metrics/profile_misc_metrics_service_factory.h"
-#include "brave/browser/ui/brave_browser.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #endif  // BUILDFLAG(!IS_ANDROID)
 
 #if BUILDFLAG(ENABLE_COMMANDER)
@@ -39,7 +39,30 @@
 #include "brave/components/commander/browser/commander_frontend_delegate.h"
 #endif  // BUILDFLAG(ENABLE_COMMANDER)
 
+#include "brave/components/local_ai/buildflags/buildflags.h"
+
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+namespace history_embeddings {
+class HistoryEmbeddingsSearch;
+}  // namespace history_embeddings
+
+// Implemented in //brave/browser/history_embeddings:service. Returns the
+// profile's HistoryEmbeddingsService, or null when it was not built. Forward
+// declared to keep this override free of a compile-time dependency on //brave.
+history_embeddings::HistoryEmbeddingsSearch* BraveGetHistoryEmbeddingsSearch(
+    Profile* profile);
+#endif  // BUILDFLAG(ENABLE_LOCAL_AI)
+
 #include <chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc>
+
+history_embeddings::HistoryEmbeddingsSearch*
+ChromeAutocompleteProviderClient::GetBraveHistoryEmbeddingsSearch() {
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+  return BraveGetHistoryEmbeddingsSearch(profile_);
+#else
+  return nullptr;
+#endif  // BUILDFLAG(ENABLE_LOCAL_AI)
+}
 
 #if BUILDFLAG(ENABLE_COMMANDER)
 commander::CommanderFrontendDelegate*
@@ -77,16 +100,20 @@ void ChromeAutocompleteProviderClient::OpenLeo(const std::u16string& query) {
   if (ai_chat_service->IsAIChatHistoryEnabled() &&
       ai_chat::features::kOmniboxOpensFullPage.Get()) {
     conversation_handler = ai_chat_service->CreateConversation();
-    browser->GetBrowserForMigrationOnly()->OpenURL(
+    browser->OpenURL(
         {ai_chat::ConversationUrl(
              conversation_handler->get_conversation_uuid()),
-         content::Referrer(), WindowOpenDisposition::CURRENT_TAB,
+         content::Referrer(), ui::mojom::WindowOpenDisposition::kCurrentTab,
          ui::PageTransition::PAGE_TRANSITION_GENERATED, false},
         {});
   } else {
-    auto* chat_tab_helper = ai_chat::AIChatTabHelper::FromWebContents(
-        browser->GetTabStripModel()->GetActiveWebContents());
-    DCHECK(chat_tab_helper);
+    auto* chat_tab_helper =
+        ai_chat::AIChatTabHelper::From(tabs::TabInterface::MaybeGetFromContents(
+            browser->GetTabStripModel()->GetActiveWebContents()));
+    // Null when the matched browser is a private window of this profile.
+    if (!chat_tab_helper) {
+      return;
+    }
     conversation_handler =
         ai_chat_service->GetOrCreateConversationHandlerForContent(
             chat_tab_helper->web_contents_content().content_id(),
@@ -101,9 +128,9 @@ void ChromeAutocompleteProviderClient::OpenLeo(const std::u16string& query) {
     conversation_handler->MaybeUnlinkAssociatedContent();
 
     // Activate the panel.
-    auto* sidebar_controller = browser->GetFeatures().sidebar_controller();
-    sidebar_controller->ActivatePanelItem(
-        sidebar::SidebarItem::BuiltInItemType::kChatUI);
+    if (auto* side_panel_ui = SidePanelUI::From(browser)) {
+      side_panel_ui->Show(SidePanelEntryId::kChatUI);
+    }
   }
 
   if (!conversation_handler) {
@@ -113,14 +140,16 @@ void ChromeAutocompleteProviderClient::OpenLeo(const std::u16string& query) {
   // Send the query to the AIChat's backend.
   ai_chat::mojom::ConversationTurnPtr turn =
       ai_chat::mojom::ConversationTurn::New(
-          std::nullopt, ai_chat::mojom::CharacterType::HUMAN,
+          std::nullopt /* uuid */, std::nullopt /* thread_uuid */,
+          ai_chat::mojom::CharacterType::HUMAN,
           ai_chat::mojom::ActionType::QUERY,
           base::UTF16ToUTF8(query) /* text */, std::nullopt /* prompt */,
           std::nullopt /* selected_text */, std::nullopt /* events */,
           base::Time::Now(), std::nullopt /* edits */,
-          std::nullopt /* uploaded images */, nullptr /* skill */,
+          std::nullopt /* uploaded_files */, nullptr /* skill */,
           false /* from_brave_search_SERP */, std::nullopt /* model_key */,
-          nullptr /* near_verification_status */);
+          nullptr /* near_verification_status */,
+          std::vector<std::string>{} /* child_thread_uuids */);
 
   auto* profile_metrics =
       misc_metrics::ProfileMiscMetricsServiceFactory::GetServiceForContext(

@@ -4,8 +4,8 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
-import Icon from '@brave/leo/react/icon'
+import Button from '@brave/nala/react/button'
+import Icon from '@brave/nala/react/icon'
 
 // Utils
 import { getLocale } from '../../../../common/locale'
@@ -34,7 +34,7 @@ export function ConfirmationFooterActions(props: Props) {
               name='settings'
               slot='icon-before'
             />
-            {getLocale('braveWalletAdvancedTransactionSettings')}
+            {getLocale(S.BRAVE_WALLET_ADVANCED_TRANSACTION_SETTINGS)}
           </Button>
         )}
       </div>
@@ -49,7 +49,7 @@ export function ConfirmationFooterActions(props: Props) {
               name='info-outline'
               slot='icon-before'
             />
-            {getLocale('braveWalletDetails')}
+            {getLocale(S.BRAVE_WALLET_DETAILS)}
           </Button>
         )}
       </div>

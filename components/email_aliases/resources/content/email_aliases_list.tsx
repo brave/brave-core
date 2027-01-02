@@ -4,26 +4,26 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import { AliasItem } from './email_aliases_item'
-import { color, spacing, radius } from '@brave/leo/tokens/css/variables'
+import { color, spacing, radius } from '@brave/nala/tokens/css/variables'
 import {
   DeleteAliasModal,
   EditMode,
   EmailAliasModal,
 } from './email_aliases_modal'
-import { getLocale } from '$web-common/locale'
+import { getLocale, formatLocale } from '$web-common/locale'
+import { loadTimeData } from '$web-common/loadTimeData'
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
+import Button from '@brave/nala/react/button'
 import Col from './styles/Col'
 import Description from './styles/Description'
-import Dialog from '@brave/leo/react/dialog'
+import Dialog from '@brave/nala/react/dialog'
 import Row from './styles/Row'
 import styled from 'styled-components'
 import {
   Alias,
   EmailAliasesMetricsRemote,
   EmailAliasesServiceInterface,
-  MAX_ALIASES,
-} from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
+} from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
 
 const Container = styled.div`
   padding-bottom: ${spacing.s};
@@ -34,16 +34,29 @@ const AliasListIntro = styled(Row)`
   padding: ${spacing.l} ${spacing['2Xl']};
 `
 
+// The --email-aliases-* variables let a host page (e.g. the Android settings
+// page) override the list layout; the fallbacks are the desktop values.
 const Aliases = styled.div`
   border: ${color.divider.subtle} 1px solid;
-  border-radius: ${radius.m};
-  margin: ${spacing.l} ${spacing.xl} ${spacing.xl};
+  border-radius: var(--email-aliases-list-radius, ${radius.m});
+  margin: ${spacing.l} var(--email-aliases-list-margin-inline, ${spacing.xl})
+    ${spacing.xl};
 `
 
 const CreateButton = styled(Button)`
-  padding-left: ${spacing.xl};
+  padding-left: var(--email-aliases-list-margin-inline, ${spacing.xl});
   padding-bottom: ${spacing.xl};
   width: fit-content;
+`
+
+const HeaderCreateButton = styled(Button)`
+  flex: none;
+  margin-inline-start: ${spacing.l};
+`
+
+const IntroText = styled(Col)`
+  flex: 1 1 auto;
+  min-width: 0;
 `
 
 const AliasDialog = styled(Dialog)`
@@ -56,14 +69,23 @@ export type EditState = {
   alias?: Alias
 }
 
-export const ListIntroduction = () => (
+export const ListIntroduction = ({
+  aliasLimit,
+  action,
+}: {
+  aliasLimit: number
+  action?: React.ReactNode
+}) => (
   <AliasListIntro>
-    <Col>
+    <IntroText>
       <h4>{getLocale(S.SETTINGS_EMAIL_ALIASES_LIST_TITLE)}</h4>
       <Description>
-        {getLocale(S.SETTINGS_EMAIL_ALIASES_CREATE_DESCRIPTION)}
+        {formatLocale(S.SETTINGS_EMAIL_ALIASES_CREATE_DESCRIPTION, {
+          $1: aliasLimit,
+        })}
       </Description>
-    </Col>
+    </IntroText>
+    {action}
   </AliasListIntro>
 )
 
@@ -72,16 +94,42 @@ export const AliasList = ({
   authEmail,
   emailAliasesService,
   metrics,
+  aliasLimit,
 }: {
   emailAliasesService: EmailAliasesServiceInterface
   aliases: Alias[]
   authEmail: string
   metrics?: EmailAliasesMetricsRemote
+  aliasLimit: number
 }) => {
   const [editState, setEditState] = React.useState<EditState>({ mode: 'None' })
+  const createButtonInHeader = loadTimeData.getBoolean('isEmailAliasesOnMobile')
+  const createButtonProps = {
+    id: 'create-new-item-button',
+    isDisabled: aliases.length >= aliasLimit,
+    kind: 'filled' as const,
+    name: 'create-alias',
+    title: getLocale(S.SETTINGS_EMAIL_ALIASES_CREATE_ALIAS_TITLE),
+    onClick: () => setEditState({ mode: 'Create' }),
+  }
+  const createButtonLabel = getLocale(
+    S.SETTINGS_EMAIL_ALIASES_CREATE_ALIAS_LABEL,
+  )
   return (
     <Container>
-      <ListIntroduction />
+      <ListIntroduction
+        aliasLimit={aliasLimit}
+        action={
+          createButtonInHeader && (
+            <HeaderCreateButton
+              {...createButtonProps}
+              size='medium'
+            >
+              {createButtonLabel}
+            </HeaderCreateButton>
+          )
+        }
+      />
       <Aliases>
         {aliases.map((alias) => (
           <AliasItem
@@ -93,16 +141,9 @@ export const AliasList = ({
           ></AliasItem>
         ))}
       </Aliases>
-      <CreateButton
-        id='create-new-item-button'
-        isDisabled={aliases.length >= MAX_ALIASES}
-        kind='filled'
-        name='create-alias'
-        title={getLocale(S.SETTINGS_EMAIL_ALIASES_CREATE_ALIAS_TITLE)}
-        onClick={() => setEditState({ mode: 'Create' })}
-      >
-        {getLocale(S.SETTINGS_EMAIL_ALIASES_CREATE_ALIAS_LABEL)}
-      </CreateButton>
+      {!createButtonInHeader && (
+        <CreateButton {...createButtonProps}>{createButtonLabel}</CreateButton>
+      )}
       <AliasDialog
         isOpen={editState.mode !== 'None'}
         onClose={() => setEditState({ mode: 'None' })}
@@ -124,6 +165,7 @@ export const AliasList = ({
             editAlias={editState.alias}
             mainEmail={authEmail}
             aliases={aliases}
+            aliasLimit={aliasLimit}
             emailAliasesService={emailAliasesService}
           />
         )}

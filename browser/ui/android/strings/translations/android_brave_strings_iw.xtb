@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">דרג/י את Brave</translation>
 <translation id="4104400246019119780">תודה!</translation>
 <translation id="5202255382948179481">הוסיפו את ההמלצה שלכם</translation>
-<translation id="7759809451544302770">אופציונלי</translation>
 <translation id="4748689412569009273">באימוג'י אחד, איך החוויה שלכם ב-Brave?</translation>
 <translation id="7335142069363686805">דרגו אותנו</translation>
 <translation id="6681362094306959654">אוהבים את Brave</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">עָצוּב</translation>
 <translation id="5488843227043643519">האם תשאירו דירוג בחנות האפליקציות?</translation>
 <translation id="5867854497245948308">תודה על המשוב שלכם!</translation>
-<translation id="4935400164159327304">יידעו אותנו כיצד נוכל לשפר את Brave.</translation>
+<translation id="5578122562331038807">יידעו אותנו כיצד נוכל לשפר את Brave</translation>
+<translation id="1483493594462132177">שלח</translation>
+<translation id="3889034478061064651">הוסיפו את ההמלצות שלכם (רשות)</translation>
+<translation id="1769154760586570836">המשוב נשלח. תודה!</translation>
+<translation id="4450893287417543264">אל תציג שוב</translation>
 <translation id="8966035543003363155">ההתראות של Brave הופכות את זה לקל יותר</translation>
 <translation id="7662771815233894695">נהלו את ההורדות, הרוויחו טוקנים, צפו בסטטיסטיקות שימוש שבועיות ועוד.</translation>
 <translation id="4265429476391459783">אתם לא מרוויחים Rewards או מקבלים דוחות פרטיות</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">בקר תמיד בכתובות URL של דפים מקוריים (שאינם AMP), במקום בגרסאות דפי המוביל המואצים של גוגל.</translation>
 <translation id="920638232916443453">כתובות אתרים למעקב להפניה אוטומטית</translation>
 <translation id="1118970888826017401">אפשר תמיכה בעקיפה של כתובות אתרים למעקב אחר הפניות מחדש.</translation>
-<translation id="94154759592465111">חסום תסריטים</translation>
+<translation id="4824468494729001999">חסום סקריפטים</translation>
 <translation id="7714773920987474116">חוסם JavaScript (עלול לשבור אתרים)</translation>
 <translation id="2233004324252915283">חסום תוכן מומלץ ב-Youtube</translation>
 <translation id="1005372663692637999">חוסם את רכיבי הלשונית 'הבא' ו-'סיום' ב-youtube.com.</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">מציג הצעות לאתרים בהתבסס על הסימניות ועל היסטוריית הגלישה שלך.</translation>
 <translation id="924029461438529367">הצג הצעות חיפוש</translation>
 <translation id="9148058034647219655">יציאה</translation>
+<translation id="2139186145475833000">הוספה למסך הבית</translation>
 <translation id="7534079972563542000">דומיינים בלתי ניתנים לעצירה</translation>
 <translation id="6486983549008741930">סינון תוכן</translation>
 <translation id="2398817776566547893">מאפשר הפעלה של מסננים מותאמים אישית שחוסמים מטרדים ומעקבים מבוססי מיקום או שפה.</translation>
@@ -107,9 +111,9 @@
 <translation id="4176463684765177261">מושבת</translation>
 <translation id="59174027418879706">מאופשר</translation>
 <translation id="6920492760024499150">הסיפורים המוצלחים ביותר להיום בפיד פרטי, במיוחד עבורכם.</translation>
-<translation id="8300751939969131609">הפעל Brave News, ולא תפספס אף סיפור לעולם</translation>
+<translation id="3803728444598576153">הפעל/י את Brave News כדי לא לפספס אף סיפור</translation>
 <translation id="7627131190984957214">Brave חדשות נתמכות על ידי מודעות עם מודעות פרטיות ואנונימיות שהותאמו עבור המכשיר שלכם.</translation>
-<translation id="7699565323725789472">עקבו אחר המקורות המועדפים עליכם, בפיד יחיד. פשוט פותחים כרטיסייה ב-Brave, גוללים למטה ו… הנה!\nBrave News ממומנת באמצעות מודעות פרטיות ואנונימיות.</translation>
+<translation id="7897050360583141319">עקבו אחר המקורות המועדפים עליכם, בפיד יחיד. פשוט פותחים כרטיסייה ב-Brave, גוללים למטה ו… הנה!</translation>
 <translation id="1765217911817124376">הפעל את חדשות Brave</translation>
 <translation id="8981973962043893066">חפשו אתר, נושא או הזנת RSS</translation>
 <translation id="3225021799163709119">פופולאריים</translation>
@@ -151,7 +155,39 @@
 <translation id="6975864539539353406">מנקה קובצי Cookie ונתוני אתר אחרים כאשר אתה סוגר אתר</translation>
 <translation id="7740929262043547697">אפשר חסימת רכיבים בחלונות אנונימיים</translation>
 <translation id="1260864846935682371">מפעיל את תכונת חסימת רכיבים במגנים ב-Windows אנונימיים. שים לב שרכיבים שנחסמים בחלונות אנונימיים ייחסמו גם בחלונות שאינם אנונימיים.</translation>
+<translation id="4021136205151368133">הערה: פעולה זו עלולה להפחית את רמת ההגנה על הפרטיות של Brave.</translation>
+<translation id="2876155735620608356">מגנים מופעלים עבור אתר זה</translation>
+<translation id="8605306630462821888">מגנים מושבתים עבור אתר זה</translation>
+<translation id="1574700443447059851">עוקבים, מודעות ועוד חסומים.</translation>
+<translation id="4039014515785210563">בחר/י כיצד לטפל ב-trackers ובמודעות</translation>
+<translation id="8423733350479881051">בחר/י כיצד לטפל ב-cookies</translation>
+<translation id="9064628362799094520">גריסת נתוני האתר</translation>
+<translation id="2862348905922940916">אפס/י אתר זה לברירות המחדל של Shields</translation>
+<translation id="269939061709857874">האתר אופס לברירות המחדל של Shields</translation>
+<translation id="3623708006387030755">הגדרות גלובליות של Shields</translation>
+<translation id="2387532482048804818">ספר לנו אם האתר לא פעל כשורה במצב הגנות מופעלות.</translation>
+<translation id="5412004902081180614">דוח</translation>
+<translation id="1209739344687072997">דווח/י על אתר לא תקין</translation>
+<translation id="2606165159306988240">הודע/י למפתחים של Brave כי אתר זה אינו עובד בצורה תקינה עם אתר זה.</translation>
+<translation id="6806248680442980382">תודה שעזרת להפוך את Brave לטוב יותר עבור כולם. דיווח זה יכלול רק את המידע הדרוש לנו לתיקון אתר זה.</translation>
+<translation id="7549123865054511884">מה לא עובד באתר זה?</translation>
+<translation id="9094461910562981998">צור איתי קשר בכתובת (לא חובה)</translation>
+<translation id="7645128170699559106">אימייל, שם משתמש ב-X ועוד</translation>
+<translation id="446579367766109694">אם סיפקת פרטי קשר, הם יאוחסנו עבור דוחות עתידיים</translation>
+<translation id="2653659639078652383">שלח</translation>
+<translation id="8459191579769999214">הצג את צילום המסך</translation>
+<translation id="4530541918195747729">הדוח נשלח. תודה!</translation>
+<translation id="5528772406060281700">לגרוס נתוני אתר</translation>
+<translation id="6795622376590884449">גריסה אוטומטית</translation>
+<translation id="3520341243738311408">כאשר לשוניות האתר נסגרות</translation>
+<translation id="3559735673608367395">כאשר האפליקציה יוצאת</translation>
+<translation id="9140049656798805345">גריסת נתוני אתר כעת</translation>
 <translation id="1680858055899097121">אל תשמר כרטיסיות בין הפעלות גלישה</translation>
+<translation id="3640032588085310280">נעילת דפדפן</translation>
+<translation id="6801669043381499140">הכרטיסיות הפרטיות נעולות</translation>
+<translation id="3923670775625289769">ביטול נעילת כרטיסיות פרטיות</translation>
+<translation id="1898641817963032998">פתיחת כרטיסיות רגילות</translation>
+<translation id="7948624720465979899">אפשר לנעול את הכרטיסיות הפרטיות או את כל אפליקציית Brave באמצעות נעילת המסך של המכשיר</translation>
 <translation id="7142548388914389999">אפשר ניתוח מוצרים השומר על פרטיות (P3A)</translation>
 <translation id="5254037869598726291">מידע P3A אנונימי מסייע ל-Brave להעריך את השימוש הכולל, ולוודא שאנחנו’re משפרים את התכונות הפופולריות.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -160,9 +196,9 @@
 <translation id="5987838417172370108">עזור לשפר את יציבות המוצר של Brave על ידי שליחת דוחות אבחון אוטומטית כאשר הדפדפן האמיץ קורס או קופא.</translation>
 <translation id="7977176350719484850">הערכת נתונים/n שנשמרו</translation>
 <translation id="9008534313521214777">זמן מוערך\n שנשמר</translation>
-<translation id="8347743943525229984">הפעלת סקרי Brave</translation>
-<translation id="6022939994702081659">מאפשר ל-Brave להציג לינקים לסקרים פרטיים בדף הכרטיסייה החדשה. סקרים עוזרים לנו לבנות פיצ׳רים טובים יותר ולמדוד את היעילות של קמפיינים פרסומיים בדפדפן.</translation>
-<translation id="7746496306508543965">למידע נוסף על סקרי Brave</translation>
+<translation id="5668852698659986622">הפעלת מודעות ממומנות</translation>
+<translation id="431194936581466649">עזרו לתמוך במשימה של Brave לבנות רשת עצמאית שממקמת את המשתמש במקום הראשון, באמצעות מודעות ממומנות. אנחנו מודדים את ביצועי המודעות באופן פרטי, מבלי לזהות אתכם.</translation>
+<translation id="1939813747486101115">למידע נוסף על מודעות ממומנות</translation>
 <translation id="410351446219883937">הפעלה אוטומטית</translation>
 <translation id="7445411102860286510">אתרים יוכלו להפעיל באופן אוטומטי סרטונים מושתקים (מומלץ)</translation>
 <translation id="7837721118676387834">אפשר הפעלה אוטומטית של סרטונים מושתקים באתר ספציפי.</translation>
@@ -175,6 +211,7 @@
 <translation id="8026334261755873520">ניקוי נתוני גלישה</translation>
 <translation id="1690924763769415936">ניגון ברקע</translation>
 <translation id="6332924730165919598">סגירת כל הכרטיסיות סוגרת את Brave</translation>
+<translation id="2557725907027944082">קבוצות</translation>
 <translation id="8308305244351876417">מאפשר לשמע להמשיך להתנגן כשעוברים ללשונית אחרת ב-Brave, לאפליקציה אחרת או אם מסך המכשיר כבוי.</translation>
 <translation id="49147335255967913">פתיחת קישורי יוטיוב ב-Brave</translation>
 <translation id="4150201353443180367">תצוגה</translation>
@@ -185,9 +222,12 @@
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>למידע נוסף על Widevine<ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">אפשר (הפעל מחדש עכשיו)</translation>
 <translation id="2433507940547922241">מראה</translation>
+<translation id="316542773973815724">ניווט</translation>
 <translation id="9040069796107003510">סמל Brave Rewards</translation>
 <translation id="6333347122924254968">הצג את סמליל פרסי Brave בשורת הכתובת</translation>
-<translation id="1215433243238902715">הפעת סרגל הניווט התחתון</translation>
+<translation id="4393974575368329991">סרגל ניווט תחתון</translation>
+<translation id="1834226716203076292">הצגת סרגל תחתון לגישה מהירה לדף הבית, לסימניות ולחיפוש</translation>
+<translation id="4710427589850912983">סרגל כלים תחתון</translation>
 <translation id="1422686363939271829">ההגדרה הזו מושבתת בעת בחירה למקם את סרגל הכתובת למטה</translation>
 <translation id="6587448235155023666">השינויים שלך ייכנסו לתוקף בפעם הבאה שתפעיל/י מחדש את Brave</translation>
 <translation id="8701563696941209024">הפעל שנית עכשיו</translation>
@@ -198,42 +238,37 @@
 <translation id="7198716519700700181">לחסום הפרעות במהלך הסטרימינג</translation>
 <translation id="7095369065154683007">הצטרפו לפרויקט Web Discovery כדי לסייע בהרחבת האינדקס ובשיפור תוצאות החיפוש. <ph name="LEARN_MORE_START"/>למידע נוסף<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">לוגו Brave</translation>
-<translation id="4767173360729868049">איור של עזרה לחיפוש Brave</translation>
-<translation id="8241918461631453498">איור של חסימת הפרעות</translation>
-<translation id="8213310572767907663">איור של שיפור Brave</translation>
 <translation id="2427917529469438577">לחסום הפרעות מרגיזות באתרי הסטרימינג החביבים עליך.</translation>
+<translation id="4449306641116952869">הפכו את Brave לשלכם</translation>
+<translation id="6277590914988156928">התאימו את הדפדפן לטעמכם: ערכת נושא, מיקום שורת הכתובות, קיצורי דרך ועוד.</translation>
+<translation id="7180865173735832675">התאמה אישית</translation>
+<translation id="4485415417734000333">שימוש בברירות המחדל</translation>
+<translation id="142389341645668510">התאמה אישית של Brave</translation>
+<translation id="157768355422369573">הבא: קיצור דרך בסרגל הכלים</translation>
+<translation id="3267408532523306551">הבא: התאמה אישית של התפריט</translation>
+<translation id="7192842096576108479">הבא: ערכת נושא</translation>
+<translation id="2453860139492968684">סיום</translation>
+<translation id="4869146460927742717">מיקום שורת הכתובת</translation>
+<translation id="8595331512840078460">הצגת סרגל כלים תחתון</translation>
 <translation id="7818938154803162778">בטח, אעזור</translation>
 <translation id="5298784657468199167">שלח דוחות קריסה</translation>
 <translation id="6188781052835527980">שלחו דוחות אבחון אנונימיים אם חווית קריסה או הקפאה.</translation>
 <translation id="4780647518983772446">שתפו תובנות בנוגע למוצרים באופן פרטי ואנונימי בכל מה שקשור לתכונות של Brave.</translation>
 <translation id="5109496672133133896">תובנות פרטיות של מוצר</translation>
-<translation id="3545804467215833536">לחצו כדי לראות את Brave Shields</translation>
-<translation id="1724327820822194498">ראו את כל הדברים הרעים שנחסמו על ידי Brave, בכל עמוד, עם Shields.</translation>
-<translation id="5386259141409498372"><ph name="BIG_TECH"/> ו-<ph name="TRACKER"/> פרסומות אחרות &amp; רכיבי מעקב נחסמו</translation>
-<translation id="7256200875155794202"><ph name="BIG_TECH"/> ועוד עוקבי מודעות נחסמו</translation>
+<translation id="4340039903315468568">ראו את כל הדברים הרעים שנחסמו על ידי Brave בכל עמוד באמצעות Shields. הקישו כדי לצפות</translation>
 <translation id="3092683655478890840"><ph name="TRACKER_COUNT"/> ads &amp; רכיבי מעקב נחסמו</translation>
 <translation id="8281886186245836920">דלג</translation>
-<translation id="986879628471635371">פתרון תקלות מובנה</translation>
 <translation id="5806601733251372221">Brave Shields</translation>
-<translation id="8537217141725709400">הרווח/י <ph name="TOKEN"/>s</translation>
-<translation id="3333887201479867589">תגמולי Brave</translation>
-<translation id="5870330605209713397">על ידי צפייה בפרסומות השומרות על הפרטיות ותמיכה באתרים והיוצרים המועדפים עליך כברירת מחדל.</translation>
-<translation id="5302488867897327287">על ידי לחיצה על התחל להשתמש ב-Brave Rewards, הנך מסכימ/ה ל-</translation>
 <translation id="4281844954008187215">תנאי שירות</translation>
 <translation id="6871397658902960384">התחל גלישה</translation>
-<translation id="454386012157232640">לא ראיתי מודעת פרסומות</translation>
-<translation id="1448877943847791441">Brave יציג את המודעה הראשונה שלך ב-</translation>
-<translation id="4410793187232041318">עכשיו תרוויח/י טוקן מ-Brave Ads.</translation>
 <translation id="6511854390690723657">זה פרסומת Brave הראשון שלך. נא להקיש כדי ללמוד עוד.</translation>
-<translation id="2070991379950719711">התחל להשתמש ב-Brave Rewards</translation>
-<translation id="48520986898237073">המשך לארנק</translation>
 <translation id="6213254277250932867">יש ברשותי ביטוי שחזור בן 12 מילים</translation>
 <translation id="4225265925807365011">יש ברשותי ביטוי שחזור בן 24 מילים</translation>
 <translation id="3570367516044491911">הגדר כדפדפן ברירת המחדל</translation>
-<translation id="6800338374677644736">הגדר כדפדפן ברירת המחדל</translation>
 <translation id="1545749641540134597">סריקת קוד QR</translation>
 <translation id="5317781812114905957">הוראות</translation>
 <translation id="8515319483805157233">כדי לחפש לפי קוד QR, מקם את קוד ה-QR במרכז המסגרת.</translation>
+<translation id="3333887201479867589">תגמולי Brave</translation>
 <translation id="7658239707568436148">ביטול</translation>
 <translation id="1201402288615127009">הבא</translation>
 <translation id="8481779960444041069">כדי לשפר את הפרטיות שלך, הגדר Brave בתור דפדפן ברירת המחדל שלך</translation>
@@ -261,8 +296,6 @@
 <translation id="5582839680698949063">תפריט ראשי</translation>
 <translation id="7002271985859760052">פעולות על דפים</translation>
 <translation id="7104487676473617844">הפריטים הבאים יוצגו בתפריט רק כאשר הם נתמכים בדף האינטרנט הפתוח הנוכחי.</translation>
-<translation id="4159764849281393303">WebApp</translation>
-<translation id="8428213095426709021">הגדרות</translation>
 <translation id="8038539967102225446">Brave Ads כבר כאן!</translation>
 <translation id="222883304157347087">(מכשיר זה)</translation>
 <translation id="4157741509680155021">מכשירים בשרשרת הסנכרון</translation>
@@ -271,7 +304,7 @@
 <translation id="2569646144216067185">ספירת מילים: <ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">קוד סנכרון שגוי</translation>
 <translation id="8284063834901328650">קוד ה-QR לסנכרון שגוי</translation>
-<translation id="859506441384380749">קוד זה נוצר על ידי גרסת Brave שהוצאה משימוש, אנא שדרג תחילה את המכשיר הנוסף שלך</translation>
+<translation id="4002014583969312635">נראה שהקוד הזה נוצר במכשיר שמריץ גרסה ישנה יותר של Brave. יש לעדכן לגרסה האחרונה ביותר של Brave במכשיר האחר שלך, ואז ליצור קוד סנכרון חדש.</translation>
 <translation id="3132642509209154999">פג תוקפו של הקוד. יש לייצור קוד חדש במכשיר השני ולנסות שוב.</translation>
 <translation id="2859229680945501779">קוד זה אינו חוקי. אנא בדקו שהזמן ואזור הזמן מוגדרים כהלכה במכשיר שלכם.</translation>
 <translation id="3149880132460839085">סנכרון Brave</translation>
@@ -318,8 +351,6 @@
 <translation id="5321518976657560663">איפוס שגיאה</translation>
 <translation id="4114170343590425996">אירעה שגיאה באיפוס Brave Reward.
 נא להפעיל מחדש את Brave ולנסות שוב.</translation>
-<translation id="6417420737057016607">פרסומות Brave</translation>
-<translation id="5611966874859284786">הצג מודעות התראה כאשר Brave אינו בשימוש</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>איפוס נתוני Brave תגמולים…<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>מחיקת נתוני Brave מודעות…<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">הוספת סימניה</translation>
@@ -340,10 +371,11 @@
 <translation id="2803313416453193357">תיקייה פתוחה</translation>
 <translation id="8985635554450124959">לא ניתן להגדיר סנכרון</translation>
 <translation id="7173114856073700355">פתיחת ההגדרות</translation>
-<translation id="496896260395129787">חשבון Brave Sync זה נמחק ממכשיר אחר. אם לא התכוונת להשבית את הסנכרון, <ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/>מחדש את החשבון</translation>
+<translation id="674078455841038219">חשבון Brave Sync זה נמחק ממכשיר אחר. אם לא התכוונת להשבית את הסנכרון, צור מחדש את החשבון.</translation>
+<translation id="8913415701676265311">צור מחדש</translation>
 <translation id="4094590686212463338">לא ניתן היה להצטרף לשרשרת הסנכרון הזו. שרשרת הסנכרון נמחקה.</translation>
 <translation id="4908081302669157000">מספרי טלפון, דוא"ל וכתובות</translation>
+<translation id="1571419474754278280">שיחות Leo AI</translation>
 <translation id="1056898198331236512">אזהרה</translation>
 <translation id="1426410128494586442">כן</translation>
 <translation id="7811264919113243207">פעולה זו תשתף נתוני Brave שלך, העשויים לכלול את הסיסמאות שלך, עם המכשיר שיצר QR קוד זה.
@@ -367,10 +399,9 @@
 <translation id="1413177583895309156">Brave VPN מצפין ומגן על כל מה שעשית ברשת, אפילו מחוץ לדפדפן Brave.</translation>
 <translation id="3974348661685061050">לנסות חינם למשך 7 ימים</translation>
 <translation id="5789441016350810005">Brave Ads נשלחות כאשר הדפדפן נמצא ברקע</translation>
-<translation id="1486343603936278248">טוקן</translation>
 <translation id="7781069478569868053">דף כרטיסייה חדשה</translation>
-<translation id="5927196110206824867">תמונות רקע ממומנות תומכות במשימה של Brave לבנות רשת אינטרנט עצמאית ששמה את המשתמש בעדיפות ראשונה. ושלא כמו חברות ביג טק, אנחנו מודדים את ביצועי המודעות באופן אנונימי כדי לשמור על הפרטיות שלך.</translation>
-<translation id="8748471354357836070">למידע נוסף / אפשרויות ביטול</translation>
+<translation id="1368293912421988271">ממומן</translation>
+<translation id="4087245663782762873">עזרו לתמוך במשימה של Brave לבנות רשת עצמאית שממקמת את המשתמש במקום הראשון, באמצעות מודעות ממומנות. אנחנו מודדים את ביצועי המודעות באופן פרטי, מבלי לזהות אתכם. <ph name="BEGIN_LINK"/>מידע נוסף/אפשרויות ביטול הסכמה<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">תמונות רקע</translation>
 <translation id="8522669544471808198">הצג תמונות רקע</translation>
 <translation id="6258554626602400736">הצגת מודעות בדף הכרטיסייה החדשה</translation>
@@ -378,6 +409,14 @@
 <translation id="8793108040181436796">ווידג'טים</translation>
 <translation id="8643377320501056697">הצג אתרים מובילים</translation>
 <translation id="7275773481201277457">הצג סטטיסטיקות Brave</translation>
+<translation id="8516804522688861636">הצג אתרים שבהם מבקרים לעתים קרובות</translation>
+<translation id="4546260624932151782">הצג מועדפים</translation>
+<translation id="5313967007315987356">הוסף אתר</translation>
+<translation id="1773147648972887693">הצג ביקורים תכופים</translation>
+<translation id="7241895942170201367">לחצו לחיצה ארוכה על סמל כדי לעבור בין האהובים שלכם לאתרים שבהם ביקרתם לעיתים קרובות</translation>
+<translation id="7134741506051403308">הסתר ווידג'ט</translation>
+<translation id="1247759249260562308">עריכת סימניית אתר מועדף</translation>
+<translation id="7461924472993315131">הצמד</translation>
 <translation id="7462178177755090262">מסך פתיחה</translation>
 <translation id="5365434987337264071">הכרטיסייה האחרונה שנפתחה</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -401,7 +440,7 @@
 <translation id="7151914815476509258">חסום עוקבים ופרסומות (סטנדרטי)</translation>
 <translation id="7384778069178817075">אפשר את כל העוקבים  &amp; הפרסומות</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>האפשרות ״חסימת כל העוגיות״ הוסרה. כדי ללמוד איך להפעיל כוח את האפשרות הזו, אפשר לבקר<ph name="END_LINK_0"/><ph name="BEGIN_LINK_1"/>בדף העזרה שלנו<ph name="END_LINK_1"/></translation>
-<translation id="3763681089644577874">חסום קבצי עוגייה</translation>
+<translation id="8823559166155093873">חסימת קובצי עוגיות</translation>
 <translation id="614747795780742163">מונע מאתרים לאחסן מידע אודות הביקורים הקודמים שלך</translation>
 <translation id="6883611015375728278">חסימת כל העוגיות</translation>
 <translation id="6196640612572343990">‏חסום קובצי Cookie של צד שלישי</translation>
@@ -412,7 +451,7 @@
 <translation id="1876882294512858963">תמיד לך ל-Off-The-Record</translation>
 <translation id="554464532999080267">שאל לפני מעבר ל-Of-The-Record (סטנדרטי)</translation>
 <translation id="926857659063503456">לעולם אל תלך ל-Off-The-Record</translation>
-<translation id="3895527457258986253">חסום טביעות אצבע</translation>
+<translation id="6531019308847917584">חסימת טביעות אצבע</translation>
 <translation id="7854108565842971747">אלו הן הגדרות ברירת המחדל של Shields עבור אתרים חדשים. שינוי הגדרות אלו לא ישפיע על ההגדרות הספציפיות הקיימות עבור אתר מסוים.</translation>
 <translation id="218587021686734263">מנע טביעת אצבע באמצעות הגדרות שפה</translation>
 <translation id="1706099589708266367">מפחית את מידת האפשרויות של אתרים ללמוד עליך בהתבסס על הגדרות השפה של הדפדפן שלך.</translation>
@@ -422,22 +461,13 @@
 <translation id="7445306466605902444">טביעות אצבע חסומות (מחמיר, עשוי לשבש פעולה תקינה של אתרים)</translation>
 <translation id="5582686930349810484">טביעות אצבע חסומות (סטנדרטי)</translation>
 <translation id="769702552748212954">אפשר כל לקיחת טביעות אצבע</translation>
-<translation id="876424292214881779">פרסומות ומטרדים אחרים נחסמו</translation>
-<translation id="6849027612978668678">אתרים כוללים לעתים קרובות קובצי עוגייה וסקריפטים שמנסים לזהות אותך ואת המכשיר שלך. הם רוצים להבין מי אתה ולעקוב אחריך ברחבי האינטרנט ולנטר אחר מה שאתה עושה בכל אתר.\n\n Braveחוסם את הדברים האלה כך שתוכל לגלוש מבלי שיעקבו אחריך.</translation>
-<translation id="8553998445606452168">אודות Brave Shields</translation>
-<translation id="8912304686498704084">למעלה</translation>
-<translation id="4963218453264888510">למטה</translation>
-<translation id="7474113515179313724">הנך גולש/ת באתר זה ללא הגנת הפרטיות של Brave. האם זה לא עובד כמו שצריך עם Shields?</translation>
 <translation id="4226543734057230801">רשתות Ethereum</translation>
 <translation id="3504157706952484145">רשתות Filecoin</translation>
 <translation id="1561541094377237745">רשתות Solana</translation>
 <translation id="7141438739990875547">רשתות ביטקוין</translation>
 <translation id="9055546041146396417">אם נראה שאתר זה שבור, נסה/י לכבות את Shields.</translation>
 <translation id="7898672232170410330">חסום אלמנט</translation>
-<translation id="9064628362799094520">גריסת נתוני האתר</translation>
-<translation id="8949611615512336262">גריסה אוטומטית: <ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">גריסת נתוני אתר כעת</translation>
-<translation id="6795622376590884449">גריסה אוטומטית</translation>
+<translation id="7205939464631857223">ניקוי כל האלמנטים החסומים</translation>
 <translation id="7961015016161918242">אף פעם</translation>
 <translation id="3200744626782631683">נתוני הגלישה לעולם אינם נמחקים באופן אוטומטי</translation>
 <translation id="1991004083507807299">כשכרטיסיית האתר סגורה</translation>
@@ -448,23 +478,11 @@
 <translation id="2997451887458851244">עדכן את 'גריסה אוטומטית' והגדר אילו נתונים יגרסו</translation>
 <translation id="363903976200491771">מחיקת נתוני הגלישה באופן אוטומטי</translation>
 <translation id="1028873002018537235">מחיקת היסטוריית הגלישה</translation>
-<translation id="1209739344687072997">דווח/י על אתר לא תקין</translation>
-<translation id="8510478288840333677">הודע/י למפתחים של Brave כי אתר זה אינו עובד בצורה תקינה עם Shields:</translation>
-<translation id="1653405824851871276">תודה שעזרת להפוך את Brave לטוב יותר עבור כולם. הדיווח יכיל רק את המידע הדרוש לנו לתיקון אתר זה.<ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">למד עוד.</translation>
-<translation id="8740275226259417070">זוהי שגיאת דף. לא ניתן לדווח עליה כעל אתר שבור.</translation>
 <translation id="721949491455392748">יש לכלול צילום מסך של הדף הנוכחי</translation>
-<translation id="8459191579769999214">הצג את צילום המסך</translation>
 <translation id="6476216365964140603">פרטים נוספים (אופציונלי)</translation>
-<translation id="6145852496180774737">צור איתי קשר בכתובת: (לא חובה)</translation>
-<translation id="6367576083705149078">אם סיפקת פרטי קשר, הם יאוחסנו עבור דוחות עתידיים.</translation>
-<translation id="7616645803364270729">דואר אלקטרוני, טוויטר וכו'.</translation>
-<translation id="5299848999918506028">תודה!</translation>
-<translation id="76550953340008122">תודה שהודעת למפתחים של Brave שמשהו לא תקין באתר זה. אנו נעשה כמיטב יכולתנו לתקן זאת!</translation>
 <translation id="3037432377946455872">מה הבעיה העיקרית?</translation>
 <translation id="8731661215617360873">יש לבחור אפשרות אחת</translation>
 <translation id="650318023204990401">בקרות מתקדמות</translation>
-<translation id="7205939464631857223">ניקוי כל האלמנטים החסומים</translation>
 <translation id="5370478469168390143">שמור נתונים באופן מקוון</translation>
 <translation id="1118508688433541158">גלשו במהירות רבה יותר וחסמו פרסומות עם Brave</translation>
 <translation id="7427391215172269363">אני חוסך בצריכת נתונים כל יום בזכות הגלישה ב-Brave.</translation>
@@ -481,7 +499,6 @@
 <translation id="8903462729414407077">קבלו עדכונים שבועיים</translation>
 <translation id="7450323860390658083">קבל מידע לגבי אילו אתרים שאתה מבקר בהם לעיתים קרובות הם הכי פולשניים לפרטיות.\n\nרק אתה יכול לראות את נתוני סטטיסטיקת הפרטיות האלה. נתונים אישיים או היסטוריית גלישה אף פעם לא יוצאים מדפדפן Brave במכשיר שלך.</translation>
 <translation id="6170159749517116894">הפעל דוחות פרטיות</translation>
-<translation id="1669047024429367828">נראות</translation>
 <translation id="5966707198760109579">שבוע</translation>
 <translation id="8987927404178983737">חודש</translation>
 <translation id="4302754476737420523">3 חודשים</translation>
@@ -512,19 +529,29 @@
 <translation id="3980704343258720102">מנקה את כל נתוני הגלישה</translation>
 <translation id="8089997572759938512">מאפס את דוחות הפרטיות שלך לאפס</translation>
 <translation id="2718046830255553131">נתוני דוחות הפרטיות נמחקו.</translation>
-<translation id="8376263745431603066">אפשר "מצב לילה" (ניסיוני)</translation>
+<translation id="3623948252408240879">מצב לילה</translation>
+<translation id="1257950165130031194">אכיפת מצב כהה עבור תוכן אינטרנט</translation>
+<translation id="8710601165725654801">צבעים דינמיים</translation>
+<translation id="7865194971711852999">ערכת הנושא של האפליקציה תואמת לצבעי הטפט</translation>
 <translation id="1383876407941801731">חיפוש</translation>
 <translation id="6165508094623778733">לימדו עוד</translation>
 <translation id="13296465911709339">הטקסט שלך הועתק ללוח.</translation>
 <translation id="2735834606413553397">הכתובת הציבורית הועתקה ללוח.</translation>
 <translation id="2977461003134694205">סטטיסטיקות פרטיות</translation>
+<translation id="5596627076506792578">אפשרויות נוספות</translation>
+<translation id="3679710115586761518">דוח פרטיות</translation>
+<translation id="1339885674700561397">הצגת סיכום Brave</translation>
+<translation id="8967142489858814610">הסתרת נתוני פרטיות</translation>
+<translation id="2600529277811550000">סיכום המגנים שלכם מוכן</translation>
+<translation id="8429031532928230614">Brave עמלה על חסימת הדברים הרעים בשבילכם! <ph name="BEGIN_LINK"/>צפו בסיכום שלכם<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">מדיניות הפרטיות</translation>
 <translation id="5705882733397021510">חזור</translation>
+<translation id="8450375131309292971">משיכה לרענון</translation>
+<translation id="880475987868032564">מפעיל את מחוות המשיכה לרענון. החלקה כלפי מטה מראש הדף תרענן את הדף.</translation>
 <translation id="7889432931837317731">פתח אוטומטית כאשר ניתן</translation>
 <translation id="1029304566263314007">הצג התראות על התקדמות ההורדה</translation>
 <translation id="2977501775944575564">מבצע הורדה במקביל</translation>
 <translation id="6224180438946945617">אפשר הורדה במקביל כדי להאיץ את מהירות ההורדה</translation>
-<translation id="8967385052772844086">הצג דוח פרטיות מלא</translation>
 <translation id="3479552764303398839">לא עכשיו</translation>
 <translation id="7138272885617540195">אפשר קישורי אפליקציות להיפתח באפליקציות מחוץ ל-Brave</translation>
 <translation id="4954512758656527938">ארנק ברירת המחדל של Ethereum</translation>
@@ -536,7 +563,6 @@
 <translation id="1822560017823072927">ממשקים ברירת מחדל ציבוריים ופרטיים</translation>
 <translation id="5825943197137337319">ברירת המחדל של הממשק הציבורי בלבד</translation>
 <translation id="1689062823386843231">השבתת UDP ללא פרוקסי</translation>
-<translation id="1483493594462132177">שלח</translation>
 <translation id="538450413584738399">Swap</translation>
 <translation id="4556086616242530072">מקור הדפדפן.\nמשמורת עצמית.\nורב שרשרת.</translation>
 <translation id="7909462264772842773">החזק נכסי קריפטו במשמורת שלך ועקוב אחרי ביצועי תיק ההשקעות. ארנק Brave תומך באתריום, רשתות EVM, סולנה, פיילקוין ועוד.</translation>
@@ -612,7 +638,6 @@
 <translation id="569068482611873351">ייבא...</translation>
 <translation id="4522570452068850558">פרטים</translation>
 <translation id="3114681061018999547">בהגנה</translation>
-<translation id="3784455785234192852">נעל</translation>
 <translation id="4412698727486357573">מרכז העזרה</translation>
 <translation id="8239147115686034860">נעילה אוטומטית של Brave Wallet</translation>
 <translation id="414639769490080648">מספר הדקות להמתנה עד שה-Brave Wallet יינעל אוטומטית</translation>
@@ -724,6 +749,8 @@
 <translation id="1634828734222219955">סך הכל</translation>
 <translation id="7995708795274219641">סכום + גז</translation>
 <translation id="2186011161688824046">סכום + עמלה</translation>
+<translation id="1118876217803190221">אין מספיק בעובר ושב</translation>
+<translation id="275990379543116961">אין מספיק כסף לגז</translation>
 <translation id="1950052789869821983">עסקה</translation>
 <translation id="2304783958703511257">הגדרות מתקדמות</translation>
 <translation id="4220062530885628403">חוסר</translation>
@@ -732,7 +759,7 @@
 <translation id="4979796155378508955">ייתכן ולא ניתן יהיה להוציא לפועל את העסקה אל הרשת אם ערך המספר הייחודי המותאם אישית אינו רציף או אם יש בו שגיאות אחרות.</translation>
 <translation id="750843150060816463">מחיר Gas (Gwei)</translation>
 <translation id="1426320910664514906">הגבלת דלק</translation>
-<translation id="6389441740143786465">כבה את מרכז השיתוף</translation>
+<translation id="1784950057929740513">רכזת שיתוף</translation>
 <translation id="473775607612524610">עדכן</translation>
 <translation id="479795390141144417">עדכון החשבון נכשל.</translation>
 <translation id="8084782383392198011">שם החשבון לא יכול להיות ריק.</translation>
@@ -788,13 +815,9 @@
 <translation id="2156993118928861787">כתובת לא חוקית</translation>
 <translation id="7791543448312431591">הוסף</translation>
 <translation id="6889920539620318793">הגדר כפעיל</translation>
-<translation id="2653659639078652383">שלח</translation>
 <translation id="4945690646623486292">בחירת רשת</translation>
 <translation id="8006088103295786154">כניסה לארנק Brave</translation>
 <translation id="5308380583665731573">התחברות</translation>
-<translation id="8030169304546394654">מנותק</translation>
-<translation id="3423275441470187644">אמון</translation>
-<translation id="2391762656119864333">בטל</translation>
 <translation id="3432029672560911238">חשבון משתמש/ת</translation>
 <translation id="5753378322046059140">החלפת חשבון</translation>
 <translation id="3897092660631435901">תפריט</translation>
@@ -808,10 +831,19 @@
 <translation id="1060221736464994328">לאפשר לאתר זה להחליף רשת?</translation>
 <translation id="2478788592457735063">זה עשוי להחליף את הרשת לרשת שהוספה בעבר.</translation>
 <translation id="8756686998207163764">החלף רשת</translation>
+<translation id="8905793906896555159">הפעלת קבוצות כרטיסיות</translation>
+<translation id="6735749683447943955">להשבית קבוצות כרטיסיות?</translation>
+<translation id="4616687974503500682">כל הקבוצות הקיימות יימחקו, והכרטיסיות שבתוך הקבוצות האלה יהפכו לכרטיסיות פתוחות ולא מקובצות בחלון הדפדפן שלכם. האם אתם בטוחים שברצונכם להמשיך?</translation>
+<translation id="4394049700291259645">השבת</translation>
+<translation id="3859027502409073633">הצגת קבוצות כרטיסיות מסונכרנות</translation>
+<translation id="7632160823264702523">סרגל קבוצות כרטיסיות</translation>
+<translation id="2477807195394450274">הצגת סרגל תחתון לגישה מהירה לכרטיסיות בקבוצת הכרטיסיות הפתוחה כעת</translation>
+<translation id="8374720587111523381">פתיחת קישורים בקבוצת הכרטיסיות הנוכחית</translation>
 <translation id="5324095733417835490">פתח קישורים רק בקבוצת הכרטיסיות הנוכחית</translation>
-<translation id="2620277345862119868">פותח באופן אוטומטי את כל הקישורים בקבוצת הכרטיסיות הנוכחית</translation>
+<translation id="1227658541937938697">פתח באופן אוטומטי את כל הקישורים בקבוצת הכרטיסיות הנוכחית</translation>
 <translation id="5242300593039211344">נעילת ארנק</translation>
 <translation id="1108298724135935307">אתרים מחוברים</translation>
+<translation id="8428213095426709021">הגדרות</translation>
 <translation id="4255623233927788178">צפה בחסימת סייר</translation>
 <translation id="8274201358637112807">דף זה מבקש לבצע אינטראקציה עם ארנק Brave</translation>
 <translation id="3355936511340229503">שגיאת חיבור</translation>
@@ -829,9 +861,6 @@
 <translation id="4305817255990598646">החלף</translation>
 <translation id="4804818685124855865">נתק</translation>
 <translation id="8009571545960303544">נדרשת חתימתך</translation>
-<translation id="3484981968509595506">אפליקציית DApp מבקשת את מפתח ההצפנה הפומבי שלך</translation>
-<translation id="2300240008330189182"><ph name="URL"/> מבקש את מפתח ההצפנה הציבורי של הארנק שלך. אם תסכים להעביר לו את המפתח הזה, האתר יוכל לשלוח לך הודעות מוצפנות.</translation>
-<translation id="3340247553212049934">ספק</translation>
 <translation id="1982257600591932657">שם רשת</translation>
 <translation id="5052727830821470769">כתובת URL של הרשת</translation>
 <translation id="4822132585477111396">מזהה שרשרת</translation>
@@ -839,9 +868,6 @@
 <translation id="7982789257301363584">רשת</translation>
 <translation id="6936860995365507185">הדבר יאפשר שימוש ברשת זו בתוך ה-Brave Wallet. <ph name="CLICK_START"/>לפרטים נוספים<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">לאפשר לאתר זה להוסיף רשת?</translation>
-<translation id="4857321293515555666">אפליקציית DApp זו מבקשת לקרוא הודעה זו כדי להשלים את בקשתך.</translation>
-<translation id="714506544401754321">פענח הודעה</translation>
-<translation id="5039804452771397117">אפשר</translation>
 <translation id="3378339846292573874">הוסף אסימון מוצע</translation>
 <translation id="2322227405137827074">האם תהיה מעוניין לייבא אסימון זה?</translation>
 <translation id="1324417023773393937">דפדפן Brave</translation>
@@ -853,7 +879,6 @@
 <translation id="6458565248779152483">השבת Brave VPN</translation>
 <translation id="9080536793704001825">השהה למשך 15 דקות</translation>
 <translation id="803706420145725977">השהה למשך שעה אחת</translation>
-<translation id="4394049700291259645">השבת</translation>
 <translation id="7733890291091968191">הצגת התראות Web3</translation>
 <translation id="1371627247679035769">\n\n\n\n#### Brave אינה עוקבת אחריך ואינה יודעת באיזה אופן החלטת לעשות שימוש באפליקציה שלנו, ולכן, אנו לא יודעים באיזה אופן הגדרת את ה-VPN. עליך לשתף מידע על הבעיה שחווית כדי שנוכל לעשות את מירב המאמצים לפתור אותה בהקדם האפשרי.####\n\n</translation>
 <translation id="3367162038532116157">\n\nשם מארח VPN\n <ph name="VALUE"/></translation>
@@ -916,6 +941,7 @@
 <translation id="616021855350068202">אתחול הטבעה</translation>
 <translation id="4377316227435786423">אתחול חשבון</translation>
 <translation id="7474306790151660826">אתחול multisig</translation>
+<translation id="2391762656119864333">בטל</translation>
 <translation id="363258595406850968">הגדרת רשות</translation>
 <translation id="2091563464450586155">הטבעה ל-</translation>
 <translation id="1252941298291625577">צריבה</translation>
@@ -948,7 +974,7 @@
 <translation id="7751715172931488388">הוספת ווידג'ט</translation>
 <translation id="7285167584112910782">חיפוש פעולה מהירה ב-Brave</translation>
 <translation id="2326703104633309781">שימוש ב-Brave Translate</translation>
-<translation id="5802752138057422257">זוהו תווים שאינם בתקן ASCII!</translation>
+<translation id="6980520267116175375">זוהו תווים לא צפויים</translation>
 <translation id="442709594176931966">צפייה בהודעה המקורית</translation>
 <translation id="2239252396088484499">הציגו הודעה בקידוד ASCII</translation>
 <translation id="4530494379350999373">מקור</translation>
@@ -966,6 +992,7 @@
 <translation id="6365389672683343144">המינוי ל-VPN של Brave יכול להגן על עד 5 מכשירים, באנדרואיד, iOS ושולחן העבודה. פשוט קשר את המינוי שלכם ב-Google Play לחשבון ה-Brave שלכם.</translation>
 <translation id="6610899852831463073">לא ניתן להפעיל גלישה בטוחה</translation>
 <translation id="7954263306665462056">גלישה בטוחה הושבתה במכשיר שלכם. כדי להפעיל את האפשרות מחדש ודאו ששירותי Google Play מותקנים ומעודכנים.</translation>
+<translation id="6417420737057016607">פרסומות Brave</translation>
 <translation id="7748944510530490017">רשתות ראשוניות</translation>
 <translation id="2781668117338732220">רשתות משניות</translation>
 <translation id="282560918037172384">בדיקת רשתות</translation>
@@ -992,6 +1019,13 @@
 <translation id="7530313002494358590">הפעלה או השבתה של תכונת Brave דורשת הפעלה מחדש של הדפדפן כדי להחיל שינויים. אנא לחץ על <ph name="BEGIN_BOLD"/>הפעל מחדש כעת<ph name="END_BOLD"/> כאשר Brave Origin סיים את העדכון.</translation>
 <translation id="1028940738207645746">האם אתה בטוח שברצונך לאפס את כל ההגדרות לברירת המחדל?</translation>
 <translation id="5939518447894949180">אפס</translation>
+<translation id="3222790865318305905">הגעת למגבלת ההפעלות</translation>
+<translation id="3787857711016546034">כדי למנוע הונאה, הפעלות של Origin מוגבלות בקצב. אבל תמיד תוכל לבקש הפעלות נוספות כדי להשתמש ברישיון Origin שלך ביותר מכשירים. פשוט לחץ על האפשרות בקש הפעלות נוספות, או <ph name="CONTACT_SUPPORT"/> לקבלת עזרה.</translation>
+<translation id="6760819753412779585">פנה לתמיכה</translation>
+<translation id="571697836019670200">בקש הפעלות נוספות</translation>
+<translation id="9019545131475425538">עיבוד…</translation>
+<translation id="7242700630179071243">מוכן להפעלה</translation>
+<translation id="5463918917265356202">Brave Origin פעיל כעת במכשיר זה. כדי להתחיל להשתמש בתכונה, עליך להפעיל מחדש את הדפדפן. האם ברצונך להפעיל מחדש כעת?</translation>
 <translation id="8554205386170195281">קנייה</translation>
 <translation id="8613144770663526433">היכנס עם Brave Wallet</translation>
 <translation id="3696514931437952995">אתה נכנס לחשבון<ph name="ORIGIN"/>.ארנק אמיץ ישתף את כתובת הארנק שלך<ph name="ORIGIN"/>.</translation>
@@ -1088,7 +1122,7 @@
 <translation id="6393423486818299209">השתמש בספק השירות הנוכחי שלך או Wikimedia DNS.</translation>
 <translation id="3401384982562827787">השתמש בספק השירות הנוכחי שלך או ב-Cloudflare</translation>
 <translation id="8812367543786936496">אם ספק השירות הנוכחי שלך אינו מאובטח, Brave משתמש בספק DNS חלופי מאובטח</translation>
-<translation id="1381108437654541567">אפשר חלונות מרובים</translation>
+<translation id="750538469281113679">חלונות מרובים</translation>
 <translation id="6167344249617630304">פתח עד 5 חלונות בו-זמנית והעבר לשוניות מחלון אחד לאחר</translation>
 <translation id="1063948063403254568">זוהו חלונות מרובים</translation>
 <translation id="4661882208707630158">אנא מזג לשוניות לחלון Brave אחר, או סגור חלונות Brave אחרים, לפני כיבוי התכונה של חלונות מרובים.</translation>
@@ -1109,12 +1143,18 @@
 <translation id="1336494649091412226">בטוח שבא לך לצאת מ-Brave?</translation>
 <translation id="6061635824229591714">לגרוס נתוני אתר?</translation>
 <translation id="1265051174491933207">גריסה תמחק את נתוני האתר ותסגור את כל הכרטיסיות של '<ph name="SITE_NAME"/>'. פעולה זו לא ניתנת לביטול.</translation>
-<translation id="5528772406060281700">לגרוס נתוני אתר</translation>
+<translation id="6723018374385654082">תוספים אינם זמינים בדפים פנימיים</translation>
+<translation id="7139930474949607640">תוספים מותקנים</translation>
+<translation id="5734827796031203983">הגדרות תוספים</translation>
+<translation id="4477067049793511066">הגדרות התוסף</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> לא יכול לפעול בדף זה</translation>
+<translation id="2695943520968279338">גילוי תוספים</translation>
+<translation id="5600670687554041027">התמיכה בתוספים עדיין ניסיונית. חלק מהתוספים לא נבנו למכשירים ניידים, ולכן ייתכן שלא יפעלו כצפוי.</translation>
+<translation id="8429928917752180743">אפשרויות נוספות עבור <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">מוצמד</translation>
 <translation id="4426990318287827331">גריסת נתונים</translation>
 <translation id="7942415993090181327">היסטוריית צ׳אטים</translation>
 <translation id="6859935199732075666">הצגת שגיאות גלישה בטוחה</translation>
-<translation id="2735247450315842119">לאפשר צילומי מסך בכרטיסיות פרטיות</translation>
-<translation id="8420414929552321089">כשאפשרות זו מופעלת, כרטיסיות פרטיות גם יהיו גלויות בזמן שמספר אפליקציות פתוחות.</translation>
 <translation id="7956713633345437162">סימניות לנייד</translation>
 <translation id="7984508421152399880">קנה עכשיו</translation>
 <translation id="6261139507111008244">תמכו במשימה שלנו &amp; עבודה בקוד פתוח</translation>

@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import chalk from 'chalk'
+import { styleText } from 'node:util'
 import * as Log from './log.ts'
 import { patchApplyReasonMessages, getReasonName } from './gitPatcher.js'
 
@@ -36,7 +36,7 @@ export function printFailedPatchesInJsonFormat(
   })
 
   console.log(
-    chalk.red(`${failedPatches.length} Failed patches json breakdown:`),
+    styleText('red', `${failedPatches.length} Failed patches json breakdown:`),
   )
   console.log(JSON.stringify(patchFailuresOutput))
   console.log(Log.divider)
@@ -46,61 +46,73 @@ export function allPatchStatus(
   allPatchStatus: PatchStatus[],
   patchGroupName: string,
 ) {
+  const successfulPatches = allPatchStatus.filter((p) => !p.error)
+  const failedPatches = allPatchStatus.filter((p) => p.error)
+  // The summary only matters once something failed.
+  const summaryLevel = failedPatches.length ? Log.Level.INFO : Log.Level.DETAIL
   if (!allPatchStatus.length) {
-    console.log(
-      chalk.bold.italic(
+    Log.log(
+      summaryLevel,
+      styleText(
+        ['bold', 'italic'],
         `There were no ${patchGroupName} code patch updates to apply.`,
       ),
     )
-  } else {
-    const successfulPatches: PatchStatus[] = []
-    const failedPatches: PatchStatus[] = []
-    for (const patchStatus of allPatchStatus) {
-      if (!patchStatus.error) {
-        successfulPatches.push(patchStatus)
-      } else {
-        failedPatches.push(patchStatus)
-      }
-    }
-    console.log(
-      chalk.bold(
-        `There were ${allPatchStatus.length} ${patchGroupName} code patch updates to apply.`,
-      ),
+    return
+  }
+  Log.log(
+    summaryLevel,
+    styleText(
+      'bold',
+      `There were ${allPatchStatus.length} ${patchGroupName} code patch updates to apply.`,
+    ),
+  )
+  if (successfulPatches.length) {
+    Log.log(
+      summaryLevel,
+      styleText('green', `${successfulPatches.length} successful patches:`),
     )
-    if (successfulPatches.length) {
-      console.log(
-        chalk.green(`${successfulPatches.length} successful patches:`),
-      )
-      successfulPatches.forEach(logPatchStatus)
-    }
-    if (failedPatches.length) {
-      console.log(chalk.red(`${failedPatches.length} failed patches:`))
-      failedPatches.forEach(logPatchStatus)
-    }
+    successfulPatches.forEach((p) => logPatchStatus(p, Log.Level.DETAIL))
+  }
+  if (failedPatches.length) {
+    console.log(styleText('red', `${failedPatches.length} failed patches:`))
+    failedPatches.forEach((p) => logPatchStatus(p, Log.Level.INFO))
   }
 }
 
-function logPatchStatus(patchStatus: PatchStatus) {
+function logPatchStatus(patchStatus: PatchStatus, level: Log.Level) {
+  if (!Log.isEnabledFor(level)) {
+    return
+  }
   const success = !patchStatus.error
-  const statusColor = success ? chalk.green : chalk.red
+  const statusColor = success ? 'green' : 'red'
   console.log(
-    statusColor.bold.underline(patchStatus.path || patchStatus.patchPath),
+    styleText(
+      [statusColor, 'bold', 'underline'],
+      patchStatus.path || patchStatus.patchPath,
+    ),
   )
   console.log(
     `  - Patch applied because: ${patchApplyReasonMessages[patchStatus.reason]}`,
   )
   if (patchStatus.error) {
-    console.log(chalk.red(`  - Error - ${patchStatus.error.message}`))
+    console.log(styleText('red', `  - Error - ${patchStatus.error.message}`))
   }
   if (patchStatus.warning) {
-    console.warn(chalk.yellow(`  - Warning - ${patchStatus.warning}`))
+    console.warn(
+      styleText('yellow', `  - Warning - ${patchStatus.warning}`, {
+        stream: process.stderr,
+      }),
+    )
   }
   if (patchStatus.error) {
     if (patchStatus.error.stdout) {
-      console.log(chalk.blue(patchStatus.error.stdout))
+      console.log(styleText('blue', patchStatus.error.stdout))
     }
     if (patchStatus.error.stderr) {
-      console.error(chalk.red(patchStatus.error.stderr))
+      console.error(
+        styleText('red', patchStatus.error.stderr, { stream: process.stderr }),
+      )
     }
   }
   console.log(Log.divider)

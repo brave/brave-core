@@ -9,18 +9,12 @@ import { skipToken } from '@reduxjs/toolkit/query/react'
 import { BraveWallet } from '../../constants/types'
 
 // entities
-import {
-  networkEntityAdapter,
-  selectMainnetNetworksFromQueryResult,
-  selectAllNetworksFromQueryResult,
-  selectOffRampNetworksFromQueryResult,
-  selectVisibleNetworksFromQueryResult,
-} from './entities/network.entity'
+import { getNetworkId, networkSelectors } from './entities/network.entity'
 
 // api
 import { createWalletApiBase } from './api-base.slice'
-import { transactionSimulationEndpoints } from './endpoints/tx-simulation.endpoints'
 import { braveRewardsApiEndpoints } from './endpoints/rewards.endpoints'
+import { rewardsCardApiEndpoints } from './endpoints/rewards_card.endpoints'
 import { pricingEndpoints } from './endpoints/pricing.endpoints'
 import { nftsEndpoints } from './endpoints/nfts.endpoints'
 import { qrCodeEndpoints } from './endpoints/qr-code.endpoints'
@@ -29,8 +23,6 @@ import { qrCodeEndpoints } from './endpoints/qr-code.endpoints'
 import { handleEndpointError } from '../../utils/api-utils'
 import { walletEndpoints } from './endpoints/wallet.endpoints'
 import { tokenEndpoints } from './endpoints/token.endpoints'
-import { offRampEndpoints } from './endpoints/off-ramp.endpoints'
-import { coingeckoEndpoints } from './endpoints/coingecko-endpoints'
 import {
   tokenSuggestionsEndpoints, //
 } from './endpoints/token_suggestions.endpoints'
@@ -43,9 +35,7 @@ import { fiatCurrencyEndpoints } from './endpoints/fiat_currency.endpoints'
 import { sitePermissionEndpoints } from './endpoints/site_permissions.endpoints'
 import { transactionEndpoints } from './endpoints/transaction.endpoints'
 import { swapEndpoints } from './endpoints/swap.endpoints'
-import { encryptionEndpoints } from './endpoints/encryption.endpoints'
 import { signingEndpoints } from './endpoints/signing.endpoints'
-import { dappRadarEndpoints } from './endpoints/dapp_radar.endpoints'
 import { meldIntegrationEndpoints } from './endpoints/meld_integration.endpoints'
 import { zcashEndpoints } from './endpoints/zcash.endpoints'
 
@@ -106,6 +96,13 @@ export function createWalletApi() {
               return { data: true }
             },
           }),
+          closeSidePanelUI: mutation<boolean, void>({
+            queryFn(arg, api, extraOptions, baseQuery) {
+              const { panelHandler } = baseQuery(undefined).data
+              panelHandler?.closeSidePanel()
+              return { data: true }
+            },
+          }),
         }),
       })
       // Wallet management endpoints
@@ -114,16 +111,12 @@ export function createWalletApi() {
       .injectEndpoints({ endpoints: tokenBalancesEndpoints })
       // brave rewards endpoints
       .injectEndpoints({ endpoints: braveRewardsApiEndpoints })
-      // tx simulation
-      .injectEndpoints({ endpoints: transactionSimulationEndpoints })
+      // Rewards card freeze state. Mocked until a core API exists.
+      .injectEndpoints({ endpoints: rewardsCardApiEndpoints })
       // price history endpoints
       .injectEndpoints({ endpoints: pricingEndpoints })
       // nfts endpoints
       .injectEndpoints({ endpoints: nftsEndpoints })
-      // offRamp endpoints
-      .injectEndpoints({ endpoints: offRampEndpoints })
-      // coingecko endpoints
-      .injectEndpoints({ endpoints: coingeckoEndpoints })
       // token suggestion request endpoints
       .injectEndpoints({ endpoints: tokenSuggestionsEndpoints })
       // QR Code generator endpoints
@@ -146,12 +139,8 @@ export function createWalletApi() {
       .injectEndpoints({ endpoints: sitePermissionEndpoints })
       // Brave Swap endpoints
       .injectEndpoints({ endpoints: swapEndpoints })
-      // Encryption endpoints
-      .injectEndpoints({ endpoints: encryptionEndpoints })
       // Message Signing endpoints
       .injectEndpoints({ endpoints: signingEndpoints })
-      // dApp Radar Endpoints
-      .injectEndpoints({ endpoints: dappRadarEndpoints })
       // meld integration endpoints
       .injectEndpoints({ endpoints: meldIntegrationEndpoints })
       // zcash endpoints
@@ -181,25 +170,25 @@ export const {
   useCancelTransactionMutation,
   useCheckExternalWalletPasswordMutation,
   useClosePanelUIMutation,
+  useCloseSidePanelUIMutation,
   useCompleteWalletBackupMutation,
   useConnectToSiteMutation,
   useCreateWalletMutation,
   useDiscoverAssetsMutation,
   useEnableEnsOffchainLookupMutation,
+  useFreezeRewardsCardMutation,
   useGenerateReceiveAddressMutation,
   useGenerateSwapQuoteMutation,
   useGenerateSwapTransactionMutation,
   useGetAccountInfosRegistryQuery,
   useGetAccountTokenCurrentBalanceQuery,
   useGetActiveOriginConnectedAccountIdsQuery,
-  useGetActiveOriginQuery,
+  useGetActivePanelOriginQuery,
   useGetAddressByteCodeQuery,
   useGetAddressFromNameServiceUrlQuery,
-  useGetAllKnownNetworksQuery,
   useGetAvailableShieldedAccountQuery,
   useGetBitcoinBalancesQuery,
   useGetChainTipStatusQuery,
-  useGetCoingeckoIdQuery,
   useGetCoinMarketQuery,
   useGetDefaultEthereumWalletQuery,
   useGetDefaultFiatCurrencyQuery,
@@ -207,31 +196,29 @@ export const {
   useGetERC20AllowanceQuery,
   useGetEthAddressChecksumQuery,
   useGetEthNftOwnerQuery,
-  useGetEVMTransactionSimulationQuery,
   useGetFVMAddressQuery,
   useGetGasEstimation1559Query,
   useGetHardwareAccountDiscoveryBalanceQuery,
   useGetHiddenAccountsQuery,
-  useGetHasTransactionSimulationSupportQuery,
   useGetIpfsGatewayTranslatedNftUrlQuery,
   useGetIsBase58EncodedSolPubkeyQuery,
   useGetIsMetaMaskInstalledQuery,
   useGetIsPrivateWindowQuery,
+  useGetIsRewardsCardFrozenQuery,
   useGetIsShieldingAvailableQuery,
   useGetIsSyncInProgressQuery,
   useGetIsTokenOwnedByUserQuery,
-  useGetIsTxSimulationOptInStatusQuery,
   useGetIsWalletBackedUpQuery,
   useGetNetworksRegistryQuery,
   useGetNftAssetIdsByCollectionRegistryQuery,
   useGetNftDiscoveryEnabledStatusQuery,
   useGetNftMetadataQuery,
-  useGetOffRampAssetsQuery,
   useGetPendingAddChainRequestQuery,
-  useGetPendingDecryptRequestQuery,
-  useGetPendingGetEncryptionPublicKeyRequestQuery,
+  useGetPendingPermissionRequestQuery,
   useGetPendingSignSolTransactionsRequestsQuery,
   useGetPendingSignCardanoTransactionRequestsQuery,
+  useGetPendingSignPolkadotTransactionRequestsQuery,
+  useGetPolkadotSignRequestDetailsQuery,
   useGetPendingSignMessageErrorsQuery,
   useGetPendingSignMessageRequestsQuery,
   useGetPendingSwitchChainRequestQuery,
@@ -245,20 +232,15 @@ export const {
   useGetQrCodeImageQuery,
   useGetRewardsInfoQuery,
   useGetSelectedDappAccountsQuery,
-  useGetSelectedChainQuery,
   useGetNetworkForAccountOnActiveOriginQuery,
   useGetSimpleHashSpamNftsQuery,
   useGetSolanaEstimatedFeeQuery,
-  useGetSolanaTransactionSimulationQuery,
-  useGetSolanaSignTransactionsRequestSimulationQuery,
   useGetSwapStatusQuery,
-  useGetSwapSupportedNetworksQuery,
   useGetTokenBalancesForChainIdQuery,
   useGetTokenBalancesRegistryQuery,
   useGetTokenInfoQuery,
   useGetTokenSpotPricesQuery,
   useGetTokensRegistryQuery,
-  useGetTopDappsQuery,
   useGetTransactionQuery,
   useGetTransactionsQuery,
   useGetUserTokensRegistryQuery,
@@ -280,25 +262,18 @@ export const {
   useLazyGetAccountInfosRegistryQuery,
   useLazyGetAccountTokenCurrentBalanceQuery,
   useLazyGetAddressByteCodeQuery,
-  useLazyGetAllKnownNetworksQuery,
   useLazyGetAvailableShieldedAccountQuery,
   useLazyGetBitcoinBalancesQuery,
   useLazyGetChainTipStatusQuery,
   useLazyGetDefaultFiatCurrencyQuery,
   useLazyGetERC20AllowanceQuery,
-  useLazyGetEVMTransactionSimulationQuery,
   useLazyGetGasEstimation1559Query,
-  useLazyGetIsTxSimulationOptInStatusQuery,
   useLazyGetIsShieldingAvailableQuery,
   useLazyGetNetworksRegistryQuery,
   useLazyGetNftDiscoveryEnabledStatusQuery,
   useLazyGetPendingTokenSuggestionRequestsQuery,
   useLazyGetPolkadotAddressForNetworkQuery,
-  useLazyGetSelectedChainQuery,
-  useLazyGetSellAssetUrlQuery,
   useLazyGetSolanaEstimatedFeeQuery,
-  useLazyGetSolanaTransactionSimulationQuery,
-  useLazyGetSwapSupportedNetworksQuery,
   useLazyGetTokenBalancesForChainIdQuery,
   useLazyGetTokenBalancesRegistryQuery,
   useLazyGetTokenSpotPricesQuery,
@@ -313,11 +288,10 @@ export const {
   useNewUnapprovedTxAddedMutation,
   useOpenPanelUIMutation,
   usePrefetch,
-  useProcessPendingDecryptRequestMutation,
-  useProcessPendingGetEncryptionPublicKeyRequestMutation,
   useProcessSignSolTransactionsRequestHardwareMutation,
   useProcessSignSolTransactionsRequestMutation,
   useProcessSignCardanoTransactionRequestMutation,
+  useProcessSignPolkadotTransactionRequestMutation,
   useProcessSignMessageErrorMutation,
   useProcessSignMessageRequestMutation,
   useRefreshNetworkInfoMutation,
@@ -327,6 +301,7 @@ export const {
   useRemoveSitePermissionMutation,
   useRemoveUserTokenMutation,
   useRequestSitePermissionMutation,
+  useRecoverWalletMutation,
   useRestoreNetworksMutation,
   useRestoreWalletMutation,
   useRetryTransactionMutation,
@@ -344,7 +319,6 @@ export const {
   useSendPolkadotTransactionMutation,
   useSetAutoLockMinutesMutation,
   useSetDefaultFiatCurrencyMutation,
-  useSetIsTxSimulationOptInStatusMutation,
   useSetNetworkMutation,
   useSetNetworkForAccountOnActiveOriginMutation,
   useSetNftDiscoveryEnabledMutation,
@@ -359,6 +333,7 @@ export const {
   useTransactionStatusChangedMutation,
   useUnapprovedTxUpdatedMutation,
   useUnlockWalletMutation,
+  useUnfreezeRewardsCardMutation,
   useUpdateAccountNameMutation,
   useUpdateNftSpamStatusMutation,
   useUpdateUnapprovedTransactionGasFieldsMutation,
@@ -378,38 +353,12 @@ export const {
 
 // Derived Data Queries
 
-export const useGetMainnetsQuery = (opts?: { skip?: boolean }) => {
-  const queryResults = useGetNetworksRegistryQuery(undefined, {
-    selectFromResult: (res) => ({
-      isLoading: res.isLoading,
-      error: res.error,
-      data: selectMainnetNetworksFromQueryResult(res),
-    }),
-    skip: opts?.skip,
-  })
-
-  return queryResults
-}
-
 export const useGetNetworksQuery = (opts?: { skip?: boolean }) => {
   const queryResults = useGetNetworksRegistryQuery(undefined, {
     selectFromResult: (res) => ({
       isLoading: res.isLoading,
       error: res.error,
-      data: selectAllNetworksFromQueryResult(res),
-    }),
-    skip: opts?.skip,
-  })
-
-  return queryResults
-}
-
-export const useGetOffRampNetworksQuery = (opts?: { skip?: boolean }) => {
-  const queryResults = useGetNetworksRegistryQuery(undefined, {
-    selectFromResult: (res) => ({
-      isLoading: res.isLoading,
-      error: res.error,
-      data: selectOffRampNetworksFromQueryResult(res),
+      data: networkSelectors.selectAll(res.data),
     }),
     skip: opts?.skip,
   })
@@ -425,7 +374,23 @@ export const useGetVisibleNetworksQuery = (
     selectFromResult: (res) => ({
       isLoading: res.isLoading,
       error: res.error,
-      data: selectVisibleNetworksFromQueryResult(res),
+      data: networkSelectors.selectVisibleNetworks(res.data),
+    }),
+    skip: opts?.skip,
+  })
+
+  return queryResults
+}
+
+export const useGetSwapSupportedNetworksQuery = (
+  arg?: undefined | typeof skipToken,
+  opts?: { skip?: boolean },
+) => {
+  const queryResults = useGetNetworksRegistryQuery(arg, {
+    selectFromResult: (res) => ({
+      isLoading: res.isLoading,
+      error: res.error,
+      data: networkSelectors.selectSwapNetworks(res.data),
     }),
     skip: opts?.skip,
   })
@@ -448,9 +413,9 @@ export const useGetNetworkQuery = (
         isLoading: res.isLoading || res.isFetching,
         error: res.error,
         data:
-          res.data && args !== skipToken
-            ? res.data.entities[networkEntityAdapter.selectId(args)]
-            : undefined,
+          args === skipToken
+            ? undefined
+            : networkSelectors.selectById(res.data, getNetworkId(args)),
       }),
     },
   )

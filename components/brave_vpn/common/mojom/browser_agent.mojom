@@ -1,0 +1,177 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module brave_vpn.mojom;
+
+import "brave/components/brave_vpn/common/mojom/handshake.mojom";
+
+// Newest version of the browser to agent contract below, sent by browsers in
+// Initialize(). The agent accepts a range of versions rather than an exact
+// match, so a browser and agent from different updates can still talk; it
+// answers anything outside that range with InitializeResult::kVersionMismatch.
+// Bump on an incompatible change, and prefer [MinVersion] for additive ones.
+//
+// Note that on official desktop builds message ID scrambling already stops
+// binaries from different Brave versions exchanging messages at all, so this
+// handshake is only reachable between binaries sharing that salt.
+const uint32 kProtocolVersion = 1;
+
+// VPN connection state maintained by the agent.
+enum VpnConnectionState {
+  kDisconnected,
+  kConnected,
+  kDisconnecting,
+  kConnecting,
+  kWaitingRetry,
+  kConnectFailed,
+  kInternalError,
+};
+
+// Region precision for a VPN region.
+enum RegionPrecision {
+  kDefault,
+  kCity,
+  kCountry,
+  kCityByCountry,
+};
+
+// SmartProxy availability state for a VPN region.
+enum SmartProxyState {
+  kNone,
+  kSome,
+  kAll,
+};
+
+// VPN region information. Intentionally decoupled from V1 and UI Region
+// structure, as it is not intended to be compatible.
+struct VpnRegion {
+  string name;
+  string title;
+  string country;
+  string continent;
+  string country_iso_code;
+  int32 server_count;
+  RegionPrecision region_precision;
+  SmartProxyState smart_proxy_state;
+  array<VpnRegion> subregions;
+};
+
+// The user's region choice, persisted by the agent.
+struct VpnRegionSelection {
+  // True when the user hasn't picked a region and the agent picks one. While
+  // true, the agent may change the region on its own.
+  bool is_automatic;
+
+  // The region the agent connects to: the user's pick, or the one it resolved
+  // when automatic selection is enabled. Null only while is_automatic and
+  // nothing could be resolved yet, e.g. before the region list is fetched.
+  VpnRegion? region;
+};
+
+// Browser's subordinate surface, passed to the agent's BrowserHost, so the
+// agent can call back into the browser once it accepts. Members passing the
+// current state are called as soon as the BrowserHost is bound, then on
+// every change. The setting members (such as OnAutoReconnectStateChanged) are
+// also called after every matching BrowserHost's Set*State request with the
+// resulting value, even when it didn't change, e.g. because the agent declined
+// the request. Every connected browser receives these reports, not just the one
+// that made the request.
+interface BrowserEndpoint {
+  // Updates the current VPN connection state. |error_message| is set for error
+  // states, and null is passed otherwise.
+  OnConnectionStateChanged(VpnConnectionState state, string? error_message);
+
+  // Updates the region selection: whether it is automatic, and the region it
+  // currently resolves to.
+  OnRegionSelectionChanged(VpnRegionSelection selection);
+
+  // Updates the current auto-reconnect state.
+  OnAutoReconnectStateChanged(bool enabled);
+
+  // Updates the current Smart Proxy routing state.
+  OnSmartProxyRoutingStateChanged(bool enabled);
+
+  // Updates the current Allow Lan Traffic state.
+  OnAllowLanTrafficStateChanged(bool enabled);
+
+  // Updates the last hostname the VPN was connected to, or was trying to
+  // connect to; can be used for submitting technical support tickets and for
+  // debugging purposes.
+  OnLastHostnameChanged(string hostname);
+};
+
+// The browser's connection to the agent, and the only interface reachable on
+// a fresh connection. The browser MUST keep this remote alive for as long as
+// it uses the BrowserHost obtained from it. The underlying transport is bound
+// to this receiver, so dropping it tears down the whole connection,
+// BrowserHost included.
+interface BrowserHostProvider {
+  // First call on a connection, and the one that authenticates the browser.
+  // Settles the protocol version, then verifies the calling browser, which may
+  // take a while: the reply arrives once that verdict is in. Also hands over
+  // the optional channel the agent identifies itself on where the platform
+  // requires the agent to speak before it can be identified at all; the agent
+  // answers that channel only once it has accepted the browser, so it never
+  // self-identifies to a peer it has not verified. May succeed only once.
+  // Any further call, once one has gone to verification, is answered with
+  // kInvalidRequest.
+  Initialize(uint32 protocol_version, handle<platform>? identity_channel)
+      => (InitializeResult result);
+
+  // Asks for the authenticated API surface. The browser was already verified
+  // during Initialize(), so this only binds. A browser that drops its host may
+  // ask again on the same connection without being re-verified; a request
+  // while one is already bound is answered with kAlreadyBound.
+  BindBrowserHost(pending_remote<BrowserEndpoint> browser_endpoint,
+                  pending_receiver<BrowserHost> host)
+      => (BindHostResult result);
+};
+
+// Agent browser-facing real API surface, owns the VPN related functionality
+// passed to the authenticated browsers.
+// Setter methods ask the agent to change a setting. The agent may decline;
+// either way, it reports the resulting value through the corresponding
+// BrowserEndpoint On*StateChanged().
+interface BrowserHost {
+  // Starts connecting the VPN.
+  Connect();
+
+  // Disconnects the VPN.
+  Disconnect();
+
+  // Clears a failure state and its error message, returning to kDisconnected
+  // without connecting.
+  ResetConnectionState();
+
+  // Gets information about all available regions from an internal cache which
+  // is fetched from the VPN provider.
+  GetAllRegions() => (array<VpnRegion> regions);
+
+  // Selects the region by name and persists the choice. Once the agent's
+  // region list is available, the name is checked against it: if no region
+  // has that name, the agent falls back to automatic selection. Any resulting
+  // change is reported through the corresponding BrowserEndpoint callback;
+  // nothing is reported before the region list is available.
+  SelectRegion(string name);
+
+  // Returns to automatic selection and persists that. Any resulting change is
+  // reported through the corresponding BrowserEndpoint callback.
+  SelectRegionAutomatically();
+
+  // Requests an auto-reconnect state change. The agent may decline; the
+  // actual value is reported through the corresponding BrowserEndpoint
+  // callback.
+  SetAutoReconnectState(bool enable);
+
+  // Requests a Smart Proxy routing state change. The agent may decline; the
+  // actual value is reported through the corresponding BrowserEndpoint
+  // callback.
+  SetSmartProxyRoutingState(bool enable);
+
+  // Requests an Allow LAN traffic state change. The agent may decline; the
+  // actual value is reported through the corresponding BrowserEndpoint
+  // callback.
+  SetAllowLanTrafficState(bool enable);
+};

@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/check_deref.h"
 #include "base/strings/string_number_conversions.h"
 #include "brave/app/vector_icons/vector_icons.h"
 #include "brave/browser/brave_rewards/rewards_service_factory.h"
@@ -23,30 +24,31 @@
 #include "brave/components/constants/webui_url_constants.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "brave/grit/brave_generated_resources.h"
+#include "brave/ui/color/nala/nala_color_id.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
-#include "chrome/browser/ui/omnibox/omnibox_theme.h"
+#include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/bubble/webui_bubble_manager.h"
-#include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/location_bar/location_bar_util.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/prefs/pref_service.h"
 #include "extensions/common/constants.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/color/color_provider.h"
 #include "ui/color/color_provider_manager.h"
 #include "ui/gfx/canvas.h"
+#include "ui/gfx/color_palette.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/image/image_skia.h"
 #include "ui/gfx/paint_vector_icon.h"
 #include "ui/gfx/skia_util.h"
 #include "ui/menus/simple_menu_model.h"
-#include "ui/views/animation/ink_drop_impl.h"
+#include "ui/views/animation/ink_drop.h"
 #include "ui/views/controls/button/label_button_border.h"
 #include "ui/views/controls/button/menu_button_controller.h"
 #include "ui/views/controls/highlight_path_generator.h"
@@ -58,9 +60,6 @@ using brave_rewards::RewardsNotificationService;
 using brave_rewards::RewardsServiceFactory;
 using brave_rewards::RewardsTabHelper;
 
-constexpr SkColor kIconColor = SK_ColorBLACK;
-constexpr SkColor kBadgeVerifiedBG = SkColorSetRGB(0x42, 0x3E, 0xEE);
-
 class ButtonHighlightPathGenerator : public views::HighlightPathGenerator {
  public:
   // views::HighlightPathGenerator:
@@ -69,12 +68,8 @@ class ButtonHighlightPathGenerator : public views::HighlightPathGenerator {
     gfx::Rect rect(view->GetPreferredSize());
     rect.Inset(gfx::Insets::TLBR(0, 0, 0, -1 * kBraveActionLeftMarginExtra));
 
-    auto* layout_provider = ChromeLayoutProvider::Get();
-    DCHECK(layout_provider);
-
-    int radius = layout_provider->GetCornerRadiusMetric(views::Emphasis::kHigh,
-                                                        rect.size());
-
+    const int radius =
+        GetLayoutConstant(LayoutConstant::kLocationBarChildCornerRadius);
     return SkPath::RRect(gfx::RectToSkRect(rect), radius, radius);
   }
 };
@@ -96,9 +91,10 @@ class RewardsBadgeImageSource : public brave::BraveIconWithBadgeImageSource {
                           GetColorProviderCallback get_color_provider_callback)
       : BraveIconWithBadgeImageSource(
             size,
-            std::move(get_color_provider_callback),
+            get_color_provider_callback,
             GetLayoutConstant(LayoutConstant::kLocationBarTrailingIconSize),
-            kBraveActionLeftMarginExtra) {}
+            kBraveActionLeftMarginExtra),
+        get_color_provider_callback_(get_color_provider_callback) {}
 
   void UseVerifiedIcon(bool verified_icon) {
     verified_icon_ = verified_icon;
@@ -122,16 +118,20 @@ class RewardsBadgeImageSource : public brave::BraveIconWithBadgeImageSource {
     outsets.set_bottom(2);
     image_rect.Outset(outsets);
 
+    const ui::ColorProvider* color_provider =
+        get_color_provider_callback_.Run();
     gfx::RectF check_rect(image_rect);
     check_rect.Inset(3);
     cc::PaintFlags check_flags;
     check_flags.setStyle(cc::PaintFlags::kFill_Style);
-    check_flags.setColor(SK_ColorWHITE);
+    check_flags.setColor(
+        color_provider->GetColor(nala::kColorSchemesOnPrimary));
     check_flags.setAntiAlias(true);
     canvas->DrawRoundRect(check_rect, 2, check_flags);
 
-    auto image = gfx::CreateVectorIcon(kLeoVerificationFilledIcon,
-                                       image_rect.width(), kBadgeVerifiedBG);
+    auto image = gfx::CreateVectorIcon(
+        kLeoVerificationFilledIcon, image_rect.width(),
+        color_provider->GetColor(nala::kColorIconInteractive));
 
     cc::PaintFlags image_flags;
     image_flags.setStyle(cc::PaintFlags::kFill_Style);
@@ -139,6 +139,7 @@ class RewardsBadgeImageSource : public brave::BraveIconWithBadgeImageSource {
     canvas->DrawImageInt(image, image_rect.x(), image_rect.y(), image_flags);
   }
 
+  GetColorProviderCallback get_color_provider_callback_;
   bool verified_icon_ = false;
 };
 
@@ -174,10 +175,9 @@ class RewardsActionMenuModel : public ui::SimpleMenuModel,
 };
 
 std::unique_ptr<WebUIBubbleManager> CreateBubbleManager(
-    views::View* anchor_view,
     BrowserWindowInterface* browser_window_interface) {
   return WebUIBubbleManager::Create<brave_rewards::RewardsPageTopUI>(
-      anchor_view, browser_window_interface, GURL(kRewardsPageTopURL),
+      browser_window_interface, GURL(kRewardsPageTopURL),
       IDS_BRAVE_UI_BRAVE_REWARDS);
 }
 
@@ -193,7 +193,7 @@ BraveRewardsActionView::BraveRewardsActionView(
           nullptr,
           false),
       browser_window_interface_(browser_window_interface),
-      bubble_manager_(CreateBubbleManager(this, browser_window_interface)) {
+      bubble_manager_(CreateBubbleManager(browser_window_interface)) {
   DCHECK(browser_window_interface_);
 
   SetButtonController(std::make_unique<views::MenuButtonController>(
@@ -229,12 +229,13 @@ BraveRewardsActionView::BraveRewardsActionView(
   }
 
   panel_coordinator_ =
-      browser_window_interface_->GetFeatures().rewards_panel_coordinator();
+      brave_rewards::RewardsPanelCoordinator::From(browser_window_interface_);
   if (panel_coordinator_) {
     panel_observation_.Observe(panel_coordinator_);
   }
 
-  UpdateTabHelper(GetActiveWebContents());
+  UpdateTabHelper(
+      nullptr, browser_window_interface_->GetTabStripModel()->GetActiveTab());
 }
 
 BraveRewardsActionView::~BraveRewardsActionView() = default;
@@ -245,15 +246,20 @@ void BraveRewardsActionView::Update() {
   auto weak_contents = web_contents ? web_contents->GetWeakPtr()
                                     : base::WeakPtr<content::WebContents>();
 
+  auto get_color_provider =
+      base::BindRepeating(GetColorProviderForWebContents, weak_contents);
+  const ui::ColorProvider* color_provider = get_color_provider.Run();
   auto image_source = std::make_unique<RewardsBadgeImageSource>(
-      preferred_size,
-      base::BindRepeating(GetColorProviderForWebContents, weak_contents));
+      preferred_size, get_color_provider);
   image_source->SetIcon(gfx::Image(GetRewardsIcon()));
 
   auto [text, background_color] = GetBadgeTextAndBackground();
+  // White text on the fixed badge colors in every theme.
   image_source->SetBadge(std::make_unique<IconWithBadgeImageSource::Badge>(
-      text, brave::kBadgeTextColor, background_color));
-  image_source->UseVerifiedIcon(background_color == kBadgeVerifiedBG);
+      text, color_provider->GetColor(nala::kColorPrimitiveNeutral100),
+      background_color.ResolveToSkColor(color_provider)));
+  image_source->UseVerifiedIcon(background_color ==
+                                ui::ColorId(nala::kColorIconInteractive));
 
   SetImageModel(views::Button::STATE_NORMAL,
                 ui::ImageModel::FromImageSkia(
@@ -270,8 +276,8 @@ gfx::Rect BraveRewardsActionView::GetAnchorBoundsInScreen() const {
   if (!GetVisible()) {
     // If the button is currently hidden, then anchor the bubble to the
     // location bar instead.
-    auto* browser_view = BrowserView::GetBrowserViewForBrowser(
-        browser_window_interface_->GetBrowserForMigrationOnly());
+    auto* browser_view =
+        BrowserView::GetBrowserViewForBrowser(browser_window_interface_);
     DCHECK(browser_view);
     return browser_view->GetLocationBarView()->GetAnchorBoundsInScreen();
   }
@@ -288,23 +294,13 @@ BraveRewardsActionView::CreateDefaultBorder() const {
 void BraveRewardsActionView::OnThemeChanged() {
   ToolbarButton::OnThemeChanged();
 
-  // Replace toolbar button's ink drop effect as this button is not in toolbar.
-  const auto* const color_provider = GetColorProvider();
-  if (!color_provider) {
-    return;
-  }
-
-  // Apply same ink drop effect with location bar's other icon views.
+  // Match hover/pressed ink drop with other location bar icon views.
+  // Clear toolbar ink-drop config first since this inherits from ToolbarButton.
   auto* ink_drop = views::InkDrop::Get(this);
-
-  // It's based on Toolbar so need to clear toolbar's inkdrop config.
   ink_drop->SetCreateRippleCallback(base::NullCallback());
   ink_drop->SetCreateHighlightCallback(base::NullCallback());
-
-  ink_drop->SetMode(views::InkDropHost::InkDropMode::ON);
-  ink_drop->SetVisibleOpacity(kOmniboxOpacitySelected);
-  ink_drop->SetHighlightOpacity(kOmniboxOpacityHovered);
-  ink_drop->SetBaseColor(color_provider->GetColor(kColorOmniboxText));
+  ConfigureInkDropForRefresh2023(this, kColorOmniboxIconHover,
+                                 kColorOmniboxIconPressed);
 
   views::HighlightPathGenerator::Install(
       this, std::make_unique<ButtonHighlightPathGenerator>());
@@ -320,7 +316,7 @@ void BraveRewardsActionView::OnTabStripModelChanged(
     const TabStripModelChange& change,
     const TabStripSelectionChange& selection) {
   if (selection.active_tab_changed()) {
-    UpdateTabHelper(selection.new_contents);
+    UpdateTabHelper(selection.old_tab, selection.new_tab);
   }
 }
 
@@ -419,7 +415,7 @@ void BraveRewardsActionView::ToggleRewardsPanel() {
     return;
   }
 
-  bubble_manager_->ShowBubble();
+  bubble_manager_->ShowBubble(this);
 
   DCHECK(!bubble_observation_.IsObserving());
   bubble_observation_.Observe(bubble_manager_->GetBubbleWidget());
@@ -432,7 +428,7 @@ gfx::ImageSkia BraveRewardsActionView::GetRewardsIcon() {
   auto* color_provider = GetColorProvider();
   SkColor color = color_provider
                       ? color_provider->GetColor(kColorToolbarButtonIcon)
-                      : kIconColor;
+                      : gfx::kPlaceholderColor;
 
   if (page_info::features::IsShowBraveShieldsInPageInfoEnabled()) {
     return gfx::CreateVectorIcon(kLeoProductBatOutlineIcon, icon_size, color);
@@ -443,7 +439,7 @@ gfx::ImageSkia BraveRewardsActionView::GetRewardsIcon() {
   return gfx::CreateVectorIcon(kBatIcon, icon_size, color);
 }
 
-std::pair<std::string, SkColor>
+std::pair<std::string, ui::ColorVariant>
 BraveRewardsActionView::GetBadgeTextAndBackground() {
   // Display the number of current notifications, if non-zero.
   size_t notifications = GetRewardsNotificationCount();
@@ -456,7 +452,7 @@ BraveRewardsActionView::GetBadgeTextAndBackground() {
 
   // Display a verified checkmark for verified publishers.
   if (std::get<bool>(publisher_registered_)) {
-    return {"", kBadgeVerifiedBG};
+    return {"", ui::ColorId(nala::kColorIconInteractive)};
   }
 
   return {"", brave::kBadgeNotificationBG};
@@ -516,22 +512,20 @@ void BraveRewardsActionView::IsPublisherRegisteredCallback(
   }
 }
 
-void BraveRewardsActionView::UpdateTabHelper(
-    content::WebContents* web_contents) {
-  tab_helper_ = nullptr;
-  if (tab_helper_observation_.IsObserving()) {
-    tab_helper_observation_.Reset();
+void BraveRewardsActionView::UpdateTabHelper(tabs::TabInterface* old_tab,
+                                             tabs::TabInterface* new_tab) {
+  // A closed tab's helper is destroyed before the tab strip reports it.
+  if (auto* old_helper = old_tab ? RewardsTabHelper::From(old_tab) : nullptr) {
+    old_helper->RemoveObserver(this);
   }
 
-  if (web_contents) {
-    if (auto* helper = RewardsTabHelper::FromWebContents(web_contents)) {
-      tab_helper_ = helper;
-      tab_helper_observation_.Observe(helper);
-    }
+  std::string publisher_id;
+  if (new_tab) {
+    auto& new_helper = CHECK_DEREF(RewardsTabHelper::From(new_tab));
+    new_helper.AddObserver(this);
+    publisher_id = new_helper.GetPublisherIdForTab();
   }
-
-  OnPublisherForTabUpdated(tab_helper_ ? tab_helper_->GetPublisherIdForTab()
-                                       : "");
+  OnPublisherForTabUpdated(publisher_id);
 }
 
 BEGIN_METADATA(BraveRewardsActionView)

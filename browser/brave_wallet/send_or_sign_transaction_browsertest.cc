@@ -8,8 +8,8 @@
 #include "base/command_line.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
-#include "base/test/bind.h"
-#include "base/test/scoped_feature_list.h"
+#include "base/test/run_until.h"
+#include "base/test/test_future.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
@@ -21,19 +21,18 @@
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/browser/tx_service.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
-#include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/test_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/network_session_configurator/common/network_switches.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -65,8 +64,8 @@ std::unique_ptr<net::test_server::HttpResponse> HandleRequest(
 
 constexpr char kSignedTransaction[] =
     "0xf8688296048525f38e9e0082960494084dcb94038af1715963f149079ce011c4b2296211"
-    "80820a95a0c58904f26f5ac0e86a292d9a832bbb56ab8d7bfb9f74a5eafa99778bf059ea93"
-    "a07db1772583c02ae58637916c03a3a1d9fd98044dd83c52da6870fee25a8575e1";
+    "80820135a0a1816813f50a34074d948e38405afca1efc3b3b656d9bf5430dc457f6a845491"
+    "a001e969580492a64d11967ba507dcb5436f11795a207171cded8b363a718aed87";
 
 }  // namespace
 
@@ -77,6 +76,7 @@ class TestTxServiceObserver : public brave_wallet::mojom::TxServiceObserver {
   TestTxServiceObserver() = default;
 
   void OnNewUnapprovedTx(mojom::TransactionInfoPtr tx) override {
+    new_unapproved_tx_seen_ = true;
     ASSERT_TRUE(tx->tx_data_union->is_eth_tx_data_1559());
 
     auto& tx_data_1559 = tx->tx_data_union->get_eth_tx_data_1559();
@@ -87,28 +87,27 @@ class TestTxServiceObserver : public brave_wallet::mojom::TxServiceObserver {
       EXPECT_EQ(tx_data_1559->max_fee_per_gas, "");
       EXPECT_EQ(tx_data_1559->max_priority_fee_per_gas, "");
     }
-
-    run_loop_new_unapproved_->Quit();
   }
 
   void OnUnapprovedTxUpdated(mojom::TransactionInfoPtr tx) override {}
 
   void OnTransactionStatusChanged(mojom::TransactionInfoPtr tx) override {
     if (tx->tx_status == mojom::TransactionStatus::Rejected) {
-      run_loop_rejected_->Quit();
+      rejected_status_seen_ = true;
     }
   }
 
   void OnTxServiceReset() override {}
 
   void WaitForNewUnapprovedTx() {
-    run_loop_new_unapproved_ = std::make_unique<base::RunLoop>();
-    run_loop_new_unapproved_->Run();
+    ASSERT_TRUE(
+        base::test::RunUntil([&]() { return new_unapproved_tx_seen_; }));
+    new_unapproved_tx_seen_ = false;
   }
 
   void WaitForRejectedStatus() {
-    run_loop_rejected_ = std::make_unique<base::RunLoop>();
-    run_loop_rejected_->Run();
+    ASSERT_TRUE(base::test::RunUntil([&]() { return rejected_status_seen_; }));
+    rejected_status_seen_ = false;
   }
 
   mojo::PendingRemote<brave_wallet::mojom::TxServiceObserver> GetReceiver() {
@@ -121,8 +120,8 @@ class TestTxServiceObserver : public brave_wallet::mojom::TxServiceObserver {
  private:
   mojo::Receiver<brave_wallet::mojom::TxServiceObserver> observer_receiver_{
       this};
-  std::unique_ptr<base::RunLoop> run_loop_new_unapproved_;
-  std::unique_ptr<base::RunLoop> run_loop_rejected_;
+  bool new_unapproved_tx_seen_ = false;
+  bool rejected_status_seen_ = false;
   bool expect_eip1559_tx_ = false;
 };
 
@@ -170,7 +169,7 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
 
   void SetUpOnMainThread() override {
     brave_wallet::SetDefaultEthereumWallet(
-        browser()->profile()->GetPrefs(),
+        browser()->GetProfile()->GetPrefs(),
         brave_wallet::mojom::DefaultWallet::BraveWallet);
     mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
     host_resolver()->AddRule("*", "127.0.0.1");
@@ -191,7 +190,7 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
     https_server_for_rpc()->SetSSLConfig(net::EmbeddedTestServer::CERT_OK);
     https_server_for_rpc()->RegisterRequestHandler(callback);
     ASSERT_TRUE(https_server_for_rpc()->Start());
-    SetNetworkForTesting(mojom::kLocalhostChainId, std::nullopt);
+    SetNetworkForTesting(mojom::kPolygonMainnetChainId, std::nullopt);
   }
 
   content::WebContents* web_contents() {
@@ -200,7 +199,7 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
 
   BraveWalletService* brave_wallet_service() {
     return BraveWalletServiceFactory::GetServiceForContext(
-        browser()->profile());
+        browser()->GetProfile());
   }
 
   KeyringService* keyring_service() {
@@ -218,7 +217,8 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
   TxService* tx_service() { return brave_wallet_service()->tx_service(); }
 
   HostContentSettingsMap* host_content_settings_map() {
-    return HostContentSettingsMapFactory::GetForProfile(browser()->profile());
+    return HostContentSettingsMapFactory::GetForProfile(
+        browser()->GetProfile());
   }
 
   net::EmbeddedTestServer* https_server_for_files() {
@@ -239,24 +239,29 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
               "0x084dcb94038af1715963f149079ce011c4b22961");
   }
 
-  void LockWallet() {
-    keyring_service()->Lock();
-    // Needed so KeyringServiceObserver::Locked handler can be hit
-    // which the provider object listens to for the accountsChanged event.
-    base::RunLoop().RunUntilIdle();
-  }
+  void LockWallet() { keyring_service()->Lock(); }
 
   void UnlockWallet() {
-    base::RunLoop run_loop;
-    keyring_service()->Unlock(kTestWalletPassword,
-                              base::BindLambdaForTesting([&](bool success) {
-                                ASSERT_TRUE(success);
-                                run_loop.Quit();
-                              }));
-    run_loop.Run();
-    // Needed so KeyringServiceObserver::Unlocked handler can be hit
-    // which the provider object listens to for the accountsChanged event.
-    base::RunLoop().RunUntilIdle();
+    base::test::TestFuture<bool> future;
+    keyring_service()->Unlock(kTestWalletPassword, future.GetCallback());
+    ASSERT_TRUE(future.Get());
+  }
+
+  // Waits in the page until window.ethereum.selectedAddress is `expected`
+  // (the provider updates it when accountsChanged reaches the renderer).
+  void ExpectSelectedAddressEventually(const std::string& expected) {
+    EXPECT_EQ(
+        EvalJs(web_contents(),
+               content::JsReplace("waitForSelectedAddress($1)", expected)),
+        expected);
+  }
+
+  // Waits in the page until window.ethereum.chainId is `expected`
+  // (the provider updates it when chainChanged reaches the renderer).
+  void ExpectChainIdEventually(const std::string& expected) {
+    EXPECT_EQ(EvalJs(web_contents(),
+                     content::JsReplace("waitForChainId($1)", expected)),
+              expected);
   }
 
   mojom::AccountInfoPtr AddAccount(const std::string& account_name) {
@@ -265,13 +270,10 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
   }
 
   void SetSelectedAccount(const mojom::AccountIdPtr& account_id) {
-    base::RunLoop run_loop;
-    keyring_service()->SetSelectedAccount(
-        account_id.Clone(), base::BindLambdaForTesting([&](bool success) {
-          ASSERT_TRUE(success);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<bool> future;
+    keyring_service()->SetSelectedAccount(account_id.Clone(),
+                                          future.GetCallback());
+    ASSERT_TRUE(future.Get());
   }
 
   void AddEthereumChain(const url::Origin& origin,
@@ -286,26 +288,26 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
     }
 
     // Wait for OnAddEthereumChainRequestCompleted
-    base::RunLoop run_loop_chain_request_completed;
+    base::test::TestFuture<void> chain_request_completed;
     auto observer = std::make_unique<TestJsonRpcServiceObserver>(
-        run_loop_chain_request_completed.QuitClosure());
+        chain_request_completed.GetCallback());
     json_rpc_service()->AddObserver(observer->GetReceiver());
     mojo::PendingRemote<mojom::JsonRpcServiceObserver> receiver;
     mojo::MakeSelfOwnedReceiver(std::move(observer),
                                 receiver.InitWithNewPipeAndPassReceiver());
     json_rpc_service()->AddEthereumChainRequestCompleted(chain_id, true);
-    run_loop_chain_request_completed.Run();
+    ASSERT_TRUE(chain_request_completed.Wait());
   }
 
   void CallEthereumEnable(bool is_repeat_call = false) {
-    base::RunLoop run_loop;
-    auto* tab_helper =
-        brave_wallet::BraveWalletTabHelper::FromWebContents(web_contents());
-    tab_helper->SetShowBubbleCallbackForTesting(run_loop.QuitClosure());
+    base::test::TestFuture<void> bubble_shown;
+    auto* tab_helper = brave_wallet::BraveWalletTabHelper::From(
+        tabs::TabInterface::MaybeGetFromContents(web_contents()));
+    tab_helper->SetShowBubbleCallbackForTesting(bubble_shown.GetCallback());
 
     ASSERT_TRUE(ExecJs(web_contents(), "ethereumEnable()"));
     if (!is_repeat_call) {
-      run_loop.Run();
+      ASSERT_TRUE(bubble_shown.Wait());
     }
 
     // The bubble should be showing at this point. If it's a repeat call then
@@ -317,24 +319,25 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
     std::string expected_address = "undefined";
     if (granted) {
       permissions::BraveWalletPermissionContext::AcceptOrCancel(
-          std::vector<std::string>{default_account()->address},
+          default_account()->account_id,
           mojom::PermissionLifetimeOption::kForever, web_contents());
       expected_address = base::ToLowerASCII(default_account()->address);
     } else {
       permissions::BraveWalletPermissionContext::Cancel(web_contents());
     }
-    ASSERT_EQ(EvalJs(web_contents(), "getPermissionGranted()").ExtractBool(),
-              granted);
+    ASSERT_EQ(
+        EvalJs(web_contents(),
+               content::JsReplace("waitForPermissionGranted($1)", granted)),
+        granted);
     // Check that window.ethereum.selectedAddress is set correctly
-    EXPECT_EQ(EvalJs(web_contents(), "getSelectedAddress()").ExtractString(),
-              expected_address);
+    ExpectSelectedAddressEventually(expected_address);
   }
 
   void AddEthereumPermission(const mojom::AccountIdPtr& account_id) {
     EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-        blink::PermissionType::BRAVE_ETHEREUM, browser()->profile(),
+        browser()->GetProfile(),
         web_contents()->GetPrimaryMainFrame()->GetLastCommittedOrigin(),
-        account_id->address));
+        account_id));
   }
 
   const mojom::AccountInfoPtr& default_account() const {
@@ -343,40 +346,32 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
 
   void ApproveTransaction(const std::string& chain_id,
                           const std::string& tx_meta_id) {
-    base::RunLoop run_loop;
-    tx_service()->ApproveTransaction(
-        mojom::CoinType::ETH, chain_id, tx_meta_id,
-        base::BindLambdaForTesting([&](bool success,
-                                       mojom::ProviderErrorUnionPtr error_union,
-                                       const std::string& error_message) {
-          EXPECT_TRUE(success);
-          ASSERT_TRUE(error_union->is_provider_error());
-          EXPECT_EQ(error_union->get_provider_error(),
-                    mojom::ProviderError::kSuccess);
-          EXPECT_TRUE(error_message.empty());
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr,
+                           const std::string&>
+        future;
+    tx_service()->ApproveTransaction(mojom::CoinType::ETH, chain_id, tx_meta_id,
+                                     future.GetCallback());
+    auto [success, error_union, error_message] = future.Take();
+    EXPECT_TRUE(success);
+    ASSERT_TRUE(error_union->is_provider_error());
+    EXPECT_EQ(error_union->get_provider_error(),
+              mojom::ProviderError::kSuccess);
+    EXPECT_TRUE(error_message.empty());
   }
 
   void RejectTransaction(const std::string& chain_id,
                          const std::string& tx_meta_id) {
-    base::RunLoop run_loop;
-    tx_service()->RejectTransaction(
-        mojom::CoinType::ETH, chain_id, tx_meta_id,
-        base::BindLambdaForTesting([&](bool success) {
-          EXPECT_TRUE(success);
-          observer()->WaitForRejectedStatus();
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<bool> future;
+    tx_service()->RejectTransaction(mojom::CoinType::ETH, chain_id, tx_meta_id,
+                                    future.GetCallback());
+    EXPECT_TRUE(future.Get());
+    observer()->WaitForRejectedStatus();
   }
 
   void WaitForSendOrSignTransactionResultReady() {
-    content::DOMMessageQueue message_queue;
-    std::string message;
-    EXPECT_TRUE(message_queue.WaitForMessage(&message));
-    EXPECT_EQ("\"result ready\"", message);
+    EXPECT_EQ(
+        EvalJs(web_contents(), "waitForSendOrSignTransactionResultReady()"),
+        true);
   }
 
   void TestUserApproved(
@@ -384,7 +379,7 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
       const std::string& test_method,
       const std::string& data = "",
       bool skip_restore = false,
-      const std::string& chain_id = mojom::kLocalhostChainId) {
+      const std::string& chain_id = mojom::kPolygonMainnetChainId) {
     if (!skip_restore) {
       RestoreWallet();
     }
@@ -406,17 +401,18 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
             observer()->expect_eip1559_tx() ? "true" : "false", test_method,
             data)));
     observer()->WaitForNewUnapprovedTx();
-    base::RunLoop().RunUntilIdle();
-    ASSERT_TRUE(
-        brave_wallet::BraveWalletTabHelper::FromWebContents(web_contents())
-            ->IsShowingBubble());
+    ASSERT_TRUE(base::test::RunUntil([&]() {
+      return brave_wallet::BraveWalletTabHelper::From(
+                 tabs::TabInterface::MaybeGetFromContents(web_contents()))
+          ->IsShowingBubble();
+    }));
 
     auto infos = GetAllTransactionInfo(chain_id);
     ASSERT_EQ(1UL, infos.size());
     EXPECT_EQ(default_account()->account_id, infos[0]->from_account_id);
     EXPECT_EQ(mojom::TransactionStatus::Unapproved, infos[0]->tx_status);
-    EXPECT_EQ(MakeOriginInfo(https_server_for_files()->GetOrigin("a.com")),
-              infos[0]->origin_info);
+    EXPECT_EQ(MakeDappOriginInfo(https_server_for_files()->GetOrigin("a.com")),
+              infos[0]->dapp_origin_info);
     ASSERT_TRUE(infos[0]->tx_data_union->is_eth_tx_data_1559());
     EXPECT_TRUE(infos[0]
                     ->tx_data_union->get_eth_tx_data_1559()
@@ -425,7 +421,7 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
     ApproveTransaction(chain_id, infos[0]->id);
 
     infos = GetAllTransactionInfo(chain_id);
-    EXPECT_EQ(1UL, infos.size());
+    ASSERT_EQ(1UL, infos.size());
     EXPECT_EQ(default_account()->account_id, infos[0]->from_account_id);
     if (sign_only) {
       EXPECT_EQ(mojom::TransactionStatus::Signed, infos[0]->tx_status);
@@ -442,8 +438,8 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
       EXPECT_EQ(EvalJs(web_contents(), "getSendOrSignTransactionResult()")
                     .ExtractString(),
                 *expected_signed_tx);
-      EXPECT_EQ(*tx_service()->GetEthSignedTransaction(infos[0]->id),
-                *expected_signed_tx);
+      EXPECT_EQ(tx_service()->GetEthSignedTransaction(infos[0]->id),
+                expected_signed_tx);
     } else {
       EXPECT_EQ(EvalJs(web_contents(), "getSendOrSignTransactionResult()")
                     .ExtractString(),
@@ -454,7 +450,7 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
   void TestUserRejected(
       bool sign_only,
       const std::string& test_method,
-      const std::string& chain_id = mojom::kLocalhostChainId) {
+      const std::string& chain_id = mojom::kPolygonMainnetChainId) {
     RestoreWallet();
     GURL url = https_server_for_files()->GetURL(
         "a.com", "/send_or_sign_transaction.html");
@@ -473,27 +469,28 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
                    sign_only ? "true" : "false", test_method)));
     observer()->WaitForNewUnapprovedTx();
 
-    base::RunLoop().RunUntilIdle();
-    EXPECT_TRUE(
-        brave_wallet::BraveWalletTabHelper::FromWebContents(web_contents())
-            ->IsShowingBubble());
+    ASSERT_TRUE(base::test::RunUntil([&]() {
+      return brave_wallet::BraveWalletTabHelper::From(
+                 tabs::TabInterface::MaybeGetFromContents(web_contents()))
+          ->IsShowingBubble();
+    }));
 
     auto infos = GetAllTransactionInfo(chain_id);
 
-    EXPECT_EQ(1UL, infos.size());
+    ASSERT_EQ(1UL, infos.size());
     EXPECT_EQ(default_account()->account_id, infos[0]->from_account_id);
     EXPECT_EQ(mojom::TransactionStatus::Unapproved, infos[0]->tx_status);
-    EXPECT_EQ(MakeOriginInfo(https_server_for_files()->GetOrigin("a.com")),
-              infos[0]->origin_info);
+    EXPECT_EQ(MakeDappOriginInfo(https_server_for_files()->GetOrigin("a.com")),
+              infos[0]->dapp_origin_info);
     ASSERT_TRUE(infos[0]->tx_data_union->is_eth_tx_data_1559());
     EXPECT_TRUE(infos[0]
                     ->tx_data_union->get_eth_tx_data_1559()
                     ->base_data->nonce.empty());
 
-    RejectTransaction(mojom::kLocalhostChainId, infos[0]->id);
+    RejectTransaction(mojom::kPolygonMainnetChainId, infos[0]->id);
 
     infos = GetAllTransactionInfo(chain_id);
-    EXPECT_EQ(1UL, infos.size());
+    ASSERT_EQ(1UL, infos.size());
     EXPECT_EQ(default_account()->account_id, infos[0]->from_account_id);
     EXPECT_EQ(mojom::TransactionStatus::Rejected, infos[0]->tx_status);
     EXPECT_TRUE(infos[0]->tx_hash.empty());
@@ -511,17 +508,11 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
 
   std::vector<mojom::TransactionInfoPtr> GetAllTransactionInfo(
       const std::string& chain_id) {
-    std::vector<mojom::TransactionInfoPtr> transaction_infos;
-    base::RunLoop run_loop;
-    tx_service()->GetAllTransactionInfo(
-        mojom::CoinType::ETH, chain_id, default_account()->account_id.Clone(),
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::TransactionInfoPtr> v) {
-              transaction_infos = std::move(v);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
-    return transaction_infos;
+    base::test::TestFuture<std::vector<mojom::TransactionInfoPtr>> future;
+    tx_service()->GetAllTransactionInfo(mojom::CoinType::ETH, chain_id,
+                                        default_account()->account_id.Clone(),
+                                        future.GetCallback());
+    return future.Take();
   }
 
   void TestSendTransactionError(bool sign_only,
@@ -554,33 +545,25 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
     mojom::NetworkInfoPtr chain;
     ASSERT_TRUE(
         json_rpc_service()->SetNetwork(chain_id, mojom::CoinType::ETH, origin));
-    base::RunLoop run_loop;
-    json_rpc_service()->GetNetwork(
-        mojom::CoinType::ETH, origin,
-        base::BindLambdaForTesting([&](mojom::NetworkInfoPtr info) {
-          chain = info.Clone();
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<mojom::NetworkInfoPtr> network_future;
+    json_rpc_service()->GetNetwork(mojom::CoinType::ETH, origin,
+                                   network_future.GetCallback());
+    chain = network_future.Take();
     if (chain && !skip_rpc_url_override) {
-      base::RunLoop run_loop1;
-      browser()->profile()->GetPrefs()->ClearPref(kBraveWalletCustomNetworks);
+      browser()->GetProfile()->GetPrefs()->ClearPref(
+          kBraveWalletCustomNetworks);
       chain->rpc_endpoints =
           std::vector<GURL>({https_server_for_rpc()->base_url()});
-      json_rpc_service()->AddChain(
-          std::move(chain),
-          base::BindLambdaForTesting([&](const std::string& chain_id_out,
-                                         mojom::ProviderError error,
-                                         const std::string& error_message) {
-            ASSERT_EQ(chain_id_out, chain_id);
-            ASSERT_EQ(error, mojom::ProviderError::kSuccess);
-            ASSERT_TRUE(error_message.empty());
-            run_loop1.Quit();
-          }));
-      run_loop1.Run();
+      base::test::TestFuture<const std::string&, mojom::ProviderError,
+                             const std::string&>
+          add_chain_future;
+      json_rpc_service()->AddChain(std::move(chain),
+                                   add_chain_future.GetCallback());
+      auto [chain_id_out, error, error_message] = add_chain_future.Take();
+      ASSERT_EQ(chain_id_out, chain_id);
+      ASSERT_EQ(error, mojom::ProviderError::kSuccess);
+      ASSERT_TRUE(error_message.empty());
     }
-    // Needed so ChainChangedEvent observers run
-    base::RunLoop().RunUntilIdle();
   }
 
   std::string chain_id(const std::optional<::url::Origin>& origin) {
@@ -703,8 +686,8 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest,
                        UserApprovedSend1Data0xSign) {
   TestUserApproved(
       "0xf8688296048525f38e9e0082960494084dcb94038af1715963f149079ce011c4b22962"
-      "1101820a95a0ea3d09b65bb17424978c9ec3c9319c157523374dde70025b52034ae33f85"
-      "82a8a02a879841219186d6d1029d674a6ad428e5e6693ac6b92304905fcaae533d69a3",
+      "1101820136a0a05ea78a4bb565339f7c51a3d0c5526f9ffb1f9c3996054231f18300dc94"
+      "aa4da046426e4cc0948ebe5f99aa48d2f7eb6f5e76cdf968fd8758b270cf9ebb5dd651",
       "send1", "0x1");
 }
 
@@ -712,8 +695,8 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest,
                        UserApprovedSend2Data0xSign) {
   TestUserApproved(
       "0xf8688296048525f38e9e0082960494084dcb94038af1715963f149079ce011c4b22962"
-      "1111820a96a0fe7acb8944ff3223ddb123ac046129093998087d9895203cb472ed865b6a"
-      "7213a071581e1fd537e114e7416322c06857f38df4e1f91e1abc9adb7cfb5840eaabca",
+      "1111820135a03af5edf4bfb8a376bf4cf70847a627e4ae37adbd370ad0d9cad1204c1904"
+      "636da00e71b124873cd1c70c08c5746af102d994a1fb2dda9926a1e38d6d27ddcb7046",
       "send2", "0x11");
 }
 
@@ -781,9 +764,9 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest, InvalidAddress) {
                    sign_only)));
 
     WaitForSendOrSignTransactionResultReady();
-    EXPECT_FALSE(
-        brave_wallet::BraveWalletTabHelper::FromWebContents(web_contents())
-            ->IsShowingBubble());
+    EXPECT_FALSE(brave_wallet::BraveWalletTabHelper::From(
+                     tabs::TabInterface::MaybeGetFromContents(web_contents()))
+                     ->IsShowingBubble());
     EXPECT_EQ(EvalJs(web_contents(), "getSendOrSignTransactionError()")
                   .ExtractString(),
               l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED));
@@ -809,9 +792,9 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest, NoEthPermission) {
                    sign_only)));
 
     WaitForSendOrSignTransactionResultReady();
-    EXPECT_FALSE(
-        brave_wallet::BraveWalletTabHelper::FromWebContents(web_contents())
-            ->IsShowingBubble());
+    EXPECT_FALSE(brave_wallet::BraveWalletTabHelper::From(
+                     tabs::TabInterface::MaybeGetFromContents(web_contents()))
+                     ->IsShowingBubble());
     EXPECT_EQ(EvalJs(web_contents(), "getSendOrSignTransactionError()")
                   .ExtractString(),
               l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED));
@@ -834,27 +817,26 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest, SelectedAddress) {
 
   // Locking the wallet makes the selectedAddress property undefined
   LockWallet();
-  EXPECT_EQ(EvalJs(web_contents(), "getSelectedAddress()").ExtractString(),
-            "undefined");
+  ExpectSelectedAddressEventually("undefined");
 
   // Unlock wallet restores the selectedAddress property
   UnlockWallet();
-  EXPECT_EQ(EvalJs(web_contents(), "getSelectedAddress()").ExtractString(),
-            base::ToLowerASCII(default_account()->address));
+  ExpectSelectedAddressEventually(
+      base::ToLowerASCII(default_account()->address));
 
   // Changing the selected account doesn't change selectedAddress property
-  // because it's not allowed yet.
+  // because it's not allowed yet. This is a non-event, so there is nothing to
+  // wait for; the assertion runs right after the change.
   SetSelectedAccount(added_account->account_id);
   EXPECT_EQ(EvalJs(web_contents(), "getSelectedAddress()").ExtractString(),
             base::ToLowerASCII(default_account()->address));
 
   // But it does update the selectedAddress if the account is allowed
   AddEthereumPermission(added_account->account_id);
-  // Wait for KeyringService::GetSelectedAccount called by
-  // BraveWalletProviderDelegateImpl::GetAllowedAccounts
-  base::RunLoop().RunUntilIdle();
-  EXPECT_EQ(EvalJs(web_contents(), "getSelectedAddress()").ExtractString(),
-            base::ToLowerASCII(added_account->address));
+  // The provider gets the new allowed accounts asynchronously (via
+  // KeyringService::GetSelectedAccount called by
+  // BraveWalletProviderDelegateImpl::GetAllowedAccounts), so wait in the page.
+  ExpectSelectedAddressEventually(base::ToLowerASCII(added_account->address));
 }
 
 IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest, NetworkVersion) {
@@ -875,7 +857,7 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest, NetworkVersion) {
   std::string chain_id = "0x38";
   AddEthereumChain(origin, chain_id);
   SetNetworkForTesting(chain_id, origin, true);
-  EXPECT_EQ(EvalJs(web_contents(), "getChainId()").ExtractString(), chain_id);
+  ExpectChainIdEventually(chain_id);
   EXPECT_TRUE(HexValueToUint256(chain_id, &chain_id_uint256));
   EXPECT_EQ(EvalJs(web_contents(), "getNetworkVersion()").ExtractString(),
             base::NumberToString((uint64_t)chain_id_uint256));
@@ -885,7 +867,7 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest, NetworkVersion) {
   chain_id = "0x878678326eac900000000";
   AddEthereumChain(origin, chain_id);
   SetNetworkForTesting(chain_id, origin, true);
-  EXPECT_EQ(EvalJs(web_contents(), "getChainId()").ExtractString(), chain_id);
+  ExpectChainIdEventually(chain_id);
   EXPECT_TRUE(HexValueToUint256(chain_id, &chain_id_uint256));
   EXPECT_EQ(EvalJs(web_contents(), "getNetworkVersion()").ExtractString(),
             "undefined");
@@ -934,7 +916,7 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest,
                        EthSendTransactionLegacyTx) {
-  SetNetworkForTesting(mojom::kLocalhostChainId, std::nullopt);
+  SetNetworkForTesting(mojom::kPolygonMainnetChainId, std::nullopt);
   observer()->SetExpectEip1559Tx(false);
   TestUserApproved(std::nullopt, "request");
 }
@@ -967,7 +949,7 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest,
                        EthSignTransactionLegacyTx) {
-  SetNetworkForTesting(mojom::kLocalhostChainId, std::nullopt);  // localhost
+  SetNetworkForTesting(mojom::kPolygonMainnetChainId, std::nullopt);
   observer()->SetExpectEip1559Tx(false);
   TestUserApproved(kSignedTransaction, "request");
 }
@@ -1002,13 +984,11 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest,
 
   // 2nd call should fail
   CallEthereumEnable(/*is_repeat_call*/ true);
-  ASSERT_EQ(EvalJs(web_contents(), "getPermissionGranted()").ExtractBool(),
-            false);
+  ASSERT_EQ(EvalJs(web_contents(), "waitForPermissionGranted(false)"), false);
 
   // But now user should still be able to resolve the first call
   UserGrantPermission(true);
-  ASSERT_EQ(EvalJs(web_contents(), "getPermissionGranted()").ExtractBool(),
-            true);
+  ASSERT_EQ(EvalJs(web_contents(), "waitForPermissionGranted(true)"), true);
 }
 
 IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest,
@@ -1024,13 +1004,11 @@ IN_PROC_BROWSER_TEST_F(SendOrSignTransactionBrowserTest,
 
   // 2nd call should fail
   CallEthereumEnable(/*is_repeat_call*/ true);
-  ASSERT_EQ(EvalJs(web_contents(), "getPermissionGranted()").ExtractBool(),
-            false);
+  ASSERT_EQ(EvalJs(web_contents(), "waitForPermissionGranted(false)"), false);
 
   // But now user should still be able to resolve the first call
   UserGrantPermission(true);
-  ASSERT_EQ(EvalJs(web_contents(), "getPermissionGranted()").ExtractBool(),
-            true);
+  ASSERT_EQ(EvalJs(web_contents(), "waitForPermissionGranted(true)"), true);
 }
 
 }  // namespace brave_wallet

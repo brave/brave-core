@@ -79,7 +79,7 @@
     <message name="IDS_STORAGE_ACCESS_INFOBAR_TEXT" desc="Permission request shown if the user is visiting a site needs access to its data while it is embedded into another site.">
       <ph name="EMBEDDED_URL">$1<ex>news.site</ex></ph> wants to use cookies and site data on <ph name="TOP_LEVEL_URL">$2<ex>content_domain.site</ex></ph>
     </message>
-    <message name="IDS_INFOBAR_UPDATE_PERMISSIONS_BUTTON_TEXT" desc="Button text shown when Brave does not have the necessary permission required to complete the requested tasks (e.g. a website has request location information, but Brave is missing that Android permission).">
+    <message name="IDS_MESSAGE_UPDATE_PERMISSIONS_BUTTON_TEXT" desc="Button text shown when Brave does not have the necessary permission required to complete the requested tasks (e.g. a website has request location information, but Brave is missing that Android permission).">
       Continue
     </message>
     <message name="IDS_MEDIA_CAPTURE_AUDIO_AND_VIDEO_INFOBAR_TEXT" desc="Text requesting permission for a site to access the computer's microphone and camera.">
@@ -106,6 +106,9 @@
     </message>
     <message name="IDS_MESSAGE_MISSING_LOCATION_PERMISSION_TITLE" desc="Title text shown in a prompt ui to ask whether user agrees to grant Android location permission when a website has requested access to location, but Brave is missing the Android location permission.">
       Allow location?
+    </message>
+    <message name="IDS_MESSAGE_MISSING_LOCAL_NETWORK_PERMISSION_TITLE" desc="Title text shown in a prompt ui to ask whether user agrees to grant Android local network permission when a website has requested access to local network, but Brave is missing the Android local network permission.">
+      Connect to nearby devices?
     </message>
     <message name="IDS_MESSAGE_MISSING_MICROPHONE_CAMERA_PERMISSION_TITLE" desc="Title text shown in a prompt ui to ask whether user agrees to grant Android microphone and camera permission when a website has requested access to microphone and camera, but Brave is missing the Android microphone and camera permission.">
       Allow 2 permissions?
@@ -262,12 +265,6 @@ This will otherwise be blocked by your privacy settings. This will allow the con
   <message name="IDS_PERMISSION_ALLOW_APPROXIMATE_GEO_DESCRIPTION" desc="Description for a radio button to select approximate geolocation permission for a site." formatter_data="android_java">
     Neighborhood
   </message>
-  <message name="IDS_PERMISSION_ALLOW_PRECISE_GEO_LONG_DESCRIPTION" desc="Description for a radio button to select precise geolocation permission for a site. This is a longer version of the description used for experimentation." formatter_data="android_java">
-    Often used for directions, deliveries, and more
-  </message>
-  <message name="IDS_PERMISSION_ALLOW_APPROXIMATE_GEO_LONG_DESCRIPTION" desc="Description for a radio button to select approximate geolocation permission for a site. This is a longer version of the description used for experimentation." formatter_data="android_java">
-    Often used for weather, local news, and more
-  </message>
   <!-- Device Chooser -->
   <if expr="not is_android">
     <message name="IDS_BLUETOOTH_DEVICE_CHOOSER_PROMPT" desc="The label that is used to introduce Bluetooth chooser details to the user in a popup.">
@@ -338,6 +335,9 @@ This will otherwise be blocked by your privacy settings. This will allow the con
   </message>
 
   <if expr="not is_android">
+    <message name="IDS_AMBIENT_LOGIN_PERMISSION_CHIP" desc="Button text representing a prompt to sign in to a website. When clicked, shows a permission prompt bubble with available credentials.">
+      Sign in?
+    </message>
     <message name="IDS_GEOLOCATION_PERMISSION_CHIP" desc="Button text representing a request for the user's physical location from a website. When clicked, shows a permission prompt bubble with more information.">
       Use your location?
     </message>
@@ -541,7 +541,7 @@ This will otherwise be blocked by your privacy settings. This will allow the con
      Motion sensors not allowed
     </message>
   </if>
-  <if expr="is_chromeos">
+  <if expr="enable_smart_card">
     <message name="IDS_SMART_CARD_PERMISSION_PROMPT" desc="Text on dialog that asks the user for permission to access a smart card reader device and the card inserted in it (or presented to it, if contactless).">
       Control authentication devices of type <ph name="ReaderName">$1<ex>HID Omnikey</ex></ph> and smart cards accessible to them
     </message>

@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/overlay/simple_overlay_window_image_button.cc b/chrome/browser/ui/views/overlay/simple_overlay_window_image_button.cc
+index fa3646025e95904cb64e2b42a52d30dce01e2118..749710aa340a8780dd446ecec352f3a29d08c776 100644
+--- a/chrome/browser/ui/views/overlay/simple_overlay_window_image_button.cc
++++ b/chrome/browser/ui/views/overlay/simple_overlay_window_image_button.cc
+@@ -44,7 +44,7 @@ void SimpleOverlayWindowImageButton::OnBoundsChanged(
+ }
+ 
+ void SimpleOverlayWindowImageButton::UpdateImage() {
+-  const int icon_size = std::max(0, width() - (2 * kPipWindowIconPadding));
++  const int icon_size = std::max(0, icon_size_.value_or(width()) - (2 * kPipWindowIconPadding));
+   SetImageModel(views::Button::STATE_NORMAL,
+                 ui::ImageModel::FromVectorIcon(
+                     *icon_, kColorPipWindowForeground, icon_size));

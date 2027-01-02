@@ -6,8 +6,6 @@
 #ifndef BRAVE_BROWSER_BRAVE_WALLET_BRAVE_WALLET_SERVICE_DELEGATE_BASE_H_
 #define BRAVE_BROWSER_BRAVE_WALLET_BRAVE_WALLET_SERVICE_DELEGATE_BASE_H_
 
-#include <string>
-
 #include "base/auto_reset.h"
 #include "base/files/file_path.h"
 #include "base/memory/raw_ptr.h"
@@ -35,17 +33,15 @@ class BraveWalletServiceDelegateBase : public BraveWalletServiceDelegate {
   ~BraveWalletServiceDelegateBase() override;
 
   // Delegates created in scope of returned object will have wallet autolock
-  // enabled. Autolock is disabled in tests by default.
-  static base::AutoReset<bool> GetScopedEnableAutolockForTesting();
+  // disabled.
+  static base::AutoReset<bool> GetScopedDisableAutolockForTesting();
 
-  bool HasPermission(mojom::CoinType coin,
-                     const url::Origin& origin,
-                     const std::string& account) override;
-  bool ResetPermission(mojom::CoinType coin,
-                       const url::Origin& origin,
-                       const std::string& account) override;
-  void ResetPermissionsForAccount(mojom::CoinType coin,
-                                  const std::string& account) override;
+  bool HasPermission(const url::Origin& origin,
+                     const mojom::AccountIdPtr& account_id) override;
+  bool ResetPermission(const url::Origin& origin,
+                       const mojom::AccountIdPtr& account_id) override;
+  void ResetPermissionsForAccount(
+      const mojom::AccountIdPtr& account_id) override;
   bool IsPermissionDenied(mojom::CoinType coin,
                           const url::Origin& origin) override;
   void ResetAllPermissions() override;

@@ -3,27 +3,44 @@
 <translationbundle lang="ja">
 <translation id="1751249301761991853">個人用</translation>
 <translation id="3333887201479867589">Brave Rewards</translation>
-<translation id="7561196759112975576">常に表示</translation>
-<translation id="7961015016161918242">使用しない</translation>
 <translation id="8507663778530179003">「すべてのブックマーク」ボタンを表示する</translation>
 <translation id="9018648632047670921">ブックマークボタンを表示する</translation>
 <translation id="7630214457764713113">クリーンリンクをコピー</translation>
 <translation id="7973394300052703468">新しいシークレット ウインドウ(&amp;I)</translation>
 <translation id="4615489450165434530">サイト表示の不具合を報告</translation>
 <translation id="8097438084542431276">クリーンリンクをコピー</translation>
-<translation id="4678672101289648246">新しいタブページのみ</translation>
 <translation id="6516243500644829484">シークレット ウィンドウを開く(&amp;I)</translation>
 <translation id="1209739344687072997">サイト表示の不具合を報告</translation>
-<translation id="8294286161128352783">新しいタブページのみ</translation>
 <translation id="6406506848690869874">同期</translation>
 <translation id="1544192797660353713">ウォレット</translation>
 <translation id="2361906291514218784">Leo AI</translation>
 <translation id="8275068909952022340">詳細…</translation>
 <translation id="71316462802471551">メールエイリアス</translation>
-<translation id="209130971304928953">タブをワークスペースとして保存…</translation>
-<translation id="877984331511007834">ワークスペースを開く…</translation>
-<translation id="1310182651927031327">タブをワークスペースとして保存…</translation>
-<translation id="3588277741646479444">ワークスペースを開く…</translation>
+<translation id="8350985546648269694">現在のウィンドウとタブをスペースとして保存</translation>
+<translation id="5327248766486351172">名前</translation>
+<translation id="6379791766023874417">スペース名を入力</translation>
+<translation id="9174724474418499472">マイスペース</translation>
+<translation id="5317780077021120954">保存</translation>
+<translation id="7658239707568436148">キャンセル</translation>
+<translation id="196342407904926436">スペースのオプション</translation>
+<translation id="2806407377752719586">スペースを削除</translation>
+<translation id="1844931500883490339">このスペースを削除しますか？保存されたスペースは完全に削除されます。この操作は元に戻せません。</translation>
+<translation id="8261506727792406068">削除</translation>
+<translation id="8428213095426709021">設定</translation>
+<translation id="1212321046099128987">スペースが作成されていません</translation>
+<translation id="3524567389166933243">下の保存ボタンをクリックして最初のスペースを作成しましょう。</translation>
+<translation id="6632569090444863135">{TAB_COUNT, plural, =1 {1個のタブ} other {#個のタブ}}</translation>
+<translation id="3719033730609396016"><ph name="WINDOW_COUNT"/> 個のウィンドウ</translation>
+<translation id="1680377529024357662">現在のウィンドウとタブをスペースとして保存</translation>
+<translation id="5561829325295347472">スペース名を入力</translation>
+<translation id="2028520494010039812">スペースのオプション</translation>
+<translation id="1580775521202322063">スペースを削除</translation>
+<translation id="3004759399777164093">このスペースを削除しますか？保存されたスペースは完全に削除されます。この操作は元に戻せません。</translation>
+<translation id="7563692436589408797">スペースが作成されていません</translation>
+<translation id="3945077125173636695">下の保存ボタンをクリックして最初のスペースを作成しましょう。</translation>
+<translation id="4731210674738654452">{TAB_COUNT, plural, =1 {1個のタブ} other {#個のタブ}}</translation>
+<translation id="1310330626680091210"><ph name="WINDOW_COUNT"/> 個のウィンドウ</translation>
+<translation id="3326655241685890930">スペース</translation>
 <translation id="1990886731975529483">Google Widevineをインストールして実行</translation>
 <translation id="8926389886865778422">再表示させない</translation>
 <translation id="4900351245762303149">Google Widevineをインストール</translation>
@@ -33,11 +50,13 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>。
 または後で<ph name="SETTINGS_EXTENIONS_LINK"/>から変更できます。</translation>
 <translation id="6229752134959014186">Widevineの詳細について</translation>
+<translation id="1492721339708236137">音声認識モデル(約700MB)をダウンロードして、このデバイス上で音声を処理する</translation>
+<translation id="3438207944895781728">英語の音声認識モデルを、英語とその他の言語に対応したモデル(約700MB)に置き換えて、このデバイス上で音声を処理する</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/>が次の許可を求めています:</translation>
 <translation id="3218385319396786393">このページで自動再生がブロックされました</translation>
 <translation id="4988333904713528597"><ph name="HOST"/> で自動再生を常に許可する。</translation>
 <translation id="4150684676757176434">自動再生のブロックを継続する</translation>
-<translation id="3477357195688115718">Braveではセキュリティおよび安全を目的とした拡張機能の確認を行っていません。デベロッパーを信用できる場合にのみ、この拡張機能をインストールしてください。</translation>
+<translation id="2201935460386712655">Braveではセキュリティおよび安全を目的とした拡張機能の確認を行っていません。デベロッパーを信用できる場合にのみ、「<ph name="EXTENSION_NAME"/>」をインストールしてください。</translation>
 <translation id="2928844661231356557">Bluetoothデバイスへのアクセスを許可すると、サイトがあなたに関する識別情報や潜在的な機密情報を読み取ることができるようになります。Bluetoothデバイスへのアクセスは、信頼できるサイトのみに許可してください。<ph name="LEARN_MORE"/></translation>
 <translation id="9005883459983913482">Torウィンドウ</translation>
 <translation id="7965178729203412357">新しいTorのID</translation>
@@ -63,7 +82,6 @@
 <translation id="3211174446914979436">フィルターを管理</translation>
 <translation id="3108584651298176909">ルールを表示</translation>
 <translation id="5156986655891520787">ルールを非表示</translation>
-<translation id="7658239707568436148">キャンセル</translation>
 <translation id="7398397225367092613">.onion</translation>
 <translation id="2269780537090240241">.onionアドレスで開く: <ph name="ADDRESS"/></translation>
 <translation id="4759098689276706664">強制的に貼り付け</translation>
@@ -74,6 +92,9 @@
 <translation id="2638041073279639246">Torのプライベートウィンドウでリンクを開きます</translation>
 <translation id="3425600262621021599">Torのプライベートウィンドウで Brave内のリンクを開く</translation>
 <translation id="474217410105706308">タブをミュート</translation>
+<translation id="9157697743260533322">すべてのユーザーの自動更新を設定できませんでした(事前チェックの起動エラー: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">すべてのユーザーの自動更新を設定できませんでした(事前チェックの実行エラー: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">エラーの詳細:</translation>
 <translation id="2804710924397009224">Brave Rewards アイコンを非表示にします</translation>
 <translation id="5029193871181468990">Brave Rewardsアイコンを非表示にする</translation>
 <translation id="2808103541110899519">Braveウォレットのアイコンを非表示</translation>
@@ -87,12 +108,22 @@
 <translation id="3295805221342028003">Leo AIをサイドバーで開く</translation>
 <translation id="7400808612454224939">Leo AI の設定を管理</translation>
 <translation id="5385064007245738696">Leo AIについて</translation>
+<translation id="334252345105450327">スクリーンショットを撮る</translation>
+<translation id="191886777375280620">スクリーンショットをキャプチャ</translation>
+<translation id="3114478090884951591">表示領域</translation>
+<translation id="2026367923222947564">ページ全体</translation>
+<translation id="4218885227032158909">選択された範囲</translation>
+<translation id="2586386106930448447">スクリーンショットのプレビュー</translation>
+<translation id="7514365320538308">ダウンロード</translation>
+<translation id="2743387203779672305">クリップボードにコピー</translation>
 <translation id="4928988318462976765">ウェブ拡張機能ストア</translation>
 <translation id="9181207987584064303">ウェブ拡張ストアを見る</translation>
 <translation id="3161744659507801211">警告：Braveは拡張機能が閲覧履歴を記録するのを防ぐことはできません。</translation>
 <translation id="2162109630536601963">この拡張機能がネットワーク要求を行う場合、Torまたはプライベートモードは使用されません。</translation>
 <translation id="2725327089319971976">プライベートモードとTorモードでこの拡張機能を無効にするには、このオプションの選択を解除します。</translation>
 <translation id="438106944087726695">Braveがホストする拡張機能</translation>
+<translation id="2265651566599167057">Socketによってマルウェアとしてフラグが付けられました。</translation>
+<translation id="2607395470596637070">BraveのSocketがどのように保護するかについて詳しく見る</translation>
 <translation id="3371343170427636147">Brave Nightly</translation>
 <translation id="4097979995947147464">Brave Beta</translation>
 <translation id="8303432794159193481">Brave Dev</translation>
@@ -133,11 +164,12 @@
 <translation id="7404610376221341525">Brave Search</translation>
 <translation id="8184318863960255706">詳細</translation>
 <translation id="780301667611848630">いいえ</translation>
-<translation id="1162706247109707219">OKをクリックすることで、お客様はWindows 10以降にアップデートするまで、インストールしたBraveブラウザに重要なセキュリティの修正が適用されないことを了承したものとみなされます。この警告は今後表示されません。</translation>
+<translation id="8676825130735205504">OKをクリックすることで、お客様はWindows 10バージョン1809以降にアップデートするまで、インストールしたBraveブラウザに重要なセキュリティの修正が適用されないことを了承したものとみなされます。この警告は今後表示されません。</translation>
 <translation id="2971591422768125177">OKをクリックすることで、お客様はmacOS 13以降にアップデートするまで、インストールしたBraveブラウザに重要なセキュリティの修正が適用されないことを了承したものとみなされます。この警告は今後表示されません。</translation>
 <translation id="6020553119523541665">このタブは別のウィンドウで有効になっています</translation>
 <translation id="4987392683074136770">このタブをクリックすると、コンテンツがこのウィンドウに表示されます</translation>
 <translation id="8355523213948477234">「スプリットビュー」メニューボタン</translation>
+<translation id="5676222075684431564">リンクのピークプレビュー</translation>
 <translation id="6040143037577758943">閉じる</translation>
 <translation id="6665472986740899785">Brave通知広告</translation>
 <translation id="5253166205743627564">プライベート広告をクリックしてBraveサーチをサポートしてくださり、ありがとうございます。私たちはビッグテックとは異なり、あなたのプライバシーを保護するために匿名で広告パフォーマンスを測定しています。</translation>
@@ -149,9 +181,17 @@
 <translation id="4375473250631001683">サイドバーのアイコンを非表示</translation>
 <translation id="2613033293035359003">サイドバーを非表示にします</translation>
 <translation id="4233010476457917696">サイドバーを表示</translation>
+<translation id="2366861772984716643">モバイル版を表示</translation>
+<translation id="2605900499867742421">デスクトップ版を表示</translation>
+<translation id="5096629228858841636">パネルで開く</translation>
+<translation id="6323406350879995440">タブで開く</translation>
 <translation id="7829322605042304637">サイドバーのアイコンを非表示</translation>
 <translation id="7349915168363514678">サイドバーを非表示</translation>
 <translation id="5404213409401164238">サイドバーを表示</translation>
+<translation id="6132192266829502401">モバイル版を表示</translation>
+<translation id="5216791116109025054">デスクトップ版を表示</translation>
+<translation id="7795485631246221742">パネルで開く</translation>
+<translation id="7431031462514584914">タブで開く</translation>
 <translation id="9149866541089851383">編集...</translation>
 <translation id="1181037720776840403">削除</translation>
 <translation id="7513769021866698486">アイテムを編集</translation>
@@ -167,7 +207,9 @@
 <translation id="5977931179408079967">位置</translation>
 <translation id="3790384768741064842">右に移動</translation>
 <translation id="7444424316576061724">左に移動</translation>
+<translation id="7561196759112975576">常に表示</translation>
 <translation id="7060352228894039151">マウスオーバーで表示</translation>
+<translation id="7961015016161918242">使用しない</translation>
 <translation id="8981254605840444865">設定を表示</translation>
 <translation id="59174027418879706">有効</translation>
 <translation id="4176463684765177261">無効</translation>
@@ -187,11 +229,19 @@
 <translation id="8707615221880318679">これらの個人的な回答は、Braveが特定の機能の全体的な使用状況を推定し、お客様にとってより良いものにするために役立ちます。</translation>
 <translation id="193368604235852218">Web3</translation>
 <translation id="4738583579791001083">Web3ドメイン</translation>
-<translation id="4552520379838695057">申し訳ございません、そのページはありません。</translation>
-<translation id="7299769530898469069">保存されたバージョンを読み込めません</translation>
-<translation id="2609895996619941644">ウェイバックマシンで保存されたバージョンが利用可能か確認したいですか？</translation>
-<translation id="8010675257566903381">Wayback Machineで、このサイトの保存されたバージョンを見つけられませんでした。</translation>
-<translation id="1207694258341311738">保存されたバージョンをチェックする</translation>
+<translation id="1458638489455808030">ウェイバック・マシン</translation>
+<translation id="8039999492770627305">ページが入力されていません</translation>
+<translation id="208311458690012764">アーカイブされたバージョンはありません</translation>
+<translation id="4515057635283480525">Internet Archiveは、多くのウェブページの過去のバージョンを保存しています。このページをArchiveで探しますか？</translation>
+<translation id="8252977752585110703">申し訳ありませんが、Internet Archiveを確認したところ、このページのアーカイブされたバージョンはありませんでした。</translation>
+<translation id="8760033542299950706">Internet Archiveにこのページのアーカイブ版があります。</translation>
+<translation id="9058191570984399120">アーカイブ版に移動</translation>
+<translation id="8748778103033196270">Archiveを検索</translation>
+<translation id="7369915833843501413">Archiveを検索中</translation>
+<translation id="7624590129416334752">このページは見つかりませんが、アーカイブ版が利用できます</translation>
+<translation id="8866449065844831005"><ph name="DATE"/>(<ph name="TIME_AGO"/>)のアーカイブ版に移動します。</translation>
+<translation id="5752586510244325098">アーカイブ版に移動します。</translation>
+<translation id="5705005007579711853"><ph name="SECONDS"/>秒後にリダイレクトします…</translation>
 <translation id="191143826155037518">Braveは、<ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) に基づき利用可能となっており、そこには他のさまざまなライセンスに基づく<ph name="BEGIN_LINK_OSS"/>オープンソース・ソフトウェア<ph name="END_LINK_OSS"/>が含まれています。
 <ph name="BEGIN_LINK_SOURCE_CODE"/>このコピーの作成に使われた特定のソースコード<ph name="END_LINK_SOURCE_CODE"/>を<ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>ダウンロードして、自分で構築する方法については説明書<ph name="END_LINK_BUILD_INSTRUCTIONS"/>をお読みください。</translation>
 <translation id="4474155171896946103">すべてのタブをブックマークに追加...</translation>
@@ -222,6 +272,7 @@
 <translation id="1185644444415356776">リンクをコンテナで開く</translation>
 <translation id="6745991613881384719">コンテナの管理</translation>
 <translation id="8523788649219117880">新しい一時コンテナ</translation>
+<translation id="6738770788727894934"><ph name="TOOLTIP"/> - <ph name="CONTAINER_NAME"/> コンテナ</translation>
 <translation id="3704707436873245822">画像からテキストをコピー</translation>
 <translation id="5268098808165185458">画像からテキストをコピーしています...</translation>
 <translation id="4046485130884276245">画像からテキストをコピーしました</translation>
@@ -265,6 +316,8 @@
 <translation id="480565261566115689">タブを最小化する</translation>
 <translation id="7194343495483122559">タブを拡大する</translation>
 <translation id="1199054713803577378">タブを最小化する</translation>
+<translation id="620063008506210600">タブツリーを展開</translation>
+<translation id="4208654390747064450">タブツリーを折りたたむ</translation>
 <translation id="1337946268962884806">カスタムオーダー</translation>
 <translation id="8373664339577369248">カスタムオーダー</translation>
 <translation id="8120600068258956006">プレイリストに追加</translation>
@@ -285,14 +338,12 @@
 <translation id="55252794453047936">メディアを移動</translation>
 <translation id="4418985925423678811">新しいプレイリスト</translation>
 <translation id="385051799172605136">戻る</translation>
-<translation id="5317780077021120954">保存</translation>
 <translation id="7930125899031086027">作成して移動</translation>
 <translation id="2860159216666546928">このメディアを移動するフォルダを選択</translation>
 <translation id="9130105487623071247">プレイリスト名</translation>
 <translation id="1857042171340443373"><ph name="NUM_ITEMS"/>個のアイテムが選択されています</translation>
 <translation id="3596306474342941843">プレイリストを削除する</translation>
 <translation id="7110726588168439924">このプレイリストとすべてのコンテンツを削除しますか？この操作は元に戻せません。</translation>
-<translation id="8261506727792406068">削除</translation>
 <translation id="8152485753254079984">新しいプレイリスト</translation>
 <translation id="5397019762993984652">「後で再生」フォルダから追加</translation>
 <translation id="7525067979554623046">Create</translation>
@@ -339,19 +390,27 @@
 <translation id="6847541693235449912">開く</translation>
 <translation id="2079545284768500474">取り消す</translation>
 <translation id="1533980864758658574"><ph name="TOPIC"/>の新しいウィンドウが作成されました。</translation>
+<translation id="530437350080973527">そのトピックに一致するタブはありませんでした。別の表現で説明してみてください。</translation>
 <translation id="7985042437720138349">この機能は、開いているタブに関するデータをBraveのブラウザAIアシスタント、Leoに送信します。</translation>
 <translation id="6165508094623778733">詳しく見る</translation>
 <translation id="7557539689487606886">プレミアムプランへ</translation>
-<translation id="1035309871698658326">これを開くと、プライベート以外のタブのタイトルと発信元が自動的にLeoに送信され、分類されます。</translation>
+<translation id="7103144720752576727">開くと、すべての非プライベートタブのタイトルとOriginがLeoに自動的に送信され、分類されます。ページコンテンツの送信もオンにすると、各タブのテキストの短い抜粋も送信されます。</translation>
 <translation id="3435896845095436175">有効にする</translation>
 <translation id="9031526219709160683">Braveはこのサイトのプライバシー設定を最適化するお手伝いをいたします。Braveの提案を検討しますか？</translation>
+<translation id="8460673600067363558">Braveは、対応サイトのプライバシー設定を自動調整して、最大限の保護を提供できます。</translation>
 <translation id="5739953050957336013">提案を確認</translation>
+<translation id="515462386448976244">プライバシー設定提案ツール</translation>
+<translation id="6911328085206170823">このサイトでは表示しない</translation>
+<translation id="6157507628047001360">プライバシー設定の調整を無効にする</translation>
 <translation id="9082792303833649978">この設定は、管理者または別のBraveポリシーによって管理されています。</translation>
 <translation id="1940221956626514677">ツールバーをカスタマイズ</translation>
 <translation id="6501807887341963552">テーマと色</translation>
 <translation id="6724227215236550330">保存されたパスワードはここに表示されます。このデバイスの <ph name="BRAND"/> にパスワードをインポートするには、 <ph name="BEGIN_LINK"/> CSV ファイルを選択してください<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">このデバイスでパスワードを <ph name="BRAND"/> にインポートするには、CSVファイルを選択してください</translation>
+<translation id="6818157257618475668">Braveでパスワードを自動入力</translation>
+<translation id="7501197127389963009">これをオフにすると、Braveによるパスワードの入力と保存が行われなくなります(サードパーティのパスワードマネージャーを使用している場合など)。</translation>
 <translation id="8570228839666486945">デバイス上のAI</translation>
+<translation id="7447041379556102185">デバイス上の音声認識</translation>
 <translation id="3456536577668402695">検索内容とページコンテンツはこのデバイス上で処理されます。Braveに送信されることも、人間のレビュアーによって閲覧されることもありません。</translation>
 <translation id="9156965752763025780">変更内容は次に Brave を再起動したときに有効になります。</translation>
 <translation id="7179921470347911571">今すぐ再起動</translation>
@@ -359,6 +418,7 @@
 <translation id="4250680216510889253">いいえ</translation>
 <translation id="2356070529366658676">確認する</translation>
 <translation id="4472575034687746823">利用を開始</translation>
+<translation id="142389341645668510">Braveをカスタマイズする</translation>
 <translation id="8081858229109418493">プロフィール名とアイコン</translation>
 <translation id="6786747875388722282">拡張機能</translation>
 <translation id="984275831282074731">お支払い方法</translation>
@@ -371,6 +431,8 @@
 <translation id="1336940801687497203">Windowsと同じ</translation>
 <translation id="8721331068159819483">Mac OS と同様</translation>
 <translation id="4171684937791228083">全画面で常にツールバーを表示</translation>
+<translation id="3623948252408240879">ナイトモード</translation>
+<translation id="391604213407228713">ブラウザでダークモードを使用しているときに、ウェブコンテンツも強制的にダークモードにする</translation>
 <translation id="5840822070878669614">Brave ウェブストアを開く</translation>
 <translation id="1692470335103807198">より多くのテーマを取得する</translation>
 <translation id="2906510232093002459">Braveデフォルト画像</translation>
@@ -380,16 +442,36 @@
 <translation id="6017560037265964523">コンテナ</translation>
 <translation id="3718176486689879621">コンテナは、Cookie、キャッシュ、サイトストレージなどの閲覧データを別々のコンテキストに分離する、色分けされたブラウザタブです。<ph name="BEGIN_LINK"/>詳細<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">コンテナを有効にする</translation>
+<translation id="4858772568604670131">コンテナに常にミニアイコンを使用する</translation>
+<translation id="2150010384574112029">新しいタブを開くコンテナ</translation>
+<translation id="6240821072888636753">毎回確認</translation>
 <translation id="7773735778926921278">新しいコンテナを追加</translation>
 <translation id="8900907990448657776">コンテナを編集</translation>
 <translation id="7900511996284443779">コンテナを削除</translation>
 <translation id="2738687336989232152">コンテナ <ph name="CONTAINER_NAME"/>を削除してもよろしいですか？ これにより、すべての関連データが削除されます。</translation>
-<translation id="5327248766486351172">名前</translation>
 <translation id="104766043551382253">アイコン</translation>
 <translation id="5431318178759467895">色</translation>
 <translation id="4328541188421002379">「仕事」「個人」など、コンテナに名前を付けてください</translation>
 <translation id="4976989127264491396">エラー: <ph name="ERROR_MESSAGE"/></translation>
 <translation id="5436069931267876389">コンテナが見つかりません</translation>
+<translation id="5831840958001766835">項目を並べ替えます。矢印キーを使用して移動します。</translation>
+<translation id="6055154402239241620">トラフィックコントロール</translation>
+<translation id="8134521925475508805">特定のサイトを特定のコンテキストで自動的に開くよう設定し、ブラウジングセッション間を分離します。<ph name="BEGIN_LINK"/>詳細<ph name="END_LINK"/></translation>
+<translation id="6944848312867106540">トラフィックコントロールを有効にする</translation>
+<translation id="1358255827354528344">新しいルールを追加</translation>
+<translation id="7183128985801806752">新しいトラフィックコントロールルール</translation>
+<translation id="2474694032500407328">トラフィックコントロールルールを編集</translation>
+<translation id="5543417389274097206">ルールを作成</translation>
+<translation id="6532106788206463496">変更を保存</translation>
+<translation id="1172800769374812685">ルールを削除</translation>
+<translation id="2389682807835777591">本当にルール <ph name="RULE_LABEL"/> を削除してもよろしいですか？</translation>
+<translation id="4853129331778360252">管理し、特定のブラウジングコンテキストで常に開くURLを入力してください。</translation>
+<translation id="1173480005453148926">管理するURL</translation>
+<translation id="6217532416180299470">トラフィックコントロールで管理するURLを入力</translation>
+<translation id="4285483487802779797"><ph name="BEGIN_FILTER_EXAMPLE"/>example.com<ph name="END_FILTER_EXAMPLE"/> はサイトとそのサブドメインに一致します。<ph name="BEGIN_FILTER_EXAMPLE2"/>.example.com<ph name="END_FILTER_EXAMPLE2"/> は正確なサイトに一致します。<ph name="BEGIN_FILTER_EXAMPLE3"/>*<ph name="END_FILTER_EXAMPLE3"/> はすべてのサイトに一致します。<ph name="BEGIN_FILTER_EXAMPLE4"/>#<ph name="END_FILTER_EXAMPLE4"/> はコメントです。</translation>
+<translation id="8469274046717871838"><ph name="FIRST_URL"/>（およびさらに <ph name="COUNT"/> 件のURL）</translation>
+<translation id="3700798663085748181">ルールを有効にする</translation>
+<translation id="2967480878853054068">無効なURLフィルター</translation>
 <translation id="2263346047290834619">ツリータブを使用</translation>
 <translation id="5860254591544742609">タイトルバーを表示</translation>
 <translation id="4691131445504068802">最小化時に完全に非表示にする</translation>
@@ -411,10 +493,12 @@
 <translation id="4209092469652827314">大</translation>
 <translation id="2658845370685508484">フル幅</translation>
 <translation id="1215972473274650670">スクロール可能なタブストリップを使用</translation>
-<translation id="5219886318310413094">すべてのウィンドウでピン留めされたタブを表示</translation>
+<translation id="5405586650297060187">ピン留めタブを共有</translation>
+<translation id="3728057095856923016">ピン留めしたタブは、同じプロファイルのすべてのウィンドウで共有されます</translation>
 <translation id="2396127686705429331">ブックマークボタンを表示する</translation>
 <translation id="443318149139185498">メインメニューボタンにアウトラインロゴを使用</translation>
 <translation id="2814998458708016836">ワイドアドレスバーを使用する</translation>
+<translation id="536791223757510666">コンパクトモードを使用する</translation>
 <translation id="4749586705247636385">メインコンテンツに角丸を表示</translation>
 <translation id="4109670531935487117">アドレスバー入力中に自動でサイト候補を表示</translation>
 <translation id="4579877808890085926">オンデバイス候補</translation>
@@ -424,10 +508,6 @@
 <translation id="7310387888625228830">Leo AI アシスタント</translation>
 <translation id="5222974844674487962">Brave Newsボタンを表示する</translation>
 <translation id="2085436423511121572">Leo AIボタンを表示</translation>
-<translation id="6156323911414505561">ブックマーク バーを表示する</translation>
-<translation id="4054323497808446566">ブックマーク バーをすべてのページに表示</translation>
-<translation id="8693858092251192712">新しいタブページを除き、ブックマーク バーをすべてのページで非表示</translation>
-<translation id="7158817046543187970">ブックマーク バーをすべてのページで非表示</translation>
 <translation id="3416468988018290825">常に完全な URL を表示</translation>
 <translation id="5529693968082667490">タブの検索ボタンを表示</translation>
 <translation id="1013121820689882118">Speedreader</translation>
@@ -496,7 +576,6 @@
 <translation id="6745592621698551453">今すぐ更新</translation>
 <translation id="5334844597069022743">ソースを表示</translation>
 <translation id="4720556299488643018">登録を解除</translation>
-<translation id="6532106788206463496">変更を保存</translation>
 <translation id="4516904298421534459">フィルターリスト</translation>
 <translation id="4435215931544457255">その他の人気コミュニティリスト。フィルターが多すぎると、ブラウジング速度が遅くなる場合があります。</translation>
 <translation id="802154636333426148">ダウンロード エラー</translation>
@@ -528,14 +607,15 @@
 <translation id="1799030480311994998">機能</translation>
 <translation id="6709133671862442373">ニュース</translation>
 <translation id="6297791103122079275">Talk</translation>
-<translation id="1458638489455808030">ウェイバック・マシン</translation>
 <translation id="4590997608186539865">Playlist</translation>
 <translation id="1199170151481311646">プライバシー保護分析</translation>
 <translation id="5990642573624858459">統計報告</translation>
+<translation id="6560669651825861597">すべてのブラウザプロファイルに影響します</translation>
 <translation id="2441719842399509963">デフォルトにリセット</translation>
 <translation id="2587535830241068901">ブレイブをサポートしながらブラウザをカスタマイズ</translation>
 <translation id="123297831435065577">Brave Originは、Braveのビジネスをサポートするすべての機能が必要ないが、Braveのみが提供するプライバシーが必要なユーザー向けの有料版ブラウザです。Originユーザーは、業界トップクラスのプライバシー、広告ブロック、速度(Shields経由)に加えて、定期的なソフトウェアアップデート、Chromiumパッチ、セキュリティおよびプライバシーの改善の恩恵を受け続けます。</translation>
 <translation id="7984508421152399880">今すぐ購入</translation>
+<translation id="1882724423074862793">購入を復元</translation>
 <translation id="5567412479632285879">Brave Rewardsは無効です</translation>
 <translation id="413570371620795359">報酬パネルから有効化してはじめましょう</translation>
 <translation id="1051600834033686945">Braveリワードの設定を開く</translation>
@@ -550,7 +630,7 @@
 <translation id="863171915776379000">Facebookのログインと埋め込み投稿を許可する</translation>
 <translation id="7791141927430186653">X (旧Twitter) の埋め込みツイートを許可する</translation>
 <translation id="958971637207126733">LinkedInの埋め込みポストを許可する</translation>
-<translation id="1244912498725894944">一部のクッキー設定はBrave Shieldsによって管理されています。 &lt;a href="/content/braveShields"&gt;こちら&lt;/a&gt;をご覧ください。</translation>
+<translation id="4429850881451192838">一部のクッキー設定はBrave Shieldsによって管理されています。&lt;a href="chrome://settings/content/braveShields"&gt;こちら&lt;/a&gt;をご覧ください。</translation>
 <translation id="5352519841984162795">この設定はBrave Shieldsによって管理されています。</translation>
 <translation id="352287031024189516">この設定はGoogleサインインで管理されています。</translation>
 <translation id="8792121506918889955">WebRTC IP処理ポリシー</translation>
@@ -559,14 +639,37 @@
 <translation id="5825943197137337319">デフォルトのパブリックインターフェイスのみ</translation>
 <translation id="1689062823386843231">非プロキシUDPを無効にする</translation>
 <translation id="3540231253392253941">プッシュメッセージングにGoogleサービスを使用</translation>
+<translation id="2224032129673914306">セマンティック履歴検索</translation>
+<translation id="6045998903985162478">アクセスしたページにインデックスを付けて、履歴、開いているタブ、Leoで簡単に見つけられるようにします。</translation>
+<translation id="3962946446120925966">デバイス上の音声認識</translation>
+<translation id="1496673868427056940">音声認識モデル(約700 MB)をダウンロードして、サイトがこのデバイス上で音声を処理できるようにします。モデルを削除するには「オフ」を選択してください。</translation>
+<translation id="8666678546361132282">英語</translation>
+<translation id="8740605753151105820">英語およびその他の言語</translation>
+<translation id="5813105074916486721">ローカル履歴の保持期間</translation>
+<translation id="5671611745062206644">Braveが閲覧履歴をローカルに保存する期間</translation>
+<translation id="7184510058087008090">1日</translation>
+<translation id="8097397186614425669">1週間</translation>
+<translation id="1600157116238060201">1ヶ月</translation>
+<translation id="6774350394520543146">3ヶ月</translation>
+<translation id="2268310966956852466">6ヶ月</translation>
+<translation id="5353781333882815543">1年</translation>
+<translation id="6796569320325473726">5年</translation>
+<translation id="1658834457013045127">無期限</translation>
 <translation id="933652931229970927">診断レポートを自動送信する</translation>
 <translation id="8868426106596092089">Braveブラウザのクラッシュやフリーズ時に診断レポートを自動送信し、Brave製品の安定性向上に貢献します。</translation>
 <translation id="4891600875049212418">機密性の高いサイトを訪問する場合はOTRモードに切り替える</translation>
+<translation id="377654578483958889">対応サイトでプライバシー設定チューニングの通知を表示</translation>
+<translation id="3528176629974273019">Braveがサイト固有のプライバシー設定を自動的に提案（および調整）できるようにします。</translation>
+<translation id="2740687181110647855">プライバシー設定調整ツール</translation>
 <translation id="509873765238158442">Microsoft Recallをブロック</translation>
 <translation id="4763421121695677716">Microsoft Windowsコンピュータのリコール機能をブロックして、開いているBraveタブのスクリーンショットを自動的に撮影できないようにします。</translation>
 <translation id="1968895725257436430">データコレクション</translation>
+<translation id="5668852698659986622">スポンサー広告を有効にする</translation>
+<translation id="431194936581466649">スポンサー広告で、独立したユーザーファーストのウェブを構築するというBraveの使命を支援してください。私たちはあなたを特定することなく、プライベートに広告のパフォーマンスを測定します。</translation>
 <translation id="1700052872056357670">終了時にデータをクリア</translation>
 <translation id="216468847346280584">Brave広告のデータをクリア</translation>
+<translation id="96212973142796240">Brave Adsのデータを消去しました</translation>
+<translation id="6665923829462527507">Brave Adsのデータを消去できませんでした。もう一度お試しください。</translation>
 <translation id="2808630562319398131">Brave Rewardsデータをリセット...</translation>
 <translation id="6438096877646138757">閉じたときにCookiesを消去するサイト</translation>
 <translation id="2988792685798128092">サイトを閉じたときに消去</translation>
@@ -593,6 +696,7 @@
 <translation id="814018970995616154">Braveに保存された安全でないサイトのリストを使ってURLをチェックします。</translation>
 <translation id="1144810021918451336">危険なウェブサイト、ダウンロード、拡張機能からの保護を無効にする</translation>
 <translation id="4905744245455598930">危険性が知られているサイトや、ダウンロード、拡張機能から保護します。</translation>
+<translation id="2662389865993375281">Socket によってマルウェアとして報告された拡張機能もブロックします。</translation>
 <translation id="5570470519803062774">サイトとシールドの設定</translation>
 <translation id="410351446219883937">自動再生</translation>
 <translation id="3512883292907992390">動画の自動再生をサイトに許可する</translation>
@@ -658,7 +762,7 @@
 <translation id="4432071071853308688">このコードは空です</translation>
 <translation id="955848693465029904">内部同期の設定でエラーが発生しました</translation>
 <translation id="7456398316301207582">内部アカウント削除エラー</translation>
-<translation id="859506441384380749">このコードは非推奨バージョンのBraveで生成されました。まず他のデバイスをアップグレードしてください</translation>
+<translation id="4002014583969312635">このコードは、古いバージョンのBraveを実行しているデバイスで作成されたようです。他のデバイスでBraveの最新バージョンにアップデートしてから、新しい同期コードを作成してください。</translation>
 <translation id="3132642509209154999">このコードは期限切れです。他のデバイスであたらしいコードを生成してもう一度お試しください。</translation>
 <translation id="2859229680945501779">このコードは無効です。お使いの端末の時刻とタイムゾーンが正しく設定されていることをご確認ください。</translation>
 <translation id="2339730291919608488">同期チェーンから離れる</translation>
@@ -682,6 +786,7 @@
 <translation id="4908081302669157000">電話番号、メールアドレス、住所</translation>
 <translation id="294985549514492876">ウェブアプリ（PWA）</translation>
 <translation id="7029809446516969842">パスワード</translation>
+<translation id="1571419474754278280">Leo AIの会話</translation>
 <translation id="6011308810877101166">検索候補の品質を改善</translation>
 <translation id="2332576387809612040">これをオンにすると、Braveはアドレスバーや検索ボックスに入力した内容をデフォルトの検索エンジンに送信し、より適切な候補が表示されるようにします。オフにすると、Braveはあなたのデバイスで生成された候補のみを表示します。この機能はプライベートウィンドウでは常にオフになっています。</translation>
 <translation id="5522403133543437426">アドレスバーで使用される検索エンジン。</translation>
@@ -716,13 +821,12 @@
 <translation id="4425607417590286548">変更を適用する</translation>
 <translation id="2128143836897950793">「新しいブリッジをリクエストする...」をクリックして、ブリッジを取得します</translation>
 <translation id="3314921753580327793">アドレス:ポートを入力 (1行に1つ)</translation>
+<translation id="7002083631026466886">Torはこのブリッジを使用できません。提供されたブリッジと照合してから、もう一度お試しください:</translation>
 <translation id="3755189300481406891">リクエストブリッジ</translation>
 <translation id="6924425739431382319">BridgeDBに問い合わせています。しばらくお待ちください。</translation>
 <translation id="811745063252080651">CAPTCHAを解いて、ブリッジをリクエストしてください。</translation>
 <translation id="6936835573742749135">CAPTCHAを要求できません。後で再試行してください。</translation>
 <translation id="2653659639078652383">送信</translation>
-<translation id="1294350054292274934">Torウィンドウで.onionアドレスのみを解決</translation>
-<translation id="4745128937437681681">OnionサービスはTorウィンドウの外では利用できません。</translation>
 <translation id="6305528566126073902">Widevineデジタル著作権管理 (DRM) コンポーネントを使用して、保護されたストリーミング動画と他のコンテンツをブラウザで表示しましょう。</translation>
 <translation id="1314131187310290315">Manifest V2拡張機能</translation>
 <translation id="2488433650767270565">以下のManifest V2拡張機能はChrome Web Storeから削除されますが、Braveでは引き続きサポートされています。ダウンロードとインストール、またはアンインストールするには、トグルします。</translation>
@@ -744,7 +848,6 @@
 <translation id="6942354363301686374">拡張機能（フォールバックなし）</translation>
 <translation id="702381242110464396">拡張機能（Braveウォレットのフォールバック）</translation>
 <translation id="4718664830805652430">デフォルトのベース通貨</translation>
-<translation id="7992507032049865603">デフォルトのベース暗号資産通貨</translation>
 <translation id="3044369626313583722">Braveウォレットボタンを表示する</translation>
 <translation id="7568430944629653319">NFTディスカバリーを有効にする</translation>
 <translation id="970496996377628529">サードパーティーAPIを使用し、所有するNFTを自動的にウォレットに表示します。</translation>
@@ -804,6 +907,7 @@
 <translation id="2618193846561624884">既存のネットワークを更新しますか？</translation>
 <translation id="1643029991199044105">Ctrl-Tabを使用し、タブを直近使用したものの中で切り替える</translation>
 <translation id="2775956301559569472">404ページ上に「Wayback Machine (ウェイバックマシン)」プロンプトを表示する</translation>
+<translation id="8485716275262929774">404ページでWayback Machineから保存されたバージョンを自動的に読み込む</translation>
 <translation id="3095201688102519917">複数のタブでウィンドウを閉じる前に警告を表示する</translation>
 <translation id="7120553802660696133">最後のタブを閉じる際にウィンドウを閉じる</translation>
 <translation id="3394171693948989253">終了時にEscを押すよう、全画面でリマインダーを表示</translation>
@@ -813,6 +917,8 @@
 <translation id="1529674267267221673">ウェブサイトを右クリックすると、コンテキストメニューにLeoが表示されます。これにより、現在のウェブページのコンテキストがLeoに送信されます。</translation>
 <translation id="5226020406479918122">タブのグループ化モード</translation>
 <translation id="3705539672403311123">タブ検索ページでタブのグループ化を有効にします。 開くと、プライベート以外のタブのタイトルと発信元が自動的にLeoに送信され、分類されます。 <ph name="BEGIN_LINK"/><ph name="END_LINK"/></translation>
+<translation id="2002238795517052616">タブフォーカス用にページコンテンツを送信</translation>
+<translation id="2276823422122514441">各タブのテキストの短い抜粋も送信して、タブがタイトルではなくページの内容によってグループ化されるようにします。抜粋はLeo、またはタブフォーカス用に独自のモデルを選択した場合はそのモデルに送信されます。これには<ph name="BEGIN_LINK"/><ph name="SEMANTIC_HISTORY_SEARCH"/><ph name="END_LINK"/>が必要です。これはお使いのデバイス上で抜粋を作成します。</translation>
 <translation id="9049433973274198706">タブフォーカス向けデフォルトモデル</translation>
 <translation id="2161546758719933059">タブフォーカスモードでタブを整理するために使用されるモデルです。<ph name="BEGIN_LINK"/>詳細<ph name="END_LINK"/></translation>
 <translation id="8172263161008556851">会話でおすすめのプロンプトを表示</translation>
@@ -833,6 +939,7 @@
 <translation id="8631951653187535788">このモデルを削除しますか？このモデルがアクティブな会話で使用されている場合、その会話はLeoのデフォルトモデルを使用するよう変更されます。</translation>
 <translation id="1907126221851170941">モデルを追加</translation>
 <translation id="8346224718149026088">モデルを編集</translation>
+<translation id="3914173277599553213">必須</translation>
 <translation id="3468298837301810372">ラベル</translation>
 <translation id="3553035516792776805">モデルのリクエスト名</translation>
 <translation id="7634775528597575156">サーバーのエンドポイント</translation>
@@ -894,10 +1001,6 @@
 <translation id="1838374766361614909">検索を消去</translation>
 <translation id="5126255551970171328">メモリを検索</translation>
 <translation id="7402116145895962069">Ollamaローカルモデルを同期する</translation>
-<translation id="4835154437390745810">Ollamaにより管理されています</translation>
-<translation id="5985516785067818307">調査パネリスト</translation>
-<translation id="8347743943525229984">Braveアンケートを許可</translation>
-<translation id="3204080538332044581">Braveに対し、新しいタブページに匿名アンケートへのリンクを表示することを許可します。こうした調査は、より良い機能の構築や、ブラウザベースの広告キャンペーンの効果測定などに役立ちます。<ph name="BEGIN_LINK"/>詳細<ph name="END_LINK"/></translation>
 <translation id="349846214503465941">プレイリストを有効にする</translation>
 <translation id="7903608716704052878">オフラインでの閲覧用に自動でファイルを追加</translation>
 <translation id="384666453982355633">このオプションは、メディアファイルを自動的にキャッシュし、インターネット接続がなくても再生できるようにします。</translation>
@@ -942,4 +1045,17 @@
 <translation id="154702742922788359">オープンモード</translation>
 <translation id="2249111429176737533">タブ付きウィンドウとして開く</translation>
 <translation id="7022756207310403729">ブラウザで開く</translation>
+<translation id="1916785651473363467">カスタムプロフィール画像</translation>
+<translation id="5336092064678832560">カスタム画像をアップロード</translation>
+<translation id="1062407476771304334">置き換える</translation>
+<translation id="1428299461403073820">カスタムプロフィール画像を置き換える</translation>
+<translation id="7994453838803296517">カスタムプロフィール画像のプレビュー、選択済み</translation>
+<translation id="6578040791557152233">カスタムプロフィール画像をアップロード</translation>
+<translation id="9222124079546967592">カスタムプロフィール画像を削除</translation>
+<translation id="6058660912941570282">Braveはこのファイルを使用できません。別の画像を選択して再度お試しください。</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" に最も一致する結果</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" を検索中</translation>
+<translation id="4445964943162061557">これは試験運用中の機能であり、常に正しい結果が得られるとは限りません。</translation>
+<translation id="1755255740225670707">最も一致する結果</translation>
+<translation id="8445477278091207244">最も一致する結果</translation>
 </translationbundle>

@@ -23,13 +23,38 @@
 #include "brave/components/brave_news/common/brave_news.mojom.h"
 #include "brave/components/brave_news/common/pref_names.h"
 #include "chrome/browser/profiles/profile.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/browser_thread.h"
 #include "content/public/browser/page.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/web_contents_user_data.h"
+#include "services/network/public/cpp/ip_address_space_util.h"
+#include "services/network/public/mojom/ip_address_space.mojom.h"
 #include "url/gurl.h"
+#include "url/origin.h"
+
+namespace {
+
+// Returns true if |url| can be determined, from the URL alone, to point at the
+// loopback or local network (i.e. it isn't a public address). This catches IP
+// literals (in any of their forms, including 0.0.0.0 and IPv4-mapped IPv6
+// addresses), `localhost` and `.local` hostnames.
+//
+// Note that a hostname can also resolve to a local address without it being
+// apparent from the URL, so this is not sufficient on its own. Fetches of
+// page-provided feed URLs are additionally blocked after DNS resolution by the
+// network service - see DirectFeedFetcher.
+bool IsKnownLocalNetworkUrl(const GURL& url) {
+  auto address_space = network::GetAddressSpaceFromUrl(url);
+  return address_space.has_value() &&
+         network::IsLessPublicAddressSpace(
+             *address_space, network::mojom::IPAddressSpace::kPublic);
+}
+
+}  // namespace
 
 BraveNewsTabHelper::FeedDetails::FeedDetails() = default;
 BraveNewsTabHelper::FeedDetails::~FeedDetails() = default;
@@ -37,22 +62,29 @@ BraveNewsTabHelper::FeedDetails::FeedDetails(FeedDetails&&) = default;
 BraveNewsTabHelper::FeedDetails& BraveNewsTabHelper::FeedDetails::operator=(
     BraveNewsTabHelper::FeedDetails&&) = default;
 
-// static
-void BraveNewsTabHelper::MaybeCreateForWebContents(
-    content::WebContents* contents) {
-  if (contents->GetBrowserContext()->IsOffTheRecord()) {
-    return;
-  }
+DEFINE_USER_DATA(BraveNewsTabHelper);
 
-  CreateForWebContents(contents);
+// static
+BraveNewsTabHelper* BraveNewsTabHelper::From(tabs::TabInterface* tab) {
+  return tab ? Get(tab->GetUnownedUserDataHost()) : nullptr;
 }
 
-BraveNewsTabHelper::BraveNewsTabHelper(content::WebContents* contents)
-    : content::WebContentsUserData<BraveNewsTabHelper>(*contents),
-      content::WebContentsObserver(contents),
+// static
+std::unique_ptr<BraveNewsTabHelper> BraveNewsTabHelper::MaybeCreate(
+    tabs::TabInterface& tab) {
+  if (tab.GetContents()->GetBrowserContext()->IsOffTheRecord()) {
+    return nullptr;
+  }
+
+  return std::make_unique<BraveNewsTabHelper>(tab);
+}
+
+BraveNewsTabHelper::BraveNewsTabHelper(tabs::TabInterface& tab)
+    : tabs::ContentsObservingTabFeature(tab),
       controller_(brave_news::BraveNewsControllerFactory::GetForBrowserContext(
-          contents->GetBrowserContext())) {
-  CHECK(!contents->GetBrowserContext()->IsOffTheRecord());
+          tab.GetContents()->GetBrowserContext())),
+      scoped_unowned_user_data_(tab.GetUnownedUserDataHost(), *this) {
+  CHECK(!tab.GetContents()->GetBrowserContext()->IsOffTheRecord());
 
   if (controller_) {
     pref_observation_.Observe(&controller_->prefs());
@@ -131,8 +163,12 @@ std::string BraveNewsTabHelper::GetTitleForFeedUrl(const GURL& feed_url) {
   // resolves and we extract a title.
   if (!it->requested_feed) {
     const auto url = web_contents()->GetLastCommittedURL();
+    // Use the active tab's origin as the request initiator so the feed request
+    // carries a Sec-Fetch-Site header reflecting its relationship to the page.
+    const auto initiator_origin =
+        web_contents()->GetPrimaryMainFrame()->GetLastCommittedOrigin();
     controller_->FindFeeds(
-        feed_url,
+        feed_url, initiator_origin,
         base::BindOnce(&BraveNewsTabHelper::OnFoundFeedData,
                        weak_ptr_factory_.GetWeakPtr(), feed_url, url));
     it->requested_feed = true;
@@ -145,11 +181,18 @@ std::string BraveNewsTabHelper::GetTitleForFeedUrl(const GURL& feed_url) {
 
 void BraveNewsTabHelper::ToggleSubscription(const GURL& feed_url) {
   bool subscribed = IsSubscribed(feed_url);
+  // Use the active tab's origin as the request initiator. As well as making the
+  // request carry an appropriate Sec-Fetch-Site header, this marks the request
+  // as being made on behalf of a web page, which prevents it from reaching the
+  // local network.
+  const auto initiator_origin =
+      web_contents()->GetPrimaryMainFrame()->GetLastCommittedOrigin();
   controller_->GetPublisherForFeed(
       feed_url,
       base::BindOnce(
           [](base::WeakPtr<BraveNewsTabHelper> tab_helper, bool subscribed,
-             GURL feed_url, brave_news::mojom::PublisherPtr publisher) {
+             GURL feed_url, url::Origin initiator_origin,
+             brave_news::mojom::PublisherPtr publisher) {
             if (!tab_helper) {
               return;
             }
@@ -161,22 +204,31 @@ void BraveNewsTabHelper::ToggleSubscription(const GURL& feed_url) {
                              : brave_news::mojom::UserEnabled::ENABLED);
             } else {
               tab_helper->controller_->SubscribeToNewDirectFeed(
-                  feed_url, base::DoNothing());
+                  feed_url, initiator_origin, base::DoNothing());
             }
 
             tab_helper->OnPublishersChanged();
           },
-          weak_ptr_factory_.GetWeakPtr(), subscribed, feed_url));
+          weak_ptr_factory_.GetWeakPtr(), subscribed, feed_url,
+          initiator_origin));
 }
 
 void BraveNewsTabHelper::OnReceivedRssUrls(const GURL& site_url,
                                            std::vector<GURL> feed_urls) {
-  if (site_url != GetWebContents().GetLastCommittedURL()) {
+  if (site_url != web_contents()->GetLastCommittedURL()) {
     return;
   }
 
   // For each feed, we need to check if its a combined feed.
   for (const auto& feed_url : feed_urls) {
+    // Ignore feeds which point at the local network, as offering them would
+    // allow sites to trigger requests to services running on the user's machine
+    // or local network. Users can still add these feeds manually from the Brave
+    // News settings.
+    if (IsKnownLocalNetworkUrl(feed_url)) {
+      continue;
+    }
+
     controller_->GetPublisherForFeed(
         feed_url,
         base::BindOnce(
@@ -203,11 +255,17 @@ void BraveNewsTabHelper::OnReceivedRssUrls(const GURL& site_url,
   }
 }
 
+void BraveNewsTabHelper::SetDefaultFeedForTesting(
+    brave_news::mojom::PublisherPtr publisher) {
+  default_feed_ = std::move(publisher);
+  AvailableFeedsChanged();
+}
+
 void BraveNewsTabHelper::OnFoundFeedData(
     const GURL& feed_url,
     const GURL& site_url,
     std::vector<brave_news::mojom::FeedSearchResultItemPtr> feeds) {
-  if (site_url != GetWebContents().GetLastCommittedURL()) {
+  if (site_url != web_contents()->GetLastCommittedURL()) {
     return;
   }
 
@@ -262,13 +320,26 @@ void BraveNewsTabHelper::AvailableFeedsChanged() {
 }
 
 void BraveNewsTabHelper::PrimaryPageChanged(content::Page& page) {
+  ResetPageFeeds();
+  UpdatePageFeed();
+  AvailableFeedsChanged();
+}
+
+void BraveNewsTabHelper::OnDiscardContents(tabs::TabInterface* tab,
+                                           content::WebContents* old_contents,
+                                           content::WebContents* new_contents) {
+  tabs::ContentsObservingTabFeature::OnDiscardContents(tab, old_contents,
+                                                       new_contents);
+  // The new contents has no page until it reloads.
+  ResetPageFeeds();
+  AvailableFeedsChanged();
+}
+
+void BraveNewsTabHelper::ResetPageFeeds() {
   // Invalidate all weak pointers - we're on a new page now.
   weak_ptr_factory_.InvalidateWeakPtrs();
   rss_page_feeds_.clear();
   default_feed_ = nullptr;
-
-  UpdatePageFeed();
-  AvailableFeedsChanged();
 }
 
 void BraveNewsTabHelper::UpdatePageFeed() {
@@ -277,7 +348,7 @@ void BraveNewsTabHelper::UpdatePageFeed() {
     return;
   }
   controller_->GetPublisherForSite(
-      GetWebContents().GetLastCommittedURL(),
+      web_contents()->GetLastCommittedURL(),
       base::BindOnce(
           [](base::WeakPtr<BraveNewsTabHelper> tab_helper,
              brave_news::mojom::PublisherPtr publisher) {
@@ -298,19 +369,38 @@ void BraveNewsTabHelper::UpdatePageFeed() {
 }
 
 void BraveNewsTabHelper::DOMContentLoaded(content::RenderFrameHost* rfh) {
-  if (GetWebContents().GetPrimaryMainFrame() != rfh) {
+  if (web_contents()->GetPrimaryMainFrame() != rfh) {
     return;
   }
 
   if (!ShouldFindFeeds()) {
+    NotifyDetectionFinished(false);
     return;
   }
 
   brave_news::FetchRssLinks(
-      GetWebContents().GetLastCommittedURL(), &GetWebContents(),
-      base::BindOnce(&BraveNewsTabHelper::OnReceivedRssUrls,
+      web_contents()->GetLastCommittedURL(), web_contents(),
+      base::BindOnce(&BraveNewsTabHelper::OnRssLinksFetched,
                      weak_ptr_factory_.GetWeakPtr(),
-                     GetWebContents().GetLastCommittedURL()));
+                     web_contents()->GetLastCommittedURL()));
+}
+
+void BraveNewsTabHelper::OnRssLinksFetched(const GURL& site_url,
+                                           std::vector<GURL> feed_urls) {
+  OnReceivedRssUrls(site_url, std::move(feed_urls));
+  NotifyDetectionFinished(true);
+}
+
+void BraveNewsTabHelper::SetDetectionFinishedCallbackForTesting(
+    base::OnceCallback<void(bool)> callback) {
+  detection_finished_callback_for_testing_ = std::move(callback);
+}
+
+void BraveNewsTabHelper::NotifyDetectionFinished(bool fetched) {
+  if (detection_finished_callback_for_testing_) {
+    CHECK_IS_TEST();
+    std::move(detection_finished_callback_for_testing_).Run(fetched);
+  }
 }
 
 void BraveNewsTabHelper::OnPublishersChanged() {
@@ -328,5 +418,3 @@ void BraveNewsTabHelper::OnPublishersChanged() {
       base::BindOnce(&BraveNewsTabHelper::OnReceivedNewPublishers,
                      weak_ptr_factory_.GetWeakPtr()));
 }
-
-WEB_CONTENTS_USER_DATA_KEY_IMPL(BraveNewsTabHelper);

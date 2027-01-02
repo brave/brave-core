@@ -1,0 +1,24 @@
+diff --git a/chrome/browser/ui/views/frame/system_menu_model_delegate.cc b/chrome/browser/ui/views/frame/system_menu_model_delegate.cc
+index 46ebbbe6733ed6b6c6418c3e5034c416c5640142..c1fb0ecf1beecf4c0b9426db62b9614aab674a65 100644
+--- a/chrome/browser/ui/views/frame/system_menu_model_delegate.cc
++++ b/chrome/browser/ui/views/frame/system_menu_model_delegate.cc
+@@ -51,6 +51,9 @@ SystemMenuModelDelegate::SystemMenuModelDelegate(
+ SystemMenuModelDelegate::~SystemMenuModelDelegate() = default;
+ 
+ bool SystemMenuModelDelegate::IsCommandIdChecked(int command_id) const {
++  if (auto result = MaybeHandleBraveCommand(command_id, browser_); result.has_value()) {
++    return *result;
++  }
+ #if BUILDFLAG(IS_LINUX)
+   if (command_id == IDC_USE_SYSTEM_TITLE_BAR) {
+     PrefService* prefs = browser_->GetProfile()->GetPrefs();
+@@ -149,6 +152,9 @@ bool SystemMenuModelDelegate::IsItemForCommandIdDynamic(int command_id) const {
+ 
+ std::u16string SystemMenuModelDelegate::GetLabelForCommandId(
+     int command_id) const {
++  if (auto label = MaybeGetLabelForBraveCommand(command_id, browser_)) {
++    return *label;
++  }
+   CHECK(IsItemForCommandIdDynamic(command_id), base::NotFatalUntil::M162);
+ 
+   int string_id;

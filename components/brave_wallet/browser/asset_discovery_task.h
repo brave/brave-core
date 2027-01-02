@@ -14,7 +14,6 @@
 #include <vector>
 
 #include "base/barrier_callback.h"
-#include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "brave/components/api_request_helper/api_request_helper.h"
@@ -51,12 +50,6 @@ class AssetDiscoveryTask {
                     base::OnceClosure callback);
 
  private:
-  friend class AssetDiscoveryTaskUnitTest;
-  FRIEND_TEST_ALL_PREFIXES(AssetDiscoveryTaskUnitTest, DecodeMintAddress);
-  FRIEND_TEST_ALL_PREFIXES(AssetDiscoveryTaskUnitTest,
-                           GetSimpleHashNftsByWalletUrl);
-  FRIEND_TEST_ALL_PREFIXES(AssetDiscoveryTaskUnitTest, ParseNFTsFromSimpleHash);
-
   void DiscoverAssets(std::vector<mojom::AccountIdPtr> accounts,
                       std::vector<mojom::ChainIdPtr> fungible_chain_ids,
                       std::vector<mojom::ChainIdPtr> non_fungible_chain_ids,
@@ -120,15 +113,36 @@ class AssetDiscoveryTask {
       const base::flat_set<std::string>& discovered_contract_addresses,
       std::vector<mojom::BlockchainTokenPtr> sol_token_registry);
 
+  // Polkadot assets live in pallet_assets on the Asset Hub parachains and are
+  // keyed by a numeric asset id, which the registry carries as the token's
+  // contract address.
+  void DiscoverPolkadotAssetsFromRegistry(
+      base::span<const mojom::AccountIdPtr> accounts,
+      base::span<const mojom::ChainIdPtr> chain_ids,
+      DiscoverAssetsCompletedCallback callback);
+  void OnGetPolkadotTokenRegistry(
+      base::RepeatingCallback<void(std::vector<mojom::BlockchainTokenPtr>)>
+          barrier_callback,
+      std::vector<mojom::AccountIdPtr> accounts,
+      const std::string& chain_id,
+      std::vector<mojom::BlockchainTokenPtr> registry_tokens);
+  void OnGetPolkadotAssetAccountBalances(
+      base::OnceCallback<void(std::vector<mojom::BlockchainTokenPtr>)>
+          barrier_callback,
+      std::vector<mojom::BlockchainTokenPtr> candidates,
+      std::vector<mojom::PolkadotAssetAccountInfoPtr> asset_accounts,
+      const std::optional<std::string>& error_message);
+  void MergeDiscoveredPolkadotAssets(
+      DiscoverAssetsCompletedCallback callback,
+      const std::vector<std::vector<mojom::BlockchainTokenPtr>>&
+          discovered_assets);
+
   void DiscoverNFTs(const std::vector<mojom::AccountIdPtr>& accounts,
                     const std::vector<mojom::ChainIdPtr>& chain_ids,
                     DiscoverAssetsCompletedCallback callback);
   void MergeDiscoveredNFTs(
       DiscoverAssetsCompletedCallback callback,
       const std::vector<std::vector<mojom::BlockchainTokenPtr>>& nfts);
-
-  std::optional<std::pair<GURL, std::vector<mojom::BlockchainTokenPtr>>>
-  ParseNFTsFromSimpleHash(const base::Value& json_value);
 
   static std::optional<SolanaAddress> DecodeMintAddress(
       base::span<const uint8_t> data);

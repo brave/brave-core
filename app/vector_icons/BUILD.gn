@@ -36,11 +36,19 @@ aggregate_vector_icons("brave_vector_icons") {
       "sidebar_items_down_arrow.icon",
       "sidebar_items_up_arrow.icon",
       "sidebar_trash.icon",
-      "vertical_tab_strip_toggle_collapsed.icon",
     ]
-    sources += rebase_path([ "leo_window_tabs_vertical_expanded.icon" ],
+    sources += rebase_path([
+                             "leo_monitor.icon",
+                             "leo_open_in_tab.icon",
+                             "leo_sidepanel_open.icon",
+                             "leo_smartphone.icon",
+                             "leo_volume_off.icon",
+                             "leo_volume_on.icon",
+                             "leo_window_tabs_vertical_collapsed.icon",
+                             "leo_window_tabs_vertical_expanded.icon",
+                           ],
                            ".",
-                           "//brave/node_modules/@brave/leo/icons-skia")
+                           "//brave/node_modules/@brave/nala/icons-skia")
   }
 
   if (enable_brave_vpn_panel) {
@@ -63,15 +71,15 @@ aggregate_vector_icons("brave_vector_icons") {
   if (enable_psst) {
     sources += rebase_path([ "leo_psst.icon" ],
                            ".",
-                           "//brave/node_modules/@brave/leo/icons-skia")
+                           "//brave/node_modules/@brave/nala/icons-skia")
   }
 }
 
 source_set("vector_icons") {
   sources = get_target_outputs(":brave_vector_icons")
 
+  public_deps = [ ":brave_vector_icons" ]
   deps = [
-    ":brave_vector_icons",
     "//base",
     "//skia",
     "//ui/gfx",

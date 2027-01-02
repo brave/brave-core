@@ -17,6 +17,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_writer.h"
 #include "base/logging.h"
+#include "base/memory/self_deleting.h"
 #include "base/memory/weak_ptr.h"
 #include "base/strings/escape.h"
 #include "base/types/expected.h"
@@ -31,6 +32,7 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/storage_partition.h"
 #include "content/public/browser/web_contents.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "mojo/public/cpp/bindings/struct_ptr.h"
 #include "net/base/load_flags.h"
@@ -97,11 +99,12 @@ net::NetworkTrafficAnnotationTag GetVideoNetworkTrafficAnnotationTag() {
     )");
 }
 
-class PageContentFetcherInternal {
+class PageContentFetcherInternal : public base::SelfDeleting {
  public:
-  explicit PageContentFetcherInternal(
-      scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory)
-      : url_loader_factory_(url_loader_factory) {}
+  PageContentFetcherInternal(
+      scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
+      base::SelfDeletingPassKey key)
+      : SelfDeleting(key), url_loader_factory_(url_loader_factory) {}
 
   void Start(mojo::Remote<mojom::PageContentExtractor> content_extractor,
              std::string_view invalidation_token,
@@ -363,6 +366,8 @@ class PageContentFetcherInternal {
   }
 
  private:
+  ~PageContentFetcherInternal() = default;
+
   void DeleteSelf() { delete this; }
 
   void SendResultAndDeleteSelf(FetchPageContentCallback callback,
@@ -467,13 +472,17 @@ void PageContentFetcher::FetchPageContent(std::string_view invalidation_token,
   }
 #endif
   auto* loader = url_loader_factory_.get();
-  auto* fetcher = new PageContentFetcherInternal(loader);
+  auto* fetcher = base::MakeSelfDeleting<PageContentFetcherInternal>(loader);
 
   mojo::Remote<mojom::PageContentExtractor> extractor;
   // GetRemoteInterfaces() cannot be null if the render frame is created.
   primary_rfh->GetRemoteInterfaces()->GetInterface(
       extractor.BindNewPipeAndPassReceiver());
-  fetcher->Start(std::move(extractor), invalidation_token, std::move(callback));
+  // The fetcher deletes itself on disconnect without replying, so guarantee an
+  // answer or the caller waits forever.
+  fetcher->Start(std::move(extractor), invalidation_token,
+                 mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+                     std::move(callback), "", false, ""));
 }
 
 void PageContentFetcher::GetSearchSummarizerKey(
@@ -481,11 +490,16 @@ void PageContentFetcher::GetSearchSummarizerKey(
   auto* primary_rfh = web_contents_->GetPrimaryMainFrame();
   DCHECK(primary_rfh->IsRenderFrameLive());
 
-  auto* fetcher = new PageContentFetcherInternal(nullptr);
+  auto* fetcher = base::MakeSelfDeleting<PageContentFetcherInternal>(nullptr);
   mojo::Remote<mojom::PageContentExtractor> extractor;
   primary_rfh->GetRemoteInterfaces()->GetInterface(
       extractor.BindNewPipeAndPassReceiver());
-  fetcher->GetSearchSummarizerKey(std::move(extractor), std::move(callback));
+  // The fetcher deletes itself on disconnect without replying, so guarantee an
+  // answer or the caller waits forever.
+  fetcher->GetSearchSummarizerKey(
+      std::move(extractor),
+      mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+          std::move(callback), std::optional<std::string>()));
 }
 
 void PageContentFetcher::GetOpenAIChatButtonNonce(
@@ -493,11 +507,16 @@ void PageContentFetcher::GetOpenAIChatButtonNonce(
   auto* primary_rfh = web_contents_->GetPrimaryMainFrame();
   DCHECK(primary_rfh->IsRenderFrameLive());
 
-  auto* fetcher = new PageContentFetcherInternal(nullptr);
+  auto* fetcher = base::MakeSelfDeleting<PageContentFetcherInternal>(nullptr);
   mojo::Remote<mojom::PageContentExtractor> extractor;
   primary_rfh->GetRemoteInterfaces()->GetInterface(
       extractor.BindNewPipeAndPassReceiver());
-  fetcher->GetOpenAIChatButtonNonce(std::move(extractor), std::move(callback));
+  // The fetcher deletes itself on disconnect without replying, so guarantee an
+  // answer or the caller waits forever.
+  fetcher->GetOpenAIChatButtonNonce(
+      std::move(extractor),
+      mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+          std::move(callback), std::optional<std::string>()));
 }
 
 }  // namespace ai_chat

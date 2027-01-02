@@ -5,6 +5,7 @@
 
 package org.chromium.chrome.browser.crypto_wallet.util;
 
+import static org.chromium.chrome.browser.crypto_wallet.util.WalletConstants.SOLANA_SPL_TRANSACTION_TYPES;
 import static org.chromium.chrome.browser.crypto_wallet.util.WalletConstants.SOLANA_TRANSACTION_TYPES;
 
 import android.text.TextUtils;
@@ -23,11 +24,11 @@ import org.chromium.brave_wallet.mojom.TransactionInfo;
 import org.chromium.brave_wallet.mojom.TransactionType;
 import org.chromium.brave_wallet.mojom.TxData1559;
 import org.chromium.brave_wallet.mojom.TxDataUnion;
+import org.chromium.brave_wallet.mojom.ZCashTokenType;
 import org.chromium.brave_wallet.mojom.ZecTxData;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.crypto_wallet.presenters.SolanaInstructionPresenter;
-import org.chromium.mojo_base.mojom.TimeDelta;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -54,7 +55,6 @@ public class ParsedTransaction extends ParsedTransactionFees {
     public double marketPrice;
     private String mHash = "";
     private String mNonce = "";
-    @Nullable private TimeDelta mCreatedTime;
     private int mStatus; // mojo loses enum type info in struct
     private int mType; // mojo loses enum type info in struct
     private String mSender = "";
@@ -150,11 +150,7 @@ public class ParsedTransaction extends ParsedTransactionFees {
                         ? txDataUnion.getZecTxData()
                         : null;
 
-        final boolean isSPLTransaction =
-                txInfo.txType == TransactionType.SOLANA_SPL_TOKEN_TRANSFER
-                        || txInfo.txType
-                                == TransactionType
-                                        .SOLANA_SPL_TOKEN_TRANSFER_WITH_ASSOCIATED_TOKEN_ACCOUNT_CREATION;
+        final boolean isSPLTransaction = SOLANA_SPL_TRANSACTION_TYPES.contains(txInfo.txType);
         final boolean isSolTransaction = SOLANA_TRANSACTION_TYPES.contains(txInfo.txType);
 
         String value = "";
@@ -199,13 +195,14 @@ public class ParsedTransaction extends ParsedTransactionFees {
         parsedTransaction.mType = txInfo.txType;
         parsedTransaction.mNonce = nonce;
         parsedTransaction.mToken = token;
-        parsedTransaction.mCreatedTime = txInfo.createdTime;
         parsedTransaction.mStatus = txInfo.txStatus;
         parsedTransaction.mSender = sender;
         parsedTransaction.isSolanaDappTransaction =
                 WalletConstants.SOLANA_DAPPS_TRANSACTION_TYPES.contains(txInfo.txType);
         parsedTransaction.marketPrice = networkSpotPrice;
-        if (zecTxData != null && zecTxData.useShieldedPool) {
+        if (zecTxData != null
+                && (zecTxData.zcashTokenType == ZCashTokenType.ORCHARD
+                        || zecTxData.zcashTokenType == ZCashTokenType.IRONWOOD)) {
             parsedTransaction.mShielded = true;
         }
 
@@ -452,9 +449,11 @@ public class ParsedTransaction extends ParsedTransactionFees {
         } else if (this.mIsSwap) {
             return String.format(Locale.getDefault(), "%.4f", this.mValue);
         } else {
-            String sVal = String.format(Locale.getDefault(), "%.9f", mValue);
+            String formatted = String.format(Locale.getDefault(), "%.9f", mValue);
             // Show amount without trailing zeros
-            return !sVal.contains(".") ? sVal : sVal.replaceAll("0*$", "").replaceAll("\\.$", "");
+            return !formatted.contains(".")
+                    ? formatted
+                    : formatted.replaceAll("0*$", "").replaceAll("\\.$", "");
         }
     }
 
@@ -464,11 +463,6 @@ public class ParsedTransaction extends ParsedTransactionFees {
 
     public String getNonce() {
         return this.mNonce;
-    }
-
-    @Nullable
-    public TimeDelta getCreatedTime() {
-        return this.mCreatedTime;
     }
 
     public int getStatus() {

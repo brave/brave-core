@@ -1,0 +1,15 @@
+diff --git a/net/base/features.cc b/net/base/features.cc
+index 8f77e5b4c209e698f86f698343273a6e2a4cbfc6..2716607659489bfc9f81b28f36eacac46ba496ac 100644
+--- a/net/base/features.cc
++++ b/net/base/features.cc
+@@ -264,8 +264,8 @@ BASE_FEATURE(kSplitCacheByNetworkIsolationKey,
+ BASE_FEATURE(kSplitCodeCacheByNetworkIsolationKey,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+-BASE_FEATURE(kPartitionConnectionsByNetworkIsolationKey,
+-             base::FEATURE_DISABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kPartitionConnectionsByNetworkIsolationKey,
++             base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kSplitHostCacheByNetworkAnonymizationKey,
+              base::FEATURE_ENABLED_BY_DEFAULT);

@@ -14,18 +14,18 @@
 #include "base/strings/string_number_conversions.h"
 #include "brave/app/vector_icons/vector_icons.h"
 #include "brave/browser/ui/color/color_palette.h"
+#include "brave/browser/ui/toolbars_small_icons.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "brave/grit/brave_generated_resources.h"
+#include "brave/ui/color/nala/nala_color_id.h"
 #include "build/build_config.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/themes/theme_properties.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
-#include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/profiles/avatar_toolbar_button.h"
 #include "chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
@@ -72,9 +72,19 @@ class BraveAvatarButtonHighlightPathGenerator
 
 }  // namespace
 
-BraveAvatarToolbarButton::BraveAvatarToolbarButton(BrowserView* browser_view)
-    : AvatarToolbarButton(browser_view) {
+BraveAvatarToolbarButton::BraveAvatarToolbarButton(
+    BrowserWindowInterface* browser)
+    : AvatarToolbarButton(browser) {
   // Our toolbar button height is 28.
+  if (brave::IsToolbarsSmallIconsEnabled()) {
+    // Icon image size 18 + insets 10 (5x2) matches other toolbar buttons, so
+    // no delta is needed apart from Linux's 1px smaller vertical padding.
+#if BUILDFLAG(IS_LINUX)
+    SetLayoutInsetDelta(gfx::Insets::VH(-1, 0));
+#endif
+    return;
+  }
+
   // Icon image size 20 + vertical insets 8(4x2).
   // However, avatar button's icon image size is 16.
   // So, set delta insets to make its height to 28.
@@ -96,7 +106,7 @@ void BraveAvatarToolbarButton::SetHighlight(
 
   // We put window count to otr window's profile icon.
   int window_count = 0;
-  Profile* const profile = state_manager_->browser()->profile();
+  Profile* const profile = state_manager_.browser()->GetProfile();
   if (profile->IsOffTheRecord()) {
     GlobalBrowserCollection::GetInstance()->ForEach(
         [profile, &window_count](BrowserWindowInterface* browser) {
@@ -109,7 +119,7 @@ void BraveAvatarToolbarButton::SetHighlight(
           return true;
         });
   }
-  if (state_manager_->browser()->profile()->IsTor()) {
+  if (state_manager_.browser()->GetProfile()->IsTor()) {
     revised_highlight_text =
         l10n_util::GetStringUTF16(IDS_TOR_AVATAR_BUTTON_LABEL);
 
@@ -118,13 +128,13 @@ void BraveAvatarToolbarButton::SetHighlight(
           l10n_util::GetStringFUTF16(IDS_TOR_AVATAR_BUTTON_LABEL_COUNT,
                                      base::NumberToString16(window_count));
     }
-  } else if (state_manager_->browser()->profile()->IsIncognitoProfile()) {
+  } else if (state_manager_.browser()->GetProfile()->IsIncognitoProfile()) {
     // We only want the icon and count for Incognito profiles.
     revised_highlight_text = std::u16string();
     if (window_count > 1) {
       revised_highlight_text = base::NumberToString16(window_count);
     }
-  } else if (state_manager_->browser()->profile()->IsGuestSession()) {
+  } else if (state_manager_.browser()->GetProfile()->IsGuestSession()) {
     // We only want the icon for Guest profiles.
     revised_highlight_text = std::u16string();
   } else {
@@ -139,8 +149,8 @@ void BraveAvatarToolbarButton::OnThemeChanged() {
 
   constexpr int kNormalProfileHighlightRadius = 36;
   int radius = kNormalProfileHighlightRadius;
-  bool is_private = state_manager_->browser()->profile()->IsOffTheRecord() ||
-                    state_manager_->browser()->profile()->IsGuestSession();
+  bool is_private = state_manager_.browser()->GetProfile()->IsOffTheRecord() ||
+                    state_manager_.browser()->GetProfile()->IsGuestSession();
   if (is_private) {
     radius = ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
         views::Emphasis::kMaximum, {});
@@ -153,15 +163,17 @@ void BraveAvatarToolbarButton::OnThemeChanged() {
 }
 
 int BraveAvatarToolbarButton::GetIconSize() const {
-  return GetLayoutConstant(LayoutConstant::kLocationBarIconSize);
+  return GetLayoutConstant(brave::IsToolbarsSmallIconsEnabled()
+                               ? LayoutConstant::kToolbarButtonIconSize
+                               : LayoutConstant::kLocationBarIconSize);
 }
 
 void BraveAvatarToolbarButton::UpdateColorsAndInsets() {
   // Use custom bg/border for private/tor window.
-  if (state_manager_->browser()->profile()->IsOffTheRecord()) {
-    const bool is_tor = state_manager_->browser()->profile()->IsTor();
-    const auto text_color = is_tor ? SkColorSetRGB(0xE3, 0xB3, 0xFF)
-                                   : SkColorSetRGB(0xcc, 0xBE, 0xFE);
+  if (state_manager_.browser()->GetProfile()->IsOffTheRecord()) {
+    const bool is_tor = state_manager_.browser()->GetProfile()->IsTor();
+    const ui::ColorId text_color =
+        is_tor ? nala::kColorTorWindow60 : nala::kColorPrivateWindow60;
     SetEnabledTextColors(text_color);
     SetTextColor(views::Button::STATE_DISABLED, text_color);
 
@@ -177,11 +189,13 @@ void BraveAvatarToolbarButton::UpdateColorsAndInsets() {
                                    kBraveAvatarButtonVerticalSpacing);
     }
 
-    const auto border_color = is_tor ? SkColorSetARGB(0x66, 0x91, 0x5E, 0xAE)
-                                     : SkColorSetARGB(0x66, 0x7B, 0x63, 0xBF);
-
+    SkColor border_color = gfx::kPlaceholderColor;
     SkColor toolbar_color = gfx::kPlaceholderColor;
     if (ui::ColorProvider* cp = GetColorProvider()) {
+      border_color =
+          SkColorSetA(cp->GetColor(is_tor ? nala::kColorTorWindow40
+                                          : nala::kColorPrivateWindow40),
+                      0x66);
       toolbar_color = cp->GetColor(kColorToolbar);
     }
     const auto final_border_color =
@@ -199,7 +213,7 @@ void BraveAvatarToolbarButton::UpdateColorsAndInsets() {
     return;
   }
 
-  if (state_manager_->browser()->profile()->IsGuestSession()) {
+  if (state_manager_.browser()->GetProfile()->IsGuestSession()) {
     gfx::Insets target_insets = ::GetLayoutInsets(TOOLBAR_BUTTON);
     SetBorder(views::CreateEmptyBorder(target_insets));
     return;

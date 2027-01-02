@@ -10,6 +10,7 @@
 #include "base/path_service.h"
 #include "base/run_loop.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
 #include "base/test/gtest_util.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
@@ -31,11 +32,14 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/platform_browser_test.h"
 
-#if !BUILDFLAG(IS_ANDROID)
+#if BUILDFLAG(IS_ANDROID)
+#include "brave/browser/ai_chat/android/pdf_text_extractor_android.h"
+#else
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/ui_test_utils.h"
 #endif
 #include "brave/components/ai_chat/content/browser/ai_chat_tab_helper.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/url_constants.h"
@@ -46,18 +50,17 @@
 #include "net/dns/mock_host_resolver.h"
 #include "pdf/buildflags.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/url_constants.h"
 
 namespace ai_chat {
 
-#if !BUILDFLAG(IS_ANDROID)
 constexpr char kExpectedTextContent[] =
     "Hello from a text file.\nThis is line two.";
-#endif
 
-#if BUILDFLAG(ENABLE_PDF)
+#if BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 constexpr char kExpectedPdfText[] = "This is the way\nI have spoken";
-#endif  // BUILDFLAG(ENABLE_PDF)
+#endif  // BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 
 class AIChatUIPageHandlerBrowserTest : public PlatformBrowserTest,
                                        public mojom::TabDataObserver {
@@ -258,7 +261,7 @@ IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
   ai_chat_contents->Close();
 }
 
-#if BUILDFLAG(ENABLE_PDF)
+#if BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest, ProcessPdfFile) {
   auto* page_handler = GetPageHandler(web_contents());
   ASSERT_TRUE(page_handler);
@@ -272,14 +275,19 @@ IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest, ProcessPdfFile) {
   ASSERT_TRUE(result);
   EXPECT_EQ(result->filename, "dummy.pdf");
   EXPECT_EQ(result->type, ai_chat::mojom::UploadedFileType::kPdf);
-  EXPECT_GT(result->data.size(), 0u);
+  EXPECT_EQ(result->data, pdf_bytes);
+#if BUILDFLAG(IS_ANDROID)
+  if (!PdfTextExtractorAndroid::IsSupported()) {
+    EXPECT_FALSE(result->extracted_text.has_value());
+    return;
+  }
+#endif  // BUILDFLAG(IS_ANDROID)
   ASSERT_TRUE(result->extracted_text.has_value());
   EXPECT_EQ(*result->extracted_text, kExpectedPdfText);
 }
 
-#endif  // BUILDFLAG(ENABLE_PDF)
+#endif  // BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 
-#if !BUILDFLAG(IS_ANDROID)
 IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest, ProcessTextFile) {
   auto* page_handler = GetPageHandler(web_contents());
   ASSERT_TRUE(page_handler);
@@ -339,6 +347,88 @@ IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest, ProcessHtmlFile) {
   EXPECT_TRUE(result->extracted_text->find("<script>") != std::string::npos);
 }
 
+// Text files whose extensions map to MIME types Chromium doesn't render (e.g.
+// text/csv, application/x-bat, application/x-powershell) should still be
+// accepted, since the content is text.
+IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
+                       ProcessTextFileWithNonRenderableExtension) {
+  auto* page_handler = GetPageHandler(web_contents());
+  ASSERT_TRUE(page_handler);
+
+  constexpr struct {
+    const char* filename;
+    const char* content;
+  } kCases[] = {
+      {"data.csv", "name,age\nalice,30\nbob,25"},
+      {"data.tsv", "name\tage\nalice\t30"},
+      {"script.bat", "@echo off\necho Hello"},
+      {"script.cmd", "@echo off\r\necho Hello"},
+      {"script.ps1", "Write-Host \"Hello\""},
+      {"event.ics", "BEGIN:VCALENDAR\nEND:VCALENDAR"},
+      {"no_extension", "plain text without an extension"},
+  };
+
+  for (const auto& test_case : kCases) {
+    SCOPED_TRACE(test_case.filename);
+    const std::string content = test_case.content;
+    base::test::TestFuture<ai_chat::mojom::UploadedFilePtr> future;
+    page_handler->ProcessTextFile(
+        std::vector<uint8_t>(content.begin(), content.end()),
+        test_case.filename, future.GetCallback());
+
+    auto result = future.Take();
+    ASSERT_TRUE(result);
+    EXPECT_EQ(result->filename, test_case.filename);
+    EXPECT_EQ(result->type, ai_chat::mojom::UploadedFileType::kText);
+    ASSERT_TRUE(result->extracted_text.has_value());
+    std::string expected = content;
+    // innerText normalizes CRLF line endings.
+    base::ReplaceSubstringsAfterOffset(&expected, 0, "\r\n", "\n");
+    EXPECT_EQ(*result->extracted_text, expected);
+  }
+}
+
+// Binary content should be rejected, whatever its extension.
+IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
+                       ProcessTextFileRejectsBinaryContent) {
+  auto* page_handler = GetPageHandler(web_contents());
+  ASSERT_TRUE(page_handler);
+
+  // Zip local file header magic followed by NUL bytes.
+  const std::vector<uint8_t> binary_bytes = {'P',  'K',  0x03, 0x04, 0x14,
+                                             0x00, 0x00, 0x00, 0x08, 0x00};
+  for (const char* filename : {"archive.zip", "fake.txt", "fake.csv"}) {
+    SCOPED_TRACE(filename);
+    base::test::TestFuture<ai_chat::mojom::UploadedFilePtr> future;
+    page_handler->ProcessTextFile(binary_bytes, filename, future.GetCallback());
+    EXPECT_FALSE(future.Take());
+  }
+}
+
+// Text files over the size limit should be rejected.
+IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
+                       ProcessTextFileRejectsOversizedFile) {
+  auto* page_handler = GetPageHandler(web_contents());
+  ASSERT_TRUE(page_handler);
+
+  const std::vector<uint8_t> text_bytes(
+      ai_chat::mojom::MAX_TEXT_FILE_SIZE_BYTES + 1, 'a');
+  base::test::TestFuture<ai_chat::mojom::UploadedFilePtr> future;
+  page_handler->ProcessTextFile(text_bytes, "big.txt", future.GetCallback());
+  EXPECT_FALSE(future.Take());
+}
+
+#if !BUILDFLAG(IS_ANDROID)
+IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
+                       DoesNotShareProcessWithTopChromeWebUI) {
+  const auto leo_process_id =
+      web_contents()->GetPrimaryMainFrame()->GetProcess()->GetID();
+  ASSERT_TRUE(
+      NavigateToURL(web_contents(), GURL("chrome://wallet-panel.top-chrome")));
+  EXPECT_NE(leo_process_id,
+            web_contents()->GetPrimaryMainFrame()->GetProcess()->GetID());
+}
+
 #endif  // !BUILDFLAG(IS_ANDROID)
 
 IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
@@ -382,6 +472,7 @@ class FakeChatUI : public mojom::ChatUI {
   }
   void OnChildFrameBound(
       mojo::PendingReceiver<mojom::ParentUIFrame> receiver) override {}
+  void OnDisplayModeChanged(bool is_standalone) override {}
 
   std::optional<int32_t> last_content_id_;
   int call_count_ = 0;
@@ -401,6 +492,14 @@ class FakeConversationUI : public mojom::ConversationUI {
                           std::vector<mojom::ModelPtr> all_models) override {}
   void OnAssociatedContentInfoChanged(
       std::vector<mojom::AssociatedContentPtr> associated_content) override {}
+  void OnContentToolsChanged(const std::string& content_uuid,
+                             std::vector<mojom::ToolInfoPtr> tools) override {}
+  void OnVisionModelSwitchChanged(
+      const std::optional<std::string>& model_key) override {}
+  void OnContentAgentChanged(bool is_content_agent_chosen,
+                             const std::vector<mojom::ConversationCapability>&
+                                 capabilities_enabled) override {}
+  void OnConversationThreadRemoved(const std::string& thread_uuid) override {}
   void OnConversationDeleted() override {}
 };
 
@@ -501,7 +600,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGlobalSidePanelPageHandlerBrowserTest,
   // URL and skip observation — the subsequent navigation then goes unnoticed.
   GURL url2 = https_server_.GetURL("b.test", "/simple.html");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url2, WindowOpenDisposition::NEW_BACKGROUND_TAB,
+      browser(), url2, ui::mojom::WindowOpenDisposition::kNewBackgroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   ASSERT_EQ(tab_strip->count(), 2);
   // Explicitly wait for the background tab to finish loading.
@@ -574,7 +673,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGlobalSidePanelPageHandlerBrowserTest,
   // as in TabSwitchNotifiesFrontend.
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("chrome://version"),
-      WindowOpenDisposition::NEW_BACKGROUND_TAB,
+      ui::mojom::WindowOpenDisposition::kNewBackgroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   ASSERT_EQ(tab_strip->count(), 2);
   content::WaitForLoadStop(tab_strip->GetWebContentsAt(1));
@@ -641,7 +740,8 @@ IN_PROC_BROWSER_TEST_F(AIChatGlobalSidePanelPageHandlerBrowserTest,
       &fake_conversation_ui);
   mojo::Remote<mojom::ConversationHandler> conversation;
   handler->NewConversation(conversation.BindNewPipeAndPassReceiver(),
-                           conversation_ui_receiver.BindNewPipeAndPassRemote());
+                           conversation_ui_receiver.BindNewPipeAndPassRemote(),
+                           /*workspace_url=*/std::nullopt);
 
   // The new conversation should not be associated with any content.
   base::test::TestFuture<std::vector<mojom::AssociatedContentPtr>>
@@ -705,7 +805,8 @@ IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerTabPanelBrowserTest,
   OpenNewTab();
   auto* tab_contents = web_contents();
   ASSERT_TRUE(tab_contents);
-  auto* tab_helper = AIChatTabHelper::FromWebContents(tab_contents);
+  auto* tab_helper = AIChatTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(tab_contents));
   ASSERT_TRUE(tab_helper);
 
   // Mimic the context menu flow: get or create a conversation tied to the
@@ -780,7 +881,8 @@ IN_PROC_BROWSER_TEST_F(
   OpenNewTab();
   auto* tab_contents = web_contents();
   ASSERT_TRUE(tab_contents);
-  auto* tab_helper = AIChatTabHelper::FromWebContents(tab_contents);
+  auto* tab_helper = AIChatTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(tab_contents));
   ASSERT_TRUE(tab_helper);
 
   // Pre-create a conversation tied to the tab. With the flag disabled,

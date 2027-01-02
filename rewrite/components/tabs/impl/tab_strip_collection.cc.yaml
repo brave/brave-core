@@ -1,0 +1,46 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Keep a tree-tab node when its only tab is removed.
+
+      A tree-tab node isn't a plain group, pinned or unpinned collection: the
+      tree tabs delegate manages its lifetime, so it is never removed, and
+      freed, with its last tab.
+      TODO(https://github.com/brave/brave-browser/issues/49789): revisit once
+      tab removal is fully handled for tree tabs.
+    regex:
+      re_pattern:
+        '(TabStripCollection::RemoveTab\(.*?parent_collection !=
+        pinned_collection_ &&)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+        #if BUILDFLAG(ENABLE_BRAVE_TREE_TABS)
+              parent_collection->type() != TabCollection::Type::TREE_NODE &&
+        #endif  // BUILDFLAG(ENABLE_BRAVE_TREE_TABS)
+
+  - description: |-
+      Remove a group emptied by removing a tab from its tree-tab node.
+
+      As the node stays, the group holding it would otherwise be left empty.
+    regex:
+      re_pattern:
+        '(TabStripCollection::RemoveTab\(.*?)(\n\s*return removed_tab;)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+
+        #if BUILDFLAG(ENABLE_BRAVE_TREE_TABS)
+          if (parent_collection->type() == TabCollection::Type::TREE_NODE) {
+            if (auto* grand_parent = parent_collection->GetParentCollection();
+                grand_parent &&
+                grand_parent->type() == TabCollection::Type::GROUP &&
+                grand_parent->TabCountRecursive() == 0) {
+              RemoveTabCollectionImpl(grand_parent);
+            }
+          }
+        #endif  // BUILDFLAG(ENABLE_BRAVE_TREE_TABS)\2

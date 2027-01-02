@@ -10,26 +10,17 @@
 // base class. Then, we can call this method from the subclass' override.
 #include "ui/gfx/image/image_skia.h"
 
+namespace views {
+class LabelButton;
+}  // namespace views
+
 class TabHoverCardBubbleView;
 
-#define BRAVE_TAB_HOVER_CARD_BUBBLE_VIEW_H_ \
-  bool HasThumbnailView() const;            \
-                                            \
- protected:                                 \
-  void BraveUpdateCardContent(const HoverCardAnchorTarget* anchor_target);
-
-#define TabHoverCardBubbleView TabHoverCardBubbleView_ChromiumImpl
-#define UpdateCardContent virtual UpdateCardContent
-#define SetTargetTabImage virtual SetTargetTabImage
-#define SetPlaceholderImage virtual SetPlaceholderImage
 #include <chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.h>  // IWYU pragma: export
-#undef SetPlaceholderImage
-#undef SetTargetTabImage
-#undef UpdateCardContent
-#undef TabHoverCardBubbleView
-#undef BRAVE_TAB_HOVER_CARD_BUBBLE_VIEW_H_
 
 class TabHoverCardBubbleView : public TabHoverCardBubbleView_ChromiumImpl {
+  METADATA_HEADER(TabHoverCardBubbleView, TabHoverCardBubbleView_ChromiumImpl)
+
  public:
   using TabHoverCardBubbleView_ChromiumImpl::
       TabHoverCardBubbleView_ChromiumImpl;
@@ -40,6 +31,9 @@ class TabHoverCardBubbleView : public TabHoverCardBubbleView_ChromiumImpl {
   void UpdateCardContent(const HoverCardAnchorTarget* anchor_target) override;
   void SetTargetTabImage(gfx::ImageSkia preview_image) override;
   void SetPlaceholderImage() override;
+
+  // Accessor used by tests.
+  views::LabelButton* GetContainerLabelForTesting();
 };
 
 #endif  // BRAVE_CHROMIUM_SRC_CHROME_BROWSER_UI_VIEWS_TABS_HOVERCARD_TAB_HOVER_CARD_BUBBLE_VIEW_H_

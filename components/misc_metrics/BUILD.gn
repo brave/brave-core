@@ -17,10 +17,15 @@ static_library("misc_metrics") {
     "autofill_metrics.h",
     "brave_search_metrics.cc",
     "brave_search_metrics.h",
+    "features.cc",
+    "features.h",
     "general_browser_usage.cc",
     "general_browser_usage.h",
+    "image_metadata_stripper_metrics.cc",
+    "image_metadata_stripper_metrics.h",
     "language_metrics.cc",
     "language_metrics.h",
+    "media_session_metrics.h",
     "menu_metrics.cc",
     "menu_metrics.h",
     "navigation_source_metrics.cc",
@@ -65,12 +70,30 @@ static_library("misc_metrics") {
     "//components/language/core/common",
     "//components/prefs",
     "//components/search_engines",
+    "//mojo/public/cpp/bindings",
     "//url",
   ]
 
   public_deps = [
     ":default_browser_monitor",
+    "//brave/components/image_metadata_stripper/common",
     "//brave/components/misc_metrics/common:mojom",
+  ]
+}
+
+source_set("test_support") {
+  testonly = true
+
+  sources = [
+    "image_metadata_stripper_metrics_test_util.cc",
+    "image_metadata_stripper_metrics_test_util.h",
+  ]
+
+  public_deps = [ "//components/prefs" ]
+
+  deps = [
+    ":misc_metrics",
+    "//base",
   ]
 }
 
@@ -81,10 +104,12 @@ source_set("unit_tests") {
     "brave_search_metrics_unittest.cc",
     "default_browser_monitor_unittest.cc",
     "general_browser_usage_unittest.cc",
+    "image_metadata_stripper_metrics_unittest.cc",
     "language_metrics_unittest.cc",
     "menu_metrics_unittest.cc",
     "navigation_source_metrics_unittest.cc",
     "new_tab_metrics_unittest.cc",
+    "page_metrics_unittest.cc",
     "privacy_hub_metrics_unittest.cc",
     "split_view_metrics_unittest.cc",
     "tab_metrics_unittest.cc",
@@ -97,13 +122,24 @@ source_set("unit_tests") {
   deps = [
     "//base",
     "//base/test:test_support",
+    "//brave/components/brave_rewards/core",
+    "//brave/components/image_metadata_stripper/common",
     "//brave/components/misc_metrics",
+    "//brave/components/p3a_utils",
+    "//brave/components/p3a_utils:test_support",
     "//brave/components/search_engines",
+    "//components/bookmarks/browser",
+    "//components/bookmarks/test",
+    "//components/content_settings/core/browser",
+    "//components/history/core/browser",
+    "//components/history/core/test",
     "//components/language/core/browser",
     "//components/prefs:test_support",
     "//components/search_engines",
     "//components/search_engines:test_support",
+    "//components/sync_preferences:test_support",
     "//content/test:test_support",
     "//testing/gtest",
+    "//url",
   ]
 }

@@ -5,6 +5,8 @@
 
 #include "brave/components/brave_ads/core/internal/creatives/creatives_builder.h"
 
+#include <optional>
+
 #include "base/time/time.h"
 #include "brave/components/brave_ads/core/internal/ad_units/test/ad_test_constants.h"
 #include "brave/components/brave_ads/core/internal/catalog/campaign/catalog_campaign_info.h"
@@ -22,7 +24,7 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
 
@@ -170,16 +172,16 @@ TEST_F(BraveAdsCreativesBuilderTest,
   CatalogSegmentInfo segment;
   segment.name = test::kSegment;
 
-  CatalogConversionInfo conversion;
-  conversion.creative_set_id = test::kCreativeSetId;
-  conversion.url_pattern = "https://example.com/*";
-  conversion.observation_window = base::Days(7);
-  conversion.expire_at = test::Now() + base::Days(7);
+  CatalogConversionInfo catalog_conversion;
+  catalog_conversion.creative_set_id = test::kCreativeSetId;
+  catalog_conversion.thank_you_url_pattern = "https://example.com/*";
+  catalog_conversion.observation_window = base::Days(7);
+  catalog_conversion.expire_at = test::Now() + base::Days(7);
 
   CatalogCreativeSetInfo creative_set;
   creative_set.id = test::kCreativeSetId;
   creative_set.segments = {segment};
-  creative_set.conversions = {conversion};
+  creative_set.conversions = {catalog_conversion};
 
   CatalogCampaignInfo campaign;
   campaign.id = test::kCampaignId;
@@ -205,17 +207,17 @@ TEST_F(BraveAdsCreativesBuilderTest, BuildCreativesIncludesValidConversion) {
   CatalogSegmentInfo segment;
   segment.name = test::kSegment;
 
-  CatalogConversionInfo conversion;
-  conversion.creative_set_id = test::kCreativeSetId;
-  conversion.url_pattern = "https://example.com/*";
-  conversion.observation_window = base::Days(7);
-  conversion.expire_at = test::Now() + base::Days(7);
+  CatalogConversionInfo catalog_conversion;
+  catalog_conversion.creative_set_id = test::kCreativeSetId;
+  catalog_conversion.thank_you_url_pattern = "https://example.com/*";
+  catalog_conversion.observation_window = base::Days(7);
+  catalog_conversion.expire_at = test::Now() + base::Days(7);
 
   CatalogCreativeSetInfo creative_set;
   creative_set.id = test::kCreativeSetId;
   creative_set.segments = {segment};
   creative_set.creative_notification_ads = {creative};
-  creative_set.conversions = {conversion};
+  creative_set.conversions = {catalog_conversion};
 
   CatalogCampaignInfo campaign;
   campaign.id = test::kCampaignId;
@@ -229,10 +231,16 @@ TEST_F(BraveAdsCreativesBuilderTest, BuildCreativesIncludesValidConversion) {
   const CreativesInfo creatives = BuildCreatives(catalog);
 
   // Assert
-  ASSERT_EQ(1U, creatives.conversions.size());
-  EXPECT_EQ(test::kCreativeSetId, creatives.conversions.front().id);
-  EXPECT_EQ("https://example.com/*", creatives.conversions.front().url_pattern);
-  EXPECT_EQ(base::Days(7), creatives.conversions.front().observation_window);
+  EXPECT_THAT(
+      creatives.conversions,
+      ::testing::ElementsAre(::testing::FieldsAre(
+          /*id=*/test::kCampaignId,
+          /*checkout_url_pattern=*/std::nullopt,
+          /*thank_you_url_pattern=*/"https://example.com/*",
+          /*should_extract_id=*/false,
+          /*should_extract_value=*/false,
+          /*observation_window=*/base::Days(7),
+          /*expire_at=*/::testing::Optional(test::Now() + base::Days(7)))));
 }
 
 TEST_F(BraveAdsCreativesBuilderTest,
@@ -244,17 +252,17 @@ TEST_F(BraveAdsCreativesBuilderTest,
   CatalogSegmentInfo segment;
   segment.name = test::kSegment;
 
-  CatalogConversionInfo invalid_conversion;
-  invalid_conversion.creative_set_id = test::kCreativeSetId;
-  invalid_conversion.url_pattern = "";  // Empty pattern makes it invalid.
-  invalid_conversion.observation_window = base::Days(7);
-  invalid_conversion.expire_at = test::Now() + base::Days(7);
+  CatalogConversionInfo invalid_catalog_conversion;
+  invalid_catalog_conversion.creative_set_id = test::kCreativeSetId;
+  invalid_catalog_conversion.thank_you_url_pattern = "";
+  invalid_catalog_conversion.observation_window = base::Days(7);
+  invalid_catalog_conversion.expire_at = test::Now() + base::Days(7);
 
   CatalogCreativeSetInfo creative_set;
   creative_set.id = test::kCreativeSetId;
   creative_set.segments = {segment};
   creative_set.creative_notification_ads = {creative};
-  creative_set.conversions = {invalid_conversion};
+  creative_set.conversions = {invalid_catalog_conversion};
 
   CatalogCampaignInfo campaign;
   campaign.id = test::kCampaignId;

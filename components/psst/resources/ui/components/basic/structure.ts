@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import Button from '@brave/leo/react/button'
+import Button from '@brave/nala/react/button'
 import styled from 'styled-components'
 
 export const Container = styled.div`
@@ -11,9 +11,15 @@ export const Container = styled.div`
 `
 export const RightAlignedItem = styled.div`
   margin-left: auto;
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--leo-spacing-m);
+  > * {
+    flex-grow: 0;
+  }
 `
 export const PsstDlgButton = styled(Button)<{}>`
-  padding: 12px;
+  padding-left: var(--leo-spacing-m);
   min-height: 44px;
 `

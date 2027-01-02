@@ -1,0 +1,99 @@
+diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
+index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..caf819e47bae5abfdeb91a18e332be381d5ec394 100644
+--- a/chrome/browser/ui/views/frame/browser_view.h
++++ b/chrome/browser/ui/views/frame/browser_view.h
+@@ -203,7 +203,7 @@ class BrowserView : public BrowserWindow,
+ 
+   // Returns information about elements that want to render in the top window
+   // frame area.
+-  ClientFrameElementInfo GetFrameElementInfo() const;
++  virtual ClientFrameElementInfo GetFrameElementInfo() const;
+ 
+   // Returns the preferred size of the Web App Frame Toolbar. Used for example
+   // to determine the height of the title bar.
+@@ -327,10 +327,10 @@ class BrowserView : public BrowserWindow,
+   TabSearchBubbleHost* GetTabSearchBubbleHost();
+ 
+   // Setter for the BrowserView's TabSearchBubbleHost instance.
+-  void UpdateTabSearchBubbleHost();
++  virtual void UpdateTabSearchBubbleHost();
+ 
+   // Returns true if the top UI are visible on screen.
+-  bool GetTabStripVisible() const;
++  virtual bool GetTabStripVisible() const;
+ 
+   // Returns true if the top UI should be drawn.
+   // On macOS, it is possible that the top UI is drawn but hidden.
+@@ -343,7 +343,7 @@ class BrowserView : public BrowserWindow,
+   bool ShouldDrawWebAppFrameToolbar() const;
+ 
+   // Returns whether or not strokes should be drawn around and under the tabs.
+-  bool ShouldDrawTabStrokes() const;
++  virtual bool ShouldDrawTabStrokes() const;
+ 
+   // Returns whether the vertical tabstrip is collapsed.
+   bool IsVerticalTabStripCollapsed() const;
+@@ -687,7 +687,7 @@ class BrowserView : public BrowserWindow,
+   views::ClientView* CreateClientView(views::Widget* widget) override;
+   std::unique_ptr<views::View> CreateOverlayView() override;
+ #if BUILDFLAG(IS_MAC)
+-  views::View* CreateMacOverlayView();
++  virtual views::View* CreateMacOverlayView();
+ #endif
+   void OnWindowBeginUserBoundsChange() override;
+   void OnWindowEndUserBoundsChange() override;
+@@ -838,6 +838,7 @@ class BrowserView : public BrowserWindow,
+   void DeleteBrowserWindow() final;
+ 
+  private:
++  friend class BraveBrowserView;
+   friend class BrowserViewExclusiveAccessContext;
+ 
+   // Do not friend BrowserViewLayout. Use the BrowserViewLayoutDelegate
+@@ -871,11 +872,11 @@ class BrowserView : public BrowserWindow,
+ 
+   // Display the current active split view as a series of multiple side-by-side
+   // web contents.
+-  void ShowSplitView(bool focus_active_view);
++  virtual void ShowSplitView(bool focus_active_view);
+ 
+   // Display only the current active tab's web contents, hiding any previous
+   // side-by-side display.
+-  void HideSplitView();
++  virtual void HideSplitView();
+ 
+   // Update the index of the active split based on the active tab's web
+   // contents.
+@@ -934,12 +935,12 @@ class BrowserView : public BrowserWindow,
+ 
+   // Prepare and update the split view for the specified WebContents. Returns
+   // true if split view is updated and needs a layout.
+-  bool MaybeUpdateSplitView(content::WebContents* contents);
++  virtual bool MaybeUpdateSplitView(content::WebContents* contents);
+ 
+   // Prepare and update devtools for the specified WebContents or any devtools
+   // in a split with the specified WebContents. Returns true if devtools is
+   // updated and needs a layout.
+-  bool MaybeUpdateDevtools(content::WebContents* contents);
++  virtual bool MaybeUpdateDevtools(content::WebContents* contents);
+ 
+   // Updates various optional child Views, e.g. Bookmarks Bar, Info Bar
+   // in response to a change notification from the specified
+@@ -981,7 +982,7 @@ class BrowserView : public BrowserWindow,
+ 
+   // Copy the accelerator table from the app resources into something we can
+   // use.
+-  void LoadAccelerators();
++  virtual void LoadAccelerators();
+ 
+   // Retrieves the command id for the specified Windows app command.
+   int GetCommandIDForAppCommandID(int app_command_id) const;
+@@ -1013,7 +1014,7 @@ class BrowserView : public BrowserWindow,
+   void ReparentTopContainerToOverlayViewIfNeeded();
+ 
+   // Reparents |top_container_| back to the browser view.
+-  void ReparentTopContainerToBrowserView();
++  virtual void ReparentTopContainerToBrowserView();
+ 
+   // In certain situations, such as immersive mode and touch ui mode on
+   // ChromeOS, the tab strip and PWA views must be parented to the top container

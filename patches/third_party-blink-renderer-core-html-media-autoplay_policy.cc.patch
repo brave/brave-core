@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/html/media/autoplay_policy.cc b/third_party/blink/renderer/core/html/media/autoplay_policy.cc
-index 61be6be3a54ddfeb6e5e0f7003d70ee26810ade0..d1e3932264743b6b973a333e524eb65570870433 100644
+index 91db850dad5ee5f77cf51cda810e1f07fd291894..23fe104eca37c5cd4fc7b202fb21fd69ba2a9bce 100644
 --- a/third_party/blink/renderer/core/html/media/autoplay_policy.cc
 +++ b/third_party/blink/renderer/core/html/media/autoplay_policy.cc
-@@ -66,6 +66,7 @@ bool ComputeLockPendingUserGestureRequired(const Document& document) {
+@@ -65,6 +65,7 @@ bool ComputeLockPendingUserGestureRequired(const Document& document) {
  // static
  AutoplayPolicy::Type AutoplayPolicy::GetAutoplayPolicyForDocument(
      const Document& document) {
@@ -10,7 +10,7 @@ index 61be6be3a54ddfeb6e5e0f7003d70ee26810ade0..d1e3932264743b6b973a333e524eb655
    if (!document.GetSettings())
      return Type::kNoUserGestureRequired;
  
-@@ -349,6 +350,7 @@ void AutoplayPolicy::TryUnlockingUserGesture() {
+@@ -351,6 +352,7 @@ void AutoplayPolicy::TryUnlockingUserGesture() {
  bool AutoplayPolicy::IsGestureNeededForPlayback() const {
    if (!IsLockedPendingUserGesture())
      return false;

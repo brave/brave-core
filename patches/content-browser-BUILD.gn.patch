@@ -1,12 +1,36 @@
 diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
-index d5d3ddea66a6f0d2d1f74d13bf509f27ac3229b5..6b5336c8347f8d806642d31ab53e31b5d8175c9a 100644
+index ff9bdd1d9aa5b9fbe04893c945c50a4265ab7931..d94dd2221bfb9009cfcebc84ec6369ef9b736f38 100644
 --- a/content/browser/BUILD.gn
 +++ b/content/browser/BUILD.gn
-@@ -3818,6 +3818,7 @@ source_set("browser") {
-     deps += [ "//components/vrp_flags" ]
-     public_deps += [ "//components/vrp_flags:mojom" ]
-   }
-+  import("//brave/content/browser/sources.gni") sources += brave_content_browser_sources deps += brave_content_browser_deps
- }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
- if (is_android) {
++import("//brave/content/browser/sources.gni")
+ import("//base/allocator/partition_allocator/partition_alloc.gni")
+ import("//build/buildflag_header.gni")
+ import("//build/config/compiler/pgo/pgo.gni")
+@@ -394,6 +395,7 @@ source_set("browser") {
+     "//v8",
+     "//v8:v8_version",
+   ]
++  deps += brave_content_browser_deps
+ 
+   public_deps = [
+     "//base",
+@@ -2410,6 +2412,7 @@ source_set("browser") {
+     "worker_host/worker_util.cc",
+     "worker_host/worker_util.h",
+   ]
++  sources += brave_content_browser_sources
+ 
+   if (is_android) {
+     sources += [
+@@ -3681,6 +3684,7 @@ group("for_content_tests") {
+     "//content/test/*",
+     "//content/web_test:web_test_browser",
+   ]
++  visibility += brave_content_browser_for_content_tests_visibility
+   if (!is_component_build) {
+     public_deps = [ ":browser" ]
+   } else {

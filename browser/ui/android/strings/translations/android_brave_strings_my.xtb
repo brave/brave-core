@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">Brave ကို အဆင့်သတ်မှတ်ပေးရန်</translation>
 <translation id="4104400246019119780">ကျေးဇူးတင်ပါသည်။</translation>
 <translation id="5202255382948179481">သင့်အကြံဖို့ ထည့်ပါ။</translation>
-<translation id="7759809451544302770">ရွေးသားနိုင်သည်။</translation>
 <translation id="4748689412569009273">Brave သုံးစွဲမှု အတွေ့အကြုံကို ဖော်ပြပါအီမိုဂျီတစ်ခုဖြင့် ဖော်ပြပေးနိုင်ပါသလား။</translation>
 <translation id="7335142069363686805">ယခုအဆင့်သတ်မှတ်ရန်</translation>
 <translation id="6681362094306959654">Brave ကို သုံးရတာ ကြိုက်နေပြီလား။</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">အဆိာခံ</translation>
 <translation id="5488843227043643519">Play Store တွင် အဆင့်သတ်မှတ်ချက် ပေးလိုပါသလား။</translation>
 <translation id="5867854497245948308">သင်သည့် သက်ဆိုင်မှုကောင်းပါ༎</translation>
-<translation id="4935400164159327304">Let us know how we can improve Brave.</translation>
+<translation id="5578122562331038807">Brave ကို ကျွန်ုပ်တို့ ဘယ်လိုတိုးတက်အောင်လုပ်နိုင်သည်ကို ကျွန်ုပ်တို့ကို အသိပေးပါ</translation>
+<translation id="1483493594462132177">ပို့ရန်</translation>
+<translation id="3889034478061064651">သင့်အကြံဖို့ ထည့်ပါ (ရွေးချယ်နိုင်)</translation>
+<translation id="1769154760586570836">တုံ့ပြန်ချက် ပို့ပြီးပါပြီ။ ကျေးဇူးတင်ပါသည်။</translation>
+<translation id="4450893287417543264">နောက်ထပ်မပြပါနဲ့</translation>
 <translation id="8966035543003363155">Brave သတိပေးချက်များကို ပိုမိုလွယ်ကူစေသည်.</translation>
 <translation id="7662771815233894695">ဒေါင်းလုပ်ကို စစ်ဆေး၊ လျှောက်ထားထား Bat တိုကင်အခါမှာ၊ ိီးမှောက်က nakyureတွေတော့မသည်။</translation>
 <translation id="4265429476391459783">သင်သည် Privacy Reports ကို မရှိသည် ဒါမှမဟုတ် Brave Rewards အဘယ်ဝနည်းမှ ရဖို့ ဖိ_buttonsကို အမှန်ပြုလုပ်ပါ</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">Google ၏ Accelerated Mobile Page ဗားရှင်းများ အစား ပင်မ URL များကို အမြဲကြည့်ပါ။</translation>
 <translation id="920638232916443453">ထောက်စစ်နှင့် URL ဝင်မည့်တွင် လေးကူရက်ရှင် များနိုင်ပြီး စိတ်ဗီဇာကိုဆောင်စေမည့် URL များကို ကိုင်လှည့်ဖြတ် ဖိ_buttons</translation>
 <translation id="1118970888826017401">ထက်ခြည်ဆောင် ရောငှတ်မှုဖုန်းစင်ထားနေသော URL များကို કု်lagဖုပ်ထားနိုင်ပါသည်။</translation>
-<translation id="94154759592465111">Script များပိတ်ရန်</translation>
+<translation id="4824468494729001999">script များပိတ်ရန်</translation>
 <translation id="7714773920987474116">JavaScript များပိတ်သည် (ဆိုက်များပျက်စီးမည်)</translation>
 <translation id="2233004324252915283">YouTube က ညွှန်းပေးသော ကွန်းတန့်ကို ပိတ်ပင်ရန်</translation>
 <translation id="1005372663692637999">youtube.com ရှိ Up Next နှင့် End Card လုပ်ဆောင်ချက်များကို ပိတ်ပင်ပေးသည်။</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">သင့်စာမှတ်နှင့် သင့်အင်တာနက်သမိုင်းတွင် မူတည်၍ ဝဘ်ဆိုက်အကြံပြုချက်များကို ပြသသည်။</translation>
 <translation id="924029461438529367">ရှာဖွေမှုအကြံပြုချက်များပြရန်</translation>
 <translation id="9148058034647219655">ထွက်ရန်</translation>
+<translation id="2139186145475833000">ပင်မမျက်နှာပြင်သို့ ထည့်ရန်</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">အကြောင်းအရာတိမ်းညွှတ်ခြင်း</translation>
 <translation id="2398817776566547893">ဒေသဆိုင်ရာနှင့် ဘာသာစကားအထူးထောက်လှမ်းမှုများနှင့် မနှစ်မြို့မှု ပိတ်ဆို့သော စိတ်ကြိုက်စီမံခန့်ခွဲမှုများကို ဖွင့်ပါ</translation>
@@ -109,10 +113,9 @@
 <translation id="4176463684765177261">ပိတ်ထားသော</translation>
 <translation id="59174027418879706">ဖွင့်ထားသော</translation>
 <translation id="6920492760024499150">ကိုယ်ပိုင်သတင်းစဉ်အတွင်းရှိ ယနေ့အတွက် ထိပ်တန်းသတင်းဆောင်းပါးများ၊ သင့်အတွက် သီးသန့်စုစည်းပေးထားပါသည်။</translation>
-<translation id="8300751939969131609">Brave News ကို ဖွင့်ပါ၊ အရေးကြီးသော ပုစ္ဆာရပ်မှု မဖြစ်ရန်</translation>
+<translation id="3803728444598576153">Brave သတင်း ကို ဖွင့်ပြီး အရေးကြီးသော ပုစ္ဆာရပ်တစ်ခုမှ လွတ်မသွားပါစေနှင့်</translation>
 <translation id="7627131190984957214">Brave သတင်းဆိုသည်မှာ ကြော်ငြာများကို ပြသကာ ရပ်တည်သော သတင်းစဉ်ဖြစ်ပြီး သင်၏ စက်အတွင်းရှိ အချက်အလက်များနှင့် ကိုက်ညီသည့် သီးသန့်ဆန်ပြီး အမည်ဖော်၍မရသော ကြော်ငြာများကို ပြသပေးပါသည်။</translation>
-<translation id="7699565323725789472">သင့်ရဲ့ နှစ်သက်တဲ့နေရာတွေကို တစ်နေရာတည်းကနေ ကြည့်ရှုပါ။ Brave News အဖြစ် တက်ဘ်တစ်ခု ဖွင့်လိုက်၊ အောက်ကို လှိမ့်နှိပ်ပြီး... voila!
-Brave News သည် လယ်မြေကို မှီခိုနေသည်။</translation>
+<translation id="7897050360583141319">သင်နှစ်သက်သော ရင်းမြစ်များကို feed တစ်ခုတည်းတွင် စောင့်ကြည့်ပါ။ Brave တွင် tab တစ်ခုဖွင့်ပြီး အောက်သို့ scroll လုပ်ကာ… ဒါပါပဲ။</translation>
 <translation id="1765217911817124376">Brave News ကို ဖွင့်ပါ</translation>
 <translation id="8981973962043893066">ဆိုဒ်၊ ခေါင်းစဉ်၊ သို့မဟုတ် RSS feed ကို ရှာဖွေပါ</translation>
 <translation id="3225021799163709119">လူကြိုက်များ</translation>
@@ -154,7 +157,39 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="6975864539539353406">ဆိုက်ကိုပိတ်သွားတဲ့အချိန်မှာ cookie များနဲ့ အခြား site data တွေကို ဖျက်ပစ်မည်</translation>
 <translation id="7740929262043547697">သီးသန့်ဖြစ်ချိန်တွင် အစိတ်အပိုင်းများကို ပိတ်ရန်ခွင့်ပြုခြင်း</translation>
 <translation id="1260864846935682371">သီးသန့် Windows များအတွင်း ဒိုင်းကာ၏ Block Elements လုပ်ဆောင်ချက်ကို ဖွင့်သည်။ သတိပြုရန် - သီးသန့် Windows များတွင် ပိတ်ထားသည့် အစိတ်အပိုင်းများသည် မသီးသန့် Windows များတွင်လည်း ပိတ်နေတာဖြစ်မည်။</translation>
+<translation id="4021136205151368133">Note: ဤသည်သည် Brave ၏ကိုယ်ရေးကာကွယ်မှု စောင့်ရှောက်မှုများကို လျှော့နည်းစေပါသည်။</translation>
+<translation id="2876155735620608356">ဤဆိုက်အတွက် ဒိုင်းကာ အဖွင့်ထားသည်</translation>
+<translation id="8605306630462821888">ဤဆိုက်အတွက် ဒိုင်းကာ အပိတ်ထားသည်</translation>
+<translation id="1574700443447059851">ထောက်လှမ်းကုန်၊ ကြော်ငြာ နှင့် အခြားများ ကန့်လန်းထားသည်။</translation>
+<translation id="4039014515785210563">ထောက်လှမ်းကုန်နှင့် ကြော်ငြာများကို မည်သို့ကိုင်တွယ်မည်ကို ရွေးချယ်ပါ</translation>
+<translation id="8423733350479881051">ကွတ်ကီးများကို မည်သို့ကိုင်တွယ်မည်ကို ရွေးချယ်ပါ</translation>
+<translation id="9064628362799094520">ဆိုက်ဒေတာဖျက်ရန်လား</translation>
+<translation id="2862348905922940916">ဤဆိုက်ကို ဒိုင်းကာ မူရင်းများသို့ ပြန်လည်သတ်မှတ်ပါ</translation>
+<translation id="269939061709857874">ဆိုက်ကို ဒိုင်းကာ မူရင်းများသို့ ပြန်လည်သတ်မှတ်ပြီးပါပြီ</translation>
+<translation id="3623708006387030755">ဒိုင်းကာ ကမ္ဘာလုံးဆိုင်ရာ ဆက်တင်များ</translation>
+<translation id="2387532482048804818">Shields တက်ရှိနေစဉ်ဆိုက်သည် ကောင်းစွာ အလုပ်မလုပ်ဘူးလို့ ကျွန်ုပ်တို့ကို ပြောပြပါ။</translation>
+<translation id="5412004902081180614">အစီရင်ခံမည်</translation>
+<translation id="1209739344687072997">ကောင်းစွာအလုပ်လုပ်ခြင်းမရှိသော ဆိုက်ကို ရီပို့တ်လုပ်ရန်</translation>
+<translation id="2606165159306988240">ဒီ ဆိုက်ကို ဒီဆိုက်နဲ့ အလုပ်မလုပ်ဘူးလို့ Brave ၏ ဖွံ့ဖြိုးရေးသူများကို သတိပေးရန်။</translation>
+<translation id="6806248680442980382">Brave ကို အားလုံးအတွက်ကောင်းမှာ ဖူလှည့်ပေးသည့်အတွက်ကျေးဇူးတင်ပါသည်သတင်းများ ရသွေးခြင်း ဘယ်တော့မှစိတ်အချက်များနိုင်ရန် နှင့်အတူ မှာသနေသူ</translation>
+<translation id="7549123865054511884">ဤဆိုက်တွင် ဘာအလုပ်မလုပ်နေသနည်း။</translation>
+<translation id="9094461910562981998">ဒီမှာ ဆက်သွယ်ရန် (ရွေးချယ်နိုင်သည်)</translation>
+<translation id="7645128170699559106">အီးမေးလ်၊ X သုံးစွဲသူအမည် နှင့် အခြားများ</translation>
+<translation id="446579367766109694">သင် အဆက်အသွယ်အချက်အလက်ပေးပါက နောက်တစ်ခါ ရီပို့က်လုပ်ရန်အတွက် သိမ်းဆည်းလိမ့်မည်</translation>
+<translation id="2653659639078652383">တင်သွင်းပါ</translation>
+<translation id="8459191579769999214">စကရင်ရှော့ကိုကြည့်ရှုရန်</translation>
+<translation id="4530541918195747729">ရီပို့က် တင်ပြပြီးပါပြီ။ ကျေးဇူးတင်ပါသည်။</translation>
+<translation id="5528772406060281700">ဆိုက်ဒေတာဖျက်ရန်</translation>
+<translation id="6795622376590884449">အလျင်အမြန်ဖျက်ခြင်း</translation>
+<translation id="3520341243738311408">ဆိုက်တဘ်များ ပိတ်လိုက်သည့်အခါ</translation>
+<translation id="3559735673608367395">အက်ပ်မှ ထွက်သည့်အခါ</translation>
+<translation id="9140049656798805345">ဆိုက်ဒေတာကို ယခုဖျက်ပါ</translation>
 <translation id="1680858055899097121">အသုံးပြုပြီးပြီ ဆိုက်များကို အားလုံးကိုသုံးစွဲရေးတွဲထားမည်</translation>
+<translation id="3640032588085310280">ဘရောက်ဆာ လော့ခ်</translation>
+<translation id="6801669043381499140">ပုဂ္ဂလိက တက်ဘ်များ လော့ခ်ချထားသည်</translation>
+<translation id="3923670775625289769">ပုဂ္ဂလိက တက်ဘ်များကို လော့ခ်ဖွင့်ရန်</translation>
+<translation id="1898641817963032998">ပုံမှန်တက်ဘ်များ ဖွင့်ရန်</translation>
+<translation id="7948624720465979899">သင့်စက်၏ ဖန်သားပြင်လော့ခ်ဖြင့် ပုဂ္ဂလိက တက်ဘ်များ သို့မဟုတ် Brave အက်ပ်တစ်ခုလုံးကို လော့ခ်ချပါ</translation>
 <translation id="7142548388914389999">privacy သိုက်မ်းမှု ထိန်းသိမ်းမှု ဖြစ်စေသော ထုတ်ကုန် ဝေါဟာရခြေအရရ းခြားသော အန္တရာယ်မဲ့ထုတ်ကုန်များကို ခွင့်ပြုပါ</translation>
 <translation id="5254037869598726291">Anonymous P3A သတင်းအချက်အလက်များက Brave ကို အားလုံးအသက်ရှူမတွေ့ဘူးထင်တဲ့ လက္ခဏာတွေ ခန့်မှန်းခြေဖို့ကူညီပါတယ်၊ နှင့် လူကြိုက်များပေါ့လုပ်ဆောင်ချက်များအားလုံးကောင်းမွန်မှနေနိုင်ပါတယ်။</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -163,9 +198,9 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="5987838417172370108">Brave Browser ရိုက်နှင့်ခပ်လိုက်လျှင်ဘဲ Diagnostic reports များ အလိုအလျောက်တွင် Laser နှင့်ကူညီရန်ကို ဖြန့်ဝေပါ။</translation>
 <translation id="7977176350719484850">ခန့်မှန်း ဒေတာသုံးစွဲမှု\n ချွေတာပေးခဲ့သော ပမာဏ</translation>
 <translation id="9008534313521214777">ခန့်မှန်း အချိန်ကုန်\n သက်သာစေခဲ့သော ကာလ</translation>
-<translation id="8347743943525229984">Brave စစ်တမ်းများကို ခွင့်ပြုရန်</translation>
-<translation id="6022939994702081659">Brave သတင်းစာ Panel ကိုလိပ်စာအသုံးပြုခွင့်ပြုရန်</translation>
-<translation id="7746496306508543965">Brave သတင်းစာများတွေ့ရှာမှု သင့််အတွက် ဆက်တင်များကိုမြင်တို့များ</translation>
+<translation id="5668852698659986622">Sponsored ကြော်ငြာများကို ဖွင့်ပါ</translation>
+<translation id="431194936581466649">Sponsored ကြော်ငြာများဖြင့် လွတ်လပ်၍ အသုံးပြုသူ-ဦးစားပေး Web တစ်ခု တည်ဆောက်ရေး Brave ၏ မစ်ရှင်ကို ကူညီထောက်ပံ့ပါ။ ကျွန်ုပ်တို့သည် သင့်ကို မဖော်ထုတ်ဘဲ ကြော်ငြာ စွမ်းဆောင်ရည်ကို လျှို့ဝှက်စွာ တိုင်းတာပါသည်။</translation>
+<translation id="1939813747486101115">ကမကထပြု ကြော်ငြာများ အကြောင်း ပိုမိုလေ့လာရန်</translation>
 <translation id="410351446219883937">အော်တိုပလိး</translation>
 <translation id="7445411102860286510">ဝဘ်ဆိုက်များသည်မိုက်ကရိုဖုန်းနဲ့ သီချင်းများကိုအလိုအလျောက်အလွယ်တကူကစားစေနိုင်သည် (အကြံပြုချက်များအတွက်ကော်မှုများ)</translation>
 <translation id="7837721118676387834">ဝဘ်ဆိုက်များသည် အလိုအလျောမြုပ်သီချင်းများ ကစားခွင့်ပြုပါသည်။</translation>
@@ -178,6 +213,7 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="8026334261755873520">ခင်များကိုကြည့်ရန်</translation>
 <translation id="1690924763769415936">နောက်ခံ၌ ဖွင့်ခြင်း</translation>
 <translation id="6332924730165919598">တက်ဘ်အားလုံးကို ပိတ်ပြီး Brave ကို ပိတ်ရန်</translation>
+<translation id="2557725907027944082">အုပ်စုများ</translation>
 <translation id="8308305244351876417">Brave ဘရောက်ဇာတွင်း အခြားတက်ဘ်သို့ ပြောင်းကြည့်ချိန် သို့မဟုတ် အခြားအက်ပ်တစ်ခုကို ပြောင်းသုံးချိန်၌ဖြစ်စေ၊ စက်မျက်နှာပြင်ကို ပိတ်ထားချိန်၌ဖြစ်စေ အသံကို ဆက်ဖွင့်ပေးသည်။</translation>
 <translation id="49147335255967913">YouTube link များကို Brave တွင်ဖွင့်ပါ</translation>
 <translation id="4150201353443180367">ပြသမှု</translation>
@@ -188,9 +224,12 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>Widevine အကြောင်းပိုမိုသိရှိပါ<ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">ချိန်မတန်းမှာ ဖြန့်ခြေမမမည်</translation>
 <translation id="2433507940547922241">အပြင်အဆင်</translation>
+<translation id="316542773973815724">နာဗီဂေးရှင်း</translation>
 <translation id="9040069796107003510">Brave အားကျကာစာတမ်း</translation>
 <translation id="6333347122924254968">Address bar မှာ Brave စာတမ်းအမှတ်တွေကိုပြပါ</translation>
-<translation id="1215433243238902715">အောက်ဆုံးယောင်ပြချက် TOOLBAR ကိုဖွင့်ပါ</translation>
+<translation id="4393974575368329991">အောက်ခြေ နာဗီဂေးရှင်း တူးလ်ဘား</translation>
+<translation id="1834226716203076292">အိမ်၊ ဘွတ်ခ်မတ်များ နှင့် ရှာဖွေမှုကို လျင်မြန်စွာ ရယူနိုင်ရန် အောက်ခြေဘားကို ပြပါ</translation>
+<translation id="4710427589850912983">အောက်ခြေ ကိရိယာဘား</translation>
 <translation id="1422686363939271829">အောက်ကလိပ်ရာ Toolbar နေရာသည်ရွေးထားသောအနှစ်ပြည့်သည့်အခါတွင်ဤတပ်ဆင်ချက်ကို မိမိကွက်မှာ ဖျက်ဆီးမည်။</translation>
 <translation id="6587448235155023666">သင့်ရဲ့ပြင်ဆင်မှုတွေက Brave မှာသုံးတဲ့အချိန်မှာသာအကျိူးရရှိမည်</translation>
 <translation id="8701563696941209024">ဆက်လက်ပြုလုပ်ပါ</translation>
@@ -201,42 +240,37 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="7198716519700700181">သင်း streaming လုပ်ဆောင်သည့်အခါ ဖြတ်တောက်မှုများအား အဆုပ်တားဆီးပါ</translation>
 <translation id="7095369065154683007">အညွှန်းစာရင်းကို တိုးချဲ့ကာ ရှာဖွေမှုရလဒ်များကို တိုးတက်ကောင်းမွန်စေရန် Web Discovery Project တွင် ပါဝင်ပါ။ <ph name="LEARN_MORE_START"/>ပိုမိုသိရှိရန်<ph name="LEARN_MORE_END"/></translation>
 <translation id="4847979153841887006">Brave လိုဂို</translation>
-<translation id="4767173360729868049">Brave ရှာဖွေမှု အားထုတ်ချက်</translation>
-<translation id="8241918461631453498">ဖြတ်တောက်မှု အားထုတ်ချက်</translation>
-<translation id="8213310572767907663">Brave အကြီးမြှင့်တင်ခြင်း အားထုတ်ချက်</translation>
 <translation id="2427917529469438577">သင်၏ အကြိုက်ဆုံး streaming မဟာဗျူဟာများတွင် သည်းယ်စေသည့် ဖြတ်တောက်မှုများအား တားဆီးပါ။</translation>
+<translation id="4449306641116952869">Brave ကို သင့်စိတ်ကြိုက် ပြုလုပ်ပါ</translation>
+<translation id="6277590914988156928">ဘရောက်ဇာကို သင်နှစ်သက်သလို စိတ်ကြိုက်ပြင်ဆင်ပါ- အပြင်အဆင်၊ လိပ်စာဘား တည်နေရာ၊ ဖြတ်လမ်းများနှင့် အခြားအရာများ။</translation>
+<translation id="7180865173735832675">စိတ်ကြိုက်ပြင်ရန်</translation>
+<translation id="4485415417734000333">ပုံမှန်များကို အသုံးပြုပါ</translation>
+<translation id="142389341645668510">Brave ကို စိတ်ကြိုက်ပြင်ဆင်ရန်</translation>
+<translation id="157768355422369573">နောက်တစ်ဆင့်- Toolbar ဖြတ်လမ်း</translation>
+<translation id="3267408532523306551">နောက်တစ်ဆင့်- မီနူးကို စိတ်ကြိုက်ပြင်ဆင်ရန်</translation>
+<translation id="7192842096576108479">နောက်တစ်ဆင့်- အပြင်အဆင်</translation>
+<translation id="2453860139492968684">အပြီးသတ်</translation>
+<translation id="4869146460927742717">လိပ်စာဘား နေရာ</translation>
+<translation id="8595331512840078460">အောက်ခြေ toolbar ကို ပြရန်</translation>
 <translation id="7818938154803162778">ကူညီပေးလိုပါသည်</translation>
 <translation id="5298784657468199167">ချွတ်ယွင်းချက်အခြေအနေပြ ရီပို့တ်များ ပို့ပေးပါ</translation>
 <translation id="6188781052835527980">သုံးနေစဉ် ပိတ်သွားခြင်း သို့မဟုတ် ရပ်သွားခြင်း ကြုံတွေ့ရပါက ချွတ်ယွင်းချက်အခြေအနေပြ ရီပို့တ်များ ပို့ပေးပါ။</translation>
 <translation id="4780647518983772446">Brave သုံးစွဲသူများက သုံးစွဲနေသည့် လုပ်ဆောင်ချက်များနှင့် ပတ်သက်၍ ထုတ်ကုန်ဆိုင်ရာ အမည်မဖော်သော ကိုယ်ပိုင်ထိုးထွင်းသိမြင်ချက်များကို မျှဝေပေးပါ။</translation>
 <translation id="5109496672133133896">ကိုယ်ပိုင်ထုတ်ကုန်အရေအတွက်အသိ</translation>
-<translation id="3545804467215833536">Brave ဒိုင်းကာကို ကြည့်ရန် နှိပ်ပါ</translation>
-<translation id="1724327820822194498">ကြောင်းအချက်ကာကို blocker ပါပြဿခြင်းအချက်မှာ ဖြစ်နေပါတယ်-ပြသထားပြီး, Shields နဲ့ကို။</translation>
-<translation id="5386259141409498372"><ph name="BIG_TECH"/>နှင့် <ph name="TRACKER"/>ခု အခြားသော ကြော်ငြာများနှင့် နောက်ယောင်ခံကုဒ်များ ပိတ်တားထားသည်။</translation>
-<translation id="7256200875155794202"><ph name="BIG_TECH"/>နှင့် အခြားသော ကြော်ငြာများနှင့် နောက်ယောင်ခံကုဒ်များ ပိတ်တားထားသည်။</translation>
+<translation id="4340039903315468568">ဒိုင်းကာ ဖြင့် Brave က စာမျက်နှာတိုင်းတွင် ပိတ်ဆို့ထားသည့် ဆိုးဆိုးဝါးဝါးအရာအားလုံးကို ကြည့်ပါ။ ကြည့်ရန် တို့ပါ</translation>
 <translation id="3092683655478890840"><ph name="TRACKER_COUNT"/>ပိတ်ပင်ထားသော ကြော်ငြာများ&amp;နှင့် နောက်ယောင်ခံကုဒ်များ</translation>
 <translation id="8281886186245836920">ကော်ပိုရေးရှင်း</translation>
-<translation id="986879628471635371">အသုံးပြုသုံးစွဲမှု ပြဿနာများ ဖြေရှင်းခြင်း</translation>
 <translation id="5806601733251372221">Brave ဒိုင်းကာ</translation>
-<translation id="8537217141725709400">ရယူရန် <ph name="TOKEN"/>များ</translation>
-<translation id="3333887201479867589">Brave ဆုလက်ဆောင်များ</translation>
-<translation id="5870330605209713397">သီးသန့်ရှိမှုကို ဖြေရှင်းသောကြော်ငြာများကြည့်ရှုခြင်းဖြင့် သင့်နှစ်သက်သောဆိုက်နေ့များနှင့်ဖန်တီးသူများအား မူလအတိုင်း ပံ့ပိုးပေးပါလိမ့်မည်။</translation>
-<translation id="5302488867897327287">Brave ဆုများ သုံးစွဲရန် စတင်ရန်တွင်တုံ့ပြန်ပါက သင်သည် လက်ခံပါသည် ဆို၍</translation>
 <translation id="4281844954008187215">ဝန်ဆောင်မှုစည်းမျဉ်းများ</translation>
 <translation id="6871397658902960384">https://brave.com/rewards</translation>
-<translation id="454386012157232640">ကျွန်ုပ်ကြော်ငြာကို မမြင်ခဲ့ပါ</translation>
-<translation id="1448877943847791441">Brave သင်၏ ပထမဆုံး ကြော်ငြာပြသမည်</translation>
-<translation id="4410793187232041318">ယခု သင်သည် Brave ကြော်ငြာမှ token ရယူပါလိမ့်မည်။</translation>
 <translation id="6511854390690723657">ဤသည်သည် သင်၏ ပထမဆုံး Brave ကြော်ငြာ ဖြစ်သည်။ ပိုမိုလေ့လာရန် တုံ့ပြန်ပါ။</translation>
-<translation id="2070991379950719711">Brave Rewards အသုံးပြုရန် စတင်ဆောင်ရွက်ပါ</translation>
-<translation id="48520986898237073">သော့စက်သို့ ဆက်ရှုရန်</translation>
 <translation id="6213254277250932867">ကျွန်ုပ်တွင် ၁၂-စကားလုံး ဖို့ရေးစကားရှိပါ၏</translation>
 <translation id="4225265925807365011">ကျွန်ုပ်တွင် ၂၄-စကားလုံး ဖို့ရေးစကားရှိပါ၏</translation>
 <translation id="3570367516044491911">ပင်တိုင်သုံး ဘရောက်ဇာအဖြစ် သတ်မှတ်ရန်</translation>
-<translation id="6800338374677644736">ပင်မကြည့်ရန်ကိုမှတ်သားပါ</translation>
 <translation id="1545749641540134597">QR ကုဒ်အားစကန်</translation>
 <translation id="5317781812114905957">ညွန်ကြားချက်များ</translation>
 <translation id="8515319483805157233">QR ကုဒ်ကို ရှာဖွေရန် QR ကုဒ်ကို ဘောင်အလယ်တွင် ဆင်ခြင်းဖြင့်</translation>
+<translation id="3333887201479867589">Brave ဆုလက်ဆောင်များ</translation>
 <translation id="7658239707568436148">ပယ်ဖျက်ရန်</translation>
 <translation id="1201402288615127009">နောက်တစ်ဆင့်</translation>
 <translation id="8481779960444041069">သင်၏ သီးသန့်ရေးရာကို အပောင်တင်ရန်၊ Brave ကို ပင်မကြည့်ရန်အဖြစ် သတ်မှတ်ပါ။</translation>
@@ -264,8 +298,6 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="5582839680698949063">မူလမီနူး</translation>
 <translation id="7002271985859760052">စာမျက်နှာလုပ်ဆောင်မှုများ</translation>
 <translation id="7104487676473617844">အောက်ပါအချက်အလက်များသည် လက်ရှိဖွင့်ထားသောဝဘ်စာမျက်နှာမှ ပံ့ပိုးထားသောအခါတွင်သာ မီနူးတွင်မြင်နိုင်မည်ဖြစ်သည်။</translation>
-<translation id="4159764849281393303">WebApp</translation>
-<translation id="8428213095426709021">ဆက်တင်</translation>
 <translation id="8038539967102225446">Brave ကြော်ငြာများ ရယူပြီး ဖြစ်ပြီ!</translation>
 <translation id="222883304157347087">(ဒီစက်)</translation>
 <translation id="4157741509680155021">ချိန်ကိုက်ကွင်းဆက်သို့ ဆက်ပါတယ်</translation>
@@ -274,7 +306,7 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="2569646144216067185">စာလုံးရေ: <ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">မှားသော ချိန်ကိုက်ကုဒ်</translation>
 <translation id="8284063834901328650">မှားသော ချိန်ကိုက် QR ကုဒ်</translation>
-<translation id="859506441384380749">ဤကုဒ်ကို Brave အဟောင်းဗားရှင်းအတွက် သတ်မှတ်ထားသည် ကို upgrade ပြုလုပ်သင့်တယ်၊ သို့မဟုတ် မျိုးဆက်ရှောင်လိမ့်မည်</translation>
+<translation id="4002014583969312635">ဤကုဒ်သည် Brave ဗားရှင်းအဟောင်းကို အသုံးပြုနေသော စက်ပစ္စည်းတစ်ခုတွင် ဖန်တီးထားခြင်း ဖြစ်ပုံရသည်။ သင်၏အခြားစက်ပစ္စည်းတွင် Brave ၏ နောက်ဆုံးဗားရှင်းသို့ အပ်ဒိတ်လုပ်ပြီးနောက် sync ကုဒ်အသစ်တစ်ခု ဖန်တီးပါ။</translation>
 <translation id="3132642509209154999">ဤကုဒ်သည် သက်တမ်းကုန်ဆုံးနေပြီ။ နောက်တစ်ခုကို စက်တစ်ခုပြီးနောက်စမ်းကြည့်ပါ။</translation>
 <translation id="2859229680945501779">ဤကုဒ်သည် မှားယွင်းသောအချက်အလက်များဖြင့် ထည့်သွင်းနေသည်ဖြစ်ပါသည်။ ကျေးဇူးပြု၍ သင်၏စီမံကိန်းနှင့်အချိန်ဇုန်များကို ကိုက်ညီပြီဆိုပါက စမ်းဆောင်ကြည့်ပါ။</translation>
 <translation id="3149880132460839085">Brave ချိန်ကိုက်</translation>
@@ -320,8 +352,6 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="8185825081026121627">သီးသန့်စောင့်ရှောက်ခြင်း Brave Reward ကြော်ငြာများကိုကြည့်ရှု၍ Basic Attention Token အသစ်ရယူပါ</translation>
 <translation id="5321518976657560663">reset Error</translation>
 <translation id="4114170343590425996">There was an error resetting Brave Rewards. Please relaunch Brave and try again.</translation>
-<translation id="6417420737057016607">Brave Ads</translation>
-<translation id="5611966874859284786">Brave ကိုမသုံးဘူးဖြစ်သော်လည်း ကြော်ငြာသတိပြုချက်တွေကိုပြပါ</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>Brave Reward ဒေတာ…<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>Brave ကြော်ငြာဒေတာရှင်းရှင်းလင်းလင်းလင့်ခ်သည်…<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">စာအမှတ်အသား ထည့်ရန်</translation>
@@ -342,10 +372,11 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="2803313416453193357">ဖိုလ်ဒါဖွင့်ရန်</translation>
 <translation id="8985635554450124959">ချိန်ညှိမှုကို မတင်ရင်းနိုင်သည်</translation>
 <translation id="7173114856073700355">ဆက်တင် ဖွင့်ရန်</translation>
-<translation id="496896260395129787">ဤ Brave Sync အကောင့်ကို အခြားစက်တစ်ခုကနေ ဖျက်ထားသည်။ သင် Sync ပိတ်လိုခြင်းမဟုတ်ခဲ့ပါက<ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/>ဝင်မည်</translation>
+<translation id="674078455841038219">ဤ Brave Sync အကောင့်ကို အခြားစက်တစ်ခုကနေ ဖျက်ထားသည်။ သင် Sync ပိတ်လိုခြင်းမဟုတ်ခဲ့ပါက အကောင့်ကို ပြန်လည်ဖန်တီးပါ။</translation>
+<translation id="8913415701676265311">ပြန်လည်ဖန်တီးပါ</translation>
 <translation id="4094590686212463338">ဤ sync ချိန်းကို ပူးပေါင်း၍မရပါ။ Sync ချိန်းကို ဖျက်သိမ်းလိုက်ပါပြီ။</translation>
 <translation id="4908081302669157000">ဖုန်းနံပါတ်များ၊ အီးမေးလ်များနှင့် လိပ်စာများ</translation>
+<translation id="1571419474754278280">Leo AI စကားဝိုင်းများ</translation>
 <translation id="1056898198331236512">သတိပေးချက်</translation>
 <translation id="1426410128494586442">လုပ်မည်</translation>
 <translation id="7811264919113243207">ဤသည် သင့်ရဲ့ Brave ဒေတာကို မည်သည့်ဘက်မှကျင့်သုံးလိုက်မည်မို့ စေလိုရပါ၍ခွတ်၏သော QR ကိုတွေ့ထိပါ။</translation>
@@ -365,10 +396,9 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="1413177583895309156">Brave VPN က Brave ဘရောက်ဇာပြင်ပတွင် ဖြစ်စေကာမူ သင်အွန်လိုင်းပေါ်တွင် လုပ်ဆောင်သမျှကို ဝှက်စာစနစ်ဖြင့် ကုဒ်ဝှက်၍ ဒေတာမပေါက်ကြားစေရန် ကာကွယ်ပေးပါသည်။</translation>
 <translation id="3974348661685061050">7 ရက် အခမဲ့စမ်းသုံးကြည့်ပါ</translation>
 <translation id="5789441016350810005">Browser ပုံမှန်အိမ်မွေးခြင်း</translation>
-<translation id="1486343603936278248">ငွေပြား</translation>
 <translation id="7781069478569868053">တက်ဘ်စာမျက်နှာအသစ်</translation>
-<translation id="5927196110206824867">ပံ့ပိုးသော နောက်ခံ ပုံများသည် Brave ၏ အသုံးပြုသူရှေ့ခံအသုံးပြုမှုမည့်လမ်းစဉ်ကို တည်ဆောက်ရန် Brave ၏ ရည်မှန်းချက်ကို ပံ့ပိုးသည်။ ထုံးစံအတိုင်း Big Tech ကြီးများနှင့်မတူပဲ ကျွန်ုပ်တို့သည် သင့် ကိုယ်ရေးကိုယ်တာကို ထိန်းသိမ်းရန် ကြော်ငြာ အောင်မြင်မှုကို မမျှတစွာတိုင်းတာသည်။</translation>
-<translation id="8748471354357836070">နောက်ထပ် သိားရန် / မပေးစီစဉ်နိုင်ခြင်းများ</translation>
+<translation id="1368293912421988271">စပွန်ဆာပေးထားသည်</translation>
+<translation id="4087245663782762873">Sponsored ကြော်ငြာများဖြင့် လွတ်လပ်၍ အသုံးပြုသူ-ဦးစားပေး Web တစ်ခု တည်ဆောက်ရေး Brave ၏ မစ်ရှင်ကို ကူညီထောက်ပံ့ပါ။ ကျွန်ုပ်တို့သည် သင့်ကို မဖော်ထုတ်ဘဲ ကြော်ငြာ စွမ်းဆောင်ရည်ကို လျှို့ဝှက်စွာ တိုင်းတာပါသည်။ <ph name="BEGIN_LINK"/>ပိုမိုလေ့လာရန်/ပယ်ထုတ်ရွေးချယ်ခွင့်များ<ph name="END_LINK"/>။</translation>
 <translation id="3171669670217312786">နောက်ခံပုံများ</translation>
 <translation id="8522669544471808198">နောက်ခံပုံများပြရန်</translation>
 <translation id="6258554626602400736">အသစ်သည် New Tab စာမျက်နှာ ဓရာတ်ခတ်များ</translation>
@@ -376,6 +406,14 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="8793108040181436796">ဝီဂျက်များ</translation>
 <translation id="8643377320501056697">ထိပ်ဆုံးနေရာများ ပြပါ</translation>
 <translation id="7275773481201277457">Brave စာရင်းကိုပြရန်</translation>
+<translation id="8516804522688861636">အလွန်အကြိမ်ရောက်သော ဆိုက်များကို ပြရန်</translation>
+<translation id="4546260624932151782">သင့်နှစ်သက်ဆုံးများကို ပြရန်</translation>
+<translation id="5313967007315987356">ဆိုက် ပေါင်းထည့်ရန်</translation>
+<translation id="1773147648972887693">အလွန် အကြိမ်ရောက်သော ဆိုက်များကို ပြရန်</translation>
+<translation id="7241895942170201367">သင့်အကြိုက်ဆုံးများနှင့် မကြာခဏ ဝင်ကြည့်သော ဝဘ်ဆိုက်များကြား ပြောင်းရန် အိုင်ကွန်တစ်ခုကို ဖိနှိပ်ထားပါ</translation>
+<translation id="7134741506051403308">Widget ဖျောက်ရန်</translation>
+<translation id="1247759249260562308">နှစ်သက်ဆုံးကို တည်းဖြတ်ရန်</translation>
+<translation id="7461924472993315131">ပင်မြှောက်ရန်</translation>
 <translation id="7462178177755090262">ဖွင့်သော မျက်နှာပြင်</translation>
 <translation id="5365434987337264071">နောက်ဆုံးဖွင့်ထားသော တැබလ်</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -399,7 +437,7 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="7151914815476509258">ထောက်လှမ်းနှင့် ကြော်ငြာများကို ပိတ်ပါ (စံဖြစ်မှုများ)</translation>
 <translation id="7384778069178817075">အားလုံးအားလုံးကိုခွင့်ပြုပါ</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>"ကွတ်ကီးအားလုံးပိတ်ရန်" ရွေးချယ်မှုသည် အသုံးမပြုရသေးပါ။ ဤရွေးချယ်မှုအား မဟုတ်အားဖြင့် မည်သို့ကြိုးပမ်းရန် လေ့လာရန် အောက်ပါတော့<ph name="END_LINK_0"/> <ph name="BEGIN_LINK_1"/>အကူအညီ စာမျက်နှာ<ph name="END_LINK_1"/>အသုံးပြုပါ</translation>
-<translation id="3763681089644577874">Cookie များကို ပိတ်ပါ</translation>
+<translation id="8823559166155093873">cookies တွေကို ပိတ်ပစ်ပါ</translation>
 <translation id="614747795780742163">သင်၏ နောက်ဆုံး လာရောက်မှုများနှင့်ပတ်သက်သည့် အချက်အလက်များကို ဝက်ဘ်ဆိုဒ်များပေါ်တွင် သိမ်းမထားစေရန် လုပ်ဆောင်ပါသည်</translation>
 <translation id="6883611015375728278">Cookies အားလုံးကို ပိတ်မည်</translation>
 <translation id="6196640612572343990">တတိယ-ပါတီ ကွတ်ကီးများကို ပိတ်မည်</translation>
@@ -410,7 +448,7 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="1876882294512858963">အမြဲ Off-The-Record Mode ကိုသုံးပါ</translation>
 <translation id="554464532999080267">Off-The-Record Mode သုံးမည့်အခါ မေးပါ (စံဖြစ်မှုများ)</translation>
 <translation id="926857659063503456">Off-The-Record Mode ကိုမသုံးပါနှင့်</translation>
-<translation id="3895527457258986253">Fingerprinting  ပိတ်လိုက်ပါ</translation>
+<translation id="6531019308847917584">သွေပြားခြင်းအားပိတ်ရန်</translation>
 <translation id="7854108565842971747">သွားရောက်ခဲ့သည့် site settings တွင်သာ အသုံးပြုပါ။ ထိုစိတ်သတ်မထားချက်များကို ပြင်ပနေသော per-site settings မဟုတ်ဘဲ ပြောင်းရန်မလို့ပါ။</translation>
 <translation id="218587021686734263">ဘာသာစကားချက်များဖြင့် Fingerprinting ကို တားဆီးပါ</translation>
 <translation id="1706099589708266367">သင်၏ ဘာသာစကားချက်များအပေါ်မူတည်၍ ဝက်ဘ်ဆိုက်များသည် သင့်ကို ဘယ်လောက်အထိလေ့လာနိုင်မလဲဆိုသော အချက်အလက်များကို လျှော့ချသည်။</translation>
@@ -420,22 +458,13 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="7445306466605902444">ဖေမိစာတိုက်ပုံစံကို ပိတ်(စက်တင်, ဆိုက်ပိတ်မည်။)</translation>
 <translation id="5582686930349810484">ဖေမိစာတိုက်ပုံစံကိုပိတ်ဆို့ခြင်း(စံ)</translation>
 <translation id="769702552748212954">ဖေမိစာတိုက်ပုံစံအားလုံးကို ခွင့်ပြုပါ</translation>
-<translation id="876424292214881779">ကြော်ငြာများနှင့် အခြားစိတ်အနှောင့်အယှက်ဖြစ်စရာများကို ပိတ်ထားလိုက်ပါပြီ</translation>
-<translation id="6849027612978668678">ဆိုဒ်များသည် စာလုံးပေါင်းများနှင့် စိတ္ထည်မျက်နှာများကို နှင်းစတ်ပြီး သင့်ကိုယ်ပိုင် ဝက်ဘ်၏ လှုပ်ရှားမှုများကို နောက်ဖွဲ့သည်ကို တွန်းဝါးချင်သည်။\n\nBrave သည် သင့်ကို နောက်ဖွဲ့နေသည့်အခါ လက်လွှမ်းမဲထားသော အရာများအား ပိတ်တားထားဆောင်ခြင်းဖြင့် မည်သည့်နှစ်သက်ရာမဖြစ်စေပဲ သင့်အား လက်လွှမ်းမဲထားခြင်းမှ ကာကွယ်ပေးသည်။</translation>
-<translation id="8553998445606452168">Brave Shields အကြောင်း</translation>
-<translation id="8912304686498704084">ဒိုင်းကာထောင်</translation>
-<translation id="4963218453264888510">ဒိုင်းကာချ</translation>
-<translation id="7474113515179313724">ဤဆိုက်ကို Brave ၏ ကိုယ်ရေးအချက်အလက် မပေါက်ကြားစေရေးစနစ်များ မသုံးဘဲ ဝင်ကြည့်နေပါသည်။ ဒိုင်းကာထောင်၍ သုံးလျှင် ကောင်းစွာ ပြသနိုင်ခြင်း မရှိလို့ပါလား။</translation>
 <translation id="4226543734057230801">Ethereum နက်ဝတ်က</translation>
 <translation id="3504157706952484145">Filecoin နက်ဝတ်က</translation>
 <translation id="1561541094377237745">Solana နက်ဝတ်က</translation>
 <translation id="7141438739990875547">Bitcoin နက်ဝတ်က</translation>
 <translation id="9055546041146396417">ဤဆိုက်၏ ပြသမှုပုံစံ ပျက်သွားပါက ဒိုင်းကာချပြီး ပြန်စမ်းကြည့်ပါ။</translation>
 <translation id="7898672232170410330">Element ကိုပိတ်ရန်</translation>
-<translation id="9064628362799094520">ဆိုက်ဒေတာဖျက်ရန်လား</translation>
-<translation id="8949611615512336262">အလျင်အမြန်ဖျက်ခြင်း: <ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">ယခုအခါစာမျက်နှာဒေတာဖျက်ရန်</translation>
-<translation id="6795622376590884449">အလျင်အမြန်ဖျက်ခြင်း</translation>
+<translation id="7205939464631857223">ပိတ်ထားသော Element အားလုံးကိုရှင်းရန်</translation>
 <translation id="7961015016161918242">ဘယ်တော့မျှ မလုပ်</translation>
 <translation id="3200744626782631683">ဘရောက်ဇင်းဒေတာများကို အလိုအလျောက် ဖျက်ပစ်ခြင်း မပြုပါ။</translation>
 <translation id="1991004083507807299">စာမျက်နှာတွဲပိတ်သည်</translation>
@@ -446,23 +475,11 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="2997451887458851244">Auto Shred ကို အပ်ဒိတ်လုပ်ပြီး ဖျက်ပစ်မည့် ဒေတာများကို ချိန်ညှိပါ။</translation>
 <translation id="363903976200491771">အလိုအလျောက် ဘရောက်ဇာဒေတာများကို ဖြိုခွဲပစ်ပါ။</translation>
 <translation id="1028873002018537235">ရှာဒ်ဖြင့် ဘရောက်ဇင်းသမိုင်းကို ဖျက်ပစ်</translation>
-<translation id="1209739344687072997">ကောင်းစွာအလုပ်လုပ်ခြင်းမရှိသော ဆိုက်ကို ရီပို့တ်လုပ်ရန်</translation>
-<translation id="8510478288840333677">ဒီ ဆိုက်ကို Shields နဲ့ အလုပ်မလုပ်ဘူးလို့ Brave ၏ ဖွံ့ဖြိုးရေးသူများကို သတိပေးရန်</translation>
-<translation id="1653405824851871276">Brave ကို စုဆောင်းရန်အတွက် ကျသင့်သော အင်္ဂါရပ်များသည် သီးသန့်အခွင့်အလမ်းများ၏ သင့်အတွက် လက်ရှိ ကန့်သတ်ချက်ဖြစ်သည်။ <ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">ပိုမိုလေ့လာရန်။</translation>
-<translation id="8740275226259417070">ဤသည်သည် အမှားစာမျက်နှာတစ်ခုဖြစ်ပါသည်. ဒါကြောင့် ကောင်းစွာအလုပ်လုပ်ခြင်းမရှိသောဆိုက်ဟု ရီပို့တ်မလုပ်နိုင်ပါ</translation>
 <translation id="721949491455392748">လက်ရှိစာမျက်နှာ၏စကရင်ရှော့ကို တစ်ပါတည်း ထည့်သွင်းပါ</translation>
-<translation id="8459191579769999214">စကရင်ရှော့ကိုကြည့်ရှုရန်</translation>
 <translation id="6476216365964140603">ထပ်ဆောင်းအသေးစိတ် (ရွေးချယ်နိုင်သည်)</translation>
-<translation id="6145852496180774737">ဒီမှာ ဆက်သွယ်ရန်: (ရွေးချယ်နိုင်သည်)</translation>
-<translation id="6367576083705149078">သင် အဆက်အသွယ်အချက်အလက်ပေးပါက နောက်တစ်ခါ ရီပို့က်လုပ်ရန်အတွက် သိမ်းဆည်းလိမ့်မည်။</translation>
-<translation id="7616645803364270729">အီးမေးလ်၊ Twitter စသည်တို့ဖြင့်</translation>
-<translation id="5299848999918506028">ကျေးဇူးပြု၍ပြန်လာပါ</translation>
-<translation id="76550953340008122">ဒီဆိုက်တွင် အရာတစ်ခုခုမှားနေပါက Brave ၏ ဖွံ့ဖြိုးရေးသူများကို သတိပေးသောအတွက် ကျေးဇူးတင်ပါသည်။ ကျနော်တို့၏အကောင်းဆုံးကြိုးစားပါမည်။</translation>
 <translation id="3037432377946455872">သင်ကြုံရသော အဓိကပြဿနာကို ဘာလဲ?</translation>
 <translation id="8731661215617360873">တတျအသီးအတာ်ကို ရွှေးပါ</translation>
 <translation id="650318023204990401">အဆင့်မြင့် ထိန်းချုပ်မှုများ</translation>
-<translation id="7205939464631857223">ပိတ်ထားသော Element အားလုံးကိုရှင်းရန်</translation>
 <translation id="5370478469168390143">အွန်လိုင်းဒေတာများကို သိမ်းဆည်းပါ</translation>
 <translation id="1118508688433541158">Brave ဖြင့် ဘရော်ဇ်ရန် နှင့် ကြော်ငြာများကို ပိတ်နိုင်ရန်</translation>
 <translation id="7427391215172269363">နေ့တိုင်းကျွန်ုပ်သည် အွန်လိုင်းတွင် Brave ဖြင့် ဘရော်ဇ်ခြင်းဖြင့် ဒေတာကို သိမ်းဆည်းထားပါသည်။</translation>
@@ -479,7 +496,6 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="8903462729414407077">အပတ်စဉ် အပ်ဒိတ်များ ရယူလိုက်ပါ</translation>
 <translation id="7450323860390658083">သင်သွားရောက်ကြည့်ရှုသော ဝက်ဘ်ဆိုက်များအနက် မည်သည့်ဝက်ဘ်ဆိုက်များက ကိုယ်ရေးအချက်အလက်လုံခြုံရေးကို ထိပါးမှုအမြင့်ဆုံးဆိုသည်အကြောင်းကို သိရှိပါစေ။ Brave ဘရောက်ဇာ၌ မည်သည့်ကိုယ်ရေးအချက်အလက်ဒေတာ သို့မဟုတ် ရှာဖွေကြည့်ရှုမှု မှတ်တမ်းကိုမျှ သင့်စက်ပြင်ပသို့ မမျှဝေပါ။</translation>
 <translation id="6170159749517116894">ကိုယ်ရေးအချက်အလက် ရီပို့တ်များကို ဖွင့်ရန်</translation>
-<translation id="1669047024429367828">မြင်သာခြင်း</translation>
 <translation id="5966707198760109579">ပတ်လည်</translation>
 <translation id="8987927404178983737">လ</translation>
 <translation id="4302754476737420523">၃ လ</translation>
@@ -512,19 +528,29 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="3980704343258720102">web browsing data အားလုံးကိုရှင်းပစ်သည်</translation>
 <translation id="8089997572759938512">သင့်လောင်ခြုပိုင်ခွင့်စာရင်းများကို လွင့်ပစ်ရန်</translation>
 <translation id="2718046830255553131">လုံခြုံရေးစာရင်းဒေတာကိုရှိန်ပစ်ပြီးပါပြီ။</translation>
-<translation id="8376263745431603066">"Night Mode" (Experimental) ကိုဖွင့်ပါ</translation>
+<translation id="3623948252408240879">ညအမုဒ်</translation>
+<translation id="1257950165130031194">ဝဘ်အကြောင်းအရာအတွက် ညအမုဒ်ကို အတင်းအကြပ်သုံးပါ</translation>
+<translation id="8710601165725654801">ဒိုင်းနမစ် အရောင်များ</translation>
+<translation id="7865194971711852999">အက်ပ်၏ အပြင်အဆင်သည် နောက်ခံပုံ အရောင်များနှင့် ကိုက်ညီသည်</translation>
 <translation id="1383876407941801731">ရှာရန်</translation>
 <translation id="6165508094623778733">ပိုမိုလေ့လာရန်</translation>
 <translation id="13296465911709339">သင့်စာသားကို clipboard တွင်ကူးယူပြီးပါပြီ။</translation>
 <translation id="2735834606413553397">Public address ကို clipboard တွင်ကူးယူပြီးပါပြီ။</translation>
 <translation id="2977461003134694205">ကိုယ်ရေးအချက်အလက်ဆိုင်ရာ ကိန်းဂဏန်းအချက်အလက်များ</translation>
+<translation id="5596627076506792578">နောက်ထပ်ရွေးချယ်စရာများ</translation>
+<translation id="3679710115586761518">ကိုယ်ရေးအချက်အလက် ရီပို့တ်</translation>
+<translation id="1339885674700561397">Brave အနှစ်ချုပ်ကို ဖွင့်ရန်</translation>
+<translation id="8967142489858814610">ကိုယ်ရေးအချက်အလက်ဆိုင်ရာ ကိန်းဂဏန်းအချက်အလက်များကို ဝှက်ရန်</translation>
+<translation id="2600529277811550000">သင့်ဒိုင်းကာ အနှစ်ချုပ် အဆင်သင့်ဖြစ်ပါပြီ</translation>
+<translation id="8429031532928230614">Brave သည် သင့်အတွက် မကောင်းသောအရာများကို ပိတ်ဆို့ရန် အလုပ်များနေပါသည်။ <ph name="BEGIN_LINK"/>သင့်အနှစ်ချုပ်ကို ကြည့်ရန်<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">ကိုယ်ရေးကိုယ်တာမူဝါဒ</translation>
 <translation id="5705882733397021510">ပြန်သွားရန်</translation>
+<translation id="8450375131309292971">ပြန်လည်ဆန်းသစ်ရန် ဆွဲပါ</translation>
+<translation id="880475987868032564">ပြန်လည်ဆန်းသစ်ရန် ဆွဲသည့် လက်ဟန်ကို ဖွင့်သည်။ စာမျက်နှာ၏ ထိပ်မှ အောက်သို့ ပွတ်ဆွဲခြင်းဖြင့် စာမျက်နှာကို ပြန်လည်ဆန်းသစ်လိမ့်မည်။</translation>
 <translation id="7889432931837317731">ဖြစ်နိုင်သမျှ ပွင့်သဘောည့်</translation>
 <translation id="1029304566263314007">ဒေါင်းလုဒ်အောင်မြင်မှု ထိန်းသိမ်းချက်များ</translation>
 <translation id="2977501775944575564">Parallel ဒေါင်းလုဒ်တင်ခြင်း</translation>
 <translation id="6224180438946945617">ဒေါင်းလုဒ်မူအဆင့်မြှင့်ခြင်း နှင့်အတူ Parallel ဒေါင်းလုပ်သတ်စင်ခြင်း</translation>
-<translation id="8967385052772844086">ကြည့်ရှုရန် အပြည့်အစုံကို ဖတ်ပါ</translation>
 <translation id="3479552764303398839">ယခုမလုပ်ပါ</translation>
 <translation id="7138272885617540195">App Links များကို Brave ပြင်ပတွင်ဖွင့်ရန် ခွင့်ပြုပါ</translation>
 <translation id="4954512758656527938">Default Ethereum အိတ်</translation>
@@ -536,7 +562,6 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="1822560017823072927">ပင်မ လျှောက်ထားသော ပစ်မှတ်များနှင့် ပုဂ္ဂိုလ်ရေး အင်တာဖေ့စ်များ</translation>
 <translation id="5825943197137337319">ပင်မ လုံခြုံရေးဖြစ်သော အင်တာဖေ့စ်များသာ</translation>
 <translation id="1689062823386843231">အကယ်၍ ပွင့်လင်းပြီး ဖြစ်သော UDP ကို ပိတ်ရန်</translation>
-<translation id="1483493594462132177">ပို့ရန်</translation>
 <translation id="538450413584738399">လဲရန်</translation>
 <translation id="4556086616242530072">Browser native.\nSelf-custody.\nAnd multi-chain.</translation>
 <translation id="7909462264772842773">သင်၏ crypto နှင့် NFTs ကို ထိန်းချုပ်ပါ။ Brave Wallet သည် Ethereum, EVM chains, Solana, Filecoin, စသည်တို့ကို ထောက်ပံ့သည်။</translation>
@@ -612,7 +637,6 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="569068482611873351">သွင်းဆော့...</translation>
 <translation id="4522570452068850558">အသေးစိတ်</translation>
 <translation id="3114681061018999547">မျက်နှာဖုံးများ</translation>
-<translation id="3784455785234192852">ဆော့ခတ်</translation>
 <translation id="4412698727486357573">အကူလုပ်မှုစင်တာ</translation>
 <translation id="8239147115686034860">ကာလအတွင်း မှန်မည်မှန်သည့်တွင် သုံးစွဲရန် Brave Wallet ကို ကိုယ်တိုင်သော့ထားပါ</translation>
 <translation id="414639769490080648">Brave Wallet ကို ကိုယ်တိုင်သော့ထားရန် ခန့်မှန်းစုစုပေါင်း စောင့်ကြည့်နိုင်သော စက္ကန့်အရေအတွက်</translation>
@@ -717,6 +741,8 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="1634828734222219955">စုစုပေါင်း</translation>
 <translation id="7995708795274219641">ပမာဏ + Gas</translation>
 <translation id="2186011161688824046">ငွေပမာဏ + ကျသင့်ငွေ</translation>
+<translation id="1118876217803190221">လက်ကျန်ငွေမလုံလောက်ပါ</translation>
+<translation id="275990379543116961">Gas အတွက် ရန်ပုံငွေ မလုံလောက်သည်</translation>
 <translation id="1950052789869821983">ငွေလွှဲ</translation>
 <translation id="2304783958703511257">အဆင့်မြင့်ဆက်တင်</translation>
 <translation id="4220062530885628403">Nonce</translation>
@@ -725,7 +751,7 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="4979796155378508955">စိတ်ကြိုက် nonce တန်ဖိုး တန်ဖိုးမမှန်လျှင် သို့မဟုတ် အခြားအမှားများရှိပါက ဤငွေလွှဲသည် ကွန်ယက်တွင် ပြန့်ပြင်းမှာ မဟုတ်ပါ။</translation>
 <translation id="750843150060816463">Gas စျေးနှုန်း (Gwei)</translation>
 <translation id="1426320910664514906">Gas ကန့်သတ်ချက်</translation>
-<translation id="6389441740143786465">အမျိုးအစားပိတ်ပင်ခြင်း</translation>
+<translation id="1784950057929740513">မျှဝေရေး ဟပ်ဘ်</translation>
 <translation id="473775607612524610">အပ်ဒိတ်လုပ်ရန်</translation>
 <translation id="479795390141144417">အကောင့်အသစ် စွန့်မည်။</translation>
 <translation id="8084782383392198011">အကောင့်အမည် ချန်လို့မရပါ။</translation>
@@ -781,13 +807,9 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="2156993118928861787">လိပ်စာမမှန်ပါ</translation>
 <translation id="7791543448312431591">ထည့်ပါ</translation>
 <translation id="6889920539620318793">စူးစမ်းစရာအဖြစ် သတ်မှတ်ပါ</translation>
-<translation id="2653659639078652383">တင်သွင်းပါ</translation>
 <translation id="4945690646623486292">ကုန်းစီးကွင်းရွေးချယ်ပါ</translation>
 <translation id="8006088103295786154">Brave Wallet သို့ ဝင်ရောက်ပါ</translation>
 <translation id="5308380583665731573">ချိတ်ဆက်ပါ</translation>
-<translation id="8030169304546394654">ဆက်ထားခြင်းမရှိသေးပါ</translation>
-<translation id="3423275441470187644">ယုံကြည်ပါ</translation>
-<translation id="2391762656119864333">ပယ်ဖျက်ပါ</translation>
 <translation id="3432029672560911238">အသုံးပြုသူ အကောင့်</translation>
 <translation id="5753378322046059140">အကောင့်ပြောင်းပါ</translation>
 <translation id="3897092660631435901">မီနူး</translation>
@@ -801,10 +823,19 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="1060221736464994328">ဤဆိုက်ကို ကွန်ရက်ပြောင်းရန် ခွင့်ပြုမည်လား။</translation>
 <translation id="2478788592457735063">ဤသည်ရှိလျှင် ယခင်တွင်ထည့်သွင်းထားသောကွန်ရက်သို့ ပြောင်းလဲပါမည်။</translation>
 <translation id="8756686998207163764">ကွန်ရက်ပြောင်းပါ</translation>
+<translation id="8905793906896555159">တက်ဘ်အုပ်စုများကို ဖွင့်ပါ</translation>
+<translation id="6735749683447943955">တက်ဘ်အုပ်စုများကို ပိတ်မလား။</translation>
+<translation id="4616687974503500682">ရှိပြီးသား အုပ်စုများကို ဖျက်လိုက်မည်ဖြစ်ပြီး ထိုအုပ်စုများအတွင်းရှိ တက်ဘ်များသည် သင့် browser ဝင်းဒိုးတွင် ဖွင့်ထားသော အုပ်စုဖွဲ့မထားသည့် တက်ဘ်များ ဖြစ်လာမည်။ ဆက်လုပ်လိုသည်မှာ သေချာပါသလား။</translation>
+<translation id="4394049700291259645">ပိတ်ရန်</translation>
+<translation id="3859027502409073633">ချိန်ကိုက်ထားသော တက်ဘ်အုပ်စုများကို ပြပါ</translation>
+<translation id="7632160823264702523">တက်ဘ်အုပ်စုများ ဘား</translation>
+<translation id="2477807195394450274">လက်ရှိဖွင့်ထားသည့် တက်ဘ်အုပ်စုအတွင်းရှိ တက်ဘ်များကို လျင်မြန်စွာ ရယူနိုင်ရန် အောက်ခြေဘားကို ပြပါ</translation>
+<translation id="8374720587111523381">လင့်ခ်များကို လက်ရှိတက်ဘ်အုပ်စုတွင် ဖွင့်ပါ</translation>
 <translation id="5324095733417835490">လက်ရှိ tab အုပ်စုတွင်သာ link များကို ဖွင့်ပါ</translation>
-<translation id="2620277345862119868">လက်ရှိ tab အုပ်စုတွင် အားလုံး Link များကိုဟာပြုလုပ်ယူမည်</translation>
+<translation id="1227658541937938697">လင့်ခ်များအားလုံးကို လက်ရှိတက်ဘ်အုပ်စုတွင် အလိုအလျောက် ဖွင့်ပါ</translation>
 <translation id="5242300593039211344">၀ိတ်သည် Wallet ကို လော့ခ်လုပ်ပါ</translation>
 <translation id="1108298724135935307">ချိတ်ဆက်ထားသောဆိုက်များ</translation>
+<translation id="8428213095426709021">ဆက်တင်</translation>
 <translation id="4255623233927788178">block explorer တွင်ကြည့်ရှုပါ</translation>
 <translation id="8274201358637112807">ဤစုံစမ်းချက်က Brave Wallet နှင့် ဆက်သွယ်လိုသည်</translation>
 <translation id="3355936511340229503">ချိတ်ဆက်မှုအမှား</translation>
@@ -822,9 +853,6 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="4305817255990598646">ပြောင်းပါ</translation>
 <translation id="4804818685124855865">ချိတ်ဆက်မှုကို ဖြုတ်ပါ</translation>
 <translation id="8009571545960303544">သင့်ဆိုင်းရေးထားသောစာတစ်စောင်ကို တောင်းဆိုနေပါသည်</translation>
-<translation id="3484981968509595506">DApp တစ်ခု သင့်ပုဂ္ဂလိက စောင့်ရှောက်မှုသောကီးကို တောင်းဆိုနေပါသည်</translation>
-<translation id="2300240008330189182"><ph name="URL"/> သည် သင့်ရဲ့အမျိုးသားများဝင်ရောက်ခြင်းအမျိုးသားအစိတ်အပိုင်းကို တောင်းဆိုနေသည်။ သင့်အကွန်ရက်ကို ပေးအပ်လိုက်ပါက သက်ရောက်မှုရှိသော မှတ်စုများ ဖန်တီးနိုင်ပါသည်။</translation>
-<translation id="3340247553212049934">ပေးပါ</translation>
 <translation id="1982257600591932657">ကွန်ရက်အမည်</translation>
 <translation id="5052727830821470769">ကွန်ရက် URL</translation>
 <translation id="4822132585477111396">ကြိုးခင်း ID</translation>
@@ -832,9 +860,6 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="7982789257301363584">ကွန်ရက်</translation>
 <translation id="6936860995365507185">ဤကွန်ရက်ကို Brave Wallet တွင် အသုံးပြုရနိုင်မည်။<ph name="CLICK_START"/>ပိုမိုသိရှိရန်<ph name="CLICK_END"/></translation>
 <translation id="4717431746210146708">ဤဆိုက်ကို ကွန်ရက်ထည့်ရန်ခွင့်ပြုမည်လား။</translation>
-<translation id="4857321293515555666">ဤ DApp သည် သင့်တောင်းဆိုချက်ဖြည့်စွက်ရန် ဒီ message ကိုဖတ်လိုသည်</translation>
-<translation id="714506544401754321">စာကို ခွဲခြမ်းရန်</translation>
-<translation id="5039804452771397117">ခွင့်ပြုရန်</translation>
 <translation id="3378339846292573874">အကြံပြုထားသော Token ကိုထည့်ရန်</translation>
 <translation id="2322227405137827074">သင်ဤကုဒ်ကို သွင်းလိုပါသလား။</translation>
 <translation id="1324417023773393937">Brave Browser</translation>
@@ -846,7 +871,6 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="6458565248779152483">Brave VPN ကို ပိတ်ရန်</translation>
 <translation id="9080536793704001825">၁၅ မိနစ်ခန့်ရပ်ထားမည်</translation>
 <translation id="803706420145725977">၁နာရီခန့်ရပ်ထားမည်</translation>
-<translation id="4394049700291259645">ပိတ်ရန်</translation>
 <translation id="7733890291091968191">Web3 အကြောင်းကြားချက်များကို ဖော်ပြပါ</translation>
 <translation id="1371627247679035769">#### Brave သင်၏ အက်ပလီကေးရှင်းကို ဘယ်လိုအသုံးပြုကြောင်းကို သင့်အားမထောက်လှမ်းပါသည့်အတွက် VPN သင့်မှာ ဘယ်လိုကိုင်တွယ်ထားကြောင်းမသိပါ။ သင်ကြုံရသည့် ပြဿနာအကြောင်း မျှဝေပြီး၊ ကျွန်ုပ်တို့ အကြိုးအမြတ် အမြန်ဆုံး ထိုးဖြေမည်။ ####</translation>
 <translation id="3367162038532116157">VPN Hostname\n <ph name="VALUE"/></translation>
@@ -909,6 +933,7 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="616021855350068202">mint စတင်ခြင်း</translation>
 <translation id="4377316227435786423">အကောင့်စောင့်ယူရန်</translation>
 <translation id="7474306790151660826">Multisig စောင့်ယူရန်</translation>
+<translation id="2391762656119864333">ဖျက်သိမ်းပါ</translation>
 <translation id="363258595406850968">အာဏာဋာန် ပိုက်စင်လုပ်ရန်</translation>
 <translation id="2091563464450586155">Mint to</translation>
 <translation id="1252941298291625577">အင်အားများ ပြီးဆုံးရန်</translation>
@@ -941,7 +966,7 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="7751715172931488388">ကွန်ပျူတာနှင့်တွဲသည်</translation>
 <translation id="7285167584112910782">ဒီရှာဖွဲရေးၢ်ကို Brave ရှာဖွပါ</translation>
 <translation id="2326703104633309781">Brave ဘာသာပြန်ကို သုံးရန်</translation>
-<translation id="5802752138057422257">အားလုံး အမှား စကားများ ပါ!</translation>
+<translation id="6980520267116175375">မမျှော်လင့်ထားသည့် စာလုံးများ တွေ့ရှိရသည်</translation>
 <translation id="442709594176931966">မူရင်းမက်ဆေ့ချ်ကိုကြည့်ပါ</translation>
 <translation id="2239252396088484499">ASCII encoding မှာ မက်ဆေ့ချ်ကိုကြည့်ပါ</translation>
 <translation id="4530494379350999373">အရင်းအမြစ်</translation>
@@ -959,6 +984,7 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="6365389672683343144">သင့် Brave VPN subscription သည် Android၊ iOS နှင့် desktop တို့အတွက် စက် ၅ လုံးအထိကာကွယ်ပေးနိုင်ပါသည်။ သင့် Google Play subscription ကို သင့် Brave account နှင့် ချိတ်ဆက်လိုက်ယုံဖြင့်ဖြစ်ပါသည်။</translation>
 <translation id="6610899852831463073">ဘေးကင်းမှု browsing ကို ဖွင့်၍ မရ</translation>
 <translation id="7954263306665462056">သင့် ယူနစ်တွင် Security Browsing ကို ဖွင့်ရန် ငြင်းရန်</translation>
+<translation id="6417420737057016607">Brave Ads</translation>
 <translation id="7748944510530490017">မူလ नेटवर्क</translation>
 <translation id="2781668117338732220">ဒုတိယ၊ နယူအား</translation>
 <translation id="282560918037172384">စမ်းသပ် network</translation>
@@ -985,6 +1011,13 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="7530313002494358590">Brave အင်္ဂါရပ်တစ်ခုကို ဖွင့်ခြင်း သို့မဟုတ် ပိတ်ခြင်းအတွက် ပြောင်းလဲမှုများ အကျိုးသက်ရောက်စေရန် browser ကို ပြန်စတင်ရန် လိုအပ်သည်။ Brave Origin အဆင့်မြှင့်တင်ခြင်း ပြီးစီးပါက <ph name="BEGIN_BOLD"/>ယခုပြန်စတင်ရန်<ph name="END_BOLD"/> ကို ထိပါ။</translation>
 <translation id="1028940738207645746">အားလုံးအတိုင်းတူသည့်ခြင်းများသို့ပြန်သတ်မှတ်လိုပါသလား။</translation>
 <translation id="5939518447894949180">ပြန်ထားပေးပါ</translation>
+<translation id="3222790865318305905">Activation အကန့်အသတ်သို့ ရောက်ရှိနေသည်</translation>
+<translation id="3787857711016546034">လိမ်လည်မှုကို ကာကွယ်ရန်အတွက် Origin activations များကို နှုန်းကန့်သတ်ထားသည်။ သို့သော် သင်၏ Origin လိုင်စင်ကို device များ ပိုမိုအသုံးပြုရန် activations ပိုမိုတောင်းဆိုနိုင်သည်။ activations ပိုမိုတောင်းဆိုရန် option ကို နှိပ်ပါ သို့မဟုတ် အကူအညီအတွက် <ph name="CONTACT_SUPPORT"/>။</translation>
+<translation id="6760819753412779585">ဆက်သွယ်ရန်ပံ့ပိုးမှု</translation>
+<translation id="571697836019670200">Activations ပိုမိုတောင်းဆိုရန်</translation>
+<translation id="9019545131475425538">ပြုလုပ်နေသည်…</translation>
+<translation id="7242700630179071243">Activate ပြုလုပ်ရန် အသင့်ဖြစ်ပြီ</translation>
+<translation id="5463918917265356202">ဤ device တွင် Brave Origin ကို ယခု activate ပြုလုပ်ပြီးဖြစ်သည်။ ဤအင်္ဂါရပ်ကို စတင်အသုံးပြုရန် browser ကို ပြန်လည်စတင်ရန် လိုအပ်သည်။ ယခု ပြန်လည်စတင်လိုပါသလား?</translation>
 <translation id="8554205386170195281">ဝယ်ယူခြင်း</translation>
 <translation id="8613144770663526433">Brave Wallet ဖြင့် ဝင်ပါ</translation>
 <translation id="3696514931437952995">သင်သည် <ph name="ORIGIN"/> တွင် စာရင်းဝင်နေပါသည်။ Brave wallet သည် သင်၏ Wallet လိပ်စာကို <ph name="ORIGIN"/> တွင် မျှဝေမည်ဖြစ်သည်။</translation>
@@ -1081,7 +1114,7 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="6393423486818299209">သင့်လက်ရှိဝန်ဆောင်မှုပေးသူသို့မဟုတ် Wikimedia DNS ကိုသုံးပါ</translation>
 <translation id="3401384982562827787">သင့်လက်ရှိဝန်ဆောင်မှုပေးသူသို့မဟုတ် Cloudflare ကိုသုံးပါ</translation>
 <translation id="8812367543786936496">သင့်လက်ရှိဝန်ဆောင်မှုပေးသူမှာ လုံခြုံမရင် Brave က လုံခြုံရေးအတွက် အခြား DNS ဝန်ဆောင်မှုပေးသူကိုသုံးမှာပါ</translation>
-<translation id="1381108437654541567">မျက်နှာပြင်များများအသီးအသီးကို ဖွင့်ပါ</translation>
+<translation id="750538469281113679">မျက်နှာပြင်များများအသီးအသီး</translation>
 <translation id="6167344249617630304">အချိန်တစ်ဝက်မှာမှ ၅ မျက်နှာပြင်ကို ဘယ်အချိန်မဆိုးလည်း မျက်နှာပြင်များကို အချင်းချင်းထဲမှ တစ်ခုအတွက် ပြောင်းလဲပါ</translation>
 <translation id="1063948063403254568">မျက်နှာပြင်များများကို တွေ့ရှိ</translation>
 <translation id="4661882208707630158">မျက်နှာပြင်များများသုံးဖို့ မျက်နှာပြင်များကို အခြားမျက်နှာပြင်များကို ပေးစာခြင်းမရောက်မီ Merge လုပ်ရပါမည်။</translation>
@@ -1102,12 +1135,18 @@ Brave News သည် လယ်မြေကို မှီခိုနေသည�
 <translation id="1336494649091412226">ရဲ့မှာလာတဲ့အခါမှာ Brave ကို ထွက်မည်လား။</translation>
 <translation id="6061635824229591714">ဆိုက်ဒေတာဖျက်ရန်လား?</translation>
 <translation id="1265051174491933207">ဖျက်ခြင်းလုပ်ဆောင်မည်ဆိုပါက ဆိုက်ဒေတာများ ဖျက်ပစ်ပြီး '<ph name="SITE_NAME"/>' တැබလ်များကို ပိတ်ပါလိမ့်မည်။ ၎င်းကို မပြန်ပြင်နိုင်ပါ။</translation>
-<translation id="5528772406060281700">ဆိုက်ဒေတာဖျက်ရန်</translation>
+<translation id="6723018374385654082">အတွင်းပိုင်းစာမျက်နှာများတွင် တိုးချဲ့ပရိုဂရမ်များ မရရှိနိုင်ပါ</translation>
+<translation id="7139930474949607640">ထည့်သွင်းထားသော တိုးချဲ့ပရိုဂရမ်များ</translation>
+<translation id="5734827796031203983">တိုးချဲ့ပရိုဂရမ်များ ဆက်တင်</translation>
+<translation id="4477067049793511066">တိုးချဲ့ပရိုဂရမ် ဆက်တင်</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> ကို ဤစာမျက်နှာတွင် မလုပ်ဆောင်နိုင်ပါ</translation>
+<translation id="2695943520968279338">တိုးချဲ့ပရိုဂရမ်များ ရှာဖွေရန်</translation>
+<translation id="5600670687554041027">တိုးချဲ့ပရိုဂရမ် ပံ့ပိုးမှုသည် စမ်းသပ်ဆဲဖြစ်ပါသည်။ တိုးချဲ့ပရိုဂရမ် အချို့ကို မိုဘိုင်းအတွက် ဖန်တီးထားခြင်း မရှိသောကြောင့် မျှော်မှန်းထားသည့်အတိုင်း အလုပ်မလုပ်နိုင်ပါ။</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> အတွက် နောက်ထပ်ရွေးချယ်စရာများ</translation>
+<translation id="4350065043422286972">ပင်ထိုးထားသည်</translation>
 <translation id="4426990318287827331">ဒေတာဖျက်မည်</translation>
 <translation id="7942415993090181327">စာပြန်ပြင် မှတ်တမ်းများ</translation>
 <translation id="6859935199732075666">လုံခြုံစွာ ဝင်ကြည့်ခြင်း အမှားများကို ပြပါ</translation>
-<translation id="2735247450315842119">သီးသန့်တက်များတွင် စကရင်ရှော့များ ခွင့်ပြုပါ</translation>
-<translation id="8420414929552321089">သီးသန့်တက်များအား ခွင့်ပြုကာ အပလီကေးရှင်းများစွာဖွင့်လှစ်နေစဉ်တွင် ထိုတက်များကိုလည်း ကြည့်ရှုနိုင်နိုင်ပါသည်။</translation>
 <translation id="7956713633345437162">မိုဘိုင်းစာအမှတ်အသားများ</translation>
 <translation id="7984508421152399880">ယခုအခါ ဝယ်ယူပါ</translation>
 <translation id="6261139507111008244">ကျွန်ုပ်တို့၏ ပန်းတိုင်နှင့် open-source အလုပ်များအား ထောက်ခံပါ</translation>

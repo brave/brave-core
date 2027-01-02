@@ -30,8 +30,8 @@ class Campaigns final : public TableInterface {
                int to_version) override;
 
  private:
-  void MigrateToV48(const mojom::DBTransactionInfoPtr& mojom_db_transaction);
   void MigrateToV52(const mojom::DBTransactionInfoPtr& mojom_db_transaction);
+  void MigrateToV62(const mojom::DBTransactionInfoPtr& mojom_db_transaction);
 };
 
 }  // namespace brave_ads::database::table

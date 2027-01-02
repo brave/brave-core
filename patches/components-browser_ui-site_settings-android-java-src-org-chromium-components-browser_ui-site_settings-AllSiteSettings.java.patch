@@ -1,0 +1,13 @@
+diff --git a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/AllSiteSettings.java b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/AllSiteSettings.java
+index 8cca282ee9f229a26046b79499eccd3a59feef3b..55ac8b1159c34d84817b5dcba3d747d5f80ae181 100644
+--- a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/AllSiteSettings.java
++++ b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/AllSiteSettings.java
+@@ -72,7 +72,7 @@ import java.util.Set;
+  */
+ @UsedByReflection("all_site_preferences.xml")
+ @NullMarked
+-public class AllSiteSettings extends BaseSiteSettingsFragment
++public class AllSiteSettings extends BraveAllSiteSettings
+         implements EmbeddableSettingsPage,
+                 PreferenceManager.OnPreferenceTreeClickListener,
+                 View.OnClickListener,

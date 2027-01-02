@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Список для чтения</translation>
 <translation id="4590997608186539865">Плейлист</translation>
 <translation id="8027460023387054992">Чат-генератор пересказов</translation>
-<translation id="8730621377337864115">Готово</translation>
-<translation id="730042046912793465">Это</translation>
-<translation id="2055363275850890030">Приватное окно</translation>
-<translation id="9133213713928851646">Brave не запоминает, что вы делаете в приватном окне. Посещенные вами сайты не будут показаны в истории, а файлы cookie исчезнут, как только вы закончите. Приватное окно, однако, не делает вас абсолютно анонимным.</translation>
-<translation id="5280085559200511517">Brave никогда не запоминает ваши действия в приватном окне. Посещённые сайты не будут отображаться в вашей истории. Файлы cookie, данные форм и данные сайтов исчезают сразу после закрытия всех приватных окон. Обратите внимание, что ваша деятельность всё ещё может быть видна вашему интернет-провайдеру, пассивным наблюдателям в сети или вашему работодателю (если вы используете рабочий компьютер или сеть).</translation>
-<translation id="2517912602053665378">Для большей конфиденциальности откройте личное окно с помощью Tor.</translation>
-<translation id="8759753423332885148">Узнать больше.</translation>
-<translation id="8611976753572844841">Приватное окно с подключением к Tor</translation>
-<translation id="1645589858096839236">Brave не хранит информацию о ваших действиях при работе в приватном окне. Когда вы подключаетесь к Tor, сайтам труднее узнать ваш настоящий IP-адрес, а инструментам мониторинга сети — какие сайты вы посещаете. Однако, если ваша личная безопасность зависит от сохранения анонимности, используйте вместо этого браузер Tor.</translation>
-<translation id="7919374705736538787">Искать приватно с помощью</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Brave использует DuckDuckGo для поиска в приватном окне. DuckDuckGo не отслеживает вашу историю поисков, так что вы можете искать конфиденциально.</translation>
-<translation id="1925197199485958903">В приватном окне с Tor, DuckDuckGo является стандартной поисковой машиной. Использование некоторых других популярных поисковых машин с Tor более затруднительно. DuckDuckGo не отслеживает вашу историю поиска; с Tor они даже не узнают ваш IP-адрес.</translation>
-<translation id="4371533307685765155">Искать с DuckDuckGo</translation>
-<translation id="548478195417408221">Сделайте приватные окна еще защищеннее</translation>
-<translation id="3294503279952534143">Это приватное окно более конфиденциальное</translation>
-<translation id="6126226144537295436">с подключением к Tor</translation>
-<translation id="8541421872680304667">Tor скрывает ваш IP-адрес от посещаемых вами сайтов, перенаправляя запросы через несколько серверов Tor, прежде чем они достигнут пункта назначения. Tor может замедлить работу онлайн, а некоторые сайты могут вообще перестать работать.</translation>
-<translation id="8897548669448660973">Использование приватных окон влияет исключительно на работу Brave на вашем устройстве. Tor скрывает ваш IP-адрес от сайтов, на которые вы переходите. Поэтому у поставщика интернет-услуг или у вашего работодателя практически нет возможности получить информацию о том, какие ресурсы вы посещаете. Открыть приватное окно Tor можно из меню или с помощью клавиш «[[ key ]]».</translation>
-<translation id="6975708438781948564">Узнать больше о Tor в Brave</translation>
-<translation id="4712050378540986986">Статус сети Tor</translation>
-<translation id="1939334281379458295">Tor подключен</translation>
+<translation id="1493864413507930903">Подключение к Tor установлено</translation>
 <translation id="8030169304546394654">Отключен</translation>
 <translation id="2701204441419443612">Подключение…</translation>
 <translation id="8813986611396294203">Сеть Tor работает медленно</translation>
 <translation id="2795840524629682765">Сбой подключения к Tor</translation>
-<translation id="9102894004288640876">Tor подключается... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Не удается подключиться? Попробуйте <ph name="BEGIN_LINK"/>отключить<ph name="END_LINK"/> функцию «Приватное окно с Tor» в настройках, а затем включить ее снова.</translation>
+<translation id="5156472750652749040">Инициализация службы Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Откройте <ph name="BEGIN_LINK"/>настройки Brave<ph name="END_LINK"/>, отключите функцию «Приватное окно с Tor» и снова включите ее.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Проблема не решена?<ph name="END_BOLD"/> Попробуйте использовать <ph name="BEGIN_BRIDGES_LINK"/>мосты<ph name="END_BRIDGES_LINK"/> или обратитесь в<ph name="BEGIN_SUPPORT_LINK"/>службу поддержки<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">свяжитесь со службой поддержки.</translation>
+<translation id="408336132633586393">Приватное окно</translation>
+<translation id="3536812033901548623">Окно Tor</translation>
+<translation id="4005777494997050678">Скрыть информацию</translation>
+<translation id="6907033119777296762">Показать информацию</translation>
+<translation id="944340256927461196">Не оставляйте следов на вашем устройстве</translation>
+<translation id="2063044449012253966">Сайты, которые вы посещаете в приватных окнах, не будут отображаться в вашей истории. Файлы cookie, данные форм, и данные сайтов исчезнут после закрытия всех приватных окон.</translation>
+<translation id="7395764193745523646">Видимость активности в браузере</translation>
+<translation id="8435098045013317895">Имейте в виду, что даже в приватных окнах ваша активность в браузере может все равно быть видна вашему провайдеру, сетевым наблюдателям или вашему работодателю (если вы используете рабочее устройство/сеть).</translation>
+<translation id="809108739754887762">Безопасность и анонимность</translation>
+<translation id="2517912602053665378">Для большей конфиденциальности откройте личное окно с помощью Tor.</translation>
+<translation id="3084785415910541247">Об окнах Tor</translation>
+<translation id="3834838357000243521">При подключении через Tor сайтам становится сложнее увидеть ваш настоящий IP-адрес, а сетевым наблюдателям — узнать, какие сайты вы посещаете.</translation>
+<translation id="198090922595821447">Если ваша личная безопасность зависит от сохранения анонимности, используйте Tor Browser.</translation>
 <translation id="4272382368346338917">Дополнительные фильтры</translation>
 <translation id="8949292968394988358">Внимание: Включение большого количества фильтров ухудшит производительность</translation>
 <translation id="8686201964111147748">Всего заблокировано объявлений и трекеров:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Это страница ошибки. Ее нельзя включить в отчет.</translation>
 <translation id="6367576083705149078">Если вы предоставите контактную информацию, она будет сохранена для будущих отчетов.</translation>
 <translation id="6806248680442980382">Спасибо, что помогаете нам улучшать Brave! В отчете будет только информация, необходимая для исправления ошибок на этом сайте.</translation>
+<translation id="8759753423332885148">Узнать больше.</translation>
 <translation id="8731661215617360873">Выберите один вариант</translation>
 <translation id="2805770823691782631">Дополнительные детали</translation>
 <translation id="8447940165862889275">(необязательно)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900">Отложено до <ph name="DATE"/></translation>
 <translation id="7849926087559412554">Brave Реклама не поддерживается в вашем браузере.</translation>
 <translation id="5177429570315095022">Обновите его, чтобы снова видеть объявления.</translation>
-<translation id="4593680147181354667">Идентификатор для диагностики</translation>
-<translation id="3995471429906554168">Информация об ошибке</translation>
 <translation id="752216563428219524">Реклама не запущена. Обновите страницу.</translation>
 <translation id="7422678632904904341">Сумма:</translation>
 <translation id="6969783933307596818">Автоматически обновляется каждые 5 секунд</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">Страна получения вознаграждений:</translation>
 <translation id="2152423226436243241">Авто-взнос</translation>
 <translation id="7504352885209484360">Периодический взнос</translation>
-<translation id="916115051162298064">Диагностика рекламы</translation>
 <translation id="7806880412350961625">Журнал событий</translation>
 <translation id="4309915981827077375">Общая информация</translation>
 <translation id="3662406032239313663">Журналы</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">Депозиты</translation>
 <translation id="3866249974567520381">Описание</translation>
 <translation id="8605272644314973683">Вознаграждения Brave</translation>
+<translation id="8730621377337864115">Готово</translation>
 <translation id="298067735430872465">Заработано на рекламе</translation>
 <translation id="1418534671788496616">Показать историю транзакций</translation>
 <translation id="3412655388715513818">Исключить этот сайт</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">Загрузка компонента...</translation>
 <translation id="4894106830958548828">Все понятно</translation>
 <translation id="2729085694451916573">Test string for <ph name="PART_ONE"/>place holders<ph name="PART_ONE_END"/>. <ph name="PART_TWO"/>Learn more<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">Ваши поисковые запросы и содержимое страниц обрабатываются на этом устройстве. Никакие данные не отправляются в Brave и не просматриваются людьми. Это экспериментальная функция, и она не всегда работает корректно.</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="4492298165410552103">Включить поддержку Unstoppable Domains в Brave?</translation>
 <translation id="5015092481905019948">С помощью <ph name="PROVIDER_NAME"/> Brave будет обрабатывать доменные имена <ph name="DOMAIN_LIST"/> из <ph name="DOMAIN_PROVIDER_NAME"/>, скрывая ваш IP-адрес. Если вы включите эту функцию, <ph name="PROVIDER_NAME"/> будет видеть только попытки посетить эти домены. Ознакомьтесь с <ph name="BEGIN_PROVIDER_TOU_LINK"/>Условиями использования<ph name="END_PROVIDER_TOU_LINK"/> и <ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>Политикой конфиденциальности<ph name="END_PROVIDER_PRIVACY_LINK"/> <ph name="PROVIDER_NAME"/>.</translation>
@@ -527,12 +515,11 @@
     }</translation>
 <translation id="3264975266761862670">Готовы начать зарабатывать?</translation>
 <translation id="2784412028126205842">Подключите аккаунт для выплат</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-      =0 {В этом месяце просмотрено <ph name="COUNT_BEGIN"/># единиц Рекламы<ph name="COUNT_END"/>}
-      =1 {Вы могли бы получить оплату за <ph name="COUNT_BEGIN"/># просмотренное объявление<ph name="COUNT_END"/> в этом месяце.}
-      few {Вы могли бы получить оплату за <ph name="COUNT_BEGIN"/># объявления<ph name="COUNT_END"/> просмотренные в этом месяце.}
-      many {Вы могли бы получить оплату за <ph name="COUNT_BEGIN"/># объявлений<ph name="COUNT_END"/> просмотренных в этом месяце.}
-      other {Вы могли бы получить оплату за <ph name="COUNT_BEGIN"/># объявлений<ph name="COUNT_END"/> просмотренных в этом месяце.}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+      =1 {Вы просмотрели <ph name="COUNT_BEGIN"/> # объявление<ph name="COUNT_END"/> в этом месяце}
+      few {Вы просмотрели <ph name="COUNT_BEGIN"/> # объявления<ph name="COUNT_END"/> в этом месяце}
+      many {Вы просмотрели <ph name="COUNT_BEGIN"/> # объявлений<ph name="COUNT_END"/> в этом месяце}
+      other {Вы просмотрели <ph name="COUNT_BEGIN"/> # объявлений<ph name="COUNT_END"/> в этом месяце}
     }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
       =0 {Вы просмотрели <ph name="COUNT_BEGIN"/># единиц Рекламы<ph name="COUNT_END"/> в этом месяце}
@@ -792,9 +779,7 @@
 <translation id="5486744676117070166">Не удалось получить следующий одноразовый код.</translation>
 <translation id="6180576227145734714">При указании отправителя адрес должен быть действительным.</translation>
 <translation id="6688162556547723415">Запрашиваемый способ и/или счет не авторизован пользователем.</translation>
-<translation id="8767749833522980474">Криптовалюта</translation>
 <translation id="6122742277607781713">Портфель</translation>
-<translation id="7020503656406658141">Цены</translation>
 <translation id="3586775666459823714">NFT</translation>
 <translation id="1987317783729300807">Аккаунты</translation>
 <translation id="3567988240819868195">Рынок</translation>
@@ -821,8 +806,6 @@
 <translation id="223536150967420869">Купить</translation>
 <translation id="538450413584738399">Своп</translation>
 <translation id="6810855196544084176">Мост</translation>
-<translation id="3488255243387417752">Продать</translation>
-<translation id="5223034545851554347">На этом счете недостаточно токенов <ph name="TOKEN_SYMBOL"/>.</translation>
 <translation id="6585419509320235293">Выберите актив для отправки</translation>
 <translation id="1018742998826182079">Выберите актив для свопа</translation>
 <translation id="2791691551852500015">Укажите адрес получателя</translation>
@@ -880,6 +863,7 @@
 <translation id="1114725160772317155">Статус поставщика</translation>
 <translation id="2351357639951873714">Подтвердить защиту</translation>
 <translation id="7480044382160806610">Подтвердить отмену защиты</translation>
+<translation id="6830542010524256586">Подтвердить перенос</translation>
 <translation id="8332923694292360653">Потратить</translation>
 <translation id="3735740477244556633">Сортировать по:</translation>
 <translation id="6484605214219822434">Проверить мост</translation>
@@ -918,7 +902,7 @@
 <translation id="1939235910515558387">Создайте Brave Кошелек всего за пару минут.</translation>
 <translation id="5844138175312846408">Уже есть кошелек?</translation>
 <translation id="772643556080081594">Нужен кошелек только для просмотра</translation>
-<translation id="5324869722853875525">© Brave Software Inc., 2025. Название и логотип Brave являются зарегистрированными товарными знаками Brave Software Inc. Названия и логотипы других сервисов могут принадлежать соответствующим компаниям. Все права защищены.</translation>
+<translation id="3294769437437719185">© Brave Software Inc., 2026. Название и логотип Brave являются зарегистрированными товарными знаками Brave Software Inc. Названия и логотипы других сервисов могут принадлежать соответствующим компаниям. Все права защищены.</translation>
 <translation id="7501957181231305652">or</translation>
 <translation id="375882617301124395">Резервное копирование криптокошелька</translation>
 <translation id="5024543173656851695">Я понимаю, что если я забуду секретную фразу, то не смогу получить доступ к своему криптокошельку.</translation>
@@ -961,6 +945,11 @@
 <translation id="4362717653795263052">Восстановление основных криптовалютных счетов</translation>
 <translation id="3038077262567136741">Введите секретную фразу, чтобы восстановить доступ к криптовалютному счету кошелька Brave.</translation>
 <translation id="955918646509748368">Секретная фраза введена неверно.</translation>
+<translation id="7496330898672236908">Эта фраза восстановления не подходит к вашему кошельку. Проверьте фразу и повторите попытку.</translation>
+<translation id="3798792138617904098">Удалить импортированные аккаунты?</translation>
+<translation id="2960631345291747230">Импортированные аккаунты не защищены вашей фразой восстановления. Они будут удалены из Brave Кошелька, и вы можете навсегда потерять доступ к их средствам, если не сохранили их закрытые ключи.</translation>
+<translation id="8898583604592472741">Удалить аккаунты</translation>
+<translation id="1577629163207045190">Введите «<ph name="CONFIRMATION_PHRASE"/>» для подтверждения.</translation>
 <translation id="8107437138787377150">Вставьте секретную фразу из буфера обмена</translation>
 <translation id="4811736040444856406">Показать секретную фразу</translation>
 <translation id="4359319875297001084">Импортировать из устаревших криптокошельков Brave?</translation>
@@ -1061,6 +1050,8 @@
 <translation id="42126664696688958">Экспорт</translation>
 <translation id="1366855498335432549">Пополнить</translation>
 <translation id="3852653589653889099">Скрыть аккаунт</translation>
+<translation id="7894551779794125350">Показать аккаунт</translation>
+<translation id="4905092798795191201">Показать</translation>
 <translation id="790104325876206743">Настройки аккаунта</translation>
 <translation id="8856844353253421399">Последнее обновление <ph name="TIME_AGO"/> назад</translation>
 <translation id="6322030314101903925">Активов нет</translation>
@@ -1082,7 +1073,6 @@
 <translation id="1530109021798294736">Mainnet</translation>
 <translation id="1613627717923045622">Тестирование сети</translation>
 <translation id="6742767287935968736">Sepolia</translation>
-<translation id="6749024162985917640">Localhost</translation>
 <translation id="3792938779249970121">Выбор аккаунта</translation>
 <translation id="6797737193502014008">Поиск аккаунтов</translation>
 <translation id="3505920073976671674">Выбор сети</translation>
@@ -1099,13 +1089,6 @@
 <translation id="3586931643579894722">Скрыть подробности</translation>
 <translation id="7702907602086592255">Домен</translation>
 <translation id="3586752056660754651">Подпись</translation>
-<translation id="4217653732094303705">Открытый ключ шифрования</translation>
-<translation id="3484981968509595506">DApp запрашивает открытый ключ шифрования</translation>
-<translation id="2300240008330189182"><ph name="URL"/> запрашивает открытый ключ шифрования вашего кошелька. Если вы разрешите доступ, сайт сможет отправлять вам зашифрованные сообщения.</translation>
-<translation id="3340247553212049934">Предоставить</translation>
-<translation id="1619778919922494944">Для выполнения запроса приложению DApp нужен доступ к этому сообщению</translation>
-<translation id="714506544401754321">Расшифровать сообщение</translation>
-<translation id="5039804452771397117">Разрешить</translation>
 <translation id="9032898664193335413">Разрешить этому приложению использовать ваши <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Предоставляя разрешение, вы позволяете этому приложению снимать ваши <ph name="VALUE"/> и автоматически совершать транзакции.</translation>
 <translation id="8786100550345425552">Изменить разрешения</translation>
@@ -1143,6 +1126,7 @@
 <translation id="793994607260936590">Начать</translation>
 <translation id="4709524402122994378">транзакции</translation>
 <translation id="4591079278963448049">Счет с соответствующим видом токенов еще не создан. Чтобы открыть его и пополнить, будет списана небольшая сумма SOL.</translation>
+<translation id="1468846486094099016">Ожидаемая полезная нагрузка подписи</translation>
 <translation id="3240773103344793224">Запрошена смена владельца аккаунта</translation>
 <translation id="8041423758956015568">Аккаунт будет передан другой программе. Это может привести к потере средств. Это действие нельзя отменить.</translation>
 <translation id="1426320910664514906">Gas Limit</translation>
@@ -1151,8 +1135,6 @@
 <translation id="1575262454612599115">Подключено аккаунтов: <ph name="NUMBER_OF_ACCOUNTS"/></translation>
 <translation id="4804818685124855865">Отключиться</translation>
 <translation id="4305817255990598646">Переключить</translation>
-<translation id="3423275441470187644">Доверять</translation>
-<translation id="2391762656119864333">Отменить</translation>
 <translation id="9218424917282368512">Сменить сеть</translation>
 <translation id="7526139040829362392">Сменить аккаунт</translation>
 <translation id="5565735124758917034">Активен</translation>
@@ -1313,6 +1295,12 @@
 <translation id="4642769870132666012">Следующая транзакция</translation>
 <translation id="6917555475950364314">Предыдущая транзакция</translation>
 <translation id="5305367377612487857">Отклонить транзакции: <ph name="QUEUE_LENGTH"/></translation>
+<translation id="4710049353908799000">Разрешить доступ ко всем</translation>
+<translation id="2796975414977418832">Это позволит указанному ниже получателю разрешения переводить любые NFT из этой коллекции, которыми вы владеете, включая те, которые вы получите позже.</translation>
+<translation id="1056898198331236512">Предупреждение</translation>
+<translation id="5152736799984934236">Предоставить этому сайту доступ ко всем вашим NFT?</translation>
+<translation id="8574800409133185056">Вы собираетесь разрешить <ph name="ADDRESS"/> переводить любые NFT из этого кошелька, включая те, которые вы получите позже.</translation>
+<translation id="6303123556343351243">Всё равно подтвердить</translation>
 <translation id="4378475168089649292">Блокчейн</translation>
 <translation id="1904295039023858291">Стандарт токена</translation>
 <translation id="9033453977881595182">ID токена</translation>
@@ -1338,7 +1326,6 @@
 <translation id="4312994183947987913">Купить/пополнить</translation>
 <translation id="5133421763709317473">Активы, соответствующие поиску или фильтру, не найдены</translation>
 <translation id="6423985584914773314">Недействительный адрес FIL.</translation>
-<translation id="6153197326949684688">Продать с помощью <ph name="OFFRAMP_PROVIDER"/></translation>
 <translation id="5795821518596541838">Партнер по транзакциям</translation>
 <translation id="1916136859742693273">Кошелек Brave использует Meld.io для агрегирования и покрытия различных поставщиков криптовалют для вашего региона. Мы будем делиться информацией с Meld.io, чтобы завершить транзакцию, включая адрес вашего кошелька и код страны. Для получения дополнительной информации ознакомьтесь с условиями использования Meld.</translation>
 <translation id="245827814248186739">Я прочитал (прочитала) и согласен (согласна) с <ph name="LINK_BEFORE"/>Условиями использования Meld<ph name="LINK_AFTER"/></translation>
@@ -1420,8 +1407,10 @@
 <translation id="5503843345634715425">Возвращено</translation>
 <translation id="1778601041100951971">Защита <ph name="AMOUNT"/></translation>
 <translation id="6439110433198887239">Отмена защиты <ph name="AMOUNT"/></translation>
+<translation id="6022412719565214018">Перенос <ph name="AMOUNT"/></translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> замаскировано</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> было выведено из защищенного режима</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> перенесено</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {еще {PENDING_TRANSACTIONS} транзакция в очереди.}
       other {еще транзакций в очереди: {PENDING_TRANSACTIONS}.}
@@ -1469,6 +1458,12 @@
 <translation id="3009178788565917040">Выход</translation>
 <translation id="7953669802889559161">Входящие</translation>
 <translation id="4554024082642878647">Исходящие</translation>
+<translation id="5371133472668945195">Минт</translation>
+<translation id="6298850625966818206">Выводы средств</translation>
+<translation id="797064699579611882">Хеш данных скрипта</translation>
+<translation id="2317256716536338565">Обеспечение</translation>
+<translation id="4739988172452238850">Возврат обеспечения</translation>
+<translation id="4695732358958704457">Общее обеспечение</translation>
 <translation id="1965889974717516497">Дополнительные сети</translation>
 <translation id="7691821949666755802">Тестовые сети</translation>
 <translation id="2816106784624007524">Значение для лимита газа должно быть целым числом больше 0.</translation>
@@ -1528,7 +1523,6 @@
 <translation id="4100192671552260674">Замороженный аккаунт</translation>
 <translation id="1865659351831046902">Аккаунт с нативными токенами</translation>
 <translation id="3430421677512658698">Минт токенов</translation>
-<translation id="5371133472668945195">Минт</translation>
 <translation id="3591768665664470087">Подписавшие лица</translation>
 <translation id="2761935211528145049">Делегат</translation>
 <translation id="5048094297412542354">Владелец/делегат</translation>
@@ -1614,6 +1608,13 @@
 <translation id="5333225216561354793">Необходимо ознакомиться с указанными ниже документами.</translation>
 <translation id="4284971227128011550">Я понимаю, что это некастодиальный кошелек и я несу полную ответственность за связанные с ним средства, активы и аккаунты, а также за принятие должных мер для обеспечения его безопасности, защиты и резервного копирования. Я понимаю, что Brave не может получить доступ к моему кошельку или отменить транзакции от моего имени, а секретная фраза — ЕДИНСТВЕННЫЙ способ восстановить доступ в случае утери пароля, кражи устройства или аналогичных обстоятельств</translation>
 <translation id="3604445540387095708">Я соглашаюсь с <ph name="LINK_BEFORE"/>Условиями использования<ph name="LINK_AFTER"/></translation>
+<translation id="7298195798382681320">Рекомендовано</translation>
+<translation id="5261730884092815272">12 слов</translation>
+<translation id="4937679440025366600">24 слова</translation>
+<translation id="7875799385764282380">Надёжная защита и быстрее записать. Используется большинством кошельков.</translation>
+<translation id="8157829085295816223">Максимальный запас безопасности. Подходит для использования в других кошельках (которые могут требовать фразу из 24 слов).</translation>
+<translation id="4357180991717571915">Выберите длину секретной фразы</translation>
+<translation id="8997001537838391693">Ваша секретная фраза восстанавливает доступ к кошельку, если вы забудете пароль или потеряете устройство. Вы сохраните её на следующих этапах.</translation>
 <translation id="1422451606553326863">Купить криптовалюту</translation>
 <translation id="3887541341068007345">Проверяем, есть ли у вас расширения для кошельков…</translation>
 <translation id="8407091560429310499">Выбрать актив</translation>
@@ -1642,7 +1643,7 @@
 <translation id="6646456430109279404">двадцать второе</translation>
 <translation id="1961743941324393172">двадцать третье</translation>
 <translation id="9079035825546416393">двадцать четвертое</translation>
-<translation id="1558531209852594808">Обнаружены символы, не входящие в таблицу ASCII.</translation>
+<translation id="6980520267116175375">Обнаружены непредвиденные символы</translation>
 <translation id="442709594176931966">Посмотреть исходное сообщение</translation>
 <translation id="2239252396088484499">Посмотреть сообщение в кодировке ASCII</translation>
 <translation id="2894654529758326923">Информация</translation>
@@ -1731,6 +1732,9 @@
 <translation id="2077392865355605472">Укажите символ токена</translation>
 <translation id="4636925020451566238">Укажите количество знаков после запятой</translation>
 <translation id="3797613444743816037">Адрес токена Mint</translation>
+<translation id="6571966497164575098">Идентификатор актива</translation>
+<translation id="2110442566771571217">Неверный или пустой идентификатор актива токена</translation>
+<translation id="4170599358417498979">В этой сети пользовательские ассеты не поддерживаются</translation>
 <translation id="7951915459354237451">Лимит комиссии ниже базового значения. Транзакция может быть отменена, или на ее обработку уйдет много времени.</translation>
 <translation id="2227702748249086756">Не удается расчитать ориентировочную стоимость услуг</translation>
 <translation id="3225624966527491351">Импортировать NFT</translation>
@@ -1739,7 +1743,6 @@
 <translation id="9136462955850040542">Совместимость с NFT на Solana (SPL) и Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Приобретено</translation>
 <translation id="8849001918648564819">Скрыто</translation>
-<translation id="4905092798795191201">Показать</translation>
 <translation id="6167809958646114660">Не показывать в кошельке</translation>
 <translation id="6948667383954749033">Убрать пометку «Спам»</translation>
 <translation id="5810047320613496595">Спам</translation>
@@ -1769,11 +1772,6 @@
 <translation id="5797060124625958778">Приоритет скорости</translation>
 <translation id="6213230117190778270">Receive</translation>
 <translation id="6748108480210050150">From</translation>
-<translation id="4875290286426670462">Безлимитный расход токенов <ph name="ASSET_SYMBOL"/></translation>
-<translation id="6018568069962140636">Токен не подтвержден</translation>
-<translation id="8549067157732633185">Токен подтвержден</translation>
-<translation id="2130170065617939165">Токен подтвержден в нескольких списках: <ph name="NUMBER_OF_LISTS"/>.</translation>
-<translation id="1554316484739382186">Аккаунт, расходующий средства: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">ZebPay</translation>
 <translation id="3026353765778463291">Аккаунт <ph name="PROVIDER"/></translation>
@@ -1790,11 +1788,6 @@
 <translation id="1531836666020185856">Доступные сети</translation>
 <translation id="3225021799163709119">Популярное</translation>
 <translation id="6854651431635060919">Аккаунт тестовых сетей</translation>
-<translation id="626850389704042219">Включить предпросмотр транзакций</translation>
-<translation id="7414944309396133072">Просматривать ориентировочные изменения баланса</translation>
-<translation id="2761574758015819991">Выявить потенциально опасные транзакции</translation>
-<translation id="168533464844528463">Помогать в выявлении попыток фишинга</translation>
-<translation id="2410455471299328417">Сервис предоставляется <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> и работает в соответствии с <ph name="TERMS_LINK_BEFORE"/>Условиями использования<ph name="TERMS_LINK_AFTER"/> и <ph name="PRIVACY_POLICY_LINK_BEFORE"/>Политикой конфиденциальности<ph name="PRIVACY_POLICY_LINK_AFTER"/>.</translation>
 <translation id="8688672835843460752">Доступный</translation>
 <translation id="5296640085393149413">У вас есть доступные для использования средства.</translation>
 <translation id="2515906149804238711">Изменение баланса вашего кошелька еще не вступило в силу.</translation>
@@ -1822,15 +1815,8 @@
 <translation id="2454691116905703258">Название любого NFT — уникально. Оно присваивается невзаимозаменяемым токенам в рамках определенной коллекции или проекта и отличает NFT друг от друга.</translation>
 <translation id="3212749868469431851">Символ NFT — это уникальный идентификатор, используемый для обозначения коллекции или проекта NFT.</translation>
 <translation id="8198838794018761504">Только просмотр</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">Приложения DApps не найдены.</translation>
-<translation id="4864082959618144988">Активные кошельки</translation>
-<translation id="5445224754926400848">Перейти к <ph name="VALUE"/></translation>
-<translation id="8355371587927005068">Фильтры</translation>
-<translation id="803703704549420287">Очистить фильтры</translation>
-<translation id="1472675084647422956">Показать больше</translation>
 <translation id="4522570452068850558">Сведения</translation>
-<translation id="4583937519241190398">Подтвержден DappRadar</translation>
+<translation id="7417602392941345608">В настоящее время Brave выполняет переход на Zcash NU6.3. Во время этого перехода функциональность Zcash будет ограничена снятием защиты и прозрачными переводами между прозрачными адресами.</translation>
 <translation id="8713438253026855351">Переключиться на защищенную учетную запись</translation>
 <translation id="3526789880090101085">Защитить учетную запись</translation>
 <translation id="3155166394760577549">Включить защиту для повышения конфиденциальности транзакций.</translation>
@@ -1856,6 +1842,8 @@
 <translation id="7716113567047550378">Пожалуйста, не закрывайте это окно до тех пор, пока синхронизация не закончится.</translation>
 <translation id="5123590959308755060">Продолжить пользоваться кошельком в новой вкладке</translation>
 <translation id="4594014034647546191">Блок «День рождения защищенного аккаунта»</translation>
+<translation id="2242190818083876475">Сбросить день рождения аккаунта</translation>
+<translation id="5080237867196215050">Сброс дня рождения аккаунта потребует полной повторной синхронизации. Введите новый блок дня рождения и нажмите «Сбросить день рождения аккаунта», чтобы продолжить.</translation>
 <translation id="6666784075827260119">День рождения аккаунта должен быть больше, чем <ph name="BLOCK_NUMBER"/></translation>
 <translation id="3102477628835823956">День рождения аккаунта должен быть больше, чем <ph name="BLOCK_NUMBER"/></translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> блоки позади</translation>
@@ -1863,50 +1851,19 @@
 <translation id="9086302186042011942">Синхронизация</translation>
 <translation id="99991973626409495">Щит рецензии</translation>
 <translation id="6779429520470417361">Просмотреть отмену защиты</translation>
+<translation id="7861093868637278059">Проверить перенос</translation>
 <translation id="3114681061018999547">Щит</translation>
 <translation id="1564172583156967455">Отмена защиты</translation>
+<translation id="7040674372746105444">Перенос</translation>
 <translation id="8897189056319316783">Щит ZEC</translation>
 <translation id="508249542337194541">Отменить защиту ZEC</translation>
+<translation id="3242332985109374549">Перенести ZEC</translation>
 <translation id="3382275793825152362">Щитовые средства</translation>
 <translation id="617149752238892649">Разблокировать средства</translation>
 <translation id="8631765320256788981">Вы переводите средства со своего прозрачного счета на свой защищенный счет.</translation>
 <translation id="3860364671495430495">Вы переводите средства со своего защищенного счета на ваш прозрачный счет.</translation>
+<translation id="9664108035970394">Вы переводите средства со своего защищенного устаревшего счета на свой защищенный счет.</translation>
 <translation id="7144878232160441200">Повторить попытку</translation>
-<translation id="9094621390791852268">Не удалось выполнить предпросмотр транзакции.</translation>
-<translation id="4982713341035600933">Предполагаемое изменение баланса</translation>
-<translation id="7197388583016272600">Сведения об одобрении</translation>
-<translation id="3785613860627641047">Изменение полномочий</translation>
-<translation id="5135378583369915147">Сканирование транзакции</translation>
-<translation id="4744699166186440">Адрес для ставок</translation>
-<translation id="6313747204807079184">Адрес для вывода средств</translation>
-<translation id="4312670848214406213">Вы предоставляете другому лицу право переводить токены от вашего имени.</translation>
-<translation id="5465460394116463557">Запрашивается разрешение на перевод большого числа токенов. Обычно это означает попытку кражи.</translation>
-<translation id="7315935420455987651">Сайт может быть поддельным.</translation>
-<translation id="7772576967285233002">В дальнейшем приложение DApp сможет перемещать токены в вашем аккаунте.</translation>
-<translation id="438039795179295571">Сайт отмечен как небезопасный, ваши средства могут быть украдены.</translation>
-<translation id="4852394547793286745">Домен еще не подтвержден. Продолжите, только если доверяете этому сайту.</translation>
-<translation id="5832443872711287128">Перепроверьте адрес, так как он может имитировать один из ваших контактов.</translation>
-<translation id="5317646355693663165">Ваш баланс токенов будет передан другому лицу.</translation>
-<translation id="3459325260212799301">Сайт помечен как небезопасный или мошеннический, вы можете потерять свои средства.</translation>
-<translation id="5409388443146954820">Будут одобрены более 200 действий. Если вы этого не планировали, это может быть мошенничеством.</translation>
-<translation id="6187462466381633445">Будут одобрены более 200 действий. Обычно это означает попытку украсть ваши средства.</translation>
-<translation id="3322526234603442338">Вы не получите ничего в обмен на токены. Вероятно, это ошибка.</translation>
-<translation id="4773052969794445878">Вы отправляете средства на адрес токена. Так вы безвозвратно их потеряете.</translation>
-<translation id="8144820760826901598">Ваш аккаунт и средства в нем будут переданы другому лицу.</translation>
-<translation id="6023771436430346631">Недостаточно средств для оплаты комиссии сети.</translation>
-<translation id="4753738223346804632">Недостаточно средств для выполнения транзакции.</translation>
-<translation id="8661124952575076441">Вероятно, транзакция не будет завершена и средства вернутся. При этом с вас все равно будет списана комиссия за обработку.</translation>
-<translation id="7660840414862537846">Не удалось просмотреть транзакцию. Одобрение может быть небезопасно.</translation>
-<translation id="4683335916231560287">Изменений не обнаружено</translation>
-<translation id="6769279318856228158">Смена владельца аккаунта</translation>
-<translation id="3200658657457611958">Просматривайте результаты транзакции до ее одобрения</translation>
-<translation id="8311005737513179222">В этой сети предпросмотр транзакции не поддерживается.</translation>
-<translation id="4282496974850444428">Вы видите это сообщение, так как включили предпросмотр транзакций.</translation>
-<translation id="6094399032955582807">Посмотреть доступные сети</translation>
-<translation id="6644973832009582039">Сканирование сообщений EVM пока не поддерживается.</translation>
-<translation id="5222675470118670784">Что такое сканирование сообщений EVM?</translation>
-<translation id="4085714860536252628">Сканирование обеспечивает безопасность и точность работы. Сообщения виртуальной машины Ethereum для ваших смарт-контрактов и действий проверяются,</translation>
-<translation id="7800112661494546348">так же как вы перечитываете документ, прежде чем его подписать.</translation>
 <translation id="4750109510113597688">Эта транзакция может включать комиссию за создание аккаунта</translation>
 <translation id="6201709949885884577">Для выполнения этого действия нужно ввести пароль.</translation>
 <translation id="3435015606307655951">Безопасный перевод</translation>
@@ -1923,6 +1880,55 @@
 <translation id="2737084171727561244">Перейти в Портфолио</translation>
 <translation id="3499452861061048987">Добавить токен</translation>
 <translation id="5046066249040287308">Утилита Brave Кошелька</translation>
+<translation id="8767749833522980474">Криптовалюта</translation>
+<translation id="4509084261025090951">Получите свою карту</translation>
+<translation id="3624463584770657372">Подтвердите свою личность, чтобы увидеть номера карты и начать тратить.</translation>
+<translation id="2508337767012636987">Нажмите для подтверждения</translation>
+<translation id="703964541421486259">Скрыть балансы</translation>
+<translation id="302114796458112924">Показать балансы</translation>
+<translation id="9083210401924577263">Карта Brave Rewards</translation>
+<translation id="2433507940547922241">Внешний вид</translation>
+<translation id="3435738964857648380">Безопасность</translation>
+<translation id="6700561332544287722">Требовать разблокировку в следующий раз</translation>
+<translation id="5605360570977617291">Скрыть <ph name="CARD_NAME"/> с главного экрана?</translation>
+<translation id="2721464457853369512">Ваш баланс <ph name="CARD_NAME"/> не изменится. Это только скрывает карту с главного экрана. Вы можете снова показать её в любое время в разделе «Настройки» → «Кошелек».</translation>
+<translation id="1543259266592091784">Добавить средства</translation>
+<translation id="6202621179510403111">Новая карта</translation>
+<translation id="2366365638711338487">Доходы <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">Проценты + кэшбэк <ph name="AMOUNT"/> BAT</translation>
+<translation id="5124185664922725208">Траты</translation>
+<translation id="1591562245178063882">В этом месяце</translation>
+<translation id="2781977263564899470">Получить физическую карту</translation>
+<translation id="3388543273143324626">Использование в магазинах и банкоматах</translation>
+<translation id="1985213995572254005">Подтвердить карту</translation>
+<translation id="2337014485668045971">Прежде чем вы сможете увидеть номера карты или расплачиваться картой Награды Brave, Brave необходимо подтвердить вашу личность. Это займёт около 2 минут.</translation>
+<translation id="2132090614799678284">Необходимо для выпуска карты</translation>
+<translation id="2354133342061642694">Такая же проверка личности, как и для любой дебетовой карты, — чтобы только вы могли тратить средства с баланса Награды Brave.</translation>
+<translation id="2340304584696196212">Фото документа и селфи</translation>
+<translation id="7719863206024859058">Укажите некоторые данные о себе, сфотографируйте паспорт или водительское удостоверение и сделайте селфи.</translation>
+<translation id="7244819353903542664">Продолжение в новой вкладке</translation>
+<translation id="3250021779826199434">Завершите процесс там, затем снова откройте Brave Кошелёк. После одобрения проверки номера карты станут доступны.</translation>
+<translation id="2605643000790781969">Ваш браузер. Ваш кошелёк. Ваши деньги.</translation>
+<translation id="1926189282107219647">Brave Кошелёк объединяет ваши карты, крипто и Награды. Ваша карта Награды Brave работает везде, где принимается Mastercard. Кошелёк с самостоятельным хранением поддерживает Ethereum, сети EVM, Solana, Filecoin, Bitcoin и многое другое.</translation>
+<translation id="983684149370309991">Начните работу с новым аккаунтом</translation>
+<translation id="4607493634052853691">Настройте Brave Кошелёк за пару минут.</translation>
+<translation id="7030074826345647106">Импортируйте секретную фразу из любого кошелька.</translation>
+<translation id="6049908226336744328">Знакомьтесь: ваша <ph name="TEXT_BEFORE"/>карта Brave<ph name="TEXT_AFTER"/></translation>
+<translation id="2657721429706157462">Добавьте её сейчас, и ваш кошелек начнет приносить доход с первого дня. Вы можете пропустить этот шаг и включить карту позже в кошельке.</translation>
+<translation id="4392845893581178111">Ваша карта готова к активации</translation>
+<translation id="1343886829160211173">Получайте 1–5% кешбэка в BAT за покупки</translation>
+<translation id="137730856121789363">Зарабатывайте на рекламе Brave во время веб-серфинга</translation>
+<translation id="9139933811754364594">Получайте 4,5% годовых (APY) на ваш баланс</translation>
+<translation id="8955879524711835843">Без ежемесячной и годовой платы</translation>
+<translation id="7366202283814391889">Добавить карту Brave</translation>
+<translation id="7852701490970071991">Ваш кошелек готов</translation>
+<translation id="6898163064315484203">Все готово. Откройте кошелек, чтобы отправлять, получать и оплачивать покупки с помощью Brave.</translation>
+<translation id="8643021005896311803">Открыть кошелек</translation>
+<translation id="9153261564927493725">Ваши карты, крипто и Награды</translation>
+<translation id="7322924119179955724">Настройте кошелек, чтобы получить карту Наград Brave. Импортируйте сохраненные карты и зарабатывайте BAT.</translation>
+<translation id="4472575034687746823">Начало работы</translation>
+<translation id="5137902393144339192">Займет около минуты</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">Общая информация</translation>
 <translation id="4045404575593562245">События контроля Tor</translation>
@@ -1933,10 +1939,9 @@
 <translation id="6024292492796847324">Прогресс инициализации Tor</translation>
 <translation id="8300751939969131609">Включите Brave Новости и будьте в курсе всех событий</translation>
 <translation id="7758665172236842395">Читайте новости из любимых источников в одной ленте. Просто откройте вкладку Brave и прокрутите вниз!</translation>
-<translation id="2376542729617592331">Сервис «Brave Новости» работает за счет не нарушающих конфиденциальность объявлений. <ph name="LINK_START"/>Подробнее<ph name="LINK_END"/></translation>
 <translation id="1765217911817124376">Включить Brave Новости</translation>
 <translation id="1772301834467143364">Brave Новости</translation>
-<translation id="6265592479622441247">Вернуться к <ph name="BEGIN_BOLD"/>информационной панели<ph name="END_BOLD"/></translation>
+<translation id="1717242776111689224">Включить Новости Brave</translation>
 <translation id="3169472444629675720">Узнайте больше</translation>
 <translation id="8981973962043893066">Поиск сайта, темы или RSS-ленты</translation>
 <translation id="1498364270401875204">Каналы</translation>
@@ -1973,8 +1978,10 @@ other {# источника}
 <translation id="736592699917579616">Еда</translation>
 <translation id="5104499318017527547">Юмор</translation>
 <translation id="2228584369802328636">Игры</translation>
+<translation id="1748819301509295490">Правительство</translation>
 <translation id="6941852195052765076">Здоровье</translation>
 <translation id="2233040275795129413">Стиль жизни</translation>
+<translation id="4102567721634170493">Местные новости</translation>
 <translation id="5178222043222938163">Музыка</translation>
 <translation id="1322083935398004629">Политика</translation>
 <translation id="8739620487574841501">Региональные новости</translation>
@@ -2003,6 +2010,10 @@ other {# источника}
 <translation id="7948579849190819732">Текущая вкладка</translation>
 <translation id="7056969230130642253">Вы все просмотрели</translation>
 <translation id="7292242212818928219">Есть новый контент. Перезагрузить?</translation>
+<translation id="6007028324976222777">Импортировать из OPML</translation>
+<translation id="8871004282386501355">Экспортировать в OPML</translation>
+<translation id="481478016164478903">Добавлено авторов: <ph name="PUBLISHER_COUNT"/>, прямых лент: <ph name="FEED_COUNT"/> и каналов: <ph name="CHANNEL_COUNT"/>. Пропущено уже добавленных: <ph name="SKIPPED_COUNT"/>.</translation>
+<translation id="5537748547202815718">Не удалось импортировать этот файл. Убедитесь, что это корректный файл OPML.</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">Вперед</translation>
 <translation id="1272079795634619415">Остановить</translation>
@@ -2010,6 +2021,9 @@ other {# источника}
 <translation id="7211681214230730336">Перезагрузить, очистив кеш</translation>
 <translation id="1779766957982586368">Закрыть окно</translation>
 <translation id="5210365745912300556">Закрыть вкладку</translation>
+<translation id="8852436503814917529">Переключиться на следующую вкладку</translation>
+<translation id="1543046737011894871">Переключиться на предыдущую вкладку</translation>
+<translation id="8577900867298864393">Закрыть все одинаковые вкладки</translation>
 <translation id="2291643155573394834">Следующая вкладка</translation>
 <translation id="7748528009589593815">Предыдущая вкладка</translation>
 <translation id="3738690686686515962">Выбрать вкладку 0</translation>
@@ -2027,7 +2041,6 @@ other {# источника}
 <translation id="4841735924729216702">Открыть меню окна</translation>
 <translation id="3649256019230929621">Уменьшить окно</translation>
 <translation id="906458777597946297">Увеличить окно</translation>
-<translation id="2082612610620888017">Показать все окна</translation>
 <translation id="1111843722790053332">Открыть в окне PWA</translation>
 <translation id="907981618023904259">Настройки веб-приложения</translation>
 <translation id="4138336125382947023">Информация о веб-приложении</translation>
@@ -2057,7 +2070,7 @@ other {# источника}
 <translation id="418195046117003119">Скриншот центра совместного доступа</translation>
 <translation id="4712056949543885424">Показать менеджер паролей</translation>
 <translation id="8037472847879765671">Показать способы оплаты</translation>
-<translation id="7269867954894010756">Показать адреса</translation>
+<translation id="6262574309547773475">Показать контактную информацию</translation>
 <translation id="6799213269525079335">Найти следующее совпадение</translation>
 <translation id="8666632926482119393">Вернуться к предыдущему совпадению</translation>
 <translation id="3567467864281922039">Закрыть окно поиска или прекратить загрузку</translation>
@@ -2086,7 +2099,6 @@ other {# источника}
 <translation id="7012611213801651252">Показать меню аватара</translation>
 <translation id="6263048902976129908">Открыть или закрыть инструменты разработчика</translation>
 <translation id="1386786836007298307">Показать или скрыть панель инструментов в полноэкранном режиме</translation>
-<translation id="461433814913785913">Настроить панель Touch Bar</translation>
 <translation id="4722786500079380710">Включить или отключить JavaScript-события Apple</translation>
 <translation id="5825969867518399495">Установить PWA</translation>
 <translation id="7888244262238732644">Показать страницу управления</translation>
@@ -2126,19 +2138,24 @@ other {# источника}
 <translation id="6332027154313182926">Включить или выключить Brave VPN</translation>
 <translation id="6539014233195996894">Включить или отключить звук на вкладке</translation>
 <translation id="2682865834956428001">Изменить положение боковой панели</translation>
-<translation id="6105745639559695088">Показать или скрыть боковую панель</translation>
+<translation id="7095235686444800565">Переключить текущую боковую панель</translation>
+<translation id="6330741325040551950">Переключить боковую панель закладок</translation>
+<translation id="1973174482432326058">Переключить боковую панель списка для чтения</translation>
+<translation id="14910687022901840">Переключить боковую панель плейлиста</translation>
+<translation id="3195191401552731345">Переключить боковую панель Новостей Brave</translation>
 <translation id="3488252265135539275">Показать вкладки вертикально или горизонтально</translation>
 <translation id="7134064542341959603">Вертикальные вкладки: показать или скрыть название окна</translation>
 <translation id="3067105725259639716">Настроить Brave Новости</translation>
 <translation id="6286510487460330478">Настроить сочетания клавиш</translation>
 <translation id="9214819486716388964">Показать Brave Разговоры</translation>
-<translation id="5950760360751948276">Всегда показывать панель закладок</translation>
-<translation id="2960757369920422313">Показать панель закладок на странице быстрого доступа</translation>
-<translation id="522953399371747698">Скрыть панель закладок</translation>
 <translation id="9079813619990532635">Экспортировать все закладки</translation>
 <translation id="134184943774258988">Показать или скрыть кнопку «Все закладки»</translation>
 <translation id="2158862020143233462">Включить или выключить Защиту</translation>
 <translation id="3010280727642018218">Включить или отключить JavaScript</translation>
+<translation id="8324318899000695659">Блокировать элементы</translation>
+<translation id="1431178128425877663">Скриншот выбранной области</translation>
+<translation id="1996136784280719078">Скриншот видимой области</translation>
+<translation id="8628246278890401031">Скриншот всей страницы</translation>
 <translation id="188822869499214197">Показать окно плейлиста</translation>
 <translation id="3202536111478033084">Группировать вкладки из выбранного источника</translation>
 <translation id="6002210667729577411">Открыть группу в новом окне</translation>
@@ -2181,7 +2198,18 @@ other {# источника}
 <translation id="2367972762794486313">Показать сервисы</translation>
 <translation id="3142853026316054951">Вкл/выкл режим фокусировки</translation>
 <translation id="3468387898712904997">Новый псевдоним электронной почты</translation>
+<translation id="4711475997833555304">Создайте случайный адрес электронной почты, который будет перенаправлять письма в ваш почтовый ящик.</translation>
+<translation id="5663901348199429994">Ваши псевдонимы электронной почты</translation>
 <translation id="2796584247246518451">Новый временный контейнер</translation>
+<translation id="3245820442044726291">Новая вкладка в контейнере 1</translation>
+<translation id="2334911887877544075">Новая вкладка в контейнере 2</translation>
+<translation id="1602946385055480380">Новая вкладка в контейнере 3</translation>
+<translation id="63388135083857943">Новая вкладка в контейнере 4</translation>
+<translation id="3315024844132513863">Новая вкладка в контейнере 5</translation>
+<translation id="7106865918745667398">Новая вкладка в контейнере 6</translation>
+<translation id="1013900941967500002">Новая вкладка в контейнере 7</translation>
+<translation id="6106988913692168608">Новая вкладка в контейнере 8</translation>
+<translation id="6193379559520495580">Новая вкладка в контейнере 9</translation>
 <translation id="8591883849678260674">Посмотреть оригинал</translation>
 <translation id="1969654232209826429">мин. на чтение</translation>
 <translation id="4101707289420716287">Выключить Speedreader</translation>
@@ -2240,28 +2268,28 @@ other {# источника}
 <translation id="8743383817154663379">Что-то пошло не так во время обработки вашего запроса. Пожалуйста, повторите попытку позже.</translation>
 <translation id="2712650703044366764">У этой модели неверная конечная точка. Проверьте настройки и повторите попытку.</translation>
 <translation id="7092656392206649236">Произошла ошибка при обмене данными с Лео. Пожалуйста, попробуйте ещё раз.</translation>
+<translation id="4539536233699928121">Произошла ошибка при обмене данными с NEAR. Пожалуйста, попробуйте ещё раз.</translation>
 <translation id="3552709750512842961">Код статуса: <ph name="STATUS_CODE"/>, код ошибки: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">Код статуса: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">Код статуса: <ph name="STATUS_CODE"/>, внутренний код статуса: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">Превышен лимит запросов по премиум-подписке. Повторите попытку позже.</translation>
+<translation id="6873128487002733717">Вы достигли премиум-лимита для этой модели. Выберите другую модель или повторите попытку позже.</translation>
+<translation id="2688661132468689309">Вы достигли премиум-лимита для этой модели. Он сбросится через <ph name="RESET_DURATION"/> (в <ph name="RESET_TIME"/>). Выберите другую модель или повторите попытку позже.</translation>
 <translation id="3683964919745779766">Вы достигли лимита тарифов для этой модели или у вас закончились кредиты. Пожалуйста, повторите попытку позже.</translation>
 <translation id="7692501701960747469">Ключ API, настроенный для этой модели, недействителен. Пожалуйста, проверьте свою конфигурацию и попробуйте еще раз.</translation>
 <translation id="7905602379229309187">Конечная точка в настоящее время перегружена. Пожалуйста, повторите попытку позже.</translation>
 <translation id="8151638057146502721">Настроить</translation>
 <translation id="999273441077650169">Модель меняется динамически, чтобы использовать лучшую для задачи.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">Привет, я Лео. Я - полностью хостируемый ИИ-ассистент от Brave. Я работаю на основе Llama 3.1 8B, модели, созданной Meta для высокой производительности и широкого спектра применений. Llama размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на базе Qwen VL 30B, модели, созданной Alibaba Cloud для высокой производительности и широкого спектра применений. Qwen размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на основе GLM-5, модели, созданной Zhipu AI для высокой производительности и широкого спектра применений. GLM-5 размещается в NEAR на их собственной проверяемо частной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">Привет, я Лео. Я — ИИ-ассистент от Brave. Я работаю на основе GLM-5.1, модели, созданной Zhipu AI для высокой производительности и широкого спектра применений. GLM-5.1 размещается в NEAR на их собственной проверяемо частной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">Привет, я Лео. Я — ИИ-ассистент от Brave. Я работаю на базе Qwen 3.6 35B, модели, созданной Alibaba Cloud для высокой производительности и широкого спектра применений. Qwen размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">Привет, я Лео. Я — ИИ-ассистент от Brave. Я работаю на основе GLM-5.3 Flash, модели, созданной Zhipu AI для высокой производительности и широкого спектра применений. GLM-5.3 Flash размещается в NEAR на их собственной проверяемо частной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">Привет, я Лео. Я ИИ-помощник от Brave. Я работаю на базе Claude Instant — модели, созданной компанией Anthropic для обработки текста и диалогов. Claude Instant размещён на защищённой инфраструктуре Brave.<ph name="LINK_BEFORE"/>Подробнее<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">Привет, я Лео. Я использую прокси-сервер от Brave и работаю на Claude Haiku, модели, созданной Anthropic для решения задач, связанных с общением и обработкой текста. Claude Haiku размещается на хостинге Brave в рамках нашей собственной безопасной инфраструктуры.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">Привет, я Лео. Я использую прокси-сервер от Brave и работаю на Claude Sonnet, модели, созданной Anthropic для решения задач, связанных с общением и обработкой текста. Claude Sonnet размещается на хостинге Brave в рамках нашей собственной безопасной инфраструктуры.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на основе Llama 4 Maverick, модели, созданной Meta для высокой производительности и широкого спектра применений. Llama 4 Maverick размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на основе GPT OSS 20B, модели, созданной OpenAI для высокой производительности и широкого спектра применений. GPT OSS 20B размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на основе GPT OSS 120B, модели, созданной OpenAI для высокой производительности и широкого спектра применений. GPT OSS 120B размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на основе Mistral Large, модели, созданной Mistral для высокой производительности и широкого спектра применений. Mistral Large размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на базе Qwen 3 235B, модели, созданной Alibaba Cloud для высокой производительности и широкого спектра применений. Qwen 3 235B размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на основе Deepseek V3.2, модели, созданной Deepseek для высокой производительности и широкого спектра применений. Deepseek V3.2 размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на базе Qwen 3 Coder 480B, модели, созданной Alibaba Cloud для высокой производительности и широкого спектра применений. Qwen 3 Coder 480B размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">Привет, я Лео. Я — ИИ-ассистент от Brave. Я работаю на основе Grok 4.7, передовой модели рассуждений от xAI на Amazon Bedrock. Grok 4.7 обслуживается через защищённую инфраструктуру AWS от Brave.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">Привет, я Лео. Я — ИИ-ассистент от Brave. Я работаю на основе GPT Luna, быстрой модели OpenAI с низкой задержкой на Amazon Bedrock. GPT Luna обслуживается через защищённую инфраструктуру AWS от Brave.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">Привет, я Лео. Я — ИИ-ассистент от Brave. Я работаю на основе GPT 5.6 Terra, сбалансированной производственной модели OpenAI на Amazon Bedrock Mantle. GPT 5.6 Terra обслуживается через защищённую инфраструктуру AWS от Brave.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Привет, я Лео. Я использую прокси-сервер от Brave и работаю на Claude Haiku, модели, созданной Anthropic для решения задач, связанных с общением и обработкой текста. Claude Haiku размещается на хостинге Brave в рамках нашей собственной безопасной инфраструктуры.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">Привет, я Лео. Я — ИИ-ассистент от Brave. Я работаю на основе Qwen 3.8 Flash Next, модели, созданной Alibaba Cloud для высокой производительности и широкого спектра применений. Qwen 3.8 Flash Next размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Привет, я Лео. Я — ИИ-ассистент от Brave. Я работаю на основе GLM 5.3, модели, созданной Z.ai для высокой производительности и широкого спектра применений. GLM 5.3 размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Привет, я Лео. Я использую прокси-сервер от Brave и работаю на Claude Opus, модели, созданной Anthropic для решения задач, связанных с общением и обработкой текста. Claude Opus размещается на хостинге Brave в рамках нашей собственной безопасной инфраструктуры.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на основе GLM-4-7-Flash, модели, созданной Zhipu AI для высокой производительности и широкого спектра применений. GLM-4-7-Flash размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Привет, я Лео. Я — полностью хостируемый ИИ-ассистент от Brave. Я работаю на основе Kimi K2.5, модели, созданной Moonshot AI для высокой производительности и широкого спектра применений. Kimi K2.5 размещается на хостинге Brave в нашей собственной защищённой инфраструктуре.<ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
@@ -2272,7 +2300,6 @@ other {# источника}
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">Рекомендуемые модели</translation>
 <translation id="6568044140836233369">Показывать все модели</translation>
-<translation id="6187065185557150870">Чат</translation>
 <translation id="4685048769603134644">Открыть страницу целиком</translation>
 <translation id="2961040541145689181">Новый чат</translation>
 <translation id="7557539689487606886">Премиум-подписка</translation>
@@ -2284,20 +2311,15 @@ other {# источника}
 <translation id="5543505256451301851">Попробовать бесплатно 7 дней</translation>
 <translation id="849535826888024304">Превышен лимит запросов</translation>
 <translation id="2252128900328632803">Превышен лимит запросов к Leo. Чтобы его увеличить, оформите премиум-подписку или повторите попытку позже.</translation>
-<translation id="4173478269537830374">Попробуйте разные ИИ-модели</translation>
-<translation id="3245401959451976966">Раскройте свой творческий потенциал</translation>
-<translation id="4165928407303989823">Будьте в теме</translation>
-<translation id="2389665228467129817">Оставайтесь в чате дольше</translation>
+<translation id="8746303650199962589">Получите доступ к передовым LLM от Anthropic, OpenAI, DeepSeek и других</translation>
+<translation id="4366237751405135351">Найдите модели для конкретных задач: программирование, создание контента и не только</translation>
+<translation id="7494418589245805538">Увеличьте лимиты количества запросов для ваших бесед</translation>
 <translation id="8556044455877152001"><ph name="PRICE_VALUE"/> $ в месяц</translation>
 <translation id="9031958221569934724">USD $ <ph name="PRICE_VALUE"/> /год</translation>
-<translation id="1028627582482425924">Годовая</translation>
-<translation id="36366199652730057">Лучшие цены</translation>
+<translation id="4955814292505481804">Ежегодно</translation>
+<translation id="7724435637185902140">Экономия ~17%</translation>
 <translation id="5151923271944811339">Переключиться на бесплатную модель</translation>
 <translation id="5474757891469990756">Раскройте полный потенциал Leo с премиум-подпиской:</translation>
-<translation id="3453542753968940696">Приоритетный доступ к мощным моделям с разными навыками</translation>
-<translation id="5031778211368112461">Получите доступ к моделям, которые лучше подходят для творческих задач и создания контента.</translation>
-<translation id="298783097210745222">Получайте более точные ответы для конкретизированных бесед.</translation>
-<translation id="4314705522985583059">Увеличьте лимиты количества запросов для более долгих бесед.</translation>
 <translation id="1068954060985569277">Срок действия сеанса в Brave истек. Чтобы получить доступ к премиум-функциям, обновите страницу аккаунта.</translation>
 <translation id="94736968936709953">Отзыв отправлен</translation>
 <translation id="9109355817507033196">Вам не понравился ответ</translation>
@@ -2313,6 +2335,10 @@ other {# источника}
 <translation id="3027575440738035995">Leo Premium позволяет использовать расширенный набор языковых моделей и получать еще более детальные ответы. <ph name="LINK_BEFORE"/>Подробнее…<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">Delete</translation>
 <translation id="6574153208133461043">Вы уверены, что хотите удалить этот диалог? Это действие не может быть отменено.</translation>
+<translation id="1020105790073039189">Переключиться на модель, которая может читать изображения?</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> не может читать изображения, а вашим вложениям требуется обработка изображений. Чтобы отправить их, переключите этот разговор на <ph name="VISION_MODEL"/>. Она получит весь разговор, включая предыдущие сообщения. Вы также можете отменить и выбрать другую модель, которая может читать изображения. Если вы отправите без изображений, Лео не увидит вложения.</translation>
+<translation id="830353068401992697">Переключить и отправить</translation>
+<translation id="369110003363071587">Отправить без изображений</translation>
 <translation id="7488762544858401571">Отредактировано</translation>
 <translation id="5604254791550001355">Редактировать запрос</translation>
 <translation id="8115786586976830777">Скопировать запрос</translation>
@@ -2347,6 +2373,17 @@ other {# источника}
 <translation id="8742658901413346500">Вы отправили чат-боту Leo много сообщений. Скоро он начнет забывать начало диалога. Чтобы ИИ-помощник помнил больше, оформите премиум-подписку. Также можно начать новый диалог, очистив историю чата.</translation>
 <translation id="6495402307502950726">Удалить переписку</translation>
 <translation id="903201991022343217">Начать новую переписку</translation>
+<translation id="8742207701089910775">Поделиться этой беседой</translation>
+<translation id="4014016095804982975">Ваша беседа будет загружена в зашифрованном виде, и её можно расшифровать только с помощью сгенерированной ссылки. Brave не сможет просматривать вашу беседу. Только вы и люди, с которыми вы поделитесь этой ссылкой, смогут расшифровать вашу общую беседу. Все общие беседы истекут через 7 дней.</translation>
+<translation id="2796028253343262770">Вы можете <ph name="LINK_BEFORE"/>управлять своими доступами<ph name="LINK_AFTER"/>, чтобы находить или удалять их в любое время.</translation>
+<translation id="1390174375123434798">Сгенерировать ссылку</translation>
+<translation id="8904787158537906492">Ссылка скопирована в буфер обмена</translation>
+<translation id="8271640637943225289">Управление общими беседами</translation>
+<translation id="8560840376878438871">Любой, у кого есть ссылка, может просматривать эти беседы, пока не истечет их срок действия. Удалите общую беседу, чтобы прекратить работу ее ссылки.</translation>
+<translation id="4502471087710059721">Вы не поделились ни одной беседой.</translation>
+<translation id="6181755214951367004">Удалить общую беседу</translation>
+<translation id="3987993985790029246">Скопировать ссылку</translation>
+<translation id="5621789433179102273">Не удалось удалить общую беседу. Проверьте подключение и повторите попытку.</translation>
 <translation id="8171760814579050200">Переименовать переписку</translation>
 <translation id="402386227879573975">Скопировать всю беседу</translation>
 <translation id="5397794290049113714">Вы</translation>
@@ -2355,9 +2392,6 @@ other {# источника}
 <translation id="4198859185714743678">Рассуждения завершены</translation>
 <translation id="6140948187512243695">Показать детали</translation>
 <translation id="4881695831933465202">Открыть</translation>
-<translation id="1625889395409731085">Открыть внешнюю ссылку?</translation>
-<translation id="4211063437291114749">Leo AI хочет открыть веб-сайт в новой вкладке. Вы хотите продолжить?</translation>
-<translation id="5526001300821542157">Открывайте ссылки, не спрашивая меня снова</translation>
 <translation id="1243966363662220847">Обратная связь</translation>
 <translation id="7417895556119762861">Если вы поставите лайк или дислайк под ответом, вы отправите данные о рейтинге, разговоре, модели, языке, версии и премиум-статусе в Brave, чтобы улучшить Leo. <ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">Отправить сообщение Leo</translation>
@@ -2371,6 +2405,8 @@ other {# источника}
 <translation id="4370698775470316661">Вы превысили лимит сообщений, поэтому не можете продолжить диалог. Чтобы помощник Leo поддерживал более длинные беседы, не упуская информацию, используйте другую модель.</translation>
 <translation id="4744144453035015075">Поиск в интернете</translation>
 <translation id="8548351747582087191">Поиск в интернете по запросу <ph name="SEARCH_TERMS"/>.</translation>
+<translation id="4395536726196773278">Поиск по вашим открытым вкладкам по запросу «<ph name="QUERY"/>»…</translation>
+<translation id="4724926708866789382">Ни одна из открытых вкладок не соответствует «<ph name="QUERY"/>».</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/> more…</translation>
 <translation id="8103700533980268469">Закрыть это уведомление</translation>
 <translation id="3417835166382867856">Поиск по вкладкам</translation>
@@ -2390,13 +2426,13 @@ other {# источника}
 <translation id="7821251979960635244">История разговоров появится здесь после начала разговора.</translation>
 <translation id="887511360213807449">История отключена</translation>
 <translation id="5380979378058584412">Чтобы просмотреть Ваши предыдущие разговоры с Лео, Вам нужно включить историю разговоров.</translation>
-<translation id="7348809809749151120">Быстро • Поиск</translation>
 <translation id="3185367320601718531">Общение и генерирование текстов</translation>
-<translation id="2793458212460902934">Быстро • Поиск • Инструменты</translation>
 <translation id="8506027496671575183">Поиск • Видение • Инструменты</translation>
 <translation id="3184606955650139158">Быстро • Поиск • Видение</translation>
 <translation id="7465032796278724624">Конфиденциальность подтверждена с помощью NEAR AI TEE</translation>
 <translation id="8782867266498869301">Модель меняется динамически, чтобы использовать наилучший вариант для выполнения задачи</translation>
+<translation id="7348809809749151120">Быстро • Поиск</translation>
+<translation id="7711013627639951065">Быстрый • Поиск • Видение • Инструменты</translation>
 <translation id="3213834013136637671">Поиск • Видение</translation>
 <translation id="5276681919620506371">Поиск • Инструменты</translation>
 <translation id="7434375176361995333">Резюме • Быстро</translation>
@@ -2415,6 +2451,14 @@ other {# источника}
 <translation id="9051226419897869406">Общайтесь с Brave Leo в приватном чате</translation>
 <translation id="2414904697165579184">Формируйте ответы на основе содержимого вкладки (вкладок)</translation>
 <translation id="8258324391302611485">Содержимое этой страницы будет отправлено Leo вместе с вашими сообщениями.</translation>
+<translation id="443008484043213881">Инструменты</translation>
+<translation id="4343623396828510727">Эти сайты предоставляют инструменты, которые Лео может использовать для отправки и получения данных с этого сайта. Не прикрепляйте и не одобряйте эти инструменты, если в этом диалоге содержатся данные, которые вы не хотите показывать этому сайту.</translation>
+<translation id="5021823940147712387">Удалить инструменты</translation>
+<translation id="8712279871321308580">Доступные инструменты сайта</translation>
+<translation id="3690996226559605619">Доступные инструменты (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">Разрешить для этого сеанса</translation>
+<translation id="6240821072888636753">Спрашивать каждый раз</translation>
+<translation id="4290920330097335010">Никогда не разрешать</translation>
 <translation id="318819763888864209">Все подписки продлеваются автоматически, но их можно отменить в любой момент до даты продления.</translation>
 <translation id="5091223967610958">Чтобы помочь нам улучшить Leo, поделитесь именем хоста текущей страницы, например <ph name="HOST_NAME"/>.</translation>
 <translation id="8732450785281947197">Инструменты Leo</translation>
@@ -2446,10 +2490,16 @@ other {# источника}
 <translation id="9088751620363630236">Сделайте снимок...</translation>
 <translation id="4250229828105606438">Скриншот</translation>
 <translation id="7949596341600215809">Полный скриншот страницы</translation>
+<translation id="3024277805447899099">Предпросмотр изображения</translation>
+<translation id="6671495933530132209">Скопировать изображение</translation>
+<translation id="6864459304226931083">Скачать изображение</translation>
+<translation id="6323406350879995440">Открыть во вкладке</translation>
+<translation id="7937103756031239024">Скачать все файлы</translation>
 <translation id="6332876390231524389">Текущее содержание вкладки</translation>
 <translation id="6397861830483632092">Открытые вкладки…</translation>
 <translation id="802080272588201037">Закладки…</translation>
 <translation id="2716127283451902393">История…</translation>
+<translation id="8888171900079152025">Папка рабочей области</translation>
 <translation id="49269513399674318">Использовать микрофон</translation>
 <translation id="3895031624234442305">Пользовательские модели</translation>
 <translation id="4572010449071015143">Новый чат</translation>
@@ -2457,6 +2507,13 @@ other {# источника}
 <translation id="6287023598025162715">Новая переписка</translation>
 <translation id="7230502562132448519">Фильтровать переписку</translation>
 <translation id="821070843380699990">Попробуйте другой запрос</translation>
+<translation id="241415280196701326">Недавние рабочие области</translation>
+<translation id="5388053981690151266">Новый разговор в этой рабочей области</translation>
+<translation id="8859000010726406494">Генерация ответа</translation>
+<translation id="9092594036947304891">Ответ готов</translation>
+<translation id="6099995078885859116">Ожидается ваше подтверждение</translation>
+<translation id="408134486121818409">ИИ-помощник Лео - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Ваш ответ готов</translation>
 <translation id="7097822247923237815">Временный чат</translation>
 <translation id="7481750859362986254">Этот чат не будет сохранен в вашей истории и не будет использовать какие-либо настройки или воспоминания Лео.</translation>
 <translation id="4238305333951712482">Память обновлена: <ph name="MEMORY_CONTENT"/></translation>
@@ -2481,10 +2538,16 @@ other {# источника}
 <translation id="8266605059880650542">Запишите некоторую информацию о странице на будущее</translation>
 <translation id="5103625298494362646">Режим ИИ-поиска работает с моделями, поддерживающими инструменты. Несовместимые модели скрыты из этого списка.</translation>
 <translation id="3397808797783614750">Автоматический просмотр веб-страниц с помощью ИИ может привести к нежелательным последствиям для вашей конфиденциальности, финансов и онлайн-общения. <ph name="LINK_BEFORE"/>Узнать больше<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">AI-браузинг Лео</translation>
 <translation id="4522025297473237294">Предупреждение безопасности</translation>
+<translation id="717245811623757038">Запрос разрешения для инструмента</translation>
 <translation id="6077070599873946984">Искусственному интеллекту Brave требуется ваше разрешение на: <ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI хочет выполнить **<ph name="TOOL_NAME"/>** на **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Операция была определена как потенциально несоответствующая вашему запросу:</translation>
+<translation id="5137568953923142260">Разрешить один раз</translation>
 <translation id="3927932062596804919">Отклонить</translation>
+<translation id="4191349941249805855">Показать аргументы инструмента</translation>
+<translation id="7237059533128264835">Скрыть аргументы инструмента</translation>
 <translation id="4569155249847375786">Подтверждённая</translation>
 <translation id="8200772114523450471">Продолжить</translation>
 <translation id="7607002721634913082">Пауза</translation>
@@ -2493,10 +2556,16 @@ other {# источника}
 <translation id="7918928051723770926">Задача выполнена</translation>
 <translation id="2113810663179257944">Выполнение кода</translation>
 <translation id="4838375634693651776">Выполнение кода в песочнице для помощи в вашем запросе</translation>
+<translation id="6990975553143971265">Поиск по истории браузера по запросу «<ph name="QUERY"/>»</translation>
+<translation id="8302511726757276645">Поиск по истории браузера</translation>
+<translation id="6727762439034900202">Создание рабочей области</translation>
+<translation id="261799307673205052">Рабочая область</translation>
+<translation id="8410699755320690690">Brave AI хочет выполнить поиск по вашей истории просмотров. Поиск выполняется локально на вашем устройстве, поэтому ваша полная история никуда не отправляется. В рамках этого диалога в Brave AI будут отправлены только заголовки, URL-адреса и проиндексированные текстовые фрагменты совпавших страниц.</translation>
 <translation id="4379566111233326721">Код:</translation>
 <translation id="3542130965673205258">Выход:</translation>
 <translation id="6911817209337314910">Генерируем варианты для вашего выбора</translation>
 <translation id="5382076391290708074">Перемещение вкладок</translation>
+<translation id="8717463977094156527">Разрешение этого отправит **URL** и **заголовок** всех ваших вкладок и групп вкладок в Brave AI, а также **короткие фрагменты текста страниц** в ваших вкладках, где они доступны из вашего индекса семантического поиска по истории, и позволит Brave AI перемещать ваши вкладки. Это разрешение применяется только к этому разговору.</translation>
 <translation id="3862123464576147769">Разрешение этого отправит <ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/> и <ph name="TITLE_FORMAT_START"/>название<ph name="TITLE_FORMAT_END"/> всех ваших вкладок и групп вкладок в Brave AI и позволит Brave AI перемещать их. Это разрешение применяется только к этой переписке.</translation>
 <translation id="396165714586708444">Глубокий анализ</translation>
 <translation id="577747221882855891">Поиск: "<ph name="QUERY"/>"</translation>
@@ -2521,10 +2590,10 @@ other {# источника}
 <translation id="3486480638399578250">Сохраните ваш личный адрес электронной почты в секрете</translation>
 <translation id="7765422154906712751">Создайте уникальные, случайные адреса, которые перенаправляются на ваш Brave аккаунт электронной почты и могут быть удалены в любое время. Защитите ваш реальный адрес от раскрытия или использования рекламодателями.</translation>
 <translation id="71316462802471551">Псевдонимы электронной почты</translation>
+<translation id="7901376755618482277">Показывать подсказку «Новый псевдоним» в полях электронной почты</translation>
 <translation id="6002159997868894136">Нажмите, чтобы скопировать псевдоним</translation>
 <translation id="8105770564756958406">Используется <ph name="DOMAINS"/></translation>
-<translation id="5006956315579221642">Создайте до 5 бесплатных псевдонимов электронной почты, чтобы защитить свой настоящий адрес электронной почты.</translation>
-<translation id="5663901348199429994">Ваши псевдонимы электронной почты</translation>
+<translation id="6776324888261353420">Создайте до <ph name="MAX_ALIASES"/> бесплатных псевдонимов электронной почты, чтобы защитить свой настоящий адрес электронной почты.</translation>
 <translation id="9046133327037621173">Новый псевдоним электронной почты</translation>
 <translation id="3768606658230902536">Создайте случайный адрес электронной почты, который будет пересылать письма в ваш почтовый ящик, скрывая при этом ваш личный адрес.</translation>
 <translation id="4452721050684632493">Достигнут лимит псевдонимов</translation>
@@ -2566,6 +2635,10 @@ other {# источника}
 <translation id="367191282389216837">Неверный ответ от службы Email Aliases</translation>
 <translation id="7203490731644771170">Ошибка службы псевдонимов электронной почты: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">Ошибка: Псевдоним недоступен</translation>
+<translation id="1706715315466634757">Псевдонимы электронной почты</translation>
+<translation id="7087933122203937032">Создайте уникальные, случайные адреса, которые перенаправляются на ваш адрес электронной почты аккаунта Brave и могут быть удалены в любое время. Защитите ваш реальный адрес от раскрытия или использования рекламодателями.</translation>
+<translation id="8057865981284642090">Чтобы использовать псевдонимы электронной почты, вам необходимо войти в свой аккаунт Brave. Начните, нажав кнопку ниже.</translation>
+<translation id="3000160751117721864">Что такое спонсорские сайты?</translation>
 <translation id="8370801182970639038">Автоматически (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Включенные поисковые системы</translation>
 <translation id="8285901519864208412">Скрыть карту вознаграждений</translation>
@@ -2581,20 +2654,26 @@ other {# источника}
 <translation id="9173319813356700250">НОВОСТИ</translation>
 <translation id="6543799171249004861">Фото <ph name="AUTHOR"/></translation>
 <translation id="2361906291514218784">ИИ-помощник Leo</translation>
+<translation id="7978582287767542276">Удалить рекламу на странице новой вкладки</translation>
 <translation id="466214682712474574">Чтобы проверить баланс, войдите в аккаунт <ph name="PROVIDER"/></translation>
 <translation id="8332875111286275890">Чтобы посмотреть баланс, войдите в аккаунт.</translation>
 <translation id="5430001801813715388">НАГРАДЫ</translation>
 <translation id="988042349921505128">Поиск и ИИ</translation>
 <translation id="2430295257226173518">Спросите о чем угодно, найдите что угодно…</translation>
-<translation id="167018310108390163">Настроить новую вкладку</translation>
+<translation id="4391352555758073798">Показывать фоновые изображения</translation>
 <translation id="3500134717967948757">Показывать виджет Leo AI в новых вкладках</translation>
 <translation id="6851426306697017546">Показать часы</translation>
 <translation id="4844370919312937270">Показывать виджет поиска в новых вкладках</translation>
-<translation id="7328310113820087094">С <ph name="LINK_BEGIN"/>Вознаграждения Brave<ph name="LINK_END"/>, вы можете зарабатывать, просматривая рекламу на странице новой вкладки.</translation>
-<translation id="4100520468072294616">Показывать рекламу на странице новой вкладки</translation>
+<translation id="5088374130885640159">С <ph name="REWARDS_LINK_BEGIN"/>Награды Brave<ph name="REWARDS_LINK_END"/> вы можете зарабатывать, просматривая рекламу на странице новой вкладки. <ph name="LEARN_MORE_LINK_BEGIN"/>Подробнее<ph name="LEARN_MORE_LINK_END"/>.</translation>
+<translation id="7020410251711260841">Показывать спонсорскую рекламу</translation>
+<translation id="4983925687993168579">Статистика</translation>
 <translation id="5009354496127441090">Показать топ-сайты</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">Реклама на странице новой вкладки помогает сохранять Brave бесплатным. Если вы используете <ph name="SITE_NAME"/>, вы поддерживаете миссию Brave. Отключить ее можно в любое время. <ph name="LINK_BEGIN"/>Подробнее<ph name="LINK_END"/>.</translation>
+<translation id="5810241219736298115">Реклама на странице новой вкладки помогает сохранять Brave бесплатным. Если вы используете ее, вы поддерживаете миссию Brave. <ph name="LINK_BEGIN"/>Подробнее<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">СТАТИСТИКА</translation>
+<translation id="1368293912421988271">Спонсируется</translation>
+<translation id="149263073689134304">Помогите поддержать миссию Brave по созданию независимого, ориентированного на пользователя интернета с помощью спонсируемой рекламы. Мы измеряем эффективность рекламы конфиденциально, не идентифицируя вас. <ph name="LINK_BEGIN"/>Подробнее/Варианты отказа<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Зашифрованные видео звонки с помощью Brave Talk</translation>
 <translation id="2671474274417808910">Звонки, ориентированные на конфиденциальность</translation>
 <translation id="2100665198270190500">РАЗГОВОР</translation>
@@ -2611,6 +2690,7 @@ other {# источника}
 <translation id="8814357473522731680">Технологии</translation>
 <translation id="7143207342074048698">Подключение</translation>
 <translation id="1202549130170287307">Отключение…</translation>
+<translation id="4989542687859782284">Недоступно</translation>
 <translation id="8941703009412168350">BRAVE VPN</translation>
 <translation id="6303294677342628402">Защита</translation>
 <translation id="8458987127502506209">Включить Защиту Brave</translation>
@@ -2644,9 +2724,9 @@ other {# источника}
 <translation id="9204041448536398473">Глобальные настройки Защиты</translation>
 <translation id="2108334320919763866">Глобальные настройки по умолчанию</translation>
 <translation id="1896472873031845605">Глобальные параметры</translation>
-<translation id="8324318899000695659">Блокировать элементы</translation>
 <translation id="7205939464631857223">Удалить все заблокированные элементы</translation>
 <translation id="3440043456924990296">Настройки, которыми управляет организация</translation>
+<translation id="5039804452771397117">Разрешить</translation>
 <translation id="7053983685419859001">Блокировать</translation>
 <translation id="5716230673298034837">Разрешить все</translation>
 <translation id="5279600392753459966">Заблокировать все</translation>
@@ -2703,6 +2783,21 @@ other {# источника}
 <translation id="7586067492365979844">Защита Brave переехала в новое место и получила новый дизайн. Теперь она интегрирована с информацией о сайте для единого интерфейса.</translation>
 <translation id="9114542678887529043">Защита Brave переехала в новое место и получила новый дизайн. Получите доступ, нажав на значок сайта в адресной строке.</translation>
 <translation id="4242533952199664413">Открыть настройки</translation>
+<translation id="3616113530831147358">Аудио</translation>
+<translation id="7972837668077967426">Canvas</translation>
+<translation id="2182250753201267390">Память устройства</translation>
+<translation id="1217374757325197995">Пул источников событий</translation>
+<translation id="1823768272150895732">Шрифт</translation>
+<translation id="436315497893815819">Аппаратный параллелизм</translation>
+<translation id="7846634333498149051">Клавиатура</translation>
+<translation id="5302048478445481009">Язык</translation>
+<translation id="7986250835989845763">Мультимедийные устройства</translation>
+<translation id="4267171000817377500">Плагины</translation>
+<translation id="3441653493275994384">Экран</translation>
+<translation id="1772612984983840854">Синтез речи</translation>
+<translation id="1167475333911019229">Серийный номер USB-устройства</translation>
+<translation id="6897140037006041989">User Agent</translation>
+<translation id="6433005682384591812">Пул веб-сокетов</translation>
 <translation id="6294662480095808915">Конфиденциальность по умолчанию</translation>
 <translation id="4366423156486478559">Brave защищает вас во время каждого перехода по ссылке. Сделайте Brave браузером по умолчанию и наслаждайтесь конфиденциальностью в интернете.</translation>
 <translation id="3830912418080848377">Настройки импорта</translation>
@@ -2731,38 +2826,87 @@ other {# источника}
 <translation id="6764845498618413165">Подробнее…</translation>
 <translation id="7818938154803162778">Хорошо, разрешить</translation>
 <translation id="7207456302801184289">Добро пожаловать в Brave!</translation>
+<translation id="5341040774109629148">Приготовьтесь к лучшему опыту просмотра</translation>
+<translation id="6124979241984215095">Пользуйтесь интернетом, не будучи под наблюдением. Brave автоматически защищает вас от трекеров, рекламы и цифровых отпечатков.</translation>
+<translation id="8722651357687610395">Установить Brave по умолчанию</translation>
+<translation id="6385063238068436833">Начать с нуля</translation>
+<translation id="2601678491007820794">Импортируйте всё из вашего старого браузера и сделайте переход бесшовным.</translation>
+<translation id="5291297136536006359">Вы также можете сделать это позже в настройках Brave.</translation>
+<translation id="701087249209337256">Возьмите с собой контент из старого браузера</translation>
+<translation id="142389341645668510">Настроить Brave</translation>
+<translation id="112005628409144325">Персонализируйте работу в браузере с помощью предпочитаемых вами макета вкладок и цветовых режимов.</translation>
+<translation id="4428982101636000516">Ввести запрос в Brave или URL</translation>
+<translation id="7376367936988732808">Макет вкладок</translation>
+<translation id="4734965478015604180">Горизонтальный</translation>
+<translation id="490375751687810070">Вертикальный</translation>
+<translation id="6278428485366576908">Тема</translation>
+<translation id="6965978654500191972">Устройство</translation>
+<translation id="1807246157184219062">Светлая</translation>
+<translation id="2414886740292270097">Темная</translation>
+<translation id="1297301331745007533">Серый (по умолчанию)</translation>
+<translation id="7463724872882590240">Выберите ваш предыдущий браузер</translation>
+<translation id="6091623542030502746">Что вы хотите импортировать?</translation>
+<translation id="4740018245743691625">Результаты импорта</translation>
+<translation id="5418312173593538711">Импорт вашего контента</translation>
+<translation id="6865313869410766144">Данные автозаполнения форм</translation>
+<translation id="6786747875388722282">Расширения</translation>
+<translation id="5869522115854928033">Сохранённые пароли</translation>
+<translation id="4692623383562244444">Поисковые системы</translation>
+<translation id="4820229477869533192">Выберите функции, которые вы хотите отображать по умолчанию на главной панели инструментов. Вы всегда можете показать или скрыть их позже в настройках.</translation>
+<translation id="3723975047960999626">Умный ИИ-помощник, встроенный прямо в браузер. Задавайте вопросы, обобщайте страницы, создавайте новый контент и многое другое.</translation>
+<translation id="108658397513441308">Кошелек Web3</translation>
+<translation id="277626258870089521">Безопасный встроенный крипто-кошелек, который расширяет возможности вашего браузера для Web3.</translation>
+<translation id="9019025288391074918">Поддерживайте авторов контента и зарабатывайте токены за рекламу, которую вы видите в Brave.</translation>
+<translation id="3163354572023395604">Скрывайте свой IP-адрес, маскируйте местоположение и получайте доступ к любимому контенту в любом месте.</translation>
+<translation id="5561552922279152819">Создавайте лучший интернет вместе с нами</translation>
+<translation id="2888496576732880897">Улучшить поиск Brave</translation>
+<translation id="3929158593488526786">Присоединяйтесь к Web Discovery Project, чтобы помочь расширить индекс и улучшить результаты поиска.</translation>
+<translation id="3772776117136934611">Помогите нам сделать браузер лучше</translation>
+<translation id="9171227192121024771">Делитесь конфиденциальными и анонимными данными о том, какие функции популярны среди пользователей Brave</translation>
+<translation id="5298784657468199167">Отправить отчеты о сбоях</translation>
+<translation id="6718362830686703942">Отправлять отчеты для диагностики, когда происходит сбой или зависание.</translation>
+<translation id="8012286900922253352">Помогите Brave стать лучше и создавать более качественные продукты, включив эти приватные метрики.</translation>
+<translation id="6058364846991826201">Вы можете в любое время изменить эти настройки в Brave по адресу <ph name="SETTINGS_LINK"/>. Ознакомьтесь с нашей полной <ph name="PRIVACY_POLICY_LINK_BEGIN"/>Политикой конфиденциальности<ph name="PRIVACY_POLICY_LINK_END"/>.</translation>
+<translation id="6871397658902960384">Начать просмотр</translation>
 <translation id="4988030440045495002">Ультра-тёмная тема</translation>
 <translation id="2422927186524098759">Боковая панель</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">Панель инструментов</translation>
 <translation id="6225572914528673855">Адресная строка</translation>
 <translation id="6821966107067356137">Добавить RSS-ленту</translation>
 <translation id="2478076885740497414">Установить приложение</translation>
 <translation id="8293206222192510085">Добавление закладки</translation>
-<translation id="1010029336854254368">Меню общего доступа</translation>
 <translation id="7758460733045216901">Панель закладок</translation>
+<translation id="9124418807119853058">Кнопка переключения вертикальных вкладок</translation>
 <translation id="958268166261124668">Brave VPN: подключено</translation>
 <translation id="6021669293402055982">Brave VPN: отключено</translation>
 <translation id="3541307549916475335">Интерфейс панели управления Brave VPN</translation>
 <translation id="2325196879156848326">Ошибка соединения.</translation>
+<translation id="6246488334766115273">Соединение недоступно</translation>
 <translation id="745054660363064771">Не удается подключиться к серверу</translation>
 <translation id="3936826714240735937">Выбрать другой сервер</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> не удалось подключиться к серверу <ph name="REGION_NAME"/>. Повторите попытку или выберите другую страну.</translation>
-<translation id="5753795690521538679">Начать 7-дневный бесплатный пробный период</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> недоступен. Если проблема сохраняется, переустановите Brave или обратитесь в нашу службу технической поддержки.</translation>
+<translation id="1776533911621317363">Начать 7-дневный бесплатный пробный период</translation>
 <translation id="3357036723290257445">Уже есть Brave VPN?</translation>
 <translation id="8652175077544655965">Закрыть настройки</translation>
 <translation id="5908163815855240493">На главную</translation>
 <translation id="7805768142964895445">Статус</translation>
 <translation id="5747552184818312860">Срок действия</translation>
 <translation id="8421945428836418371">Переподключаться автоматически</translation>
+<translation id="803155888130637182">Разрешить трафик локальной сети</translation>
+<translation id="312469806219696524">Позволяет получать доступ к устройствам в домашней или офисной сети, например к принтерам или общим папкам.</translation>
 <translation id="1775187768313123375">Умная маршрутизация прокси-сервера</translation>
 <translation id="1729266073247927443">Умная маршрутизация прокси доступна</translation>
 <translation id="8416695199565594645">Обеспечивает маршрутизацию трафика через специальные прокси-серверы, чтобы предоставить доступ к обычно ограниченному контенту/сайтам или сторонним сервисам.</translation>
 <translation id="434523916398030617">Связаться с технической поддержкой</translation>
 <translation id="1116694919640316211">О нас</translation>
-<translation id="2044418816479192294">Сотни серверов по всему миру</translation>
-<translation id="7410504850864021600">Фантастическая скорость соединения</translation>
-<translation id="2422309687188612485">До 10 устройств в одном тарифе</translation>
+<translation id="8998067240267949220">Доступ к любимому контенту без ограничений</translation>
+<translation id="8666111144393179185">Сотни серверов по всему миру</translation>
+<translation id="8881997962573369342">Легко скрывайте свой IP-адрес и меняйте местоположение</translation>
+<translation id="1513801084412881009">Фантастическая скорость соединения</translation>
+<translation id="6434859410115379558">Без ведения логов, независимо проверено</translation>
+<translation id="4886431881864826294">Одна подписка распространяется на 10 устройств на десктопе, Android и iOS</translation>
+<translation id="3649011006120934011">Без обязательств, отмена в любое время</translation>
 <translation id="1693568075761612600">Не удалось создать запрос в службу поддержки. Проверьте подключение.</translation>
 <translation id="1407707415819020643">Выберите сервер</translation>
 <translation id="7406947191797765434">Городов: <ph name="CITY_COUNT"/>. Серверов: <ph name="SERVER_COUNT"/></translation>
@@ -2833,6 +2977,7 @@ Brave имеет вспомогательную службу, которая з�
 <translation id="8048263175525832621">Brave VPN — отключено</translation>
 <translation id="1498770726476841108">Управление аккаунтом</translation>
 <translation id="6825718953004242472">Удалить значок</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">Дополнительная конфиденциальность &amp; безопасность в сети.</translation>
 <translation id="3287942014983548982">Открыть на этой вкладке</translation>
 <translation id="8234327602319965815">Страница <ph name="OPEN_HERE_SUFFIX"/> уже открыта на другой вкладке. Чтобы перейти к ней, нажмите Tab, а затем Enter.</translation>
@@ -2840,6 +2985,7 @@ Brave имеет вспомогательную службу, которая з�
 <translation id="451189393813405346">Задайте вопрос Leo</translation>
 <translation id="1602850501393095406">Нажмите ↑, чтобы выделить</translation>
 <translation id="8367705492654390392">Спросите что угодно</translation>
+<translation id="7244061187185055290">Опишите несколькими словами, что вы ищете</translation>
 <translation id="8525248723479742219">Воспроизвести позже</translation>
 <translation id="1751249301761991853">Личное</translation>
 <translation id="1122068467107743258">Работа</translation>
@@ -2860,18 +3006,149 @@ Brave имеет вспомогательную службу, которая з�
 <translation id="5816720995022674532">Origin бесплатен для использования на устройствах Linux, но все еще <ph name="BEGIN_LINK"/>доступен для покупки<ph name="END_LINK"/> если вы хотите поддержать Brave как бизнес. Покупка также откроет возможность использовать Origin на устройствах Android, iOS, macOS и Windows.</translation>
 <translation id="3065220545261045367">Поддержите Brave, купив Origin</translation>
 <translation id="2069499076031488636">Использовать Origin бесплатно на Linux</translation>
+<translation id="6820590295368504396">Не удалось подключиться к сервису SKU</translation>
+<translation id="2525146368601152300">ID покупки пуст</translation>
+<translation id="7858444547014304753">Недопустимый ID покупки</translation>
+<translation id="2016076837307423164">Не удалось загрузить учетные данные</translation>
+<translation id="3890481923176188801">Покупка не найдена</translation>
+<translation id="1597517810257794849">Итоги работы Защиты Brave</translation>
+<translation id="6527203443168158308">Ваши итоги работы Защиты Brave готовы!</translation>
+<translation id="7740269428140034641">С <ph name="MONTH_YEAR"/> Защита Brave оберегает вас, блокируя сторонние рекламные объявления и трекеры</translation>
+<translation id="4435992432129519269">Это <ph name="DAYS"/> спокойного веб-серфинга!</translation>
+<translation id="2690057392846590355">Защита Brave оберегает вас, блокируя сторонние рекламные объявления и трекеры</translation>
+<translation id="4884981877882378842">О данных для ваших итогов</translation>
+<translation id="5115525904151228340">реклама &amp; трекеры заблокированы</translation>
+<translation id="6324794422329272807">Каждый из них хотел следить за вами, составлять ваш профиль или отвлекать вас, и ни одному это не удалось</translation>
+<translation id="8907201353862732694">ожидания сэкономлено</translation>
+<translation id="7185713382620185902">Время для того, что вам действительно нужно, а не для того, что навязывают вам</translation>
+<translation id="1751346303675532075">данных сэкономлено</translation>
+<translation id="2969277568375686523">Каждое рекламное объявление расходует трафик, а ваш трафик ушёл на то, что вам действительно нужно</translation>
+<translation id="607361999174882709">Brave не видит, какие сайты вы посещаете. Эти приблизительные подсчёты хранятся на вашем устройстве.</translation>
+<translation id="231099825924183065">Опубликовать в X</translation>
+<translation id="5917543368595659622">Опубликовать в Reddit</translation>
+<translation id="7593571244416615643">Мы скопируем ваше изображение, чтобы вы могли вставить его в публикацию.</translation>
+<translation id="8539624905858785076">Не удалось скопировать изображение. Скачайте его.</translation>
+<translation id="6381093333392985514">Brave заблокировал для меня <ph name="BLOCKED"/> рекламных объявлений и трекеров, сэкономив <ph name="TIME_SAVED"/> и <ph name="DATA_SAVED"/> данных. <ph name="HASHTAG"/>. Попробуйте:</translation>
+<translation id="6826437818303194402">Brave заблокировал для меня <ph name="BLOCKED"/> рекламных объявлений и трекеров</translation>
+<translation id="3981082468100234281">Мои итоги Brave</translation>
+<translation id="7469812725309524274">С <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Скачайте Brave на brave.com</translation>
+<translation id="2943400156390503548">Слайды</translation>
+<translation id="6839011575209473747">Слайд <ph name="NUMBER"/> из <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Пока нечего подводить</translation>
+<translation id="8906328741446243630">Brave пока почти ничего не заблокировал. Немного посёрфите в интернете и возвращайтесь, чтобы увидеть, что для вас сделала Защита.</translation>
+<translation id="9045581292218513357">Это больше объявлений, чем клавиш у пианино</translation>
+<translation id="6974727000749313705">Это целая пачка бумаги, по одному объявлению на лист</translation>
+<translation id="7846498484251570687">Это тысяча бумажных журавликов — в Японии этого хватит, чтобы загадать желание</translation>
+<translation id="2434726204808465716">Это больше, чем звёзд, которые можно увидеть на ночном небе</translation>
+<translation id="8677873140826691243">Это по одному на каждый день 68-летней жизни</translation>
+<translation id="6227348687076790638">Это по одному на каждый волос на вашей голове</translation>
+<translation id="3287289684488655844">Это почти все места на самом большом стадионе в мире</translation>
+<translation id="1966147410421897923">Это примерно столько вдохов, сколько вы делаете за неделю</translation>
+<translation id="496758040773230218">Это по одному на каждый час за последние 20 лет</translation>
+<translation id="4337152537854285085">Это больше, чем озёр в Финляндии (а их там очень много)</translation>
+<translation id="4963019914165114841">Это каждое зёрнышко риса в пятикилограммовом пакете</translation>
+<translation id="6348050699332696649">Это больше, чем островов в Швеции (а их там больше, чем в любой другой стране мира)</translation>
+<translation id="3071610868903345321">Это вся толпа на «Индианаполис 500» — крупнейшем однодневном спортивном событии в мире</translation>
+<translation id="3384736083564281908">Это по одному на каждый известный вид растений на Земле</translation>
+<translation id="7743656085003222066">Это по километру на каждое объявление (хватит, чтобы долететь до Луны)</translation>
+<translation id="7530730584118445417">Это по килограмму на каждое объявление — тяжелее Международной космической станции</translation>
+<translation id="3939410155694318482">Это почти по одному на каждое слово «Войны и мира»</translation>
+<translation id="8358697632864452273">Это столько же, сколько слов в Оксфордском словаре английского языка</translation>
+<translation id="5571305807913904637">Это по одному на каждый удар сердца за неделю</translation>
+<translation id="5579833340517085586">Это по километру на каждое объявление (хватит, чтобы долететь до Луны и обратно)</translation>
+<translation id="7501366198939721328">Это почти по одному на каждое слово, когда-либо написанное Шекспиром</translation>
+<translation id="1456594665581376412">Это почти по одному на каждый пиксель HD-экрана</translation>
+<translation id="2525716261810784860">Это 11 дней непрерывного счёта по одному объявлению в секунду</translation>
+<translation id="602559126470298108">Это больше, чем плиток на парусах Сиднейского оперного театра</translation>
+<translation id="3153639327269683085">Это каждая заклёпка в обеих башнях моста Золотые Ворота</translation>
+<translation id="5932641238617513772">Это каждое слово романа «В поисках утраченного времени» — самого длинного романа в истории</translation>
+<translation id="4718975759821064361">Это каждая антилопа гну во время Великой миграции через Серенгети</translation>
+<translation id="603654778693895576">Это по одному на каждого жителя Барселоны</translation>
+<translation id="5383502542328946675">Это почти столько же, сколько камней в Великой пирамиде в Гизе</translation>
+<translation id="5005362119544844580">Это ровно один телевизионный рекламный ролик, который вам не пришлось смотреть</translation>
+<translation id="1693337562644712684">Этого хватит, чтобы наконец-то как следует почистить зубы</translation>
+<translation id="1763815414430408209">Это кофе во френч-прессе от начала до конца</translation>
+<translation id="2407596578797740219">Это короткий дневной сон — идите и вздремните</translation>
+<translation id="8217725244629244987">Это целый «помидор» концентрации</translation>
+<translation id="6977838567113347038">Это часовое занятие йогой, намасте</translation>
+<translation id="4147038589415996449">Это целый 90-минутный футбольный матч</translation>
+<translation id="158321874624558225">Это целый фильм, включая титры</translation>
+<translation id="3171377253733315701">Это короткий авиаперелёт от посадки до выхода из самолёта</translation>
+<translation id="2827741487657810958">Это томлёное рагу от начала до конца</translation>
+<translation id="853295293393920685">Это домашний хлеб с нуля, включая время на расстойку</translation>
+<translation id="1004485059175412945">Этого хватит на полноценные 18 лунок в гольфе</translation>
+<translation id="5719123152692630672">Этого хватит на марафон в среднем темпе</translation>
+<translation id="1969185263998355368">Это дольше, чем самый длинный финал Уимблдона в истории</translation>
+<translation id="8684383984893273025">Этого хватит на восхождение на вершину горы Фудзи</translation>
+<translation id="5924289301323663242">Это целый перелёт из Нью-Йорка в Лондон</translation>
+<translation id="220362675409106521">Это полноценный ночной сон</translation>
+<translation id="3159531662395695204">Это вся кинотрилогия «Властелин колец»</translation>
+<translation id="5655594403778275903">Это целый сезон из 10 серий, и без пропуска заставок</translation>
+<translation id="3388806602672635803">Это целая 12-часовая смена</translation>
+<translation id="7830782014513518501">Этого хватит на триатлон Ironman в среднем темпе</translation>
+<translation id="8112693810624718176">Столько в сутки спит кошка</translation>
+<translation id="4668588238427629225">Это все четыре оперы «Кольца нибелунга» Вагнера</translation>
+<translation id="3704545821610725721">Это самый длинный беспосадочный перелёт в мире</translation>
+<translation id="8505035986259394626">Этого достаточно, чтобы освоить основы нового навыка</translation>
+<translation id="498694198994218935">Столько в сутки спит коала</translation>
+<translation id="5856080379736729049">Столько радиосигнал идёт до «Вояджера-1»</translation>
+<translation id="5320160216816356177">Это целые сутки на Марсе</translation>
+<translation id="1483489262539510329">Этого хватит, чтобы пройти 100 км, включая привалы</translation>
+<translation id="6484843907796703401">Это весь «Властелин колец» от корки до корки</translation>
+<translation id="4339304541896324729">Это больше памяти, чем было у компьютера, доставившего людей на Луну</translation>
+<translation id="8865135238581070775">Это целая дискета (спросите у родителей)</translation>
+<translation id="1249722515253086408">Это целая песня</translation>
+<translation id="3514591532903666971">Это целый альбом, без перемотки</translation>
+<translation id="4623094615984680179">Это целый CD-ROM — помните, как мы их записывали?</translation>
+<translation id="4907102046711959728">Это час потокового видео</translation>
+<translation id="3274662616564832703">Этого хватит, чтобы установить Windows XP</translation>
+<translation id="3287527818550171426">Это данные космического телескопа «Хаббл» за целый день</translation>
+<translation id="4829397751264656861">Это часовой видеозвонок в HD, который вполне мог бы быть обычным письмом</translation>
+<translation id="6655577269887585812">Это весь ваш геном, записанный буква за буквой</translation>
+<translation id="7945925231628802939">Это около 1000 фото с телефона — один очень обстоятельный отпуск</translation>
+<translation id="1616594479194849858">Это целый фильм, попкорн за ваш счёт</translation>
+<translation id="6802033850537993825">Это весь первый iPod: 1000 песен в вашем кармане</translation>
+<translation id="620883899462257887">Это целый установочный образ Linux</translation>
+<translation id="7054727553411890670">Это час потокового видео в 4K</translation>
+<translation id="5879182366165117173">Это весь объём памяти самого первого iPhone</translation>
+<translation id="2282875203981150280">Это целый сезон из 10 серий в SD</translation>
+<translation id="7954562209409372211">Это неделя музыки без единого повтора</translation>
+<translation id="4205997318004479166">Это двухчасовой фильм в 4K</translation>
+<translation id="5280088023831496157">Это всё, что вмещает бесплатный аккаунт Google</translation>
+<translation id="5526068413468035748">Это целый Kindle: тысячи книг</translation>
+<translation id="4237446067413104917">Это месяц мобильного трафика на среднестатистическом смартфоне</translation>
+<translation id="3331754555276848252">Это примерно весь текст английской Википедии</translation>
+<translation id="2433789487830518533">Это вся кинотрилогия «Властелин колец» в HD</translation>
+<translation id="4252804940910585434">Это всего одно обновление современной видеоигры, честное слово</translation>
+<translation id="8345870985050303223">Это весь объём памяти самой первой Nintendo Switch</translation>
+<translation id="1301385220243628108">Это 12 часов сериалов подряд в HD — выходные обеспечены</translation>
+<translation id="2887899798880693126">Это около 10 000 снимков с телефона — годы фото в галерее</translation>
+<translation id="1390316644084257473">Это час видео в 4K прямо с экшн-камеры</translation>
+<translation id="6694790227880525876">Это почти целые сутки данных с космического телескопа «Джеймс Уэбб»</translation>
 <translation id="5713644099811900409">Учетная запись Brave</translation>
 <translation id="2906576968270573525">Войти или создать учётную запись Brave</translation>
 <translation id="6972754398087986839">Начать</translation>
 <translation id="5378207817582281342">Почти готово!</translation>
 <translation id="3750210661641549834">Чтобы создать аккаунт, подтвердите ваш адрес электронной почты.</translation>
-<translation id="4129813507847680661">Введите код регистрации</translation>
+<translation id="4351175281479794167">Введите код подтверждения</translation>
 <translation id="1672793037892810340">Вам должно прийти письмо с кодом, который нужно ввести.</translation>
-<translation id="4821255729182569254">Отправить письмо с подтверждением повторно</translation>
 <translation id="5837679375142747484">Не видите письмо? Проверьте папку спам или <ph name="BEGIN_LINK"/>отправьте его повторно<ph name="END_LINK"/>.</translation>
-<translation id="1080588816740959885">Не видите письмо? Проверьте папку спам или отправьте его повторно.</translation>
 <translation id="1020730839570724178">Отменить регистрацию</translation>
+<translation id="7155125570724238786">Чтобы сбросить пароль, подтвердите ваш адрес электронной почты.</translation>
+<translation id="816074628631172140">Ваш email подтвержден. Установите новый пароль, чтобы завершить сброс пароля.</translation>
+<translation id="7543374051303238869">Установить новый пароль</translation>
+<translation id="8378209932853841849">Отменить сброс пароля</translation>
+<translation id="4405566535206792621">Чтобы изменить пароль, подтвердите ваш адрес электронной почты.</translation>
+<translation id="3135333563420939059">Ваш email подтвержден. Установите новый пароль, чтобы завершить изменение пароля.</translation>
+<translation id="4227581348172626540">Отменить изменение пароля</translation>
+<translation id="7967687455715421528">Не удалось изменить пароль</translation>
+<translation id="7413006094063730650">Удалить аккаунт</translation>
 <translation id="4869737930995549965">Выйти</translation>
+<translation id="4424262960694990728">Требуется действие</translation>
+<translation id="847260521336960132">Сведения об аккаунте</translation>
+<translation id="5399593843842221768">Личная информация о вашем аккаунте Brave.</translation>
+<translation id="3423244189894451567">Начало работы — Аккаунт</translation>
 <translation id="5538654494923870167">Начните работу с аккаунтом Brave</translation>
 <translation id="1544145635547515689">Создать аккаунт Brave</translation>
 <translation id="3828644479849256404">Уже есть аккаунт? Войти</translation>
@@ -2885,16 +3162,23 @@ Brave имеет вспомогательную службу, которая з�
 <translation id="5486261815000869482">Подтвердите пароль</translation>
 <translation id="7345706641791090287">Подтвердите ваш пароль</translation>
 <translation id="7114054701490058191">Пароли не совпадают</translation>
+<translation id="4277028893293644418">Сбросить пароль</translation>
+<translation id="9033485352495162741">Подтверждение выполнено успешно. Теперь введите желаемый новый пароль:</translation>
+<translation id="808894953321890993">Изменить пароль</translation>
 <translation id="1293857704520741614">Войти в аккаунт</translation>
 <translation id="118617366439356381">Забыли пароль?</translation>
-<translation id="5183159033908953146">Подтвердите адрес электронной почты вашего аккаунта Brave, и вам будет отправлена ссылка для сброса пароля. Ссылка будет действительна только в течение 30 минут.</translation>
-<translation id="3997368361371298873">Внимание: поскольку вы не вошли в систему на этом устройстве, сброс пароля приведет к <ph name="BEGIN_BOLD"/>удалению всех ваших данных<ph name="END_BOLD"/> на сервере. Если у вас есть другое устройство, на котором вы вошли в систему, измените пароль с него, а не сбрасывайте его.</translation>
+<translation id="5636406393070713097">Подтвердите адрес электронной почты вашего аккаунта Brave, и вам будет отправлен код для сброса пароля. Код будет действителен только в течение 15 минут.</translation>
 <translation id="3674472551471103443">Сбросить пароль</translation>
 <translation id="2755539422340788311">Подтвердите свою электронную почту</translation>
 <translation id="6641436078676327508">Вам должно прийти письмо с коротким кодом. Введите его здесь, чтобы продолжить.</translation>
 <translation id="7228810962389847249">Введите код здесь</translation>
 <translation id="4683390091376980486">Подтвердить код</translation>
 <translation id="3970028678400797622">Отправить код повторно</translation>
+<translation id="3653907916071208187">Удалить аккаунт Brave?</translation>
+<translation id="8216839865292766307">Удаление аккаунта Brave также приведет к удалению его псевдонимов электронной почты. Вы можете потерять доступ к онлайн-сервисам, где вы использовали псевдоним для регистрации. Это действие нельзя отменить.</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">Введите <ph name="KEYWORD"/>, чтобы включить удаление аккаунта</translation>
+<translation id="536306385881145656">Удалить аккаунт Brave</translation>
 <translation id="2475982808118771221">Произошла ошибка</translation>
 <translation id="5430795854491041407">ошибка</translation>
 <translation id="2232323423357029857">Браузер столкнулся с неожиданной ошибкой<ph name="ERROR_CODE"/>. Перезапустите браузер и попробуйте снова.</translation>
@@ -2905,10 +3189,13 @@ Brave имеет вспомогательную службу, которая з�
 <translation id="7144067487084094749">Аккаунт с таким адресом электронной почты уже существует. Попробуйте войти вместо создания аккаунта.</translation>
 <translation id="5288951359968156008">Домен этого адреса электронной почты не поддерживается. Используйте другой адрес электронной почты.</translation>
 <translation id="7625678607509255072">Превышен лимит подтверждений по электронной почте. Подождите 30 минут перед повторной попыткой.</translation>
-<translation id="4582421696414628320">Срок подтверждения истёк. Начните процесс регистрации заново.</translation>
-<translation id="8439543211004394821">Введено слишком много неверных кодов. Начните процесс регистрации заново.</translation>
 <translation id="3229986152760633988">Неверный код, попробуйте снова.</translation>
 <translation id="818783632689113711">Для этого адреса электронной почты уже был запрошен аккаунт. Пожалуйста, проверьте свою почту или повторите попытку через 30 минут.</translation>
+<translation id="4776810543245166572">Для этого адреса электронной почты не найдено аккаунта.</translation>
+<translation id="1542836798393843657">Слишком много попыток подтверждения для этого адреса электронной почты. Повторите попытку через 24 часа.</translation>
+<translation id="7572012011062736429">Внутренняя ошибка. Закройте диалог, отмените подтверждение и попробуйте снова.</translation>
+<translation id="7502408214945538786">Аккаунт Brave позволяет создавать псевдонимы электронной почты и управлять ими.</translation>
+<translation id="237081360011331787">Аккаунт Brave позволяет создавать псевдонимы электронной почты и управлять ими. <ph name="BEGIN_LINK"/>Узнать больше<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">Аккаунт Brave позволит вам легко получить доступ к сервисам Brave.</translation>
 <translation id="4902897635127068510">Возможно, вы имели в виду <ph name="SUGGESTION"/>?</translation>
 <translation id="8314772463905284467">Caps Lock включён</translation>
@@ -2917,9 +3204,17 @@ Brave имеет вспомогательную службу, которая з�
 <translation id="2112559299194052697">Не удаётся отправить повторно</translation>
 <translation id="7932611814134267012">Уже отправлено слишком много писем с подтверждением. Проверьте папку спам.</translation>
 <translation id="1364223093800750401">Электронная почта уже подтверждена.</translation>
+<translation id="1054874027734589261">Вы ввели слишком много неверных кодов. Отмените подтверждение и попробуйте снова.</translation>
+<translation id="1353061468772282268">Срок действия кода подтверждения истёк. Отмените подтверждение и попробуйте снова.</translation>
 <translation id="3353844160742960162">Настройка параметров приватности</translation>
 <translation id="528205534230423181">Этот сайт предлагает настройки приватности, которые Brave может автоматически настроить за вас. Вот наши рекомендации:</translation>
 <translation id="1063227610401477317">Применить</translation>
 <translation id="5539769255716491933">Сообщить о неудачных шагах</translation>
 <translation id="7562163394445060270">Не удалось выполнить задачу</translation>
+<translation id="691082536326552372">Сообщить о неудачных шагах</translation>
+<translation id="2731141092023803480">Отправьте отчет о неудачных шагах команде Brave. Этот отчет будет содержать информацию, необходимую нам для устранения проблемы. <ph name="LINK_BEFORE"/>Подробнее.<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">Текущий URL</translation>
+<translation id="4739707522207259415">Неудачные шаги</translation>
+<translation id="1767991048059195456">Отправить отчет</translation>
+<translation id="2168036794078614559">Отчет отправлен</translation>
 </translationbundle>

@@ -25,6 +25,7 @@
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_perf_predictor/common/pref_names.h"
 #include "brave/components/brave_search_conversion/pref_names.h"
+#include "brave/components/brave_shields/core/common/pref_names.h"
 #include "brave/components/brave_talk/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/constants/pref_names.h"
@@ -48,6 +49,7 @@
 #include "brave/browser/brave_ads/ads_service_factory.h"
 #include "brave/browser/ntp_background/new_tab_takeover_infobar_delegate.h"
 #include "brave/components/brave_ads/core/public/ads_util.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
@@ -58,16 +60,24 @@
 #include "brave/components/brave_talk/pref_names.h"
 #endif
 
+#if BUILDFLAG(ENABLE_BRAVE_VPN)
+#include "brave/components/brave_vpn/common/pref_names.h"
+#endif
+
+using brave_shields::prefs::kAdsBlocked;
+using brave_shields::prefs::kFingerprintingBlocked;
+using brave_shields::prefs::kHttpsUpgradesStat;
+using brave_shields::prefs::kJavascriptBlocked;
+using brave_shields::prefs::kTrackersBlocked;
 using ntp_background_images::ViewCounterServiceFactory;
-using ntp_background_images::prefs::kBrandedWallpaperNotificationDismissed;
 using ntp_background_images::prefs::kNewTabPageShowBackgroundImage;
-using ntp_background_images::prefs::
-    kNewTabPageShowSponsoredImagesBackgroundImage;  // NOLINT
+using ntp_background_images::prefs::kNewTabTakeoverNotificationDismissed;
 
 namespace {
 
 bool IsPrivateNewTab(Profile* profile) {
-  return profile->IsIncognitoProfile() || profile->IsGuestSession();
+  return profile->IsIncognitoProfile() || profile->IsGuestSession() ||
+         profile->IsEnterpriseIsolatedModeProfile();
 }
 
 base::DictValue GetStatsDictionary(PrefService* prefs) {
@@ -89,9 +99,12 @@ base::DictValue GetPreferencesDictionary(PrefService* prefs) {
   base::DictValue pref_data;
   pref_data.Set("showBackgroundImage",
                 prefs->GetBoolean(kNewTabPageShowBackgroundImage));
-  pref_data.Set(
-      "brandedWallpaperOptIn",
-      prefs->GetBoolean(kNewTabPageShowSponsoredImagesBackgroundImage));
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+  pref_data.Set("brandedWallpaperOptIn",
+                prefs->GetBoolean(brave_ads::prefs::kSponsoredEnabled));
+#else
+  pref_data.Set("brandedWallpaperOptIn", false);
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
   pref_data.Set("showClock", prefs->GetBoolean(kNewTabPageShowClock));
   std::string_view clock_format = prefs->GetString(kNewTabPageClockFormat);
   // The current version of the NTP uses an "h" prefix for the clock format.
@@ -107,7 +120,7 @@ base::DictValue GetPreferencesDictionary(PrefService* prefs) {
 #endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
   pref_data.Set("showRewards", prefs->GetBoolean(kNewTabPageShowRewards));
   pref_data.Set("isBrandedWallpaperNotificationDismissed",
-                prefs->GetBoolean(kBrandedWallpaperNotificationDismissed));
+                prefs->GetBoolean(kNewTabTakeoverNotificationDismissed));
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
   pref_data.Set("isBraveNewsOptedIn",
                 prefs->GetBoolean(brave_news::prefs::kBraveNewsOptedIn));
@@ -123,7 +136,8 @@ base::DictValue GetPreferencesDictionary(PrefService* prefs) {
                 prefs->GetBoolean(brave_talk::prefs::kDisabledByPolicy));
 #endif
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-  pref_data.Set("showBraveVPN", prefs->GetBoolean(kNewTabPageShowBraveVPN));
+  pref_data.Set("showBraveVPN",
+                prefs->GetBoolean(brave_vpn::prefs::kNewTabPageShowBraveVPN));
 #endif
   pref_data.Set(
       "showSearchBox",
@@ -247,7 +261,7 @@ void BraveNewTabMessageHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "recordClickedAdEvent",
       base::BindRepeating(
-          &BraveNewTabMessageHandler::HandleBrandedWallpaperLogoClicked,
+          &BraveNewTabMessageHandler::HandleNewTabTakeoverLogoClicked,
           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
       "getWallpaperData",
@@ -277,7 +291,7 @@ void BraveNewTabMessageHandler::OnJavascriptAllowed() {
       base::BindRepeating(&BraveNewTabMessageHandler::OnStatsChanged,
                           base::Unretained(this)));
   pref_change_registrar_.Add(
-      kHttpsUpgrades,
+      kHttpsUpgradesStat,
       base::BindRepeating(&BraveNewTabMessageHandler::OnStatsChanged,
                           base::Unretained(this)));
   pref_change_registrar_.Add(
@@ -300,10 +314,12 @@ void BraveNewTabMessageHandler::OnJavascriptAllowed() {
       kNewTabPageShowBackgroundImage,
       base::BindRepeating(&BraveNewTabMessageHandler::OnPreferencesChanged,
                           base::Unretained(this)));
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
   pref_change_registrar_.Add(
-      kNewTabPageShowSponsoredImagesBackgroundImage,
+      brave_ads::prefs::kSponsoredEnabled,
       base::BindRepeating(&BraveNewTabMessageHandler::OnPreferencesChanged,
                           base::Unretained(this)));
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
   pref_change_registrar_.Add(
       brave_search_conversion::prefs::kShowNTPSearchBox,
       base::BindRepeating(&BraveNewTabMessageHandler::OnPreferencesChanged,
@@ -343,7 +359,7 @@ void BraveNewTabMessageHandler::OnJavascriptAllowed() {
       base::BindRepeating(&BraveNewTabMessageHandler::OnPreferencesChanged,
                           base::Unretained(this)));
   pref_change_registrar_.Add(
-      kBrandedWallpaperNotificationDismissed,
+      kNewTabTakeoverNotificationDismissed,
       base::BindRepeating(&BraveNewTabMessageHandler::OnPreferencesChanged,
                           base::Unretained(this)));
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -358,7 +374,7 @@ void BraveNewTabMessageHandler::OnJavascriptAllowed() {
 #endif
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   pref_change_registrar_.Add(
-      kNewTabPageShowBraveVPN,
+      brave_vpn::prefs::kNewTabPageShowBraveVPN,
       base::BindRepeating(&BraveNewTabMessageHandler::OnPreferencesChanged,
                           base::Unretained(this)));
 #endif
@@ -448,10 +464,12 @@ void BraveNewTabMessageHandler::HandleSaveNewTabPagePref(
   const auto settings_value_bool = settings_value.GetBool();
   if (settings_key_input == "showBackgroundImage") {
     settings_key = kNewTabPageShowBackgroundImage;
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
   } else if (settings_key_input == "brandedWallpaperOptIn") {
     // TODO(simonhong): I think above |brandedWallpaperOptIn| should be changed
     // to |sponsoredImagesWallpaperOptIn|.
-    settings_key = kNewTabPageShowSponsoredImagesBackgroundImage;
+    settings_key = brave_ads::prefs::kSponsoredEnabled;
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
   } else if (settings_key_input == "showClock") {
     settings_key = kNewTabPageShowClock;
   } else if (settings_key_input == "showStats") {
@@ -465,7 +483,7 @@ void BraveNewTabMessageHandler::HandleSaveNewTabPagePref(
   } else if (settings_key_input == "showRewards") {
     settings_key = kNewTabPageShowRewards;
   } else if (settings_key_input == "isBrandedWallpaperNotificationDismissed") {
-    settings_key = kBrandedWallpaperNotificationDismissed;
+    settings_key = kNewTabTakeoverNotificationDismissed;
   } else if (settings_key_input == "hideAllWidgets") {
     settings_key = kNewTabPageHideAllWidgets;
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -474,7 +492,7 @@ void BraveNewTabMessageHandler::HandleSaveNewTabPagePref(
 #endif
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   } else if (settings_key_input == "showBraveVPN") {
-    settings_key = kNewTabPageShowBraveVPN;
+    settings_key = brave_vpn::prefs::kNewTabPageShowBraveVPN;
 #endif
   } else if (settings_key_input == "showSearchBox") {
     settings_key = brave_search_conversion::prefs::kShowNTPSearchBox;
@@ -505,7 +523,7 @@ void BraveNewTabMessageHandler::HandleRegisterNewTabPageView(
   }
 }
 
-void BraveNewTabMessageHandler::HandleBrandedWallpaperLogoClicked(
+void BraveNewTabMessageHandler::HandleNewTabTakeoverLogoClicked(
     const base::ListValue& args) {
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
   AllowJavascript();
@@ -623,8 +641,8 @@ void BraveNewTabMessageHandler::HandleGetWallpaperDataCallback(
       MaybeDisplayAndIncrementCounter(web_ui()->GetWebContents(),
                                       profile_->GetPrefs());
 
-  constexpr char kBrandedWallpaperKey[] = "brandedWallpaper";
-  wallpaper.Set(kBrandedWallpaperKey, std::move(*data));
+  constexpr char kNewTabTakeoverWallpaperKey[] = "brandedWallpaper";
+  wallpaper.Set(kNewTabTakeoverWallpaperKey, std::move(*data));
 #endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
   ResolveJavascriptCallback(callback_id, wallpaper);

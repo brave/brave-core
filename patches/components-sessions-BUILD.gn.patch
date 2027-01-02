@@ -1,20 +1,36 @@
 diff --git a/components/sessions/BUILD.gn b/components/sessions/BUILD.gn
-index 9016b77a04f40121c91224698b641cdd7462c77f..1a149ac827d29c64b54bedd445a9b5426d1a3f0d 100644
+index 1cb1bb3d429def5f9da40c9b1aa9fe58dedfe2d9..9b824738174255b91cdc7a01820500e97f9af264 100644
 --- a/components/sessions/BUILD.gn
 +++ b/components/sessions/BUILD.gn
-@@ -44,6 +44,7 @@ if (!is_ios) {
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/components/sessions/sources.gni")
+ import("//build/config/apple/mobile_config.gni")
+ import("//build/config/features.gni")
+ 
+@@ -47,6 +48,7 @@ if (use_blink && !(is_ios && target_platform == "iphoneos")) {
        "//ui/base",
        "//url",
      ]
-+    import("//brave/components/sessions/sources.gni") deps += brave_components_sessions_deps
++    deps += brave_components_sessions_deps
    }
  } else {
    source_set("sessions") {
-@@ -158,6 +159,7 @@ source_set("shared") {
-     "//ui/gfx",
-     "//url",
-   ]
-+  import("//brave/components/sessions/sources.gni") public_deps += brave_components_sessions_shared_public_deps
- }
+@@ -98,6 +100,7 @@ component("session_id") {
+ # Sources shared between the content and iOS implementations.
+ source_set("shared") {
+   visibility = [ ":*" ]
++  visibility += brave_components_sessions_shared_visibility
  
- static_library("test_support") {
+   sources = [
+     "core/base_session_service_commands.cc",
+@@ -146,6 +149,7 @@ source_set("shared") {
+     "//components/os_crypt/common",
+     "//skia",
+   ]
++  public_deps += brave_components_sessions_shared_public_deps
+ 
+   deps = [
+     "//base",

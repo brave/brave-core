@@ -18,18 +18,18 @@
 #include "components/user_data_importer/common/importer_data_types.h"
 #include "components/webdata/common/webdata_constants.h"
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 #include "extensions/common/extension.h"
 #include "extensions/common/manifest.h"
 #endif
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 using extensions::Extension;
 using extensions::Manifest;
 #endif
 
 namespace {
-#if BUILDFLAG(ENABLE_EXTENSIONS)
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
 std::optional<base::DictValue> GetChromeExtensionsListFromFile(
     const base::FilePath& preference_path) {
@@ -149,6 +149,19 @@ bool CanImportPasswordsForType(user_data_importer::ImporterType type) {
   }
 #endif
 
+  // Brave-to-Brave password import relies on both installations sharing the
+  // same OS keychain entry, which only holds on macOS and Linux. On Windows
+  // each installation instead stores its own random key in its own Local
+  // State, encrypted with DPAPI (so DPAPI is still in use, just not the way
+  // older versions used it as the shared key directly). Because that per-key
+  // is unique per installation, the destination cannot decrypt the source's
+  // `Login Data`.
+#if BUILDFLAG(IS_WIN)
+  if (type == user_data_importer::TYPE_BRAVE) {
+    return false;
+  }
+#endif
+
   return true;
 }
 
@@ -244,7 +257,7 @@ bool ChromeImporterCanImport(const base::FilePath& profile,
   if (HasPaymentMethods(profile.Append(kWebDataFilename)))
     *services_supported |= user_data_importer::PAYMENTS;
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
   if (HasImportableExtensions(profile))
     *services_supported |= user_data_importer::EXTENSIONS;
 #endif
@@ -252,7 +265,7 @@ bool ChromeImporterCanImport(const base::FilePath& profile,
   return *services_supported != user_data_importer::NONE;
 }
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 std::optional<std::vector<std::string>> GetImportableChromeExtensionsList(
     const base::FilePath& profile_path) {
   if (auto extensions = GetChromeExtensionsList(profile_path)) {

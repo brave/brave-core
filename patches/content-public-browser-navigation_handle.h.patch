@@ -1,0 +1,17 @@
+diff --git a/content/public/browser/navigation_handle.h b/content/public/browser/navigation_handle.h
+index 237db1b12d9c9fdbaf6bb1da00157cd937fbd0c0..c1ace823e1cb1a753c73dbf1007c7070681c7895 100644
+--- a/content/public/browser/navigation_handle.h
++++ b/content/public/browser/navigation_handle.h
+@@ -993,6 +993,12 @@ class CONTENT_EXPORT NavigationHandle : public base::SupportsUserData {
+   // Returns true if the next redirect should bypass redirect checks, and resets
+   // the flag to false.
+   virtual bool ConsumeBypassRedirectChecksForNextRedirect() = 0;
++
++  // Whether the navigation moves to a new browsing context group because of
++  // its page transition (typed, bookmark or search), as opposed to COOP, a
++  // back-forward cache swap or another security swap. Final from
++  // ReadyToCommitNavigation onward.
++  virtual bool BrowsingInstanceSwappedForPageTransition() const;
+ };
+ 
+ }  // namespace content

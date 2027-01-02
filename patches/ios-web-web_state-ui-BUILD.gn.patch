@@ -1,12 +1,20 @@
 diff --git a/ios/web/web_state/ui/BUILD.gn b/ios/web/web_state/ui/BUILD.gn
-index f6f73a7d9d4b2530f49b9a1526a945219d4a5aa9..e54110c3b38d5133ad107abc721d023ef61410a6 100644
+index f3265acef5e0532eb36c7e78d03e2137428faedc..695af4a6a26bf884b111e6999f039c6291e34459 100644
 --- a/ios/web/web_state/ui/BUILD.gn
 +++ b/ios/web/web_state/ui/BUILD.gn
-@@ -86,6 +86,7 @@ source_set("ui") {
-     "crw_wk_ui_handler.mm",
-     "crw_wk_ui_handler_delegate.h",
-   ]
-+  import("//brave/ios/web/sources.gni") deps += brave_ios_web_web_state_ui_deps
- }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
- source_set("web_controller_header") {
++import("//brave/ios/web/sources.gni")
+ import("//build/buildflag_header.gni")
+ import("//build/config/ios/ios_sdk.gni")
+ import("//ios/build/config.gni")
+@@ -61,6 +62,7 @@ source_set("ui") {
+     "//ui/base",
+     "//url",
+   ]
++  deps += brave_ios_web_web_state_ui_deps
+ 
+   if (!ios_is_app_extension) {
+     deps += [ "//ios/web/common:uikit" ]

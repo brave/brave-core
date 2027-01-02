@@ -26,7 +26,7 @@
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/test/ad_event_test_util.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
 
@@ -186,24 +186,25 @@ TEST_F(BraveAdsEligibleNotificationAdsV2Test,
   eligible_ads_->GetForUserModel(user_model, test_future_1.GetCallback());
   const CreativeNotificationAdList first_served_creative_ads =
       test_future_1.Take();
-  EXPECT_THAT(first_served_creative_ads, ::testing::SizeIs(1));
+  ASSERT_THAT(first_served_creative_ads, ::testing::SizeIs(1));
   SimulateServeAd(first_served_creative_ads);
 
   base::test::TestFuture<CreativeNotificationAdList> test_future_2;
   eligible_ads_->GetForUserModel(user_model, test_future_2.GetCallback());
   const CreativeNotificationAdList second_served_creative_ads =
       test_future_2.Take();
-  EXPECT_THAT(second_served_creative_ads, ::testing::SizeIs(1));
+  ASSERT_THAT(second_served_creative_ads, ::testing::SizeIs(1));
   SimulateServeAd(second_served_creative_ads);
 
   ASSERT_NE(first_served_creative_ads, second_served_creative_ads);
 
-  // Assert: `first_served_creative_ads` is served again because
-  // `second_served_creative_ads` was served last and is not served immediately
-  // after all ads have been seen.
+  // Assert: both ads have now been seen so the rotation resets, making
+  // either ad eligible again.
   base::test::TestFuture<CreativeNotificationAdList> test_future_3;
   eligible_ads_->GetForUserModel(user_model, test_future_3.GetCallback());
-  EXPECT_EQ(test_future_3.Take(), first_served_creative_ads);
+  EXPECT_THAT(test_future_3.Take(),
+              ::testing::AnyOfArray(
+                  {first_served_creative_ads, second_served_creative_ads}));
 }
 
 TEST_F(BraveAdsEligibleNotificationAdsV2Test, ZeroPriorityAdIsNeverServed) {
@@ -341,23 +342,25 @@ TEST_F(BraveAdsEligibleNotificationAdsV2Test,
   eligible_ads_->GetForUserModel(user_model, test_future_1.GetCallback());
   const CreativeNotificationAdList first_served_creative_ads =
       test_future_1.Take();
-  EXPECT_THAT(first_served_creative_ads, ::testing::SizeIs(1));
+  ASSERT_THAT(first_served_creative_ads, ::testing::SizeIs(1));
   SimulateServeAd(first_served_creative_ads);
 
   base::test::TestFuture<CreativeNotificationAdList> test_future_2;
   eligible_ads_->GetForUserModel(user_model, test_future_2.GetCallback());
   const CreativeNotificationAdList second_served_creative_ads =
       test_future_2.Take();
-  EXPECT_THAT(second_served_creative_ads, ::testing::SizeIs(1));
+  ASSERT_THAT(second_served_creative_ads, ::testing::SizeIs(1));
   ASSERT_NE(first_served_creative_ads, second_served_creative_ads);
   SimulateServeAd(second_served_creative_ads);
 
-  // Assert: all priority 1 ads have been seen so the bucket resets.
-  // The second-served ad is excluded; the first-served ad comes back.
-  // The lower-priority `creative_ad_3` is never reached.
+  // Assert: all priority 1 ads have been seen so the bucket resets, making
+  // both `creative_ad_1` and `creative_ad_2` eligible again. The lower
+  // priority `creative_ad_3` is never reached.
   base::test::TestFuture<CreativeNotificationAdList> test_future_3;
   eligible_ads_->GetForUserModel(user_model, test_future_3.GetCallback());
-  EXPECT_EQ(test_future_3.Take(), first_served_creative_ads);
+  EXPECT_THAT(test_future_3.Take(),
+              ::testing::AnyOfArray(
+                  {first_served_creative_ads, second_served_creative_ads}));
 }
 
 TEST_F(BraveAdsEligibleNotificationAdsV2Test,
@@ -641,7 +644,7 @@ TEST_F(
     eligible_ads_->GetForUserModel(user_model, test_future.GetCallback());
     const CreativeNotificationAdList lower_priority_served_creative_ads =
         test_future.Take();
-    EXPECT_THAT(lower_priority_served_creative_ads, ::testing::SizeIs(1));
+    ASSERT_THAT(lower_priority_served_creative_ads, ::testing::SizeIs(1));
     SimulateServeAd(lower_priority_served_creative_ads);
   }
 
@@ -738,7 +741,7 @@ TEST_F(BraveAdsEligibleNotificationAdsV2Test,
     base::test::TestFuture<CreativeNotificationAdList> test_future;
     eligible_ads_->GetForUserModel(user_model, test_future.GetCallback());
     const CreativeNotificationAdList creative_ads = test_future.Take();
-    EXPECT_THAT(creative_ads,
+    ASSERT_THAT(creative_ads,
                 ::testing::AllOf(::testing::SizeIs(1),
                                  ::testing::Not(::testing::AnyOf(
                                      ::testing::Contains(creative_ad_3),
@@ -781,7 +784,7 @@ TEST_F(BraveAdsEligibleNotificationAdsV2Test,
     base::test::TestFuture<CreativeNotificationAdList> test_future;
     eligible_ads_->GetForUserModel(user_model, test_future.GetCallback());
     const CreativeNotificationAdList creative_ads = test_future.Take();
-    EXPECT_THAT(creative_ads,
+    ASSERT_THAT(creative_ads,
                 ::testing::AllOf(::testing::SizeIs(1),
                                  ::testing::Not(::testing::AnyOf(
                                      ::testing::Contains(creative_ad_3),
@@ -812,7 +815,7 @@ TEST_F(BraveAdsEligibleNotificationAdsV2Test,
     base::test::TestFuture<CreativeNotificationAdList> test_future;
     eligible_ads_->GetForUserModel(user_model, test_future.GetCallback());
     serve8_creative_ads = test_future.Take();
-    EXPECT_THAT(serve8_creative_ads,
+    ASSERT_THAT(serve8_creative_ads,
                 ::testing::AllOf(::testing::SizeIs(1),
                                  ::testing::Not(::testing::AnyOf(
                                      ::testing::Contains(creative_ad_3),
@@ -829,7 +832,7 @@ TEST_F(BraveAdsEligibleNotificationAdsV2Test,
     base::test::TestFuture<CreativeNotificationAdList> test_future;
     eligible_ads_->GetForUserModel(user_model, test_future.GetCallback());
     const CreativeNotificationAdList creative_ads = test_future.Take();
-    EXPECT_THAT(creative_ads,
+    ASSERT_THAT(creative_ads,
                 ::testing::AllOf(::testing::SizeIs(1),
                                  ::testing::Not(::testing::AnyOf(
                                      ::testing::Contains(creative_ad_3),

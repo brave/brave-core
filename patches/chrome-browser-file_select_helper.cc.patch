@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/file_select_helper.cc b/chrome/browser/file_select_helper.cc
+index cd017ce0928759e030a7c29b779dcdcb9d892a01..ce7baaea745e059e94d5019a505cdb8571d09d25 100644
+--- a/chrome/browser/file_select_helper.cc
++++ b/chrome/browser/file_select_helper.cc
+@@ -538,6 +538,11 @@ void FileSelectHelper::ContentAnalysisCompletionCallback(
+ 
+ void FileSelectHelper::NotifyListenerAndEnd(
+     std::vector<blink::mojom::FileChooserFileInfoPtr> list) {
++  if (brave::MaybeStripImageMetadataForUpload(
++      web_contents_, image_metadata_processed_, list,
++      base::BindOnce(&FileSelectHelper::NotifyListenerAndEnd, this))) {
++    return;
++  }
+   listener_->FileSelected(std::move(list), base_dir_, dialog_mode_);
+   listener_.reset();
+ 

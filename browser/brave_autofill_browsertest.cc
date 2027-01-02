@@ -8,16 +8,16 @@
 #include "brave/components/constants/pref_names.h"
 #include "chrome/browser/password_manager/chrome_password_manager_client.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/autofill/chrome_autofill_client.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/autofill/content/browser/content_autofill_client.h"
 #include "components/autofill/content/browser/content_autofill_driver.h"
 #include "components/autofill/core/browser/foundations/browser_autofill_manager.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "net/dns/mock_host_resolver.h"
+#include "url/origin.h"
 
 class BraveAutofillBrowserTest : public InProcessBrowserTest {
  public:
@@ -32,7 +32,8 @@ class BraveAutofillBrowserTest : public InProcessBrowserTest {
     ASSERT_TRUE(embedded_test_server()->Start());
   }
 
-  content::WebContents* PrepareWebContents(Browser* browser, const GURL& url) {
+  content::WebContents* PrepareWebContents(BrowserWindowInterface* browser,
+                                           const GURL& url) {
     TabStripModel* model = browser->tab_strip_model();
     auto* active_contents = model->GetActiveWebContents();
     EXPECT_TRUE(content::NavigateToURL(active_contents, url));
@@ -41,17 +42,18 @@ class BraveAutofillBrowserTest : public InProcessBrowserTest {
     return active_contents;
   }
 
-  void TestAutofillInWindow(Browser* browser, const GURL& url, bool enabled) {
+  void TestAutofillInWindow(BrowserWindowInterface* browser,
+                            const GURL& url,
+                            bool enabled) {
     auto* active_contents = PrepareWebContents(browser, url);
     // Logins.
-    autofill::ChromeAutofillClient* autofill_client =
-        autofill::ChromeAutofillClient::FromWebContentsForTesting(
-            active_contents);
+    autofill::ContentAutofillClient* autofill_client =
+        autofill::ContentAutofillClient::FromWebContents(active_contents);
     EXPECT_EQ(autofill_client->IsAutocompleteEnabled(), enabled);
     // Passwords.
     ChromePasswordManagerClient* client =
         ChromePasswordManagerClient::FromWebContents(active_contents);
-    EXPECT_EQ(client->IsFillingEnabled(url), enabled);
+    EXPECT_EQ(client->IsFillingEnabled(url::Origin::Create(url)), enabled);
     // Other info.
     autofill::ContentAutofillDriver* cross_driver =
         autofill::ContentAutofillDriver::GetForRenderFrameHost(
@@ -67,15 +69,15 @@ IN_PROC_BROWSER_TEST_F(BraveAutofillBrowserTest,
       embedded_test_server()->GetURL("example.com", "/brave_scheme_load.html"));
 
   // Disable autofill in private windows.
-  browser()->profile()->GetPrefs()->SetBoolean(kBraveAutofillPrivateWindows,
-                                               false);
+  browser()->GetProfile()->GetPrefs()->SetBoolean(kBraveAutofillPrivateWindows,
+                                                  false);
   TestAutofillInWindow(browser(), url, true);
-  Browser* private_browser = CreateIncognitoBrowser(nullptr);
+  BrowserWindowInterface* private_browser = CreateIncognitoBrowser(nullptr);
   TestAutofillInWindow(private_browser, url, false);
 
   // Enable autofill in private windows.
-  browser()->profile()->GetPrefs()->SetBoolean(kBraveAutofillPrivateWindows,
-                                               true);
+  browser()->GetProfile()->GetPrefs()->SetBoolean(kBraveAutofillPrivateWindows,
+                                                  true);
   TestAutofillInWindow(browser(), url, true);
   TestAutofillInWindow(private_browser, url, true);
 

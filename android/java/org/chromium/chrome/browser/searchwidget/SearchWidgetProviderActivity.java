@@ -13,7 +13,7 @@ import org.chromium.chrome.browser.ui.searchactivityutils.SearchActivityExtras;
 
 public class SearchWidgetProviderActivity extends SearchActivity {
     @Override
-    public void onNewIntent(Intent intent) {
+    public void onNewIntent(Intent intent, Intent oldIntent) {
         Intent newIntent = new Intent();
         if (IntentUtils.safeGetStringExtra(intent, SearchManager.QUERY) != null) {
             newIntent.putExtra(
@@ -28,6 +28,6 @@ public class SearchWidgetProviderActivity extends SearchActivity {
             newIntent.putExtra(SearchActivityExtras.EXTRA_SEARCH_TYPE, searchType);
         }
 
-        super.onNewIntent(newIntent);
+        super.onNewIntent(newIntent, oldIntent);
     }
 }

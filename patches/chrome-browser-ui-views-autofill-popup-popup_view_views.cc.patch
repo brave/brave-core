@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/autofill/popup/popup_view_views.cc b/chrome/browser/ui/views/autofill/popup/popup_view_views.cc
+index f08f00ac884511e94f510915af7a2cf22fe12be7..2b6d8c4cc7f1dcfbba12c57eab9b5bb0b2440f46 100644
+--- a/chrome/browser/ui/views/autofill/popup/popup_view_views.cc
++++ b/chrome/browser/ui/views/autofill/popup/popup_view_views.cc
+@@ -1290,7 +1290,7 @@ void PopupViewViews::InitViews() {
+         ImageFetcherServiceFactory::GetForKey(profile->GetProfileKey())
+             ->GetImageFetcher(
+                 image_fetcher::ImageFetcherConfig::kInMemoryWithDiskCache);
+-    password_favicon_loader_ = std::make_unique<PasswordFaviconLoaderImpl>(
++    password_favicon_loader_ = CreatePasswordFaviconLoader(profile,
+         favicon_service, image_fetcher);
+   }
+ 

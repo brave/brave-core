@@ -5,7 +5,7 @@
 [![Build Status](https://github.com/gimli-rs/gimli/workflows/Rust/badge.svg)](https://github.com/gimli-rs/gimli/actions)
 [![Coverage Status](https://coveralls.io/repos/github/gimli-rs/gimli/badge.svg?branch=master)](https://coveralls.io/github/gimli-rs/gimli?branch=master)
 
-`gimli` is a library for reading and writing the
+`gimli` is a blazing fast library for consuming the
 [DWARF debugging format](https://dwarfstd.org/).
 
 * **Zero copy:** everything is just a reference to the original input buffer. No
@@ -22,19 +22,18 @@
 
   * Unsure which object file parser to use? Try the cross-platform
   [`object`](https://github.com/gimli-rs/object) crate. See the
-  [`gimli-examples`](./crates/examples/src/bin) crate for usage with `gimli`.
+  [`examples/`](./examples) directory for usage with `gimli`.
 
 ## Install
 
-To add a `gimli` dependency to your `Cargo.toml`, run:
-```console
-$ cargo add gimli
+Add this to your `Cargo.toml`:
+
+```toml
+[dependencies]
+gimli = "0.26.2"
 ```
 
-The minimum supported Rust version is:
-
-* 1.60.0 for the `read` feature and its dependencies.
-* 1.65.0 for other features.
+The minimum supported Rust version is 1.42.0.
 
 ## Documentation
 
@@ -42,16 +41,11 @@ The minimum supported Rust version is:
 
 * Example programs:
 
-  * [A simple `.debug_info` parser](./crates/examples/src/bin/simple.rs)
+  * [A simple `.debug_info` parser](./examples/simple.rs)
 
-  * [A simple `.debug_line` parser](./crates/examples/src/bin/simple_line.rs)
+  * [A simple `.debug_line` parser](./examples/simple_line.rs)
 
-  * [A simple DWARF writer](./crates/examples/src/bin/simple_write.rs)
-
-  * [A simple DWARF converter](./crates/examples/src/bin/simple_convert.rs)
-    to read DWARF sections then write them back out again.
-
-  * [A `dwarfdump` clone](./crates/examples/src/bin/dwarfdump.rs)
+  * [A `dwarfdump` clone](./examples/dwarfdump.rs)
 
   * [An `addr2line` clone](https://github.com/gimli-rs/addr2line)
 
@@ -62,7 +56,7 @@ The minimum supported Rust version is:
     compilers used to create each compilation unit within a shared library or
     executable (via `DW_AT_producer`).
 
-  * [`dwarf-validate`](./crates/examples/src/bin/dwarf-validate.rs), a program to validate the
+  * [`dwarf-validate`](./examples/dwarf-validate.rs), a program to validate the
     integrity of some DWARF and its references between sections and compilation
     units.
 

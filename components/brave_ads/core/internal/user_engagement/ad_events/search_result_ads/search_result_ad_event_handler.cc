@@ -89,8 +89,7 @@ void SearchResultAdEventHandler::MaybeFiredEventCallback(
     const std::string& placement_id,
     mojom::SearchResultAdEventType mojom_ad_event_type) const {
   if (success) {
-    MaybeBuildAndSaveCreativeSetConversion(mojom_creative_ad,
-                                           mojom_ad_event_type);
+    MaybeBuildAndSaveCampaignConversion(mojom_creative_ad, mojom_ad_event_type);
   }
 
   std::move(callback).Run(success, placement_id, mojom_ad_event_type);
@@ -114,7 +113,7 @@ void SearchResultAdEventHandler::MaybeFireServedEventCallback(
     bool success,
     const AdEventList& ad_events) {
   if (!success) {
-    BLOG(1, "Search result ad: Failed to get ad events");
+    BLOG(0, "Search result ad: Failed to get ad events");
     return FailedToFireEvent(ad,
                              mojom::SearchResultAdEventType::kServedImpression,
                              std::move(callback));
@@ -184,7 +183,7 @@ void SearchResultAdEventHandler::MaybeFireEventCallback(
     bool success,
     const AdEventList& ad_events) const {
   if (!success) {
-    BLOG(1, "Search result ad: Failed to get ad events");
+    BLOG(0, "Search result ad: Failed to get ad events");
     return FailedToFireEvent(ad, mojom_ad_event_type, std::move(callback));
   }
 

@@ -21,10 +21,8 @@
 #include "brave/browser/brave_stats/brave_stats_updater_params.h"
 #include "brave/browser/brave_stats/features.h"
 #include "brave/browser/serp_metrics/serp_metrics_all_profiles_aggregator_mock.h"
-#include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_referrals/browser/brave_referrals_service.h"
 #include "brave/components/brave_referrals/common/pref_names.h"
-#include "brave/components/brave_stats/browser/brave_stats_updater_util.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/misc_metrics/general_browser_usage.h"
 #include "brave/components/serp_metrics/pref_names.h"
@@ -40,11 +38,6 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/gfx/switches.h"
-
-#if BUILDFLAG(ENABLE_BRAVE_ADS)
-#include "brave/browser/brave_ads/analytics/p3a/brave_stats_helper.h"
-#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
-#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
 using testing::HasSubstr;
 
@@ -89,16 +82,16 @@ class BraveStatsUpdaterTest : public testing::Test {
         testing_local_state_.registry());
     brave::RegisterPrefsForBraveReferralsService(
         testing_local_state_.registry());
-#if BUILDFLAG(ENABLE_BRAVE_ADS)
-    brave_ads::BraveStatsHelper::RegisterLocalStatePrefs(
-        testing_local_state_.registry());
-#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
     SetCurrentTimeForTest(base::Time());
     brave_stats::BraveStatsUpdaterParams::SetFirstRunForTest(true);
   }
 
-  void TearDown() override { brave_stats_updater_ = nullptr; }
+  void TearDown() override {
+    brave_stats_updater_ = nullptr;
+    brave_stats::BraveStatsUpdaterParams::SetFirstRunForTest(false);
+    SetCurrentTimeForTest(base::Time());
+  }
 
   PrefService* GetLocalState() { return &testing_local_state_; }
   PrefRegistrySimple* GetLocalStateRegistry() {
@@ -109,13 +102,6 @@ class BraveStatsUpdaterTest : public testing::Test {
     return std::make_unique<brave_stats::BraveStatsUpdaterParams>(
         GetLocalState());
   }
-
-#if BUILDFLAG(ENABLE_BRAVE_ADS)
-  void SetEnableAds(bool ads_enabled) {
-    GetLocalState()->SetBoolean(brave_ads::prefs::kEnabledForLastProfile,
-                                ads_enabled);
-  }
-#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
   void SetCurrentTimeForTest(const base::Time& current_time) {
     brave_stats::BraveStatsUpdaterParams::SetCurrentTimeForTest(current_time);
@@ -250,22 +236,6 @@ TEST_F(BraveStatsUpdaterTest, IsMonthlyUpdateNeededLastCheckedNextMonth) {
 
   EXPECT_EQ(GetLocalState()->GetInteger(kLastCheckMonth), kThisMonth);
 }
-
-#if BUILDFLAG(ENABLE_BRAVE_ADS)
-TEST_F(BraveStatsUpdaterTest, HasAdsDisabled) {
-  brave_stats::BraveStatsUpdaterParams brave_stats_updater_params(
-      GetLocalState(), kToday, kThisWeek, kThisMonth);
-  SetEnableAds(false);
-  EXPECT_EQ(brave_stats_updater_params.GetAdsEnabledParam(), "false");
-}
-
-TEST_F(BraveStatsUpdaterTest, HasAdsEnabled) {
-  brave_stats::BraveStatsUpdaterParams brave_stats_updater_params(
-      GetLocalState(), kToday, kThisWeek, kThisMonth);
-  SetEnableAds(true);
-  EXPECT_EQ(brave_stats_updater_params.GetAdsEnabledParam(), "true");
-}
-#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
 TEST_F(BraveStatsUpdaterTest, HasDateOfInstallationFirstRun) {
   base::Time::Exploded exploded;
@@ -535,112 +505,6 @@ TEST_F(BraveStatsUpdaterTest, HasCorrectWeekOfInstallation) {
   }
 }
 
-TEST_F(BraveStatsUpdaterTest, GetIsoWeekNumber) {
-  base::Time::Exploded exploded;
-  exploded.hour = 0;
-  exploded.minute = 0;
-  exploded.second = 0;
-  exploded.millisecond = 0;
-  exploded.day_of_week = 1;
-  exploded.day_of_month = 29;
-  exploded.month = 7;
-  exploded.year = 2019;
-
-  base::Time time;
-  EXPECT_TRUE(base::Time::FromLocalExploded(exploded, &time));
-  EXPECT_EQ(brave_stats::GetIsoWeekNumber(time), 31);
-
-  exploded.day_of_month = 30;
-  exploded.month = 9;
-
-  EXPECT_TRUE(base::Time::FromLocalExploded(exploded, &time));
-  EXPECT_EQ(brave_stats::GetIsoWeekNumber(time), 40);
-
-  exploded.day_of_month = 1;
-  exploded.month = 9;
-  exploded.day_of_week = 0;
-
-  EXPECT_TRUE(base::Time::FromLocalExploded(exploded, &time));
-  EXPECT_EQ(brave_stats::GetIsoWeekNumber(time), 35);
-}
-
-TEST_F(BraveStatsUpdaterTest, UsageBitstringDaily) {
-  base::Time last_reported_use;
-  base::Time last_use;
-
-  EXPECT_TRUE(base::Time::FromString("2020-03-31", &last_use));
-  EXPECT_TRUE(base::Time::FromString("2020-03-30", &last_reported_use));
-
-  brave_stats::BraveStatsUpdaterParams brave_stats_updater_params(
-      GetLocalState(), kToday, kThisWeek, kThisMonth);
-
-  EXPECT_EQ(0b001, brave_stats::UsageBitfieldFromTimestamp(last_use,
-                                                           last_reported_use));
-}
-
-TEST_F(BraveStatsUpdaterTest, UsageBitstringWeekly) {
-  base::Time last_reported_use;
-  base::Time last_use;
-
-  EXPECT_TRUE(base::Time::FromString("2020-03-31", &last_use));
-  EXPECT_TRUE(base::Time::FromString("2020-03-26", &last_reported_use));
-
-  brave_stats::BraveStatsUpdaterParams brave_stats_updater_params(
-      GetLocalState(), kToday, kThisWeek, kThisMonth);
-
-  EXPECT_EQ(0b011, brave_stats::UsageBitfieldFromTimestamp(last_use,
-                                                           last_reported_use));
-}
-
-TEST_F(BraveStatsUpdaterTest, UsageBitstringMonthlySameWeek) {
-  base::Time last_reported_use;
-  base::Time last_use;
-
-  EXPECT_TRUE(base::Time::FromString("2020-07-01", &last_use));
-  EXPECT_TRUE(base::Time::FromString("2020-06-30", &last_reported_use));
-
-  brave_stats::BraveStatsUpdaterParams brave_stats_updater_params(
-      GetLocalState(), kToday, kThisWeek, kThisMonth);
-  EXPECT_EQ(0b101, brave_stats::UsageBitfieldFromTimestamp(last_use,
-                                                           last_reported_use));
-}
-
-TEST_F(BraveStatsUpdaterTest, UsageBitstringMonthlyDiffWeek) {
-  base::Time last_reported_use;
-  base::Time last_use;
-
-  EXPECT_TRUE(base::Time::FromString("2020-03-01", &last_use));
-  EXPECT_TRUE(base::Time::FromString("2020-02-15", &last_reported_use));
-
-  brave_stats::BraveStatsUpdaterParams brave_stats_updater_params(
-      GetLocalState(), kToday, kThisWeek, kThisMonth);
-  EXPECT_EQ(0b111, brave_stats::UsageBitfieldFromTimestamp(last_use,
-                                                           last_reported_use));
-}
-
-TEST_F(BraveStatsUpdaterTest, UsageBitstringInactive) {
-  base::Time last_reported_use;
-  base::Time last_use;
-
-  EXPECT_TRUE(base::Time::FromString("2020-03-31", &last_use));
-  EXPECT_TRUE(base::Time::FromString("2020-03-31", &last_reported_use));
-
-  brave_stats::BraveStatsUpdaterParams brave_stats_updater_params(
-      GetLocalState(), kToday, kThisWeek, kThisMonth);
-  EXPECT_EQ(0b000, brave_stats::UsageBitfieldFromTimestamp(last_use,
-                                                           last_reported_use));
-}
-
-TEST_F(BraveStatsUpdaterTest, UsageBitstringNeverUsed) {
-  base::Time last_reported_use;
-  base::Time last_use;
-
-  brave_stats::BraveStatsUpdaterParams brave_stats_updater_params(
-      GetLocalState(), kToday, kThisWeek, kThisMonth);
-  EXPECT_EQ(0b000, brave_stats::UsageBitfieldFromTimestamp(last_use,
-                                                           last_reported_use));
-}
-
 TEST_F(BraveStatsUpdaterTest, UsagePingRequest) {
   int ping_count = 0;
   GURL last_url;
@@ -812,18 +676,22 @@ TEST_F(BraveStatsUpdaterTest, SendSerpMetricsUsageIfEnabled) {
       serp_metrics_aggregator_mock(GetLocalState(), profile_attributes_storage);
 
   EXPECT_CALL(serp_metrics_aggregator_mock,
-              GetSearchCountForYesterday(serp_metrics::SerpMetricType::kBrave))
+              GetSearchCountForYesterday(serp_metrics::SerpMetricType::kBrave,
+                                         ::testing::_))
       .WillOnce(::testing::Return(3));
 
   EXPECT_CALL(serp_metrics_aggregator_mock,
-              GetSearchCountForYesterday(serp_metrics::SerpMetricType::kGoogle))
+              GetSearchCountForYesterday(serp_metrics::SerpMetricType::kGoogle,
+                                         ::testing::_))
       .WillOnce(::testing::Return(2));
 
   EXPECT_CALL(serp_metrics_aggregator_mock,
-              GetSearchCountForYesterday(serp_metrics::SerpMetricType::kOther))
+              GetSearchCountForYesterday(serp_metrics::SerpMetricType::kOther,
+                                         ::testing::_))
       .WillOnce(::testing::Return(1));
 
-  EXPECT_CALL(serp_metrics_aggregator_mock, GetSearchCountForStalePeriod)
+  EXPECT_CALL(serp_metrics_aggregator_mock,
+              GetSearchCountForStalePeriod(::testing::_))
       .WillOnce(::testing::Return(15));
 
   auto params = BuildUpdaterParams();

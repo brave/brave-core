@@ -20,18 +20,30 @@ import org.chromium.ui.modelutil.MVCListAdapter.ModelList;
 public class BottomTabSwitcherActionMenuCoordinator extends TabSwitcherActionMenuCoordinator {
     public BottomTabSwitcherActionMenuCoordinator(
             Profile profile,
-            MonotonicObservableSupplier<TabModelSelector> tabModelSelectorSupplier) {
-        super(profile, tabModelSelectorSupplier);
+            MonotonicObservableSupplier<TabModelSelector> tabModelSelectorSupplier,
+            TabGroupExistenceChecker tabGroupExistenceChecker) {
+        super(profile, tabModelSelectorSupplier, tabGroupExistenceChecker);
     }
 
     public static OnLongClickListener createOnLongClickListener(
             Callback<Integer> onItemClicked,
-            Profile profile,
-            MonotonicObservableSupplier<TabModelSelector> tabModelSelectorSupplier) {
-        return createOnLongClickListener(
-                new BottomTabSwitcherActionMenuCoordinator(profile, tabModelSelectorSupplier),
-                profile,
-                onItemClicked);
+            MonotonicObservableSupplier<Profile> profileSupplier,
+            MonotonicObservableSupplier<TabModelSelector> tabModelSelectorSupplier,
+            TabGroupExistenceChecker tabGroupExistenceChecker) {
+        return view -> {
+            // Resolve the profile per press: one captured when the listener is built is
+            // not guaranteed to still be available by the time the menu is shown.
+            Profile profile = profileSupplier.get();
+            if (profile == null) {
+                return false;
+            }
+            return createOnLongClickListener(
+                            new BottomTabSwitcherActionMenuCoordinator(
+                                    profile, tabModelSelectorSupplier, tabGroupExistenceChecker),
+                            profile,
+                            onItemClicked)
+                    .onLongClick(view);
+        };
     }
 
     @Override

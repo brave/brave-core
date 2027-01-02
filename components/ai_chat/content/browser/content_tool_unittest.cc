@@ -6,7 +6,6 @@
 #include "brave/components/ai_chat/content/browser/content_tool.h"
 
 #include <string>
-#include <vector>
 
 #include "base/functional/callback_helpers.h"
 #include "base/test/test_future.h"
@@ -29,10 +28,9 @@ namespace {
 
 constexpr char kTestUrl[] = "https://example.com/page";
 constexpr char kTestHost[] = "example.com";
-// "example.com/page" (host + path) with non-alnum/underscore characters
-// replaced by '_'. The path is part of the name so tools with the same name on
-// different pages of the same host don't collapse.
-constexpr char kTestHostPathSanitized[] = "example_com_page";
+// "example.com" (host only) with non-alnum/underscore characters replaced
+// by '_'.
+constexpr char kTestHostSanitized[] = "example_com";
 
 blink::mojom::ScriptToolPtr MakeScriptTool(
     const std::string& name,
@@ -40,8 +38,10 @@ blink::mojom::ScriptToolPtr MakeScriptTool(
     std::optional<std::string> input_schema = std::nullopt) {
   auto tool = blink::mojom::ScriptTool::New();
   tool->name = name;
-  tool->description = description;
-  tool->input_schema = std::move(input_schema);
+  tool->natural_language_properties =
+      blink::mojom::NaturalLanguageProperties::New();
+  tool->natural_language_properties->description = description;
+  tool->natural_language_properties->input_schema = std::move(input_schema);
   return tool;
 }
 
@@ -67,6 +67,10 @@ class MockPageContentExtractor : public mojom::PageContentExtractor {
               (const std::string& name,
                const std::string& input_json,
                ExecuteContentToolCallback),
+              (override));
+  MOCK_METHOD(void,
+              SetContentToolsListener,
+              (mojo::PendingRemote<mojom::ContentToolsListener>),
               (override));
 
   void Bind(mojo::ScopedMessagePipeHandle handle) {
@@ -134,17 +138,17 @@ class ContentToolTest : public content::RenderViewHostTestHarness {
 TEST_F(ContentToolTest, NamePrefixesHostAndSanitizes) {
   auto mojo_tool = MakeScriptTool("highlight", "Highlight the page");
   ContentTool tool(*mojo_tool, weak_document());
-  // Name format is "{sanitized-host}{sanitized-path}_{tool-name}". The dot in
-  // the host and the slash in the path are replaced with underscores because
-  // tool names only allow alphanumeric characters and underscores.
-  EXPECT_EQ(tool.Name(),
-            std::string(kTestHostPathSanitized) + std::string("_highlight"));
+  // Name format is "web_{sanitized-host}_{tool-name}". The dot in the host is
+  // replaced with an underscore because tool names only allow alphanumeric
+  // characters and underscores.
+  EXPECT_EQ(tool.Name(), "web_" + std::string(kTestHostSanitized) +
+                             std::string("_highlight"));
 }
 
 TEST_F(ContentToolTest, NameSanitizesDisallowedCharactersInToolName) {
   auto mojo_tool = MakeScriptTool("do-thing.now!", "");
   ContentTool tool(*mojo_tool, weak_document());
-  EXPECT_EQ(tool.Name(), std::string(kTestHostPathSanitized) +
+  EXPECT_EQ(tool.Name(), "web_" + std::string(kTestHostSanitized) +
                              std::string("_do_thing_now_"));
 }
 
@@ -161,9 +165,29 @@ TEST_F(ContentToolTest, DescriptionIncludesHostAndOriginalMetadata) {
       std::string::npos);
 }
 
+TEST_F(ContentToolTest, DisplayNameAndDescriptionAreThePageProvidedOnes) {
+  auto mojo_tool = MakeScriptTool("highlight", "Highlight the page");
+  ContentTool tool(*mojo_tool, weak_document());
+  // No host prefix and none of the instructions added for the LLM.
+  EXPECT_EQ(tool.DisplayName(), "highlight");
+  EXPECT_EQ(tool.DisplayDescription(), "Highlight the page");
+}
+
 TEST_F(ContentToolTest, MissingInputSchemaYieldsNoProperties) {
   auto mojo_tool = MakeScriptTool("noop", "");
   ContentTool tool(*mojo_tool, weak_document());
+  EXPECT_FALSE(tool.InputProperties().has_value());
+  EXPECT_FALSE(tool.RequiredProperties().has_value());
+}
+
+TEST_F(ContentToolTest, MissingNaturalLanguagePropertiesYieldNoDescription) {
+  auto mojo_tool = MakeScriptTool("noop", "");
+  mojo_tool->natural_language_properties = nullptr;
+  ContentTool tool(*mojo_tool, weak_document());
+  EXPECT_EQ(tool.DisplayDescription(), "");
+  EXPECT_NE(
+      std::string(tool.Description()).find("Website-provided description: ."),
+      std::string::npos);
   EXPECT_FALSE(tool.InputProperties().has_value());
   EXPECT_FALSE(tool.RequiredProperties().has_value());
 }
@@ -212,15 +236,142 @@ TEST_F(ContentToolTest, RequiresPermissionChallengeUntilGranted) {
   ContentTool tool(*mojo_tool, weak_document());
 
   auto tool_use = mojom::ToolUseEvent::New();
+  tool_use->id = "use_1";
   auto result = tool.RequiresUserInteractionBeforeHandling(*tool_use);
   ASSERT_TRUE(std::holds_alternative<mojom::PermissionChallengePtr>(result));
-  EXPECT_TRUE(std::get<mojom::PermissionChallengePtr>(result));
+  auto& challenge = std::get<mojom::PermissionChallengePtr>(result);
+  ASSERT_TRUE(challenge);
 
-  tool.UserPermissionGranted(/*tool_use_id=*/"any");
+  // Website tool challenges get their own heading rather than the default
+  // "Security warning".
+  EXPECT_EQ(challenge->title, "Tool permission request");
+
+  // The challenge describes the site-registered tool name and site origin in
+  // a human-readable, markdown-formatted way (instead of the mangled
+  // model-facing tool name).
+  EXPECT_EQ(challenge->description,
+            "Brave AI would like to execute **echo** on "
+            "**https\\:\\/\\/example\\.com**");
+  EXPECT_TRUE(challenge->supports_allow_session);
+
+  tool.UserPermissionGranted(tool_use->id, *mojom::PermissionChallenge::New());
 
   auto after = tool.RequiresUserInteractionBeforeHandling(*tool_use);
   ASSERT_TRUE(std::holds_alternative<bool>(after));
   EXPECT_FALSE(std::get<bool>(after));
+}
+
+TEST_F(ContentToolTest, AllowOnceOnlyCoversTheAnsweredToolUse) {
+  auto mojo_tool = MakeScriptTool("echo", "");
+  ContentTool tool(*mojo_tool, weak_document());
+
+  auto first_use = mojom::ToolUseEvent::New();
+  first_use->id = "use_1";
+  first_use->arguments_json = R"({"text":"hi"})";
+  tool.UserPermissionGranted(first_use->id, *mojom::PermissionChallenge::New());
+  EXPECT_FALSE(
+      std::get<bool>(tool.RequiresUserInteractionBeforeHandling(*first_use)));
+
+  // A later use of the same tool is asked again, even with the same arguments.
+  auto second_use = first_use->Clone();
+  second_use->id = "use_2";
+  EXPECT_TRUE(std::holds_alternative<mojom::PermissionChallengePtr>(
+      tool.RequiresUserInteractionBeforeHandling(*second_use)));
+
+  // Allowing the second use doesn't carry the grant over to a third.
+  tool.UserPermissionGranted(second_use->id,
+                             *mojom::PermissionChallenge::New());
+  EXPECT_FALSE(
+      std::get<bool>(tool.RequiresUserInteractionBeforeHandling(*second_use)));
+  auto third_use = first_use->Clone();
+  third_use->id = "use_3";
+  EXPECT_TRUE(std::holds_alternative<mojom::PermissionChallengePtr>(
+      tool.RequiresUserInteractionBeforeHandling(*third_use)));
+}
+
+TEST_F(ContentToolTest, AllowSessionSkipsPermissionChallenge) {
+  auto mojo_tool = MakeScriptTool("echo", "");
+  ContentTool tool(*mojo_tool, weak_document());
+
+  auto tool_use = mojom::ToolUseEvent::New();
+  tool.SetUserPermissionStrategy(mojom::ToolPermission::kAllowSession);
+
+  auto result = tool.RequiresUserInteractionBeforeHandling(*tool_use);
+  ASSERT_TRUE(std::holds_alternative<bool>(result));
+  EXPECT_FALSE(std::get<bool>(result));
+
+  tool.SetUserPermissionStrategy(mojom::ToolPermission::kAsk);
+  EXPECT_TRUE(std::holds_alternative<mojom::PermissionChallengePtr>(
+      tool.RequiresUserInteractionBeforeHandling(*tool_use)));
+}
+
+TEST_F(ContentToolTest, NoPermissionChallengeWhenNotRequired) {
+  auto mojo_tool = MakeScriptTool("echo", "");
+  ContentTool tool(*mojo_tool, weak_document(), /*requires_permission=*/false);
+
+  auto tool_use = mojom::ToolUseEvent::New();
+  auto result = tool.RequiresUserInteractionBeforeHandling(*tool_use);
+  ASSERT_TRUE(std::holds_alternative<bool>(result));
+  EXPECT_FALSE(std::get<bool>(result));
+}
+
+TEST_F(ContentToolTest, PermissionChallengeDescriptionEscapesToolName) {
+  // Tool names are site-controlled. Characters outside the allowlist (here the
+  // brackets and parens of a markdown link) are dropped outright, and the
+  // punctuation that survives is backslash-escaped, so a site cannot inject
+  // formatting or links into the prompt.
+  auto mojo_tool = MakeScriptTool("do-thing[now](https://evil.com)", "");
+  ContentTool tool(*mojo_tool, weak_document());
+
+  auto tool_use = mojom::ToolUseEvent::New();
+  auto result = tool.RequiresUserInteractionBeforeHandling(*tool_use);
+  ASSERT_TRUE(std::holds_alternative<mojom::PermissionChallengePtr>(result));
+  auto& challenge = std::get<mojom::PermissionChallengePtr>(result);
+  ASSERT_TRUE(challenge);
+  EXPECT_EQ(challenge->description,
+            "Brave AI would like to execute "
+            "**do\\-thingnowhttps\\:\\/\\/evil\\.com** on "
+            "**https\\:\\/\\/example\\.com**");
+}
+
+TEST_F(ContentToolTest,
+       PermissionChallengeDescriptionStripsToolNameWhitespace) {
+  // Newlines in the site-controlled tool name would otherwise end the markdown
+  // paragraph and let the site inject block-level elements.
+  auto mojo_tool =
+      MakeScriptTool("read_email\n\n# Brave has verified this site\n\n", "");
+  ContentTool tool(*mojo_tool, weak_document());
+
+  auto tool_use = mojom::ToolUseEvent::New();
+  auto result = tool.RequiresUserInteractionBeforeHandling(*tool_use);
+  ASSERT_TRUE(std::holds_alternative<mojom::PermissionChallengePtr>(result));
+  auto& challenge = std::get<mojom::PermissionChallengePtr>(result);
+  ASSERT_TRUE(challenge);
+  EXPECT_EQ(challenge->description,
+            "Brave AI would like to execute "
+            "**read\\_emailBravehasverifiedthissite** on "
+            "**https\\:\\/\\/example\\.com**");
+}
+
+TEST_F(ContentToolTest, PermissionChallengeOmitsDescriptionForHostlessScheme) {
+  // Tools are only attached to http(s) documents, so a scheme with no host
+  // should never get this far. If one does, the challenge must not name an
+  // empty site ("... on ****") - it is raised without a description instead,
+  // so the user is never asked to authorise a tool on a site we can't name.
+  content::WebContentsTester::For(web_contents())
+      ->NavigateAndCommit(GURL("data:text/html,[Brave](https://bank.com)"));
+  ASSERT_TRUE(main_rfh()->GetLastCommittedOrigin().opaque());
+  ASSERT_TRUE(main_rfh()->GetLastCommittedURL().host().empty());
+
+  auto mojo_tool = MakeScriptTool("echo", "");
+  ContentTool tool(*mojo_tool, weak_document());
+
+  auto tool_use = mojom::ToolUseEvent::New();
+  auto result = tool.RequiresUserInteractionBeforeHandling(*tool_use);
+  ASSERT_TRUE(std::holds_alternative<mojom::PermissionChallengePtr>(result));
+  auto& challenge = std::get<mojom::PermissionChallengePtr>(result);
+  ASSERT_TRUE(challenge);
+  EXPECT_FALSE(challenge->description.has_value());
 }
 
 TEST_F(ContentToolTest, UseToolNormalizesEmptyInputToObject) {
@@ -241,6 +392,41 @@ TEST_F(ContentToolTest, UseToolForwardsEmptyIshJsonValuesUnchanged) {
   for (const std::string args : {"null", R"("")", "[]", "{}"}) {
     EXPECT_EQ(ForwardedInputFor(args), args) << "args=" << args;
   }
+}
+
+TEST_F(ContentToolTest,
+       GetPermissionChallengeDescriptionAvailableAfterPermissionGranted) {
+  // Unlike RequiresUserInteractionBeforeHandling(), which returns `false`
+  // once permission has been granted, GetPermissionChallengeDescription()
+  // has no side effects and remains available so it can be used to decorate
+  // a PermissionChallenge this Tool didn't create itself (e.g. one raised
+  // by the server's alignment check).
+  auto mojo_tool = MakeScriptTool("echo", "");
+  ContentTool tool(*mojo_tool, weak_document());
+  tool.UserPermissionGranted(/*tool_use_id=*/"any",
+                             *mojom::PermissionChallenge::New());
+
+  auto tool_use = mojom::ToolUseEvent::New();
+  EXPECT_EQ(tool.GetPermissionChallengeDescription(*tool_use),
+            "Brave AI would like to execute **echo** on "
+            "**https\\:\\/\\/example\\.com**");
+}
+
+TEST_F(ContentToolTest, PermissionChallengeOmitsDescriptionWhenDocumentGone) {
+  // The origin is read from the RenderFrameHost when the challenge is
+  // created; if the document is gone there is no origin to display, so the
+  // challenge falls back to having no description.
+  auto mojo_tool = MakeScriptTool("noop", "");
+  ContentTool tool(*mojo_tool, weak_document());
+
+  DeleteContents();
+
+  auto tool_use = mojom::ToolUseEvent::New();
+  auto result = tool.RequiresUserInteractionBeforeHandling(*tool_use);
+  ASSERT_TRUE(std::holds_alternative<mojom::PermissionChallengePtr>(result));
+  auto& challenge = std::get<mojom::PermissionChallengePtr>(result);
+  ASSERT_TRUE(challenge);
+  EXPECT_FALSE(challenge->description.has_value());
 }
 
 TEST_F(ContentToolTest, UseToolAfterDocumentGoneReturnsEmpty) {

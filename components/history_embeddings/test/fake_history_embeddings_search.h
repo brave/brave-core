@@ -10,9 +10,12 @@
 #include <string>
 #include <vector>
 
+#include "base/functional/callback.h"
+#include "base/memory/weak_ptr.h"
 #include "base/time/time.h"
+#include "brave/components/history_embeddings/core/history_embeddings_search.h"
+#include "brave/components/history_embeddings/core/vector_database.h"
 #include "components/history/core/browser/history_types.h"
-#include "components/history_embeddings/core/history_embeddings_search.h"
 
 class GURL;
 
@@ -44,13 +47,22 @@ class FakeHistoryEmbeddingsSearch
   // Sets the rows that subsequent `Search()` calls will return.
   void SetScoredRows(std::vector<history_embeddings::ScoredUrlRow> rows);
 
+  // Mirrors `HistoryEmbeddingsService::AsWeakPtr()`, which is how production
+  // callers hold the search across asynchronous work.
+  base::WeakPtr<history_embeddings::HistoryEmbeddingsSearch> GetWeakPtr() {
+    return weak_ptr_factory_.GetWeakPtr();
+  }
+
+  // Mirrors what `HistoryEmbeddingsService::Shutdown()` does: the object
+  // stays alive, but pointers handed out earlier stop resolving.
+  void InvalidateWeakPtrs() { weak_ptr_factory_.InvalidateWeakPtrs(); }
+
   // Captured args from the most recent `Search()` call.
   const std::string& last_query() const { return last_query_; }
   const std::optional<base::Time>& last_time_range_start() const {
     return last_time_range_start_;
   }
   size_t last_count() const { return last_count_; }
-  bool last_skip_answering() const { return last_skip_answering_; }
   const std::vector<history::URLID>& last_url_id_filter() const {
     return last_url_id_filter_;
   }
@@ -61,7 +73,6 @@ class FakeHistoryEmbeddingsSearch
       std::string query,
       std::optional<base::Time> time_range_start,
       size_t count,
-      bool skip_answering,
       std::vector<history::URLID> url_id_filter,
       history_embeddings::SearchResultCallback callback) override;
 
@@ -70,8 +81,8 @@ class FakeHistoryEmbeddingsSearch
   std::string last_query_;
   std::optional<base::Time> last_time_range_start_;
   size_t last_count_ = 0;
-  bool last_skip_answering_ = false;
   std::vector<history::URLID> last_url_id_filter_;
+  base::WeakPtrFactory<FakeHistoryEmbeddingsSearch> weak_ptr_factory_{this};
 };
 
 }  // namespace ai_chat

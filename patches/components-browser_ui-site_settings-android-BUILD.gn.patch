@@ -1,0 +1,20 @@
+diff --git a/components/browser_ui/site_settings/android/BUILD.gn b/components/browser_ui/site_settings/android/BUILD.gn
+index 0cffab4031da7af71164f7bfd681cb33d4995912..7e86887e3d7f3486eda717a4903e1099430b1664 100644
+--- a/components/browser_ui/site_settings/android/BUILD.gn
++++ b/components/browser_ui/site_settings/android/BUILD.gn
+@@ -110,6 +110,7 @@ android_library("java") {
+     "java/src/org/chromium/components/browser_ui/site_settings/WebsitePreferenceBridge.java",
+     "java/src/org/chromium/components/browser_ui/site_settings/WebsiteRowPreference.java",
+   ]
++  sources += brave_components_browser_ui_site_settings_java_sources
+ 
+   resources_package = "org.chromium.components.browser_ui.site_settings"
+   deps = [
+@@ -154,6 +155,7 @@ android_library("java") {
+     "//ui/android:ui_utils_java",
+     "//url:gurl_java",
+   ]
++  deps += brave_components_browser_ui_site_settings_java_deps
+   srcjar_deps = [
+     ":site_settings_jni_headers",
+     "//components/content_settings/android:java_pref_names_srcjar",

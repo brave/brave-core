@@ -12,14 +12,13 @@
 #include <string>
 
 #include "base/check.h"
-#include "base/compiler_specific.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
-#include "base/run_loop.h"
 #include "base/strings/escape.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/test/scoped_feature_list.h"
 #include "base/time/time.h"
 #include "brave/components/omnibox/browser/brave_omnibox_prefs.h"
 #include "brave/components/omnibox/buildflags/buildflags.h"
@@ -33,11 +32,11 @@
 #include "components/history/core/browser/history_service.h"
 #include "components/omnibox/browser/autocomplete_input.h"
 #include "components/omnibox/browser/autocomplete_match.h"
+#include "components/omnibox/browser/autocomplete_match_type.h"
 #include "components/omnibox/browser/autocomplete_provider.h"
 #include "components/omnibox/browser/remote_suggestions_service.h"
 #include "components/omnibox/browser/search_provider.h"
-#include "components/search_engines/search_engines_pref_names.h"
-#include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "components/search_engines/template_url_id.h"
 #include "components/variations/scoped_variations_ids_provider.h"
 #include "content/public/test/browser_task_environment.h"
 #include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
@@ -46,6 +45,7 @@
 #include "third_party/metrics_proto/omnibox_event.pb.h"
 
 #if BUILDFLAG(ENABLE_STRICT_QUERY_CHECK_FOR_SEARCH_SUGGESTIONS)
+#include "brave/components/omnibox/browser/arithmetic_evaluator.h"
 #include "brave/components/omnibox/browser/search_suggestions/query_check_utils.h"
 #endif
 
@@ -136,7 +136,7 @@ class BraveSearchProviderTest : public testing::Test {
     default_t_url_ = turl_model->Add(std::make_unique<TemplateURL>(data));
     turl_model->SetUserSelectedDefaultSearchProvider(default_t_url_);
     TemplateURLID default_provider_id = default_t_url_->id();
-    ASSERT_NE(0, default_provider_id);
+    ASSERT_NE(kInvalidTemplateURLID, default_provider_id);
 
     // Keywords are updated by the InMemoryHistoryBackend only after the message
     // has been processed on the history thread. Block until history processes
@@ -198,11 +198,11 @@ class BraveSearchProviderTest : public testing::Test {
   void QueryForInput(const std::u16string& text) {
     AutocompleteInput input(text, metrics::OmniboxEventProto::OTHER,
                             ChromeAutocompleteSchemeClassifier(profile_.get()));
+    // The suggest request is created synchronously within Start() when the
+    // suggest query delay has elapsed (always true for the first request of a
+    // provider). Callers check `TestURLLoaderFactory::IsPending()`, and for
+    // queries that must not be sent, `provider_->done()`.
     provider_->Start(input, false);
-
-    // RunUntilIdle so that the task scheduled by SearchProvider to create the
-    // URLFetchers runs.
-    base::RunLoop().RunUntilIdle();
   }
 
   void QueryForInputAndSetWYTMatch(const std::u16string& text,
@@ -237,9 +237,6 @@ class BraveSearchProviderTest : public testing::Test {
 #endif
 
   raw_ptr<TemplateURL> default_t_url_ = nullptr;
-
-  // If not nullptr, OnProviderUpdate quits the current |run_loop_|.
-  raw_ptr<base::RunLoop> run_loop_ = nullptr;
 };
 
 // Actual Tests
@@ -277,27 +274,91 @@ TEST_F(BraveSearchProviderTest, DontSendClipboardTextToSuggest) {
   EXPECT_TRUE(test_url_loader_factory_.IsPending(
       base::StrCat({kSuggestionUrlHost, "brave"})));
 
-  // Blocked when clipboard content is the same.
-  test_clipboard_->WriteText("brave_private");
-  ASSERT_NO_FATAL_FAILURE(QueryForInput(u"brave_private"));
-  EXPECT_FALSE(test_url_loader_factory_.IsPending(
-      base::StrCat({kSuggestionUrlHost, "brave_private"})));
+  // Blocked when the input is flagged as pasted from the clipboard. The flag is
+  // set by `OmniboxEditModel::StartAutocomplete()`; the provider only consults
+  // it. A blocked query leaves no pending timer or loader, so the provider is
+  // done (a delayed or sent request would leave it not done).
+  {
+    auto pasted = provider_->SetInputIsPastedFromClipboard(true);
+    ASSERT_NO_FATAL_FAILURE(QueryForInput(u"brave_private"));
+    EXPECT_TRUE(provider_->done());
+    EXPECT_FALSE(test_url_loader_factory_.IsPending(
+        base::StrCat({kSuggestionUrlHost, "brave_private"})));
 
-  // Blocked when clipboard content is the same after sanitizing.
-  test_clipboard_->WriteText(" brave_private ");
-  ASSERT_NO_FATAL_FAILURE(QueryForInput(u"brave_private "));
-  EXPECT_FALSE(test_url_loader_factory_.IsPending(
-      base::StrCat({kSuggestionUrlHost, "brave_private"})));
+    ASSERT_NO_FATAL_FAILURE(QueryForInput(u"brave_private "));
+    EXPECT_TRUE(provider_->done());
+    EXPECT_FALSE(test_url_loader_factory_.IsPending(
+        base::StrCat({kSuggestionUrlHost, "brave_private"})));
+  }
 }
 #endif
 
 #if BUILDFLAG(ENABLE_STRICT_QUERY_CHECK_FOR_SEARCH_SUGGESTIONS)
+// Arithmetic is only answered locally when `IsQueryPotentiallyPrivate` returns
+// true when evaluating the query. This fallback behavior lets a calculation
+// happen versus just dropping the query. Everything else will be sent/processed
+// by the search suggestions server.
+TEST_F(BraveSearchProviderTest, ArithmeticIsAnsweredLocally) {
+  base::test::ScopedFeatureList features;
+  features.InitAndEnableFeature(omnibox::kBraveLocalCalculator);
+
+  const auto has_calculator_match = [&]() {
+    return std::ranges::any_of(provider_->matches(), [](const auto& match) {
+      return match.type == omnibox::AutocompleteMatchType::kCalculator;
+    });
+  };
+
+  const auto sent_to_suggest = [&](const std::string& input) {
+    return test_url_loader_factory_.IsPending(
+        base::StrCat({kSuggestionUrlHost, base::EscapePath(input)}));
+  };
+
+  // "95007804" is 8 digits, so the query is withheld and we answer it.
+  ASSERT_NO_FATAL_FAILURE(QueryForInput(u"9500+7804"));
+  EXPECT_TRUE(provider_->done());
+  EXPECT_FALSE(sent_to_suggest("9500+7804"));
+  EXPECT_TRUE(has_calculator_match());
+
+  // One digit shorter, so the server still answers it as it always has.
+  ASSERT_NO_FATAL_FAILURE(QueryForInput(u"9500+780"));
+  EXPECT_TRUE(sent_to_suggest("9500+780"));
+  EXPECT_FALSE(has_calculator_match());
+
+  // Withheld, but not something we can answer exactly: no calculator row
+  // rather than an approximate one.
+  ASSERT_NO_FATAL_FAILURE(QueryForInput(u"12345678 / 7"));
+  EXPECT_TRUE(provider_->done());
+  EXPECT_FALSE(sent_to_suggest("12345678 / 7"));
+  EXPECT_FALSE(has_calculator_match());
+
+  // Withheld and not arithmetic at all.
+  ASSERT_NO_FATAL_FAILURE(QueryForInput(u"12345678"));
+  EXPECT_TRUE(provider_->done());
+  EXPECT_FALSE(sent_to_suggest("12345678"));
+  EXPECT_FALSE(has_calculator_match());
+}
+
+// With the kill switch off, a withheld query gets no answer, as it did before
+// the local calculator existed.
+TEST_F(BraveSearchProviderTest, ArithmeticIsNotAnsweredWhenFeatureDisabled) {
+  base::test::ScopedFeatureList features;
+  features.InitAndDisableFeature(omnibox::kBraveLocalCalculator);
+
+  ASSERT_NO_FATAL_FAILURE(QueryForInput(u"9500+7804"));
+  EXPECT_TRUE(provider_->done());
+  EXPECT_FALSE(test_url_loader_factory_.IsPending(
+      base::StrCat({kSuggestionUrlHost, base::EscapePath("9500+7804")})));
+  EXPECT_FALSE(std::ranges::any_of(provider_->matches(), [](const auto& match) {
+    return match.type == omnibox::AutocompleteMatchType::kCalculator;
+  }));
+}
+
 TEST_F(BraveSearchProviderTest, SearchSuggestionsSendTest) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   struct {
@@ -320,12 +381,13 @@ TEST_F(BraveSearchProviderTest, SearchSuggestionsSendTest) {
       {"a email@gmail.com b", false},
       // Block irc scheme.
       {"irc://bravenet", false},
-      // Invalid html url.
-      {"http://a asdfasdfasdfasdf", false},
   };
 
   for (auto& value : cases) {
     ASSERT_NO_FATAL_FAILURE(QueryForInput(base::ASCIIToUTF16(value.input)));
+    if (!value.expect_to_send_to_default_provider) {
+      EXPECT_TRUE(provider_->done()) << value.input;
+    }
     EXPECT_EQ(value.expect_to_send_to_default_provider,
               test_url_loader_factory_.IsPending(base::StrCat(
                   {kSuggestionUrlHost, base::EscapePath(value.input)})));

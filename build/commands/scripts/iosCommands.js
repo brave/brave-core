@@ -3,10 +3,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { program } from 'commander'
+import { Option } from 'commander'
+import { program } from '../lib/program.ts'
+import fs from 'fs-extra'
 import path from 'node:path'
 import config from '../lib/config.ts'
-import util from '../lib/util.js'
+import util from '../lib/util.ts'
+import * as buildOptions from '../lib/buildOptions.ts'
 
 const bootstrap = (options = {}) => {
   const utilConfig = config.defaultOptions
@@ -36,5 +39,33 @@ program
   .option('--open_xcodeproj', 'Open the Xcode project after bootstrapping')
   .option('--force', 'Always rewrite the symlink/directory entirely')
   .action(bootstrap)
+
+program
+  .command('ios_update_current_link')
+  .description(
+    'Updates the stable ios_current_link output directory symlink for upcoming Xcode builds',
+  )
+  .addOption(
+    new Option('--target_arch <target_arch>', 'target architecture').choices([
+      'arm64',
+      'x64',
+    ]),
+  )
+  .addOption(
+    new Option(
+      '--target_environment <target_environment>',
+      'target environment',
+    ).choices(['device', 'catalyst', 'simulator']),
+  )
+  .apply(buildOptions.supportBuildConfigArg)
+  .action((buildConfig, options) => {
+    config.buildConfig = buildConfig || config.defaultBuildConfig
+    config.targetOS = 'ios'
+    config.update(options)
+
+    const currentLink = path.join(config.srcDir, 'out', 'ios_current_link')
+    fs.removeSync(currentLink)
+    fs.symlinkSync(config.outputDir, currentLink, 'junction')
+  })
 
 program.parse(process.argv)

@@ -23,12 +23,10 @@
 #include "brave/browser/permissions/permission_lifetime_manager_factory.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/ephemeral_storage/ephemeral_storage_service.h"
-#include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "brave/components/permissions/permission_lifetime_pref_names.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/permissions/permission_manager_factory.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/chrome_paths.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -47,11 +45,17 @@
 #include "net/base/features.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "services/device/public/cpp/test/scoped_geolocation_overrider.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
+#include "base/notreached.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/common_utils.h"
+#include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #endif
 
 using testing::_;
@@ -64,21 +68,46 @@ namespace {
 struct TestCase {
   const char* address;
   ContentSettingsType type;
-  std::optional<blink::PermissionType> permission;
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+  std::optional<brave_wallet::mojom::CoinType> coin;
+#endif
 };
 
 constexpr TestCase kTestCases[] = {
-    {nullptr, ContentSettingsType::GEOLOCATION, std::nullopt},
+    {nullptr, ContentSettingsType::GEOLOCATION},
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
     {"0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A",
-     ContentSettingsType::BRAVE_ETHEREUM,
-     blink::PermissionType::BRAVE_ETHEREUM},
+     ContentSettingsType::BRAVE_ETHEREUM, brave_wallet::mojom::CoinType::ETH},
     {"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-     ContentSettingsType::BRAVE_SOLANA, blink::PermissionType::BRAVE_SOLANA},
-    {"1815_0_0_0", ContentSettingsType::BRAVE_CARDANO,
-     blink::PermissionType::BRAVE_CARDANO}
+     ContentSettingsType::BRAVE_SOLANA, brave_wallet::mojom::CoinType::SOL},
+    {nullptr, ContentSettingsType::BRAVE_CARDANO,
+     brave_wallet::mojom::CoinType::ADA}
 #endif
 };
+
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+brave_wallet::mojom::AccountIdPtr MakeTestAccountId(const TestCase& test_case) {
+  switch (*test_case.coin) {
+    case brave_wallet::mojom::CoinType::ETH:
+      return brave_wallet::MakeAccountId(
+          brave_wallet::mojom::CoinType::ETH,
+          brave_wallet::mojom::KeyringId::kDefault,
+          brave_wallet::mojom::AccountKind::kDerived, test_case.address);
+    case brave_wallet::mojom::CoinType::SOL:
+      return brave_wallet::MakeAccountId(
+          brave_wallet::mojom::CoinType::SOL,
+          brave_wallet::mojom::KeyringId::kSolana,
+          brave_wallet::mojom::AccountKind::kDerived, test_case.address);
+    case brave_wallet::mojom::CoinType::ADA:
+      return brave_wallet::MakeIndexBasedAccountId(
+          brave_wallet::mojom::CoinType::ADA,
+          brave_wallet::mojom::KeyringId::kCardanoMainnet,
+          brave_wallet::mojom::AccountKind::kDerived, 0);
+    default:
+      NOTREACHED();
+  }
+}
+#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
 
 constexpr char kPreTestDataFileName[] = "pre_test_data";
 
@@ -151,7 +180,7 @@ class PermissionLifetimeManagerBrowserTest : public InProcessBrowserTest {
   }
 
   PermissionManager* permission_manager() {
-    return PermissionManagerFactory::GetForProfile(browser()->profile());
+    return PermissionManagerFactory::GetForProfile(browser()->GetProfile());
   }
 
   HostContentSettingsMap* host_content_settings_map() {
@@ -198,29 +227,32 @@ class PermissionLifetimeManagerBrowserTest : public InProcessBrowserTest {
   }
 
   const base::DictValue& GetExpirationsPrefValue() {
-    return browser()->profile()->GetPrefs()->GetDict(
+    return browser()->GetProfile()->GetPrefs()->GetDict(
         prefs::kPermissionLifetimeExpirations);
   }
 
   size_t WaitForCleanupAfterKeepAlive() {
     return EphemeralStorageServiceFactory::GetInstance()
-        ->GetForContext(browser()->profile())
+        ->GetForContext(browser()->GetProfile())
         ->FireCleanupTimersForTesting();
   }
 
   GURL RequestPermission(const TestCase& entry, const GURL& url) {
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-    if (entry.address && entry.permission) {
+    if (entry.coin) {
       auto last_committed_origin =
           url::Origin::Create(active_web_contents()->GetLastCommittedURL());
 
+      auto account_id = MakeTestAccountId(entry);
+      std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+      accounts.push_back(account_id.Clone());
+
       BraveWalletPermissionContext::RequestWalletPermissions(
-          {entry.address}, *entry.permission, url::Origin::Create(url),
+          accounts, url::Origin::Create(url),
           active_web_contents()->GetPrimaryMainFrame(), base::DoNothing());
 
-      auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
-          ContentSettingsTypeToRequestType(entry.type), last_committed_origin,
-          entry.address);
+      auto sub_request_origin =
+          brave_wallet::GetSubRequestOrigin(last_committed_origin, account_id);
       EXPECT_TRUE(sub_request_origin);
       return sub_request_origin->GetURL();
     }
@@ -232,6 +264,9 @@ class PermissionLifetimeManagerBrowserTest : public InProcessBrowserTest {
   }
 
  protected:
+  // Prevents the real system location provider from being started when the
+  // geolocation permission is granted.
+  device::ScopedGeolocationOverrider geolocation_overrider_{0, 0};
   content::ContentMockCertVerifier mock_cert_verifier_;
   net::test_server::EmbeddedTestServer https_server_;
   std::unique_ptr<MockPermissionLifetimePromptFactory> prompt_factory_;

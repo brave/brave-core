@@ -13,6 +13,8 @@ public class WalletWebUIHelper: NSObject, TabObserver, WalletPageHandler {
   private var unlockWalletHandler: (() -> Void)?
   private var showOnboardingHandler: ((Bool) -> Void)?
   private var openWalletHomeHandler: (() -> Void)?
+  private var scanAddressQRCodeHandler: ((@escaping (String) -> Void) -> Void)?
+  private var openTabHandler: ((URL) -> Void)?
 
   public init?(
     tab: some TabState,
@@ -20,9 +22,11 @@ public class WalletWebUIHelper: NSObject, TabObserver, WalletPageHandler {
     showWalletBackUpHandler: (() -> Void)?,
     unlockWalletHandler: (() -> Void)?,
     showOnboardingHandler: ((Bool) -> Void)?,
-    openWalletHomeHandler: (() -> Void)?
+    openWalletHomeHandler: (() -> Void)?,
+    scanAddressQRCodeHandler: ((@escaping (String) -> Void) -> Void)?,
+    openTabHandler: ((URL) -> Void)?
   ) {
-    if !tab.isChromiumTab || !(FeatureList.kBraveWalletWebUIIOS?.enabled ?? false) {
+    if !tab.isChromiumTab {
       return nil
     }
     self.tab = tab
@@ -31,6 +35,8 @@ public class WalletWebUIHelper: NSObject, TabObserver, WalletPageHandler {
     self.unlockWalletHandler = unlockWalletHandler
     self.showOnboardingHandler = showOnboardingHandler
     self.openWalletHomeHandler = openWalletHomeHandler
+    self.scanAddressQRCodeHandler = scanAddressQRCodeHandler
+    self.openTabHandler = openTabHandler
     super.init()
     tab.addObserver(self)
   }
@@ -68,6 +74,20 @@ public class WalletWebUIHelper: NSObject, TabObserver, WalletPageHandler {
 
   public func openWalletHome() {
     openWalletHomeHandler?()
+  }
+
+  public func scanAddressQRCode(_ completion: @escaping (String) -> Void) {
+    scanAddressQRCodeHandler?(completion)
+  }
+
+  public func openTab(_ url: URL) {
+    openTabHandler?(url)
+  }
+
+  // Stub until the native wallet UI opens these loads cross-site. Until then
+  // this matches openTab, so SameSite=Strict cookies are sent.
+  public func openCrossSiteURL(_ url: URL) {
+    openTabHandler?(url)
   }
 }
 

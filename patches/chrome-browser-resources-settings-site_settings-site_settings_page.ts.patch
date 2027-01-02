@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/resources/settings/site_settings/site_settings_page.ts b/chrome/browser/resources/settings/site_settings/site_settings_page.ts
-index 8f165ca94a703448e057446d1e5e35e4ee77c1e0..151c1d150a0f68a1641bae2937cf0816b5c48146 100644
+index d70426a3544879f89174068e173f79b83778a4a5..9dcdff3516c15931e15c5b0b9fbe3b683534580b 100644
 --- a/chrome/browser/resources/settings/site_settings/site_settings_page.ts
 +++ b/chrome/browser/resources/settings/site_settings/site_settings_page.ts
-@@ -9,6 +9,7 @@
+@@ -8,6 +8,7 @@
+  * security site settings.
   */
  
- import 'chrome://resources/cr_elements/icons.html.js';
 +import '../br/config.js'
+ import 'chrome://resources/cr_elements/icons.html.js';
  import 'chrome://resources/cr_elements/cr_button/cr_button.js';
  import 'chrome://resources/cr_elements/cr_collapse/cr_collapse.js';
- import 'chrome://resources/cr_elements/cr_expand_button/cr_expand_button.js';

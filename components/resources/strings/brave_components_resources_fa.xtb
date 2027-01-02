@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">لیست خواندن</translation>
 <translation id="4590997608186539865">فهرست پخش</translation>
 <translation id="8027460023387054992">خلاصه‌کننده چت</translation>
-<translation id="8730621377337864115">تمام</translation>
-<translation id="730042046912793465">این یک</translation>
-<translation id="2055363275850890030">پنجره خصوصی</translation>
-<translation id="9133213713928851646">Brave آنچه را در «پنجره خصوصی» انجام می‌دهید به‌خاطر نمی‌سپارد. سایت‌هایی که بازدید می‌کنید در سابقه‌تان نشان داده نخواهند شد و وقتی کارتان تمام شد، کوکی‌ها پاک خواهند شد. با این حال، «پنجره خصوصی» به‌طور کامل شما را درحالت آنلاین ناشناس نمی‌کند.</translation>
-<translation id="5280085559200511517">مرورگر Brave هرگز فعالیت‌های شما در یک «پنجره خصوصی» را به خاطر نمی‌سپارد. سایت‌هایی که بازدید می‌کنید در تاریخچه شما نمایش داده نخواهند شد. کوکی‌ها، داده‌های فرم و داده‌های سایت به محض بستن تمام پنجره‌های خصوصیِ باز، حذف می‌شوند. توجه داشته باشید که فعالیت شما همچنان می‌تواند برای ارائه‌دهنده خدمات اینترنت، ناظران غیرفعال شبکه، یا کارفرمای شما (در صورت استفاده از رایانه یا شبکه کاری) قابل مشاهده باشد.</translation>
-<translation id="2517912602053665378">برای حریم خصوصی بیشتر، یک پنجره خصوصی با Tor باز کنید.</translation>
-<translation id="8759753423332885148">بیشتر بدانید.</translation>
-<translation id="8611976753572844841">پنجره خصوصی با اتصال Tor</translation>
-<translation id="1645589858096839236">Brave هرگز آنچه را در پنجره خصوصی انجام می‌دهید ذخیره نمی‌کند. با اتصال Tor، دسترسی به آدرس IP حقیقی شما از طریق سایت‌ها و دسترسی شبکه‌ها به سایت‌هایی که از آن‌ها بازدید می‌کنید دشوارتر خواهد بود. در هر صورت، اگر امنیت شخصی‌تان به ناشناس ماندن بستگی دارد، در عوض از مرورگر Tor استفاده کنید.</translation>
-<translation id="7919374705736538787">جستجوی خصوصی با</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">با جستجوی خصوصی، Brave از DuckDuckGo برای جستجو در «پنجره‌های خصوصی» استفاده خواهد کرد. DuckDuckGo سابقه جستجویتان را ردیابی نمی‌کند، بنابراین می‌توانید به‌طور خصوصی جستجو کنید.</translation>
-<translation id="1925197199485958903">در «پنجره‌های خصوصی با Tor»، ‏DuckDuckGo موتور جستجوی پیش‌فرض است. استفاده از بعضی موتورهای جستجوی پرطرفدار دیگر با Tor دشوار است. DuckDuckGo سابقه جستجویتان را با Tor ردیابی نمی‌کند و حتی نشانی IP‌ شما را نیز شناسایی نمی‌کند.</translation>
-<translation id="4371533307685765155">جستجو با DuckDuckGo</translation>
-<translation id="548478195417408221">«پنجره‌های خصوصی» را خصوصی‌تر کنید</translation>
-<translation id="3294503279952534143">این «پنجره خصوصی» خصوصی‌تر است</translation>
-<translation id="6126226144537295436">با اتصال Tor</translation>
-<translation id="8541421872680304667">Tor با هدایت مرور کردن از بین چند سرور Tor قبل از رسیدن به مقصدتان، نشانی IP‌ شما را از سایت‌هایی که بازدید می‌کنید پنهان می‌کند. Tor می‌تواند باعث کاهش سرعت مرور کردن شود و شاید بعضی از سایت‌ها اصلاً کار نکنند.</translation>
-<translation id="8897548669448660973">استفاده از «پنجره خصوصی»، فقط آنچه را Brave در دستگاهتان انجام می‌دهد تغییر می‌دهد — این کار رفتار هیچ‌کس را تغییر نمی‌دهد. Tor نشانی IP شما را برای سایت‌هایی که بازدید می‌کنید پنهان می‌کند و کاری می‌کند که دیدن سایت‌هایی که بازدید می‌کنید برای ISP یا کارفرمای شما دشوار (نه غیرممکن) شود. «پنجره خصوصی با Tor» را از منو یا با [[ key ]] باز کنید.</translation>
-<translation id="6975708438781948564">با Tor در Brave بیشتر آشنا شوید</translation>
-<translation id="4712050378540986986">وضعیت Tor</translation>
-<translation id="1939334281379458295">Tor با موفقیت متصل شد</translation>
+<translation id="1493864413507930903">اتصال Tor برقرار شد</translation>
 <translation id="8030169304546394654">ارتباط قطع شد</translation>
 <translation id="2701204441419443612">همچنان در حال اتصال...</translation>
 <translation id="8813986611396294203">کندی در شبکه Tor وجود دارد</translation>
 <translation id="2795840524629682765">اتصال Tor ناموفق بود</translation>
-<translation id="9102894004288640876">Tor در حال اتصال است... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">در رابطه با اتصال مشکل دارید؟ پنجره خصوصی را با Tor <ph name="BEGIN_LINK"/>خاموش کنید<ph name="END_LINK"/> و دوباره آن را در تنظیمات روشن کنید.</translation>
+<translation id="5156472750652749040">در حال راه‌اندازی سرویس Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380"><ph name="BEGIN_LINK"/>Brave Settings<ph name="END_LINK"/> را باز کنید، پنجره خصوصی را با Tor غیرفعال کنید، سپس دوباره فعال کنید.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>هنوز مشکل دارید؟<ph name="END_BOLD"/> سعی کنید از استفاده کنید <ph name="BEGIN_BRIDGES_LINK"/>پلها<ph name="END_BRIDGES_LINK"/> یا <ph name="BEGIN_SUPPORT_LINK"/>با پشتیبانی تماس بگیرید<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">با پشتیبانی تماس بگیرید.</translation>
+<translation id="408336132633586393">حالت وب‌گردی خصوصی</translation>
+<translation id="3536812033901548623">پنجره Tor</translation>
+<translation id="4005777494997050678">پنهان کردن اطلاعات</translation>
+<translation id="6907033119777296762">نمایش اطلاعات</translation>
+<translation id="944340256927461196">هیچ ردی روی دستگاه باقی نگذارید</translation>
+<translation id="2063044449012253966">سایت‌هایی که در پنجره‌های خصوصی بازدید می‌کنید در تاریخچه شما نمایان نخواهند شد. کوکی‌ها، داده‌های فرم‌ها و اطلاعات سایت‌ها پس از بسته شدن تمام پنجره‌های خصوصی ناپدید می‌شوند.</translation>
+<translation id="7395764193745523646">رؤیت‌پذیری مرور</translation>
+<translation id="8435098045013317895">توجه کنید که حتی در پنجره‌های خصوصی، فعالیت‌های مرور شما همچنان ممکن است برای ISP، ناظران شبکه یا کارفرمای شما (اگر از دستگاه/شبکه کاری استفاده می‌کنید) قابل‌مشاهده باشد.</translation>
+<translation id="809108739754887762">ایمنی و ناشناس بودن</translation>
+<translation id="2517912602053665378">برای حریم خصوصی بیشتر، یک پنجره خصوصی با Tor باز کنید.</translation>
+<translation id="3084785415910541247">درباره پنجره‌های Tor</translation>
+<translation id="3834838357000243521">با اتصال Tor، سایت‌ها سخت‌تر می‌توانند آدرس IP واقعی شما را ببینند و ناظران شبکه نیز سخت‌تر می‌توانند بفهمند از چه سایت‌هایی بازدید می‌کنید.</translation>
+<translation id="198090922595821447">اگر ایمنی شخصی شما به ناشناس ماندن بستگی دارد، از مرورگر Tor استفاده کنید.</translation>
 <translation id="4272382368346338917">فیلترهای بیشتر</translation>
 <translation id="8949292968394988358">هشدار: با روشن کردن تعداد فیلترهای بسیار زیاد، عملکرد کاهش می‌یابد</translation>
 <translation id="8686201964111147748">مجموع آگهی‌ها و ردیاب‌های مسدودشده:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">این صفحه خطا است. نمی‌توان آن را به‌عنوان سایت خراب گزارش کرد.</translation>
 <translation id="6367576083705149078">اگر اطلاعات تماس خود را ارائه دهید، برای گزارش‌های آینده ذخیره خواهد شد.</translation>
 <translation id="6806248680442980382">از شما بابت کمک به بهبود Brave برای همه، متشکریم. این گزارش فقط حاوی اطلاعات لازم برای تعمیر این سایت است.</translation>
+<translation id="8759753423332885148">بیشتر بدانید.</translation>
 <translation id="8731661215617360873">یک گزینه را انتخاب کنید</translation>
 <translation id="2805770823691782631">جزئیات بیشتر</translation>
 <translation id="8447940165862889275">(اختیاری)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900">در حال انتظار تا <ph name="DATE"/></translation>
 <translation id="7849926087559412554">متأسفیم! مرورگرتان نمی‌تواند «آگهی‌های خصوصی Brave» را دریافت کند.</translation>
 <translation id="5177429570315095022">برای اینکه همچنان آگهی‌ها را ببینید، باید مرورگرتان به‌روزرسانی شود.</translation>
-<translation id="4593680147181354667">شناسه تشخیصی</translation>
-<translation id="3995471429906554168">اطلاعات تشخیصی</translation>
 <translation id="752216563428219524">مقداردهی اولیه آگهی انجام نشده‌ است، لطفاً صفحه را تازه‌سازی کنید.</translation>
 <translation id="7422678632904904341">مقدار:</translation>
 <translation id="6969783933307596818">تازه‌سازی خودکار در هر 5 ثانیه</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">کشور Rewards:</translation>
 <translation id="2152423226436243241">کمک خودکار</translation>
 <translation id="7504352885209484360">کمک تکرارشونده</translation>
-<translation id="916115051162298064">عیب‌یابی آگهی</translation>
 <translation id="7806880412350961625">گزارش‌های رویداد</translation>
 <translation id="4309915981827077375">اطلاعات عمومی</translation>
 <translation id="3662406032239313663">گزارش‌ها</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">سپرده</translation>
 <translation id="3866249974567520381">توضیح</translation>
 <translation id="8605272644314973683">«پاداش‌های Brave»</translation>
+<translation id="8730621377337864115">تمام</translation>
 <translation id="298067735430872465">درآمد از آگهی‌ها</translation>
 <translation id="1418534671788496616">مشاهده تاریخچه واریزی</translation>
 <translation id="3412655388715513818">این سایت مستنثی شود</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">در حال بارگیری مؤلفه...</translation>
 <translation id="4894106830958548828">متوجه هستم</translation>
 <translation id="2729085694451916573">رشته آزمایشی برای <ph name="PART_ONE"/> مکان‌نماها <ph name="PART_ONE_END"/>. <ph name="PART_TWO"/> بیشتر بدانید <ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">جست‌وجوها و محتوای صفحه‌های شما روی این دستگاه پردازش می‌شوند. هیچ چیزی به Brave ارسال نمی‌شود و هیچ بازبین انسانی آن را نمی‌بیند. این یک قابلیت آزمایشی است و همیشه نتیجه درست نخواهد داشت.</translation>
 <translation id="7534079972563542000">دامنه‌های توقف‌ناپذیر</translation>
 <translation id="4492298165410552103">پشتیبانی از «دامنه‌های توقف‌ناپذیر» در Brave فعال شود؟</translation>
 <translation id="5015092481905019948">Brave از <ph name="PROVIDER_NAME"/> برای حل <ph name="DOMAIN_LIST"/> از نام دامنه‌ای که در <ph name="DOMAIN_PROVIDER_NAME"/> هستند استفاده می‌کند. Brave آدرس IP شما را پنهان می کند. فعال کردن این ویژگی به <ph name="PROVIDER_NAME"/> اجازه می‌دهد فقط تلاش‌ها برای دسترسی به این دامنه‌ها را بدون دسترسی به اطلاعات اضافی مشاهده کند. به <ph name="BEGIN_PROVIDER_TOU_LINK"/>شرایط استفاده<ph name="END_PROVIDER_TOU_LINK"/> و <ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>خط مشی حریم خصوصی<ph name="END_PROVIDER_PRIVACY_LINK"/> <ph name="PROVIDER_NAME"/> مراجعه کنید.</translation>
@@ -525,10 +513,9 @@
     }</translation>
 <translation id="3264975266761862670">برای شروع دریافت آماده‌اید؟</translation>
 <translation id="2784412028126205842">متصل کردن حساب پرداختی</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-      =0 {این ماه <ph name="COUNT_BEGIN"/># تبلیغ<ph name="COUNT_END"/> دیده‌اید}
-      =1 {ممکن است بتوانید برای <ph name="COUNT_BEGIN"/># تبلیغ<ph name="COUNT_END"/> که این ماه دیده‌اید، هزینه دریافت کنید.}
-      other {ممکن است بتوانید برای <ph name="COUNT_BEGIN"/># تبلیغ<ph name="COUNT_END"/> که این ما دیده‌اید، هزینه دریافت کنید.}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+      =1 {شما <ph name="COUNT_BEGIN"/> # تبلیغ<ph name="COUNT_END"/> در این ماه دیده‌اید}
+      other {شما <ph name="COUNT_BEGIN"/> # تبلیغ<ph name="COUNT_END"/> در این ماه دیده‌اید}
     }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
       =0 {شما <ph name="COUNT_BEGIN"/># تبلیغ<ph name="COUNT_END"/> در این ماه دیده‌اید}
@@ -786,9 +773,7 @@
 <translation id="5486744676117070166">دریافت مقدار فعلی بعدی انجام نشد</translation>
 <translation id="6180576227145734714">«to» داده‌های تراکنش باید هنگام مشخص شدن آدرسی معتبر باشد</translation>
 <translation id="6688162556547723415">کاربر حساب و/یا روش درخواست‌شده را مجاز نکرده است.</translation>
-<translation id="8767749833522980474">مخفی</translation>
 <translation id="6122742277607781713">پرتفوی</translation>
-<translation id="7020503656406658141">قیمت‌ها</translation>
 <translation id="3586775666459823714">NFTها</translation>
 <translation id="1987317783729300807">حساب‌ها</translation>
 <translation id="3567988240819868195">بازار</translation>
@@ -815,8 +800,6 @@
 <translation id="223536150967420869">خرید</translation>
 <translation id="538450413584738399">Swap</translation>
 <translation id="6810855196544084176">پل</translation>
-<translation id="3488255243387417752">فروختن</translation>
-<translation id="5223034545851554347">شما به مقدار کافی <ph name="TOKEN_SYMBOL"/> در این حساب ندارید.</translation>
 <translation id="6585419509320235293">انتخاب دارایی برای ارسال</translation>
 <translation id="1018742998826182079">انتخاب دارایی برای مبادله</translation>
 <translation id="2791691551852500015">آدرس گیرنده را وارد کنید</translation>
@@ -874,6 +857,7 @@
 <translation id="1114725160772317155">وضعیت ارائه دهنده</translation>
 <translation id="2351357639951873714">تأیید محافظت</translation>
 <translation id="7480044382160806610">تأیید لغو محافظت</translation>
+<translation id="6830542010524256586">تأیید انتقال</translation>
 <translation id="8332923694292360653">هزینه</translation>
 <translation id="3735740477244556633">مرتب کردن براساس</translation>
 <translation id="6484605214219822434">مرور پل</translation>
@@ -912,7 +896,7 @@
 <translation id="1939235910515558387">در عرض چند دقیقه با کیف پول Brave شروع کنید.</translation>
 <translation id="5844138175312846408">از قبل کیف پول دارید؟</translation>
 <translation id="772643556080081594">به یک کیف پول «فقط مشاهده‌ای» نیاز دارم</translation>
-<translation id="5324869722853875525">.‎©2025 Brave Software Inc.‏ Brave و لوگوی Brave علائم تجاری ثبت‌شده‌ شرکت نرم‌افزاری Brave هستند. سایر اسامی و لوگوهای محصولات ممکن است علائم تجاری شرکت‌های مربوطه باشند. کلیه حقوق محفوظ است.</translation>
+<translation id="3294769437437719185">.‎©2026 Brave Software Inc.‏ Brave و لوگوی Brave علائم تجاری ثبت‌شده‌ شرکت نرم‌افزاری Brave هستند. سایر اسامی و لوگوهای محصولات ممکن است علائم تجاری شرکت‌های مربوطه باشند. کلیه حقوق محفوظ است.</translation>
 <translation id="7501957181231305652">یا</translation>
 <translation id="375882617301124395">از کیف پول رمزارزتان پشتیبان‌گیری کنید</translation>
 <translation id="5024543173656851695">متوجه هستم که اگر کلمات بازیابی را گم کنم، قادر به دسترسی به کیف پول رمزارز خود نخواهم بود.</translation>
@@ -955,6 +939,11 @@
 <translation id="4362717653795263052">بازیابی حساب‌های رمزارز اولیه</translation>
 <translation id="3038077262567136741">برای بازیابی حساب رمزارز کیف پول Brave خود، عبارت بازیابی‌تان را وارد کنید.</translation>
 <translation id="955918646509748368">عبارت بازیابی واردشده نامعتبر است.</translation>
+<translation id="7496330898672236908">این عبارت بازیابی با کیف پول شما مطابقت ندارد. عبارت را بررسی کنید و دوباره امتحان کنید.</translation>
+<translation id="3798792138617904098">حساب‌های واردشده حذف شوند؟</translation>
+<translation id="2960631345291747230">حساب‌های واردشده با عبارت بازیابی شما پشتیبان‌گیری نمی‌شوند. این حساب‌ها از کیف پول Brave حذف خواهند شد و ممکن است برای همیشه دسترسی به دارایی‌های آن‌ها را از دست بدهید، مگر اینکه از کلیدهای خصوصی آن‌ها پشتیبان گرفته باشید.</translation>
+<translation id="8898583604592472741">حذف حساب‌ها</translation>
+<translation id="1577629163207045190">برای تأیید، «<ph name="CONFIRMATION_PHRASE"/>» را تایپ کنید.</translation>
 <translation id="8107437138787377150">عبارت بازیابی را از کلیپ‌بورد جای‌گذاری کنید</translation>
 <translation id="4811736040444856406">نمایش عبارت بازیابی</translation>
 <translation id="4359319875297001084">از کیف پول‌های رمزارز Brave قدیمی وارد شود؟</translation>
@@ -1055,6 +1044,8 @@
 <translation id="42126664696688958">گرفتن خروجی</translation>
 <translation id="1366855498335432549">واریز</translation>
 <translation id="3852653589653889099">پنهان‌کردن حساب</translation>
+<translation id="7894551779794125350">آشکار کردن حساب</translation>
+<translation id="4905092798795191201">آشکار کردن</translation>
 <translation id="790104325876206743">تنظیمات حساب</translation>
 <translation id="8856844353253421399">آخرین به‌روزرسانی: <ph name="TIME_AGO"/> پیش</translation>
 <translation id="6322030314101903925">هیچ دارایی‌ای موجود نیست</translation>
@@ -1076,7 +1067,6 @@
 <translation id="1530109021798294736">شبکه اصلی</translation>
 <translation id="1613627717923045622">تست شبکه</translation>
 <translation id="6742767287935968736">Sepolia</translation>
-<translation id="6749024162985917640">Localhost</translation>
 <translation id="3792938779249970121">انتخاب حساب</translation>
 <translation id="6797737193502014008">جستجوی حساب‌ها</translation>
 <translation id="3505920073976671674">انتخاب شبکه</translation>
@@ -1093,13 +1083,6 @@
 <translation id="3586931643579894722">عدم نمایش جزئیات</translation>
 <translation id="7702907602086592255">دامنه</translation>
 <translation id="3586752056660754651">علامت</translation>
-<translation id="4217653732094303705">کلید عمومی رمزنگاری</translation>
-<translation id="3484981968509595506">یک DApp در حال ارائه درخواست برای کلید رمزگذاری عمومی شما است</translation>
-<translation id="2300240008330189182"><ph name="URL"/> در حال درخواست کلید رمزگذاری عمومی کیف پول شما است. اگر با ارائه این کلید موافقت کنید، سایت می‌تواند پیام‌های رمزگذاری‌شده برای شما بنویسد.</translation>
-<translation id="3340247553212049934">تهیه کنید</translation>
-<translation id="1619778919922494944">این DApp می‌خواهد برای تکمیل درخواست شما،‌ این پیام را بخواند</translation>
-<translation id="714506544401754321">رمزگشایی پیام</translation>
-<translation id="5039804452771397117">اجازه دادن</translation>
 <translation id="9032898664193335413">اجازه می‌دهید این برنامه <ph name="TOKEN_SYMBOL"/> را خرج کند؟</translation>
 <translation id="854606191596163710">با اعطای این مجوز، به این برنامه اجازه می‌دهید <ph name="VALUE"/> را از حساب بردارد و تراکنش‌ها را برایتان خودکار انجام دهد.</translation>
 <translation id="8786100550345425552">ویرایش مجوزها</translation>
@@ -1137,6 +1120,7 @@
 <translation id="793994607260936590">اول</translation>
 <translation id="4709524402122994378">معاملات</translation>
 <translation id="4591079278963448049">حساب توکن مربوطه هنوز وجود ندارد. مقدار اندکی SOL برای ایجاد و تهیه وجه آن هزینه خواهد شد.</translation>
+<translation id="1468846486094099016">محموله امضای تخمینی</translation>
 <translation id="3240773103344793224">تغییر مالکیت حساب درخواست شد</translation>
 <translation id="8041423758956015568">این تراکنش مالکیت حساب را به برنامه‌ای جدید اختصاص می‌دهد. این اقدام غیرقابل بازگشت است و ممکن است منجر به از دست دادن وجوه شود.</translation>
 <translation id="1426320910664514906">محدوده گاز</translation>
@@ -1145,8 +1129,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> حساب متصل شد</translation>
 <translation id="4804818685124855865">قطع اتصال</translation>
 <translation id="4305817255990598646">جابجایی</translation>
-<translation id="3423275441470187644">اعتماد</translation>
-<translation id="2391762656119864333">ابطال</translation>
 <translation id="9218424917282368512">تغییر شبکه</translation>
 <translation id="7526139040829362392">تغییر حساب</translation>
 <translation id="5565735124758917034">فعال</translation>
@@ -1307,6 +1289,12 @@
 <translation id="4642769870132666012">تراکنش بعدی</translation>
 <translation id="6917555475950364314">تراکنش قبلی</translation>
 <translation id="5305367377612487857">رد کردن تراکنش‌ها <ph name="QUEUE_LENGTH"/></translation>
+<translation id="4710049353908799000">تنظیم تأیید برای همه</translation>
+<translation id="2796975414977418832">این کار به هزینه‌کننده زیر اجازه می‌دهد تمام NFTهای شما را در این مجموعه منتقل کند. این شامل NFTهایی که بعداً دریافت می‌کنید نیز می‌شود.</translation>
+<translation id="1056898198331236512">اخطار</translation>
+<translation id="5152736799984934236">به این سایت اجازه دسترسی به همه NFTهای خود را بدهید؟</translation>
+<translation id="8574800409133185056">شما در آستانه اجازه دادن به <ph name="ADDRESS"/> برای انتقال همه NFTهای این کیف پول هستید، از جمله NFTهایی که بعداً دریافت می‌کنید.</translation>
+<translation id="6303123556343351243">در هر صورت تأیید شود</translation>
 <translation id="4378475168089649292">بلاکچین</translation>
 <translation id="1904295039023858291">توکن استاندارد</translation>
 <translation id="9033453977881595182">شناسه توکن</translation>
@@ -1332,7 +1320,6 @@
 <translation id="4312994183947987913">خرید/سپرده</translation>
 <translation id="5133421763709317473">هیچ دارایی منطبق با جستجو یا فیلتر یافت نشد</translation>
 <translation id="6423985584914773314">آدرس FIL معتبر نیست</translation>
-<translation id="6153197326949684688">فروش با <ph name="OFFRAMP_PROVIDER"/></translation>
 <translation id="5795821518596541838">شریک تراکنش‌ها</translation>
 <translation id="1916136859742693273">کیف پول Brave از Meld.io برای تجمیع و نمایش ارائه‌دهندگان مختلف رمزارز در منطقه شما استفاده می‌کند. برای تکمیل تراکنش، اطلاعاتی از جمله آدرس کیف پول و کد کشور شما را با Meld.io به اشتراک خواهیم گذاشت. برای اطلاعات بیشتر لطفاً شرایط استفاده Meld را مطالعه کنید.</translation>
 <translation id="245827814248186739">من <ph name="LINK_BEFORE"/>شرایط استفاده 
@@ -1413,8 +1400,10 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="5503843345634715425">بازپرداخت شد</translation>
 <translation id="1778601041100951971">در حال محافظت از <ph name="AMOUNT"/></translation>
 <translation id="6439110433198887239">در حال لغو محافظت از <ph name="AMOUNT"/></translation>
+<translation id="6022412719565214018">در حال انتقال <ph name="AMOUNT"/></translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> محافظت شده است</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> لغو محافظت شده است</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> انتقال داده شد</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {{PENDING_TRANSACTIONS} تراکنش معلق بیشتر.}
       other {{PENDING_TRANSACTIONS} تراکنش معلق بیشتر.}
@@ -1462,6 +1451,12 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="3009178788565917040">خروجی</translation>
 <translation id="7953669802889559161">ورودی‌ها</translation>
 <translation id="4554024082642878647">خروجی‌ها</translation>
+<translation id="5371133472668945195">مینت</translation>
+<translation id="6298850625966818206">برداشت‌ها</translation>
+<translation id="797064699579611882">هش داده اسکریپت</translation>
+<translation id="2317256716536338565">وثیقه</translation>
+<translation id="4739988172452238850">بازگشت وثیقه</translation>
+<translation id="4695732358958704457">مجموع وثیقه</translation>
 <translation id="1965889974717516497">شبکه‌های ثانویه</translation>
 <translation id="7691821949666755802">تست شبکه‌ها</translation>
 <translation id="2816106784624007524">محدوده گس باید عدد صحیح بزرگ‌تر از 0 باشد</translation>
@@ -1521,7 +1516,6 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="4100192671552260674">حساب فریزشده</translation>
 <translation id="1865659351831046902">حساب بومی رمز یکبار مصرف</translation>
 <translation id="3430421677512658698">توکن مینت</translation>
-<translation id="5371133472668945195">مینت</translation>
 <translation id="3591768665664470087">امضا کنندگان</translation>
 <translation id="2761935211528145049">نماینده</translation>
 <translation id="5048094297412542354">مالک/نماینده</translation>
@@ -1607,6 +1601,13 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="5333225216561354793">از شما می‌خواهیم که موارد زیر را تأیید کنید</translation>
 <translation id="4284971227128011550">درک می‌کنم که این یک کیف پول خودامانی است و من به‌طور کامل مسئول هرگونه وجوه، دارایی‌ها یا حساب‌های مرتبط با آن هستم. همچنین، مسئولیت انجام هر اقدام مناسب برای ایمن‌سازی، محافظت و تهیه نسخه پشتیبان از کیف پول خود را برعهده می‌گیرم. می‌فهمم که Brave نمی‌تواند به کیف پول من دسترسی پیدا کند یا تراکنش‌هایم را از طرف من لغو کند. عبارت بازیابی من «تنها» راه برای بازیابی دسترسی در صورت گم شدن گذر واژه، سرقت دستگاه یا شرایط مشابه است.</translation>
 <translation id="3604445540387095708">من <ph name="LINK_BEFORE"/>شرایط استفاده<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافقم.</translation>
+<translation id="7298195798382681320">پیشنهاد شده</translation>
+<translation id="5261730884092815272">۱۲ کلمه</translation>
+<translation id="4937679440025366600">۲۴ کلمه</translation>
+<translation id="7875799385764282380">امنیت قوی و نوشتن سریع‌تر. توسط اکثر کیف پول‌ها استفاده می‌شود.</translation>
+<translation id="8157829085295816223">حداکثر حاشیه امنیتی. مناسب برای استفاده در کیف پول‌های دیگر (که ممکن است به عبارت ۲۴ کلمه‌ای نیاز داشته باشند).</translation>
+<translation id="4357180991717571915">طول عبارت بازیابی خود را انتخاب کنید</translation>
+<translation id="8997001537838391693">عبارت بازیابی شما در صورت فراموشی رمز عبور یا از دست دادن دستگاه، دسترسی به کیف پول را بازیابی می‌کند. در مراحل بعدی آن را ذخیره خواهید کرد.</translation>
 <translation id="1422451606553326863">خرید ارز دیجیتال</translation>
 <translation id="3887541341068007345">در حال بررسی برنامه های افزودنی کیف پول...</translation>
 <translation id="8407091560429310499">یک دارایی را انتخاب کنید</translation>
@@ -1635,7 +1636,7 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="6646456430109279404">بیست ثانیه</translation>
 <translation id="1961743941324393172">بیست و سوم</translation>
 <translation id="9079035825546416393">بیست و چهارم</translation>
-<translation id="1558531209852594808">نویسه Non-ASCII شناسایی شد!</translation>
+<translation id="6980520267116175375">نویسه‌های غیرمنتظره شناسایی شدند</translation>
 <translation id="442709594176931966">نمایش پیام اصلی</translation>
 <translation id="2239252396088484499">نمایش پیام با رمزگذاری ASCII</translation>
 <translation id="2894654529758326923">اطلاعات</translation>
@@ -1724,6 +1725,9 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="2077392865355605472">نمایه توکن الزامی است</translation>
 <translation id="4636925020451566238">ارقام اعشاری عدد دقیق الزامی است</translation>
 <translation id="3797613444743816037">آدرس منبع</translation>
+<translation id="6571966497164575098">شناسه سرمایه</translation>
+<translation id="2110442566771571217">شناسه سرمایه توکن نامعتبر یا خالی است</translation>
+<translation id="4170599358417498979">دارایی‌های سفارشی در این شبکه پشتیبانی نمی‌شوند</translation>
 <translation id="7951915459354237451">محدوده مبلغ، کمتر از مبلغ پایه تنظم شده است. تراکنش شما ممکن است زمان بیشتری طول بکشد یا ناموفق باشد.</translation>
 <translation id="2227702748249086756">امکان واکشی تخمین هزینه وجود ندارد.</translation>
 <translation id="3225624966527491351">وارد کردن NFT</translation>
@@ -1732,7 +1736,6 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="9136462955850040542">سازگار با NFTها در سولانا (SPL) و اتریوم (ERC-721).</translation>
 <translation id="137671950541962857">جمع‌آوری‌شده</translation>
 <translation id="8849001918648564819">پنهان</translation>
-<translation id="4905092798795191201">آشکار کردن</translation>
 <translation id="6167809958646114660">در کیف پول نشان داده نشود</translation>
 <translation id="6948667383954749033">علامت‌گذاری به‌عنوان غیرناخواسته</translation>
 <translation id="5810047320613496595">ناخواسته</translation>
@@ -1762,11 +1765,6 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="5797060124625958778">اولویت سرعت</translation>
 <translation id="6213230117190778270">دریافت</translation>
 <translation id="6748108480210050150">از</translation>
-<translation id="4875290286426670462">نامحدود <ph name="ASSET_SYMBOL"/></translation>
-<translation id="6018568069962140636">این توکن تأیید نشده است</translation>
-<translation id="8549067157732633185">این توکن تأیید شده است</translation>
-<translation id="2130170065617939165">این توکن در فهرست‌های <ph name="NUMBER_OF_LISTS"/> تأیید شده است</translation>
-<translation id="1554316484739382186">خرج‌کننده: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291"><ph name="PROVIDER"/> حساب</translation>
@@ -1783,11 +1781,6 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="1531836666020185856">ویژه</translation>
 <translation id="3225021799163709119">محبوب</translation>
 <translation id="6854651431635060919">حساب شبکه آزمایشی</translation>
-<translation id="626850389704042219">فعال کردن شبیه‌سازی تراکنش</translation>
-<translation id="7414944309396133072">پیش‌نمایش تغییر موجودی تخمینی شما</translation>
-<translation id="2761574758015819991">شناسایی تراکنش‌های بالقوه مخرب</translation>
-<translation id="168533464844528463">به شناسایی تلاش‌های فیشینگ کمک کنید</translation>
-<translation id="2410455471299328417">این خدمات توسط <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> ارائه شده است و <ph name="TERMS_LINK_BEFORE"/>شرایط خدمات<ph name="TERMS_LINK_AFTER"/> و <ph name="PRIVACY_POLICY_LINK_BEFORE"/>حفظ حریم خصوصی<ph name="PRIVACY_POLICY_LINK_AFTER"/> آنها در این خصوص اعمال می‌گردد</translation>
 <translation id="8688672835843460752">دردسترس</translation>
 <translation id="5296640085393149413">وجوهی که در دسترس شماست تا از آن استفاده کنید.</translation>
 <translation id="2515906149804238711">یک تغییر معلق در موجودی کیف پول شما.</translation>
@@ -1815,15 +1808,8 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="2454691116905703258">نام توکن برای یک NFT به نام خاصی اشاره دارد که به یک توکن غیرقابل معاوضه در یک مجموعه یا پروژه خاص داده می‌شود. این نام یک NFT را از دیگری در همان مجموعه متمایز می‌کند.</translation>
 <translation id="3212749868469431851">نماد NFT به شناسه منحصربه‌فردی اشاره دارد که برای متمایز کردن مجموعه یا پروژه NFT استفاده شده است.</translation>
 <translation id="8198838794018761504">فقط قابل تماشا</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">هیچ DApps پیدا نشد</translation>
-<translation id="4864082959618144988">کیف پول‌های فعال</translation>
-<translation id="5445224754926400848">بازدید از <ph name="VALUE"/></translation>
-<translation id="8355371587927005068">فیلترها</translation>
-<translation id="803703704549420287">پاک کردن فیلترها</translation>
-<translation id="1472675084647422956">بیشتر ببینید</translation>
 <translation id="4522570452068850558">جزئیات</translation>
-<translation id="4583937519241190398">تأییدشده توسط DappRadar</translation>
+<translation id="7417602392941345608">Brave در حال حاضر در حال مهاجرت به Zcash NU6.3 است. در طول این مهاجرت، عملکرد Zcash به لغو محافظت و ارسال شفاف‌به‌شفاف محدود خواهد بود.</translation>
 <translation id="8713438253026855351">تغییر به حساب محافظت‌شده</translation>
 <translation id="3526789880090101085">حساب محافظت‌شده</translation>
 <translation id="3155166394760577549">برای بهبود حریم خصوصی تراکنش‌ها محرمانه‌سازی را فعال کنید.</translation>
@@ -1849,6 +1835,8 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="7716113567047550378">لطفاً این پنجره را قبل از اتمام همگام‌سازی نبندید.</translation>
 <translation id="5123590959308755060">ادامه استفاده از کیف پول در یک تب جدید</translation>
 <translation id="4594014034647546191">بلوک تولد حساب محافظت‌شده</translation>
+<translation id="2242190818083876475">بازنشانی تولد حساب</translation>
+<translation id="5080237867196215050">بازنشانی تولد حساب شما نیاز به همگام‌سازی مجدد کامل خواهد داشت. یک بلوک تولد جدید وارد کنید و روی «بازنشانی تولد حساب» کلیک کنید تا ادامه دهید.</translation>
 <translation id="6666784075827260119">تولد حساب باید بیشتر از <ph name="BLOCK_NUMBER"/> باشد</translation>
 <translation id="3102477628835823956">تولد حساب باید کمتر از <ph name="BLOCK_NUMBER"/> باشد</translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> بلوک عقب‌تر</translation>
@@ -1856,50 +1844,19 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="9086302186042011942">همگام‌سازی</translation>
 <translation id="99991973626409495">بررسی سپر محرمانه‌ساز</translation>
 <translation id="6779429520470417361">بررسی لغو محافظت</translation>
+<translation id="7861093868637278059">بررسی انتقال</translation>
 <translation id="3114681061018999547">در حال محرمانه‌سازی</translation>
 <translation id="1564172583156967455">در حال لغو محافظت</translation>
+<translation id="7040674372746105444">در حال انتقال</translation>
 <translation id="8897189056319316783">محرمانه‌سازی ZEC</translation>
 <translation id="508249542337194541">لغو محافظت ZEC</translation>
+<translation id="3242332985109374549">انتقال ZEC</translation>
 <translation id="3382275793825152362">وجوه محافظت‌شده</translation>
 <translation id="617149752238892649">لغو محافظت وجوه</translation>
 <translation id="8631765320256788981">شما در حال ارسال وجوه از حساب شفاف خود به حساب محافظت‌شده خود هستید.</translation>
 <translation id="3860364671495430495">شما در حال ارسال وجوه از حساب محافظت‌شده خود به حساب شفاف خود هستید.</translation>
+<translation id="9664108035970394">شما در حال ارسال وجوه از حساب قدیمی محافظت‌شده خود به حساب محافظت‌شده خود هستید.</translation>
 <translation id="7144878232160441200">سعی مجدد</translation>
-<translation id="9094621390791852268">پیش‌نمایش تراکنش ناموفق بود.</translation>
-<translation id="4982713341035600933">تغییر موجودی تخمینی</translation>
-<translation id="7197388583016272600">جزئیات تأیید</translation>
-<translation id="3785613860627641047">تغییر اعتبار</translation>
-<translation id="5135378583369915147">در حال اسکن تراکنش</translation>
-<translation id="4744699166186440">استیک‌کننده</translation>
-<translation id="6313747204807079184">برداشت‌کننده</translation>
-<translation id="4312670848214406213">شما به شخص دیگری اجازه می‌دهید که توکن‌ها را از طرف شما انتقال دهد.</translation>
-<translation id="5465460394116463557">این درخواست اجازه انتقال بسیاری از توکن‌ها را می‌دهد، که معمولاً یک تلاش برای سرقت است.</translation>
-<translation id="7315935420455987651">این سایت ممکن است جعلی باشد.</translation>
-<translation id="7772576967285233002">این DApp بعداً می‌تواند توکن‌ها را از حساب شما جابه‌جا کند.</translation>
-<translation id="438039795179295571">این سایت تحت عنوان پرخطر پرچم‌گذاری شده است و به احتمال زیاد سعی در سرقت وجوه شما خواهد داشت.</translation>
-<translation id="4852394547793286745">این دامنه هنوز تأیید نشده است. تنها در صورتی ادامه دهید که به سایت اعتماد دارید.</translation>
-<translation id="5832443872711287128">این آدرس را مجدداً بررسی کنید زیرا ممکن است هویت مخاطب قبلی شما را جعل کرده باشد.</translation>
-<translation id="5317646355693663165">این کار مالکیت موجودی توکن شما را به شخص دیگری منتقل می‌کند.</translation>
-<translation id="3459325260212799301">این سایت به‌عنوان نامطمئن و/یا مخرب پرچم‌گذاری شده است. در صورت ادامه ممکن است منجر به ضرر و زیان شود.</translation>
-<translation id="5409388443146954820">این هشدار بیش از 200 اقدام را تأیید می‌کند. این موضوع ممکن است مخرب باشد مگر این که برنامه‌ریزی شده باشد.</translation>
-<translation id="6187462466381633445">این هشدار بیش از 200 تأییدیه را درخواست می‌کند که معمولاً تلاشی برای خالی کردن موجودی حساب شما است.</translation>
-<translation id="3322526234603442338">شما در ازای هیچ، توکن‌ها را مبادله می‌کنید. این به احتمال زیاد یک اشتباه است.</translation>
-<translation id="4773052969794445878">شما در حال ارسال وجوه به آدرس متعلق به یک توکن هستید که برای همیشه از بین خواهند رفت.</translation>
-<translation id="8144820760826901598">با این کار مالکیت حساب و موجودی شما به شخص دیگری منتقل می‌گردد.</translation>
-<translation id="6023771436430346631">بودجه کافی برای پوشش هزینه گس شبکه وجود ندارد.</translation>
-<translation id="4753738223346804632">بودجه کافی برای تکمیل تراکنش وجود ندارد.</translation>
-<translation id="8661124952575076441">تراکنش به احتمال زیاد انجام نمی‌شود و برگشت می‌خورد. تلاش همچنان هزینه‌های گس را به دنبال خواهد داشت.</translation>
-<translation id="7660840414862537846">خطای غیرمنتظره در پیش‌نمایش تراکنش. تأیید ممکن است ایمن نباشد.</translation>
-<translation id="4683335916231560287">هیچ تغییری شناسایی نشد</translation>
-<translation id="6769279318856228158">تغییر مالکیت حساب</translation>
-<translation id="3200658657457611958">قبل از تأیید یک تراکنش، رفتار آن را شبیه‌سازی کنید</translation>
-<translation id="8311005737513179222">پیش‌نمایش تراکنش در این شبکه پشتیبانی نمی‌شود.</translation>
-<translation id="4282496974850444428">شما این پیام را می‌بینید زیرا سرویس پیش‌نمایش تراکنش را انتخاب کرده‌اید.</translation>
-<translation id="6094399032955582807">مشاهده شبکه‌های موجود</translation>
-<translation id="6644973832009582039">اسکن پیام EVM در حال حاضر پشتیبانی نمی‌شود</translation>
-<translation id="5222675470118670784">اسکن پیام EVM چیست؟</translation>
-<translation id="4085714860536252628">با بررسی پیام‌های ارسال شده از ماشین مجازی اتریوم که با قرارداد هوشمند یا هر اقدامی در تعامل است، ایمنی و دقت را تضمین می‌کند.</translation>
-<translation id="7800112661494546348">مانند این است که یک نامه را دوباره چک کنید، تا قبل از امضای آن مطمئن شوید که درست است.</translation>
 <translation id="4750109510113597688">این تراکنش ممکن است شامل کارمزد ایجاد حساب باشد</translation>
 <translation id="6201709949885884577">برای انجام این اقدام، رمز عبور مورد نیاز است.</translation>
 <translation id="3435015606307655951">انتقال امن</translation>
@@ -1916,6 +1873,55 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="2737084171727561244">برو به سبد</translation>
 <translation id="3499452861061048987">افزودن توکن</translation>
 <translation id="5046066249040287308">خدمات ابزار کیف پول Brave</translation>
+<translation id="8767749833522980474">مخفی</translation>
+<translation id="4509084261025090951">کارت خود را دریافت کنید</translation>
+<translation id="3624463584770657372">هویت خود را تأیید کنید تا شماره‌های کارت را ببینید و شروع به خرج کردن کنید.</translation>
+<translation id="2508337767012636987">برای تأیید ضربه بزنید</translation>
+<translation id="703964541421486259">پنهان کردن موجودی‌ها</translation>
+<translation id="302114796458112924">نمایش موجودی‌ها</translation>
+<translation id="9083210401924577263">کارت پاداش‌های Brave</translation>
+<translation id="2433507940547922241">شکل ظاهری</translation>
+<translation id="3435738964857648380">امنیت</translation>
+<translation id="6700561332544287722">دفعه بعد نیاز به باز کردن قفل باشد</translation>
+<translation id="5605360570977617291">‏‏<ph name="CARD_NAME"/> از صفحه اصلی پنهان شود؟</translation>
+<translation id="2721464457853369512">موجودی <ph name="CARD_NAME"/> شما بدون تغییر باقی می‌ماند. این فقط کارت را از صفحه اصلی پنهان می‌کند. می‌توانید هر زمان که بخواهید آن را دوباره در تنظیمات، بخش کیف پول نمایش دهید.</translation>
+<translation id="1543259266592091784">افزودن وجه</translation>
+<translation id="6202621179510403111">کارت جدید</translation>
+<translation id="2366365638711338487">درآمدها <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">سود + <ph name="AMOUNT"/> بازگشت نقدی BAT</translation>
+<translation id="5124185664922725208">هزینه‌کرد</translation>
+<translation id="1591562245178063882">این ماه</translation>
+<translation id="2781977263564899470">دریافت کارت فیزیکی</translation>
+<translation id="3388543273143324626">استفاده در فروشگاه‌ها و خودپردازها</translation>
+<translation id="1985213995572254005">تأیید کارت</translation>
+<translation id="2337014485668045971">پیش از اینکه بتوانید شماره‌های کارت را ببینید یا با کارت جوایز Brave خود خرج کنید، Brave باید هویت شما را تأیید کند. این کار حدود ۲ دقیقه طول می‌کشد.</translation>
+<translation id="2132090614799678284">برای صدور کارت لازم است</translation>
+<translation id="2354133342061642694">همان بررسی هویتی که برای هر کارت بانکی انجام می‌شود—تا فقط خودتان بتوانید از موجودی جوایز Brave خرج کنید.</translation>
+<translation id="2340304584696196212">کارت شناسایی عکس‌دار و یک سلفی</translation>
+<translation id="7719863206024859058">برخی اطلاعات را وارد کنید، از پاسپورت یا گواهینامه خود عکس بگیرید و یک سلفی بگیرید.</translation>
+<translation id="7244819353903542664">در یک تب جدید ادامه می‌یابد</translation>
+<translation id="3250021779826199434">آنجا کار را تمام کنید، سپس کیف پول Brave را دوباره باز کنید. پس از تأیید هویت، شماره‌های این کارت نمایش داده می‌شود.</translation>
+<translation id="2605643000790781969">مرورگر شما. کیف پول شما. پول شما.</translation>
+<translation id="1926189282107219647">کیف پول Brave کارت‌ها، ارزهای رمزنگاری‌شده و پاداش‌های شما را یکجا نگه می‌دارد. کارت جوایز Brave شما در هر جایی که Mastercard پذیرفته می‌شود کار می‌کند. کیف پول خودنگهدار آن از Ethereum، زنجیره‌های EVM، Solana، Filecoin، Bitcoin و موارد بیشتری پشتیبانی می‌کند.</translation>
+<translation id="983684149370309991">با یک حساب جدید شروع کنید</translation>
+<translation id="4607493634052853691">کیف پول Brave را در چند دقیقه راه‌اندازی کنید.</translation>
+<translation id="7030074826345647106">عبارت بازیابی را از هر کیف پولی وارد کنید.</translation>
+<translation id="6049908226336744328">با <ph name="TEXT_BEFORE"/>کارت Brave<ph name="TEXT_AFTER"/> خود آشنا شوید</translation>
+<translation id="2657721429706157462">همین حالا آن را اضافه کنید و کیف پول شما از روز اول شروع به کسب درآمد می‌کند. می‌توانید رد شوید و هر زمان که خواستید آن را از کیف پول خود روشن کنید.</translation>
+<translation id="4392845893581178111">کارت شما، آماده فعال‌سازی</translation>
+<translation id="1343886829160211173">۱ تا ۵٪ از خریدهایتان را به‌صورت BAT بازپس بگیرید</translation>
+<translation id="137730856121789363">هنگام مرور وب از Brave Ads درآمد کسب کنید</translation>
+<translation id="9139933811754364594">۴٫۵٪ سود سالانه (APY) بر موجودی خود دریافت کنید</translation>
+<translation id="8955879524711835843">بدون کارمزد ماهانه یا سالانه</translation>
+<translation id="7366202283814391889">افزودن کارت Brave</translation>
+<translation id="7852701490970071991">کیف پول شما آماده است</translation>
+<translation id="6898163064315484203">همه‌چیز آماده است. کیف پول را باز کنید تا با Brave ارسال، دریافت و پرداخت را شروع کنید.</translation>
+<translation id="8643021005896311803">باز کردن کیف پول</translation>
+<translation id="9153261564927493725">کارت‌ها، رمزارزها و پاداش‌های شما</translation>
+<translation id="7322924119179955724">کیف پول خود را راه‌اندازی کنید تا کارت جوایز Brave باز شود. کارت‌های ذخیره‌شده را وارد کنید و BAT کسب کنید.</translation>
+<translation id="4472575034687746823">شروع به کار</translation>
+<translation id="5137902393144339192">حدود یک دقیقه طول می‌کشد</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">راه‌انداز تور</translation>
 <translation id="3745016858329272300">اطلاعات عمومی</translation>
 <translation id="4045404575593562245">رویدادهای کنترل Tor</translation>
@@ -1926,10 +1932,9 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="6024292492796847324">پیشرفت مقداردهی اولیه Tor</translation>
 <translation id="8300751939969131609">اخبار Brave را روشن کنید تا حتی یک گزارش را از دست ندهید</translation>
 <translation id="7758665172236842395">منابع دلخواه خود را در یک فید تکی دنبال کنید. کافی است زبانه‌ای را در Brave باز کنید، به پایین پیمایش کنید و...بفرمایید!</translation>
-<translation id="2376542729617592331">اخبار Brave توسط آگهی‌های خصوصی و بی‌نام پشتیبانی می‌شود. <ph name="LINK_START"/>بیشتر بدانید<ph name="LINK_END"/></translation>
 <translation id="1765217911817124376">روشن کردن Brave News</translation>
 <translation id="1772301834467143364">Brave News</translation>
-<translation id="6265592479622441247">بازگشت به <ph name="BEGIN_BOLD"/>میز کار<ph name="END_BOLD"/></translation>
+<translation id="1717242776111689224">فعال کردن اخبار Brave</translation>
 <translation id="3169472444629675720">کشف کنید</translation>
 <translation id="8981973962043893066">جستجوی سایت، موضوع یا فید RSS</translation>
 <translation id="1498364270401875204">کانال‌ها</translation>
@@ -1964,8 +1969,10 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="736592699917579616">غذا</translation>
 <translation id="5104499318017527547">بامزه</translation>
 <translation id="2228584369802328636">بازی</translation>
+<translation id="1748819301509295490">دولت</translation>
 <translation id="6941852195052765076">سلامت</translation>
 <translation id="2233040275795129413">سبک زندگی</translation>
+<translation id="4102567721634170493">اخبار محلی</translation>
 <translation id="5178222043222938163">موسیقی</translation>
 <translation id="1322083935398004629">سیاست</translation>
 <translation id="8739620487574841501">اخبار منطقه‌ای</translation>
@@ -1994,6 +2001,10 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="7948579849190819732">زبانه فعلی</translation>
 <translation id="7056969230130642253">شما همه اطلاعات را کسب کرده‌اید</translation>
 <translation id="7292242212818928219">محتوای جدید در دسترس است. مجدداً بارگیری شود؟</translation>
+<translation id="6007028324976222777">واردات از OPML</translation>
+<translation id="8871004282386501355">صادرات به OPML</translation>
+<translation id="481478016164478903"><ph name="PUBLISHER_COUNT"/> ناشر، <ph name="FEED_COUNT"/> فید مستقیم و <ph name="CHANNEL_COUNT"/> کانال اضافه شد. <ph name="SKIPPED_COUNT"/> مورد که قبلاً اضافه شده بودند نادیده گرفته شد.</translation>
+<translation id="5537748547202815718">امکان وارد کردن آن فایل وجود نداشت. مطمئن شوید که یک فایل OPML معتبر است.</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">ارسال کردن</translation>
 <translation id="1272079795634619415">توقف</translation>
@@ -2001,6 +2012,9 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="7211681214230730336">بارگیری مجدد حافظه پنهان</translation>
 <translation id="1779766957982586368">بستن پنجره</translation>
 <translation id="5210365745912300556">بستن برگه</translation>
+<translation id="8852436503814917529">چرخش به برگه بعدی</translation>
+<translation id="1543046737011894871">چرخش به برگه قبلی</translation>
+<translation id="8577900867298864393">بستن همه تب‌های تکراری</translation>
 <translation id="2291643155573394834">زبانه بعدی</translation>
 <translation id="7748528009589593815">زبانه قبلی</translation>
 <translation id="3738690686686515962">زبانه 0 را انتخاب کنید</translation>
@@ -2018,7 +2032,6 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="4841735924729216702">منوی پنجره</translation>
 <translation id="3649256019230929621">کوچک کردن پنجره</translation>
 <translation id="906458777597946297">بزرگ کردن پنجره</translation>
-<translation id="2082612610620888017">نمایش همه پنجره‌ها</translation>
 <translation id="1111843722790053332">باز کردن پنجره PWA</translation>
 <translation id="907981618023904259">تنظیمات برنامه وب</translation>
 <translation id="4138336125382947023">اطلاعات برنامه وب</translation>
@@ -2048,7 +2061,7 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="418195046117003119">عکس صفحه مرکز اشتراک‌گذاری</translation>
 <translation id="4712056949543885424">نمایش مدیر رمز عبور</translation>
 <translation id="8037472847879765671">نمایش روش‌های پرداخت</translation>
-<translation id="7269867954894010756">نمایش آدرس‌ها</translation>
+<translation id="6262574309547773475">نمایش اطلاعات تماس</translation>
 <translation id="6799213269525079335">یافتن بعدی</translation>
 <translation id="8666632926482119393">یافتن قبلی</translation>
 <translation id="3567467864281922039">بستن یافتن یا توقف</translation>
@@ -2077,7 +2090,6 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="7012611213801651252">نمایش منوی آواتار</translation>
 <translation id="6263048902976129908">تغییر وضعیت ابزارهای برنامه‌نویسی</translation>
 <translation id="1386786836007298307">نوار ابزار تغییر وضعیت تمام صفحه</translation>
-<translation id="461433814913785913">سفارشی کردن نوار لمسی</translation>
 <translation id="4722786500079380710">تغییر وضعیت رویدادهای Apple جاوا اسکریپت</translation>
 <translation id="5825969867518399495">نصب PWA</translation>
 <translation id="7888244262238732644">نمایش صفحه مدیریت</translation>
@@ -2117,19 +2129,24 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="6332027154313182926">تغییر وضعیت Brave VPN</translation>
 <translation id="6539014233195996894">تغییر وضعیت بی‌صدا کردن زبانه</translation>
 <translation id="2682865834956428001">تغییر وضعیت موقعیت نوار کناری</translation>
-<translation id="6105745639559695088">تغییر وضعیت نوار کناری</translation>
+<translation id="7095235686444800565">تغییر وضعیت پانل کناری فعلی</translation>
+<translation id="6330741325040551950">تغییر وضعیت پانل کناری نشانک‌ها</translation>
+<translation id="1973174482432326058">تغییر وضعیت پانل کناری فهرست خواندن</translation>
+<translation id="14910687022901840">تغییر وضعیت پانل کناری پلی‌لیست</translation>
+<translation id="3195191401552731345">تغییر وضعیت پانل کناری اخبار Brave</translation>
 <translation id="3488252265135539275">تغییر وضعیت زبانه‌های عمودی</translation>
 <translation id="7134064542341959603">تغییر وضعیت عنوان پنجره زبانه‌های عمودی</translation>
 <translation id="3067105725259639716">پیکربندی Brave News</translation>
 <translation id="6286510487460330478">پیکربندی میانبرها</translation>
 <translation id="9214819486716388964">نمایش Brave Talk</translation>
-<translation id="5950760360751948276">نوار نشانک همیشه نمایش داده شود</translation>
-<translation id="2960757369920422313">نمایش نوار نشانک در NTP</translation>
-<translation id="522953399371747698">پنهان کردن نوار نشانک</translation>
 <translation id="9079813619990532635">تمام نشانک‌ها را صادر کنید</translation>
 <translation id="134184943774258988">قابلیت مشاهده دکمه همه نشانک‌ها را تغییر دهید</translation>
 <translation id="2158862020143233462">تغییر وضعیت محافظ‌ها</translation>
 <translation id="3010280727642018218">تغییر وضعیت جاوا اسکریپت</translation>
+<translation id="8324318899000695659">مسدودسازی عناصر</translation>
+<translation id="1431178128425877663">گرفتن اسکرین‌شات از ناحیه انتخاب‌شده</translation>
+<translation id="1996136784280719078">گرفتن اسکرین‌شات از ناحیه قابل مشاهده</translation>
+<translation id="8628246278890401031">گرفتن اسکرین‌شات از کل صفحه</translation>
 <translation id="188822869499214197">نمایش حباب فهرست پخش</translation>
 <translation id="3202536111478033084">گروه بندی برگه ها در مبدا فعلی</translation>
 <translation id="6002210667729577411">انتقال گروه به یک پنجره جدید</translation>
@@ -2172,7 +2189,18 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="2367972762794486313">نمایش برنامه‌ها</translation>
 <translation id="3142853026316054951">تغییر حالت تمرکز</translation>
 <translation id="3468387898712904997">ایمیل مستعار جدید</translation>
+<translation id="4711475997833555304">یک ایمیل تصادفی بسازید که به صندوق ورودی شما ارسال می‌شود.</translation>
+<translation id="5663901348199429994">ایمیل‌های مستعار شما</translation>
 <translation id="2796584247246518451">محفظه موقت جدید</translation>
+<translation id="3245820442044726291">زبانه جدید در کانتینر ۱</translation>
+<translation id="2334911887877544075">زبانه جدید در کانتینر ۲</translation>
+<translation id="1602946385055480380">زبانه جدید در کانتینر ۳</translation>
+<translation id="63388135083857943">زبانه جدید در کانتینر ۴</translation>
+<translation id="3315024844132513863">زبانه جدید در کانتینر ۵</translation>
+<translation id="7106865918745667398">زبانه جدید در کانتینر ۶</translation>
+<translation id="1013900941967500002">زبانه جدید در کانتینر ۷</translation>
+<translation id="6106988913692168608">زبانه جدید در کانتینر ۸</translation>
+<translation id="6193379559520495580">زبانه جدید در کانتینر ۹</translation>
 <translation id="8591883849678260674">مشاهده اصلی</translation>
 <translation id="1969654232209826429">حداقل بخوانید</translation>
 <translation id="4101707289420716287">خاموش کردن تندخوان</translation>
@@ -2231,28 +2259,28 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="8743383817154663379">هنگام پردازش درخواست شما مشکلی پیش آمد. لطفاً بعداً دوباره تلاش کنید.</translation>
 <translation id="2712650703044366764">این مدل دارای نقطه پایان نامعتبر است. لطفاً تنظیماتتان را بررسی کنید و دوباره تلاش کنید.</translation>
 <translation id="7092656392206649236">هنگام برقراری ارتباط با Leo مشکلی پیش آمد. لطفاً دوباره تلاش کنید.</translation>
+<translation id="4539536233699928121">هنگام برقراری ارتباط با NEAR مشکلی پیش آمد. لطفاً دوباره تلاش کنید.</translation>
 <translation id="3552709750512842961">کد وضعیت: <ph name="STATUS_CODE"/>، کد خطا: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">کد وضعیت: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">کد وضعیت: <ph name="STATUS_CODE"/>، کد وضعیت داخلی: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">به محدودیت نرخ پریمیوم رسیده‌اید. لطفاً چند ساعت دیگر دوباره امتحان کنید.</translation>
+<translation id="6873128487002733717">شما به حد مجاز پرمیوم برای این مدل رسیده‌اید. مدل دیگری انتخاب کنید یا بعداً دوباره تلاش کنید.</translation>
+<translation id="2688661132468689309">شما به حد مجاز پرمیوم برای این مدل رسیده‌اید. این حد در <ph name="RESET_DURATION"/> (در ساعت <ph name="RESET_TIME"/>) بازنشانی می‌شود. مدل دیگری انتخاب کنید یا در آن زمان دوباره تلاش کنید.</translation>
 <translation id="3683964919745779766">شما به حد مجاز نرخ برای این مدل رسیده‌اید یا موجودی اعتبارتان تمام شده است. لطفاً بعداً دوباره تلاش کنید.</translation>
 <translation id="7692501701960747469">کلید API تنظیم‌شده برای این مدل نامعتبر است. لطفاً تنظیمات خود را بررسی کنید و دوباره تلاش کنید.</translation>
 <translation id="7905602379229309187">این نقطه پایان در حال حاضر تحت بار سنگین است. لطفاً بعداً دوباره تلاش کنید.</translation>
 <translation id="8151638057146502721">پیکربندی کنید</translation>
 <translation id="999273441077650169">مدل به صورت پویا تغییر می‌کند تا بهترین راه را برای انجام کار پیدا کند.<ph name="LINK_BEFORE"/>بیشتر بدانید<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر Llama 3.1 8B هستم؛ مدلی که Meta توسعه داده تا برای کاربردهای مختلف مناسب باشد. Llama از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر Qwen VL 30B هستم؛ مدلی که Alibaba Cloud توسعه داده تا برای کاربردهای مختلف مناسب باشد. Qwen از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر GLM-5 هستم؛ مدلی که Zhipu AI آن را برای عملکرد بهتر و کاربردهای چندگانه طراحی کرده است. GLM-5 از طریق NEAR از زیرساخت خصوصی و امن خودش میزبانی شده است.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که توسط Brave ساخته شده است. من مبتنی بر GLM-5.1 هستم؛ مدلی که Zhipu AI آن را برای عملکرد بهتر و کاربردهای چندگانه طراحی کرده است. GLM-5.1 از طریق NEAR از زیرساخت خصوصی و امن خودشان میزبانی شده است.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">سلام، من Leo هستم. یک دستیار هوش مصنوعی از Brave هستم. من مبتنی بر Qwen 3.6 35B هستم؛ مدلی که Alibaba Cloud توسعه داده تا برای کاربردهای مختلف مناسب باشد. Qwen از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">سلام، من Leo هستم. یک دستیار هوش مصنوعی از طرف Brave هستم. من مبتنی بر GLM-5.3 Flash هستم؛ مدلی که Zhipu AI آن را برای عملکرد بهتر و کاربردهای چندگانه طراحی کرده است. GLM-5.3 Flash از طریق NEAR از زیرساخت خصوصی و امن قابل‌اثبات خودش میزبانی شده است.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">سلام، من لئو هستم. من دستیار هوشمند Brave هستم. از Claude Instant قدرت گرفته‌ام، مدلی ساخته‌شده توسط Anthropic برای پردازش گفتگو و متن. Claude Instant از طریق زیرساخت امن Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>بیشتر بدانید<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">سلام، من Leo هستم. من متکی بر Brave هستم و از طریق Claude Haiku، مدلی که Anthropic برای پشتیبانی از مکالمه و پردازش متن توسعه داده است، توانمندسازی شده‌ام. Claude Haiku از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">سلام، من Leo هستم. من متکی بر Brave هستم و از طریق Claude Sonnet، مدلی که Anthropic برای پشتیبانی از مکالمه و پردازش متن توسعه داده است، توانمندسازی شده‌ام. Claude Sonnet از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر Llama 4 Maverick هستم؛ مدلی که Meta توسعه داده تا برای کاربردهای مختلف مناسب باشد. Llama 4 Maverick از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر GPT OSS 20B هستم؛ مدلی که OpenAI آن را برای عملکرد بهتر و کاربردهای چندگانه طراحی کرده است. GPT OSS 20B از طریق زیرساخت امن خود Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر GPT OSS 120B هستم؛ مدلی که OpenAI آن را برای عملکرد بهتر و کاربردهای چندگانه طراحی کرده است. GPT OSS 120B از طریق زیرساخت امن خود Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر Mistral Large هستم؛ مدلی که Mistral برای عملکرد بالا و کاربردهای گوناگون توسعه داده است. Mistral Large از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر Qwen 3 235B هستم؛ مدلی که Alibaba Cloud برای عملکرد بالا و استفاده در کاربردهای مختلف توسعه داده است. Qwen 3 235B از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر Deepseek V3.2 هستم؛ مدلی که Deepseek توسعه داده تا برای کاربردهای مختلف مناسب باشد. Deepseek V3.2 از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر Qwen 3 Coder 480B هستم؛ مدلی که Alibaba Cloud برای عملکرد بهتر و استفاده در کاربردهای مختلف طراحی کرده است. Qwen 3 Coder 480B از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">سلام، من Leo هستم. یک دستیار هوش مصنوعی از Brave هستم. من مبتنی بر Grok 4.7 هستم؛ مدل استدلالی پیشرو xAI روی Amazon Bedrock. Grok 4.7 از طریق زیرساخت امن AWS برای Brave ارائه می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">سلام، من Leo هستم. یک دستیار هوش مصنوعی از Brave هستم. من مبتنی بر GPT Luna هستم؛ مدل سریع و با تأخیر کم OpenAI روی Amazon Bedrock. GPT Luna از طریق زیرساخت امن AWS برای Brave ارائه می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">سلام، من Leo هستم. یک دستیار هوش مصنوعی از Brave هستم. من مبتنی بر GPT 5.6 Terra هستم؛ مدل تولیدی متعادل OpenAI روی Amazon Bedrock Mantle. GPT 5.6 Terra از طریق زیرساخت امن AWS برای Brave ارائه می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">سلام، من Leo هستم. من متکی بر Brave هستم و از طریق Claude Haiku، مدلی که Anthropic برای پشتیبانی از مکالمه و پردازش متن توسعه داده است، توانمندسازی شده‌ام. Claude Haiku از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">سلام، من Leo هستم. یک دستیار هوش مصنوعی از Brave هستم. من مبتنی بر Qwen 3.8 Flash Next هستم؛ مدلی که Alibaba Cloud برای عملکرد بهتر و استفاده در کاربردهای مختلف ایجاد کرده است. Qwen 3.8 Flash Next از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">سلام، من Leo هستم. یک دستیار هوش مصنوعی از Brave هستم. من مبتنی بر GLM 5.3 هستم؛ مدلی که Z.ai توسعه داده تا کارآمد و برای کاربردهای مختلف مناسب باشد. GLM 5.3 از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">سلام، من Leo هستم. من متکی بر Brave هستم و از طریق Claude Opus، مدلی که Anthropic برای پشتیبانی از مکالمه و پردازش متن توسعه داده است، توانمندسازی شده‌ام. Claude Opus از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر GLM-4-7-Flash هستم؛ مدلی که Zhipu AI آن را برای عملکرد بهتر و کاربردهای چندگانه طراحی کرده است. GLM-4-7-Flash از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">سلام، من Leo هستم. یک دستیار هوش مصنوعی هستم که کاملاً توسط Brave میزبانی می‌شوم. من مبتنی بر Kimi K2.5 هستم؛ مدلی که Moonshot AI آن را برای عملکرد بهتر و کاربردهای چندگانه طراحی کرده است. Kimi K2.5 از طریق زیرساخت امن خودِ Brave میزبانی می‌شود.<ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
@@ -2263,7 +2291,6 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">مدل‌های پیشنهادی</translation>
 <translation id="6568044140836233369">نشان دادن همه مدل‌ها</translation>
-<translation id="6187065185557150870">چت</translation>
 <translation id="4685048769603134644">باز کردن تمام‌صفحه</translation>
 <translation id="2961040541145689181">چت جدید</translation>
 <translation id="7557539689487606886">تبدیل عضویت به Premium</translation>
@@ -2275,20 +2302,15 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="5543505256451301851">۷ روز رایگان امتحان کنید</translation>
 <translation id="849535826888024304">به محدودیت تعداد پاسخ‌ها رسیدید</translation>
 <translation id="2252128900328632803">به محدودیت نرخ برای Leo رسیده‌اید. با مشترک شدن در «پریمیوم»، نرخ پاسخ بالاتر را قفل‌‌گشایی کنید یا کمی دیگر دوباره امتحان کنید.</translation>
-<translation id="4173478269537830374">مدل‌های مختلف هوش مصنوعی را کاوش کنید</translation>
-<translation id="3245401959451976966">قفل خلاقیت خود را باز کنید</translation>
-<translation id="4165928407303989823">در همین موضوع بمان</translation>
-<translation id="2389665228467129817">برای مدت طولانی‌تری چت کنید</translation>
+<translation id="8746303650199962589">به پیشرفته‌ترین LLMها از Anthropic، OpenAI، DeepSeek و بیشتر دسترسی پیدا کنید</translation>
+<translation id="4366237751405135351">مدل‌های مخصوص کارها را برای کدنویسی، تولید محتوا و فراتر از آن پیدا کنید</translation>
+<translation id="7494418589245805538">برای مکالمات خود محدودیت کمتری داشته باشید</translation>
 <translation id="8556044455877152001"><ph name="PRICE_VALUE"/> دلار در ماه</translation>
 <translation id="9031958221569934724"><ph name="PRICE_VALUE"/>$ دلار آمریکا /سال</translation>
-<translation id="1028627582482425924">یک سال</translation>
-<translation id="36366199652730057">مقرون‌به‌صرفه‌ترین</translation>
+<translation id="4955814292505481804">سالانه</translation>
+<translation id="7724435637185902140">صرفه‌جویی ~۱۷٪</translation>
 <translation id="5151923271944811339">به مدل رایگان تغییر دهید</translation>
 <translation id="5474757891469990756">بازگشایی قفل توانایی‌های کامل Leo با نسخه پرمیوم:</translation>
-<translation id="3453542753968940696">اولویت دسترسی به مدل‌های قدرتمند با مهارت‌های مختلف.</translation>
-<translation id="5031778211368112461">مدل‌های دسترسی که برای کارهای خلاقانه و تولید محتوا مناسب‌تر هستند.</translation>
-<translation id="298783097210745222">برای مکالماتی که تفاوت‌های جزئی دارند پاسخ‌های دقیق‌تری دریافت کنید.</translation>
-<translation id="4314705522985583059">برای مکالمات طولانی‌تر، محدودیت کمتری داشته باشید.</translation>
 <translation id="1068954060985569277">دوره حساب Brave شما منقضی شده است. لطفاً به منظور تازه‌سازی به صفحه حساب کاربری خود بروید و سپس برای استفاده از قابلیت‌های نسخه پریمیوم بازگردید.</translation>
 <translation id="94736968936709953">بازخورد با موفقیت ارسال شد</translation>
 <translation id="9109355817507033196">دوست نداشتن پاسخ ثبت شد</translation>
@@ -2304,6 +2326,10 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="3027575440738035995">Leo Premium دسترسی به مجموعه‌ای گسترده‌تر از مدل‌های زبانی را برای پاسخ‌های دقیق‌تر به شما ارائه می‌کند. <ph name="LINK_BEFORE"/>بیشتر بدانید<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">پاک کنید</translation>
 <translation id="6574153208133461043">آیا از حذف این گفتگو مطمئن هستید؟ این عمل بازگشت‌ناپذیر است.</translation>
+<translation id="1020105790073039189">به مدلی که می‌تواند تصاویر را بخواند تغییر دهید؟</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> نمی‌تواند تصاویر را بخواند و پیوست‌های شما به پردازش تصویر نیاز دارند. برای ارسال آن‌ها، این گفتگو را به <ph name="VISION_MODEL"/> تغییر دهید. این مدل کل گفتگو، از جمله پیام‌های قبلی را دریافت می‌کند. همچنین می‌توانید لغو کنید و مدل دیگری انتخاب کنید که بتواند تصاویر را بخواند. اگر بدون تصاویر ارسال کنید، Leo نمی‌تواند پیوست‌ها را ببیند.</translation>
+<translation id="830353068401992697">تغییر و ارسال</translation>
+<translation id="369110003363071587">ارسال بدون تصاویر</translation>
 <translation id="7488762544858401571">ویرایش شده</translation>
 <translation id="5604254791550001355">ویرایش درخواست</translation>
 <translation id="8115786586976830777">کپی درخواست</translation>
@@ -2338,6 +2364,17 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="8742658901413346500">این مکالمه طولانی است و Leo ممکن است به زودی برخی چیز‌ها را از حافظه پاک کند. شما با تبدیل حساب خود به نسخه پریمیوم می‌توانید مکالمه طولانی‌تری داشته باشید یا برای بازنشانی مجدد آن، چت را پاک کنید.</translation>
 <translation id="6495402307502950726">پاک کردن گفتگو</translation>
 <translation id="903201991022343217">شروع گفتگوی جدید</translation>
+<translation id="8742207701089910775">اشتراک‌گذاری این مکالمه</translation>
+<translation id="4014016095804982975">مکالمه شما به‌صورت رمزگذاری‌شده بارگذاری می‌شود و فقط با لینک تولیدشده قابل رمزگشایی است. Brave قادر به مشاهده مکالمه شما نخواهد بود. فقط شما و افرادی که این لینک را با آن‌ها به اشتراک می‌گذارید می‌توانید مکالمه به‌اشتراک‌گذاشته‌شده خود را رمزگشایی کنید. تمام مکالمات به‌اشتراک‌گذاشته‌شده پس از ۷ روز منقضی می‌شوند.</translation>
+<translation id="2796028253343262770">می‌توانید هر زمان که بخواهید <ph name="LINK_BEFORE"/>اشتراک‌های خود را مدیریت کنید<ph name="LINK_AFTER"/> تا آن‌ها را پیدا یا حذف کنید.</translation>
+<translation id="1390174375123434798">تولید لینک</translation>
+<translation id="8904787158537906492">لینک در کلیپ بورد کپی شد</translation>
+<translation id="8271640637943225289">مدیریت مکالمات به‌اشتراک‌گذاشته‌شده</translation>
+<translation id="8560840376878438871">هر کسی که پیوند را داشته باشد می‌تواند این مکالمات را تا زمان انقضایشان مشاهده کند. برای متوقف کردن کار پیوند، یک مکالمه به‌اشتراک‌گذاشته‌شده را حذف کنید.</translation>
+<translation id="4502471087710059721">شما هیچ مکالمه‌ای را به اشتراک نگذاشته‌اید.</translation>
+<translation id="6181755214951367004">حذف مکالمه به‌اشتراک‌گذاشته‌شده</translation>
+<translation id="3987993985790029246">کپی کردن پیوند</translation>
+<translation id="5621789433179102273">نمی‌توان مکالمه به‌اشتراک‌گذاشته‌شده را حذف کرد. اتصال خود را بررسی کنید و دوباره تلاش کنید.</translation>
 <translation id="8171760814579050200">تغییر نام گفتگو</translation>
 <translation id="402386227879573975">کپی کردن تمام گفتگو</translation>
 <translation id="5397794290049113714">شما</translation>
@@ -2346,9 +2383,6 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="4198859185714743678">استدلال کامل شد</translation>
 <translation id="6140948187512243695">نمایش جزئیات</translation>
 <translation id="4881695831933465202">باز کنید</translation>
-<translation id="1625889395409731085">پیوند خارجی باز شود؟</translation>
-<translation id="4211063437291114749">هوش مصنوعی Leo می‌خواهد وب‌سایتی را در برگه جدیدی باز کند. می‌خواهید ادامه دهید؟</translation>
-<translation id="5526001300821542157">دفعه بعد بدون اینکه بپرسی پیوندها را باز کن</translation>
 <translation id="1243966363662220847">بازخورد پاسخ</translation>
 <translation id="7417895556119762861">دوست داشتن یا دوست نداشتن یک پاسخ باعث می‌شود امتیاز، مکالمه، مدل، زبان، نسخه و وضعیت پرمیوم برای بهبود Leo به Brave ارسال شود. <ph name="LINK_BEFORE"/>بیشتر بدانید<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">ارسال پیام به Leo</translation>
@@ -2362,6 +2396,8 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="4370698775470316661">این مکالمه طولانی است و قادر به ادامه دادن نیستید. ممکن است مدل‌های دیگری موجود باشد که Leo قادر است با آن‌ها دقت خود را در مکالمه‌های بلند حفظ کند.</translation>
 <translation id="4744144453035015075">در حال جستجوی وب</translation>
 <translation id="8548351747582087191">در حال جستجوی وب برای <ph name="SEARCH_TERMS"/>.</translation>
+<translation id="4395536726196773278">در حال جستجوی برگه‌های باز شما برای «<ph name="QUERY"/>»…</translation>
+<translation id="4724926708866789382">هیچ برگه بازی با «<ph name="QUERY"/>» مطابقت ندارد.</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/>بیشتر…</translation>
 <translation id="8103700533980268469">این اطلاعیه را ببندید</translation>
 <translation id="3417835166382867856">برگه‌های جستجو</translation>
@@ -2381,13 +2417,13 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="7821251979960635244">سابقه گفتگوهای شما پس از شروع گفتگو در اینجا نمایش داده خواهد شد.</translation>
 <translation id="887511360213807449">سابقه غیرفعال است</translation>
 <translation id="5380979378058584412">برای مشاهده گفتگوهای قبلی خود با Leo، باید سابقه گفتگوها را فعال کنید.</translation>
-<translation id="7348809809749151120">سریع • Search</translation>
 <translation id="3185367320601718531">مکالمه و تولید متن</translation>
-<translation id="2793458212460902934">سریع • Search • ابزارها</translation>
 <translation id="8506027496671575183">Search • بینایی • ابزارها</translation>
 <translation id="3184606955650139158">سریع • Search • Vision</translation>
 <translation id="7465032796278724624">خصوصی‌سازی قابل تأیید با NEAR AI TEE</translation>
 <translation id="8782867266498869301">مدل به‌صورت پویا تغییر می‌کند تا بهترین راه را برای انجام کار پیدا کند</translation>
+<translation id="7348809809749151120">سریع • Search</translation>
+<translation id="7711013627639951065">سریع • Search • بینایی • ابزارها</translation>
 <translation id="3213834013136637671">Search • بینایی</translation>
 <translation id="5276681919620506371">Search • ابزارها</translation>
 <translation id="7434375176361995333">خلاصه‌ها • سریع</translation>
@@ -2406,6 +2442,14 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="9051226419897869406">با Brave Leo به‌طور خصوصی چت کنید</translation>
 <translation id="2414904697165579184">شکل‌دهی به پاسخ‌ها بر اساس محتواهای زبانه(ها)</translation>
 <translation id="8258324391302611485">محتوای این صفحه همراه با پیام‌های شما برای Leo ارسال خواهد شد.</translation>
+<translation id="443008484043213881">ابزارها</translation>
+<translation id="4343623396828510727">این سایت‌ها ابزارهایی را در دسترس قرار می‌دهند که Leo می‌تواند برای ارسال داده به این سایت و دریافت از آن استفاده کند. اگر این گفتگو حاوی داده‌هایی است که نمی‌خواهید این سایت آن‌ها را ببیند، این ابزارها را پیوست یا تأیید نکنید.</translation>
+<translation id="5021823940147712387">حذف ابزارها</translation>
+<translation id="8712279871321308580">ابزارهای موجود وب‌سایت</translation>
+<translation id="3690996226559605619">ابزارهای موجود (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">مجاز برای این نشست</translation>
+<translation id="6240821072888636753">هر بار بپرس</translation>
+<translation id="4290920330097335010">هرگز مجاز نکن</translation>
 <translation id="318819763888864209">همه اشتراک‌ها به‌طور خودکار تمدید می‌شوند، اما در هر زمان قبل از تمدید، می‌توان آنها را لغو کرد.</translation>
 <translation id="5091223967610958">نام میزبان صفحه‌ای را که در <ph name="HOST_NAME"/> هستید به اشتراک بگذارید تا به ما در بهتر کردن Leo کمک کنید.</translation>
 <translation id="8732450785281947197">ابزارهای هوش مصنوعی Leo</translation>
@@ -2437,10 +2481,16 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="9088751620363630236">گرفتن عکس...</translation>
 <translation id="4250229828105606438">عکس صفحه</translation>
 <translation id="7949596341600215809">اسکرین‌شات از کل صفحه</translation>
+<translation id="3024277805447899099">پیش‌نمایش تصویر</translation>
+<translation id="6671495933530132209">کپی کردن تصویر</translation>
+<translation id="6864459304226931083">بارگیری تصویر</translation>
+<translation id="6323406350879995440">باز کردن در تب</translation>
+<translation id="7937103756031239024">بارگیری همه فایل‌ها</translation>
 <translation id="6332876390231524389">محتوای برگه‌های فعلی</translation>
 <translation id="6397861830483632092">باز کردن زبانه‌ها…</translation>
 <translation id="802080272588201037">نشانک‌ها…</translation>
 <translation id="2716127283451902393">سابقه…</translation>
+<translation id="8888171900079152025">پوشه فضای کاری</translation>
 <translation id="49269513399674318">از میکروفون استفاده کنید</translation>
 <translation id="3895031624234442305">سفارشی کردن مدل‌ها</translation>
 <translation id="4572010449071015143">شروع مکالمه جدید</translation>
@@ -2448,6 +2498,13 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="6287023598025162715">گفتگوی جدید</translation>
 <translation id="7230502562132448519">فیلتر کردن گفتگوها</translation>
 <translation id="821070843380699990">لطفاً جستجوی دیگری انجام دهید</translation>
+<translation id="241415280196701326">فضاهای کاری اخیر</translation>
+<translation id="5388053981690151266">گفتگوی جدید در این فضای کاری</translation>
+<translation id="8859000010726406494">در حال تولید</translation>
+<translation id="9092594036947304891">پاسخ آماده است</translation>
+<translation id="6099995078885859116">در انتظار تأیید شما</translation>
+<translation id="408134486121818409">هوش مصنوعی Leo - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">پاسخ شما آماده است</translation>
 <translation id="7097822247923237815">چت موقت</translation>
 <translation id="7481750859362986254">این چت در تاریخچه شما ذخیره نخواهد شد و هیچ‌کدام از سفارشی‌سازی‌ها یا حافظه‌های Leo برای آن استفاده نخواهد شد.</translation>
 <translation id="4238305333951712482">حافظه به روز رسانی شد: <ph name="MEMORY_CONTENT"/></translation>
@@ -2472,10 +2529,16 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="8266605059880650542">ثبت برخی اطلاعات درباره صفحه برای استفاده بعدی</translation>
 <translation id="5103625298494362646">حالت نماینده تنها با مدل‌هایی کار می‌کند که از ابزار پشتیبانی می‌کنند. مدل‌های ناسازگار از این فهرست پنهان می‌شوند.</translation>
 <translation id="3397808797783614750">فعال کردن مرور خودکار توسط هوش مصنوعی ممکن است باعث ایجاد پیامدهای ناخواسته و مضر برای حریم خصوصی، امور مالی یا ارتباطات آنلاین شما شود. <ph name="LINK_BEFORE"/>اطلاعات بیشتر<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">گشت‌وگذار Leo AI</translation>
 <translation id="4522025297473237294">هشدار امنیتی</translation>
+<translation id="717245811623757038">درخواست مجوز ابزار</translation>
 <translation id="6077070599873946984">Brave AI برای انجام عملیات زیر به اجازه‌ی شما نیاز دارد: <ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI می‌خواهد **<ph name="TOOL_NAME"/>** را روی **<ph name="SITE_ORIGIN"/>** اجرا کند</translation>
 <translation id="4163837693685963037">این عملیات به عنوان احتمالا ناسازگار با درخواست شما تشخیص داده شده است:</translation>
+<translation id="5137568953923142260">یک‌بار مجاز</translation>
 <translation id="3927932062596804919">رد</translation>
+<translation id="4191349941249805855">نمایش آرگومان‌های ابزار</translation>
+<translation id="7237059533128264835">مخفی کردن آرگومان‌های ابزار</translation>
 <translation id="4569155249847375786">تأیید شده</translation>
 <translation id="8200772114523450471">ادامه</translation>
 <translation id="7607002721634913082">مکث شده</translation>
@@ -2484,10 +2547,16 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="7918928051723770926">کار تکمیل شد</translation>
 <translation id="2113810663179257944">اجرای کد</translation>
 <translation id="4838375634693651776">در حال اجرای کد در sandbox برای کمک به پاسخ به پرسش شما</translation>
+<translation id="6990975553143971265">در حال جستجوی سابقه مرورگر شما برای «<ph name="QUERY"/>»</translation>
+<translation id="8302511726757276645">در حال جستجوی سابقه مرورگر شما</translation>
+<translation id="6727762439034900202">در حال ایجاد یک فضای کاری</translation>
+<translation id="261799307673205052">فضای کاری</translation>
+<translation id="8410699755320690690">Brave AI می‌خواهد تاریخچه مرور شما را جستجو کند. این جستجو به‌صورت محلی روی دستگاه شما اجرا می‌شود، بنابراین کل تاریخچه شما به هیچ‌جا ارسال نمی‌شود. فقط عنوان‌ها، URLها و بخش‌های متنی نمایه‌شدهٔ صفحات مطابق به‌عنوان بخشی از این گفتگو به Brave AI ارسال می‌شود.</translation>
 <translation id="4379566111233326721">کد:</translation>
 <translation id="3542130965673205258">خروجی:</translation>
 <translation id="6911817209337314910">در حال تولید چند گزینه برای انتخاب شما</translation>
 <translation id="5382076391290708074">جابجایی برگه‌های شما</translation>
+<translation id="8717463977094156527">اجازه دادن به این کار باعث می‌شود **نشانی اینترنتی** و **عنوان** همه تب‌ها و گروه‌های تب شما به Brave AI ارسال شود، به‌علاوه **گزیده‌های کوتاهی از متن صفحه** در تب‌های شما در صورتی که در فهرست جستجوی معنایی تاریخچه موجود باشد، و به Brave AI اجازه می‌دهد تب‌های شما را جابه‌جا کند. این مجوز فقط برای این گفتگو اعمال می‌شود.</translation>
 <translation id="3862123464576147769">اجازه دادن به این باید <ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/> و <ph name="TITLE_FORMAT_START"/>عنوان<ph name="TITLE_FORMAT_END"/> تمام برگه‌های خود و گروه‌های برگه به Brave AI ارسال شود، و به Brave AI اجازه دهد آن‌ها را جابجا کند. این اجازه تنها برای این گفتگو صادق است.</translation>
 <translation id="396165714586708444">تحقیقات عمیق</translation>
 <translation id="577747221882855891">جستجو برای: "<ph name="QUERY"/>"</translation>
@@ -2512,10 +2581,10 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="3486480638399578250">آدرس ایمیل شخصی خود را خصوصی نگه دارید</translation>
 <translation id="7765422154906712751">آدرس‌های تصادفی و منحصربه‌فرد ایجاد کنید که به ایمیل حساب Brave شما بازارسال می‌شوند و می‌توان در هر زمان حذف کرد. از افشا یا استفاده شدن آدرس ایمیل واقعی خود توسط تبلیغ‌کنندگان جلوگیری کنید.</translation>
 <translation id="71316462802471551">ایمیل‌های مستعار</translation>
+<translation id="7901376755618482277">نمایش راهنمای «نام مستعار جدید» در فیلدهای ایمیل</translation>
 <translation id="6002159997868894136">برای کپی کردن نام مستعار کلیک کنید</translation>
 <translation id="8105770564756958406">استفاده‌شده توسط <ph name="DOMAINS"/></translation>
-<translation id="5006956315579221642">تا ۵ ایمیل مستعار رایگان برای محافظت از آدرس ایمیل واقعی خود ایجاد کنید.</translation>
-<translation id="5663901348199429994">ایمیل‌های مستعار شما</translation>
+<translation id="6776324888261353420">تا <ph name="MAX_ALIASES"/> ایمیل مستعار رایگان برای محافظت از آدرس ایمیل واقعی خود ایجاد کنید.</translation>
 <translation id="9046133327037621173">ایمیل مستعار جدید</translation>
 <translation id="3768606658230902536">یک آدرس ایمیل تصادفی ایجاد کنید که به صندوق ورودی شما بازارسال می‌شود و ایمیل شخصی شما را خصوصی نگه می‌دارد.</translation>
 <translation id="4452721050684632493">به محدودیت حداکثر نام مستعار رسیده‌اید</translation>
@@ -2557,6 +2626,10 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="367191282389216837">پاسخی نامعتبر از سرویس Email Aliases دریافت شد</translation>
 <translation id="7203490731644771170">خطا از سرویس Email Aliases: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">خطا: نام مستعار قابل استفاده نیست</translation>
+<translation id="1706715315466634757">ایمیل‌های مستعار</translation>
+<translation id="7087933122203937032">آدرس‌های تصادفی و منحصربه‌فرد ایجاد کنید که به ایمیل حساب Brave شما بازارسال می‌شوند و می‌توان در هر زمان حذف کرد. از افشا یا استفاده شدن آدرس ایمیل واقعی خود توسط تبلیغ‌کنندگان جلوگیری کنید.</translation>
+<translation id="8057865981284642090">برای استفاده از نام‌های مستعار ایمیل، باید به حساب Brave خود وارد شده باشید. با کلیک روی دکمه زیر شروع کنید.</translation>
+<translation id="3000160751117721864">سایت‌های حمایت‌شده چیستند؟</translation>
 <translation id="8370801182970639038">خودکار (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">موتورهای جستجو فعال شد</translation>
 <translation id="8285901519864208412">پنهان کردن کارت پاداش‌ها</translation>
@@ -2572,20 +2645,26 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="9173319813356700250">اخبار</translation>
 <translation id="6543799171249004861">عکس توسط <ph name="AUTHOR"/></translation>
 <translation id="2361906291514218784">هوش مصنوعی Leo</translation>
+<translation id="7978582287767542276">حذف تبلیغات صفحه برگه جدید</translation>
 <translation id="466214682712474574">برای مشاهده موجودی، وارد حساب <ph name="PROVIDER"/> خود شوید</translation>
 <translation id="8332875111286275890">برای مشاهده موجودی خود وارد شوید</translation>
 <translation id="5430001801813715388">پاداش‌ها</translation>
 <translation id="988042349921505128">Search و AI</translation>
 <translation id="2430295257226173518">هر چیزی را بپرسید، هر چیزی را پیدا کنید...</translation>
-<translation id="167018310108390163">سفارشی کردن صفحه برگه جدید</translation>
+<translation id="4391352555758073798">نمایش تصاویر پس‌زمینه</translation>
 <translation id="3500134717967948757">نمایش ابزارک Leo AI در برگه‌های جدید</translation>
 <translation id="6851426306697017546">نمایش ساعت</translation>
 <translation id="4844370919312937270">نمایش ابزارک جستجو در برگه‌های جدید</translation>
-<translation id="7328310113820087094">با <ph name="LINK_BEGIN"/>Brave Rewards<ph name="LINK_END"/>، می‌توانید با دیدن تبلیغات صفحه برگه جدید درآمد کسب کنید.</translation>
-<translation id="4100520468072294616">نمایش تبلیغات صفحه برگه جدید</translation>
+<translation id="5088374130885640159">با <ph name="REWARDS_LINK_BEGIN"/>Brave Rewards<ph name="REWARDS_LINK_END"/>، می‌توانید با دیدن تبلیغات صفحه برگه جدید درآمد کسب کنید. <ph name="LEARN_MORE_LINK_BEGIN"/>اطلاعات بیشتر<ph name="LEARN_MORE_LINK_END"/>.</translation>
+<translation id="7020410251711260841">نمایش تبلیغات حمایت‌شده</translation>
+<translation id="4983925687993168579">آمار</translation>
 <translation id="5009354496127441090">نمایش سایت‌های برتر</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">تبلیغات صفحه برگه جدید به رایگان ماندن Brave کمک می‌کنند. اگر از <ph name="SITE_NAME"/> استفاده می‌کنید، از مأموریت Brave پشتیبانی می‌کنید. هر زمان که بخواهید آن‌ها را غیرفعال کنید. <ph name="LINK_BEGIN"/>اطلاعات بیشتر<ph name="LINK_END"/>.</translation>
+<translation id="5810241219736298115">تبلیغات صفحه برگه جدید به رایگان ماندن Brave کمک می‌کنند. اگر از آن‌ها استفاده می‌کنید، از مأموریت Brave پشتیبانی می‌کنید. <ph name="LINK_BEGIN"/>اطلاعات بیشتر<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">آمار</translation>
+<translation id="1368293912421988271">اسپانسرشده</translation>
+<translation id="149263073689134304">با Ads اسپانسرشده به مأموریت Brave برای ساختن وبی مستقل و کاربرمحور کمک کنید. ما عملکرد آگهی‌ها را به‌صورت خصوصی و بدون شناسایی شما اندازه‌گیری می‌کنیم. <ph name="LINK_BEGIN"/>اطلاعات بیشتر/گزینه‌های انصراف<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">تماس‌های ویدیویی رمزگذاری‌شده با Brave Talk</translation>
 <translation id="2671474274417808910">تماس‌ها با اولویت حریم خصوصی</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2602,6 +2681,7 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="8814357473522731680">تحت پشتیبانی</translation>
 <translation id="7143207342074048698">در حال اتصال</translation>
 <translation id="1202549130170287307">در حال قطع اتصال</translation>
+<translation id="4989542687859782284">در دسترس نیست</translation>
 <translation id="8941703009412168350">BRAVE VPN</translation>
 <translation id="6303294677342628402">سپر ایمنی</translation>
 <translation id="8458987127502506209">فعال کردن Brave سپرها</translation>
@@ -2635,9 +2715,9 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="9204041448536398473">تنظیمات عمومی سپرها</translation>
 <translation id="2108334320919763866">تنظیمات پیش‌فرض سراسری</translation>
 <translation id="1896472873031845605">تنظیمات عمومی</translation>
-<translation id="8324318899000695659">مسدودسازی عناصر</translation>
 <translation id="7205939464631857223">همه عناصر مسدودشده را پاک کن</translation>
 <translation id="3440043456924990296">تنظیمات مدیریت‌شده توسط سازمان</translation>
+<translation id="5039804452771397117">اجازه دادن</translation>
 <translation id="7053983685419859001">مسدود کنید</translation>
 <translation id="5716230673298034837">همه را مجاز کنید</translation>
 <translation id="5279600392753459966">همه را مسدود کنید</translation>
@@ -2693,6 +2773,21 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="7586067492365979844">سپرهای Brave خانه و طراحی جدیدی دارند. اکنون با اطلاعات سایت برای یک تجربه تک‌نقطه یکپارچه شده است.</translation>
 <translation id="9114542678887529043">سپرهای Brave خانه و طراحی جدیدی دارند. برای دسترسی به آن، بر روی نماد سایت در نوار آدرس کلیک کنید.</translation>
 <translation id="4242533952199664413">باز کردن تنظیمات</translation>
+<translation id="3616113530831147358">صدا</translation>
+<translation id="7972837668077967426">Canvas</translation>
+<translation id="2182250753201267390">حافظه دستگاه</translation>
+<translation id="1217374757325197995">Event Source Pool</translation>
+<translation id="1823768272150895732">فونت</translation>
+<translation id="436315497893815819">Hardware Concurrency</translation>
+<translation id="7846634333498149051">صفحه‌کلید</translation>
+<translation id="5302048478445481009">زبان</translation>
+<translation id="7986250835989845763">دستگاه‌های رسانه‌ای</translation>
+<translation id="4267171000817377500">افزونه‌ها</translation>
+<translation id="3441653493275994384">صفحه‌نمایش</translation>
+<translation id="1772612984983840854">Speech Synthesis</translation>
+<translation id="1167475333911019229">شماره سریال دستگاه USB</translation>
+<translation id="6897140037006041989">User Agent</translation>
+<translation id="6433005682384591812">Web Sockets Pool</translation>
 <translation id="6294662480095808915">حریم خصوصی. به‌صورت پیش‌فرض.</translation>
 <translation id="4366423156486478559">روی هر لینک که کلیک می‌کنید،‌ از محافظت Brave بهره‌مند شوید. کافی است Brave را به‌عنوان مرورگر پیش‌فرض خود انتخاب کنید و به مرور اینترنت بپردازید. آن هم به‌صورت محرمانه.</translation>
 <translation id="3830912418080848377">وارد کردن تنظیمات</translation>
@@ -2721,38 +2816,87 @@ Meld‏<ph name="LINK_AFTER"/> را خوانده‌ام و با آن موافق�
 <translation id="6764845498618413165">بیشتر بدانید.</translation>
 <translation id="7818938154803162778">حتماً، کمک خواهم کرد</translation>
 <translation id="7207456302801184289">‏به Brave خوش آمدید</translation>
+<translation id="5341040774109629148">برای بهترین تجربه مرور آماده شوید</translation>
+<translation id="6124979241984215095">وب را بدون اینکه تحت نظر باشید تجربه کنید. Brave به‌صورت خودکار شما را از ردیاب‌ها، تبلیغات و اثرانگشت‌گیری محافظت می‌کند.</translation>
+<translation id="8722651357687610395">Brave را به‌عنوان پیش فرض تنظیم کنید</translation>
+<translation id="6385063238068436833">از ابتدا شروع کنید</translation>
+<translation id="2601678491007820794">همه چیز را از مرورگر قدیمی خود وارد کنید و انتقال را یکپارچه کنید.</translation>
+<translation id="5291297136536006359">می‌توانید این کار را بعداً هم در تنظیمات Brave انجام دهید.</translation>
+<translation id="701087249209337256">محتوای مرورگر قدیمی خود را همراه بیاورید</translation>
+<translation id="142389341645668510">سفارشی‌سازی Brave</translation>
+<translation id="112005628409144325">تجربه مرور خود را با چیدمان برگه و حالت‌های رنگی که ترجیح می‌دهید شخصی‌سازی کنید.</translation>
+<translation id="4428982101636000516">با Brave جستجو کنید یا یک URL تایپ کنید</translation>
+<translation id="7376367936988732808">چیدمان برگه</translation>
+<translation id="4734965478015604180">افقی</translation>
+<translation id="490375751687810070">عمودی</translation>
+<translation id="6278428485366576908">پوسته</translation>
+<translation id="6965978654500191972">دستگاه</translation>
+<translation id="1807246157184219062">روشن</translation>
+<translation id="2414886740292270097">تاریک</translation>
+<translation id="1297301331745007533">خاکستری (پیش‌فرض)</translation>
+<translation id="7463724872882590240">مرورگر قبلی خود را انتخاب کنید</translation>
+<translation id="6091623542030502746">می‌خواهید چه چیزی را وارد کنید؟</translation>
+<translation id="4740018245743691625">نتایج واردات</translation>
+<translation id="5418312173593538711">در حال وارد کردن محتوای شما</translation>
+<translation id="6865313869410766144">داده‌های تکمیل خودکار فرم</translation>
+<translation id="6786747875388722282">افزونه‌ها</translation>
+<translation id="5869522115854928033">گذرواژه‌های ذخیره‌شده</translation>
+<translation id="4692623383562244444">موتورهای جستجو</translation>
+<translation id="4820229477869533192">ویژگی‌هایی را که می‌خواهید به‌طور پیش‌فرض در نوار ابزار اصلی نمایش داده شوند انتخاب کنید. همیشه می‌توانید این‌ها را بعداً در تنظیمات نمایش یا پنهان کنید.</translation>
+<translation id="3723975047960999626">دستیار هوشمند هوش مصنوعی که مستقیماً در مرورگر شما تعبیه شده است. سؤال بپرسید، صفحات را خلاصه کنید، محتوای جدید بسازید و بیشتر.</translation>
+<translation id="108658397513441308">کیف پول Web3</translation>
+<translation id="277626258870089521">کیف پول رمزنگاری امن و داخلی که مرورگر شما را برای Web3 قدرتمند می‌کند.</translation>
+<translation id="9019025288391074918">از پدیدآورندگان محتوا حمایت کنید و برای تبلیغاتی که در Brave می‌بینید توکن کسب کنید.</translation>
+<translation id="3163354572023395604">آدرس IP خود را پنهان کنید، مکان خود را مخفی کنید و به محتوای دلخواه خود در حال حرکت دسترسی داشته باشید.</translation>
+<translation id="5561552922279152819">با ما وبی بهتر بسازید</translation>
+<translation id="2888496576732880897">به رشد جستجوی Brave کمک کنید</translation>
+<translation id="3929158593488526786">به پروژه کشف وب بپیوندید تا به رشد شاخص و بهبود نتایج جستجو کمک کنید.</translation>
+<translation id="3772776117136934611">به ما کمک کنید مرورگر را بهتر کنیم</translation>
+<translation id="9171227192121024771">اطلاعات آماری محصول مربوط به ویژگی‌هایی که کاربران Brave استفاده می‌کنند، خصوصی و بی‌نام اشتراک‌‌گذاری می‌شوند</translation>
+<translation id="5298784657468199167">ارسال گزارش‌های خرابی</translation>
+<translation id="6718362830686703942">اگر با از کار افتادن یا توقف مواجه شدید، گزارش‌های عیب‌یابی را ارسال کنید.</translation>
+<translation id="8012286900922253352">با فعال کردن این معیارهای خصوصی، به Brave کمک کنید تا بهتر شود و محصولات بهتری بسازد.</translation>
+<translation id="6058364846991826201">هر زمان که بخواهید می‌توانید این انتخاب‌ها را در Brave در <ph name="SETTINGS_LINK"/> تغییر دهید. <ph name="PRIVACY_POLICY_LINK_BEGIN"/>سیاست حفظ حریم خصوصی<ph name="PRIVACY_POLICY_LINK_END"/> کامل ما را بخوانید.</translation>
+<translation id="6871397658902960384">شروع مرور</translation>
 <translation id="4988030440045495002">پوسته فوق تاریک</translation>
 <translation id="2422927186524098759">نوار کناری</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">نوار ابزار</translation>
 <translation id="6225572914528673855">نوار نشانی</translation>
 <translation id="6821966107067356137">افزودن خوراک RSS</translation>
 <translation id="2478076885740497414">نصب برنامه</translation>
 <translation id="8293206222192510085">افزودن نشانک</translation>
-<translation id="1010029336854254368">منوی اشتراک</translation>
 <translation id="7758460733045216901">پنل نشانک‌ها</translation>
+<translation id="9124418807119853058">دکمه تغییر وضعیت برگه‌های عمودی</translation>
 <translation id="958268166261124668">Brave VPN: وصل شد</translation>
 <translation id="6021669293402055982">Brave VPN: قطع شد</translation>
 <translation id="3541307549916475335">رابط کاربر پانل Brave VPN</translation>
 <translation id="2325196879156848326">اتصال قطع شد</translation>
+<translation id="6246488334766115273">اتصال در دسترس نیست</translation>
 <translation id="745054660363064771">به سرور متصل نشد</translation>
 <translation id="3936826714240735937">انتخاب سروری دیگر</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> امکان اتصال به سرور <ph name="REGION_NAME"/> وجود ندارد. لطفاً دوباره سعی کنید یا کشور دیگری را انتخاب کنید.</translation>
-<translation id="5753795690521538679">نسخه آزمایشی رایگان 7 روزه را شروع کنید</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> در دسترس نیست. اگر مشکل ادامه داشت، لطفاً Brave را دوباره نصب کنید یا با تیم پشتیبانی فنی ما تماس بگیرید.</translation>
+<translation id="1776533911621317363">نسخه آزمایشی رایگان ۷ روزه خود را شروع کنید</translation>
 <translation id="3357036723290257445">آیا قبلاً Brave VPN را خریداری کرده‌اید؟</translation>
 <translation id="8652175077544655965">بستن تنظیمات</translation>
 <translation id="5908163815855240493">رفتن به بخش اصلی</translation>
 <translation id="7805768142964895445">وضعیت</translation>
 <translation id="5747552184818312860">تاریخ انقضا</translation>
 <translation id="8421945428836418371">دوباره به‌طور خودکار وصل شود</translation>
+<translation id="803155888130637182">اجازه دادن به ترافیک LAN</translation>
+<translation id="312469806219696524">به شما امکان می‌دهد به دستگاه‌های شبکه خانه یا محل کارتان، مانند چاپگرها یا پوشه‌های اشتراکی، دسترسی داشته باشید.</translation>
 <translation id="1775187768313123375">مسیریابی هوشمند پراکسی</translation>
 <translation id="1729266073247927443">مسیریابی هوشمند پراکسی در دسترس است</translation>
 <translation id="8416695199565594645">ترافیک را از طریق سرورهای پراکسی اختصاصی هدایت می‌کند تا امکان دسترسی به محتوا/سایت‌های معمولاً محدودشده یا سرویس‌های شخص ثالث فراهم شود.</translation>
 <translation id="434523916398030617">پشتیبانی فنی مخاطب</translation>
 <translation id="1116694919640316211">درباره</translation>
-<translation id="2044418816479192294">صدها سرور در سراسر جهان</translation>
-<translation id="7410504850864021600">سرعت اتصال فوق‌العاده سریع</translation>
-<translation id="2422309687188612485">محافظت از حداکثر 10 دستگاه تنها با یک طرح</translation>
+<translation id="8998067240267949220">به محتوای مورد دلخواه خود بدون محدودیت دسترسی داشته باشید</translation>
+<translation id="8666111144393179185">صدها سرور در سراسر جهان</translation>
+<translation id="8881997962573369342">به‌راحتی IP خود را مخفی کنید و موقعیت مکانی خود را تغییر دهید</translation>
+<translation id="1513801084412881009">سرعت اتصال فوق‌العاده سریع</translation>
+<translation id="6434859410115379558">بدون ثبت گزارش، بازرسی مستقل شده</translation>
+<translation id="4886431881864826294">یک اشتراک ۱۰ دستگاه را در desktop، Android و iOS پوشش می‌دهد</translation>
+<translation id="3649011006120934011">بدون تعهد، در هر زمان لغو کنید</translation>
 <translation id="1693568075761612600">درخواست پشتیبانی ایجاد نشد، اتصال خود را بررسی کنید.</translation>
 <translation id="1407707415819020643">سرور خود را انتخاب کنید</translation>
 <translation id="7406947191797765434"><ph name="CITY_COUNT"/> شهر - <ph name="SERVER_COUNT"/> سرور</translation>
@@ -2823,6 +2967,7 @@ Brave یک سرویس کمکی دارد که با فیلتر کردن روشی �
 <translation id="8048263175525832621">Brave VPN: اتصال قطع است</translation>
 <translation id="1498770726476841108">مدیریت حساب</translation>
 <translation id="6825718953004242472">حذف آیکون</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">حریم خصوصی و امنیت بیشتر در فضای آنلاین.</translation>
 <translation id="3287942014983548982">از اینجا باز کنید</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/>, فعلاً باز است,
@@ -2831,6 +2976,7 @@ Brave یک سرویس کمکی دارد که با فیلتر کردن روشی �
 <translation id="451189393813405346">از Leo بپرسید</translation>
 <translation id="1602850501393095406">↑ را فشار دهید تا هایلایت کنید</translation>
 <translation id="8367705492654390392">هر چیزی بپرسید</translation>
+<translation id="7244061187185055290">در چند کلمه توضیح دهید دنبال چه چیزی می‌گردید</translation>
 <translation id="8525248723479742219">بعداً پخش کنید</translation>
 <translation id="1751249301761991853">شخصی</translation>
 <translation id="1122068467107743258">کار</translation>
@@ -2851,18 +2997,149 @@ Brave یک سرویس کمکی دارد که با فیلتر کردن روشی �
 <translation id="5816720995022674532">Origin برای استفاده در دستگاه‌های Linux رایگان است، اما همچنان <ph name="BEGIN_LINK"/>برای خرید در دسترس<ph name="END_LINK"/> است اگر می‌خواهید از Brave به‌عنوان یک تجارت حمایت کنید. خریداری همچنین امکان استفاده از Origin در دستگاه‌های Android، iOS، macOS و Windows را باز می‌کند.</translation>
 <translation id="3065220545261045367">از Brave حمایت کنید با خرید Origin</translation>
 <translation id="2069499076031488636">با Origin برای رایگان در Linux ادامه دهید</translation>
+<translation id="6820590295368504396">امکان اتصال به سرویس SKU وجود ندارد</translation>
+<translation id="2525146368601152300">شناسه خرید خالی است</translation>
+<translation id="7858444547014304753">شناسه خرید نامعتبر است</translation>
+<translation id="2016076837307423164">دریافت اطلاعات کاربری ناموفق بود</translation>
+<translation id="3890481923176188801">خرید یافت نشد</translation>
+<translation id="1597517810257794849">خلاصه عملکرد سپرهای Brave</translation>
+<translation id="6527203443168158308">خلاصه عملکرد سپرهای Brave شما آماده است!</translation>
+<translation id="7740269428140034641">از <ph name="MONTH_YEAR"/> تاکنون، سپرهای Brave با مسدود کردن تبلیغات و ردیاب‌های شخص ثالث از شما محافظت کرده است</translation>
+<translation id="4435992432129519269">یعنی <ph name="DAYS"/> مرور وب با آسودگی خاطر!</translation>
+<translation id="2690057392846590355">سپرهای Brave با مسدود کردن تبلیغات و ردیاب‌های شخص ثالث از شما محافظت می‌کند</translation>
+<translation id="4884981877882378842">درباره داده‌های خلاصه عملکرد شما</translation>
+<translation id="5115525904151228340">آگهی و ردیاب مسدود شدند</translation>
+<translation id="6324794422329272807">هر کدام می‌خواستند شما را زیر نظر بگیرند، پروفایل‌سازی کنند یا مزاحم شوند، و هیچ‌کدام موفق نشدند</translation>
+<translation id="8907201353862732694">صرفه‌جویی در زمان انتظار</translation>
+<translation id="7185713382620185902">زمانتان صرف چیزی می‌شود که دنبالش بودید، نه چیزی که سراغ شما آمد</translation>
+<translation id="1751346303675532075">صرفه‌جویی در مصرف داده</translation>
+<translation id="2969277568375686523">هر تبلیغ داده مصرف می‌کند، و داده شما صرف چیزی شد که واقعاً می‌خواستید</translation>
+<translation id="607361999174882709">Brave هرگز مرور شما را نمی‌بیند. این آمار تقریبی روی دستگاه شما باقی می‌ماند.</translation>
+<translation id="231099825924183065">ارسال پست در X</translation>
+<translation id="5917543368595659622">ارسال پست در Reddit</translation>
+<translation id="7593571244416615643">تصویر شما را کپی می‌کنیم تا بتوانید آن را در پستتان جای‌گذاری کنید.</translation>
+<translation id="8539624905858785076">کپی کردن تصویر ممکن نبود. به‌جای آن، تصویر را دانلود کنید.</translation>
+<translation id="6381093333392985514">Brave برای من <ph name="BLOCKED"/> تبلیغ و ردیاب را مسدود کرده و در مجموع <ph name="TIME_SAVED"/> وقت و <ph name="DATA_SAVED"/> داده صرفه‌جویی کرده است. <ph name="HASHTAG"/>. امتحانش کنید:</translation>
+<translation id="6826437818303194402">Brave برای من <ph name="BLOCKED"/> تبلیغ و ردیاب را مسدود کرده است</translation>
+<translation id="3981082468100234281">مرور Brave من</translation>
+<translation id="7469812725309524274">از <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Brave را از brave.com دریافت کنید</translation>
+<translation id="2943400156390503548">اسلایدها</translation>
+<translation id="6839011575209473747">اسلاید <ph name="NUMBER"/> از <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">هنوز چیزی برای مرور نیست</translation>
+<translation id="8906328741446243630">Brave هنوز چیز زیادی مسدود نکرده است. مدتی گشت‌وگذار کنید و دوباره برگردید تا ببینید سپرها برایتان چه کارهایی انجام داده‌اند.</translation>
+<translation id="9045581292218513357">این تعداد تبلیغ از کلیدهای یک پیانو هم بیشتر است</translation>
+<translation id="6974727000749313705">این یک بسته کامل ۵۰۰ برگی کاغذ است، با یک تبلیغ روی هر برگ</translation>
+<translation id="7846498484251570687">این هزار درنای کاغذی است؛ در ژاپن همین تعداد برای برآورده شدن یک آرزو کافی است</translation>
+<translation id="2434726204808465716">این بیشتر از تمام ستاره‌هایی است که در آسمان شب می‌بینید</translation>
+<translation id="8677873140826691243">این به اندازه تعداد روزهای یک عمر ۶۸ ساله است</translation>
+<translation id="6227348687076790638">این به اندازه تعداد تارهای موی سر شماست</translation>
+<translation id="3287289684488655844">این تقریباً به اندازه تمام صندلی‌های بزرگ‌ترین ورزشگاه جهان است</translation>
+<translation id="1966147410421897923">این تقریباً به اندازه تعداد نفس‌هایی است که در یک هفته می‌کشید</translation>
+<translation id="496758040773230218">این به اندازه تعداد ساعت‌های ۲۰ سال گذشته است</translation>
+<translation id="4337152537854285085">این بیشتر از تمام دریاچه‌های فنلاند است (و فنلاند دریاچه‌های بسیاری دارد)</translation>
+<translation id="4963019914165114841">این به اندازه تمام دانه‌های برنج در یک کیسه ۵ کیلوگرمی است</translation>
+<translation id="6348050699332696649">این بیشتر از تمام جزیره‌های سوئد است (و سوئد بیش از هر کشور دیگری در جهان جزیره دارد)</translation>
+<translation id="3071610868903345321">این به اندازه کل جمعیت حاضر در مسابقه ایندی ۵۰۰ است، بزرگ‌ترین رویداد ورزشی یک‌روزه در جهان</translation>
+<translation id="3384736083564281908">این به اندازه تعداد تمام گونه‌های گیاهی شناخته‌شده روی زمین است</translation>
+<translation id="7743656085003222066">این یعنی یک کیلومتر برای هر تبلیغ (که برای رسیدن تا ماه کافی است)</translation>
+<translation id="7530730584118445417">این یعنی یک کیلوگرم به ازای هر تبلیغ؛ سنگین‌تر از ایستگاه فضایی بین‌المللی</translation>
+<translation id="3939410155694318482">این تقریباً به تعداد کلمات «جنگ و صلح» است</translation>
+<translation id="8358697632864452273">این به اندازهٔ تعداد کلمات فرهنگ لغت انگلیسی آکسفورد است</translation>
+<translation id="5571305807913904637">این به تعداد ضربان‌های قلب در یک هفته است</translation>
+<translation id="5579833340517085586">این یعنی یک کیلومتر به ازای هر تبلیغ (کافی برای رفتن به ماه و برگشتن)</translation>
+<translation id="7501366198939721328">این تقریباً به تعداد تمام کلماتی است که شکسپیر تا به حال نوشته</translation>
+<translation id="1456594665581376412">این تقریباً به تعداد پیکسل‌های یک صفحه‌نمایش اچ‌دی است</translation>
+<translation id="2525716261810784860">این ۱۱ روز شمارش پیاپی است، با سرعت یک تبلیغ در ثانیه</translation>
+<translation id="602559126470298108">این بیشتر از تعداد تمام کاشی‌های بادبان‌های خانهٔ اپرای سیدنی است</translation>
+<translation id="3153639327269683085">این به تعداد تمام پرچ‌های هر دو برج پل گلدن گیت است</translation>
+<translation id="5932641238617513772">این به اندازهٔ تمام کلمات «در جستجوی زمان از دست رفته»، طولانی‌ترین رمان تاریخ است</translation>
+<translation id="4718975759821064361">این به تعداد تمام گاوهای وحشی مهاجرت بزرگ در دشت سرنگتی است</translation>
+<translation id="603654778693895576">این یعنی یکی به ازای هر نفر از ساکنان بارسلون</translation>
+<translation id="5383502542328946675">این تقریباً به اندازهٔ تعداد سنگ‌های به‌کار رفته در هرم بزرگ جیزه است</translation>
+<translation id="5005362119544844580">این دقیقاً یک تبلیغ تلویزیونی است که مجبور نشدید تماشا کنید</translation>
+<translation id="1693337562644712684">این برای یک بار هم که شده، به اندازهٔ مسواک زدن درست و حسابی است</translation>
+<translation id="1763815414430408209">این به اندازهٔ دم کردن یک قهوهٔ فرنچ‌پرس است، از اول تا آخر</translation>
+<translation id="2407596578797740219">این یک چرت کوتاه انرژی‌بخش است، بروید و یک چرت بزنید</translation>
+<translation id="8217725244629244987">این یک پومودوروی کامل تمرکز است</translation>
+<translation id="6977838567113347038">این یک کلاس یوگای یک‌ساعته است، نمسته</translation>
+<translation id="4147038589415996449">این یک بازی کامل ۹۰ دقیقه‌ای فوتبال است</translation>
+<translation id="158321874624558225">این یک فیلم کامل است، با تیتراژ پایانی</translation>
+<translation id="3171377253733315701">این یک پرواز کوتاه است، از گیت تا گیت</translation>
+<translation id="2827741487657810958">این یک خورش آرام‌پز است، از اول تا آخر</translation>
+<translation id="853295293393920685">این یعنی پختن نان از صفر، با احتساب زمان ور آمدن خمیر</translation>
+<translation id="1004485059175412945">این یعنی یک دور کامل ۱۸ حفره‌ای گلف</translation>
+<translation id="5719123152692630672">این یعنی یک ماراتن با سرعت متوسط</translation>
+<translation id="1969185263998355368">این از طولانی‌ترین فینال ویمبلدون تاریخ هم بیشتر است</translation>
+<translation id="8684383984893273025">این یعنی صعود به قله کوه فوجی</translation>
+<translation id="5924289301323663242">این یعنی یک پرواز از نیویورک به لندن</translation>
+<translation id="220362675409106521">این یعنی یک شب خواب کامل</translation>
+<translation id="3159531662395695204">این یعنی تماشای کل سه‌گانه فیلم ارباب حلقه‌ها</translation>
+<translation id="5655594403778275903">این یعنی یک فصل کامل ۱۰ قسمتی، بدون رد کردن تیتراژ</translation>
+<translation id="3388806602672635803">این یعنی یک شیفت کامل ۱۲ ساعته</translation>
+<translation id="7830782014513518501">این یعنی یک مسابقه آیرون‌من با سرعت متوسط</translation>
+<translation id="8112693810624718176">این به اندازه برنامه خواب روزانه یک گربه است</translation>
+<translation id="4668588238427629225">این یعنی هر چهار اپرای چرخه حلقه واگنر</translation>
+<translation id="3704545821610725721">این یعنی طولانی‌ترین پرواز بی‌توقف جهان</translation>
+<translation id="8505035986259394626">این برای یادگیری مبانی یک مهارت جدید کافی است</translation>
+<translation id="498694198994218935">این به اندازه خواب یک کوالا در طول روز است</translation>
+<translation id="5856080379736729049">این مدت زمانی است که طول می‌کشد تا سیگنال رادیویی به وویجر ۱ برسد</translation>
+<translation id="5320160216816356177">این یعنی یک روز کامل در مریخ</translation>
+<translation id="1483489262539510329">این برای پیاده‌روی ۱۰۰ کیلومتر کافی است، با احتساب استراحت‌ها</translation>
+<translation id="6484843907796703401">این یعنی خواندن کل ارباب حلقه‌ها، از اول تا آخر</translation>
+<translation id="4339304541896324729">این بیشتر از حافظه رایانه‌ای است که انسان را روی ماه فرود آورد</translation>
+<translation id="8865135238581070775">این یک فلاپی دیسک کامل است (از پدر و مادرتان بپرسید)</translation>
+<translation id="1249722515253086408">این یک آهنگ کامل است</translation>
+<translation id="3514591532903666971">این یک آلبوم کامل است، بدون رد کردن آهنگ</translation>
+<translation id="4623094615984680179">این یک سی‌دی‌رام کامل است، رایت کردنشان یادتان هست؟</translation>
+<translation id="4907102046711959728">این یک ساعت پخش ویدیوی آنلاین است</translation>
+<translation id="3274662616564832703">این حجم برای نصب Windows XP کافی است</translation>
+<translation id="3287527818550171426">این معادل داده‌های یک روز کامل تلسکوپ فضایی هابل است</translation>
+<translation id="4829397751264656861">این یک تماس تصویری یک‌ساعته با کیفیت HD است که می‌توانست فقط یک ایمیل باشد</translation>
+<translation id="6655577269887585812">این کل ژنوم شماست، حرف به حرف نوشته‌شده</translation>
+<translation id="7945925231628802939">این حدود ۱٬۰۰۰ عکس گوشی است، یک سفر بسیار پرجزئیات</translation>
+<translation id="1616594479194849858">این یک فیلم کامل است، پاپ‌کورنش با شما</translation>
+<translation id="6802033850537993825">این کل اولین آی‌پاد است: ۱٬۰۰۰ آهنگ در جیب شما</translation>
+<translation id="620883899462257887">این یک ایمیج کامل نصب Linux است</translation>
+<translation id="7054727553411890670">این معادل یک ساعت استریم با کیفیت 4K است</translation>
+<translation id="5879182366165117173">این معادل کل حافظهٔ آیفون نسل اول است</translation>
+<translation id="2282875203981150280">این معادل یک فصل کامل ۱۰ قسمتی با کیفیت SD است</translation>
+<translation id="7954562209409372211">این معادل یک هفته موسیقی بدون حتی یک تکرار است</translation>
+<translation id="4205997318004479166">این معادل یک فیلم دو ساعته با کیفیت 4K است</translation>
+<translation id="5280088023831496157">این معادل کل فضایی است که یک حساب رایگان Google در اختیار شما می‌گذارد</translation>
+<translation id="5526068413468035748">این معادل یک Kindle پر است: هزاران کتاب</translation>
+<translation id="4237446067413104917">این معادل یک ماه اینترنت موبایل برای یک گوشی هوشمند معمولی است</translation>
+<translation id="3331754555276848252">این تقریباً معادل کل متن ویکی‌پدیای انگلیسی است</translation>
+<translation id="2433789487830518533">این معادل کل سه‌گانهٔ فیلم ارباب حلقه‌ها است، آن هم با استریم در کیفیت HD</translation>
+<translation id="4252804940910585434">این فقط حجم یک به‌روزرسانی بازی ویدیویی امروزی است، جدی می‌گویم</translation>
+<translation id="8345870985050303223">این معادل کل حافظهٔ نینتندو سوییچ نسل اول است</translation>
+<translation id="1301385220243628108">این معادل ۱۲ ساعت تماشای پیاپی در کیفیت HD است؛ آخر هفته‌تان تأمین شد</translation>
+<translation id="2887899798880693126">این حدود ۱۰٬۰۰۰ عکس گوشی است، یعنی سال‌ها عکس‌های گالری</translation>
+<translation id="1390316644084257473">این معادل یک ساعت فیلم 4K مستقیم از یک دوربین ورزشی است</translation>
+<translation id="6694790227880525876">این تقریباً معادل داده‌های یک روز کامل از تلسکوپ فضایی جیمز وب است</translation>
 <translation id="5713644099811900409">حساب Brave</translation>
 <translation id="2906576968270573525">وارد شوید یا یک حساب Brave ایجاد کنید</translation>
 <translation id="6972754398087986839">شروع به کار</translation>
 <translation id="5378207817582281342">تقریباً تمام است!</translation>
 <translation id="3750210661641549834">برای ایجاد حساب خود، لطفاً آدرس ایمیل خود را تأیید کنید.</translation>
-<translation id="4129813507847680661">وارد کردن کد ثبت‌نام</translation>
+<translation id="4351175281479794167">وارد کردن کد تأیید</translation>
 <translation id="1672793037892810340">باید ایمیلی با کدی که باید وارد کنید دریافت کرده باشید.</translation>
-<translation id="4821255729182569254">ارسال مجدد ایمیل تأیید</translation>
 <translation id="5837679375142747484">ایمیل را نمی‌بینید؟ پوشه هرزنامه خود را بررسی کنید یا <ph name="BEGIN_LINK"/>دوباره ارسال کنید<ph name="END_LINK"/>.</translation>
-<translation id="1080588816740959885">ایمیل را نمی‌بینید؟ پوشه هرزنامه خود را بررسی کنید یا دوباره ارسال کنید.</translation>
 <translation id="1020730839570724178">لغو ثبت‌نام</translation>
+<translation id="7155125570724238786">برای بازنشانی رمز عبور خود، لطفاً آدرس ایمیل خود را تأیید کنید.</translation>
+<translation id="816074628631172140">ایمیل شما تأیید شد. برای تکمیل بازنشانی رمز عبور، رمز عبور جدیدی تنظیم کنید.</translation>
+<translation id="7543374051303238869">تنظیم رمز عبور جدید</translation>
+<translation id="8378209932853841849">لغو بازنشانی رمز عبور</translation>
+<translation id="4405566535206792621">برای تغییر رمز عبور خود، لطفاً آدرس ایمیل خود را تأیید کنید.</translation>
+<translation id="3135333563420939059">ایمیل شما تأیید شد. برای تکمیل تغییر رمز عبور، رمز عبور جدیدی تنظیم کنید.</translation>
+<translation id="4227581348172626540">لغو تغییر رمز عبور</translation>
+<translation id="7967687455715421528">تغییر رمز عبور امکان‌پذیر نیست</translation>
+<translation id="7413006094063730650">حذف حساب</translation>
 <translation id="4869737930995549965">خروج</translation>
+<translation id="4424262960694990728">اقدام لازم است</translation>
+<translation id="847260521336960132">جزئیات حساب</translation>
+<translation id="5399593843842221768">اطلاعات شخصی درباره حساب Brave شما.</translation>
+<translation id="3423244189894451567">شروع به کار - حساب</translation>
 <translation id="5538654494923870167">با حساب Brave خود شروع کنید</translation>
 <translation id="1544145635547515689">ایجاد حساب Brave</translation>
 <translation id="3828644479849256404">قبلاً حساب کاربری دارید؟ وارد شوید</translation>
@@ -2876,16 +3153,23 @@ Brave یک سرویس کمکی دارد که با فیلتر کردن روشی �
 <translation id="5486261815000869482">تأیید رمز عبور</translation>
 <translation id="7345706641791090287">رمز عبور خود را تأیید کنید</translation>
 <translation id="7114054701490058191">رمزهای عبور مطابقت ندارند</translation>
+<translation id="4277028893293644418">بازنشانی رمز عبور</translation>
+<translation id="9033485352495162741">تأیید موفقیت‌آمیز بود. اکنون رمز عبور جدید دلخواه خود را وارد کنید:</translation>
+<translation id="808894953321890993">تغییر رمز عبور</translation>
 <translation id="1293857704520741614">به حساب خود وارد شوید</translation>
 <translation id="118617366439356381">رمز عبور خود را فراموش کرده‌اید؟</translation>
-<translation id="5183159033908953146">ایمیل حساب Brave خود را تأیید کنید و سپس لینکی برای بازنشانی رمز عبور خود دریافت خواهید کرد. این لینک فقط برای 30 دقیقه معتبر خواهد بود.</translation>
-<translation id="3997368361371298873">هشدار: از آنجا که در این دستگاه وارد سیستم نشده‌اید، بازنشانی رمز عبور باعث <ph name="BEGIN_BOLD"/>حذف تمام داده‌های شما<ph name="END_BOLD"/> در سرور خواهد شد. اگر دستگاه دیگری دارید که در آن وارد سیستم شده‌اید، به‌جای بازنشانی رمز عبور، رمز عبور خود را از آن دستگاه تغییر دهید.</translation>
+<translation id="5636406393070713097">ایمیل حساب Brave خود را تأیید کنید و سپس کدی برای بازنشانی رمز عبور خود دریافت خواهید کرد. این کد فقط برای ۱۵ دقیقه معتبر خواهد بود.</translation>
 <translation id="3674472551471103443">بازنشانی رمز عبور</translation>
 <translation id="2755539422340788311">ایمیل خود را تأیید کنید</translation>
 <translation id="6641436078676327508">باید ایمیلی با یک کد کوتاه دریافت کرده باشید. لطفاً آن را در اینجا وارد کنید تا ادامه دهید.</translation>
 <translation id="7228810962389847249">کد را اینجا وارد کنید</translation>
 <translation id="4683390091376980486">تأیید کد</translation>
 <translation id="3970028678400797622">ارسال مجدد کد ایمیل</translation>
+<translation id="3653907916071208187">حساب Brave خود را حذف می‌کنید؟</translation>
+<translation id="8216839865292766307">حذف یک حساب Brave، نام‌های مستعار ایمیل آن را نیز حذف می‌کند. ممکن است دسترسی خود را به سرویس‌های آنلاینی که با یک نام مستعار ثبت‌نام کرده‌اید از دست بدهید. این اقدام قابل بازگشت نیست.</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">برای فعال‌سازی حذف حساب، <ph name="KEYWORD"/> را تایپ کنید</translation>
+<translation id="536306385881145656">حذف حساب Brave</translation>
 <translation id="2475982808118771221">خطایی رخ داد</translation>
 <translation id="5430795854491041407">خطا</translation>
 <translation id="2232323423357029857">مرورگر با خطای غیرمنتظره‌ای مواجه شد<ph name="ERROR_CODE"/>. لطفاً مرورگر را راه‌اندازی مجدد کرده و دوباره تلاش کنید.</translation>
@@ -2896,10 +3180,13 @@ Brave یک سرویس کمکی دارد که با فیلتر کردن روشی �
 <translation id="7144067487084094749">حسابی برای این آدرس ایمیل از قبل وجود دارد. به‌جای ایجاد حساب، وارد سیستم شوید.</translation>
 <translation id="5288951359968156008">دامنه این آدرس ایمیل پشتیبانی نمی‌شود. لطفاً از آدرس ایمیل دیگری استفاده کنید.</translation>
 <translation id="7625678607509255072">حد مجاز تأیید ایمیل تجاوز کرده است. لطفاً 30 دقیقه صبر کنید و دوباره تلاش کنید.</translation>
-<translation id="4582421696414628320">تأیید منقضی شده است. فرآیند ثبت‌نام را دوباره شروع کنید.</translation>
-<translation id="8439543211004394821">کدهای نادرست بیش از حد وارد شده‌اند. فرآیند ثبت‌نام را دوباره شروع کنید.</translation>
 <translation id="3229986152760633988">کد اشتباه است، لطفاً دوباره تلاش کنید.</translation>
 <translation id="818783632689113711">قبلاً برای این آدرس ایمیل یک حساب درخواست شده است. لطفاً ایمیل خود را بررسی کنید یا تا ۳۰ دقیقه دیگر دوباره تلاش کنید.</translation>
+<translation id="4776810543245166572">هیچ حسابی برای این آدرس ایمیل یافت نشد.</translation>
+<translation id="1542836798393843657">تعداد تلاش‌های تأیید برای این آدرس ایمیل بیش از حد است. تا ۲۴ ساعت دیگر دوباره تلاش کنید.</translation>
+<translation id="7572012011062736429">خطای داخلی. کادر گفتگو را ببندید، تأیید را لغو کنید و دوباره تلاش کنید.</translation>
+<translation id="7502408214945538786">حساب Brave به شما امکان می‌دهد نام‌های مستعار ایمیل خود را ایجاد و مدیریت کنید.</translation>
+<translation id="237081360011331787">حساب Brave به شما امکان می‌دهد نام‌های مستعار ایمیل خود را ایجاد و مدیریت کنید. <ph name="BEGIN_LINK"/>اطلاعات بیشتر<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">یک حساب Brave به شما اجازه می‌دهد به‌راحتی به خدمات Brave دسترسی داشته باشید.</translation>
 <translation id="4902897635127068510">منظورتان <ph name="SUGGESTION"/> بود؟</translation>
 <translation id="8314772463905284467">Caps Lock روشن است</translation>
@@ -2908,9 +3195,17 @@ Brave یک سرویس کمکی دارد که با فیلتر کردن روشی �
 <translation id="2112559299194052697">ارسال مجدد امکان‌پذیر نیست</translation>
 <translation id="7932611814134267012">بیش از حد ایمیل تأیید ارسال شده است. لطفاً پوشه هرزنامه خود را بررسی کنید.</translation>
 <translation id="1364223093800750401">ایمیل قبلاً تأیید شده است.</translation>
+<translation id="1054874027734589261">کدهای نادرست زیادی وارد کردید. تأیید را لغو کنید و دوباره تلاش کنید.</translation>
+<translation id="1353061468772282268">کد تأیید منقضی شده است. تأیید را لغو کنید و دوباره تلاش کنید.</translation>
 <translation id="3353844160742960162">تنظیم تنظیمات حریم خصوصی</translation>
 <translation id="528205534230423181">این وب‌سایت تنظیمات حریم خصوصی ارائه می‌دهد که Brave می‌تواند به‌طور خودکار برای شما تنظیم کند. در اینجا توصیه‌های ما آمده است:</translation>
 <translation id="1063227610401477317">تغییرات را اعمال کنید</translation>
 <translation id="5539769255716491933">گزارش مراحل ناموفق</translation>
 <translation id="7562163394445060270">تکمیل کار ناموفق بود</translation>
+<translation id="691082536326552372">گزارش مراحل ناموفق</translation>
+<translation id="2731141092023803480">گزارشی از مراحل ناموفق را به تیم Brave ارسال کنید. این گزارش حاوی اطلاعات لازم برای رفع مشکل توسط ما خواهد بود. <ph name="LINK_BEFORE"/>بیشتر بدانید.<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">نشانی اینترنتی فعلی</translation>
+<translation id="4739707522207259415">مرحله (مراحل) ناموفق</translation>
+<translation id="1767991048059195456">ارسال گزارش</translation>
+<translation id="2168036794078614559">گزارش ارسال شد</translation>
 </translationbundle>

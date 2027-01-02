@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-import AIChat
 import AVFoundation
 import Brave
 import BraveCore
@@ -27,8 +26,6 @@ import PrivateCDN
 import RuntimeWarnings
 import SDWebImage
 @_spi(AppLaunch) import Shared
-import Storage
-import StoreKit
 import UserAgent
 import UserNotifications
 import os
@@ -128,7 +125,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     // IAPs can trigger on the app as soon as it launches,
     // for example when a previous transaction was not finished and is in pending state.
-    SKPaymentQueue.default().add(BraveVPN.iapObserver)
+    // Initializing the observer starts listening for transaction updates and purchase intents.
+    _ = BraveVPN.iapObserver
     // Editing Product Promotion List
     Task { @MainActor in
       await BraveVPN.updateStorePromotionOrder()
@@ -138,10 +136,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // Override point for customization after application launch.
     var shouldPerformAdditionalDelegateHandling = true
     AdblockEngine.setDomainResolver()
-
-    if Preferences.Rewards.isUsingBAP.value == nil {
-      Preferences.Rewards.isUsingBAP.value = Locale.current.region?.identifier == "JP"
-    }
 
     // If a shortcut was launched, display its information and take the appropriate action
     if let shortcutItem = launchOptions?[UIApplication.LaunchOptionsKey.shortcutItem]
@@ -199,6 +193,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     if isFirstLaunch {
       Preferences.PrivacyReports.ntpOnboardingCompleted.value = false
+      // Brave Search 5 verticals only available for new install users
+      Preferences.BraveSearch.braveSearchVerticalsEligible.value = true
     }
 
     if Preferences.Search.defaultEngineName.value != nil
@@ -353,7 +349,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   }
 
   func applicationWillTerminate(_ application: UIApplication) {
-    SKPaymentQueue.default().remove(BraveVPN.iapObserver)
 
     // Clean up BraveCore
     AppState.shared.braveCore.profileController?.syncAPI.removeAllObservers()
@@ -472,17 +467,18 @@ extension AppDelegate {
     // If any sessions were discarded while the application was not running, this will be called shortly after application:didFinishLaunchingWithOptions.
     // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
 
-    sceneSessions.forEach { session in
-      if let windowIdString = BrowserState.getWindowId(from: session),
-        let windowId = UUID(uuidString: windowIdString)
-      {
-        SessionWindow.delete(windowId: windowId)
+    let windowIds = sceneSessions.compactMap { session -> UUID? in
+      if let windowIdString = BrowserState.getWindowId(from: session) {
+        return UUID(uuidString: windowIdString)
       } else if let userActivity = session.scene?.userActivity,
-        let windowIdString = BrowserState.getNewWindowInfo(from: userActivity).windowId,
-        let windowId = UUID(uuidString: windowIdString)
+        let windowIdString = BrowserState.getNewWindowInfo(from: userActivity).windowId
       {
-        SessionWindow.delete(windowId: windowId)
+        return UUID(uuidString: windowIdString)
       }
+      return nil
     }
+    BrowserState.forgetDataForDiscardedWindows(windowIds)
+    windowIds.forEach { SessionWindow.delete(windowId: $0) }
+    BrowserState.resetPrivateDataStoreIfNoPrivateTabs()
   }
 }

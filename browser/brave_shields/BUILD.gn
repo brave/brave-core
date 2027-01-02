@@ -4,13 +4,13 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/containers/buildflags/buildflags.gni")
+import("//extensions/buildflags/buildflags.gni")
 import("//testing/test.gni")
 
 source_set("brave_shields") {
   sources = [
     "ad_block_pref_service_factory.h",
     "ad_block_subscription_download_manager_getter.h",
-    "brave_farbling_service_factory.h",
     "brave_shields_settings_service_factory.h",
     "brave_shields_tab_helper.h",
     "brave_shields_web_contents_observer.h",
@@ -20,9 +20,10 @@ source_set("brave_shields") {
   public_deps = [
     "//base",
     "//brave/components/brave_shields/content/browser",
+    "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common:mojom",
-    "//brave/components/ephemeral_storage",
     "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/tabs:tabs_public",
     "//components/content_settings/core/browser",
     "//components/content_settings/core/common",
     "//components/favicon/core",
@@ -31,6 +32,7 @@ source_set("brave_shields") {
     "//components/prefs",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
+    "//ui/base/unowned_user_data",
     "//url",
   ]
 }
@@ -39,7 +41,6 @@ source_set("brave_shields_impl") {
   sources = [
     "ad_block_pref_service_factory.cc",
     "ad_block_subscription_download_manager_getter.cc",
-    "brave_farbling_service_factory.cc",
     "brave_shields_settings_service_factory.cc",
     "brave_shields_tab_helper.cc",
     "brave_shields_web_contents_observer.cc",
@@ -54,17 +55,21 @@ source_set("brave_shields_impl") {
     "//brave/components/brave_perf_predictor/browser",
     "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
+    "//brave/components/brave_user_agent/browser",
     "//brave/components/constants",
+    "//brave/components/ephemeral_storage",
     "//chrome/browser:browser_process",
     "//chrome/browser/content_settings:content_settings_factory",
     "//chrome/browser/download",
     "//chrome/browser/net",
+    "//chrome/browser/policy",
     "//chrome/browser/profiles",
     "//chrome/common:mojo_bindings",
     "//components/content_settings/core/browser:cookie_settings",
     "//components/favicon/content",
     "//components/prefs",
     "//components/proxy_config",
+    "//components/tabs:public",
     "//components/user_prefs",
     "//extensions/buildflags",
     "//net",
@@ -90,6 +95,7 @@ source_set("brave_shields_impl") {
     deps += [
       "//brave/browser/android:android_browser_process",
       "//brave/browser/brave_shields/android:jni_headers",
+      "//brave/browser/ephemeral_storage",
       "//brave/build/android:jni_headers",
       "//chrome/browser/android:tabs_public",
     ]
@@ -109,11 +115,59 @@ source_set("test_support") {
     "//base/test:test_support",
     "//brave/browser:browser_process",
     "//brave/components/brave_shields/content/browser",
+    "//brave/components/brave_shields/core/browser",
     "//components/keyed_service/content",
     "//content/public/browser",
   ]
 
-  public_deps = [ "//brave/components/brave_shields/content/test:test_support" ]
+  public_deps = [ "//brave/components/brave_shields/core/test:test_support" ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+
+  sources = [ "shields_settings_origin_browsertest.cc" ]
+
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  deps = [
+    ":brave_shields",
+    "//base",
+    "//base/test:test_support",
+    "//brave/browser:brave_browser_features",
+    "//brave/components/brave_shields/content/browser",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser/prefs:util",
+    "//chrome/test:test_support",
+    "//chrome/test/base:chrome_test_utils",
+    "//chrome/test/base:platform_browser_test",
+    "//components/sessions",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//extensions/buildflags",
+    "//net",
+    "//net:test_support",
+    "//testing/gmock",
+    "//third_party/blink/public/common",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+
+  if (!is_android) {
+    deps += [
+      "//chrome/browser/renderer_context_menu:test_support",
+      "//chrome/browser/ui/tabs:tab_strip",
+    ]
+  }
+
+  if (enable_extensions_core) {
+    deps += [
+      "//chrome/browser/extensions:test_support",
+      "//extensions:test_support",
+      "//extensions/common",
+    ]
+  }
 }
 
 source_set("unit_tests") {
@@ -139,8 +193,11 @@ source_set("unit_tests") {
     deps += [
       "//chrome/browser",
       "//chrome/browser/content_settings:content_settings_factory",
+      "//chrome/test/base:chrome_render_view_host_test_harness",
+      "//chrome/test/base:testing_browser_process",
       "//components/favicon/content",
       "//components/favicon/core/test:test_support",
+      "//components/tabs:test_support",
     ]
   }
 }

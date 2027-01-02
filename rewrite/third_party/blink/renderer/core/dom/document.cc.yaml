@@ -5,5 +5,14 @@
 
 substitutions:
   - description: 'Convert brave scheme to chrome'
-    re_pattern: '(\s+)(url_cache_.Put\(base_url_override, url, result\);)'
-    replace: '\1result = RewriteBraveToChrome(result);\1\2'
+    regex:
+      re_pattern: '(\s+)(url_cache_.Put\(base_url_override, url, result\);)'
+      replace: '\1result = RewriteBraveToChrome(result);\1\2'
+
+  - description: Record `javascript:` navigations in the page graph.
+    preempt_function_impl:
+      function_name: Document::ProcessJavaScriptUrl
+      code: |-
+        #if BUILDFLAG(ENABLE_BRAVE_PAGE_GRAPH)
+          probe::RegisterPageGraphJavaScriptUrl(this, url);
+        #endif

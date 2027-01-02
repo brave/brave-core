@@ -6,32 +6,34 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import optparse
+import pathlib
 import sys
-import os
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[2] / 'build'))
+
 import gn_helpers
 from lib.util import scoped_cwd, make_zip, make_7z
-
-
-sys.path.append(os.path.join(os.path.dirname(__file__),
-                             os.pardir, os.pardir, "build"))
 
 
 def main():
     parser = optparse.OptionParser()
 
-    parser.add_option('--inputs',
-                      help='GN format list of files to archive.')
-    parser.add_option('--dir-inputs',
-                      help='GN format list of files to archive.')
+    parser.add_option('--inputs', help='GN format list of files to archive.')
+    parser.add_option(
+        '--dir-inputs', help='GN format list of files to archive.'
+    )
     parser.add_option('--output', help='Path to output archive.')
-    parser.add_option('--base-dir',
-                      help='If provided, the paths in the archive will be '
-                      'relative to this directory', default='.')
+    parser.add_option(
+        '--base-dir',
+        help='If provided, the paths in the archive will be '
+        'relative to this directory',
+        default='.',
+    )
 
     options, _ = parser.parse_args()
 
     inputs = []
-    if (options.inputs):
+    if options.inputs:
         parser = gn_helpers.GNValueParser(options.inputs)
         inputs = parser.ParseList()
 

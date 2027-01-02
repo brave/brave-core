@@ -3,8 +3,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 import * as React from 'react'
-import Icon from '@brave/leo/react/icon'
-import LeoButton from '@brave/leo/react/button'
+import Icon from '@brave/nala/react/icon'
+import LeoButton from '@brave/nala/react/button'
 
 // Utils
 import { getLocale } from '$web-common/locale'
@@ -37,7 +37,7 @@ export const PostConfirmationHeader = (props: Props) => {
               slot='icon-before'
               name='help-outline'
             />
-            {getLocale('braveWalletGetHelp')}
+            {getLocale(S.BRAVE_WALLET_GET_HELP)}
           </LeoButton>
         </div>
       )}

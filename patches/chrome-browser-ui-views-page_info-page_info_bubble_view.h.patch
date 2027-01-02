@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/views/page_info/page_info_bubble_view.h b/chrome/browser/ui/views/page_info/page_info_bubble_view.h
+index 35b6243c20641fc9bf5cad36a1e59b726d0336ef..7720d92d8b532cb9325b24bb8e619067dc3c10d5 100644
+--- a/chrome/browser/ui/views/page_info/page_info_bubble_view.h
++++ b/chrome/browser/ui/views/page_info/page_info_bubble_view.h
+@@ -54,6 +54,7 @@ class PageInfoBubbleView : public PageInfoBubbleViewBase,
+   PageInfo* presenter_for_testing() { return presenter_.get(); }
+ 
+  private:
++  friend class BravePageInfoBubbleView;
+   PageInfoBubbleView(
+       views::BubbleAnchor anchor,
+       const gfx::Rect& anchor_rect,
+@@ -74,7 +75,7 @@ class PageInfoBubbleView : public PageInfoBubbleViewBase,
+   void OnWidgetDestroying(views::Widget* widget) override;
+   void ChildPreferredSizeChanged(views::View* child) override;
+ 
+-  void AnnouncePageOpened(std::u16string announcement);
++  virtual void AnnouncePageOpened(std::u16string announcement);
+ 
+   // The presenter that controls the Page Info UI.
+   std::unique_ptr<PageInfo> presenter_;

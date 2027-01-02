@@ -6,7 +6,6 @@
 package org.chromium.chrome.browser.ntp_customization;
 
 import org.chromium.build.annotations.NullMarked;
-import org.chromium.components.browser_ui.widget.displaystyle.UiConfig;
 import org.chromium.ui.base.WindowAndroid;
 
 /**
@@ -18,18 +17,10 @@ public class BraveNtpCustomizationUtils {
     private static final String TAG = "BraveNtpCustomizationUtils";
 
     /**
-     * Replace NtpCustomizationUtils.isInNarrowWindowOnTablet. Brave returns true for any tablet to
-     * avoid MVT layout misalignment.
-     */
-    public static boolean isInNarrowWindowOnTablet(boolean isTablet, UiConfig uiConfig) {
-        return isTablet;
-    }
-
-    /**
-     * Replace NtpCustomizationUtils.isNtpThemeCustomizationEnabled (no-arg). Brave uses its own NTP
+     * Replace NtpCustomizationUtils.isNtpThemeCustomizationEnabledByPolicy. Brave uses its own NTP
      * background system and does not participate in Chromium's NTP theme customization.
      */
-    public static boolean isNtpThemeCustomizationEnabled() {
+    public static boolean isNtpThemeCustomizationEnabledByPolicy() {
         return false;
     }
 

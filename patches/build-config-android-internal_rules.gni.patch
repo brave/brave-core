@@ -1,28 +1,61 @@
 diff --git a/build/config/android/internal_rules.gni b/build/config/android/internal_rules.gni
-index cfda3802b25a25d30a18e2178a7bf23d09e4ae8f..8128a4dc3fd753b37c398121af742eca72e3ff85 100644
+index 0cd06342d62a253a4c04a224b3431dbac46bb251..69323f149c9eee356b37df1da36fa2ece26f3c55 100644
 --- a/build/config/android/internal_rules.gni
 +++ b/build/config/android/internal_rules.gni
-@@ -3640,6 +3640,7 @@ if (enable_java_templates) {
+@@ -4166,6 +4166,12 @@ if (enable_java_templates) {
            # required.
            _processed_jar_path = _javac_jar_path
          }
-+        foreach(bytecode_jar, brave_bytecode_jars) { if (rebase_path(_javac_jar_path, root_build_dir) == bytecode_jar) { _processed_jar_path = "$target_out_dir/$target_name.bytecode-rewritten.jar" } }
++        foreach(bytecode_jar, brave_bytecode_jars) {
++          if (rebase_path(_javac_jar_path, root_build_dir) == bytecode_jar) {
++            _processed_jar_path =
++                "$target_out_dir/$target_name.bytecode-rewritten.jar"
++          }
++        }
        }
  
        if (_build_device_jar) {
-@@ -3841,6 +3842,7 @@ if (enable_java_templates) {
-       if (defined(_enable_bytecode_checks) && _enable_bytecode_checks) {
-         enable_bytecode_checks = _enable_bytecode_checks
+@@ -4509,6 +4515,9 @@ if (enable_java_templates) {
+           java_resources_jar = _processed_jar_path
+         }
        }
-+      if (_type == "java_library") { needs_full_javac_classpath = true }
++      if (_type == "java_library") {
++        needs_full_javac_classpath = true
++      }
+     }
  
-       # Specifically avoid passing in invoker.base_module_target as one of the
-       # possible_config_deps.
-@@ -4238,6 +4240,7 @@ if (enable_java_templates) {
-       } else {
+     if (_is_prebuilt || _has_sources) {
+@@ -4929,6 +4938,23 @@ if (enable_java_templates) {
          not_needed(invoker, [ "missing_classes_allowlist" ])
        }
-+      _rebased_unprocessed_jar_path = rebase_path(_unprocessed_jar_path, root_build_dir) _rebased_javac_jar_path = "" if (_has_sources) { _rebased_javac_jar_path = rebase_path(_javac_jar_path, root_build_dir) } foreach(bytecode_jar, brave_bytecode_jars) { if (_rebased_unprocessed_jar_path == bytecode_jar || _rebased_javac_jar_path == bytecode_jar) { _bytecode_rewriter_output_jar = _processed_jar_path brave_bytecode_rewriter("${target_name}__bytecode_rewrite") { build_config = _build_config } _unprocessed_jar_deps += [ ":${target_name}__bytecode_rewrite" ] _unprocessed_jar_path = _bytecode_rewriter_output_jar } }
  
++      _rebased_unprocessed_jar_path =
++          rebase_path(_unprocessed_jar_path, root_build_dir)
++      _rebased_javac_jar_path = ""
++      if (_has_sources) {
++        _rebased_javac_jar_path = rebase_path(_javac_jar_path, root_build_dir)
++      }
++      foreach(bytecode_jar, brave_bytecode_jars) {
++        if (_rebased_unprocessed_jar_path == bytecode_jar ||
++            _rebased_javac_jar_path == bytecode_jar) {
++          _bytecode_rewriter_output_jar = _processed_jar_path
++          brave_bytecode_rewriter("${target_name}__bytecode_rewrite") {
++            build_config = _build_config
++          }
++          _unprocessed_jar_deps += [ ":${target_name}__bytecode_rewrite" ]
++          _unprocessed_jar_path = _bytecode_rewriter_output_jar
++        }
++      }
        if (_filter_jar && _is_prebuilt) {
          _filter_jar_target_name = "${target_name}__filter_jar"
+ 
+@@ -4977,7 +5003,8 @@ if (enable_java_templates) {
+         }
+       }
+ 
+-      if (defined(_process_jar_target_name)) {
++      if (defined(_process_jar_target_name) &&
++          !defined(_bytecode_rewriter_output_jar)) {
+         _processed_jar_deps = [ ":$_process_jar_target_name" ]
+       } else {
+         assert(_unprocessed_jar_path == _processed_jar_path)

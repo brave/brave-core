@@ -1,12 +1,29 @@
 diff --git a/chrome/browser/extensions/api/developer_private/extension_info_generator.cc b/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
-index 71c472aa201adcd89bbbdb50984695345cd095b1..7d505e090b9d3256eba8050c08769d3f4cc629c0 100644
+index cf39476643b89683562598341f710fe849dba3bc..325aacde5d0f0ba49d754c78f843aaa9763422eb 100644
 --- a/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
 +++ b/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
-@@ -716,6 +716,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
+@@ -564,7 +564,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
+                                                   extension_prefs_);
+   switch (blocklist_state) {
+     case BitMapBlocklistState::BLOCKLISTED_MALWARE:
+-      blocklist_text = IDS_EXTENSIONS_BLOCKLISTED_MALWARE;
++      blocklist_text = BraveGetMalwareBlocklistText(extension.id());
+       break;
+     case BitMapBlocklistState::BLOCKLISTED_SECURITY_VULNERABILITY:
+       blocklist_text = IDS_EXTENSIONS_BLOCKLISTED_SECURITY_VULNERABILITY;
+@@ -750,6 +750,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
  #else
    info.incognito_access_pending_change = false;
  #endif
-+  BRAVE_CREATE_EXTENSION_INFO_HELPER
++  info.is_split_mode = IncognitoInfo::IsSplitMode(&extension);
  
    // User Scripts toggle.
    info.user_scripts_access.is_enabled =
+@@ -904,6 +905,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,
+   CHECK(mv2_handler);
+   info.is_affected_by_mv2_deprecation =
+       mv2_handler->IsExtensionAffected(extension);
++  ProcessKnownMV2Extensions(info);
+   if (info.web_store_url.length() > 0) {
+     info.recommendations_url =
+         extension_urls::GetNewWebstoreItemRecommendationsUrl(extension.id())

@@ -1,12 +1,28 @@
 diff --git a/front_end/panels/network/BUILD.gn b/front_end/panels/network/BUILD.gn
-index 28d0d5613455f9f427e80fc169a8db514cb019e4..3c18b4626acde825f36ac211978d2cc3a2342c8c 100644
+index a79aa9ed8e6971a1bdef1bad690124e75d62fd7f..4735cdc66fc9dd6afc32d0a89c09c876e3642d35 100644
 --- a/front_end/panels/network/BUILD.gn
 +++ b/front_end/panels/network/BUILD.gn
-@@ -112,6 +112,7 @@ devtools_ui_module("network") {
-     "./components:bundle",
-     "./forward:bundle",
-   ]
-+  import("//brave/third_party/devtools-frontend/src/front_end/panels/network/sources.gni") sources += brave_devtools_front_end_panels_network_sources deps += brave_devtools_front_end_panels_network_deps
- }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
- devtools_entrypoint("bundle") {
++import("//brave/third_party/devtools-frontend/src/front_end/panels/network/sources.gni")
+ import("../../../scripts/build/ninja/devtools_entrypoint.gni")
+ import("../../../scripts/build/ninja/devtools_module.gni")
+ import("../../../scripts/build/ninja/generate_css.gni")
+@@ -65,6 +66,7 @@ devtools_ui_module("network") {
+     "ShowMoreDetailsWidget.ts",
+     "SignedExchangeInfoView.ts",
+   ]
++  sources += brave_devtools_front_end_panels_network_sources
+ 
+   ts_deps = [
+     "../../core/common:bundle",
+@@ -199,6 +201,7 @@ devtools_ui_module("unittests") {
+     "ShowMoreDetailsWidget.test.ts",
+     "SignedExchangeInfoView.test.ts",
+   ]
++  sources += brave_devtools_front_end_panels_network_unittests_sources
+ 
+   ts_deps = [
+     ":bundle",

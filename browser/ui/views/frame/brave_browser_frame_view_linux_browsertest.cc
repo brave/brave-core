@@ -15,9 +15,9 @@
 #include "brave/browser/ui/views/frame/brave_opaque_browser_frame_view.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/themes/chrome_linux_ui_getter.h"
 #include "chrome/browser/themes/theme_service.h"
 #include "chrome/browser/themes/theme_service_factory.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -123,11 +123,11 @@ class ScopedLinuxUiGetter {
 };
 
 // LinuxUiGetter that returns a fixed LinuxUiTheme for every window/profile.
-class FakeLinuxUiGetter : public ui::LinuxUiGetter {
+class FakeLinuxUiGetter : public ChromeLinuxUiGetter {
  public:
   explicit FakeLinuxUiGetter(ui::LinuxUiTheme& theme) : theme_(theme) {}
   ui::LinuxUiTheme* GetForWindow(aura::Window*) override { return &*theme_; }
-  ui::LinuxUiTheme* GetForProfile(Profile*) override { return &*theme_; }
+  ui::LinuxUiTheme* GetForProfile(const Profile*) override { return &*theme_; }
 
  private:
   const raw_ref<ui::LinuxUiTheme> theme_;
@@ -170,7 +170,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserFrameViewTest,
       [](Profile* p) {
         ThemeServiceFactory::GetForProfile(p)->UseDefaultTheme();
       },
-      browser()->profile()));
+      browser()->GetProfile()));
 
   // Install the fake getter before UseSystemTheme().  UseSystemTheme()
   // synchronously recreates the initial browser's frame (UpdateFrame()), which
@@ -179,9 +179,9 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserFrameViewTest,
   // NativeTheme so this path does not crash.  UsingSystemTheme() == true is
   // also required by the factory to create BraveBrowserFrameViewLinuxNative.
   ScopedLinuxUiGetter scoped_getter(&fake_getter);
-  ThemeServiceFactory::GetForProfile(browser()->profile())->UseSystemTheme();
+  ThemeServiceFactory::GetForProfile(browser()->GetProfile())->UseSystemTheme();
 
-  Browser* gtk_browser = CreateBrowser(browser()->profile());
+  BrowserWindowInterface* gtk_browser = CreateBrowser(browser()->GetProfile());
   auto* native_frame = views::AsViewClass<BraveBrowserFrameViewLinuxNative>(
       BrowserView::GetBrowserViewForBrowser(gtk_browser)
           ->browser_widget()
@@ -192,8 +192,8 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserFrameViewTest,
   // Enable vertical tabs with no title bar.  On Linux
   // kVerticalTabsShowTitleOnWindow defaults to true, so explicitly disable it.
   brave::ToggleVerticalTabStrip(gtk_browser);
-  gtk_browser->profile()->GetPrefs()->SetBoolean(
-      brave_tabs::kVerticalTabsShowTitleOnWindow, false);
+  gtk_browser->GetProfile()->GetPrefs()->SetBoolean(
+      prefs::kVerticalTabsShowTitleOnWindow, false);
 
   {
     gfx::Canvas canvas(native_frame->size(), 1.0f, false);
@@ -232,8 +232,8 @@ IN_PROC_BROWSER_TEST_F(
   ASSERT_TRUE(top_container_bg);
 
   // No title by default on linux.
-  EXPECT_FALSE(browser()->profile()->GetPrefs()->GetBoolean(
-      brave_tabs::kVerticalTabsShowTitleOnWindow));
+  EXPECT_FALSE(browser()->GetProfile()->GetPrefs()->GetBoolean(
+      prefs::kVerticalTabsShowTitleOnWindow));
   ToggleVerticalTabStrip();
 
   const auto window_corners = frame_view()->GetWindowRoundedCorners();

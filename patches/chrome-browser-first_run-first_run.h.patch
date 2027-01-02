@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/first_run/first_run.h b/chrome/browser/first_run/first_run.h
+index 17a4655c59ecbcc1cfabb9c68d999a16543dde6c..c149bf1a849aa2f3a1bc71367b430eb9cedbb779 100644
+--- a/chrome/browser/first_run/first_run.h
++++ b/chrome/browser/first_run/first_run.h
+@@ -82,7 +82,7 @@ struct MasterPrefs {
+ #endif
+ #if BUILDFLAG(IS_LINUX)
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+-  bool eula_required = true;
++  bool eula_required = false;
+ #else
+   bool eula_required = false;
+ #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)

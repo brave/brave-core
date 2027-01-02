@@ -3,9 +3,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <memory>
 #include <optional>
 
 #include "base/functional/callback_helpers.h"
+#include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/path_service.h"
 #include "brave/browser/brave_content_browser_client.h"
@@ -13,24 +15,31 @@
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
+#include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/features.h"
+#include "brave/components/brave_wallet/renderer/js_cardano_provider.h"
+#include "brave/components/brave_wallet/renderer/v8_helper.h"
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/common/content_client.h"
+#include "content/public/renderer/render_frame.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/render_view_test.h"
 #include "mojo/public/cpp/bindings/binder_map.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/web/web_frame.h"
+#include "third_party/blink/public/web/web_local_frame.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 namespace brave_wallet {
 
@@ -218,7 +227,12 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
 
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
-    content::SetBrowserClientForTesting(&test_content_browser_client_);
+    // The provider is only injected once a wallet exists, so create one before
+    // the navigations below.
+    ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
+        kMnemonicScarePiece, kTestWalletPassword, false));
+    old_client_ =
+        content::SetBrowserClientForTesting(&test_content_browser_client_);
     base::FilePath test_data_dir =
         base::PathService::CheckedGet(brave::DIR_TEST_DATA);
     https_server_.ServeFilesFromDirectory(test_data_dir);
@@ -237,18 +251,25 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   }
 
-  content::WebContents* web_contents(Browser* browser) const {
+  void TearDownOnMainThread() override {
+    if (old_client_) {
+      content::SetBrowserClientForTesting(old_client_);
+    }
+    InProcessBrowserTest::TearDownOnMainThread();
+  }
+
+  content::WebContents* web_contents(BrowserWindowInterface* browser) const {
     return browser->tab_strip_model()->GetActiveWebContents();
   }
 
-  void ReloadAndWaitForLoadStop(Browser* browser) {
-    chrome::Reload(browser, WindowOpenDisposition::CURRENT_TAB);
+  void ReloadAndWaitForLoadStop(BrowserWindowInterface* browser) {
+    chrome::Reload(browser, ui::mojom::WindowOpenDisposition::kCurrentTab);
     ASSERT_TRUE(content::WaitForLoadStop(web_contents(browser)));
   }
 
   brave_wallet::KeyringService* GetKeyringService() {
     return brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
-               browser()->profile())
+               browser()->GetProfile())
         ->keyring_service();
   }
 
@@ -260,6 +281,7 @@ class CardanoProviderRendererTest : public InProcessBrowserTest {
   base::test::ScopedFeatureList scoped_feature_list_;
   content::ContentMockCertVerifier mock_cert_verifier_;
   net::test_server::EmbeddedTestServerHandle test_server_handle_;
+  raw_ptr<content::ContentBrowserClient> old_client_ = nullptr;
 };
 
 class CardanoProviderDisabledRendererTest : public CardanoProviderRendererTest {
@@ -285,7 +307,7 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderDisabledRendererTest,
 }
 
 IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, Incognito) {
-  Browser* private_browser = CreateIncognitoBrowser(nullptr);
+  BrowserWindowInterface* private_browser = CreateIncognitoBrowser(nullptr);
   GURL url = embedded_test_server()->GetURL("/empty.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(private_browser, url));
 
@@ -351,19 +373,17 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, Properties) {
 }
 
 IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest,
-                       AttachEvenIfNoWalletCreated) {
+                       DoNotAttachIfNoWalletCreated) {
   GetKeyringService()->Reset(false);
 
   ReloadAndWaitForLoadStop(browser());
 
-  auto result = EvalJs(web_contents(browser()), kCheckCardanoProviderScript);
-  EXPECT_EQ(base::Value(true), result);
+  auto result = EvalJs(web_contents(browser()), "!!window.cardano");
+  EXPECT_EQ(base::Value(false), result);
   EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
 }
 
 IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, AttachIfWalletCreated) {
-  GetKeyringService()->CreateWallet("password", base::DoNothing());
-
   ReloadAndWaitForLoadStop(browser());
 
   auto result = EvalJs(web_contents(browser()), kCheckCardanoProviderScript);
@@ -571,11 +591,10 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetUsedAddresses_Error) {
         std::move(callback).Run(std::move(pending_remote), nullptr);
       });
   ON_CALL(*cardano_api, GetUsedAddresses(_))
-      .WillByDefault(
-          [&](TestCardanoApi::GetUsedAddressesCallback callback) {
-            std::move(callback).Run({}, mojom::CardanoProviderErrorBundle::New(
-                                            -4, "Account change", nullptr));
-          });
+      .WillByDefault([&](TestCardanoApi::GetUsedAddressesCallback callback) {
+        std::move(callback).Run({}, mojom::CardanoProviderErrorBundle::New(
+                                        -4, "Account change", nullptr));
+      });
   auto result = EvalJs(web_contents(browser()),
                        "(async () => { try { return await (await "
                        "window.cardano.brave.enable()).getUsedAddresses() } "
@@ -626,11 +645,10 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetUnusedAddresses_Error) {
         std::move(callback).Run(std::move(pending_remote), nullptr);
       });
   ON_CALL(*cardano_api, GetUnusedAddresses(_))
-      .WillByDefault(
-          [&](TestCardanoApi::GetUnusedAddressesCallback callback) {
-            std::move(callback).Run({}, mojom::CardanoProviderErrorBundle::New(
-                                            -2, "Internal", nullptr));
-          });
+      .WillByDefault([&](TestCardanoApi::GetUnusedAddressesCallback callback) {
+        std::move(callback).Run({}, mojom::CardanoProviderErrorBundle::New(
+                                        -2, "Internal", nullptr));
+      });
   auto result = EvalJs(web_contents(browser()),
                        "(async () => { try { return await (await "
                        "window.cardano.brave.enable()).getUnusedAddresses() } "
@@ -677,12 +695,11 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetBalance_Error) {
         std::move(callback).Run(std::move(pending_remote), nullptr);
       });
   ON_CALL(*cardano_api, GetBalance(_))
-      .WillByDefault(
-          [&](TestCardanoApi::GetBalanceCallback callback) {
-            std::move(callback).Run(std::nullopt,
-                                    mojom::CardanoProviderErrorBundle::New(
-                                        -2, "Internal", nullptr));
-          });
+      .WillByDefault([&](TestCardanoApi::GetBalanceCallback callback) {
+        std::move(callback).Run(
+            std::nullopt,
+            mojom::CardanoProviderErrorBundle::New(-2, "Internal", nullptr));
+      });
   auto result = EvalJs(web_contents(browser()),
                        "(async () => { try { return await (await "
                        "window.cardano.brave.enable()).getBalance() } "
@@ -730,12 +747,11 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetChangeAddress_Error) {
         std::move(callback).Run(std::move(pending_remote), nullptr);
       });
   ON_CALL(*cardano_api, GetChangeAddress(_))
-      .WillByDefault(
-          [&](TestCardanoApi::GetChangeAddressCallback callback) {
-            std::move(callback).Run(std::nullopt,
-                                    mojom::CardanoProviderErrorBundle::New(
-                                        -2, "Internal", nullptr));
-          });
+      .WillByDefault([&](TestCardanoApi::GetChangeAddressCallback callback) {
+        std::move(callback).Run(
+            std::nullopt,
+            mojom::CardanoProviderErrorBundle::New(-2, "Internal", nullptr));
+      });
   auto result = EvalJs(web_contents(browser()),
                        "(async () => { try{ return await (await "
                        "window.cardano.brave.enable()).getChangeAddress() } "
@@ -789,11 +805,10 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetRewardAddresses_Error) {
         std::move(callback).Run(std::move(pending_remote), nullptr);
       });
   ON_CALL(*cardano_api, GetRewardAddresses(_))
-      .WillByDefault(
-          [&](TestCardanoApi::GetRewardAddressesCallback callback) {
-            std::move(callback).Run({}, mojom::CardanoProviderErrorBundle::New(
-                                            -2, "Internal", nullptr));
-          });
+      .WillByDefault([&](TestCardanoApi::GetRewardAddressesCallback callback) {
+        std::move(callback).Run({}, mojom::CardanoProviderErrorBundle::New(
+                                        -2, "Internal", nullptr));
+      });
 
   auto result = EvalJs(web_contents(browser()),
                        "(async () => { try { return await (await "
@@ -824,9 +839,8 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetUtxos) {
         .WillByDefault([&](const std::optional<std::string>& amount,
                            mojom::CardanoProviderPaginationPtr paginate,
                            TestCardanoApi::GetUtxosCallback callback) {
-          EXPECT_EQ("1", amount.value());
-          EXPECT_EQ(2, paginate->page);
-          EXPECT_EQ(3, paginate->limit);
+          EXPECT_EQ("1", amount);
+          EXPECT_EQ(mojom::CardanoProviderPagination::New(2, 3), paginate);
           std::move(callback).Run(std::vector<std::string>({"1", "2"}),
                                   nullptr);
         });
@@ -893,8 +907,7 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetUtxos) {
                            mojom::CardanoProviderPaginationPtr paginate,
                            TestCardanoApi::GetUtxosCallback callback) {
           EXPECT_FALSE(amount);
-          EXPECT_EQ(2, paginate->page);
-          EXPECT_EQ(3, paginate->limit);
+          EXPECT_EQ(mojom::CardanoProviderPagination::New(2, 3), paginate);
           std::move(callback).Run(std::vector<std::string>({"1", "2"}),
                                   nullptr);
         });
@@ -1116,16 +1129,15 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, GetUtxos_WrongPagination) {
         std::move(callback).Run(std::move(pending_remote), nullptr);
       });
   ON_CALL(*cardano_api, GetUtxos(_, _, _))
-      .WillByDefault(
-          [&](const std::optional<std::string>& amount,
-              mojom::CardanoProviderPaginationPtr paginate,
-              TestCardanoApi::GetUtxosCallback callback) {
-            std::move(callback).Run(
-                std::vector<std::string>(),
-                mojom::CardanoProviderErrorBundle::New(
-                    0, "error",
-                    mojom::CardanoProviderPaginationErrorPayload::New(2)));
-          });
+      .WillByDefault([&](const std::optional<std::string>& amount,
+                         mojom::CardanoProviderPaginationPtr paginate,
+                         TestCardanoApi::GetUtxosCallback callback) {
+        std::move(callback).Run(
+            std::vector<std::string>(),
+            mojom::CardanoProviderErrorBundle::New(
+                0, "error",
+                mojom::CardanoProviderPaginationErrorPayload::New(2)));
+      });
 
   {
     auto result = EvalJs(web_contents(browser()),
@@ -1205,15 +1217,14 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, SignTx_Error) {
         std::move(callback).Run(std::move(pending_remote), nullptr);
       });
   ON_CALL(*cardano_api, SignTx(_, _, _))
-      .WillByDefault(
-          [&](const std::string& tx, bool partial_sign,
-              TestCardanoApi::SignTxCallback callback) {
-            EXPECT_EQ(partial_sign, true);
-            EXPECT_EQ(tx, "tx");
-            std::move(callback).Run(std::nullopt,
-                                    mojom::CardanoProviderErrorBundle::New(
-                                        1, "Proof error", nullptr));
-          });
+      .WillByDefault([&](const std::string& tx, bool partial_sign,
+                         TestCardanoApi::SignTxCallback callback) {
+        EXPECT_EQ(partial_sign, true);
+        EXPECT_EQ(tx, "tx");
+        std::move(callback).Run(
+            std::nullopt,
+            mojom::CardanoProviderErrorBundle::New(1, "Proof error", nullptr));
+      });
 
   auto result = EvalJs(web_contents(browser()),
                        "(async () => { try { return await (await "
@@ -1411,15 +1422,14 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, SignData_Error) {
         std::move(callback).Run(std::move(pending_remote), nullptr);
       });
   ON_CALL(*cardano_api, SignData(_, _, _))
-      .WillByDefault(
-          [&](const std::string& address, const std::string& data,
-              TestCardanoApi::SignDataCallback callback) {
-            EXPECT_EQ("addr", address);
-            EXPECT_EQ("data", data);
-            std::move(callback).Run(std::nullopt,
-                                    mojom::CardanoProviderErrorBundle::New(
-                                        2, "Data sign error", nullptr));
-          });
+      .WillByDefault([&](const std::string& address, const std::string& data,
+                         TestCardanoApi::SignDataCallback callback) {
+        EXPECT_EQ("addr", address);
+        EXPECT_EQ("data", data);
+        std::move(callback).Run(std::nullopt,
+                                mojom::CardanoProviderErrorBundle::New(
+                                    2, "Data sign error", nullptr));
+      });
 
   auto result = EvalJs(web_contents(browser()),
                        "(async () => { try { return await (await "
@@ -1445,13 +1455,12 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, SubmitTx_Error) {
         std::move(callback).Run(std::move(pending_remote), nullptr);
       });
   ON_CALL(*cardano_api, SubmitTx(_, _))
-      .WillByDefault(
-          [&](const std::string& tx,
-              TestCardanoApi::SubmitTxCallback callback) {
-            std::move(callback).Run(
-                std::nullopt,
-                mojom::CardanoProviderErrorBundle::New(1, "Refused", nullptr));
-          });
+      .WillByDefault([&](const std::string& tx,
+                         TestCardanoApi::SubmitTxCallback callback) {
+        std::move(callback).Run(
+            std::nullopt,
+            mojom::CardanoProviderErrorBundle::New(1, "Refused", nullptr));
+      });
 
   auto result = EvalJs(web_contents(browser()),
                        "(async () => { try { return await (await "
@@ -1628,114 +1637,44 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, Iframe3P) {
     GURL iframe_url;
   } cardano_undefined_cases[] =
       {{// 3p iframe
-        "true", secure_top_url, iframe_url_3p},
-       {// 1st party iframe with allow="cardano 'none'"
-        R"(
-        document.querySelector('iframe').setAttribute(
-          'allow', 'cardano \'none\'');
-        true
-        )",
-        secure_top_url, iframe_url_1p},
+        "", secure_top_url, iframe_url_3p},
        {// 1st party iframe with sandbox="allow-scripts"
         R"(
-        document.querySelector('iframe').removeAttribute('allow');
         document.querySelector('iframe').setAttribute(
           'sandbox', 'allow-scripts');
-        true
         )",
         secure_top_url, iframe_url_1p},
        {// 3p iframe with sandbox="allow-scripts allow-same-origin"
         R"(
-        document.querySelector('iframe').removeAttribute('allow');
         document.querySelector('iframe')
           .setAttribute('sandbox', 'allow-scripts allow-same-origin');
-        true
         )",
         secure_top_url, iframe_url_3p},
-       {// 3p iframe with allow="ethereum"
-        R"(
-        document.querySelector('iframe').removeAttribute('sandbox');
-        document.querySelector('iframe').setAttribute('allow', 'ethereum');
-        true
-        )",
-        secure_top_url, iframe_url_3p},
-
-       {// 3p iframe with allow="cardano; ethereum" but insecure top level
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'cardano; ethereum');
-      true
-      )",
-        insecure_top_url, iframe_url_3p},
-
-       {// 3p iframe with allow="cardano; ethereum" but insecure top level (data
-        // URI)
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'cardano; ethereum');
-      true
-      )",
-        data_top_url, iframe_url_3p},
-
-       {// 3p iframe with allow="cardano; ethereum" but insecure iframe
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'cardano; ethereum');
-      true
-      )",
-        secure_top_url, data_simple_url},
-       {// insecure top level and insecure iframe allow="cardano; ethereum"
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'cardano; ethereum');
-      true
-      )",
-        data_top_url, data_simple_url}},
+       {// 3p iframe with insecure top level
+        "", insecure_top_url, iframe_url_3p},
+       {// 3p iframe with insecure top level (data URI)
+        "", data_top_url, iframe_url_3p},
+       {// insecure iframe
+        "", secure_top_url, data_simple_url},
+       {// insecure top level and insecure iframe
+        "", data_top_url, data_simple_url}},
 
     cardano_defined_cases[] = {
         {// 1st party iframe
-         "true", secure_top_url, iframe_url_1p},
+         "", secure_top_url, iframe_url_1p},
         {// 1st party iframe sandbox="allow-scripts allow-same-origin"
          R"(
-      document.querySelector('iframe').removeAttribute('allow');
       document.querySelector('iframe')
           .setAttribute('sandbox', 'allow-scripts allow-same-origin');
-      true
       )",
-         secure_top_url, iframe_url_1p},
-        {// 3p iframe with allow="cardano"
-         R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe').setAttribute('allow', 'cardano');
-      true
-      )",
-         secure_top_url, iframe_url_3p},
-        {// 3p iframe with allow="ethereum; cardano"
-         R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe').setAttribute('allow',
-        'ethereum; cardano');
-      true
-      )",
-         secure_top_url, iframe_url_3p},
-        {// 3rd party iframe with sandbox="allow-scripts" allow="cardano"
-         R"(
-      document.querySelector('iframe').setAttribute('allow', 'cardano');
-      document.querySelector('iframe').setAttribute('sandbox', 'allow-scripts');
-      true
-      )",
-         secure_top_url, iframe_url_3p}};
+         secure_top_url, iframe_url_1p}};
 
   for (auto& c : cardano_undefined_cases) {
     SCOPED_TRACE(testing::Message() << c.script << c.iframe_url);
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), c.top_url));
     content::RenderFrameHost* main_frame =
         web_contents(browser())->GetPrimaryMainFrame();
-    EXPECT_TRUE(content::EvalJs(main_frame, c.script).ExtractBool());
+    EXPECT_TRUE(content::ExecJs(main_frame, c.script));
     EXPECT_TRUE(
         NavigateIframeToURL(web_contents(browser()), "test", c.iframe_url));
     EXPECT_FALSE(content::EvalJs(ChildFrameAt(main_frame, 0),
@@ -1747,7 +1686,7 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, Iframe3P) {
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), c.top_url));
     content::RenderFrameHost* main_frame =
         web_contents(browser())->GetPrimaryMainFrame();
-    EXPECT_TRUE(content::EvalJs(main_frame, c.script).ExtractBool());
+    EXPECT_TRUE(content::ExecJs(main_frame, c.script));
     EXPECT_TRUE(
         NavigateIframeToURL(web_contents(browser()), "test", c.iframe_url));
     EXPECT_TRUE(content::EvalJs(ChildFrameAt(main_frame, 0),
@@ -1804,7 +1743,7 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest,
 
 IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, NotInstalled) {
   brave_wallet::SetDefaultCardanoWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::None);
 
   GURL url = embedded_test_server()->GetURL("/simple.html");
@@ -1812,6 +1751,101 @@ IN_PROC_BROWSER_TEST_F(CardanoProviderRendererTest, NotInstalled) {
 
   auto result = EvalJs(web_contents(browser()), kCheckCardanoProviderScript);
   EXPECT_EQ(base::Value(false), result);
+}
+
+// The installer is called directly, not from DidClearWindowObject(), so that a
+// frame removed by the test doesn't also reach Blink code that doesn't expect
+// it.
+class CardanoFrameRemovalTest : public content::RenderViewTest {
+ public:
+  void SetUp() override {
+    content::RenderViewTest::SetUp();
+    LoadHTMLWithUrlOverride(
+        R"(<html><body><iframe id="child"></iframe></body></html>)",
+        "https://example.test");
+    blink::WebFrame* child = GetMainFrame()->FirstChild();
+    ASSERT_TRUE(child);
+    lifetime_observer_ = std::make_unique<RenderFrameLifetimeObserver>(
+        content::RenderFrame::FromWebFrame(child->ToWebLocalFrame()));
+  }
+
+  void TearDown() override {
+    lifetime_observer_.reset();
+    content::RenderViewTest::TearDown();
+  }
+
+ protected:
+  std::unique_ptr<RenderFrameLifetimeObserver> lifetime_observer_;
+};
+
+// The install goes through when the page defines nothing, so
+// DoesNotRunPageScript and DoesNotRunPageProxyTrap don't pass just because the
+// installer can't run here.
+TEST_F(CardanoFrameRemovalTest, InstallsWhenFrameIsNotRemoved) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSCardanoProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int installed = 0;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(
+      u"Number(!!document.getElementById('child').contentWindow.cardano && "
+      u"!!document.getElementById('child').contentWindow.cardano.brave)",
+      &installed));
+  EXPECT_EQ(1, installed);
+}
+
+// An installer that runs after another one that removed the frame is called
+// with a frame that is already gone.
+TEST_F(CardanoFrameRemovalTest, SkipsAFrameThatIsAlreadyGone) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+  ExecuteJavaScriptForTests("document.getElementById('child').remove()");
+  ASSERT_EQ(nullptr, frame.get());
+
+  JSCardanoProvider::Install(frame);
+}
+
+// A page's accessor on window.cardano must not run: it could remove the frame.
+TEST_F(CardanoFrameRemovalTest, DoesNotRunPageScript) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.getterRuns = 0;
+    Object.defineProperty(f.contentWindow, 'cardano', {
+      get() { ++window.getterRuns; f.remove(); }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSCardanoProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(u"window.getterRuns", &runs));
+  EXPECT_EQ(0, runs);
+}
+
+// window.cardano can be a page's Proxy. Its trap must not run when the
+// installer defines window.cardano.brave on it.
+TEST_F(CardanoFrameRemovalTest, DoesNotRunPageProxyTrap) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.trapRuns = 0;
+    f.contentWindow.cardano = new Proxy({}, {
+      defineProperty() { ++window.trapRuns; f.remove(); return true; }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSCardanoProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(u"window.trapRuns", &runs));
+  EXPECT_EQ(0, runs);
 }
 
 }  // namespace brave_wallet

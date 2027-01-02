@@ -3,15 +3,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/brave_tab_strip_region_view.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
-#include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h"
 #include "chrome/browser/ui/views/tab_search_bubble_host.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
@@ -24,19 +21,12 @@
 #include "ui/views/widget/widget_utils.h"
 
 // Tests for BraveHorizontalTabStripRegionView's combo-button trailing-edge
-// repositioning. The kHorizontalTabStripComboButton feature is disabled by
-// default in Brave, so it is enabled in the fixture constructor so the button
-// is created before the browser window is built.
+// repositioning.
 class BraveHorizontalTabStripRegionViewBrowserTest
     : public InProcessBrowserTest {
  public:
-  BraveHorizontalTabStripRegionViewBrowserTest() {
-    scoped_feature_list_.InitAndEnableFeature(
-        tabs::kHorizontalTabStripComboButton);
-  }
-
   BraveBrowserView* browser_view() {
-    return static_cast<BraveBrowserView*>(browser()->window());
+    return BraveBrowserView::GetBrowserViewForBrowser(browser());
   }
 
   BraveToolbarView* toolbar_view() {
@@ -48,9 +38,6 @@ class BraveHorizontalTabStripRegionViewBrowserTest
     return views::AsViewClass<BraveHorizontalTabStripRegionView>(
         tab_strip->parent());
   }
-
- protected:
-  base::test::ScopedFeatureList scoped_feature_list_;
 };
 
 IN_PROC_BROWSER_TEST_F(BraveHorizontalTabStripRegionViewBrowserTest,
@@ -90,10 +77,11 @@ IN_PROC_BROWSER_TEST_F(BraveHorizontalTabStripRegionViewBrowserTest,
 
   // Check button and bubble state after trun on vertical tab.
   // Hidden when vertical tabs are active (combo is repurposed away).
-  browser()->profile()->GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled,
-                                               true);
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      prefs::kBraveVerticalTabsEnabled, true);
   RunScheduledLayouts();
   bubble_host = browser_view()->GetTabSearchBubbleHost();
+  ASSERT_TRUE(bubble_host);
   EXPECT_FALSE(tab_strip_combo->GetVisible())
       << "tabstrip combo is hidden in vertical tab";
   EXPECT_TRUE(toolbar_combo->GetVisible());
@@ -104,5 +92,7 @@ IN_PROC_BROWSER_TEST_F(BraveHorizontalTabStripRegionViewBrowserTest,
   const auto back_button_index = toolbar_view()->GetIndexOf(
       browser_view()->toolbar_button_provider()->GetBackButton());
   const auto combo_button_index = toolbar_view()->GetIndexOf(toolbar_combo);
+  ASSERT_TRUE(back_button_index.has_value());
+  ASSERT_TRUE(combo_button_index.has_value());
   EXPECT_EQ(*combo_button_index + 1, *back_button_index);
 }

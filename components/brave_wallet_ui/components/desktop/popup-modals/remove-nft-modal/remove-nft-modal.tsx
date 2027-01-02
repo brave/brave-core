@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
+import Button from '@brave/nala/react/button'
 
 // utils
 import { getLocale } from '../../../../../common/locale'
@@ -39,19 +39,19 @@ export const RemoveNftModal = ({ onConfirm, onCancel }: Props) => {
       onClose={onCancel}
     >
       <StyledWrapper>
-        <Header>{getLocale('braveWalletRemoveNftModalHeader')}</Header>
+        <Header>{getLocale(S.BRAVE_WALLET_REMOVE_NFT_MODAL_HEADER)}</Header>
         <Description>
-          {getLocale('braveWalletRemoveNftModalDescription')}
+          {getLocale(S.BRAVE_WALLET_REMOVE_NFT_MODAL_DESCRIPTION)}
         </Description>
         <ButtonRow>
           <Button
             onClick={onCancel}
             kind='outline'
           >
-            {getLocale('braveWalletRemoveNftModalCancel')}
+            {getLocale(S.BRAVE_WALLET_REMOVE_NFT_MODAL_CANCEL)}
           </Button>
           <Button onClick={onConfirm}>
-            {getLocale('braveWalletRemoveNftModalConfirm')}
+            {getLocale(S.BRAVE_WALLET_REMOVE_NFT_MODAL_CONFIRM)}
           </Button>
         </ButtonRow>
       </StyledWrapper>

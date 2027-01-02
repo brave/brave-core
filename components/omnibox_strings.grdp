@@ -5,6 +5,10 @@
        referencing .grdp file or translation console pipeline breaks. -->
   <part file="omnibox_pedal_ui_strings.grdp" />
 
+  <message name="IDS_ACC_OMNIBOX_AUTOCOMPLETE_PLACEHOLDER" desc="Accessibility announcement to inform users that there are suggestions to arrow through.">
+    Press up or down arrow for auto completions. Type to autocomplete.
+  </message>
+
   <!-- Omnibox popup match descriptions. -->
   <message name="IDS_AUTOCOMPLETE_SEARCH_DESCRIPTION" desc="Description for the default search match.">
     <ph name="ENGINE">$1<ex>Brave</ex></ph> Search
@@ -22,7 +26,7 @@
     Ask <ph name="ENGINE">$1<ex>AI Mode</ex></ph>
   </message>
 
-  <message name="IDS_CONTEXTUAL_SEARCH_OPEN_LENS_ACTION_LABEL" desc="Label text for the action match that opens lens.">
+  <message name="IDS_CONTEXTUAL_SEARCH_OPEN_LENS_ACTION_LABEL" desc="Label text for the action match that opens lens. Also used for the 'Ask Brave about this page' context menu and app menu items on Desktop Android." formatter_data="android_java">
     Ask Brave about this page
   </message>
   <message name="IDS_CONTEXTUAL_SEARCH_OPEN_LENS_ACTION_LABEL_ALT" desc="Alternative label text for the action match that opens lens.">
@@ -30,6 +34,9 @@
   </message>
   <message name="IDS_CONTEXTUAL_SEARCH_OPEN_LENS_ACTION_LABEL_ALT2" desc="Second alternative label text for the action match that opens lens.">
     Ask Brave Search about this page
+  </message>
+  <message name="IDS_CONTEXTUAL_SEARCH_OPENS_IN_SIDE_PANEL" desc="Secondary text shown next to the 'Ask Brave about this page' omnibox suggestion and contextual suggestions, informing the user that selecting the suggestion opens the results in the browser side panel.">
+    Opens in side panel
   </message>
   <message name="IDS_OMNIBOX_TOOLBELT_LABEL" desc="The label shown before actions in the omnibox toolbelt.">
     Search shortcuts
@@ -47,57 +54,40 @@
   <message name="IDS_ACC_CONTEXTUAL_SEARCH_OPEN_LENS_ACTION" desc="Announcement when lens action button is focused">
     Ask Brave about this page button, activate to ask Brave about this page
   </message>
-
-  <message name="IDS_STARTER_PACK_BOOKMARKS_ACTION_HINT" desc="The button label for an omnibox action that invokes bookmark search keyword mode.">
-    Search Bookmarks
-  </message>
-  <message name="IDS_STARTER_PACK_BOOKMARKS_ACTION_SUGGESTION_CONTENTS" desc="The button hover tooltip text to describe omnibox action that invokes bookmark search keyword mode.">
-    Search Bookmarks
-  </message>
-  <message name="IDS_ACC_STARTER_PACK_BOOKMARKS_ACTION_SUFFIX" desc="Suffix for spoken suggestion description with omnibox action button, to explain keystroke used to invoke bookmark search.">
-    <ph name="STARTER_PACK_BOOKMARKS_FOCUSED_FRIENDLY_MATCH_TEXT">$1<ex>The Chromium Projects http://www.chromium.org bookmark</ex></ph>, press Enter to search bookmarks
-  </message>
-  <message name="IDS_ACC_STARTER_PACK_BOOKMARKS_ACTION" desc="Announcement when Search Bookmarks action button is focused">
-    Search Bookmarks button, activate to search bookmarks
+  <message name="IDS_ACC_CONTEXTUAL_SEARCH_OPENS_IN_SIDE_PANEL_SUFFIX" desc="Suffix for the spoken description of the 'Ask Brave about this page' omnibox suggestion and contextual suggestions, informing the user that selecting the suggestion opens the results in the browser side panel." is_accessibility_with_no_ui="true">
+    <ph name="SUGGESTION_TEXT">$1<ex>Ask Brave about this page</ex></ph>, opens in side panel
   </message>
 
-  <message name="IDS_STARTER_PACK_HISTORY_ACTION_HINT" desc="The button label for an omnibox action that invokes history search keyword mode.">
-    Search History
+  <!-- AI Mode Entrypoint Strings -->
+  <message name="IDS_AI_MODE_ENTRYPOINT_LABEL" desc="The label of the omnibox AI mode entrypoint" formatter_data="android_java">
+    AI Mode
   </message>
-  <message name="IDS_STARTER_PACK_HISTORY_ACTION_SUGGESTION_CONTENTS" desc="The button hover tooltip text to describe omnibox action that invokes history search keyword mode.">
-    Search History
+  <message name="IDS_AI_MODE_ENTRYPOINT_TOOLTIP_1P" desc="Tooltip text shown on hover for the 1P omnibox AI Mode entrypoint.">
+    Ask <ph name="AI_ENGINE_NAME">$1<ex>AI Mode</ex></ph> in <ph name="SEARCH_ENGINE_NAME">$2<ex>Brave</ex></ph> Search
   </message>
-  <message name="IDS_ACC_STARTER_PACK_HISTORY_ACTION_SUFFIX" desc="Suffix for spoken suggestion description with omnibox action button, to explain keystroke used to invoke history search.">
-    <ph name="STARTER_PACK_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT">$1<ex>The Chromium Projects http://www.chromium.org bookmark</ex></ph>, press Enter to search history
+  <message name="IDS_AI_MODE_ENTRYPOINT_TOOLTIP_3P" desc="Tooltip text shown on hover for 3P omnibox AI Mode entrypoints.">
+    Ask <ph name="AI_ENGINE_NAME">$1<ex>AI Mode</ex></ph>
   </message>
-  <message name="IDS_ACC_STARTER_PACK_HISTORY_ACTION" desc="Announcement when Search History action button is focused">
-    Search History button, activate to search history
+  <message name="IDS_AI_MODE_ENTRYPOINT_ACC_FOCUSED" desc="Accessibility announcement when the omnibox AI Mode entrypoint gains focus.">
+    <ph name="AI_ENGINE_NAME">$1<ex>AI Mode</ex></ph> button, press Enter to ask <ph name="AI_ENGINE_NAME">$1<ex>AI Mode</ex></ph>
   </message>
-
-  <message name="IDS_STARTER_PACK_TABS_ACTION_HINT" desc="The button label for an omnibox action that invokes tabs search keyword mode.">
-    Search Tabs
-  </message>
-  <message name="IDS_STARTER_PACK_TABS_ACTION_SUGGESTION_CONTENTS" desc="The button hover tooltip text to describe omnibox action that invokes tabs search keyword mode.">
-    Search Tabs
-  </message>
-  <message name="IDS_ACC_STARTER_PACK_TABS_ACTION_SUFFIX" desc="Suffix for spoken suggestion description with omnibox action button, to explain keystroke used to invoke tabs search.">
-    <ph name="STARTER_PACK_TABS_FOCUSED_FRIENDLY_MATCH_TEXT">$1<ex>The Chromium Projects http://www.chromium.org bookmark</ex></ph>, press Enter to search tabs
-  </message>
-  <message name="IDS_ACC_STARTER_PACK_TABS_ACTION" desc="Announcement when Search Tabs action button is focused">
-    Search Tabs button, activate to search tabs
-  </message>
-
-  <message name="IDS_STARTER_PACK_AI_MODE_ACTION_HINT" desc="The button label for an omnibox action that invokes the AI mode keyword." formatter_data="android_java">
-    Ask AI Mode in Brave Search
-  </message>
-  <message name="IDS_STARTER_PACK_AI_MODE_ACTION_SUGGESTION_CONTENTS" desc="The button hover tooltip text to describe omnibox action that invokes the AI mode keyword.">
-    Ask AI Mode in Brave Search
-  </message>
-  <message name="IDS_ACC_STARTER_PACK_AI_MODE_ACTION_SUFFIX" desc="Suffix for spoken suggestion description with omnibox action button, to explain keystroke used to invoke AI mode.">
-    <ph name="STARTER_PACK_AI_MODE_FOCUSED_FRIENDLY_MATCH_TEXT">$1<ex>The Chromium Projects http://www.chromium.org bookmark</ex></ph>, press Enter to ask AI Mode in Brave Search
-  </message>
-  <message name="IDS_ACC_STARTER_PACK_AI_MODE_ACTION" desc="Announcement when AI Mode action button is focused">
-    AI Mode button, activate to ask AI Mode in Brave Search
+  <if expr="is_ios">
+    <message name="IDS_AI_MODE_ENTRYPOINT_ACC_LABEL" desc="Accessibility label for the AI Mode entrypoint.">
+      Ask <ph name="AI_ENGINE_NAME">$1<ex>AI Mode</ex></ph>
+    </message>
+  </if>
+  <if expr="use_titlecase">
+    <message name="IDS_AI_MODE_ENTRYPOINT_CONTEXT_MENU_SHOW" desc="In Title Case: Text label for the omnibox context menu option to toggle showing the omnibox AI Mode entrypoint.">
+      Always Show <ph name="AI_ENGINE_NAME">$1<ex>AI Mode</ex></ph>
+    </message>
+  </if>
+  <if expr="not use_titlecase">
+    <message name="IDS_AI_MODE_ENTRYPOINT_CONTEXT_MENU_SHOW" desc="Text label for the omnibox context menu option to toggle showing the omnibox AI Mode entrypoint.">
+      Always show <ph name="AI_ENGINE_NAME">$1<ex>AI Mode</ex></ph>
+    </message>
+  </if>
+  <message name="IDS_AI_MODE_OMNIBOX_PLACEHOLDER" desc="The text shown and announced, prompting the user to use the omnibox AI mode entrypoint. conditionally displayed in the Omnibox when it is focused with no input and AI Mode is enabled.">
+    Press tab then enter to ask <ph name="AI_ENGINE_NAME">$1<ex>AI Mode</ex></ph>
   </message>
 
   <message name="IDS_EMPTY_KEYWORD_VALUE" desc="Shown in the location bar drop down when the user enters a string that matches a chrome keyword, but they haven't entered any text following the chrome keyword">
@@ -148,8 +138,14 @@
   <message name="IDS_DANGEROUS_VERBOSE_STATE" desc="Text for the Dangerous Omnibox Verbose State. Displayed when the current page fails the malware check.">
     Dangerous
   </message>
+  <message name="IDS_SUSPICIOUS_VERBOSE_STATE" desc="Text for the Suspicious Omnibox Verbose State. Displayed when the current page is marked as a suspicious site.">
+    Suspicious
+  </message>
   <message name="IDS_OFFLINE_VERBOSE_STATE" desc="Text for the Offline Omnibox Verbose state. Displayed when the current page is loaded from a previously-downloaded cache.">
     Offline
+  </message>
+  <message name="IDS_OMNIBOX_NAVATTACH_TABS" desc="The text displayed in the omnibox attachments popup. When clicked - opens tabs picker." formatter_data="android_java">
+    Tabs
   </message>
   <if expr="is_ios or is_android or enable_vr">
     <message name="IDS_OMNIBOX_EMPTY_HINT" desc="The text displayed in the omnibox when it is empty." formatter_data="android_java">
@@ -168,32 +164,32 @@
       <message name="IDS_OMNIBOX_NAVATTACH_FILES" desc="The text displayed in the omnibox attachments popup. When clicked - opens file picker." formatter_data="android_java">
         Files
       </message>
-      <message name="IDS_OMNIBOX_NAVATTACH_TABS" desc="The text displayed in the omnibox attachments popup. When clicked - opens tabs picker." formatter_data="android_java">
-        Tabs
+      <message name="IDS_OMNIBOX_NAVATTACH_ADD_IMAGES" desc="The text displayed in the omnibox attachments popup. When clicked - opens image gallery." formatter_data="android_java">
+        Add images
       </message>
-      <message name="IDS_FUSEBOX_ADD_CURRENT_TAB" desc="The text displayed in the omnibox attachments popup. When clicked - adds the curernt tab as context." formatter_data="android_java">
-        Add current tab
+      <message name="IDS_OMNIBOX_NAVATTACH_ADD_FILES" desc="The text displayed in the omnibox attachments popup. When clicked - opens file picker." formatter_data="android_java">
+        Add files
       </message>
-      <message name="IDS_FUSEBOX_ADD_TAB" desc="The text displayed in the omnibox attachments popup for the Current tab option." formatter_data="android_java">
-        Add tab
+      <message name="IDS_OMNIBOX_NAVATTACH_DRIVE" desc="The text displayed in the omnibox attachments popup. When clicked - opens drive file picker." formatter_data="android_java">
+        Drive
+      </message>
+      <message name="IDS_FUSEBOX_ADD_TAB" meaning="Length-limited label for adding the current tab to multimodal search query." desc="The text displayed in the omnibox attachments popup for the Current tab option. [CHAR_LIMIT=18]" formatter_data="android_java">
+        Ask about this page
+      </message>
+      <message name="IDS_FUSEBOX_MAX_ATTACHMENTS" desc="The text displayed in a snackbar when the max number of omnibox attachments is reached" formatter_data="android_java">
+        Add up to 10 files, tabs, or images
       </message>
       <message name="IDS_FUSEBOX_UPLOAD_FAILED" desc="The text displayed in a snackbar when an attachment fails to upload" formatter_data="android_java">
         Unable to add attachments
-      </message>
-      <message name="IDS_OMNIBOX_CREATE_IMAGE" desc="The text displayed in the omnibox attachments popup. When clicked - enables image creation." formatter_data="android_java">
-        Create image
-      </message>
-      <message name="IDS_OMNIBOX_EMPTY_HINT_FOR_IMAGE_GENERATION" desc="The text displayed in the omnibox when it is empty and image generation is selected." formatter_data="android_java">
-        Describe your image
       </message>
       <message name="IDS_FUSEBOX_RECENT_TABS_HEADER" desc="The text displayed in the omnibox attachments popup as a header for the most recent tabs list." formatter_data="android_java">
         Add recent tabs
       </message>
     </if>
   </if>
-  <if expr="is_android">
-    <message name="IDS_OMNIBOX_ON_CCT_EMPTY_HINT" desc="Hint text shown in the Omnibox on a Custom Tab." formatter_data="android_java">
-      Search the web in Brave
+  <if expr="is_android or is_ios">
+    <message name="IDS_OMNIBOX_EMPTY_ASK_HINT_SHORT_WITH_DSE_NAME" desc="Alternative text displayed in the omnibox when it is empty, prompting the user to ask. Includes Default Search Engine name." formatter_data="android_java">
+      Ask <ph name="ENGINE_NAME">$1<ex>Brave</ex></ph>
     </message>
   </if>
   <message name="IDS_OMNIBOX_ADDITIONAL_TEXT_DASH_TEMPLATE" desc="The omnibox text when there is both traditional text (i.e., user text + inline autocompletion) and additional text (i.e. the default suggestion's URL when rich autocompleting a title) to display.">
@@ -331,12 +327,23 @@
   <ph name="ENGINE">$1<ex>Agentspace</ex></ph> People
   </message>
 
-  <!-- Accessibility for Grouped Omnibox Suggestions -->
-  <message name="IDS_ACC_OMNIBOX_SUGGESTION_IN_GROUP" desc="Accessibility text for an omnibox suggestion that may be in a specific group, with the group's header text, along with its list position. Speaks the suggestion title, followed by its position within the group and the group's header." formatter_data="android_java">
-    <ph name="SUGGESTION_TITLE">$1<ex>Brave</ex></ph>, <ph name="MATCH_POSITION">$2<ex>2</ex></ph> of <ph name="NUM_MATCHES_IN_GROUP">$3<ex>5</ex></ph> in the group <ph name="GROUP_HEADER">$4<ex>Trending Searches</ex></ph>.
+  <!-- Accessibility labels for suggestion types -->
+  <message name="IDS_ACC_OMNIBOX_SUGGESTION_TYPE_SEARCH" desc="Accessibility announcement for search suggestion type." formatter_data="android_java">
+    Search
   </message>
-  <message name="IDS_ACC_OMNIBOX_SUGGESTION_IN_GROUP_WITH_DESCRIPTION" desc="Accessibility text for an omnibox suggestion that may be in a specific group, with the group's header text, along with its list position. Speaks the suggestion title and description, followed by its position within the group and the group's header." formatter_data="android_java">
-    <ph name="SUGGESTION_TITLE">$1<ex>Brave</ex></ph>, <ph name="SUGGESTION_DESCRIPTION">$2<ex>Search result</ex></ph>, <ph name="MATCH_POSITION">$3<ex>2</ex></ph> of <ph name="NUM_MATCHES_IN_GROUP">$4<ex>5</ex></ph> in the group <ph name="GROUP_HEADER">$5<ex>Trending Searches</ex></ph>.
+  <message name="IDS_ACC_OMNIBOX_SUGGESTION_TYPE_NAVIGATION" desc="Accessibility announcement for navigation suggestion type." formatter_data="android_java">
+    Navigation
+  </message>
+  <message name="IDS_ACC_OMNIBOX_SUGGESTION_TYPE_CONVERSATION" desc="Accessibility announcement for conversation suggestion type." formatter_data="android_java">
+    Conversation
+  </message>
+
+  <!-- Accessibility templates for Grouped Omnibox Suggestions -->
+  <message name="IDS_ACC_OMNIBOX_SUGGESTION_IN_GROUP_WITH_TYPE" desc="Accessibility text for an omnibox suggestion in a specific group. Speaks the suggestion title, suggestion type, its position within the group, and the group's header if exists." formatter_data="android_java">
+    <ph name="SUGGESTION_TITLE">$1<ex>Brave</ex></ph>. <ph name="SUGGESTION_TYPE">$2<ex>Search</ex></ph>. <ph name="MATCH_POSITION">$3<ex>3</ex></ph> of <ph name="NUM_MATCHES_IN_GROUP">$4<ex>5</ex></ph> in the group <ph name="GROUP_HEADER">$5<ex>Trending Searches</ex></ph>.
+  </message>
+  <message name="IDS_ACC_OMNIBOX_SUGGESTION_IN_GROUP_WITH_TYPE_AND_DESCRIPTION" desc="Accessibility text for an omnibox suggestion in a specific group. Speaks the suggestion title and description, suggestion type, its position within the group, and the group's header if exists." formatter_data="android_java">
+    <ph name="SUGGESTION_TITLE">$1<ex>Brave</ex></ph>, <ph name="SUGGESTION_DESCRIPTION">$2<ex>Search result</ex></ph>. <ph name="SUGGESTION_TYPE">$3<ex>Navigation</ex></ph>. <ph name="MATCH_POSITION">$4<ex>3</ex></ph> of <ph name="NUM_MATCHES_IN_GROUP">$5<ex>5</ex></ph> in the group <ph name="GROUP_HEADER">$6<ex>Trending Searches</ex></ph>.
   </message>
 
   <message name="IDS_OMNIBOX_ACTION_CROSS_DEVICE_TAB_HINT" desc="The button text for the Cross-Device Tab omnibox action. Clicking this button takes users to a view of their synced tabs from other devices.">
@@ -352,21 +359,9 @@
     More tabs from other devices button, press Enter to see more tabs from other devices
   </message>
 
-  <!-- History Clusters Actions. -->
+  <!-- History Clusters Suggestions. -->
   <message name="IDS_OMNIBOX_HISTORY_CLUSTERS_SEARCH_HINT" desc="The button text for the History Clusters omnibox suggestion in sentence case. Clicking this button takes users to a view of their browsing history related to the suggestion.">
     Resume browsing
-  </message>
-  <message name="IDS_OMNIBOX_ACTION_HISTORY_CLUSTERS_SEARCH_HINT" desc="The button text for the History Clusters omnibox action. Clicking this button takes users to a view of their browsing history related to the attached suggestion.">
-    Resume your journey
-  </message>
-  <message name="IDS_OMNIBOX_ACTION_HISTORY_CLUSTERS_SEARCH_SUGGESTION_CONTENTS" desc="The button tooltip for the History Clusters omnibox action. Clicking this button takes users to a view of their browsing history related to the attached suggestion.">
-    Resume your journey to see relevant activity in your Brave history
-  </message>
-  <message name="IDS_ACC_OMNIBOX_ACTION_HISTORY_CLUSTERS_SEARCH_SUFFIX" desc="Suffix for spoken suggestion description with action button to explain keystroke used to Search History Clusters.">
-    <ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT">$1<ex>dog food</ex></ph>, press Tab, then Enter to resume your journey and see relevant activity in your Brave history
-  </message>
-  <message name="IDS_ACC_OMNIBOX_ACTION_HISTORY_CLUSTERS_SEARCH" desc="Announcement when the Search History Clusters action button is focused.">
-    Resume your journey button, press Enter to resume your journey and see relevant activity in your Brave history
   </message>
 
   <!-- Omnibox Actions in Suggest. -->
@@ -413,10 +408,7 @@
     Submit
   </message>
   <message name="IDS_ACC_SEND_BUTTON_SEND_TO_AI" desc="Accessibility text for the Omnibox `Send` button, announced when the user is in the AI Mode context" formatter_data="android_java">
-    Send to assistant
-  </message>
-  <message name="IDS_ACC_SEND_BUTTON_CREATE_IMAGE" desc="Accessibility text for the Omnibox `Send` button, announced when the user is in the Create Image context" formatter_data="android_java">
-    Create image
+    Send
   </message>
   <message name="IDS_ACC_REMOVE_IMAGE_ATTACHMENT" desc="Accessibility text for the remove button of image attachment, announced when the user selects an image as an attachment" formatter_data="android_java">
     Remove image attachment
@@ -427,12 +419,43 @@
   <message name="IDS_ACC_FUSEBOX_POPUP_BUTTON_SELECTED" desc="Accessibility announcement when an option in the Omnibox `Add context` popup is selected." formatter_data="android_java">
     <ph name="BUTTON_TEXT">%s<ex>AI Mode</ex></ph>, selected
   </message>
+  <message name="IDS_ACC_FUSEBOX_POPUP_TEXT_WITH_SUBTEXT" desc="Accessibility text for a button in the Omnibox `Add context` popup that has both a primary label and secondary subtext." formatter_data="android_java">
+    <ph name="TEXT">%1$s<ex>Create images</ex></ph>, <ph name="SUBTEXT">%2$s<ex>Visualize and edit</ex></ph>
+  </message>
+  <message name="IDS_FUSEBOX_MORE_OPTIONS" desc="The label and accessibility text for the More Options button in the Fusebox popup." formatter_data="android_java">
+    More options
+  </message>
+  <message name="IDS_FUSEBOX_ADD_TO_YOUR_SEARCH_HEADER" desc="Header text above the attachment options in the Fusebox popup." formatter_data="android_java">
+    Add to your search
+  </message>
+  <message name="IDS_FUSEBOX_AI_MODE_SUBTEXT" desc="Subtext displayed under the AI Mode button in the Fusebox popup." formatter_data="android_java">
+    Brainstorm and summarize
+  </message>
+  <message name="IDS_FUSEBOX_CREATE_IMAGE_SUBTEXT" desc="Subtext displayed under the Create images button in the Fusebox popup." formatter_data="android_java">
+    Visualize and edit
+  </message>
+  <message name="IDS_FUSEBOX_CANVAS_SUBTEXT" desc="Subtext displayed under the Canvas button in the Fusebox popup." formatter_data="android_java">
+    Build and code
+  </message>
+  <message name="IDS_FUSEBOX_PTM_TOOL_SUBTEXT" desc="Optional subtext displayed under an additional tool button in the Fusebox popup." formatter_data="android_java" translateable="false" />
+  <message name="IDS_NTP_SEARCH_BOX_HINT_MAKE_A_PLAN" desc="Cycling hint text displayed inside the New Tab Page search box to suggest using AI Mode to make a plan." formatter_data="android_java">
+    Make a plan
+  </message>
+  <message name="IDS_NTP_SEARCH_BOX_HINT_ASK_ABOUT_TAB" desc="Cycling hint text displayed inside the New Tab Page search box to suggest asking about a browser tab." formatter_data="android_java">
+    Ask about a tab
+  </message>
+  <message name="IDS_FUSEBOX_ATTACHMENT_BUTTON_IPH" desc="Text displayed in the in-product help bubble pointing to the (+) button in the Omnibox." formatter_data="android_java">
+    Add tabs, photos, and more to enhance your search
+  </message>
 
   <!-- Accessibility labels for autocomplete match types.
        These are parameterized on the text being completed into the omnibox.
   -->
   <message name="IDS_ACC_AUTOCOMPLETE_HISTORY" desc="Text for screenreaders describing a URL from history.">
     <ph name="LOCATION_TITLE">$2<ex>The Chromium Projects</ex></ph> <ph name="SHORT_URL">$1<ex>www.chromium.org</ex> location from history</ph>
+  </message>
+  <message name="IDS_ACC_AUTOCOMPLETE_HISTORY_EMBEDDINGS" desc="Text for screenreaders describing a AI match URL from history.">
+    <ph name="LOCATION_TITLE">$2<ex>The Chromium Projects</ex></ph> <ph name="SHORT_URL">$1<ex>www.chromium.org</ex>, AI best match, location from history</ph>
   </message>
   <message name="IDS_ACC_AUTOCOMPLETE_SEARCH_HISTORY" desc="Text for screenreaders describing a search from history.">
     <ph name="TEXT">$1<ex>dogs</ex></ph> search from history
@@ -523,14 +546,6 @@
   <message name="IDS_ACC_REMOVE_SUGGESTION_BUTTON" desc="Announcement when remove suggestion button is focused.">
     Remove Suggestion button, press Enter to remove this suggestion
   </message>
-  <!-- Accessibility labels for the omnibox AI Mode button. -->
-  <message name="IDS_ACC_AI_MODE_PLACEHOLDER_TEXT" desc="The text shown and announced, prompting the user to use the AI mode button, conditionally displayed in the Omnibox when it is focused with no input and AI Mode is enabled.">
-    Press tab then enter to ask AI Mode
-  </message>
-  <message name="IDS_ACC_AI_MODE_BUTTON_FOCUSED" desc="Announcement when AI Mode button is focused.">
-    AI Mode button, press Enter to ask AI Mode
-  </message>
-
   <!-- Accessibility announcements made for the Brave tip IPH suggestions sometimes shown at the bottom of the Omnibox -->
   <message name="IDS_ACC_CHROME_TIP" desc="Announcement that is read after the last suggestion when the IPH row is present in the Omnibox.">
     Role: Brave tip. Accessibility label: <ph name="CHROME_TIP">$1<ex>Type @gemini to Chat with Gemini</ex></ph>
@@ -615,19 +630,6 @@
     Type <ph name="SEARCH_AGGREGATOR_KEYWORD">$1<ex>@work</ex></ph> to search or ask <ph name="SEARCH_AGGREGATOR_SHORT_NAME">$2<ex>Work</ex></ph>
   </message>
 
-  <message name="IDS_OMNIBOX_HISTORY_EMBEDDINGS_SETTINGS_PROMO_IPH" desc="The string displayed as the last row in the Omnibox as IPH directing users to the chrome://settings/ai page to enable the history embeddings setting.">
-    For a more powerful way to search your browsing history, turn on
-  </message>
-  <message name="IDS_OMNIBOX_HISTORY_EMBEDDINGS_SETTINGS_PROMO_IPH_LINK_TEXT" desc="The link displayed on the last row in the Omnibox as IPH directing users to the chrome://settings/ai page to enable the history embeddings setting.">
-    History search, powered by AI
-  </message>
-
-  <message name="IDS_OMNIBOX_HISTORY_EMBEDDINGS_DISCLAIMER_IPH" desc="The string displayed as the last row in the Omnibox as IPH informing them their info is sent to Brave.">
-    Your searches, best matches, and their page contents are sent to Brave and may be seen by human reviewers to improve this feature. This is an experimental feature and won't always get it right.
-  </message>
-  <message name="IDS_OMNIBOX_HISTORY_EMBEDDINGS_DISCLAIMER_IPH_LINK_TEXT" desc="The link displayed on the last row in the Omnibox as IPH informing them their info is sent to Brave.">
-    Learn more
-  </message>
   <message name="IDS_ACC_OMNIBOX_IPH_LINK_SELECTED" desc="Announcement when an IPH Brave Tip link is selected.">
     Brave Tip link, press Enter to open <ph name="IPH_LINK_FOCUSED_LINK_TEXT">$1<ex>Learn more</ex></ph>
   </message>
@@ -640,10 +642,6 @@
     Type @history to search your browsing history
   </message>
 
-  <message name="IDS_OMNIBOX_HISTORY_EMBEDDINGS_SCOPE_PROMO_IPH" desc="The string displayed as the last row in the Omnibox as IPH encouraging users to try the @history scope when AI features are enabled.">
-    Type @history to search your browsing history, powered by AI
-  </message>
-
   <message name="IDS_OMNIBOX_ONE_LINE_CALCULATOR_SUGGESTION_TEMPLATE" desc="The string displayed when a calculator answer is suggested.">
     <ph name="EXPRESSION">$1</ph> = <ph name="ANSWER">$2</ph>
   </message>
@@ -652,11 +650,8 @@
   <message name="IDS_OMNIBOX_BOOKMARKS_SCOPE_PLACEHOLDER_TEXT" desc="The string displayed in the omnibox as placeholder text when the user input is empty and the user is in the @bookmarks scope.">
     Enter a word or two
   </message>
-  <message name="IDS_OMNIBOX_HISTORY_SCOPE_PLACEHOLDER_TEXT" desc="The string displayed in the omnibox as placeholder text when the user input is empty and the user is in the @history scope and hasn't opted into the history AI setting.">
+  <message name="IDS_OMNIBOX_HISTORY_SCOPE_PLACEHOLDER_TEXT" desc="The string displayed in the omnibox as placeholder text when the user input is empty and the user is in the @history scope.">
     Enter a word or two
-  </message>
-  <message name="IDS_OMNIBOX_HISTORY_EMBEDDINGS_SCOPE_PLACEHOLDER_TEXT" desc="The string displayed in the omnibox as placeholder text when the user input is empty and the user is in the @history scope and has opted into the history AI setting.">
-    In a few words, describe what you're searching for
   </message>
   <message name="IDS_OMNIBOX_TABS_SCOPE_PLACEHOLDER_TEXT" desc="The string displayed in the omnibox as placeholder text when the user input is empty and the user is in the @tabs scope.">
     Enter a word or two
@@ -681,7 +676,250 @@
   <message name="IDS_OMNIBOX_HUB_HISTORY_HEADER" desc="The header for the history suggestions section.">
     History
   </message>
+  <!-- NTP Action Chips -->
+  <message name="IDS_NTP_ACTION_CHIP_CREATE_IMAGE" desc="Label of the create image merchandising chip on the NTP." formatter_data="android_java">
+    Create
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_CREATE_IMAGE_ACCESSIBILITY" desc="Accessibility content description of the create image merchandising chip on the NTP. Announced by screen readers instead of the short visible label." formatter_data="android_java" is_accessibility_with_no_ui="true">
+    Create image
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_ADD_IMAGE_ACCESSIBILITY" desc="Accessibility content description of the add image (gallery) merchandising chip on the NTP, which lets the user add images to their search. Announced by screen readers instead of the short visible label." formatter_data="android_java" is_accessibility_with_no_ui="true">
+    Add images to your search
+  </message>
+  <!-- NTP Action Chips Fallback Prompts -->
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_1" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Help me settle a debate with a friend by providing an objective, data-driven analysis that represents both sides fairly
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_2" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    What are some thing I can do to help decrease stress?
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_3" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Ask me questions about how I'm feeling and use my answers to make a playlist tailored to my mood
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_4" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Help me practice for my interview by asking me questions like you're a hiring manager
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_5" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Can you help me think through something?
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_6" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Can you brainstorm with me to help me solve my problem?
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_7" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Brainstorm to help me come up with unique gift ideas for someone, using their hobbies and interests that I share with you
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_8" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Help me prepare for a tough conversation by roleplaying with me so I can practice my responses
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_9" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Compare my health plan options and breakdown the key differences between them
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_10" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    What are some tips to help me promote my brand? Include advice on how I can optimize my website
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_11" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Plan a home fitness routine that helps me meet my goals
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_12" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Create a packing list for my upcoming trip. Help me make sure I don't forget anything important
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_13" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Create a to-do list for me today to help me stay on track
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_14" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Create a customized tracker to stay on top of my goals
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_15" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Make me a grocery list based on a recipe or meal plan
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_16" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Create a fun itinerary for a weekend movie marathon. Come up with a theme, at least 4 must-watch films, and recommend specific snacks to pair with the movie
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_17" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Create a prioritized, room-by-room deep cleaning checklist targeting commonly missed spots
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_18" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Create a realistic digital detox plan for me this weekend
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_19" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Draft an 8-week training schedule for a complete beginner who wants to run a 5K. Include alternating walking and running intervals, and designated rest days
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_20" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Help me create a 10-minute full body workout. I want to focus on strength, stamina and flexibility
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_21" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Create a 10-minute workout routine that I can do in my room that doesn't include jumping or loud movements
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_22" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Create a 15-minute morning routine that helps make my mornings run smoother. Make sure it includes a mindfulness exercise
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_23" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Create a 7-day study schedule for my upcoming exam using the pomodoro technique and spaced repetition. I don't want to cram the day before the test so make sure the day before includes light review and sleep
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_24" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Draft a lesson plan, outlining an engaging session for my class
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_25" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    I want to impress someone. Look for open tables for 2 at restaurants everyone’s talking about right now
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_26" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    I’m in the mood for a cozy café where I can unplug for a bit, read, and maybe get some work done. Can you find spots nearby that are known for being quiet, comfortable, and have reliable wi-fi?
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_27" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Are there any open tables at nearby restaurants tonight?
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_PROMPT_28" desc="Text shown on the composebox searchbox on click of the brainstorm chip on the NTP.">
+    Find family-friendly restaurants that take reservations. Must have a kids menu and a casual atmosphere
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_PROMPT_1" desc="Text shown on the composebox searchbox on click of the help me learn chip on the NTP">
+    Help me learn how to code in python
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_PROMPT_2" desc="Text shown on the composebox searchbox on click of the help me learn chip on the NTP">
+    Create practice questions to test my knowledge about a topic
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_PROMPT_3" desc="Text shown on the composebox searchbox on click of the help me learn chip on the NTP">
+    Create a beginner's guide to stargazing to help me learn what to look for in the night sky, including 3 easily identifiable constellations
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_PROMPT_4" desc="Text shown on the composebox searchbox on click of the help me learn chip on the NTP">
+    Can you breakdown the lifecycle of a star?
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_PROMPT_5" desc="Text shown on the composebox searchbox on click of the help me learn chip on the NTP">
+    I'm trying to learn a new language. Create a quiz to help me practice vocabulary and grammar
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_PROMPT_6" desc="Text shown on the composebox searchbox on click of the help me learn chip on the NTP">
+    Calculate my GPA by weighting credit hours, course levels, and grade-point values
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_PROMPT_7" desc="Text shown on the composebox searchbox on click of the help me learn chip on the NTP">
+    Help me graph a function to visualize the mathematical equation and see the shape of the curve
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_PROMPT_1" desc="Text shown on the composebox searchbox on click of the write or edit chip on the NTP">
+    Rewrite my email by tweaking the tone to be more persuasive
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_PROMPT_2" desc="Text shown on the composebox searchbox on click of the write or edit chip on the NTP">
+    Rewrite the following text to sound professional, polite, and clear for a workplace setting. Maintain the original core message but elevate the tone to be appropriate for an executive audience: [Insert your text here]
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_PROMPT_3" desc="Text shown on the composebox searchbox on click of the write or edit chip on the NTP">
+    Draft a brief, polite response declining an invitation
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_PROMPT_4" desc="Text shown on the composebox searchbox on click of the write or edit chip on the NTP">
+    Rewrite my bio to sound more professional
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_PROMPT_5" desc="Text shown on the composebox searchbox on click of the write or edit chip on the NTP">
+    Shorten my email by trimming the message to its core points
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_PROMPT_6" desc="Text shown on the composebox searchbox on click of the write or edit chip on the NTP">
+    Draft an outline that organizes my thoughts into a clear and concise format
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_PROMPT_7" desc="Text shown on the composebox searchbox on click of the write or edit chip on the NTP">
+    Help me draft a polite reply to decline plans to meet
+  </message>
+  <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_PROMPT_8" desc="Text shown on the composebox searchbox on click of the write or edit chip on the NTP">
+    Draft a cover letter intro that highlights my skills and experience for a specific role
+  </message>
   <message name="IDS_OMNIBOX_HUB_TYPED_MATCH_HEADER" desc="The header for the typed match suggestions section.">
     Tabs and tab groups
   </message>
+
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_1" desc="Suggestion shown on the NTP searchbox dropdown">
+        Curate a playlist based on my mood
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_2" desc="Suggestion shown on the NTP searchbox dropdown">
+        Brainstorm with me
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_3" desc="Suggestion shown on the NTP searchbox dropdown">
+        Help me solve a problem
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_4" desc="Suggestion shown on the NTP searchbox dropdown">
+        Brainstorm unique gift ideas
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_5" desc="Suggestion shown on the NTP searchbox dropdown">
+        Help me prepare for a tough conversation
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_6" desc="Suggestion shown on the NTP searchbox dropdown">
+        Compare health plan options
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_7" desc="Suggestion shown on the NTP searchbox dropdown">
+        Design a custom fitness routine
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_8" desc="Suggestion shown on the NTP searchbox dropdown">
+        Create a packing list for my trip
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_9" desc="Suggestion shown on the NTP searchbox dropdown">
+        Make me a to-do list
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_10" desc="Suggestion shown on the NTP searchbox dropdown">
+        Create a grocery list
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_11" desc="Suggestion shown on the NTP searchbox dropdown">
+        Make a deep-clean checklist for my home
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_12" desc="Suggestion shown on the NTP searchbox dropdown">
+        Help me plan a digital detox
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_13" desc="Suggestion shown on the NTP searchbox dropdown">
+        Draft an 8-week training schedule for a 5k
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_14" desc="Suggestion shown on the NTP searchbox dropdown">
+        Create a study schedule for me
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_15" desc="Suggestion shown on the NTP searchbox dropdown">
+        Draft a lesson plan
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_16" desc="Suggestion shown on the NTP searchbox dropdown">
+        Look for openings at trending restaurants
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_17" desc="Suggestion shown on the NTP searchbox dropdown">
+        Find me a quiet cafe
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_18" desc="Suggestion shown on the NTP searchbox dropdown">
+        Find me a last-minute reservations at nearby restaurants tonight
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_BRAINSTORM_SHORT_PROMPT_19" desc="Suggestion shown on the NTP searchbox dropdown">
+        Find family-friendly restaurants with kids' menus
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_SHORT_PROMPT_1" desc="Suggestion shown on the NTP searchbox dropdown">
+        Teach me how to code
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_SHORT_PROMPT_2" desc="Suggestion shown on the NTP searchbox dropdown">
+        Quiz me on a topic
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_SHORT_PROMPT_3" desc="Suggestion shown on the NTP searchbox dropdown">
+        Teach me about the stars
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_SHORT_PROMPT_4" desc="Suggestion shown on the NTP searchbox dropdown">
+        Map out the lifecycle of a star
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_SHORT_PROMPT_5" desc="Suggestion shown on the NTP searchbox dropdown">
+        Teach me a new language
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_SHORT_PROMPT_6" desc="Suggestion shown on the NTP searchbox dropdown">
+        Calculate my weighted GPA
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_HELP_ME_LEARN_SHORT_PROMPT_7" desc="Suggestion shown on the NTP searchbox dropdown">
+        Visualize a mathematical equation for me
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_SHORT_PROMPT_1" desc="Suggestion shown on the NTP searchbox dropdown">
+        Rewrite my email to be more persuasive
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_SHORT_PROMPT_2" desc="Suggestion shown on the NTP searchbox dropdown">
+        Help me rewrite some text to sound more professional
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_SHORT_PROMPT_3" desc="Suggestion shown on the NTP searchbox dropdown">
+        Help me draft a reply
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_SHORT_PROMPT_4" desc="Suggestion shown on the NTP searchbox dropdown">
+        Rewrite my bio to sound more professional
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_SHORT_PROMPT_5" desc="Suggestion shown on the NTP searchbox dropdown">
+        Shorten my email
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_SHORT_PROMPT_6" desc="Suggestion shown on the NTP searchbox dropdown">
+        Draft an outline
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_SHORT_PROMPT_7" desc="Suggestion shown on the NTP searchbox dropdown">
+        How can I decline plans in a polite way?
+      </message>
+      <message name="IDS_NTP_ACTION_CHIP_WRITE_EDIT_SHORT_PROMPT_8" desc="Suggestion shown on the NTP searchbox dropdown">
+        Write my cover letter
+      </message>
 </grit-part>

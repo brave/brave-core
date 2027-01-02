@@ -6,10 +6,14 @@
 #include "brave/renderer/brave_content_renderer_client.h"
 
 #include <algorithm>
+#include <memory>
 #include <utility>
 
+#include "base/containers/flat_set.h"
 #include "base/feature_list.h"
+#include "base/memory/self_deleting.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
+#include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_news/renderer/rss_link_reader.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/brave_search/renderer/brave_search_render_frame_observer.h"
@@ -17,7 +21,8 @@
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/cosmetic_filters/renderer/cosmetic_filters_js_render_frame_observer.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
-#include "brave/components/safe_builtins/renderer/safe_builtins.h"
+#include "brave/components/psst/buildflags/buildflags.h"
+#include "brave/components/safe_builtins/renderer/safe_builtins_render_frame_observer.h"
 #include "brave/components/script_injector/renderer/script_injector_render_frame_observer.h"
 #include "brave/components/skus/common/features.h"
 #include "brave/components/skus/renderer/skus_render_frame_observer.h"
@@ -34,7 +39,6 @@
 #include "third_party/blink/public/common/features.h"
 #include "third_party/blink/public/platform/web_runtime_features.h"
 #include "third_party/blink/public/web/modules/service_worker/web_service_worker_context_proxy.h"
-#include "third_party/blink/public/web/web_script_controller.h"
 #include "third_party/widevine/cdm/buildflags.h"
 #include "url/gurl.h"
 
@@ -42,6 +46,10 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/renderer/page_content_extractor.h"
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
+
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+#include "brave/components/brave_ads/content/renderer/order_extractor.h"
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
 #if BUILDFLAG(ENABLE_SPEEDREADER)
 #include "brave/components/speedreader/common/features.h"
@@ -51,6 +59,11 @@
 #if BUILDFLAG(ENABLE_PLAYLIST)
 #include "brave/components/playlist/content/renderer/playlist_render_frame_observer.h"
 #include "brave/components/playlist/core/common/features.h"
+#endif
+
+#if BUILDFLAG(ENABLE_PSST)
+#include "brave/components/psst/core/common/features.h"
+#include "brave/components/psst/renderer/psst_render_frame_observer.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
@@ -78,8 +91,10 @@
 #endif
 
 namespace {
-void MaybeRemoveWidevineSupport(media::GetSupportedKeySystemsCB cb,
-                                media::KeySystemInfos key_systems) {
+void MaybeRemoveWidevineSupport(
+    media::GetSupportedKeySystemsCB cb,
+    media::KeySystemInfos key_systems,
+    base::flat_set<std::string> pending_key_systems) {
 #if BUILDFLAG(ENABLE_WIDEVINE)
   auto dynamic_params = BraveRenderThreadObserver::GetDynamicParams();
   if (!dynamic_params.widevine_enabled) {
@@ -91,7 +106,7 @@ void MaybeRemoveWidevineSupport(media::GetSupportedKeySystemsCB cb,
     key_systems.erase(to_remove.begin(), to_remove.end());
   }
 #endif
-  cb.Run(std::move(key_systems));
+  cb.Run(std::move(key_systems), std::move(pending_key_systems));
 }
 
 }  // namespace
@@ -103,18 +118,25 @@ void BraveContentRendererClient::
   ChromeContentRendererClient::
       SetRuntimeFeaturesDefaultsBeforeBlinkInitialization();
 
-  blink::WebRuntimeFeatures::EnableFledge(false);
+  // Disable the fenced frames API; kFencedFrames is disabled browser-side.
+  blink::WebRuntimeFeatures::EnableFencedFrames(false);
   // Disable topics APIs because kBrowsingTopics feature is disabled
   blink::WebRuntimeFeatures::EnableTopicsAPI(false);
-  blink::WebRuntimeFeatures::EnableTopicsDocumentAPI(false);
   blink::WebRuntimeFeatures::EnableWebGPUExperimentalFeatures(false);
   blink::WebRuntimeFeatures::EnableWebNFC(false);
 
+  // Disable the WebOTP API; kWebOTP is disabled browser-side, and
+  // content/child/runtime_features.cc forwards that state to Blink only when
+  // the feature is overridden by a field trial or the command line - a
+  // plastered default is not an override. Without this the renderer requests
+  // blink.mojom.WebOTPService, whose binder is registered only while the
+  // feature is on, and the missing binder is a bad message that kills the
+  // renderer. Upstream syncs UserMediaElement the same way; see
+  // runtime_features.cc.
+  blink::WebRuntimeFeatures::EnableWebOTP(false);
+
   // These features don't have dedicated WebRuntimeFeatures wrappers.
   blink::WebRuntimeFeatures::EnableFeatureFromString("AdTagging", false);
-  blink::WebRuntimeFeatures::EnableFeatureFromString("AIClassifierAPI", false);
-  blink::WebRuntimeFeatures::EnableFeatureFromString(
-      "ApproximateGeolocationPermissionAccuracyMode", true);
   blink::WebRuntimeFeatures::EnableFeatureFromString("DigitalGoods", false);
   if (!base::FeatureList::IsEnabled(blink::features::kFileSystemAccessAPI)) {
     blink::WebRuntimeFeatures::EnableFeatureFromString("FileSystemAccessLocal",
@@ -122,18 +144,8 @@ void BraveContentRendererClient::
     blink::WebRuntimeFeatures::EnableFeatureFromString(
         "FileSystemAccessAPIExperimental", false);
   }
-  blink::WebRuntimeFeatures::EnableFeatureFromString("FledgeMultiBid", false);
   blink::WebRuntimeFeatures::EnableFeatureFromString("PrivateStateTokens",
                                                      false);
-  blink::WebRuntimeFeatures::EnableFeatureFromString("ProfilerAPI", false);
-
-#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-  if (base::FeatureList::IsEnabled(
-          blink::features::kMiddleButtonClickAutoscroll)) {
-    blink::WebRuntimeFeatures::EnableFeatureFromString("MiddleClickAutoscroll",
-                                                       true);
-  }
-#endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
 }
 
 BraveContentRendererClient::~BraveContentRendererClient() = default;
@@ -143,11 +155,6 @@ void BraveContentRendererClient::RenderThreadStarted() {
 
   brave_observer_ = std::make_unique<BraveRenderThreadObserver>();
   content::RenderThread::Get()->AddObserver(brave_observer_.get());
-  brave_search_service_worker_holder_.SetBrowserInterfaceBrokerProxy(
-      browser_interface_broker_.get());
-
-  blink::WebScriptController::RegisterExtension(
-      brave::SafeBuiltins::CreateV8Extension());
 }
 
 void BraveContentRendererClient::RenderFrameCreated(
@@ -175,6 +182,9 @@ void BraveContentRendererClient::RenderFrameCreated(
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   if (IsBraveWalletAvailable()) {
+    // The wallet providers are the only users of safe builtins.
+    base::MakeSelfDeleting<brave::SafeBuiltinsRenderFrameObserver>(
+        render_frame);
     new brave_wallet::BraveWalletRenderFrameObserver(
         render_frame,
         base::BindRepeating(&BraveRenderThreadObserver::GetDynamicParams));
@@ -229,6 +239,15 @@ void BraveContentRendererClient::RenderFrameCreated(
   }
 #endif  // BUILDFLAG(ENABLE_PLAYLIST)
 
+#if BUILDFLAG(ENABLE_PSST)
+  // Installs the script logging API in PSST's isolated world.
+  if (base::FeatureList::IsEnabled(psst::features::kEnablePsst) &&
+      !process_state::IsIncognitoProcess()) {
+    new psst::PsstRenderFrameObserver(render_frame,
+                                      ISOLATED_WORLD_ID_BRAVE_PSST);
+  }
+#endif  // BUILDFLAG(ENABLE_PSST)
+
 #if BUILDFLAG(ENABLE_AI_CHAT)
   if (ai_chat::features::IsAIChatEnabled() &&
       !process_state::IsIncognitoProcess()) {
@@ -237,6 +256,12 @@ void BraveContentRendererClient::RenderFrameCreated(
                                       ISOLATED_WORLD_ID_BRAVE_INTERNAL);
   }
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
+
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+  if (!process_state::IsIncognitoProcess()) {
+    new brave_ads::OrderExtractor(render_frame, registry);
+  }
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
 #if BUILDFLAG(ENABLE_WEB_DISCOVERY_NATIVE)
   if (base::FeatureList::IsEnabled(

@@ -4,11 +4,12 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
+import Button from '@brave/nala/react/button'
 
 // Hooks
-import { useUnsafePanelSelector } from '../../../common/hooks/use-safe-selector'
-import { PanelSelectors } from '../../../panel/selectors'
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
+import { useUnsafeUISelector } from '../../../common/hooks/use-safe-selector'
+import { UISelectors } from '../../../common/selectors'
 
 // Utils
 import { getLocale } from '../../../../common/locale'
@@ -20,9 +21,12 @@ export interface Props {
   onConfirm: (() => Promise<void>) | (() => void)
   onReject: () => void
   isConfirmButtonDisabled: boolean
+  // Restarts the confirm delay when a new request is shown in this panel.
+  confirmationId?: string
   isAccountSyncing?: boolean
   isShieldingFunds?: boolean
   isUnshieldingFunds?: boolean
+  isMigratingFunds?: boolean
 }
 
 export const ConfirmRejectButtons = (props: Props) => {
@@ -30,31 +34,37 @@ export const ConfirmRejectButtons = (props: Props) => {
     onConfirm,
     onReject,
     isConfirmButtonDisabled,
+    confirmationId,
     isAccountSyncing,
     isShieldingFunds,
     isUnshieldingFunds,
+    isMigratingFunds,
   } = props
 
   // selectors
-  const submittingTransaction = useUnsafePanelSelector(
-    PanelSelectors.submittingTransaction,
+  const submittingTransaction = useUnsafeUISelector(
+    UISelectors.submittingTransaction,
   )
+  const isConfirmDelayed = useDisabledDelay(confirmationId)
 
   // State
   const [transactionConfirmed, setTranactionConfirmed] = React.useState(false)
 
   // Methods
   const onClickConfirmTransaction = React.useCallback(async () => {
+    if (isConfirmDelayed) {
+      return
+    }
     // Sets transactionConfirmed state to disable the send button to prevent
     // being clicked again and submitting the same transaction.
     setTranactionConfirmed(true)
     await onConfirm()
-  }, [onConfirm])
+  }, [isConfirmDelayed, onConfirm])
 
   const isTransactionConfirmedOrSubmitting =
     transactionConfirmed || !!submittingTransaction
   const isConfirmButtonDisabledOrSubmitting =
-    isConfirmButtonDisabled || !!submittingTransaction
+    isConfirmButtonDisabled || !!submittingTransaction || isConfirmDelayed
 
   return (
     <Row
@@ -68,7 +78,7 @@ export const ConfirmRejectButtons = (props: Props) => {
         disabled={isTransactionConfirmedOrSubmitting}
         isDisabled={isTransactionConfirmedOrSubmitting}
       >
-        {getLocale('braveWalletAllowSpendRejectButton')}
+        {getLocale(S.BRAVE_WALLET_ALLOW_SPEND_REJECT_BUTTON)}
       </Button>
       <Button
         kind='filled'
@@ -79,12 +89,14 @@ export const ConfirmRejectButtons = (props: Props) => {
         isLoading={isTransactionConfirmedOrSubmitting}
       >
         {isAccountSyncing
-          ? getLocale('braveWalletSyncing')
+          ? getLocale(S.BRAVE_WALLET_SYNCING)
           : isShieldingFunds
-            ? getLocale('braveWalletShieldZEC')
+            ? getLocale(S.BRAVE_WALLET_SHIELD_ZEC)
             : isUnshieldingFunds
-              ? getLocale('braveWalletUnshieldZEC')
-              : getLocale('braveWalletAllowSpendConfirmButton')}
+              ? getLocale(S.BRAVE_WALLET_UNSHIELD_ZEC)
+              : isMigratingFunds
+                ? getLocale(S.BRAVE_WALLET_MIGRATE_ZEC)
+                : getLocale(S.BRAVE_WALLET_ALLOW_SPEND_CONFIRM_BUTTON)}
       </Button>
     </Row>
   )

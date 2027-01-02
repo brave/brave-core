@@ -10,7 +10,6 @@
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
@@ -26,7 +25,7 @@ class TabStripPlacementCoordinatorBrowserTest : public InProcessBrowserTest {
   }
 
   TabStripPlacementCoordinator* coordinator() {
-    return brave_browser_view()->tab_strip_placement_coordinator();
+    return TabStripPlacementCoordinator::From(browser());
   }
 
   views::View* tab_strip_region_view() {
@@ -38,8 +37,8 @@ class TabStripPlacementCoordinatorBrowserTest : public InProcessBrowserTest {
   }
 
   void SetVerticalTabsEnabled(bool enabled) {
-    browser()->profile()->GetPrefs()->SetBoolean(
-        brave_tabs::kVerticalTabsEnabled, enabled);
+    browser()->GetProfile()->GetPrefs()->SetBoolean(
+        prefs::kBraveVerticalTabsEnabled, enabled);
     RunScheduledLayouts();
   }
 };
@@ -66,10 +65,10 @@ IN_PROC_BROWSER_TEST_F(TabStripPlacementCoordinatorBrowserTest,
 // BrowserView are left dangling.
 IN_PROC_BROWSER_TEST_F(TabStripPlacementCoordinatorBrowserTest,
                        VerticalTabsTeardownDoesNotDangleTabStrip) {
-  browser()->profile()->GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled,
-                                               true);
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      prefs::kBraveVerticalTabsEnabled, true);
 
-  Browser* second = CreateBrowser(browser()->profile());
+  BrowserWindowInterface* second = CreateBrowser(browser()->GetProfile());
   ASSERT_TRUE(second);
 
   auto* second_view =

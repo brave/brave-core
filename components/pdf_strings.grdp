@@ -27,9 +27,6 @@
       Toggle sidebar
     </message>
 
-    <message name="IDS_PDF_PAGE_LOADING" desc="A message displayed on the PDF page while page is loading.">
-      Loading...
-    </message>
     <message name="IDS_PDF_ERROR_DIALOG_TITLE" desc="Title of the dialog which shows a message indicating that there was an error while loading the PDF document.">
       Error
     </message>
@@ -339,8 +336,38 @@
       <message name="IDS_PDF_INK2_ANNOTATION_COLOR_TAN_3" desc="The button label for selecting the 'tan 3' brush color for drawing strokes in the PDF viewer.">
         Tan 3
       </message>
+      <message name="IDS_PDF_INK2_ANNOTATION_REDONE" desc="The confirmation announcement read by screen readers when an annotation action is redone." is_accessibility_with_no_ui="true">
+        Annotation redone
+      </message>
+      <message name="IDS_PDF_INK2_ANNOTATION_UNDONE" desc="The confirmation announcement read by screen readers when an annotation action is undone." is_accessibility_with_no_ui="true">
+        Annotation undone
+      </message>
+      <message name="IDS_PDF_INK2_SIGNATURE" desc="The button label for entering 'signature mode' in the PDF viewer, which allows for adding signature stamps to the document.">
+        Add signature
+      </message>
       <message name="IDS_PDF_INK2_TEXT_ANNOTATION" desc="The button label for entering 'text annotation mode' in the PDF viewer, which allows for adding and editing text annotations.">
-        Add text
+        Add text annotations
+      </message>
+      <message name="IDS_PDF_INK2_TEXT_ANNOTATION_DELETED" desc="The confirmation announcement read by screen readers when a text annotation is deleted in the PDF viewer." is_accessibility_with_no_ui="true">
+        Deleted
+      </message>
+      <message name="IDS_PDF_INK2_TEXT_ANNOTATION_MOVED_DOWN" desc="The confirmation announcement read by screen readers when a text annotation is moved down in the PDF viewer." is_accessibility_with_no_ui="true">
+        Moved down
+      </message>
+      <message name="IDS_PDF_INK2_TEXT_ANNOTATION_MOVED_LEFT" desc="The confirmation announcement read by screen readers when a text annotation is moved left in the PDF viewer." is_accessibility_with_no_ui="true">
+        Moved left
+      </message>
+      <message name="IDS_PDF_INK2_TEXT_ANNOTATION_MOVED_RIGHT" desc="The confirmation announcement read by screen readers when a text annotation is moved right in the PDF viewer." is_accessibility_with_no_ui="true">
+        Moved right
+      </message>
+      <message name="IDS_PDF_INK2_TEXT_ANNOTATION_MOVED_UP" desc="The confirmation announcement read by screen readers when a text annotation is moved up in the PDF viewer." is_accessibility_with_no_ui="true">
+        Moved up
+      </message>
+      <message name="IDS_PDF_INK2_TEXT_ANNOTATION_RESIZED" desc="The confirmation announcement read by screen readers when a text annotation is resized in the PDF viewer." is_accessibility_with_no_ui="true">
+        Resized
+      </message>
+      <message name="IDS_PDF_INK2_TEXT_ANNOTATIONS_AX_LABEL" desc="Accessibility label for the list of existing text annotations in the PDF that the user can select for editing.">
+        Annotation
       </message>
       <message name="IDS_PDF_INK2_TEXT_FONT" desc="The dropdown menu and section header text label for selecting the font to be used in a text annotation in the PDF viewer.">
         Font
@@ -363,8 +390,14 @@
       <message name="IDS_PDF_INK2_TEXT_STYLE_BOLD" desc="The button label for the toggle button to apply bold font styling to a text annotation in the PDF viewer.">
         Bold
       </message>
-      <message name="IDS_PDF_INK2_TEXT_STYLE_ITALIC" desc="The button label for the toggle button to apply bold italic styling to a text annotation in the PDF viewer.">
+      <message name="IDS_PDF_INK2_TEXT_STYLE_ITALIC" desc="The button label for the toggle button to apply italic font styling to a text annotation in the PDF viewer.">
         Italic
+      </message>
+      <message name="IDS_PDF_INK2_TEXT_STYLE_STRIKETHROUGH" desc="The button label for the toggle button to apply strikethrough font styling to a text annotation in the PDF viewer.">
+        Strikethrough
+      </message>
+      <message name="IDS_PDF_INK2_TEXT_STYLE_UNDERLINE" desc="The button label for the toggle button to apply underline font styling to a text annotation in the PDF viewer.">
+        Underline
       </message>
       <message name="IDS_PDF_INK2_TEXT_ALIGNMENT" desc="The accessibility label for the group of text alignment options for a text annotation in the PDF viewer. The user can pick one option from the group.">
         Text alignment
@@ -425,12 +458,6 @@
       </message>
       <message name="IDS_SAVE_TO_DRIVE_DIALOG_UNKNOWN_ERROR_MESSAGE" desc="A message telling the user that the upload failed due to an unknown error.">
         Something unexpected happened. <ph name="BEGIN_LINK">&lt;a href="$1" target="_blank"&gt;</ph>Learn more about Drive uploads<ph name="END_LINK">&lt;/a&gt; <ex>&lt;/a&gt;</ex> </ph>
-      </message>
-      <message name="IDS_SAVE_TO_DRIVE_DIALOG_UPLOAD_STATUS_DONE" desc="When a download is finished, let the user know.">
-        Done
-      </message>
-      <message name="IDS_SAVE_TO_DRIVE_DIALOG_UPLOAD_STATUS_WITH_SEPARATOR" desc="The upload status and message are separated by a symbol, in this case bullet •, with a white space before it and a white space after it. If the bullet • resembles another symbol in the language, please translate the bullet • as a symbol (A) that is not easily mistaken for a number or letter in the language and (B) that is typically used to separate elements.">
-        <ph name="STATUS">$1<ex>100/120 MB</ex></ph> • <ph name="MESSAGE">$2<ex>4 seconds left</ex></ph>
       </message>
       <message name="IDS_SAVE_TO_DRIVE_DIALOG_UPLOADING_TITLE" desc="Title of the dialog that appears when a file is being uploaded to Google Drive.">
         Uploading to Google Drive...

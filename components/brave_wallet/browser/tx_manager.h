@@ -23,6 +23,7 @@ namespace brave_wallet {
 
 class BlockTracker;
 class KeyringService;
+class TxMeta;
 class TxService;
 
 class TxManager : public TxStateManager::Observer,
@@ -60,6 +61,27 @@ class TxManager : public TxStateManager::Observer,
   virtual void Reset();
 
  protected:
+  // Re-reads the persisted state of `tx_meta_id` and returns whether it may
+  // still be approved. Approval paths that resume after an async hop must call
+  // this instead of trusting their own TxMeta, which is a snapshot taken
+  // before the hop: the user may have rejected the transaction, or the dApp's
+  // permission may have been revoked, while the request was in flight. Writing
+  // the stale snapshot back would otherwise resurrect a rejected transaction.
+  //
+  // A transaction that has lost its dApp permission is rejected here so it
+  // does not linger as pending, regardless of whether
+  // TxService::RejectUnapprovedTransactionsWithoutPermission() has run yet.
+  //
+  // Paths that go on to approve the transaction should call
+  // MarkTransactionApproved() instead; this is for paths that only mutate a
+  // transaction without approving it.
+  bool RevalidateTransactionForApproval(const std::string& tx_meta_id);
+
+  // Transitions `meta` to Approved, but only if it may still be approved as
+  // determined by RevalidateTransactionForApproval(). Returns false and leaves
+  // `meta` untouched otherwise.
+  [[nodiscard]] bool MarkTransactionApproved(TxMeta& meta);
+
   void CheckIfBlockTrackerShouldRun(
       const std::set<std::string>& new_pending_chain_ids);
   virtual void UpdatePendingTransactions(

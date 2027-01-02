@@ -15,14 +15,11 @@ struct SaferSignMessageRequestContainerView: View {
   let requestIndex: Int
   let requestCount: Int
 
-  let namedFromAddress: String
   let receiverAddress: String
   let namedReceiverAddress: String
   let cowSwapOrder: BraveWallet.CowSwapOrder
   let ethSwapDetails: EthSwapDetails?
 
-  /// A map between request id and a boolean value indicates this request message needs pilcrow formating.
-  @Binding var needPilcrowFormatted: [Int32: Bool]
   /// A map between request id and a boolean value indicates this request message is displayed as
   /// its original content.
   @Binding var showOrignalMessage: [Int32: Bool]
@@ -31,6 +28,16 @@ struct SaferSignMessageRequestContainerView: View {
   var action: (_ approved: Bool) -> Void
 
   @State private var isShowingDetails: Bool = false
+
+  /// The request whose sign button has been visible long enough to accept a
+  /// tap. Nil until the delay elapses, and stale as soon as a new request is
+  /// shown, so a tap aimed elsewhere cannot approve a request that was just
+  /// drawn.
+  @State private var signEnabledRequestId: Int32?
+
+  private var isSignDelayed: Bool {
+    signEnabledRequestId != request.id
+  }
 
   @Environment(\.sizeCategory) private var sizeCategory
   @Environment(\.pixelLength) private var pixelLength
@@ -51,7 +58,6 @@ struct SaferSignMessageRequestContainerView: View {
         if isShowingDetails {
           SignMessageRequestContentView(
             request: request,
-            needPilcrowFormatted: $needPilcrowFormatted,
             showOrignalMessage: $showOrignalMessage
           )
           // match spacing from comparison in `SaferSignTransactionView`
@@ -59,8 +65,7 @@ struct SaferSignMessageRequestContainerView: View {
         } else {
           SaferSignTransactionView(
             network: network,
-            fromAddress: account.address,
-            namedFromAddress: namedFromAddress,
+            fromAccountInfo: account,
             receiverAddress: receiverAddress,
             namedReceiverAddress: namedReceiverAddress,
             fromToken: ethSwapDetails?.fromToken,
@@ -104,6 +109,11 @@ struct SaferSignMessageRequestContainerView: View {
     }
     .navigationTitle(Strings.Wallet.swapConfirmationTitle)
     .navigationBarTitleDisplayMode(.inline)
+    .task(id: request.id) {
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      signEnabledRequestId = request.id
+    }
   }
 
   /// Header containing the current requests network chain name, and a `1 of N` & `Next` button when there are multiple requests.
@@ -128,30 +138,24 @@ struct SaferSignMessageRequestContainerView: View {
   private var originAndFavicon: some View {
     VStack {
       Group {
-        if request.originInfo.isBraveWalletOrigin {
-          Image(uiImage: UIImage(sharedNamed: "brave.logo")!)
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-        } else {
-          if let url = URL(string: request.originInfo.originSpec) {
-            FaviconReader(url: url) { image in
-              if let image = image {
-                Image(uiImage: image)
-                  .resizable()
-                  .scaledToFit()
-              } else {
-                Circle()
-                  .stroke(Color(braveSystemName: .dividerStrong), lineWidth: pixelLength)
-              }
+        if let url = URL(string: request.dappOriginInfo.originSpec) {
+          FaviconReader(url: url) { image in
+            if let image = image {
+              Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+            } else {
+              Circle()
+                .stroke(Color(braveSystemName: .dividerStrong), lineWidth: pixelLength)
             }
-            .background(Color(braveSystemName: .neutral20))
-            .clipShape(RoundedRectangle(cornerRadius: 4))
           }
+          .background(Color(braveSystemName: .neutral20))
+          .clipShape(RoundedRectangle(cornerRadius: 4))
         }
       }
       .frame(width: min(faviconSize, maxFaviconSize), height: min(faviconSize, maxFaviconSize))
 
-      Text(originInfo: request.originInfo)
+      Text(dappOriginInfo: request.dappOriginInfo)
         .foregroundColor(Color(braveSystemName: .textPrimary))
         .font(.subheadline)
         .multilineTextAlignment(.center)
@@ -233,6 +237,7 @@ struct SaferSignMessageRequestContainerView: View {
     .controlSize(.large)
     .disabled(requestIndex != 0)
     Button {  // approve
+      guard !isSignDelayed else { return }
       action(true)
     } label: {
       Label(Strings.Wallet.sign, braveSystemImage: "leo.key")
@@ -240,6 +245,6 @@ struct SaferSignMessageRequestContainerView: View {
     }
     .buttonStyle(.filled)
     .controlSize(.large)
-    .disabled(requestIndex != 0)
+    .disabled(requestIndex != 0 || isSignDelayed)
   }
 }

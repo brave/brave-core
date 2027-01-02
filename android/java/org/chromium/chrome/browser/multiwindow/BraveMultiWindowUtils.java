@@ -30,7 +30,7 @@ public class BraveMultiWindowUtils extends MultiWindowUtils {
     }
 
     public boolean shouldShowEnableWindow(Activity activity) {
-        return super.isLinkNavigationToOtherWindowSupported(activity)
+        return isLinkNavigationToOtherWindowSupportedChromiumImpl(activity)
                 || MultiWindowUtils.canEnterMultiWindowMode();
     }
 
@@ -38,19 +38,9 @@ public class BraveMultiWindowUtils extends MultiWindowUtils {
         return shouldEnableMultiWindows() && MultiWindowUtils.shouldShowManageWindowsMenu();
     }
 
-    public static boolean isLinkNavigationToNewWindowSupported() {
-        return shouldEnableMultiWindows()
-                && MultiWindowUtils.isLinkNavigationToNewWindowSupported();
-    }
-
-    public static boolean isLinkNavigationToIncognitoWindowSupported() {
-        return shouldEnableMultiWindows()
-                && MultiWindowUtils.isLinkNavigationToIncognitoWindowSupported();
-    }
-
-    @Override
-    public boolean isLinkNavigationToOtherWindowSupported(Activity activity) {
-        return shouldEnableMultiWindows() && super.isLinkNavigationToOtherWindowSupported(activity);
+    // Unlike shouldShowManageWindowsMenu(), doesn't depend on the current window count.
+    public static boolean isWindowManagerAvailable() {
+        return shouldEnableMultiWindows() && !MultiWindowUtils.isWindowManagerDeprecated();
     }
 
     @Override
@@ -82,6 +72,15 @@ public class BraveMultiWindowUtils extends MultiWindowUtils {
     public static void setCheckUpgradeEnableMultiWindows(boolean isUpgradeCheck) {
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.ENABLE_MULTI_WINDOWS_UPGRADE, isUpgradeCheck);
+    }
+
+    /**
+     * Returns whether a window instance is already mapped to {@code taskId}. An unmapped task has
+     * never hosted a window, so an activity starting in one is a new window rather than one being
+     * restored or recreated. Lives here for access to the package private store.
+     */
+    public static boolean isTaskMappedToInstance(final int taskId) {
+        return ChromeMultiInstancePersistentStore.readTaskMap().containsValue(taskId);
     }
 
     public static void mergeWindows(Activity activity) {

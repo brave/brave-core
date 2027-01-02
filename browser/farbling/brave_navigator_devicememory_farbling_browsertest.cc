@@ -7,8 +7,10 @@
 
 #include "base/path_service.h"
 #include "base/test/thread_test_helper.h"
+#include "base/token.h"
 #include "brave/browser/extensions/brave_base_local_data_files_browsertest.h"
 #include "brave/components/brave_component_updater/browser/local_data_files_service.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/brave_paths.h"
@@ -17,7 +19,7 @@
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/extensions/extension_browsertest.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/omnibox/omnibox_next_features.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/network_session_configurator/common/network_switches.h"
@@ -42,7 +44,15 @@ class BraveDeviceMemoryFarblingBrowserTest : public InProcessBrowserTest {
             brave_shields::features::kBraveShowStrictFingerprintingMode,
             webcompat::features::kBraveWebcompatExceptionsService,
         },
-        {});
+        {
+            // This test runs with --single-process (see SetUpCommandLine), so
+            // the omnibox popup WebUI shares the renderer process with the test
+            // page and grants that process WebUI bindings. Requests from the
+            // test page are then seen as coming from a WebUI renderer, which
+            // trips a DCHECK in WebRequestPermissions::HideRequest.
+            omnibox::internal::kWebUIOmniboxPopup,
+            omnibox::internal::kWebUIOmniboxAimPopup,
+        });
   }
 
   BraveDeviceMemoryFarblingBrowserTest(
@@ -77,7 +87,8 @@ class BraveDeviceMemoryFarblingBrowserTest : public InProcessBrowserTest {
   net::EmbeddedTestServer https_server_;
 
   HostContentSettingsMap* content_settings() {
-    return HostContentSettingsMapFactory::GetForProfile(browser()->profile());
+    return HostContentSettingsMapFactory::GetForProfile(
+        browser()->GetProfile());
   }
 
   void AllowFingerprinting(std::string domain) {
@@ -103,6 +114,8 @@ class BraveDeviceMemoryFarblingBrowserTest : public InProcessBrowserTest {
   }
 
  private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
   base::test::ScopedFeatureList scoped_feature_list_;
 };
 

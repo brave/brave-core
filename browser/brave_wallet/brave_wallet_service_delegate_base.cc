@@ -6,7 +6,6 @@
 #include "brave/browser/brave_wallet/brave_wallet_service_delegate_base.h"
 
 #include "base/auto_reset.h"
-#include "base/check_is_test.h"
 #include "base/command_line.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
@@ -14,10 +13,9 @@
 #include "chrome/browser/profiles/profile.h"
 #include "components/permissions/permission_util.h"
 #include "content/public/browser/browser_context.h"
-#include "content/public/common/content_switches.h"
 
 namespace {
-bool g_enable_autolock_commandline_check = true;
+bool g_enable_wallet_autolock = true;
 }
 
 namespace brave_wallet {
@@ -32,58 +30,39 @@ BraveWalletServiceDelegateBase::BraveWalletServiceDelegateBase(
 
 BraveWalletServiceDelegateBase::~BraveWalletServiceDelegateBase() = default;
 
-bool BraveWalletServiceDelegateBase::HasPermission(mojom::CoinType coin,
-                                                   const url::Origin& origin,
-                                                   const std::string& account) {
-  bool has_permission = false;
-  auto type = CoinTypeToPermissionType(coin);
-  if (!type) {
-    return false;
-  }
-
-  bool success = permissions::BraveWalletPermissionContext::HasPermission(
-      *type, context_, origin, account, &has_permission);
-  return success && has_permission;
+bool BraveWalletServiceDelegateBase::HasPermission(
+    const url::Origin& origin,
+    const mojom::AccountIdPtr& account_id) {
+  return permissions::BraveWalletPermissionContext::HasPermission(
+      context_, origin, account_id);
 }
 
 bool BraveWalletServiceDelegateBase::ResetPermission(
-    mojom::CoinType coin,
     const url::Origin& origin,
-    const std::string& account) {
-  auto type = CoinTypeToPermissionType(coin);
-  if (!type) {
-    return false;
-  }
-
+    const mojom::AccountIdPtr& account_id) {
   return permissions::BraveWalletPermissionContext::ResetPermission(
-      *type, context_, origin, account);
+      context_, origin, account_id);
 }
 
 void BraveWalletServiceDelegateBase::ResetPermissionsForAccount(
-    mojom::CoinType coin,
-    const std::string& account) {
-  auto type = CoinTypeToPermissionType(coin);
-  if (!type) {
-    return;
-  }
-
-  const auto content_settings_type =
-      permissions::PermissionUtil::PermissionTypeToContentSettingsTypeSafe(
-          *type);
+    const mojom::AccountIdPtr& account_id) {
   permissions::BraveWalletPermissionContext::ResetPermissionsForAccount(
-      context_, content_settings_type, account);
+      context_, account_id);
 }
 
 bool BraveWalletServiceDelegateBase::IsPermissionDenied(
     mojom::CoinType coin,
     const url::Origin& origin) {
-  auto type = CoinTypeToPermissionType(coin);
-  if (!type) {
+  auto content_settings_type =
+      brave_wallet::CoinTypeToContentSettingsType(coin);
+  if (!content_settings_type) {
     return false;
   }
 
   return permissions::BraveWalletPermissionContext::IsPermissionDenied(
-      *type, context_, origin);
+      permissions::PermissionUtil::ContentSettingsTypeToPermissionType(
+          *content_settings_type),
+      context_, origin);
 }
 
 void BraveWalletServiceDelegateBase::ResetAllPermissions() {
@@ -99,22 +78,13 @@ bool BraveWalletServiceDelegateBase::IsPrivateWindow() {
 }
 
 bool BraveWalletServiceDelegateBase::IsAutolockEnabled() {
-  if (g_enable_autolock_commandline_check) {
-    if (base::CommandLine::ForCurrentProcess()->HasSwitch(
-            switches::kTestType)) {
-      CHECK_IS_TEST();
-      // We don't want autolock happening in most of the tests.
-      return false;
-    }
-  }
-
-  return true;
+  return g_enable_wallet_autolock;
 }
 
 // static
 base::AutoReset<bool>
-BraveWalletServiceDelegateBase::GetScopedEnableAutolockForTesting() {
-  return {&g_enable_autolock_commandline_check, false};
+BraveWalletServiceDelegateBase::GetScopedDisableAutolockForTesting() {
+  return {&g_enable_wallet_autolock, false};
 }
 
 }  // namespace brave_wallet

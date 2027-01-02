@@ -175,13 +175,14 @@ public class BraveVpnPreferences extends BravePreferenceFragment implements Brav
                         });
 
         findPreference(PREF_SERVER_RESET_CONFIGURATION)
-                .setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                    @Override
-                    public boolean onPreferenceClick(Preference preference) {
-                        showConfirmDialog();
-                        return true;
-                    }
-                });
+                .setOnPreferenceClickListener(
+                        new Preference.OnPreferenceClickListener() {
+                            @Override
+                            public boolean onPreferenceClick(Preference preference) {
+                                showConfirmDialog();
+                                return true;
+                            }
+                        });
 
         findPreference(PREF_SPLIT_TUNNELING)
                 .setOnPreferenceClickListener(
@@ -232,6 +233,11 @@ public class BraveVpnPreferences extends BravePreferenceFragment implements Brav
     @Override
     public MonotonicObservableSupplier<String> getPageTitle() {
         return mPageTitle;
+    }
+
+    @Override
+    public String getMainMenuKey() {
+        return "brave_vpn";
     }
 
     @Override
@@ -537,7 +543,8 @@ public class BraveVpnPreferences extends BravePreferenceFragment implements Brav
     }
 
     private void showConfirmDialog() {
-        AlertDialog.Builder confirmDialog = new AlertDialog.Builder(getActivity());
+        AlertDialog.Builder confirmDialog =
+                new AlertDialog.Builder(getActivity(), R.style.ThemeOverlay_BrowserUI_AlertDialog);
         confirmDialog.setTitle(
                 getActivity().getResources().getString(R.string.reset_vpn_config_dialog_title));
         confirmDialog.setMessage(

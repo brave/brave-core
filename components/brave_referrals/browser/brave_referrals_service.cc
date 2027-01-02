@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_referrals/browser/brave_referrals_service.h"
 
+#include <algorithm>
 #include <memory>
 #include <type_traits>
 #include <vector>
@@ -16,24 +17,42 @@
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/logging.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/system/sys_info.h"
+#include "base/task/single_thread_task_runner.h"
 #include "base/task/thread_pool.h"
 #include "base/values.h"
-#include "brave/brave_domains/service_domains.h"
+#include "brave/components/brave_domains/service_domains.h"
 #include "brave/components/brave_referrals/common/pref_names.h"
 #include "brave/components/constants/network_constants.h"
 #include "brave/components/constants/pref_names.h"
+#include "brave/components/version_info/version_info.h"
 #include "brave/vendor/brave_base/random.h"
+#include "build/blink_buildflags.h"
 #include "build/build_config.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
-#include "content/public/browser/browser_thread.h"
 #include "net/base/load_flags.h"
+#include "net/http/http_response_headers.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/simple_url_loader.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
+#include "url/url_constants.h"
+
+#if BUILDFLAG(IS_ANDROID)
+#include "base/android/android_info.h"
+#endif  // BUILDFLAG(IS_ANDROID)
+
+#if BUILDFLAG(USE_BLINK)
+#include "content/public/browser/browser_task_traits.h"
+#include "content/public/browser/browser_thread.h"
+#else
+#include "ios/web/public/thread/web_task_traits.h"
+#include "ios/web/public/thread/web_thread.h"
+#endif  // BUILDFLAG(USE_BLINK)
 
 #if BUILDFLAG(IS_MAC)
 #include "base/apple/bundle_locations.h"
@@ -42,6 +61,16 @@
 
 // Perform finalization checks once a day.
 constexpr int kFinalizationChecksFrequency = 60 * 60 * 24;
+
+// Lower bound for the randomized finalization checks interval.
+// `brave_base::random::Geometric()` is supported on nonnegative integers, so it
+// can return 0 (with probability ~1/86400 for a one day period) or a handful of
+// seconds. A zero interval makes the repeating timer refire immediately and
+// forever, spinning the thread it runs on. Finalization checks are separately
+// rate limited to one per 24 hours in MaybeCheckForReferralFinalization(), so
+// clamping the timer interval here does not change how often the referral
+// endpoint is contacted.
+constexpr base::TimeDelta kMinFinalizationChecksInterval = base::Hours(1);
 
 // Report initialization once a day (after initial failure).
 constexpr int kReportInitializationFrequency = 60 * 60 * 24;
@@ -65,6 +94,22 @@ BraveReferralsService::ReferralInitializedCallback*
 // added in the meantime to fix the build error. Remove this attribute and
 // provide a proper fix.
 [[clang::no_destroy]] base::FilePath g_promo_file_path;
+
+scoped_refptr<base::SingleThreadTaskRunner> GetUIThreadTaskRunner() {
+#if BUILDFLAG(USE_BLINK)
+  return content::GetUIThreadTaskRunner({});
+#else
+  return web::GetUIThreadTaskRunner({});
+#endif  // BUILDFLAG(USE_BLINK)
+}
+
+void DCheckCurrentlyOnUIThread() {
+#if BUILDFLAG(USE_BLINK)
+  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
+#else
+  DCHECK_CURRENTLY_ON(web::WebThread::UI);
+#endif  // BUILDFLAG(USE_BLINK)
+}
 
 void DeletePromoCodeFile(const base::FilePath& promo_code_file) {
   if (!base::DeleteFile(promo_code_file)) {
@@ -145,6 +190,17 @@ std::string BuildReferralEndpoint(const std::string& path) {
   return referral_server + path;
 }
 
+#if BUILDFLAG(IS_ANDROID)
+std::string BuildConversionEndpoint(const std::string& path) {
+  // STAGING for unofficial builds; official builds always resolve to prod.
+  return base::StrCat(
+      {url::kHttpsScheme, url::kStandardSchemeSeparator,
+       brave_domains::GetServicesDomain(
+           "laptop-updates", brave_domains::ServicesEnvironment::STAGING),
+       path});
+}
+#endif
+
 }  // namespace
 
 BraveReferralsService::BraveReferralsService(PrefService* pref_service,
@@ -159,18 +215,26 @@ BraveReferralsService::BraveReferralsService(PrefService* pref_service,
 BraveReferralsService::~BraveReferralsService() = default;
 
 void BraveReferralsService::Start() {
-  if (initialized_)
+  if (initialized_) {
     return;
+  }
 
   // Retrieve first run time.
   GetFirstRunTime();
+
+#if BUILDFLAG(IS_ANDROID)
+  // Must run before the promo code gate below: that gate is what kicks off the
+  // referrer fetch, so a gbraid visible here was necessarily stored by an
+  // earlier run.
+  MaybeReportAndroidConversion();
+#endif
 
   // Periodically perform finalization checks.
   DCHECK(!finalization_checks_timer_);
   finalization_checks_timer_ = std::make_unique<base::RepeatingTimer>();
   finalization_checks_timer_->Start(
       FROM_HERE,
-      base::Seconds(
+      GetFinalizationChecksInterval(
           brave_base::random::Geometric(kFinalizationChecksFrequency)),
       this, &BraveReferralsService::OnFinalizationChecksTimerFired);
   DCHECK(finalization_checks_timer_->IsRunning());
@@ -217,6 +281,13 @@ bool BraveReferralsService::IsDefaultReferralCode(const std::string& code) {
   return code == kDefaultPromoCode;
 }
 
+// static
+base::TimeDelta BraveReferralsService::GetFinalizationChecksInterval(
+    uint64_t random_seconds) {
+  return std::max(kMinFinalizationChecksInterval,
+                  base::Seconds(random_seconds));
+}
+
 void BraveReferralsService::OnFinalizationChecksTimerFired() {
   PerformFinalizationChecks();
 }
@@ -225,9 +296,10 @@ void BraveReferralsService::OnReferralInitLoadComplete(
     std::optional<std::string> response_body) {
   int response_code = -1;
   if (referral_init_loader_->ResponseInfo() &&
-      referral_init_loader_->ResponseInfo()->headers)
+      referral_init_loader_->ResponseInfo()->headers) {
     response_code =
         referral_init_loader_->ResponseInfo()->headers->response_code();
+  }
   if (referral_init_loader_->NetError() != net::OK || response_code < 200 ||
       response_code > 299) {
     const std::string safe_response_body =
@@ -267,8 +339,9 @@ void BraveReferralsService::OnReferralInitLoadComplete(
 
   // We have initialized with the promo server. We can kill the retry timer now.
   pref_service_->SetBoolean(kReferralInitialization, true);
-  if (initialization_timer_)
+  if (initialization_timer_) {
     initialization_timer_.reset();
+  }
   if (g_testing_referral_initialized_callback) {
     g_testing_referral_initialized_callback->Run(*download_id);
   }
@@ -281,9 +354,10 @@ void BraveReferralsService::OnReferralFinalizationCheckLoadComplete(
     std::optional<std::string> response_body) {
   int response_code = -1;
   if (referral_finalization_check_loader_->ResponseInfo() &&
-      referral_finalization_check_loader_->ResponseInfo()->headers)
+      referral_finalization_check_loader_->ResponseInfo()->headers) {
     response_code = referral_finalization_check_loader_->ResponseInfo()
                         ->headers->response_code();
+  }
   if (referral_finalization_check_loader_->NetError() != net::OK ||
       response_code < 200 || response_code > 299) {
     const std::string safe_response_body =
@@ -361,20 +435,21 @@ void BraveReferralsService::GetFirstRunTime() {
 void BraveReferralsService::SetFirstRunTime(
     const base::Time& first_run_timestamp) {
   first_run_timestamp_ = first_run_timestamp;
-  if (first_run_timestamp_.is_null())
+  if (first_run_timestamp_.is_null()) {
     return;
+  }
   PerformFinalizationChecks();
 }
 
 void BraveReferralsService::PerformFinalizationChecks() {
   // Delete the promo code preference, if appropriate.
-  content::GetUIThreadTaskRunner({})->PostTask(
+  GetUIThreadTaskRunner()->PostTask(
       FROM_HERE,
       base::BindOnce(&BraveReferralsService::MaybeDeletePromoCodePref,
                      weak_factory_.GetWeakPtr()));
 
   // Check for referral finalization, if appropriate.
-  content::GetUIThreadTaskRunner({})->PostTask(
+  GetUIThreadTaskRunner()->PostTask(
       FROM_HERE,
       base::BindOnce(&BraveReferralsService::MaybeCheckForReferralFinalization,
                      weak_factory_.GetWeakPtr()));
@@ -387,15 +462,16 @@ void BraveReferralsService::SetPromoFilePathForTesting(
 }
 
 base::FilePath BraveReferralsService::GetPromoCodeFileName() const {
-  if (!g_promo_file_path.empty())
+  if (!g_promo_file_path.empty()) {
     return g_promo_file_path;
+  }
 
   DCHECK(delegate_);
   return delegate_->GetUserDataDirectory().AppendASCII("promoCode");
 }
 
 void BraveReferralsService::MaybeCheckForReferralFinalization() {
-  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
+  DCheckCurrentlyOnUIThread();
 
   const auto& download_id = pref_service_->GetString(kReferralDownloadID);
   if (download_id.empty()) {
@@ -408,12 +484,14 @@ void BraveReferralsService::MaybeCheckForReferralFinalization() {
   auto env = base::Environment::Create();
   std::string check_time_str =
       env->GetVar("BRAVE_REFERRALS_CHECK_TIME").value_or(std::string());
-  if (!check_time_str.empty())
+  if (!check_time_str.empty()) {
     base::StringToUint64(check_time_str, &check_time);
+  }
 
   base::Time now = base::Time::Now();
-  if (now - first_run_timestamp_ < base::Seconds(check_time))
+  if (now - first_run_timestamp_ < base::Seconds(check_time)) {
     return;
+  }
 
   bool stats_reporting_enabled =
       pref_service_->GetBoolean(kStatsReportingEnabled);
@@ -428,8 +506,9 @@ void BraveReferralsService::MaybeCheckForReferralFinalization() {
     return;
   }
 
-  if (now - timestamp < base::Hours(24))
+  if (now - timestamp < base::Hours(24)) {
     return;
+  }
 
   pref_service_->SetTime(kReferralAttemptTimestamp, now);
   pref_service_->SetInteger(kReferralAttemptCount, count + 1);
@@ -438,18 +517,20 @@ void BraveReferralsService::MaybeCheckForReferralFinalization() {
 }
 
 void BraveReferralsService::MaybeDeletePromoCodePref() const {
-  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
+  DCheckCurrentlyOnUIThread();
 
   uint64_t delete_time = 90 * 24 * 60 * 60;
   auto env = base::Environment::Create();
   std::string delete_time_str =
       env->GetVar("BRAVE_REFERRALS_DELETE_TIME").value_or(std::string());
-  if (!delete_time_str.empty())
+  if (!delete_time_str.empty()) {
     base::StringToUint64(delete_time_str, &delete_time);
+  }
 
   base::Time now = base::Time::Now();
-  if (now - first_run_timestamp_ >= base::Seconds(delete_time))
+  if (now - first_run_timestamp_ >= base::Seconds(delete_time)) {
     pref_service_->ClearPref(kReferralPromoCode);
+  }
 }
 
 std::string BraveReferralsService::BuildReferralInitPayload() const {
@@ -585,14 +666,162 @@ void BraveReferralsService::InitAndroidReferrer() {
   android_brave_referrer_.InitReferrer(std::move(init_referrer_callback));
 }
 
-void BraveReferralsService::OnAndroidBraveReferrerReady() {
-  DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
+void BraveReferralsService::OnAndroidBraveReferrerReady(
+    const std::string& gbraid) {
+  DCheckCurrentlyOnUIThread();
+  if (!gbraid.empty()) {
+    const base::Time first_open_timestamp = base::Time::Now();
+    pref_service_->SetString(kReferralAndroidGbraid, gbraid);
+    // Every subsequent conversion event must echo back this exact value.
+    pref_service_->SetTime(kReferralAndroidFirstOpenTimestamp,
+                           first_open_timestamp);
+    // The referrer is fetched once per install and can't be re-fetched, so
+    // don't let a kill before the next scheduled flush lose it.
+    pref_service_->CommitPendingWrite();
+    // Google Ads can only optimize towards second_open (or later events) if
+    // it has already seen a first_open, so report it immediately instead of
+    // waiting for the second_open call on the next run.
+    ReportAndroidConversion(gbraid, AndroidConversionEvent::kFirstOpen,
+                            first_open_timestamp);
+  }
   task_runner_->PostTaskAndReplyWithResult(
       FROM_HERE, base::BindOnce(&ReadPromoCode, GetPromoCodeFileName()),
       base::BindOnce(&BraveReferralsService::OnReadPromoCodeComplete,
                      weak_factory_.GetWeakPtr()));
 }
-#endif
+
+void BraveReferralsService::MaybeReportAndroidConversion() {
+  DCheckCurrentlyOnUIThread();
+
+  const std::string gbraid = pref_service_->GetString(kReferralAndroidGbraid);
+  if (gbraid.empty()) {
+    return;
+  }
+
+  const base::Time first_open_timestamp =
+      pref_service_->GetTime(kReferralAndroidFirstOpenTimestamp);
+
+  // Drop the values before sending, so a crash mid-request can't report
+  // twice.
+  pref_service_->ClearPref(kReferralAndroidGbraid);
+  pref_service_->ClearPref(kReferralAndroidFirstOpenTimestamp);
+  pref_service_->CommitPendingWrite();
+
+  ReportAndroidConversion(gbraid, AndroidConversionEvent::kSecondOpen,
+                          first_open_timestamp);
+}
+
+void BraveReferralsService::ReportAndroidConversion(
+    const std::string& gbraid,
+    AndroidConversionEvent event,
+    base::Time first_open_timestamp) {
+  DCheckCurrentlyOnUIThread();
+
+  if (!pref_service_->GetBoolean(kStatsReportingEnabled)) {
+    return;
+  }
+
+  net::NetworkTrafficAnnotationTag traffic_annotation =
+      net::DefineNetworkTrafficAnnotation("brave_android_conversion", R"(
+        semantics {
+          sender:
+            "Brave Referrals Service"
+          description:
+            "Attributes an Android install to the Play Store campaign that "
+            "led to it."
+          trigger:
+            "When the client detects a gbraid parameter from the Play "
+            "Install Referrer, and again on the following Android startup."
+          data:
+            "The gbraid parameter supplied by the Play Install Referrer, the "
+            "open event name, the Brave version, the Android version and the "
+            "Android SDK level."
+          destination: OTHER
+          destination_other: "Brave developers"
+          last_reviewed: "2026-11-20"
+          user_data {
+            type: HW_OS_INFO
+            type: OTHER
+          }
+        }
+        policy {
+          cookies_allowed: NO
+          setting:
+            "This is disabled by turning off 'Automatically send daily usage "
+            "ping to Brave' in Brave's privacy settings."
+          policy_exception_justification:
+            "Not implemented."
+        })");
+
+  const GURL conversion_url(BuildConversionEndpoint(kBraveConversionPath));
+  const std::string payload =
+      BuildConversionPayload(gbraid, event, first_open_timestamp);
+
+  auto resource_request = std::make_unique<network::ResourceRequest>();
+  resource_request->method = "POST";
+  resource_request->url = conversion_url;
+  resource_request->credentials_mode = network::mojom::CredentialsMode::kOmit;
+  resource_request->load_flags = net::LOAD_DO_NOT_SAVE_COOKIES |
+                                 net::LOAD_BYPASS_CACHE |
+                                 net::LOAD_DISABLE_CACHE;
+  DCHECK(delegate_);
+  conversion_loader_ = network::SimpleURLLoader::Create(
+      std::move(resource_request), traffic_annotation);
+  conversion_loader_->AttachStringForUpload(payload, "application/json");
+  conversion_loader_->SetRetryOptions(
+      1, network::SimpleURLLoader::RetryMode::RETRY_ON_NETWORK_CHANGE);
+  conversion_loader_->DownloadHeadersOnly(
+      delegate_->GetURLLoaderFactory(),
+      base::BindOnce(&BraveReferralsService::OnConversionLoadComplete,
+                     weak_factory_.GetWeakPtr()));
+}
+
+void BraveReferralsService::OnConversionLoadComplete(
+    scoped_refptr<net::HttpResponseHeaders> /*headers*/) {
+  // Fire and forget: the result is deliberately not inspected, the gbraid has
+  // already been dropped.
+  conversion_loader_.reset();
+}
+
+std::string BraveReferralsService::BuildConversionPayload(
+    const std::string& gbraid,
+    AndroidConversionEvent event,
+    base::Time first_open_timestamp) const {
+  int32_t os_major = 0;
+  int32_t os_minor = 0;
+  int32_t os_bugfix = 0;
+  base::SysInfo::OperatingSystemVersionNumbers(&os_major, &os_minor,
+                                               &os_bugfix);
+
+  std::string app_event_name;
+  switch (event) {
+    case AndroidConversionEvent::kFirstOpen:
+      app_event_name = "brave_first_open";
+      break;
+    case AndroidConversionEvent::kSecondOpen:
+      app_event_name = "brave_second_open";
+      break;
+  }
+
+  base::DictValue root;
+  root.Set("app_event_name", app_event_name);
+  root.Set("gbraid", gbraid);
+  root.Set("timestamp",
+           base::NumberToString(
+               first_open_timestamp.InMillisecondsSinceUnixEpoch()));
+  root.Set("app_version",
+           version_info::GetBraveVersionWithoutChromiumMajorVersion());
+  root.Set("os_version", base::StrCat({base::NumberToString(os_major), ".",
+                                       base::NumberToString(os_minor)}));
+  root.Set("sdk_version",
+           base::NumberToString(base::android::android_info::sdk_int()));
+
+  std::string result;
+  base::JSONWriter::Write(root, &result);
+
+  return result;
+}
+#endif  // BUILDFLAG(IS_ANDROID)
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -606,6 +835,8 @@ void RegisterPrefsForBraveReferralsService(PrefRegistrySimple* registry) {
   registry->RegisterIntegerPref(kReferralAttemptCount, 0);
 #if BUILDFLAG(IS_ANDROID)
   registry->RegisterTimePref(kReferralAndroidFirstRunTimestamp, base::Time());
+  registry->RegisterStringPref(kReferralAndroidGbraid, std::string());
+  registry->RegisterTimePref(kReferralAndroidFirstOpenTimestamp, base::Time());
 #endif
 }
 

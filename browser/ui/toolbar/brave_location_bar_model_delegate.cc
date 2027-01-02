@@ -17,6 +17,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/url_constants.h"
@@ -65,8 +66,8 @@ bool BraveLocationBarModelDelegate::GetURL(GURL* url) const {
           SharedPinnedTabServiceFactory::GetForProfile(
               Profile::FromBrowserContext(
                   active_web_contents->GetBrowserContext()));
-      DCHECK(shared_pinned_tab_service);
-      if (shared_pinned_tab_service->IsDummyContents(active_web_contents)) {
+      if (shared_pinned_tab_service &&
+          shared_pinned_tab_service->IsDummyContents(active_web_contents)) {
         // Override visible url for dummy contents so that about:blank is not
         // shown in the location bar.
         // In case of new tab, we don't want it to be shown. But other
@@ -120,14 +121,13 @@ const gfx::VectorIcon* BraveLocationBarModelDelegate::GetVectorIconOverride()
   if (!web_contents) {
     return fallback_icon;
   }
-  auto* shields_helper =
-      brave_shields::BraveShieldsTabHelper::FromWebContents(web_contents);
+  auto* shields_helper = brave_shields::BraveShieldsTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(web_contents));
   if (!shields_helper) {
     return fallback_icon;
   }
 
   // Return the appropriate shields icon based on the Shields status.
-  return shields_helper->GetBraveShieldsEnabled()
-             ? &kLeoShieldDoneIcon
-             : &kLeoShieldDisableFilledIcon;
+  return shields_helper->IsBraveShieldsEnabled() ? &kLeoShieldDoneIcon
+                                                 : &kLeoShieldDisableFilledIcon;
 }

@@ -1,12 +1,20 @@
 diff --git a/content/public/browser/BUILD.gn b/content/public/browser/BUILD.gn
-index bea40fd122bef9366fd440fad1b5c591eeea491c..e2e12c8921383c518b9da5d5e8ad541cfdefc432 100644
+index d4c4e8f16452413e76d4f41349d69c1e6c589808..08ae482e87933a5db1c347cdbfd0facb2ea0be35 100644
 --- a/content/public/browser/BUILD.gn
 +++ b/content/public/browser/BUILD.gn
-@@ -772,6 +772,7 @@ source_set("browser_sources") {
-   if (use_clang_profiling_inside_sandbox) {
-     sources += [ "profiling_utils.h" ]
-   }
-+  import("//brave/content/public/browser/sources.gni") sources += brave_content_public_browser_sources
- }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD - style license that can be
+ # found in the LICENSE file.
  
- if (is_android) {
++import("//brave/content/public/browser/sources.gni")
+ import("//build/config/ui.gni")
+ import("//content/common/features.gni")
+ import("//content/public/common/features.gni")
+@@ -555,6 +556,7 @@ source_set("browser_sources") {
+     "webui_config_map.h",
+     "zoom_level_delegate.h",
+   ]
++  sources += brave_content_public_browser_sources
+   configs += [
+     "//build/config:precompiled_headers",
+     "//content:content_implementation",

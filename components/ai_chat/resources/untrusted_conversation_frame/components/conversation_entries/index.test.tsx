@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import * as React from 'react'
 import * as Mojom from '../../../common/mojom'
@@ -18,6 +18,7 @@ import MockContext, {
 import { UntrustedConversationContext } from '../../untrusted_conversation_context'
 import type { AssistantResponseProps } from '../assistant_response'
 import ConversationEntries, { highlightRichText } from '.'
+import styles from './style.module.scss'
 
 const assistantResponseMock = jest.fn((props: AssistantResponseProps) => (
   <div />
@@ -38,6 +39,58 @@ jest.mock('../assistant_task/assistant_task', () => ({
   __esModule: true,
   default: () => <div data-testid='assistant-task' />,
 }))
+
+jest.mock('../model_intro', () => ({
+  __esModule: true,
+  default: ({ modelKey }: { modelKey: string }) => (
+    <div
+      data-testid='model-intro'
+      data-model-key={modelKey}
+    />
+  ),
+}))
+
+describe('ConversationEntries ModelIntro placement', () => {
+  it('renders inline markers after the anchored entry pair', () => {
+    const { container, getByTestId } = render(
+      <MockContext
+        initialState={{
+          conversationHistory: [
+            createConversationTurnWithDefaults({
+              characterType: Mojom.CharacterType.ASSISTANT,
+              text: 'Latest reply',
+            }),
+          ],
+        }}
+      >
+        <ConversationEntries
+          modelIntroMarkers={[
+            {
+              id: 'marker-1',
+              modelKey: 'test-model',
+              afterPairIndex: 0,
+            },
+          ]}
+        />
+      </MockContext>,
+    )
+
+    const modelIntro = getByTestId('model-intro')
+    const entryPairs = container.querySelectorAll(`.${styles.entryPair}`)
+    const anchoredEntryPair = entryPairs[0]
+    expect(anchoredEntryPair).toContainElement(modelIntro)
+    expect(modelIntro).toHaveAttribute('data-model-key', 'test-model')
+
+    const assistantTurn = anchoredEntryPair.querySelector(
+      '[data-testid="assistant-turn"]',
+    )
+    expect(assistantTurn).toBeTruthy()
+    expect(
+      assistantTurn!.compareDocumentPosition(modelIntro)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+})
 
 describe('ConversationEntries allowedLinks per response', () => {
   const assistantTurn1 = {
@@ -913,10 +966,16 @@ describe('ContextActionsAssistant rendering', () => {
       events: [{ completionEvent: { completion } }],
     }) as Mojom.ConversationTurn
 
+  const model = {
+    key: 'model-1',
+    displayName: 'Model 1',
+    options: { leoModelOptions: {} },
+  } as unknown as Mojom.Model
+
   const baseOverrides: Partial<UntrustedConversationContext> = {
     isMobile: false,
     isLeoModel: true,
-    allModels: [],
+    allModels: [model],
     canSubmitUserEntries: true,
     trimmedTokens: BigInt(0),
     totalTokens: BigInt(0),
@@ -992,6 +1051,33 @@ describe('ContextActionsAssistant rendering', () => {
     expect(assistantTurnsShowingActions(container)).toEqual([true, false])
   })
 
+  it('disables edit and regenerate for completed responses while generating', () => {
+    const { container } = renderConversation(
+      [
+        { ...humanTurn('Question 1', '1'), modelKey: 'model-1' },
+        { ...assistantTurn('Response 1', '2'), modelKey: 'model-1' },
+        { ...humanTurn('Question 2', '3'), modelKey: 'model-1' },
+        { ...assistantTurn('Response 2', '4'), modelKey: 'model-1' },
+      ],
+      true,
+    )
+
+    const firstResponse = container.querySelectorAll(
+      '[data-testid="assistant-turn"]',
+    )[0]
+    const editButton = firstResponse.querySelector(
+      `[title="${S.CHAT_UI_EDIT_BUTTON_LABEL}"]`,
+    )
+    expect(editButton).not.toBeNull()
+    expect(editButton!.getAttribute('isdisabled')).toBe('true')
+
+    const regenerateAnchor = firstResponse.querySelector('leo-buttonmenu')
+    expect(regenerateAnchor).not.toBeNull()
+    expect(
+      regenerateAnchor!.querySelector('leo-button')!.getAttribute('isdisabled'),
+    ).toBe('true')
+  })
+
   it('hides context actions for a lone active group while generating', () => {
     const { container } = renderConversation(
       [humanTurn('Question 1', '1'), assistantTurn('Response 1', '2')],
@@ -1006,6 +1092,59 @@ describe('ContextActionsAssistant rendering', () => {
       false,
     )
     expect(assistantTurnsShowingActions(container)).toEqual([true])
+  })
+})
+
+describe('ThreadIndicator rendering', () => {
+  const renderConversation = (
+    childThreadUuids: string[],
+    isThreadsFeatureEnabled: boolean,
+  ) =>
+    render(
+      <MockContext
+        overrides={{ isThreadsFeatureEnabled }}
+        initialState={{
+          conversationHistory: [
+            createConversationTurnWithDefaults({
+              characterType: Mojom.CharacterType.HUMAN,
+              text: 'Question',
+              uuid: '1',
+            }),
+            createConversationTurnWithDefaults({
+              characterType: Mojom.CharacterType.ASSISTANT,
+              events: [getCompletionEvent('Response')],
+              uuid: '2',
+              childThreadUuids,
+            }),
+          ],
+        }}
+      >
+        <ConversationEntries />
+      </MockContext>,
+    )
+
+  it('renders a thread indicator for each child thread', () => {
+    renderConversation(['thread-1', 'thread-2'], true)
+    const indicators = screen.getAllByText(S.CHAT_UI_THREAD_EMPTY_LABEL)
+    expect(indicators).toHaveLength(2)
+    const assistantTurn = screen.getByTestId('assistant-turn')
+    indicators.forEach((indicator) =>
+      expect(assistantTurn).toContainElement(indicator),
+    )
+  })
+
+  it('does not render a thread indicator when there are no child threads', () => {
+    renderConversation([], true)
+    expect(
+      screen.queryByText(S.CHAT_UI_THREAD_EMPTY_LABEL),
+    ).not.toBeInTheDocument()
+  })
+
+  it('does not render thread indicators when the threads feature is disabled', () => {
+    renderConversation(['thread-1', 'thread-2'], false)
+    expect(
+      screen.queryByText(S.CHAT_UI_THREAD_EMPTY_LABEL),
+    ).not.toBeInTheDocument()
   })
 })
 

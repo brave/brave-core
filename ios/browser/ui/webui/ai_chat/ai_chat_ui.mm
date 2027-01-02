@@ -24,6 +24,7 @@
 #include "brave/components/ai_chat/core/common/mojom/untrusted_frame.mojom.h"
 #include "brave/components/ai_chat/resources/grit/ai_chat_ui_generated_map.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "brave/components/version_info/version_info.h"
 #include "brave/ios/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/ios/browser/ai_chat/ai_chat_ui_handler_bridge.h"
 #include "brave/ios/browser/ai_chat/ai_chat_ui_handler_bridge_holder.h"
@@ -66,12 +67,28 @@ AIChatUI::AIChatUI(web::WebUIIOS* web_ui, const GURL& url)
   source->AddBoolean("isMobile", true);
   source->AddBoolean("isHistoryEnabled",
                      ai_chat::features::IsAIChatHistoryEnabled());
+  source->AddBoolean(
+      "isThreadsEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatThreads));
   source->AddBoolean("isAIChatAgentProfileFeatureEnabled",
                      ai_chat::features::IsAIChatAgentProfileEnabled());
   source->AddBoolean("isAIChatAgentProfile", false);
   source->AddBoolean("isConversationShareEnabled",
                      base::FeatureList::IsEnabled(
                          ai_chat::features::kAIChatConversationShare));
+  source->AddBoolean(
+      "isAIChatExportJSONEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatExportJSON));
+  source->AddBoolean(
+      "isWorkspaceToolsEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools));
+  source->AddBoolean(
+      "isWorkspaceNativeDirectoriesEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools) &&
+          ai_chat::features::kWorkspaceNativeDirectories.Get());
+  // Brave client version, used to tag serialized conversations for sharing.
+  source->AddString("braveVersion",
+                    version_info::GetBraveVersionWithoutChromiumMajorVersion());
 
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ScriptSrc,
@@ -169,8 +186,7 @@ void AIChatUI::BindInterfaceParentUIFrame(
 void AIChatUI::BindInterfaceHistoryUIHandler(
     mojo::PendingReceiver<ai_chat::mojom::HistoryUIHandler> receiver) {
   history_ui_handler_ = std::make_unique<ai_chat::HistoryUIHandler>(
-      std::move(receiver), ios::HistoryServiceFactory::GetForProfile(
-                               profile_, ServiceAccessType::EXPLICIT_ACCESS));
+      std::move(receiver), ios::HistoryServiceFactory::GetForProfile(profile_));
   CHECK(history_ui_handler_);
 }
 

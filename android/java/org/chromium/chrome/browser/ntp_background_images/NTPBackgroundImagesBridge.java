@@ -63,14 +63,14 @@ public class NTPBackgroundImagesBridge {
         return NTPBackgroundImagesBridgeJni.get().getInstance(profile);
     }
 
-    public void getCurrentWallpaper(boolean allowSponsoredImage, Callback<NTPImage> callback) {
+    public void getCurrentWallpaper(boolean allowSponsoredContent, Callback<NTPImage> callback) {
         ThreadUtils.assertOnUiThread();
         NTPBackgroundImagesBridgeJni.get()
                 .getCurrentWallpaper(
                         mNativeNTPBackgroundImagesBridge,
                         NTPBackgroundImagesBridge.this,
                         callback,
-                        allowSponsoredImage);
+                        allowSponsoredContent);
     }
 
     public void wallpaperLogoClicked(Wallpaper wallpaper) {
@@ -90,7 +90,7 @@ public class NTPBackgroundImagesBridge {
     }
 
     @CalledByNative
-    public static Wallpaper createBrandedWallpaper(
+    public static Wallpaper createNewTabTakeoverWallpaper(
             String imagePath,
             int focalPointX,
             int focalPointY,
@@ -100,7 +100,8 @@ public class NTPBackgroundImagesBridge {
             String creativeInstanceId,
             String wallpaperId,
             boolean isRichMedia,
-            int metricType) {
+            int metricType,
+            boolean shouldDisplayNewTabTakeoverDisclosure) {
         // The metricType int value can be passed directly since @IntDef just validates the value
         return new Wallpaper(
                 imagePath,
@@ -112,7 +113,8 @@ public class NTPBackgroundImagesBridge {
                 creativeInstanceId,
                 wallpaperId,
                 isRichMedia,
-                metricType);
+                metricType,
+                shouldDisplayNewTabTakeoverDisclosure);
     }
 
     @CalledByNative
@@ -130,7 +132,7 @@ public class NTPBackgroundImagesBridge {
                 long nativeNTPBackgroundImagesBridge,
                 NTPBackgroundImagesBridge caller,
                 Callback<NTPImage> callback,
-                boolean allowSponsoredImage);
+                boolean allowSponsoredContent);
 
         void wallpaperLogoClicked(
                 long nativeNTPBackgroundImagesBridge,

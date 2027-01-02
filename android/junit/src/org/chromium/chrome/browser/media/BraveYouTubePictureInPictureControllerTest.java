@@ -51,12 +51,17 @@ import org.chromium.content_public.browser.MediaSession;
 import org.chromium.content_public.browser.MediaSessionObserver;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.content_public.browser.WebContentsObserver;
+import org.chromium.media_session.mojom.MediaSession.SuspendType;
 
 import java.util.concurrent.TimeUnit;
 
 /** Unit tests for {@link BraveYouTubePictureInPictureController}'s state-transition surface. */
 @RunWith(BaseRobolectricTestRunner.class)
 @Config(shadows = {ShadowLooper.class})
+// TODO(https://github.com/brave/brave-browser/issues/59632): Remove mocking of Views/Activities.
+// Tests fake picture-in-picture entry/state on BraveActivity, which is too heavy to build in a unit
+// test.
+@SuppressWarnings("DoNotMock")
 public class BraveYouTubePictureInPictureControllerTest {
     @Rule public MockitoRule mMockitoRule = MockitoJUnit.rule();
 
@@ -300,6 +305,7 @@ public class BraveYouTubePictureInPictureControllerTest {
         BraveYouTubePictureInPictureController controller =
                 spy(new BraveYouTubePictureInPictureController(mBraveActivity));
         doReturn(false).when(controller).isBackgroundVideoPlaybackEnabled(any());
+        doReturn(true).when(controller).isPictureInPictureEnabled();
         doReturn(mMediaSession).when(controller).getMediaSession(any());
         doNothing().when(controller).suspendMediaSession(any());
         controller.onSessionRequested(mWebContents);
@@ -331,6 +337,7 @@ public class BraveYouTubePictureInPictureControllerTest {
         BraveYouTubePictureInPictureController controller =
                 spy(new BraveYouTubePictureInPictureController(mBraveActivity));
         doReturn(true).when(controller).isBackgroundVideoPlaybackEnabled(any());
+        doReturn(true).when(controller).isPictureInPictureEnabled();
         doReturn(mMediaSession).when(controller).getMediaSession(any());
         controller.onSessionRequested(mWebContents);
         // Media is playing when the lock hits.
@@ -364,6 +371,7 @@ public class BraveYouTubePictureInPictureControllerTest {
         BraveYouTubePictureInPictureController controller =
                 spy(new BraveYouTubePictureInPictureController(mBraveActivity));
         doReturn(true).when(controller).isBackgroundVideoPlaybackEnabled(any());
+        doReturn(true).when(controller).isPictureInPictureEnabled();
         doReturn(mMediaSession).when(controller).getMediaSession(any());
         controller.onSessionRequested(mWebContents);
         // The media session last reported itself paused: the user paused before locking.
@@ -381,6 +389,27 @@ public class BraveYouTubePictureInPictureControllerTest {
                         BraveYouTubePictureInPictureController
                                 .KEY_RESUME_MEDIA_SESSION_ON_PIP_ENTRY,
                         true));
+    }
+
+    @Test
+    public void resumeAfterScreenLock_pipDisabled_doesNotReenterPip() {
+        // The session keeps waiting instead of entering PiP.
+        when(mNatives.isPictureInPictureAvailable(mWebContents)).thenReturn(true);
+
+        BraveYouTubePictureInPictureController controller =
+                spy(new BraveYouTubePictureInPictureController(mBraveActivity));
+        doReturn(false).when(controller).isBackgroundVideoPlaybackEnabled(any());
+        doReturn(false).when(controller).isPictureInPictureEnabled();
+        doReturn(null).when(controller).getMediaSession(any());
+        doNothing().when(controller).suspendMediaSession(any());
+        controller.onSessionRequested(mWebContents);
+        controller.onFullscreenInterrupted();
+
+        controller.onResume();
+
+        assertTrue(controller.isInterruptedByScreenLockForTesting());
+        verify(mBraveActivity, never())
+                .enterPictureInPictureMode(any(PictureInPictureParams.class));
     }
 
     /** Returns the play/pause observer the controller attached to {@code mMediaSession}. */
@@ -408,7 +437,9 @@ public class BraveYouTubePictureInPictureControllerTest {
     public void onEnterPictureInPictureMode_resumesSessionWebContents() {
         // The entry resume must target the session's own WebContents: after a screen-lock
         // re-entry the foreground tab can differ from the session tab, and resuming the
-        // foreground tab would start unrelated media while the PiP video stays paused.
+        // foreground tab would start unrelated media while the PiP video stays paused. It must
+        // also be a UI resume: the pause it undoes was issued by the page or by the system's
+        // sleep handling, and a SYSTEM resume is dropped unless the last suspend was SYSTEM too.
         BraveYouTubePictureInPictureController controller =
                 spy(new BraveYouTubePictureInPictureController(mBraveActivity));
         doReturn(mMediaSession).when(controller).getMediaSession(any());
@@ -416,7 +447,7 @@ public class BraveYouTubePictureInPictureControllerTest {
 
         assertTrue(controller.onEnterPictureInPictureMode());
 
-        verify(mMediaSession).resume();
+        verify(mMediaSession).resume(SuspendType.UI);
         verify(mBraveActivity, never()).getCurrentWebContents();
     }
 
@@ -618,5 +649,61 @@ public class BraveYouTubePictureInPictureControllerTest {
         verify(mBraveActivity, never()).getFullscreenManager();
         verify(mFullscreenManager, never()).exitPersistentFullscreenMode();
         verify(mBraveActivity, never()).exitOverviewModeForYouTubePictureInPicture();
+    }
+
+    @Test
+    public void maybeDeferNightModeRecreate_inactive_returnsFalse() {
+        // With no active session there is nothing to protect, so the theme recreate proceeds
+        // normally (the caller runs super.onNightModeStateChanged()).
+        BraveYouTubePictureInPictureController controller =
+                new BraveYouTubePictureInPictureController(mBraveActivity);
+
+        assertFalse(controller.maybeDeferNightModeRecreate());
+    }
+
+    @Test
+    public void maybeDeferNightModeRecreate_reenteredPip_skipsApply() {
+        WebContents observableWebContents =
+                mock(
+                        WebContents.class,
+                        withSettings().extraInterfaces(WebContentsObserver.Observable.class));
+        BraveYouTubePictureInPictureController controller =
+                spy(new BraveYouTubePictureInPictureController(mBraveActivity));
+        doReturn(null).when(controller).getMediaSession(any());
+        controller.onSessionRequested(observableWebContents);
+        controller.maybeDeferNightModeRecreate();
+
+        // The activity is back in a PiP window by the time the posted recreate runs; it must be
+        // skipped so we never recreate the activity backing a live PiP window.
+        when(mBraveActivity.isInPictureInPictureMode()).thenReturn(true);
+
+        controller.onExitPictureInPictureMode();
+        ShadowLooper.idleMainLooper(
+                BraveYouTubePictureInPictureController.DISMISS_CHECK_DELAY_MS,
+                TimeUnit.MILLISECONDS);
+
+        verify(mBraveActivity, never()).applyDeferredNightModeRecreate();
+    }
+
+    @Test
+    public void maybeDeferNightModeRecreate_screenLockExit_notApplied() {
+        BraveYouTubePictureInPictureController controller =
+                spy(new BraveYouTubePictureInPictureController(mBraveActivity));
+        doReturn(null).when(controller).getMediaSession(any());
+        doReturn(false).when(controller).isBackgroundVideoPlaybackEnabled(any());
+        controller.onSessionRequested(mWebContents);
+        controller.maybeDeferNightModeRecreate();
+
+        // Locking the screen parks the session rather than ending it, so the withheld theme
+        // change must wait for a real exit instead of recreating behind the lock.
+        setKeyguardLocked();
+
+        controller.onExitPictureInPictureMode();
+        ShadowLooper.idleMainLooper(
+                BraveYouTubePictureInPictureController.DISMISS_CHECK_DELAY_MS,
+                TimeUnit.MILLISECONDS);
+
+        verify(mBraveActivity, never()).applyDeferredNightModeRecreate();
+        assertTrue(controller.isInterruptedByScreenLockForTesting());
     }
 }

@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #upstream-flake-shared-storage
 # Known upstream flake (crbug.com/40831552): ~1% flake rate over 30 days per
 # LUCI Analysis. Already disabled on Android upstream. DCHECK failure in
 # MockResultQueue::NextOperationResult due to MOCK_TIME auto-advancing the
@@ -14,12 +15,56 @@
 -All/SharedStorageManagerErrorParamTest.OtherOperationResults_NoErrorsAdded/FileBacked
 -All/SharedStorageManagerErrorParamTest.OtherOperationResults_NoErrorsAdded/InMemoryOnly
 
-# These tests fail because we override Prefetch methods to do nothing.
--AffiliationServiceImplTest.*
+# #upstream-flake-random-tab-id
+# Upstream flake: 0.3% flake rate over 30 days per LUCI Analysis. The test
+# gives its two tabs, and the "tab outside a tab group" it selects last, local
+# IDs from tab_groups::test::GenerateRandomTabID(), which returns
+# RandIntInclusive(0, 1000). When two of those IDs collide, the selection
+# resolves to a tab in the group and fires an extra
+# HidePersistentMessage(DIRTY_TAB), over-saturating a Times(1) expectation.
+# Platform-independent, so it is filtered on all platforms.
+-MessagingBackendServiceImplTest.TestTabSelectionClearsAfterUnselectBasedOnConfiguration
 
+# #affiliation-service-stubbed
+# These tests fail because we override Prefetch methods to do nothing, and
+# stub off `AffiliationServiceImpl::FetchChangePasswordURL` so it never fetches
+# (see rewrite/components/affiliations/core/browser/affiliation_service_impl.cc.yaml).
+-AffiliationServiceImplTest.*
+-All/WellKnownChangePasswordStateTest.FetchCallbackStoresPatternedChangePasswordUrlOverride/*
+
+# #ranker-fetch-stubbed
+# These tests fail because RankerURLFetcher::Request no longer performs a
+# real network fetch; it synchronously returns false and never invokes its
+# callback, see
+# brave/chromium_src/components/assist_ranker/ranker_url_fetcher.cc. This
+# also covers our own RankerModelLoaderImplTest.LoadRemoteRankerNoFetch in
+# brave/components/assist_ranker/ranker_model_loader_impl_unittest.cc, which
+# shares the fixture name with the upstream tests below.
+-RankerModelLoaderImplTest.*
+
+# #affiliation-fetch-stubbed
+# `HashAffiliationFetcher::StartRequest` is stubbed off in Brave (see
+# chromium_src/components/affiliations/core/browser/hash_affiliation_fetcher.cc),
+# so none of this fixture's tests exercise real behavior any more. Covered
+# instead by DisabledHashAffiliationFetcherTest in
+# chromium_src/components/affiliations/core/browser/hash_affiliation_fetcher_unittest.cc.
+# These AffiliationFetcherManagerTest cases exercise the same stubbed
+# `HashAffiliationFetcher::StartRequest` indirectly via
+# AffiliationFetcherManager::Fetch, so they no longer see a real network
+# request or real response data.
+-AffiliationFetcherManagerTest.CompletionClosureInvokedOnFetchCompletion
+-AffiliationFetcherManagerTest.CompletionClosureInvokedOnMultipleFetchCompletions
+-AffiliationFetcherManagerTest.DelegateInvokedOnAllPossibleResponses
+-AffiliationFetcherManagerTest.DelegateInvokedOnFetchSuccess
+-AffiliationFetcherManagerTest.MultipleFetchCallsCreateMultipleFetchers
+-AffiliationFetcherManagerTest.OneFetchCallCreatesOneFetcher
+-HashAffiliationFetcherTest.*
+
+# #brave-sync-endpoint
 # This test fails because we use a different sync server endpoint.
 -HistoryNoticeUtilsTest.WebHistoryStates
 
+# #bookmarks-default-folder
 # These tests fail because we default to saving bookmarks in the "Bookmarks"
 # folder, not in "Other bookmarks"
 -BookmarkModelTest.ParentForNewNodesWithEmptyModel
@@ -30,14 +75,17 @@
 -BookmarkUtilsTest.GetMostRecentlyModifiedUserFolders_LocalFolderModifiedBeforeAccountFoldersAdded
 -BookmarkUtilsTest.GetParentForNewNodes_ClientOverride
 
+# #amount-extraction-disabled
 # This test fails because we disable Amount Extraction Heuristic Regexes and
 # disalow component installation.
 -AmountExtractionHeuristicRegexesInstallerPolicyTest.ComponentRegistered
 
+# #brave-search-provider-sequence
 # This test crashes due to sequence check in BraveSearchProvider::DoHistoryQuery
 # https://github.com/brave/brave-browser/issues/47218
 -OmniboxTextUtilTest.AdjustTextForCopy
 
+# #starter-pack-engines
 # The following tests use Chromium's list of "starter pack engines", which
 # includes entries not supported by Brave (i.e. "@gemini" and "@aimode").
 -AutocompleteControllerTest.ContextualSearchActionAttachedPageKeywordMode
@@ -46,8 +94,10 @@
 -AutocompleteControllerTest.ShouldRunProvider_StarterPack
 -FeaturedSearchProviderTest.*
 
+# #optimization-guide-remote
 # These tests fail because we stub out
-# optimization_guide::IsUserPermittedToFetchRemoteOptimizationGuide and
+# optimization_guide::IsUserPermittedToFetchRemoteOptimizationGuide,
+# optimization_guide::ShouldSkipGoogleApiKeyConfigurationCheck and
 # optimization_guide::features::IsModelDownloadingEnabled
 -All/OnDeviceModelServiceControllerBackgroundDownloadTest.Run/ConfigNotAvailableIfBackgroundDownloadEnabledAndAssetPending
 -HintsManagerFetchingTest.*
@@ -55,28 +105,62 @@
 -ModelBrokerClientTest.*
 -OnDeviceAssetManagerTest.*
 -OptimizationGuidePermissionsUtilTest.IsUserPermittedToFetchHintsDefaultUserAnonymousDataCollectionEnabled
+-OptimizationGuidePermissionsUtilTest.IsUserPermittedToFetchHintsRequiresGoogleChromeApiKey
 -PDPMetricsTest.TestFalseOptGuideResponseIsRecorded
 -PDPMetricsTest.TestPDPIsRecorded
 -PredictionManagerTest.*
+-PredictionModelDownloadManagerTest.ShouldFetchModelsRequiresGoogleChromeApiKey
 
+# #optimization-guide-model-config
+# These tests enable kPredictionModelComponentDelivery and expect a component
+# config, but we make optimization_guide::GetPredictionModelComponentConfig
+# always return std::nullopt (see
+# brave/rewrite/components/optimization_guide/core/delivery/prediction_mod
+# el_component_configs.cc.yaml).
+-PredictionModelComponentConfigsTest.*
+-PredictionModelComponentInstallerTest.*
+-PredictionModelComponentUpdateListenerTest.*
+
+# #shopping-list-disabled
 # These tests fail because we disable commerce::kShoppingList
--All/ShoppingServiceTest.TestShoppingList*/*
+-ShoppingServiceTest.TestShoppingListEligible_CountryAndLocale_RegionLaunched
 
+# #brave-sync-auth-account
 # These tests fail because we override SyncAuthManager::DetermineAccountToUse.
+-All/SyncServiceImplTrustedVaultIneligiblePassphraseTest.*
 -SyncServiceImplStartupWithDetermineAccountTypeTest.StartupWithConsumerAccount
 -SyncServiceImplStartupWithDetermineAccountTypeTest.StartupWithManagedAccount
+-SyncServiceImplTrustedVaultEnrollmentTest.*
 
+# #brave-sync-auth-managed-status
+# These tests fail because we force a resolved (non-managed) consumer status in
+# SyncAuthManager::ActiveAccount::StartDeterminingAccountType, skipping
+# AccountManagedStatusFinder, since Brave Sync uses a fake account with no
+# refresh token. See brave/rewrite/components/sync/service/sync_auth_manager.cc.yaml.
+-SyncAuthManagerTest.AccountChangeWhileDeterminingAccountType
+-SyncAuthManagerTest.DeterminesAccountTypeAsynchronously
+-SyncAuthManagerTest.DeterminesAccountTypeSynchronously
+
+# #brave-search-engine-keywords
 # This test fails because we use different search engine keywords.
 -SearchEngineChoiceEligibilityTest.ChoiceScreenConditions_SkipFor3p_Waffle
 
+# #default-search-not-google-jp
+# These tests assume Google is the default search engine for the JP test
+# fixture, but Brave overrides the per-country default DSE (see
+# regional_capabilities_utils.cc's JP entry in the default-engine map and
+# template_url_prepopulate_data_resolver.cc's GetPrepopulatedFallbackSearch
+# override), so JP resolves to a Yahoo JP engine instead. That engine also
+# carries our own prepopulate_id, not upstream's yahoo_jp/yahoo_jp_next id, so
+# it can't classify as kLegacy/kNew and always records kUnknown.
+-SearchEngineSettingsDataProviderSplitRegionTest.RecordsEngineStateForEachSplitEngine
+-SearchEngineSplitTemplateURLServiceSplitRegionTest.SearchEngineSplitProfileLoadMetrics_SplitRegion
+
+# #passwords-syncable
 # These tests fail because upstream doesn't expect passwords to be syncable
--SyncPrefsMigrationTest.DoNotMigratePasswordsToPerAccountPrefIfLastGaiaIdMissing
--SyncPrefsMigrationTest.DoNotMigratePasswordsToPerAccountPrefIfPasswordsEnabled
--SyncPrefsMigrationTest.DoNotMigratePasswordsToPerAccountPrefIfSyncEverythingEnabled
 -SyncPrefsMigrationTest.GlobalToAccount_CustomPassphrase
 -SyncPrefsMigrationTest.GlobalToAccount_CustomState
 -SyncPrefsMigrationTest.GlobalToAccount_DefaultState
--SyncPrefsMigrationTest.MigratePasswordsToPerAccountPrefRunsOnce
 -SyncPrefsTest.DefaultSelectedTypesForAccountInTransportMode_SyncToSigninDisabled
 -SyncPrefsTest.DefaultSelectedTypesForAccountInTransportMode_SyncToSigninEnabled
 -SyncPrefsTest.SelectedTypesKeepEverythingSynced
@@ -89,33 +173,46 @@
 -SyncUserSettingsImplTest.PreferredTypesSyncEverything
 -SyncUserSettingsImplTest.SetSelectedTypeInFullSyncMode
 
+# #bookmarks-transport-mode-off
 # These tests fail because we disable
 # switches::kSyncEnableBookmarksInTransportMode
 -InitialAccountBookmarkDeduplicatorTest.*
 -SyncPrefsTest.BookmarksEnabledWithExplicitBrowserPref
 
+# #image-service-no-consent
 # These tests fail because we patch ImageServiceConsentHelper::GetConsentStatus
 # to return false always
 -ImageServiceConsentHelperTest.*
 -ImageServiceImplTest.*
 
+# #no-primary-account-consent
 # These tests fail because IdentityManager's primary account has no kSignin
 # consent level
+-AccountPreviewDataServiceTest.*
 -AccountUtilsTest.*
+-ContextualSearchSessionHandleTest.StartTabContextUploadFlow_RecordsAccountMatchesHistogram_Match
+-ContextualSearchSessionHandleTest.StartTabContextUploadFlow_RecordsAccountMatchesHistogram_NoUrlUsesAuthUserIndex
 -ContextualTasksServiceImplTest.CreateTaskFromUrl_MatchesPrimaryAccount
+-IdentityUtilsTest.GetOrderedAccountsForDisplayCookieOrderOnDesktop
+-LensIdentityDelegationHelperTest.FetchIdentityDelegationHeaders_*
 -WebSigninTrackerTest.FreshCookiesWithSigninAccountShouldTriggerSuccessResult
+-WebSigninTrackerTest.KnownResultShouldNotBeTriggeredBeforeStart
 
+# #no-permission-ukm
 # These tests fail because we do not record permissions UKM, see
 # brave/chromium_src/components/permissions/permission_uma_util.cc
 # GetUkmSourceId override.
+-Accuracies/PermissionRequestManagerApproximateGeolocationTest.ReportAccuracyInUma*
 -PermissionsDelegationUmaUtilTest.PermissionAiRelevanceModelUkmTest
 
+# #no-temporary-grants
 # This test fails because we override GetTypesWithTemporaryGrantsInHcsm to
 # return an empty vector.
 -All/PEPCInitiatedPermissionRequestTestWithAutolocate.PEPCRequestHeuristicallyGrantedGeolocation/0
 -ContentSettingsPrefProviderTest.EphemeralGrantClearsPersistentGrant
 -ContentSettingsPrefProviderTest.EphemeralGrantSetsBlockedToAsk
 
+# #popular-sites-disabled
 # These tests fail because we disable popular site suggestions functionality
 -MostVisitedSitesTest.CustomLinksCappedAtTenWhenRedesignDisabled
 -MostVisitedSitesTest.ShouldDeduplicatePopularSitesWithMostVisitedIffHostAndTitleMatches
@@ -124,19 +221,37 @@
 -MostVisitedSitesWithEnterpriseShortcutsTest.ShouldMixEnterpriseAndCustomShortcuts
 -MostVisitedSitesWithEnterpriseShortcutsTest.ShouldMixEnterpriseShortcutsAndTopSites
 
-# These tests fail because we do not record permissions UKM, see
-# brave/chromium_src/components/permissions/permission_uma_util.cc
-# GetUkmSourceId override.
--Accuracies/PermissionRequestManagerApproximateGeolocationTest.ReportAccuracyInUma*
-
+# #wallet-http-client-override
 # These tests fail because we override WalletHttpClientImpl.
 -WalletHttpClientImplTest.*
 
-# This tests fails because we disable safe browsing enhanced protection and
+# #safe-browsing-enhanced-disabled
+# These tests fail because we disable safe browsing enhanced protection and
 # patch safe_browsing::IsEnhancedProtectionEnabled to return false
+-All/ClientSideDetectionServiceBaseLimitTest.AtPhishingReportLimitESB/*
+-All/ClientSideDetectionServiceBaseLimitTest.GetNumReportTestESB/*
+-All/ClientSideDetectionServiceBaseOnlyESBTest.TestReceivingImageClassifierUpdatesAfterResubscription/*
+-All/ClientSideDetectionServiceOnlyESBTest.TestReceivingImageClassifierUpdatesAfterResubscription/*
+-All/RealTimeUrlLookupServiceStartFillingRequestProtoTest.StartFillingRequestProto/*
+-ClientSideDetectionHostBaseTest.*
+-ClientSideDetectionHostBaseVisualClassificationTest.BrowserSideImageEmbeddingEmptyResultRecordsFailed
+-ClientSideDetectionHostBaseVisualClassificationTest.BrowserSideImageEmbeddingRecaptureFailureStillSendsPing
+-ClientSideDetectionHostBaseVisualClassificationTest.BrowserSideImageEmbeddingRecapturesWithoutRetainedImage
+-ClientSideDetectionHostBaseVisualClassificationTest.BrowserSideImageEmbeddingUsesRetainedImage
+-ClientSideDetectionHostBaseVisualClassificationTest.BrowserSideImageEmbeddingWithoutScorerSkipsRecapture
+-ClientSideDetectionHostBaseVisualClassificationTest.CancelPendingRequestsDuringRecaptureDropsEmbedding
+-ClientSideDetectionHostBaseVisualClassificationTest.EnhancedProtectionUpgradesTriggerModelsToImageEmbeddingMatch
+-ClientSideDetectionHostBaseVisualClassificationTest.ScorerChangeDuringRecaptureDropsEmbedding
+-ClientSideDetectionServiceBaseScorerTest.ImageEmbeddingModelGatedOnEnhancedProtection
+-ClientSideDetectionServiceBaseTest.TestReceivingImageEmbedderUpdatesAfterResubscription
 -GetUserPopulationTest.PopulatesPopulation_WithoutSBERDeprecation
+-RealTimeUrlLookupServiceTest.DnsResolutionFails
+-RealTimeUrlLookupServiceTest.DnsResolutionSkipped
+-RealTimeUrlLookupServiceTest.DnsResolutionTimesOut
 -RealTimeUrlLookupServiceTest.TestCanSendRTSampleRequest_FeatureEnabled
 -RealTimeUrlLookupServiceTest.TestFillLlamaForcedTriggerCapability
+-SafeBrowsingPrefsTest.ExplicitPermanentNoProtectionOptOut
+-SafeBrowsingPrefsTest.TemporaryNoProtectionStateTracking
 -SuspiciousSiteTriggerTest.MonitorMode_SuspiciousHitDuringLoad
 -TriggerManagerTest.AdSamplerTrigger
 -TriggerManagerTest.CollectionWhenSBERDisabledByPolicy_WithSBERDeprecation
@@ -148,34 +263,51 @@
 -TriggerManagerTest.UserOptsInToESB_DataCollected_ReportSent
 -TriggerManagerTest.UserOptsOutOfSBER_DataCollected_ReportSent_WithSBERDeprecation
 
+# #brave-branding
 # These tests fail because the text contains "Google" instead of "Brave" (the
 # string is hard-coded into the test)
+# This test fails because its message is hardcoded to look for "Google Search"
+# instead of "Brave Search"
+-AiModeButtonServiceTest.ConfigWithGoogleDse
 -BnplUtilTest.GetBnplUiFooterTextForAi_AiTerms*
 
+# #aim-disabled
 # These tests fail because we disable kAimEnabled.
 -AimEligibilityServiceTest.*
 
-# This test fails because we have a different set of regional search engines.
+# #brave-search-engines
+# These tests fail because we have a different set of regional search engines.
 -RegionalCapabilitiesUtilsTest.GetPrepopulatedEngines
+-RegionalCapabilitiesUtilsTest.GetPrepopulatedEnginesInRegionalLists
+-TemplateURLPrepopulateDataTest.GetAllPrepopulatedEngines_ExcludesEnginesNotInRegionalLists
 
-# This test fails because it uses raw
+# #prepopulate-version-bump
+# These tests fail because they use raw
 # TemplateURLPrepopulateData::kCurrentDataVersion to compare with the version
 # that is overridden to add Brave's version bump.
+-TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/DbMoreRecentWithEngineMigrationDowngrade
+-TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/EngineMigrationRollbackWithShadowVariantsUpgrade
+-TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/UpToDateMetadataWithBothMigrations
 -TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/UpToDateMetadataWithEngineMigration
+-TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/UpToDateMetadataWithShadowVariants
+-TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/UpgradeToBoth
+-TemplateURLServiceUtilLoadTest.GetSearchProvidersUsingLoadedEngines_MigrationRollback
 
-# These tests fail because we disable kAimEnabled.
--AimEligibilityServiceTest.*
-
+# #default-search-not-google
 # These tests fail because the default search engine is Brave instead of Google.
 -DefaultSearchManagerTest.DefaultSearchOverridesIgnoredWhenFlagEnabled
+-SearchEngineSettingsDataProviderNonSplitRegionTest.GetAllPrepopulatedSearchEngines_CuratesTheCatalog
 
+# #actor-safety-lists-disabled
 # This test fails because we disable Actor Safety Lists component.
 -ActorSafetyListsComponentInstallerPolicyTest.ComponentRegistered
 
+# #no-search-source-param
 # This test verifies that {google:searchSource} expands to source=chrome.ob /
 # source=chrome.rb, but Brave suppresses that Chrome-specific attribution.
 -TemplateURLTest.URLRefTestSearchSource
 
+# #history-age-threshold
 # These tests assume the upstream 3-day significance/autocomplete age threshold
 # (kLowQualityMatchAgeLimitInDays). Brave raises that threshold to one year in
 # chromium_src/components/history/core/browser/url_database.cc when
@@ -186,6 +318,96 @@
 -InMemoryURLIndexTest.TitleSearch
 -URLDatabaseTest.EnumeratorForSignificant
 
+# #personal-context-disabled
+# These fail because we disable kPersonalContext feature, which prevents
+# PersonalContextService from being created and ContextHubService which depends
+# on PersonalContextService.
+-PersonalContextFetcherTest.*
+
+# #unregistered-brave-pref
+# This test fails because brave.omnibox.history_suggestions_enabled is not
+# registered.
+-SearchboxUtilsTest.CanPasteAndGo
+-SearchboxUtilsTest.ClassifyStringSearchQuery
+-SearchboxUtilsTest.ClassifyStringUrl
+
+# #brave-cup-key
+# These tests fail because we use our own hardcoded CUP signing key (see
+# chromium_src/components/update_client/request_sender.cc), bypassing upstream's
+# ECDSA/ML-DSA-44 (PQC) key-selection logic entirely, so this assertion of
+# upstream key selection never holds in our builds.
+-All/RequestSenderTest.CupKeySelection/*
+
+# #prerender2-disabled
+# Brave ships blink::features::kPrerender2 disabled.
+-ContentAutofillDriverTest_Prerender.BadMessageIfPrerendering
+-ContentAutofillDriverTest_Prerender.ObserveFieldVisibilityDisconnectsIfInactive
+-ContentPasswordManagerDriverFactoryPageActivationTest.PrerenderedPageActivationDoesNotResetDriver
+-PageLoadTrackerTest.PrerenderActivationInBackgroundTab
+-RecordReplayDriverFactoryTest.GetActiveDrivers
+
+# #skills-default-override
+# This test asserts features::kSkillsEnabled's upstream default which we
+# override.
+-SkillsFeaturesTest.IsSkillsEnabled_Default_PrefOn
+
+# #refresh-tokens-not-loaded
+# These tests fail because of the following CHECK in identity_test_utils.cc:
+# identity_manager->AreRefreshTokensLoaded()
+-AccountPreviewDataServiceTest.GetPreferredAccountForPromo
+-AccountPreviewDataServiceTest.GetPreferredAccountForPromoRespectsDefaultAccountOrderCookieJar
+-AccountPreviewDataServiceTest.GetPreferredAccountForPromoRespectsUsernamePatternPolicy
+-AccountPreviewDataServiceTest.RateLimitOn429PeriodicRefresh
+-AccountPreviewDataServiceTest.RemainingAccountsAllCachedDoesNotCrashAndRecomputes
+-IdentityUtilsTest.GetOrderedAccountsForDisplayCookieOrderOnDesktop
+
+# #email-verification-disabled
+# This test fails because we disable kEmailVerificationProtocol feature.
+-EmailVerifierDelegateTestBase.ThirdPartyOriginTrialEnabled
+
+# #no-client-data-header
+# These tests fail because we override VariationsIdsProvider's method
+# GetClientDataHeaders to return nullptr, so the X-Client-Data header the tests
+# expect to find is never added.
+-ContextualSearchDelegateImplTest.DiscourseContextHeaderRemovedOnCrossOriginRedirect_GoogleDSE
+-LogoServiceImplTest.IncludesVariationsHeaderWhenDSEIsGoogle
+
+# #extended-locales
+# brave/build/config/locales.gni re-enables desktop UI support for az, bs, ka,
+# kk, km, lo, mk, mn, my, si, sq, uz (upstream's `extended_locales` excludes
+# them from desktop). Upstream never exercises these locales in this test on
+# desktop as a result. But third_party/icu/filters/common.json (unmodified by
+# us) still strips full calendar/date data for exactly these locales to
+# save binary size, since upstream assumes desktop never needs it. So ICU falls
+# back to the root pattern ("M12 7") for these 12 locales only.
+-DateInfo.GetIcuDate_LocalizedPattern_AllPlatformLocales
+
+# #device-info-no-reupload
+# This test fails because we patch DeviceInfoSyncBridge::ApplyIncrementalSyncChanges
+# (patches/components-sync_device_info-device_info_sync_bridge.cc.patch) to not
+# re-upload the local device info after its tombstone arrives, so the expected
+# Put() never happens. Replaced by
+# DeviceInfoSyncBridgeTest.BraveShouldReuploadAfterLocalDeviceInfoTombstone in
+# chromium_src/components/sync_device_info/device_info_sync_bridge_unittest.cc.
+# Chromium does not disable it; is_upstream_flake.py returned no data for it on
+# refs/branch-heads/8154_18 (no_data on every variant), so not an upstream flake.
+-DeviceInfoSyncBridgeTest.ShouldReuploadOnceAfterLocalDeviceInfoTombstone
+
+# #empty-cookie-jar-accounts
+# These tests fail because we override IdentityManager::GetAccountsInCookieJar
+# to return an empty list, so GetOrderedAccountsForDisplay(), which orders the
+# cookie jar's accounts, returns none.
+-AccountPreviewOrderedAccountsTest.*
+
+# #soda-brave-only-locales
+# These tests pin how upstream resolves "fr-CA", which has no SODA language
+# config upstream. We add fr-CA and other on-device speech locales with their
+# own language codes, so it resolves to its own code, not none or fr-FR (see
+# chromium_src/components/soda/constants.cc).
+-SodaLanguageResolutionTest.GetLanguageCode
+-SodaLanguageResolutionTest.MatchingLanguageSubtag
+
+# #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -AccountInvestigatorTest.*
 -AccountReconcilorDiceTest.*
@@ -197,6 +419,7 @@
 -AggregatableTriggerConfigTest.Create
 -AggregatableTriggerConfigTest.ParseTriggerContextId
 -AggregatableTriggerConfigTest.Serialize
+-All/OhttpKeyServiceEsbTest.GetOhttpKey_EnhancedProtectionWithoutBackgroundLookups/0
 -All/PasswordFormManagerTest.Autofill/*
 -All/PrivacySandboxAttestationsTest.*
 -All/WellKnownChangePasswordStateTest.PrefetchCallbackTriggersOnProcessingFinished/*
@@ -215,7 +438,6 @@
 -ContentAutofillDriverTest.ExtractLabeledTextNodeValue_DoesNotTriggerOnInactiveFrame
 -ContentAutofillDriverTest_PrerenderBadMessage.BadMessageIfPrerendering
 -ContentSettingsRegistryTest.Inheritance
--CookieSettingsBaseTest.CookieAccessNotAllowedWithNoncePartitionKey
 -CookieSettingsTest.CookiesBlockSingle
 -CookieSettingsTest.CookiesExplicitSessionOnly
 -CookieSettingsTestP.CookiesBlockThirdParty/GrantSource_0
@@ -238,7 +460,7 @@
 -FeedbackUploaderDispatchTest.VariationHeaders
 -FeedbackUploaderDispatchTest.VariationHeadersForProductID
 -GetUserPopulationTest.PopulatesPopulation
--HashRealTimeUtilsTest.TestDetermineHashRealTimeSelection
+-HashRealTimeUtilsTest.TestDetermineHashRealTimeSelectionAndAreOhttpKeyFetchesEnabled
 -HistoryClustersServiceKeywordTest.*
 -HistoryURLProviderTest.DoesNotInlinePunycodeMatches
 -IdentityManagerBuilderTest.BuildIdentityManagerInitParameters
@@ -247,7 +469,6 @@
 -LocationBarModelUtilTest.GetSecurityVectorIconWithSecureLevel
 -MirrorTableMultilogin/AccountReconcilorTestMirrorMultilogin.TableRowTest/*
 -OhttpKeyServiceTest.AsyncFetch_PrefChanges_BackgroundHprtDisabled
--OhttpKeyServiceTest.GetOhttpKey_BackgroundLookupsForbidden
 -OnDeviceModelAdaptationLoaderTest.*
 -OnDeviceModelComponentTest.*
 -OnDeviceModelServiceControllerTest.*
@@ -273,7 +494,6 @@
 -PrimaryAccountManagerTest.*
 -PrimaryAccountMutatorTest.RevokeSyncConsent
 -PrivacySandboxSettingsSharedStorageDebugTest.NoEnrollments
--RankerModelLoaderImplTest.*
 -RealTimePolicyEngineTest.TestCanPerformFullURLLookupWithToken_ClientControlledWithEnhancedProtection
 -RealTimePolicyEngineTest.TestCanPerformFullURLLookup_EnhancedProtection
 -RealTimePolicyEngineTest.TestCanPerformFullURLLookup_RTLookupForEpEnabled_WithTokenDisabled
@@ -317,6 +537,8 @@
 -TemplateURLPrepopulateDataTest.ClearProvidersFromPrefs
 -TemplateURLPrepopulateDataTest.EntriesPerCountryConsistency
 -TemplateURLPrepopulateDataTest.FindGoogleAsFallback
+-TemplateURLPrepopulateDataTest.GetAllPrepopulatedEngines_RegionalPriority
+-TemplateURLPrepopulateDataTest.GetAllPrepopulatedEngines_SkipsMigratingTargets
 -TemplateURLPrepopulateDataTest.GetPrepopulatedEngineFromFullList
 -TemplateURLPrepopulateDataTest.NumberOfEntriesPerCountryConsistency
 -TemplateURLPrepopulateDataTest.ProvidersFromPrepopulated
@@ -326,6 +548,7 @@
 -TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/DbOlder
 -TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/DifferentCountry
 -TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/DifferentCountryWithEngineMigrationDowngrade
+-TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/ShadowVariantsRollback
 -TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/UpToDateMetadata
 -TemplateURLPrepopulateDataUpdateRequirementsTest.ComputeDatabaseUpdateRequirements/UpToDateMetadataWithEngineMigrationDowngrade
 -TemplateURLServiceUtilLoadTest.GetSearchProvidersUsingLoadedEngines_InEea

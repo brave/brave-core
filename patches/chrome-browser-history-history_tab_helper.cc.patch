@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/history/history_tab_helper.cc b/chrome/browser/history/history_tab_helper.cc
+index ecd3a731279152aa5740a3b505976f4d78d8cd33..63af59dd2c942a55b12aeb491dcd9f666d3307aa 100644
+--- a/chrome/browser/history/history_tab_helper.cc
++++ b/chrome/browser/history/history_tab_helper.cc
+@@ -676,6 +676,9 @@ void HistoryTabHelper::TitleWasSet(NavigationEntry* entry) {
+ }
+ 
+ history::HistoryService* HistoryTabHelper::GetHistoryService() {
++  if (BraveTabRequestedOffTheRecord(web_contents())) {
++    return nullptr;
++  }
+   Profile* profile =
+       Profile::FromBrowserContext(web_contents()->GetBrowserContext());
+   if (profile->IsOffTheRecord()) {

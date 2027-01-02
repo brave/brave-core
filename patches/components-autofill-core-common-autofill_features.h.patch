@@ -1,0 +1,37 @@
+diff --git a/components/autofill/core/common/autofill_features.h b/components/autofill/core/common/autofill_features.h
+index ba830b81ff1f22ef6e18c608b5cd0e9006cb511d..36d57f65094bdf14dda01d15ccee02062a5df395 100644
+--- a/components/autofill/core/common/autofill_features.h
++++ b/components/autofill/core/common/autofill_features.h
+@@ -108,7 +108,7 @@ COMPONENT_EXPORT(AUTOFILL)
+ BASE_DECLARE_FEATURE_PARAM(std::string,
+                            kAutofillAiSavePromptSurveyDeclinedTriggerId);
+ COMPONENT_EXPORT(AUTOFILL)
+-DECLARE_FEATURE_WITH_MOBILE_COUNTRY_RESTRICTION(kAutofillAiServerModel);
++BASE_DECLARE_FEATURE(kAutofillAiServerModel);
+ COMPONENT_EXPORT(AUTOFILL)
+ BASE_DECLARE_FEATURE_PARAM(base::TimeDelta, kAutofillAiServerModelCacheAge);
+ COMPONENT_EXPORT(AUTOFILL)
+@@ -166,11 +166,11 @@ COMPONENT_EXPORT(AUTOFILL)
+ DECLARE_FEATURE_WITH_MOBILE_COUNTRY_RESTRICTION(
+     kAutofillAiWalletVehicleRegistration);
+ COMPONENT_EXPORT(AUTOFILL)
+-DECLARE_FEATURE_WITH_MOBILE_COUNTRY_RESTRICTION(kAutofillAiWithDataSchema);
++BASE_DECLARE_FEATURE(kAutofillAiWithDataSchema);
+ COMPONENT_EXPORT(AUTOFILL)
+ BASE_DECLARE_FEATURE(kAutofillAllowFillingModifiedInitialValues);
+ COMPONENT_EXPORT(AUTOFILL)
+-BASE_DECLARE_FEATURE_WITH_COUNTRY_RESTRICTIONS(kAutofillAmbientAutofill);
++BASE_DECLARE_FEATURE(kAutofillAmbientAutofill);
+ COMPONENT_EXPORT(AUTOFILL)
+ BASE_DECLARE_FEATURE_PARAM(std::string,
+                            kAutofillAmbientAutofillSupportedEntityTypes);
+@@ -187,8 +187,7 @@ BASE_DECLARE_FEATURE_WITH_COUNTRY_RESTRICTIONS(
+ COMPONENT_EXPORT(AUTOFILL)
+ BASE_DECLARE_FEATURE(kAutofillAmbientAutofillSpiiCache);
+ COMPONENT_EXPORT(AUTOFILL)
+-BASE_DECLARE_FEATURE_WITH_COUNTRY_RESTRICTIONS(
+-    kAutofillAmbientAutofillSuppression);
++BASE_DECLARE_FEATURE(kAutofillAmbientAutofillSuppression);
+ 
+ COMPONENT_EXPORT(AUTOFILL)
+ BASE_DECLARE_FEATURE(kAutofillAndroidDesktopKeyboardAccessoryRevamp);

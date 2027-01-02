@@ -12,6 +12,9 @@
   <message name="IDS_SETTINGS_EMAIL_ALIASES_LABEL" desc="The label for the email aliases" formatter_data="webui=EmailAliases">
     Email Aliases
   </message>
+  <message name="IDS_SETTINGS_EMAIL_ALIASES_AUTOFILL_SUGGESTION_LABEL" desc="The label for the email aliases autofill suggestion toggle" formatter_data="webui=EmailAliases">
+    Show "New Alias" hint on email fields
+  </message>
   <message name="IDS_SETTINGS_EMAIL_ALIASES_COPIED_TO_CLIPBOARD" desc="The label for the copied to clipboard" formatter_data="webui=EmailAliases">
     Copied to clipboard
   </message>
@@ -28,7 +31,7 @@
     Delete
   </message>
   <message name="IDS_SETTINGS_EMAIL_ALIASES_CREATE_DESCRIPTION" desc="The description for the create email alias" formatter_data="webui=EmailAliases">
-    Create up to 5 free email aliases to protect your real email address.
+    Create up to <ph name="MAX_ALIASES">$1<ex>5</ex></ph> free email aliases to protect your real email address.
   </message>
   <message name="IDS_SETTINGS_EMAIL_ALIASES_LIST_TITLE" desc="The title for the email alias list" formatter_data="webui=EmailAliases">
     Your Email aliases
@@ -187,7 +190,7 @@
     youremail@example.com
   </message>
   <message name="IDS_EMAIL_ALIASES_PROMO_LEFT_ILLUSTRATION_WINDOW_BRAND" desc="Brand name for the left illustration in the email aliases promo dialog" formatter_data="webui=EmailAliases" translateable="false">
-    Walmart.com
+    Everyday Mart
   </message>
   <message name="IDS_EMAIL_ALIASES_PROMO_LEFT_ILLUSTRATION_WINDOW_EMAIL_PLACEHOLDER" desc="Placeholder for the left illustration in the email aliases promo dialog" formatter_data="webui=EmailAliases" translateable="false">
     lion.paw.

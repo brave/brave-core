@@ -98,23 +98,22 @@ test('AssistantResponse should include expandable sources', async () => {
       <AssistantResponse
         events={testEntry.events!}
         isEntryInteractivityAllowed={false}
-        isLeoModel={true}
         isEntryInProgress={false}
         allowedLinks={[]}
       />
     </MockContext>,
   )
-  // There should be the first 4 source buttons + 1 expand button
-  let buttons = screen.getAllByRole('button')
-  expect(buttons).toHaveLength(5)
+  // There should be the first 4 source links + 1 expand button
+  expect(screen.getAllByRole('link')).toHaveLength(4)
+  expect(screen.getAllByRole('button')).toHaveLength(1)
   // The expand button should be visible
   const expandButton = document.querySelector<HTMLButtonElement>(
     'button[name="expand"]',
   )!
   await userEvent.click(expandButton)
-  // There should be all 8 source buttons (expand button removed)
-  buttons = screen.getAllByRole('button')
-  expect(buttons).toHaveLength(8)
+  // There should be all 8 source links (expand button removed)
+  expect(screen.getAllByRole('link')).toHaveLength(8)
+  expect(screen.queryAllByRole('button')).toHaveLength(0)
 })
 
 test('AssistantResponse should render memory tool events inline', async () => {
@@ -136,7 +135,6 @@ test('AssistantResponse should render memory tool events inline', async () => {
       <AssistantResponse
         events={events}
         isEntryInteractivityAllowed={false}
-        isLeoModel={true}
         isEntryInProgress={false}
         allowedLinks={[]}
       />
@@ -177,7 +175,6 @@ test(
         <AssistantResponse
           events={events}
           isEntryInteractivityAllowed={false}
-          isLeoModel={true}
           isEntryInProgress={false}
           allowedLinks={[]}
         />
@@ -209,7 +206,6 @@ test('AssistantResponse should not render iframe when richResults is null or emp
       <AssistantResponse
         events={events}
         isEntryInteractivityAllowed={false}
-        isLeoModel={true}
         isEntryInProgress={false}
         allowedLinks={[]}
       />
@@ -252,7 +248,6 @@ test('AssistantResponse should render iframe when richResults has data', () => {
       <AssistantResponse
         events={events}
         isEntryInteractivityAllowed={false}
-        isLeoModel={true}
         isEntryInProgress={false}
         allowedLinks={[]}
       />
@@ -298,7 +293,6 @@ test('AssistantResponse should aggregate sources from multiple events', async ()
       <AssistantResponse
         events={events}
         isEntryInteractivityAllowed={false}
-        isLeoModel={true}
         isEntryInProgress={false}
         allowedLinks={[]}
       />
@@ -306,8 +300,7 @@ test('AssistantResponse should aggregate sources from multiple events', async ()
   )
 
   // All 4 sources from both events should be rendered
-  const buttons = screen.getAllByRole('button')
-  expect(buttons).toHaveLength(4)
+  expect(screen.getAllByRole('link')).toHaveLength(4)
 })
 
 test('AssistantResponse renders a search summary for a web search tool use event', () => {
@@ -326,7 +319,6 @@ test('AssistantResponse renders a search summary for a web search tool use event
       <AssistantResponse
         events={events}
         isEntryInteractivityAllowed={false}
-        isLeoModel={true}
         isEntryInProgress={false}
         allowedLinks={[]}
       />

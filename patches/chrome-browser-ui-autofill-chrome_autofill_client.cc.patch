@@ -1,0 +1,17 @@
+diff --git a/chrome/browser/ui/autofill/chrome_autofill_client.cc b/chrome/browser/ui/autofill/chrome_autofill_client.cc
+index 94e1bfb832ea60cb779029a4a1c17f519a607114..e0961e7267cfa6188f73a2a31c7e12290b3f5248 100644
+--- a/chrome/browser/ui/autofill/chrome_autofill_client.cc
++++ b/chrome/browser/ui/autofill/chrome_autofill_client.cc
+@@ -313,6 +313,12 @@ void ShowEmailVerificationSettings(
+ // static
+ void ChromeAutofillClient::CreateForWebContents(
+     content::WebContents* web_contents) {
++  if (!FromWebContents(web_contents)) {
++    web_contents->SetUserData(
++        UserDataKey(),
++        base::WrapUnique(new BraveChromeAutofillClient(web_contents)));
++  }
++  return;
+   CHECK(web_contents, base::NotFatalUntil::M162);
+   if (!FromWebContents(web_contents)) {
+     web_contents->SetUserData(

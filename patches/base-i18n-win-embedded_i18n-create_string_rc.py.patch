@@ -1,0 +1,28 @@
+diff --git a/base/i18n/win/embedded_i18n/create_string_rc.py b/base/i18n/win/embedded_i18n/create_string_rc.py
+index a9a8bbef3f7dd4ffca0ad19eb1feeb21bbc542e9..39af729ba09b28ac9a853e7c6c0543da84859b15 100755
+--- a/base/i18n/win/embedded_i18n/create_string_rc.py
++++ b/base/i18n/win/embedded_i18n/create_string_rc.py
+@@ -436,7 +436,13 @@ Extra input files:
+     # Read the source (en-US) string from the .grd file.
+     grd_handler = GrdHandler(self.string_id_set)
+     sax_parser.setContentHandler(grd_handler)
+-    sax_parser.parse(grd_file)
++    # A base name is calculated from grd_file so that's why we don't
++    # just change that from chrome/installer/util/BUILD.gn
++    if "chromium_strings" in grd_file:
++      sax_parser.parse("../../chrome/app/brave_strings.grd")
++    else:
++      sax_parser.parse(grd_file)
++
+     source_strings = grd_handler.messages
+ 
+     grd_file_path = os.path.dirname(grd_file)
+@@ -707,7 +713,7 @@ def main():
+     valid_brands = [
+       b for b in next(iter(mode_specific_strings.values())).keys()
+     ]
+-    if brand not in valid_brands:
++    if brand not in valid_brands and False:
+       parser.error(
+         'A brand was specified (' + brand + ') but it is not '
+         'a valid brand [' + ', '.join(valid_brands) + '].'

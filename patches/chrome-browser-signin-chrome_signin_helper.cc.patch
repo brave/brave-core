@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/signin/chrome_signin_helper.cc b/chrome/browser/signin/chrome_signin_helper.cc
-index ed27bdcbd93ac7f68d99cc23e56ecbf21bc29d5b..49c0ee6d48040b544a6b3e3dc997e0e6d426de4a 100644
+index 1f1cf41cdb6d5ddce0f8438330dfe1c587b76506..882586475265ce93fa3aa0016fb5ff0269c7910b 100644
 --- a/chrome/browser/signin/chrome_signin_helper.cc
 +++ b/chrome/browser/signin/chrome_signin_helper.cc
-@@ -248,6 +248,7 @@ void ProcessMirrorHeader(
+@@ -269,6 +269,7 @@ void ProcessMirrorHeader(
    // Do not allow non-Google origins to open incognito windows.
    // TODO(crbug.com/40064889): Expand this check to all Mirror headers,
    //                          regardless of `service_type`.

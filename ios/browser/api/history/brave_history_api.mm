@@ -6,19 +6,23 @@
 #include "brave/ios/browser/api/history/brave_history_api.h"
 
 #include <optional>
+#include <vector>
 
 #include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ptr.h"
 #include "base/strings/sys_string_conversions.h"
+#include "brave/ios/browser/api/history/brave_history_api+private.h"
 #include "brave/ios/browser/api/history/brave_history_observer.h"
 #include "brave/ios/browser/api/history/history_driver_ios.h"
 #include "brave/ios/browser/api/history/history_service_listener_ios.h"
 #include "components/history/core/browser/browsing_history_service.h"
 #include "components/history/core/browser/history_service.h"
 #include "components/history/core/browser/history_types.h"
+#include "components/history/core/common/pref_names.h"
 #include "components/keyed_service/core/service_access_type.h"
+#include "components/prefs/pref_service.h"
 #include "ios/chrome/browser/history/model/history_service_factory.h"
 #include "ios/chrome/browser/history/model/web_history_service_factory.h"
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
@@ -32,17 +36,6 @@
 #if !defined(__has_feature) || !__has_feature(objc_arc)
 #error "This file requires ARC support."
 #endif
-
-namespace {
-
-history::WebHistoryService* WebHistoryServiceGetter(
-    base::WeakPtr<ProfileIOS> profile) {
-  DCHECK(profile.get())
-      << "Getter should not be called after ProfileIOS destruction.";
-  return ios::WebHistoryServiceFactory::GetForProfile(profile.get());
-}
-
-}  // anonymous namespace
 
 DomainMetricTypeIOS const DomainMetricTypeIOSNoMetric =
     static_cast<history::DomainMetricType>(
@@ -111,7 +104,7 @@ DomainMetricTypeIOS const DomainMetricTypeIOSLast28DayMetric =
                       title:(NSString* _Nullable)title
                   dateAdded:(NSDate* _Nullable)dateAdded {
   if ((self = [super init])) {
-    [self setUrl:url];
+    gurl_ = net::GURLWithNSURL(url);
 
     if (title) {
       [self setTitle:title];
@@ -125,8 +118,15 @@ DomainMetricTypeIOS const DomainMetricTypeIOSLast28DayMetric =
   return self;
 }
 
-- (void)setUrl:(NSURL*)url {
-  gurl_ = net::GURLWithNSURL(url);
+- (instancetype)initWithGURL:(const GURL&)url
+                       title:(const std::u16string&)title
+                   visitTime:(base::Time)visitTime {
+  if ((self = [super init])) {
+    gurl_ = url;
+    title_ = title;
+    date_added_ = visitTime;
+  }
+  return self;
 }
 
 - (NSURL*)url {
@@ -156,7 +156,7 @@ DomainMetricTypeIOS const DomainMetricTypeIOSLast28DayMetric =
 
 - (instancetype)init {
   return [self initWithMaxCount:0
-                       hostOnly:NO
+                 hostnameSuffix:nil
               duplicateHandling:HistoryDuplicateHandlingIOSRemoveAll
                       beginDate:nil
                         endDate:nil];
@@ -166,20 +166,20 @@ DomainMetricTypeIOS const DomainMetricTypeIOSLast28DayMetric =
                duplicateHandling:
                    (HistoryDuplicateHandlingIOS)duplicateHandling {
   return [self initWithMaxCount:maxCount
-                       hostOnly:NO
+                 hostnameSuffix:nil
               duplicateHandling:duplicateHandling
                       beginDate:nil
                         endDate:nil];
 }
 
 - (instancetype)initWithMaxCount:(NSUInteger)maxCount
-                        hostOnly:(BOOL)hostOnly
+                  hostnameSuffix:(nullable NSString*)hostnameSuffix
                duplicateHandling:(HistoryDuplicateHandlingIOS)duplicateHandling
                        beginDate:(nullable NSDate*)beginDate
                          endDate:(nullable NSDate*)endDate {
   if ((self = [super init])) {
     self.maxCount = maxCount;
-    self.hostOnly = hostOnly;
+    self.hostnameSuffix = hostnameSuffix;
     self.duplicateHandling = duplicateHandling;
     self.beginDate = beginDate;
     self.endDate = endDate;
@@ -215,19 +215,19 @@ DomainMetricTypeIOS const DomainMetricTypeIOSLast28DayMetric =
     DCHECK_CURRENTLY_ON(web::WebThread::UI);
     _profile = profile;
 
-    history_service_ = ios::HistoryServiceFactory::GetForProfile(
-        _profile, ServiceAccessType::EXPLICIT_ACCESS);
+    history_service_ = ios::HistoryServiceFactory::GetForProfile(_profile);
     web_history_service_ =
         ios::WebHistoryServiceFactory::GetForProfile(_profile);
 
-    _browsingHistoryDriver = std::make_unique<HistoryDriverIOS>(
-        base::BindRepeating(&WebHistoryServiceGetter, _profile->AsWeakPtr()));
+    _browsingHistoryDriver =
+        std::make_unique<HistoryDriverIOS>(_profile->GetPrefs());
 
     _browsingHistoryService = std::make_unique<history::BrowsingHistoryService>(
         _browsingHistoryDriver.get(),
-        ios::HistoryServiceFactory::GetForProfile(
-            _profile, ServiceAccessType::EXPLICIT_ACCESS),
-        SyncServiceFactory::GetForProfile(_profile));
+        ios::HistoryServiceFactory::GetForProfile(_profile),
+        web_history_service_, SyncServiceFactory::GetForProfile(_profile),
+        /*device_info_tracker=*/nullptr,
+        /*critical_action_provider=*/nullptr);
   }
   return self;
 }
@@ -294,6 +294,11 @@ DomainMetricTypeIOS const DomainMetricTypeIOSLast28DayMetric =
 }
 
 - (void)removeAllWithCompletion:(void (^)())completion {
+  if (!_profile->GetPrefs()->GetBoolean(prefs::kAllowDeletingBrowserHistory)) {
+    completion();
+    return;
+  }
+
   // Deletes entire History and from all synced devices
   __weak BraveHistoryAPI* weak_history_api = self;
   auto delete_history = ^(void (^callback)()) {
@@ -342,7 +347,8 @@ DomainMetricTypeIOS const DomainMetricTypeIOSLast28DayMetric =
     // Creating fetch options for querying history
     history::QueryOptions options;
     options.max_count = static_cast<int>(searchOptions.maxCount);
-    options.host_only = searchOptions.hostOnly;
+    options.hostname_suffix =
+        base::SysNSStringToUTF8(searchOptions.hostnameSuffix);
 
     if (searchOptions.beginDate) {
       options.begin_time = base::Time::FromNSDate(searchOptions.beginDate);
@@ -373,10 +379,10 @@ DomainMetricTypeIOS const DomainMetricTypeIOSLast28DayMetric =
           NSMutableArray<IOSHistoryNode*>* historyNodes =
               [[NSMutableArray alloc] init];
           for (const auto& result : results) {
-            IOSHistoryNode* historyNode = [[IOSHistoryNode alloc]
-                initWithURL:net::NSURLWithGURL(result.url())
-                      title:base::SysUTF16ToNSString(result.title())
-                  dateAdded:result.visit_time().ToNSDate()];
+            IOSHistoryNode* historyNode =
+                [[IOSHistoryNode alloc] initWithGURL:result.url()
+                                               title:result.title()
+                                           visitTime:result.visit_time()];
             [historyNodes addObject:historyNode];
           }
 

@@ -6,16 +6,19 @@
 #include "brave/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/list_action_modifiers.h"
 
 #include <utility>
+#include <vector>
 
 #include "base/containers/fixed_flat_set.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/screenshot/features.h"
+#include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/l10n/common/test/scoped_default_locale.h"
+#include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "chrome/browser/sharing_hub/sharing_hub_features.h"
 #include "chrome/browser/ui/webui/util/image_util.h"
@@ -42,12 +45,15 @@
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/components/ai_chat/core/browser/utils.h"
+#include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/browser/brave_vpn/vpn_utils.h"
+#include "brave/components/brave_vpn/common/features.h"
 #include "brave/components/brave_vpn/common/pref_names.h"
+#include "brave/components/skus/common/features.h"
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
 
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
@@ -57,6 +63,10 @@
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/browser/brave_rewards/rewards_util.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
+#endif
+
+#if BUILDFLAG(ENABLE_SPEEDREADER)
+#include "brave/components/speedreader/common/features.h"
 #endif
 
 using ActionId = side_panel::customize_chrome::mojom::ActionId;
@@ -72,6 +82,20 @@ MATCHER_P(EqId, id, "") {
 
 class ListActionModifiersUnitTest : public testing::Test {
  protected:
+  ListActionModifiersUnitTest() {
+    // Pin features the tests assume are on instead of relying on defaults.
+    std::vector<base::test::FeatureRef> enabled{
+        screenshot::features::kBraveScreenshot};
+#if BUILDFLAG(ENABLE_AI_CHAT)
+    enabled.push_back(ai_chat::features::kAIChat);
+#endif
+#if BUILDFLAG(ENABLE_BRAVE_VPN)
+    enabled.push_back(brave_vpn::features::kBraveVPN);
+    enabled.push_back(skus::features::kSkusFeature);
+#endif
+    feature_list_.InitWithFeatures(enabled, {});
+  }
+
   static constexpr auto kUnsupportedChromiumActions =
       base::MakeFixedFlatSet<ActionId>({
           ActionId::kShowPaymentMethods,
@@ -130,6 +154,7 @@ class ListActionModifiersUnitTest : public testing::Test {
 
   void TearDown() override { web_contents_ = nullptr; }
 
+  base::test::ScopedFeatureList feature_list_;
   brave_l10n::test::ScopedDefaultLocale scoped_locale_{"en_US"};
   content::BrowserTaskEnvironment task_environment_;
   TestingProfile testing_profile_;
@@ -199,6 +224,26 @@ TEST_F(ListActionModifiersUnitTest,
   }
 }
 
+#if BUILDFLAG(ENABLE_SPEEDREADER)
+TEST_F(ListActionModifiersUnitTest,
+       FilterUnsupportedChromiumAction_ReadAnythingAllowedWhenSpeedreaderOff) {
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndDisableFeature(
+      speedreader::features::kSpeedreaderFeature);
+
+  std::vector<side_panel::customize_chrome::mojom::ActionPtr> actions;
+  auto read_anything_action =
+      side_panel::customize_chrome::mojom::Action::New();
+  read_anything_action->id = ActionId::kShowReadAnything;
+  actions.push_back(std::move(read_anything_action));
+
+  const auto filtered =
+      customize_chrome::FilterUnsupportedChromiumActions(std::move(actions));
+  ASSERT_EQ(filtered.size(), 1u);
+  EXPECT_EQ(filtered[0]->id, ActionId::kShowReadAnything);
+}
+#endif  // BUILDFLAG(ENABLE_SPEEDREADER)
+
 TEST_F(ListActionModifiersUnitTest,
        ApplyBraveSpecificModifications_TabSearchShouldBeInNavigationCategory) {
   // Apply modifications
@@ -259,7 +304,7 @@ TEST_F(
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 TEST_F(ListActionModifiersUnitTest,
        ApplyBraveSpecificModifications_VPNShouldNotBeAddedWhenDisabled) {
-  // VPN should be added by default(VPN enabled by default)
+  // VPN should be added while enabled.
   ASSERT_TRUE(brave_vpn::IsBraveVPNEnabled(web_contents_->GetBrowserContext()));
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
@@ -288,7 +333,7 @@ TEST_F(ListActionModifiersUnitTest,
 
 TEST_F(ListActionModifiersUnitTest,
        ApplyBraveSpecificModifications_AIChatShouldNotBeAddedWhenDisabled) {
-  // AI Chat should be added by default(AI Chat enabled by default)
+  // AI Chat should be added while enabled.
   ASSERT_TRUE(ai_chat::IsAIChatEnabled(prefs()));
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
@@ -373,7 +418,8 @@ TEST_F(ListActionModifiersUnitTest,
 
 TEST_F(ListActionModifiersUnitTest,
        ApplyBraveSpecificModifications_ScreenshotNotAddedWhenFeatureDisabled) {
-  // Feature is disabled by default.
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndDisableFeature(screenshot::features::kBraveScreenshot);
   ASSERT_FALSE(screenshot::features::IsScreenshotEnabled());
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
@@ -385,8 +431,6 @@ TEST_F(ListActionModifiersUnitTest,
 
 TEST_F(ListActionModifiersUnitTest,
        ApplyBraveSpecificModifications_ScreenshotAddedWhenFeatureEnabled) {
-  base::test::ScopedFeatureList feature_list(
-      screenshot::features::kBraveScreenshot);
   ASSERT_TRUE(screenshot::features::IsScreenshotEnabled());
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
@@ -399,35 +443,32 @@ TEST_F(ListActionModifiersUnitTest,
 }
 
 TEST_F(ListActionModifiersUnitTest,
-       ApplyBraveSpecificModifications_ShareMenuShouldNotBeAddedWhenDisabled) {
-  // Share Menu should be added by default (Sharing Hub enabled by default)
-  ASSERT_FALSE(sharing_hub::SharingIsDisabledByPolicy(
-      web_contents_->GetBrowserContext()));
+       ApplyBraveSpecificModifications_VerticalTabToggleNotAddedByDefault) {
+  ASSERT_FALSE(prefs()->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
-  auto share_menu_action_it =
-      std::ranges::find(modified_actions, ActionId::kShowShareMenu,
-                        &side_panel::customize_chrome::mojom::Action::id);
-  ASSERT_NE(share_menu_action_it, modified_actions.end());
+  auto toggle_it = std::ranges::find(
+      modified_actions, ActionId::kShowVerticalTabToggleButton,
+      &side_panel::customize_chrome::mojom::Action::id);
+  EXPECT_EQ(toggle_it, modified_actions.end());
+}
 
-  // Disable Sharing Hub using pref
-  prefs()->SetBoolean(prefs::kDesktopSharingHubEnabled, false);
-  ASSERT_TRUE(sharing_hub::SharingIsDisabledByPolicy(
-      web_contents_->GetBrowserContext()));
-
-  modified_actions = customize_chrome::ApplyBraveSpecificModifications(
+TEST_F(
+    ListActionModifiersUnitTest,
+    ApplyBraveSpecificModifications_VerticalTabToggleAddedWhenVerticalTabsEnabled) {
+  prefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
+  auto modified_actions = customize_chrome::ApplyBraveSpecificModifications(
       web_contents_.get(), GetBasicActions());
-  share_menu_action_it =
-      std::ranges::find(modified_actions, ActionId::kShowShareMenu,
-                        &side_panel::customize_chrome::mojom::Action::id);
-  // Show Share Menu action should not be present
-  EXPECT_EQ(share_menu_action_it, modified_actions.end());
+  auto toggle_it = std::ranges::find(
+      modified_actions, ActionId::kShowVerticalTabToggleButton,
+      &side_panel::customize_chrome::mojom::Action::id);
+  ASSERT_NE(toggle_it, modified_actions.end());
+  EXPECT_EQ((*toggle_it)->category,
+            side_panel::customize_chrome::mojom::CategoryId::kNavigation);
 }
 
 TEST_F(ListActionModifiersUnitTest,
        ApplyBraveSpecificModifications_ComprehensiveOrderTest) {
-  base::test::ScopedFeatureList feature_list(
-      screenshot::features::kBraveScreenshot);
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   ASSERT_TRUE(brave_vpn::IsBraveVPNEnabled(web_contents_->GetBrowserContext()));
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN)
@@ -472,5 +513,5 @@ TEST_F(ListActionModifiersUnitTest,
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
           EqId(ActionId::kShowBraveNews),
 #endif
-          EqId(ActionId::kShowShareMenu), EqId(ActionId::kShowPwaInstall)));
+          EqId(ActionId::kShowPwaInstall)));
 }

@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java
-index 76c8d205fc096bac8166c477975c089921fb80be..876dddfe715b0bcf703291d2bf4e7fbc6da75925 100644
+index 8bb8be29582b95c491ed995cb1bc71e1e162ca5a..a5234f88e01b51c18651e96be5bc7a90f81d1dcc 100644
 --- a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java
 +++ b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java
-@@ -475,6 +475,7 @@ class AppMenu implements OnKeyListener {
-                         anchorView,
-                         anchorViewOffset);
+@@ -564,6 +564,7 @@ class AppMenu implements OnKeyListener {
+             }
+         }
  
 +        if (this instanceof BraveAppMenu) ((BraveAppMenu) this).updatePopup(popup, isByPermanentButton);
          int popupHeight = calculateMenuHeight();

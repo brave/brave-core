@@ -1,0 +1,25 @@
+diff --git a/.gn b/.gn
+index 434b4adbfd6dfc4b71d2fa105e50a75bd497943c..897e1ca9a4a8aec148d72376b60992c772de55db 100644
+--- a/.gn
++++ b/.gn
+@@ -2,12 +2,15 @@
+ # tree and to set startup options. For documentation on the values set in this
+ # file, run "gn help dotfile" at the command line.
+ 
++import("//brave/build/strict_deps_failures_brave.gni")
++import("//brave/build/circular_includes_brave.gni")
+ import("//build/circular_includes_bedrock.gni")
+ import("//build/circular_includes_untriaged.gni")
+ import("//build/dotfile_settings.gni")
+ import("//build/no_check_generated_targets_untriaged.gni")
+ import("//build/strict_deps_failures.gni")
+ import("//third_party/angle/dotfile_settings.gni")
++check_includes_strict_exceptions += brave_check_includes_strict_exceptions
+ 
+ # The location of the build configuration file.
+ buildconfig = "//build/config/BUILDCONFIG.gn"
+@@ -203,3 +206,4 @@ expand_directory_allowlist =
+ allow_circular_includes_from_allowlist =
+     allow_circular_includes_from_untriaged + project_bedrock_circular_includes +
+     []
++allow_circular_includes_from_allowlist += allow_circular_includes_from_brave

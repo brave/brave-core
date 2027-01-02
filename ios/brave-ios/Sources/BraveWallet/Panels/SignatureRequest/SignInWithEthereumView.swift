@@ -11,13 +11,24 @@ import SwiftUI
 /// View for showing `SignMessageRequest` for  ethSiweData
 struct SignInWithEthereumView: View {
 
+  let requestId: Int32
   let account: BraveWallet.AccountInfo
-  let originInfo: BraveWallet.OriginInfo
+  let dappOriginInfo: BraveWallet.DappOriginInfo
   let message: BraveWallet.SIWEMessage
   var action: (_ approved: Bool) -> Void
 
   @State private var isShowingDetails: Bool = false
   @Environment(\.sizeCategory) private var sizeCategory
+
+  /// The request whose sign in button has been visible long enough to accept a
+  /// tap. Nil until the delay elapses, and stale as soon as a new request is
+  /// shown, so a tap aimed elsewhere cannot approve a request that was just
+  /// drawn.
+  @State private var signEnabledRequestId: Int32?
+
+  private var isSignDelayed: Bool {
+    signEnabledRequestId != requestId
+  }
 
   var body: some View {
     ScrollView {
@@ -55,13 +66,18 @@ struct SignInWithEthereumView: View {
     }
     .background(Color(braveSystemName: .containerHighlight))
     .navigationTitle(Strings.Wallet.signInWithBraveWallet)
+    .task(id: requestId) {
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      signEnabledRequestId = requestId
+    }
   }
 
   private var faviconAndOrigin: some View {
     VStack(spacing: 8) {
-      OriginInfoFavicon(originInfo: originInfo)
-      Text(verbatim: originInfo.eTldPlusOne)
-      Text(originInfo: originInfo)
+      OriginInfoFavicon(originInfo: dappOriginInfo)
+      Text(verbatim: dappOriginInfo.eTldPlusOne)
+      Text(dappOriginInfo: dappOriginInfo)
         .font(.caption)
         .foregroundColor(Color(braveSystemName: .textPrimary))
         .multilineTextAlignment(.center)
@@ -78,14 +94,14 @@ struct SignInWithEthereumView: View {
       Text(
         String.localizedStringWithFormat(
           Strings.Wallet.signInWithBraveWalletMessage,
-          originInfo.eTldPlusOne,
-          originInfo.eTldPlusOne
+          dappOriginInfo.eTldPlusOne,
+          dappOriginInfo.eTldPlusOne
         )
       )
 
       NavigationLink(
         destination: SignInWithEthereumDetailsView(
-          originInfo: originInfo,
+          dappOriginInfo: dappOriginInfo,
           message: message
         )
       ) {
@@ -149,19 +165,21 @@ struct SignInWithEthereumView: View {
     .buttonStyle(.outline)
     .controlSize(.large)
     Button {  // approve
+      guard !isSignDelayed else { return }
       action(true)
     } label: {
       Text(Strings.Wallet.siweSignInButtonTitle)
     }
     .buttonStyle(.filled)
     .controlSize(.large)
+    .disabled(isSignDelayed)
   }
 }
 
 /// The view pushed when user taps to view request details.
 private struct SignInWithEthereumDetailsView: View {
 
-  let originInfo: BraveWallet.OriginInfo
+  let dappOriginInfo: BraveWallet.DappOriginInfo
   let message: BraveWallet.SIWEMessage
 
   var body: some View {
@@ -169,7 +187,10 @@ private struct SignInWithEthereumDetailsView: View {
       LazyVStack {
         LazyVStack {
           Group {  // Max view count on `LazyVStack`
-            detailRow(title: Strings.Wallet.siweOriginLabel, value: Text(originInfo: originInfo))
+            detailRow(
+              title: Strings.Wallet.siweOriginLabel,
+              value: Text(dappOriginInfo: dappOriginInfo)
+            )
             Divider()
             detailRow(
               title: Strings.Wallet.siweAddressLabel,

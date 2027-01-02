@@ -6,9 +6,6 @@
   <message name="IDS_BRAVE_NEWS_INTRO_DESCRIPTION" desc="Description for introduction to Brave News news feed section. Do not translate the title Brave News." formatter_data="webui=BraveNews">
     Follow your favorite sources, in a single feed. Just open a tab in Brave, scroll down, and… voila!
   </message>
-  <message name="IDS_BRAVE_NEWS_INTRO_DESCRIPTION_TWO" desc="Description second paragraph for introduction to Brave News news feed section. Do not translate the title Brave News." formatter_data="webui=BraveNews">
-    Brave News is ad-supported with private, anonymized ads. <ph name="LINK_START">$1</ph>Learn more.<ph name="LINK_END">/$1</ph>.
-  </message>
   <message name="IDS_BRAVE_NEWS_OPT_IN_ACTION_LABEL" desc="Button text for opting in to Brave News" formatter_data="webui=BraveNews">
     Turn on Brave News
   </message>
@@ -18,8 +15,11 @@
   <message name="IDS_BRAVE_NEWS_SETTINGS_TITLE" desc="Title for the News settings dialog" formatter_data="webui=BraveNews">
     Brave News
   </message>
-  <message name="IDS_BRAVE_NEWS_BACK_TO_DASHBOARD" desc="Label for the back to dashboard button" formatter_data="webui=BraveNews">
-    Back to <ph name="BEGIN_BOLD">$1</ph>Dashboard<ph name="END_BOLD">/$1</ph>
+  <message name="IDS_BRAVE_NEWS_SETTINGS_SECTION_TITLE" desc="Title for the settings section within the News customize dialog" formatter_data="webui=BraveNews">
+    Settings
+  </message>
+  <message name="IDS_BRAVE_NEWS_ENABLE_LABEL" desc="Label for the toggle that enables Brave News" formatter_data="webui=BraveNews">
+    Enable Brave News
   </message>
   <message name="IDS_BRAVE_NEWS_BACK_BUTTON" desc="Label for the back button" formatter_data="webui=BraveNews">
     Back
@@ -72,14 +72,8 @@
   <message name="IDS_BRAVE_NEWS_SEARCH_QUERY_TOO_SHORT" desc="Message displayed when there are no results due to search query being too short" formatter_data="webui=BraveNews">
     Keep typing to search sources
   </message>
-  <message name="IDS_BRAVE_NEWS_SUGGESTIONS_TITLE" desc="Title of the suggested sources section" formatter_data="webui=BraveNews">
-    Suggestions
-  </message>
   <message name="IDS_BRAVE_NEWS_POPULAR_TITLE" desc="Title of the popular sources section" formatter_data="webui=BraveNews">
     Popular
-  </message>
-  <message name="IDS_BRAVE_NEWS_SUGGESTIONS_SUBTITLE" desc="Subtitle of the suggested sources section" formatter_data="webui=BraveNews">
-    Some sources you might like. Suggestions are anonymous and matched only on your device.
   </message>
   <message name="IDS_BRAVE_NEWS_ERROR_HEADING" desc="Message heading for when there is a Brave News error" formatter_data="webui=BraveNews">
     Oops…
@@ -139,6 +133,9 @@
   <message name="IDS_BRAVE_NEWS_CHANNEL_GAMING" desc="Translation of the 'Gaming' channel" formatter_data="webui=BraveNews">
     Gaming
   </message>
+  <message name="IDS_BRAVE_NEWS_CHANNEL_GOVERNMENT" desc="Translation of the 'Government' channel" formatter_data="webui=BraveNews">
+    Government
+  </message>
   <message name="IDS_BRAVE_NEWS_CHANNEL_HEALTH" desc="Translation of the 'Health' channel" formatter_data="webui=BraveNews">
     Health
   </message>
@@ -147,6 +144,9 @@
   </message>
   <message name="IDS_BRAVE_NEWS_CHANNEL_LIFESTYLE" desc="Translation of the 'Lifestyle' channel" formatter_data="webui=BraveNews">
     Lifestyle
+  </message>
+  <message name="IDS_BRAVE_NEWS_CHANNEL_LOCAL_NEWS" desc="Translation of the 'Local News' channel" formatter_data="webui=BraveNews">
+    Local News
   </message>
   <message name="IDS_BRAVE_NEWS_CHANNEL_MUSIC" desc="Translation of the 'Music' channel" formatter_data="webui=BraveNews">
     Music
@@ -192,9 +192,6 @@
   <message name="IDS_BRAVE_NEWS_NEWS_PEEK" desc="The 'News' heading for the peeking card" formatter_data="webui=BraveNews">
     News
   </message>
-  <message name="IDS_BRAVE_NEWS_FOR_YOU_FEED" desc="The heading for For You feed" formatter_data="webui=BraveNews">
-    For You
-  </message>
   <message name="IDS_BRAVE_NEWS_FOLLOWING_FEED" desc="The heading for Following feed" formatter_data="webui=BraveNews">
     Following
   </message>
@@ -209,9 +206,6 @@
   </message>
   <message name="IDS_BRAVE_NEWS_HIDE_CONTENT_FROM" desc="Text for menu item to hide content from a publisher" formatter_data="webui=BraveNews">
     Hide content from <ph name="PUBLISHER_NAME">$1<ex>The Verge</ex></ph>
-  </message>
-  <message name="IDS_BRAVE_NEWS_SOURCES_RECOMMENDATION" desc="Text recommending publishers" formatter_data="webui=BraveNews">
-    You might also like
   </message>
   <message name="IDS_BRAVE_NEWS_NO_ARTICLES_TITLE" desc="Title of no articles message" formatter_data="webui=BraveNews">
     This feed is empty
@@ -231,6 +225,9 @@
   <message name="IDS_BRAVE_NEWS_REFRESH_FEED" desc="Text of button for refreshing the feed" formatter_data="webui=BraveNews">
     Refresh
   </message>
+  <message name="IDS_BRAVE_NEWS_CLOSE" desc="Text for the close button in the Brave News sidebar header" formatter_data="webui=BraveNews">
+    Close
+  </message>
   <message name="IDS_BRAVE_NEWS_OPEN_ARTICLES_IN" desc="Question for how the user would like to open their articles" formatter_data="webui=BraveNews">
     Open articles in
   </message>
@@ -245,5 +242,19 @@
   </message>
   <message name="IDS_BRAVE_NEWS_NEW_CONTENT_AVAILABLE" desc="Indicates that new content is available, and prompts the user to load the new data" formatter_data="webui=BraveNews">
     New content available. Reload?
+  </message>
+
+  <!-- OPML import / export -->
+  <message name="IDS_BRAVE_NEWS_OPML_IMPORT" desc="Link to import feed subscriptions from an OPML file. OPML is a file format name and should not be translated." formatter_data="webui=BraveNews">
+    Import from OPML
+  </message>
+  <message name="IDS_BRAVE_NEWS_OPML_EXPORT" desc="Link to export feed subscriptions to an OPML file. OPML is a file format name and should not be translated." formatter_data="webui=BraveNews">
+    Export to OPML
+  </message>
+  <message name="IDS_BRAVE_NEWS_OPML_IMPORT_RESULT" desc="Message shown after importing an OPML file, summarizing how many publishers, direct feeds, and channels were added, and how many entries were skipped because they were already subscribed or duplicated." formatter_data="webui=BraveNews">
+    Added <ph name="PUBLISHER_COUNT">$1<ex>3</ex></ph> publishers, <ph name="FEED_COUNT">$2<ex>2</ex></ph> direct feeds and <ph name="CHANNEL_COUNT">$3<ex>1</ex></ph> channels. Skipped <ph name="SKIPPED_COUNT">$4<ex>4</ex></ph> already added.
+  </message>
+  <message name="IDS_BRAVE_NEWS_OPML_IMPORT_ERROR" desc="Error message shown when an OPML file couldn't be imported" formatter_data="webui=BraveNews">
+    Couldn't import that file. Make sure it's a valid OPML file.
   </message>
 </grit-part>

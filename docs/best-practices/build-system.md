@@ -1,5 +1,9 @@
 # Build System
 
+GN, DEPS and resource rules. Rules for `#if BUILDFLAG(...)` usage inside C++
+source and headers live in
+[coding-standards-buildflags.md](./coding-standards-buildflags.md).
+
 <a id="BS-001"></a>
 
 ## ✅ DEPS File - Use Commit Hashes
@@ -108,8 +112,10 @@ currently used by that feature.
 
 **Use `enable_brave_<feature>` as the naming convention for buildflags when the
 flag needs to be distinguished from a Chromium flag or is a top-level Brave
-feature.** The `enable_brave_` prefix is not required for flags that are clearly
-Brave-specific by context (e.g., a flag scoped within a Brave component's own
+feature.**
+
+**NEVER require the `enable_brave_` prefix for flags that are clearly
+Brave-specific by context** (e.g., a flag scoped within a Brave component's own
 buildflags file).
 
 ```gn
@@ -167,22 +173,6 @@ deps += [ "//brave/utility" ]
 
 ---
 
-<a id="BS-014"></a>
-
-## ✅ Add `#endif` Comments for Clarity
-
-**Add `#endif` comments to clarify what each `#endif` is closing.** See the
-"Refined Rule: `#endif` Comments Based on Block Length" section below for
-specific guidance on when to include vs omit these comments.
-
-```cpp
-#if BUILDFLAG(ENABLE_SPELLCHECK)
-#include "components/spellcheck/common/spellcheck_features.h"
-#endif  // BUILDFLAG(ENABLE_SPELLCHECK)
-```
-
----
-
 <a id="BS-015"></a>
 
 ## ✅ Keep Scripts Near Their Use
@@ -216,9 +206,9 @@ brave-core.
 **When adding a new network endpoint URL that does not require user opt-in, it
 must be added to the network audit allowed list** in
 `brave/browser/net/brave_network_audit_allowed_lists.h`. Without this, the
-network audit check will fail. Endpoints that only make requests based on
-explicit user action (e.g., clicking a button) do not need to be added to the
-network auditor.
+network audit check will fail. **NEVER require a network audit allowed-list
+entry for endpoints that only make requests based on explicit user action**
+(e.g., clicking a button).
 
 ---
 
@@ -339,8 +329,8 @@ deps += [ "//brave/components/brave_vpn/browser/v2:unit_tests" ]
 ```
 
 Note: many component `:unit_tests` targets currently live in `brave_unit_tests`
-for historical reasons; the rule above is the target state, not a license to
-flag every existing dep there as a violation.
+for historical reasons. **NEVER flag an existing dependency as a violation
+solely because it lives there.** The rule above is the target state.
 
 ---
 
@@ -585,87 +575,6 @@ source_set("unit_tests") {
 
 ---
 
-<a id="BS-034"></a>
-
-## ✅ Guard an Include Only When the Header Is Conditionally Available
-
-**Move an `#include` inside a `#if BUILDFLAG(...)` block only when the header
-itself is conditionally available** — i.e. its target/sources are gated behind
-the same buildflag in GN, or the header sits behind its own buildflag. In that
-case an unconditional include breaks the build when the feature is disabled,
-because the header does not exist in that configuration.
-
-**Do NOT guard an include just because it is only _used_ inside a
-`#if BUILDFLAG(...)` block.** Most Chromium headers (e.g. `web_contents.h`,
-`tab_interface.h`, `history_service.h`) are always built regardless of any
-feature flag. An unconditional include of an always-available header does not
-break a disabled-feature build — it merely pulls in a header you don't use under
-that config, which is harmless. Wrapping such includes in guards adds churn with
-no benefit. Before suggesting a guard, confirm the header is actually gated in
-GN (check the relevant `BUILD.gn` `sources` lists / buildflag conditions); if it
-is always built, leave the include unconditional.
-
-**IMPORTANT: Only apply this rule when the BUILDFLAG actually exists.** Before
-suggesting that code be wrapped in a `#if BUILDFLAG(...)` guard, verify the
-buildflag is defined in the codebase (check `buildflags.gni` files or existing
-usage). Never fabricate or assume a buildflag name — if no buildflag exists for
-a feature, do not invent one. Instead, check if the feature uses
-`base::FeatureList` runtime checks or has no compile-time guard at all.
-
-```cpp
-// ❌ WRONG - unconditional include of a GN-gated header
-// extension_web_ui.h is only built when ENABLE_EXTENSIONS is set, so this
-// breaks the build when extensions are disabled.
-#include "chrome/browser/extensions/extension_web_ui.h"
-// ...
-#if BUILDFLAG(ENABLE_EXTENSIONS)
-  IsChromeURLOverridden(...);  // uses extension_web_ui.h
-#endif
-
-// ✅ CORRECT - include inside the same guard, because the header is GN-gated
-#if BUILDFLAG(ENABLE_EXTENSIONS)
-#include "chrome/browser/extensions/extension_web_ui.h"
-  IsChromeURLOverridden(...);
-#endif
-
-// ✅ ALSO CORRECT - leave always-built headers unconditional even when only
-// used inside the guard. content/public/browser/web_contents.h is always
-// available, so guarding its include is unnecessary.
-#include "content/public/browser/web_contents.h"
-// ...
-#if BUILDFLAG(ENABLE_AI_CHAT)
-  SearchTabsByContent(...);  // uses web_contents.h
-#endif
-```
-
----
-
-<a id="BS-035"></a>
-
-## ✅ Merge Consecutive Identical BUILDFLAG Blocks
-
-**When multiple consecutive code regions use the same `#if BUILDFLAG(...)`
-condition, merge them into a single guard block.**
-
-```cpp
-// ❌ WRONG - redundant guards
-#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
-#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
-namespace rewards { ... }
-#endif
-
-// ✅ CORRECT - single merged block
-#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
-#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
-namespace rewards { ... }
-#endif
-```
-
----
-
 <a id="BS-036"></a>
 
 ## ✅ DEPS Allowlist Paths Must Exactly Match Include Paths
@@ -730,22 +639,6 @@ if (enable_local_ai) {
 # ✅ ALSO CORRECT - if no build flag exists yet, don't invent one
 # Include deps unconditionally and let runtime feature checks handle enablement
 deps += [ "//brave/components/local_ai/resources" ]
-```
-
----
-
-<a id="BS-049"></a>
-
-## ✅ Add `static_assert` in Public Headers for Build Flag Guards
-
-**When introducing a build flag for a component, add `static_assert` in
-public-facing headers** to catch accidental inclusion when the feature is
-disabled.
-
-```cpp
-// In brave/components/brave_wallet/browser/brave_wallet_service.h
-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
-static_assert(BUILDFLAG(ENABLE_BRAVE_WALLET));
 ```
 
 ---
@@ -871,19 +764,6 @@ import { SpeedreaderPage } from './speedreader_page.js'
 
 ---
 
-<a id="BS-045"></a>
-
-## ✅ Refined Rule: `#endif` Comments Based on Block Length
-
-**Clarification of the `#endif` comment rule:**
-
-- **Always add** for blocks > 3 lines
-- **Always add** when inside nested `#if` blocks
-- **Always add** when surrounding code already uses them (consistency)
-- **Can omit** for short (1-2 line), unambiguous blocks
-
----
-
 <a id="BS-046"></a>
 
 ## ✅ Assert Build Flag Dependencies Between Features
@@ -947,32 +827,7 @@ Do not add new `deps` on `//brave/components/constants` either — migrate
 existing usages to proper component-owned targets when you encounter them.
 
 If a constant (especially a URL) is shared across multiple components with no
-clear owner, place it in a `brave_domains` target.
-
----
-
-<a id="BS-051"></a>
-
-## ✅ Forward Declarations Don't Need `BUILDFLAG` Guards
-
-**Only `#include` directives and actual usages need to be wrapped in
-`#if BUILDFLAG(...)` guards.** Forward declarations are harmless — they don't
-pull in dependencies and cost nothing at compile time if unused.
-
-```cpp
-// ❌ UNNECESSARY - guarding a forward declaration
-#if BUILDFLAG(ENABLE_BRAVE_AI_CHAT)
-class HistoryTool;
-#endif
-
-// ✅ CORRECT - forward declaration needs no guard
-class HistoryTool;
-
-// Guard the includes and usage instead:
-#if BUILDFLAG(ENABLE_BRAVE_AI_CHAT)
-#include "brave/browser/ai_chat/tools/history_tool.h"
-#endif
-```
+clear owner, place it in the `//brave/components/brave_domains` target.
 
 ---
 
@@ -985,37 +840,6 @@ conditions** (e.g., enabled only on nightly + desktop + official). These
 compound flags break during branch migration (nightly → beta → release) and
 create configurations that are nearly impossible to test locally. Use separate,
 independently testable flags instead.
-
----
-
-<a id="BS-054"></a>
-
-## ❌ Don't Include Buildflag Headers in Conditionally-Compiled Files
-
-**If a file is only compiled when a buildflag is enabled (guarded by
-`if(enable_feature)` in BUILD.gn), that file should not `#include` the buildflag
-header or use `#if BUILDFLAG(...)` guards.** The file is never compiled when the
-flag is disabled, so checking the flag inside it is redundant and misleading.
-
-```cpp
-// In brave/components/foo/foo_impl.cc
-// (only in sources when enable_foo = true in BUILD.gn)
-
-// ❌ WRONG - redundant buildflag include and guard
-#include "brave/components/foo/common/buildflags/buildflags.h"
-
-#if BUILDFLAG(ENABLE_FOO)
-void DoFoo() { ... }
-#endif
-
-// ✅ CORRECT - file is already conditionally compiled, no guard needed
-void DoFoo() { ... }
-```
-
-Note: Public headers may still benefit from a `static_assert(BUILDFLAG(...))` as
-a safety net against accidental inclusion (see BS-049). This rule applies to
-implementation files and internal headers that are strictly behind the BUILD.gn
-guard.
 
 ---
 
@@ -1102,10 +926,121 @@ source_set("history") {
 }
 ```
 
-Break circular dependencies using the interface/impl pattern (public headers in
-the direct dependency, implementation pulled into a higher-level target like
-`//brave/browser`), dependency inversion, or the templated-subclass technique.
-Only fall back to `brave_chrome_browser_ui_allow_circular_includes_from` /
-`sources.gni` as a temporary last resort, and never use `check_includes = false`
-to suppress circular include errors. See [`gni_sources.md`](../gni_sources.md)
-(Circular dependencies).
+To break the circular dependencies this causes, see
+[Modularization and Circular Dependencies](./modularization.md).
+
+---
+
+<a id="BS-058"></a>
+
+## ❌ Don't Use System-Absolute Paths in GN
+
+**Targets that are part of the Brave build must never use system-absolute paths
+in GN. When calling `rebase_path()`, pass the path's expected base as
+`new_base`—usually `root_build_dir` for GN actions—so the generated Ninja file
+uses a relative, relocatable path.**
+
+```gn
+# ❌ WRONG - the default empty new_base produces a system-absolute path
+args = [ "--output=" + rebase_path(output) ]
+
+# ✅ CORRECT - rebase relative to the command's working directory
+args = [ "--output=" + rebase_path(output, root_build_dir) ]
+```
+
+One-argument `rebase_path()` produces a system-absolute, checkout-specific path,
+so never use it for a target that is part of the Brave build. Such paths can
+interfere with remote build execution and fail when build artifacts are reused
+from a cloned or relocated checkout. The exceptions are host-side tooling and
+targets that generate wrapper scripts or configuration exclusively for local
+developer use and never run on a remote bot worker. If a tool changes its
+working directory, rebase to that directory rather than blindly using
+`root_build_dir`. When a tool requires an absolute path, invoke it through a
+wrapper script that receives relative path arguments and converts them to
+absolute paths at runtime. See GN's
+[`rebase_path()` reference](https://gn.googlesource.com/gn/+/master/docs/reference.md#func_rebase_path)
+for the complete API contract.
+
+---
+
+<a id="BS-059"></a>
+
+## ❌ No Comments Inside Lists of Files or Deps
+
+**Never put a comment above, beside or between the entries of a `sources`,
+`deps`, `public_deps`, `data_deps`, `inputs` or other list of files or targets,
+nor in a `DEPS` file's `include_rules`.** It breaks the formatters' automatic
+ordering of the list: `gn format` sorts a list only within runs of entries, and
+a comment, or the blank line usually put before it, ends a run. The entries
+after it are then sorted apart from the rest, so the list stays out of order,
+and new entries land in the wrong part of it. The comment also drifts from the
+entry it was about as the list changes.
+
+```gn
+# ❌ WRONG - a comment and a blank line inside the deps
+deps = [
+  "//chrome/browser/ui/omnibox",
+
+  # Re-exports a target whose visibility doesn't include Brave.
+  "//chrome/test:test_support",
+  "//components/autofill/core/common",
+]
+
+# ✅ CORRECT - the entries alone
+deps = [
+  "//chrome/browser/ui/omnibox",
+  "//chrome/test:test_support",
+  "//components/autofill/core/common",
+]
+```
+
+Why an entry is there goes in the commit message that adds it. When the reason
+needs to stay with the code, as for a whole conditional block, put the comment
+above the list or the `if` around it, not inside the list.
+
+---
+
+<a id="BS-060"></a>
+
+## ❌ Don't Exclude Browser Tests From Android When the Feature Exists There
+
+**NEVER add a test to `android_test_exception_sources` or its deps to
+`android_test_exception_deps` in `android/android_browser_tests.gni` when the
+feature it covers is available on Android.** If the functionality ships on
+Android, the browser test that covers it on desktop MUST run on Android too.
+Make the test build there instead: derive from `PlatformBrowserTest`, get the
+tab with `chrome_test_utils::GetActiveWebContents(this)` rather than
+`browser()`, and only use platform guards such as `#if !BUILDFLAG(IS_ANDROID)`
+for platform-specific code.
+
+```gn
+# ❌ WRONG - the feature works on Android, the test is excluded
+android_test_exception_sources = [
+  "//brave/browser/brave_scheme_load_browsertest.cc",
+  "//brave/browser/my_feature/my_feature_browsertest.cc",
+]
+
+# ✅ CORRECT - the test is ported to PlatformBrowserTest and left off the list
+android_test_exception_sources = [
+  "//brave/browser/brave_scheme_load_browsertest.cc",
+]
+```
+
+An entry is acceptable only when the feature doesn't make sense on Android
+(desktop-only UI such as views, the tab strip or the app menu), or when it is a
+desktop-only test helper (`*_browsertest_util.cc/.h`, `extension_browsertest.*`,
+`*_mock_*.cc/.h`). A conditional `+=` block does not exempt an entry: the
+feature must actually be off on Android, e.g. `enable_brave_wallet` is on there.
+Existing entries are not precedent; many cover features that do exist on
+Android.
+
+When a PR adds an entry, reviewers MUST ask the author to confirm the feature
+doesn't make sense on Android, and the PR description MUST say why. Under no
+circumstances accept "it isn't implemented on Android yet", "it doesn't compile
+on Android" or "it fails on Android" as the reason: write the test as a
+`PlatformBrowserTest` so it runs once Android support lands, and excluding the
+test hides that gap. A test case that fails on Android for a known, tracked
+reason goes in `test/filters/brave_browser_tests-android.filter` instead, so the
+rest of the file still runs. Removing entries is always welcome.
+
+---

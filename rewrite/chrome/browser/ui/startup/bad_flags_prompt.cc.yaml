@@ -1,0 +1,30 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Include what the substitution below uses
+    add_after_includes:
+      code: |-
+        #if !BUILDFLAG(IS_ANDROID)
+        #include "brave/components/brave_domains/constants.h"  // nogncheck
+        #endif
+
+  - description: |-
+      Warn about --brave-services-override-<prefix> switches on desktop.
+
+      The switch name is variable, so it cannot be listed in kBadFlags.
+    preempt_function_impl:
+      function_name: ShowBadFlagsPrompt
+      code: |-
+        #if !BUILDFLAG(IS_ANDROID)
+        for (const auto& [name, _] :
+             base::CommandLine::ForCurrentProcess()->GetSwitches()) {
+          if (name.starts_with(brave_domains::kBraveServicesOverrideSwitchPrefix)) {
+            ShowBadFlagsInfoBar(web_contents, IDS_BAD_FLAGS_WARNING_MESSAGE, name);
+            return;
+          }
+        }
+        #endif

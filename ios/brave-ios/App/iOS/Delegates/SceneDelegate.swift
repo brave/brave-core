@@ -3,10 +3,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import AppIntents
 import Brave
 import BraveCore
 import BraveNews
 import BraveShared
+import BraveShields
 import BraveVPN
 import BraveWidgetsModels
 import BrowserIntentsModels
@@ -17,9 +19,9 @@ import DesignSystem
 import Growth
 import Preferences
 import Shared
-import Storage
 import SwiftUI
 import UIKit
+import UserNotifications
 import os.log
 
 extension Logger {
@@ -38,6 +40,7 @@ struct ProfileState {
   var migrations: BraveProfileMigrations
   var dau: DAU
   var attributionManager: AttributionManager
+  let shieldStats: BraveGlobalShieldStats
   let profile: any Profile
 
   init(profileController: BraveProfileController) {
@@ -61,11 +64,14 @@ struct ProfileState {
     // Setup Rewards & Ads
     let configuration = BraveRewards.Configuration.current()
     Migration.migrateAdsConfirmations(for: configuration)
-    rewards = BraveRewards(configuration: configuration)
+    rewards = BraveRewards(configuration: configuration, profile: profileController.profile)
 
     // Setup BraveCore profile migrations
     migrations = BraveProfileMigrations(profileController: profileController)
     migrations.launchMigrations()
+
+    // Must be after migration so we read stats from prefs
+    shieldStats = BraveGlobalShieldStats(prefs: profileController.profile.prefs)
   }
 }
 
@@ -110,6 +116,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
   private var cancellables: Set<AnyCancellable> = []
 
+  /// A control widget shortcut that arrived before this window had a browser to open it in.
+  private var pendingControlWidgetShortcut: WidgetShortcut?
+
   func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
@@ -142,6 +151,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     Task { @MainActor in
       let (profileController, profileState) = await loadDefaultProfile()
+
+      // The scene may have disconnected while `loadDefaultProfile` was awaiting. UIKit clears
+      // `session.scene` back to nil once a scene disconnects, so use that to detect this rather
+      // than tracking our own state. Creating a new `UIWindow` for a windowScene that has
+      // already disconnected will crash, so bail out if that's the case.
+      guard windowScene.session.scene != nil else { return }
+
       Self.profileState = profileState
       PlaylistCoordinator.shared.isPlaylistAvailable =
         profileController.profile.prefs.isPlaylistAvailable
@@ -174,6 +190,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
   func sceneDidDisconnect(_ scene: UIScene) {
     Logger.module.debug("[SCENE] - Scene Disconnected")
+    BrowserState.resetPrivateDataStoreIfNoPrivateTabs(excluding: scene)
   }
 
   func sceneDidBecomeActive(_ scene: UIScene) {
@@ -196,7 +213,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     AppState.shared.uptimeMonitor.beginMonitoring()
 
     appDelegate.receivedURLs = nil
-    UIApplication.shared.applicationIconBadgeNumber = 0
+    UNUserNotificationCenter.current().setBadgeCount(0)
 
     if let browserViewController = scene.browserViewController {
       Preferences.AppState.backgroundedCleanly.value = false
@@ -284,13 +301,16 @@ extension SceneDelegate {
 
   @MainActor private func loadDefaultProfile() async -> (BraveProfileController, ProfileState) {
     let braveCore = AppState.shared.braveCore
-    if let profileController = braveCore.profileController, let profileState = Self.profileState {
+    let profileController = await AppState.shared.defaultProfileLoader.profileController(
+      braveCore: braveCore
+    )
+    if let profileState = Self.profileState {
       return (profileController, profileState)
     }
-    // Setup default profile & profile state
-    let defaultProfileController = await braveCore.loadDefaultProfile()
-    let profileState = ProfileState(profileController: defaultProfileController)
-    return (defaultProfileController, profileState)
+    // Setup profile state.
+    // Note that the profile itself may have already been loaded by CarPlay connecting independently of this scene.
+    let profileState = ProfileState(profileController: profileController)
+    return (profileController, profileState)
   }
 
   @objc private func enableUserSelectedTypesForSync() {
@@ -350,8 +370,10 @@ extension SceneDelegate {
       profile: AppState.shared.profile,
       attributionManager: profileState.attributionManager,
       rewards: profileState.rewards,
+      shieldStats: profileState.shieldStats,
       newsFeedDataSource: AppState.shared.newsFeedDataSource,
-      userActivity: sceneState.connectionOptions.userActivities.first
+      userActivity: sceneState.connectionOptions.userActivities.first,
+      downloadBackgroundTaskModel: AppState.shared.downloadBackgroundTaskModel
     )
 
     // Setup Playlist Car-Play
@@ -463,6 +485,10 @@ extension SceneDelegate {
       handleCustomUserActivityActions(sceneState.windowScene, userActivity: currentActivity)
     }
 
+    if #available(iOS 26.0, *), let intent = sceneState.connectionOptions.appIntent {
+      openControlWidgetShortcut(for: intent, in: browserViewController)
+    }
+
     if sceneState.windowScene.activationState == .foregroundActive {
       // Perform any actions that would also execute in sceneDidBecomeActive
       Preferences.AppState.backgroundedCleanly.value = false
@@ -483,6 +509,24 @@ extension SceneDelegate {
     }
   }
 
+  @available(iOS 26.0, *)
+  private func openControlWidgetShortcut(
+    for appIntent: any UISceneAppIntent,
+    in browserViewController: BrowserViewController
+  ) {
+    let shortcut: WidgetShortcut? =
+      switch appIntent {
+      // The static controls carry no parameter, so the intent type alone identifies the shortcut.
+      case is OpenBraveSearchControlIntent: .search
+      case is OpenAskBraveControlIntent: .askBrave
+      case let intent as OpenControlWidgetShortcutIntent: intent.shortcutOption.widgetShortcut
+      default: nil
+      }
+    if let shortcut {
+      browserViewController.handleNavigationPath(path: .widgetShortcutURL(shortcut))
+    }
+  }
+
   private func sendDAUPingIfNeeded() {
     guard let profileState = Self.profileState else { return }
     // We try to send DAU ping each time the app goes to foreground to work around network edge cases
@@ -495,9 +539,9 @@ extension SceneDelegate {
 
   private func refreshSKUsCredentials(in scene: UIWindowScene) {
     Task { @MainActor in
-      let isPrivateBrowsing =
-        scene.browserViewController?.privateBrowsingManager.isPrivateBrowsing == true
-      await Skus.SkusServiceFactory.get(privateMode: isPrivateBrowsing)?.refreshSkusCredentials()
+      if let profile = Self.profileState?.profile {
+        await Skus.SkusServiceFactory.get(profile: profile)?.refreshSkusCredentials()
+      }
     }
   }
 
@@ -706,8 +750,10 @@ extension SceneDelegate {
     profile: LegacyBrowserProfile,
     attributionManager: AttributionManager,
     rewards: Brave.BraveRewards,
+    shieldStats: BraveGlobalShieldStats,
     newsFeedDataSource: BraveNews.FeedDataSource,
-    userActivity: NSUserActivity?
+    userActivity: NSUserActivity?,
+    downloadBackgroundTaskModel: DownloadBackgroundTaskScheduler?
   ) -> BrowserViewController {
     let privateBrowsingManager = PrivateBrowsingManager()
 
@@ -775,9 +821,11 @@ extension SceneDelegate {
       braveCore: braveCore,
       profileController: profileController,
       rewards: rewards,
+      shieldStats: shieldStats,
       crashedLastSession: crashedLastSession,
       newsFeedDataSource: newsFeedDataSource,
-      privateBrowsingManager: privateBrowsingManager
+      privateBrowsingManager: privateBrowsingManager,
+      downloadBackgroundTaskModel: downloadBackgroundTaskModel
     )
 
     browserViewController.do {
@@ -894,6 +942,14 @@ extension SceneDelegate {
     let onlyPrivateTabs = privateTabs.count == windowTabs.count
 
     return selectedTabIsPrivate || onlyPrivateTabs
+  }
+}
+
+@available(iOS 26.0, *)
+extension SceneDelegate: AppIntentSceneDelegate {
+  func scene(_ scene: UIScene, willPerformAppIntent appIntent: any UISceneAppIntent) {
+    guard let bvc = (scene as? UIWindowScene)?.browserViewController else { return }
+    openControlWidgetShortcut(for: appIntent, in: bvc)
   }
 }
 

@@ -1,12 +1,14 @@
 diff --git a/tools/json_to_struct/json_to_struct.gni b/tools/json_to_struct/json_to_struct.gni
-index 4de6fdde2d207baab508e262ea4c36fbc5ccd2c1..cde4c29005e5878502cce4a8ec5e37ab1521bbdb 100644
+index 121f2bd1ffb26c01b950d929a06e487aeffe2079..adedce0155cd3f0d40e4a8b69683dca9106da9d3 100644
 --- a/tools/json_to_struct/json_to_struct.gni
 +++ b/tools/json_to_struct/json_to_struct.gni
-@@ -70,6 +70,7 @@ template("json_to_struct") {
+@@ -70,6 +70,9 @@ template("json_to_struct") {
      }
  
      sources = get_target_outputs(":$action_name")
-+    if (defined(invoker.additional_sources)) { sources += invoker.additional_sources }
++    if (defined(invoker.additional_sources)) {
++      sources += invoker.additional_sources
++    }
  
-     deps = [ ":$action_name" ]
- 
+     public_deps = [ ":$action_name" ]
+     deps = [ "//base" ]

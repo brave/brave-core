@@ -7,6 +7,7 @@ import BraveCore
 import CryptoKit
 import Preferences
 import SnapKit
+import Web
 import WebKit
 import XCTest
 
@@ -110,7 +111,7 @@ final class ScriptExecutionTests: XCTestCase {
 
     // Add the tests script to both view controllers
     let testURL = Bundle.module.url(forResource: "farbling-tests", withExtension: "js")!
-    let source = try String(contentsOf: testURL)
+    let source = try String(contentsOf: testURL, encoding: .utf8)
     let testScript = WKUserScript(
       source: source,
       injectionTime: .atDocumentEnd,
@@ -195,7 +196,7 @@ final class ScriptExecutionTests: XCTestCase {
     viewController.add(userScript: RequestBlockingContentScriptHandler.userScript!)
 
     let testURL = Bundle.module.url(forResource: "request-blocking-tests", withExtension: "js")!
-    let source = try String(contentsOf: testURL)
+    let source = try String(contentsOf: testURL, encoding: .utf8)
     let testScript = WKUserScript(
       source: source,
       injectionTime: .atDocumentEnd,
@@ -270,6 +271,7 @@ final class ScriptExecutionTests: XCTestCase {
     let setup = UserScriptType.ContentCosmeticSetup.makeSetup(
       from: models,
       isAggressive: false,
+      mainFrameURL: siteURL,
       cachedStandardSelectors: initialStandardSelectors.union(invalidSelectors),
       cachedAggressiveSelectors: initialAggressiveSelectors
     )
@@ -421,7 +423,7 @@ final class ScriptExecutionTests: XCTestCase {
 
     // Execute a script that will test the cosmetic filters page
     let testURL = Bundle.module.url(forResource: "cosmetic-filter-tests", withExtension: "js")!
-    let source = try String(contentsOf: testURL)
+    let source = try String(contentsOf: testURL, encoding: .utf8)
     _ = try await withCheckedThrowingContinuation { continuation in
       viewController.webView.evaluateJavaScript(
         source,
@@ -560,5 +562,40 @@ final class ScriptExecutionTests: XCTestCase {
     }
     XCTAssertEqual(mainFrameResult, "First party body: 1")
     XCTAssertEqual(localFrameResult, "First local frame body: 1")
+  }
+}
+
+extension UserScriptType.ContentCosmeticSetup {
+  @MainActor public static func makeSetup(
+    from modelTuples: [AdBlockGroupsManager.CosmeticFilterModelTuple],
+    isAggressive: Bool,
+    mainFrameURL: URL,
+    cachedStandardSelectors: Set<String>,
+    cachedAggressiveSelectors: Set<String>
+  ) -> UserScriptType.ContentCosmeticSetup {
+    let tab = FakeTabState()
+    tab.browserData = TabBrowserData(tab: tab)
+    tab.currentPageData = PageData(mainFrameURL: mainFrameURL)
+    tab.lastCommittedURL = mainFrameURL
+    let tabHelper = CosmeticFilteringTabHelper(tab: tab)
+    tabHelper.cacheSelectors(
+      for: mainFrameURL,
+      standardSelectors: cachedStandardSelectors,
+      aggressiveSelectors: cachedAggressiveSelectors
+    )
+    let (standardSelectors, aggressiveSelectors) = tabHelper.standardAndAggressiveSelectors(
+      for: mainFrameURL,
+      from: modelTuples
+    )
+
+    return UserScriptType.ContentCosmeticSetup(
+      hideFirstPartyContent: isAggressive,
+      genericHide: modelTuples.contains { $0.model.genericHide },
+      firstSelectorsPollingDelayMs: nil,
+      switchToSelectorsPollingThreshold: 1000,
+      fetchNewClassIdRulesThrottlingMs: 100,
+      aggressiveSelectors: aggressiveSelectors,
+      standardSelectors: standardSelectors
+    )
   }
 }

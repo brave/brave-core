@@ -20,6 +20,7 @@
 #include "extensions/browser/extension_registrar.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/browser/extension_system.h"
+#include "extensions/browser/unloaded_extension_reason.h"
 
 namespace {
 // https://chrome.google.com/webstore/detail/snowflake/mafpmfcccpbjnhfhjnllmmalhifmlcie
@@ -34,7 +35,7 @@ class SnowflakeWebstoreInstaller final
  private:
   ~SnowflakeWebstoreInstaller() final = default;
 
-  std::unique_ptr<ExtensionInstallPrompt::Prompt> CreateInstallPrompt()
+  std::unique_ptr<extensions::InstallPromptData> CreateInstallPrompt()
       const final {
     return nullptr;
   }

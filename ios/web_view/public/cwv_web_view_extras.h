@@ -24,6 +24,22 @@ OBJC_EXPORT const CWVUserAgentType CWVUserAgentTypeDesktop;
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// A handle to an in-flight download of the currently displayed page started
+/// via `-[CWVWebView downloadCurrentPageToPath:completionHandler:]`.
+///
+/// The download is cancelled if this handle is deallocated before it
+/// completes, so callers must retain it for the duration of the download.
+CWV_EXPORT
+@interface CWVWebViewDownload : NSObject
+
+- (instancetype)init NS_UNAVAILABLE;
+
+/// Cancels the download. The download's completion handler is invoked with an
+/// `NSURLErrorCancelled` error if it has not already completed.
+- (void)cancel;
+
+@end
+
 /// Adds additional functionality to CWVWebView that is not be supported out
 /// of the box but can be implemented using the underlying WebState
 CWV_EXPORT
@@ -35,6 +51,10 @@ CWV_EXPORT
 
 // Web view's obscured insets.
 @property(nonatomic) UIEdgeInsets obscuredInsets;
+
+/// Sets the web view's min and max viewport insets
+- (void)setMinimumViewportInset:(UIEdgeInsets)minInset
+           maximumViewportInset:(UIEdgeInsets)maxInset;
 
 /// The user agent type currently used on the page (e.g. mobile/desktop)
 - (CWVUserAgentType)currentItemUserAgentType;
@@ -71,11 +91,35 @@ CWV_EXPORT
 
 #pragma mark -
 
-/// Creates a PDF of the current page
+/// Creates a PDF of the portion of the current page in `rect`, in the
+/// document's coordinate space (CSS pixels). Pass `CGRectNull` to render the
+/// entire page.
 ///
 /// Equivalent of -[WKWebView
 /// createPDFWithConfiguration:completionHandler:]
-- (void)createFullPagePDF:(void (^)(NSData* _Nullable))completionHandler;
+- (void)createPDFWithRect:(CGRect)rect
+        completionHandler:(void (^)(NSData* _Nullable))completionHandler;
+
+/// Downloads the last committed page to the file at `path` using the web
+/// view's network session (cookies, auth, etc.).
+///
+/// `completionHandler` is invoked exactly once on the main thread with `nil`
+/// on success or an error on failure or cancellation. Returns nil (after
+/// invoking `completionHandler` with an error) if the download could not be
+/// started.
+- (nullable CWVWebViewDownload*)downloadCurrentPageToPath:(NSString*)path
+                                        completionHandler:
+                                            (void (^)(NSError* _Nullable error))
+                                                completionHandler;
+
+/// Returns a filename suitable for saving the last committed page to disk.
+///
+/// The name is derived from `contentDisposition` if provided, otherwise from
+/// the last committed URL, and is given an extension matching the page's MIME
+/// type when one is missing or unreliable (e.g. blob: URLs).
+- (NSString*)suggestedFilenameForCurrentPageWithContentDisposition:
+    (nullable NSString*)contentDisposition
+    NS_SWIFT_NAME(suggestedFilenameForCurrentPage(contentDisposition:));
 
 /// Whether or not you can create a snapshot using `takeSnapshotWithRect`
 - (BOOL)canTakeSnapshot;
@@ -112,6 +156,25 @@ CWV_EXPORT
 /// This is only available for `use_blink=false` builds and be used for WebKit
 /// specific paths.
 @property(readonly, nullable) WKWebView* internalWebView;
+
+/// Overrides the underlying WKWebView's layout viewport and CSS viewport unit
+/// sizes so that they account for the given insets.
+///
+/// - The layout viewport is the web view's bounds inset by `obscuredInsets`.
+/// - Small viewport units (`sv*`) are the bounds inset by `maxViewportInset`.
+/// - Default (`vw`/`vh`) and large viewport units (`lv*`) are the bounds inset
+///   by `minViewportInset`.
+///
+/// Uses WebKit SPI, does nothing if the SPI is unavailable.
+- (void)
+    overrideLayoutParametersWithObscuredInsets:(UIEdgeInsets)obscuredInsets
+                          minimumViewportInset:(UIEdgeInsets)minViewportInset
+                          maximumViewportInset:(UIEdgeInsets)maxViewportInset
+    NS_SWIFT_NAME(overrideLayoutParameters(obscuredInsets:minimumViewportInset:maximumViewportInset:));
+
+/// Clears any layout parameter overrides set by
+/// `overrideLayoutParametersWithObscuredInsets:minimumViewportInset:maximumViewportInset:`
+- (void)clearOverrideLayoutParameters;
 
 @end
 

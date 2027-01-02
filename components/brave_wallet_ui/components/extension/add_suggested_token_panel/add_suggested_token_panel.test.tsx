@@ -7,21 +7,36 @@ import * as React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import { Provider } from 'react-redux'
 
+// Types
+import { BraveWallet } from '../../../constants/types'
+
 // Utils
-import BraveCoreThemeProvider from '../../../../common/BraveCoreThemeProvider'
-import { createMockStore } from '../../../utils/test-utils'
+import {
+  createMockStore,
+  WalletTestThemeProvider,
+} from '../../../utils/test-utils'
+import { mockUniswapOriginInfo } from '../../../stories/mock-data/mock-origin-info'
+import { mockBasicAttentionToken } from '../../../stories/mock-data/mock-asset-options'
 
 // Components
 import { AddSuggestedTokenPanel } from './add_suggested_token_panel'
+
+const mockSuggestToken: BraveWallet.AddSuggestTokenRequest = {
+  dappOriginInfo: mockUniswapOriginInfo,
+  token: mockBasicAttentionToken,
+}
 
 describe('AddSuggestedTokenPanel', () => {
   it('should render add suggested token panel correctly', async () => {
     const store = createMockStore({})
     const { container } = render(
       <Provider store={store}>
-        <BraveCoreThemeProvider>
-          <AddSuggestedTokenPanel />
-        </BraveCoreThemeProvider>
+        <WalletTestThemeProvider>
+          <AddSuggestedTokenPanel
+            suggestToken={mockSuggestToken}
+            requestsLength={1}
+          />
+        </WalletTestThemeProvider>
       </Provider>,
     )
 
@@ -32,22 +47,22 @@ describe('AddSuggestedTokenPanel', () => {
 
       // Panel Title
       expect(
-        screen.getByText('braveWalletAddSuggestedTokenTitle'),
+        screen.getByText(S.BRAVE_WALLET_ADD_SUGGESTED_TOKEN_TITLE),
       ).toBeInTheDocument()
 
       // Panel Description
       expect(
-        screen.getByText('braveWalletAddSuggestedTokenDescription'),
+        screen.getByText(S.BRAVE_WALLET_ADD_SUGGESTED_TOKEN_DESCRIPTION),
       ).toBeInTheDocument()
 
       // Token Description
       expect(
-        screen.getByText('braveWalletPortfolioAssetNetworkDescription'),
+        screen.getByText(S.BRAVE_WALLET_PORTFOLIO_ASSET_NETWORK_DESCRIPTION),
       ).toBeInTheDocument()
 
       // Buttons
-      expect(screen.getByText('braveWalletButtonCancel')).toBeInTheDocument()
-      expect(screen.getByText('braveWalletAddToken')).toBeInTheDocument()
+      expect(screen.getByText(S.BRAVE_WALLET_BUTTON_CANCEL)).toBeInTheDocument()
+      expect(screen.getByText(S.BRAVE_WALLET_ADD_TOKEN)).toBeInTheDocument()
     })
   })
 })

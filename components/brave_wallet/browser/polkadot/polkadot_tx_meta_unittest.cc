@@ -135,13 +135,10 @@ TEST(PolkadotTxMeta, ToTransactionPtr) {
     EXPECT_EQ(ti->chain_id, meta->chain_id());
     EXPECT_EQ(ti->from_account_id, polkadot_account_id);
     EXPECT_EQ(ti->tx_status, meta->status());
-    EXPECT_TRUE(ti->tx_data_union->is_polkadot_tx_data());
-    EXPECT_EQ(meta->created_time().InMillisecondsSinceUnixEpoch(),
-              ti->created_time.InMilliseconds());
-    EXPECT_EQ(meta->submitted_time().InMillisecondsSinceUnixEpoch(),
-              ti->submitted_time.InMilliseconds());
-    EXPECT_EQ(meta->confirmed_time().InMillisecondsSinceUnixEpoch(),
-              ti->confirmed_time.InMilliseconds());
+    ASSERT_TRUE(ti->tx_data_union->is_polkadot_tx_data());
+    EXPECT_EQ(meta->created_time(), ti->created_time);
+    EXPECT_EQ(meta->submitted_time(), ti->submitted_time);
+    EXPECT_EQ(meta->confirmed_time(), ti->confirmed_time);
 
     const auto& tx_data = ti->tx_data_union->get_polkadot_tx_data();
 
@@ -150,6 +147,7 @@ TEST(PolkadotTxMeta, ToTransactionPtr) {
     EXPECT_EQ(tx_data->fee, Uint128ToMojom(0));
     EXPECT_FALSE(tx_data->sending_max_amount);
     EXPECT_FALSE(tx_data->asset_id);
+    EXPECT_FALSE(tx_data->signature_payload);
   }
 
   // Serialize a transaction with an asset id.
@@ -175,6 +173,20 @@ TEST(PolkadotTxMeta, ToTransactionPtr) {
     ASSERT_TRUE(tx_data->asset_id);
     EXPECT_EQ(tx_data->asset_id->id, 1337u);
     EXPECT_TRUE(tx_data->sending_max_amount);
+  }
+
+  // A stored signature payload is surfaced as 0x-prefixed hex so it can be
+  // shown in the transaction details.
+  PolkadotTransaction signed_tx =
+      MakePolkadotTx(/*transfer_all=*/false, /*asset_id=*/std::nullopt);
+  signed_tx.set_signature_payload({0xde, 0xad, 0xbe, 0xef});
+  meta = MakePolkadotTxMeta(polkadot_account_id->Clone(), std::move(signed_tx));
+
+  {
+    auto ti = meta->ToTransactionInfo();
+    const auto& tx_data = ti->tx_data_union->get_polkadot_tx_data();
+    ASSERT_TRUE(tx_data->signature_payload);
+    EXPECT_EQ(*tx_data->signature_payload, "0xdeadbeef");
   }
 }
 

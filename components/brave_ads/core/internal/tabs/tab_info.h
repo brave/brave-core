@@ -7,8 +7,11 @@
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_TABS_TAB_INFO_H_
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
+#include "base/containers/flat_map.h"
+#include "brave/components/brave_ads/core/internal/tabs/extracted_order_info.h"
 #include "url/gurl.h"
 
 namespace brave_ads {
@@ -34,6 +37,11 @@ struct TabInfo final {
   bool is_visible = false;
   std::vector<GURL> redirect_chain;
   bool is_playing_media = false;
+
+  // Each campaign's own extracted order, isolated per campaign. Left in place
+  // once converted, cleared only by a domain change or tab close.
+  base::flat_map</*campaign_id*/ std::string, ExtractedOrderInfo>
+      extracted_orders_by_campaign_id;
 };
 
 }  // namespace brave_ads

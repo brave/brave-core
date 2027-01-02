@@ -1,40 +1,276 @@
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-index 826f6eb2025e2e13291c77e1100128706a2d4c76..616857552573bed4e730ad0e10bb63244a80553c 100644
+index 670d5a14df6da0c475cd9b0e1c23dba653e6dc07..6ff57b432e8a66dce720d5adde6bf8c050caf4ba 100644
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -937,6 +937,11 @@
-       name: "BoxDecorationBreakCloneLineBreaking",
+@@ -185,6 +185,14 @@
+       default: "enabled_or_overridden",
+     },
+ 
++    // Brave: the base::Feature has a default state Brave overrides at
++    // compile time, so it is reported as overridden and its state is
++    // always copied into the flag.
++    brave_base_feature_overridden: {
++      default: false,
++      value_type: "bool",
++    },
++
+     // browser_process_read_access indicates the runtime feature state should be
+     // readable in the browserprocess via RuntimeFeatureStateReadContext.
+     // TODO(crbug.com/1377000): this feature does not support origin trial
+@@ -359,6 +367,8 @@
+     },
+     {
+       name: "AIDecisionModelAPI",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: {
+         "Win": "experimental",
+         "Mac": "experimental",
+@@ -369,6 +379,8 @@
+     },
+     {
+       name: "AIDecisionModelAPIForWorkers",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
        status: "test",
+     },
+     {
+@@ -383,7 +395,8 @@
+       origin_trial_feature_name: "AISemanticEmbedderAPI",
+       origin_trial_os: ["win", "mac", "linux", "chromeos"],
+       origin_trial_allows_third_party: true,
+-      base_feature_status: "enabled",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       copied_from_base_feature_if: "overridden",
+     },
+     {
+@@ -506,6 +519,8 @@
+     },
+     {
+       name: "AIPromptAPI",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       public: true,
+       status: {
+         "Win": "stable",
+@@ -533,6 +548,8 @@
+     },
+     {
+       name: "AIPromptAPIMultimodalInput",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: {
+         "Win": "stable",
+         "Mac": "stable",
+@@ -599,7 +616,8 @@
+       origin_trial_feature_name: "AIProofreaderAPI",
+       origin_trial_os: ["win", "mac", "linux", "chromeos"],
+       origin_trial_allows_third_party: true,
+-      base_feature_status: "enabled",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       copied_from_base_feature_if: "overridden",
+     },
+     {
+@@ -614,7 +632,8 @@
+       origin_trial_feature_name: "AIRewriterAPI",
+       origin_trial_os: ["win", "mac", "linux", "chromeos"],
+       origin_trial_allows_third_party: true,
+-      base_feature_status: "enabled",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       copied_from_base_feature_if: "overridden",
+     },
+     {
+@@ -623,6 +642,8 @@
+     },
+     {
+       name: "AISummarizationAPI",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: {
+         "Win": "stable",
+         "Mac": "stable",
+@@ -657,7 +678,8 @@
+       origin_trial_feature_name: "AIWriterAPI",
+       origin_trial_os: ["win", "mac", "linux", "chromeos"],
+       origin_trial_allows_third_party: true,
+-      base_feature_status: "enabled",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       copied_from_base_feature_if: "overridden",
+     },
+     {
+@@ -793,6 +815,8 @@
+     {
+       // Gates the returned accuracyMode parameter upon permissions.query({name: "geolocation"})
+       name: "ApproximateGeolocationPermissionAccuracyMode",
++      brave_base_feature_overridden: true,
++      base_feature_status: "enabled",
+       depends_on: ["ApproximateGeolocationPermission"],
+     },
+     {
+@@ -1639,6 +1663,8 @@
+       // https://github.com/WICG/controlled-frame/blob/main/README.md for more
+       // info.
+       name: "ControlledFrame",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       public: true,
+       status: "stable",
+     },
+@@ -2954,7 +2980,7 @@
+       // Dispatch beforeinput for IME operations with an EditContext.
+       // See https://crbug.com/41489598
+       name: "EditContextBeforeInputForIme",
+-      status: "stable",
++      status: "test",
+     },
+     {
+       // Schedule a main frame when EditContext.updateControlBounds() or
+@@ -3163,6 +3189,8 @@
+     },
+     {
+       name: "ExtensionScriptTagging",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       public: true,
+       status: "stable",
+       base_feature: "ExtensionScriptTagging",
+@@ -3296,7 +3324,9 @@
+     },
+     {
+       name: "FencedFrames",
+-      base_feature: "none",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
++      base_feature: "FencedFramesRuntime",
+       // This helps enable and expose the <fencedframe> element, but note that
+       // blink::features::kFencedFrames must be enabled as well, as we require
+       // the support of the browser process to fully enable the feature.
+@@ -3389,6 +3419,7 @@
+     {
+       // In-development features for the File System Access API.
+       name: "FileSystemAccessAPIExperimental",
++      base_feature: "none",
+       status: "experimental",
+     },
+     {
+@@ -3403,6 +3434,7 @@
+     {
+       // Non-OPFS File System Access API.
+       name: "FileSystemAccessLocal",
++      base_feature: "none",
+       status: {"default": "stable"},
+     },
+     {
+@@ -4274,6 +4306,8 @@
+     {
+       // https://chromestatus.com/feature/5152834368700416
+       name: "InstallElement",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: {
+         "Android": "",
+         "iOS": "",
+@@ -4379,7 +4413,8 @@
+         "Android": "stable",
+         "default": "",
+       },
+-      base_feature_status: "enabled",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       copied_from_base_feature_if: "overridden",
+     },
+     {
+@@ -5607,6 +5642,8 @@
+       //
+       // It also has some feature params defined throughout the codebase.
+       name: "Prerender2",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: "stable",
+     },
+     {
+@@ -5684,11 +5721,15 @@
+     },
+     {
+       name: "ProfilerAPI",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: "stable",
+     },
+     {
+       // When enabled, dedicated workers can use profiler API
+       name: "ProfilerAPIForDedicatedWorker",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       origin_trial_feature_name: "JSSelfProfilingInDedicatedWorker",
+       status: "experimental",
+     },
+@@ -5820,6 +5861,8 @@
+     // but we still keep this flag for future phase tests.
+     {
+       name: "ReduceUserAgentMinorVersion",
++      brave_base_feature_overridden: true,
++      base_feature_status: "enabled",
+       status: "stable",
+     },
+     {
+@@ -7586,7 +7629,8 @@
+         "ChromeOS": "stable",
+         "default": "",
+       },
+-      base_feature_status: "enabled",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       copied_from_base_feature_if: "overridden",
+     },
+     {
+@@ -7774,6 +7818,8 @@
+     },
+     {
+       name: "UserMediaElement",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: "stable",
+       public: true,
+     },
+@@ -7920,6 +7966,8 @@
+     {
+       // https://chromestatus.com/feature/5183481574850560
+       name: "WebAppInstallation",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: {
+         "Android": "",
+         "iOS": "",
+@@ -8255,6 +8303,7 @@
+       origin_trial_feature_name: "WebMCP",
+       origin_trial_allows_third_party: true,
+       public: true,
++      brave_base_feature_overridden: true,
+       base_feature_status: "enabled",
+       copied_from_base_feature_if: "overridden",
+       // Note that `depends_on` isn't supported by origin trials.
+@@ -8263,7 +8312,7 @@
+         "WebMCPDeclarativeFileInput",
+         "WebMCPFormAssociatedCustomElements"
+       ],
+-      status: "experimental",
++      status: "stable",
+     },
+     {
+       name: "WebMCPContinuations",
+@@ -8723,5 +8772,10 @@
+       // crbug.com/435623334.
+       name: "XSLTSpecialTrial",
      },
 +    {
 +      name: "BraveIsInTorContext",
 +      public: true,
 +      base_feature: "none",
 +    },
-     {
-       name: "BrowserInitiatedAutomaticPictureInPicture",
-       public: true,
-@@ -2825,6 +2830,7 @@
-       // In-development features for the File System Access API.
-       name: "FileSystemAccessAPIExperimental",
-       status: "experimental",
-+      base_feature: "none",
-     },
-     {
-       // The FileSystemHandle.getCloudIdentifiers() method (see
-@@ -2839,6 +2845,7 @@
-       // Non-OPFS File System Access API.
-       name: "FileSystemAccessLocal",
-       status: {"default": "stable"},
-+      base_feature: "none",
-     },
-     {
-       name: "FileSystemAccessLockingScheme",
-@@ -3970,6 +3977,7 @@
-     {
-       name: "MiddleClickAutoscroll",
-       status: "test",
-+      base_feature: "none",
-     },
-     // Killswitch for crbug.com/40062462 fix.
-     {
+   ],
+ }

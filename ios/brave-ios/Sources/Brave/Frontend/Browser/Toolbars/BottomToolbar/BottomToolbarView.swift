@@ -12,16 +12,12 @@ class BottomToolbarView: UIView, ToolbarProtocol {
   weak var tabToolbarDelegate: ToolbarDelegate?
 
   let tabsButton = TabsButton()
-  let forwardButton = ToolbarButton().then {
-    $0.isHidden = true
-  }
+  let forwardButton = ToolbarButton()
   let backButton = ToolbarButton()
   let shareButton = ToolbarButton()
   let addTabButton = ToolbarButton()
-  let searchButton = ToolbarButton().then {
-    $0.isHidden = true
-  }
-  let menuButton = MenuButton()
+  let searchButton = ToolbarButton()
+  let menuButton = ToolbarButton()
   let actionButtons: [UIButton]
 
   var helper: ToolbarHelper?
@@ -29,9 +25,14 @@ class BottomToolbarView: UIView, ToolbarProtocol {
   private var cancellables: Set<AnyCancellable> = []
   let line = UIView.separatorLine
   private let privateBrowsingManager: PrivateBrowsingManager
+  private let toolbarState: BrowserToolbarState
 
-  init(privateBrowsingManager: PrivateBrowsingManager) {
+  private let forwardOrShareView = SharedSlotView()
+  private let addOrSearchView = SharedSlotView()
+
+  init(privateBrowsingManager: PrivateBrowsingManager, toolbarState: BrowserToolbarState) {
     self.privateBrowsingManager = privateBrowsingManager
+    self.toolbarState = toolbarState
     actionButtons = [
       backButton, shareButton, forwardButton, addTabButton, searchButton, tabsButton, menuButton,
     ]
@@ -43,13 +44,24 @@ class BottomToolbarView: UIView, ToolbarProtocol {
     addSubview(contentView)
     addSubview(line)
     helper = ToolbarHelper(toolbar: self)
-    addButtons(actionButtons)
-    contentView.axis = .horizontal
-    contentView.distribution = .fillEqually
+
+    contentView.addArrangedSubview(backButton)
+    contentView.addArrangedSubview(forwardOrShareView)
+    contentView.addArrangedSubview(addOrSearchView)
+    contentView.addArrangedSubview(tabsButton)
+    contentView.addArrangedSubview(menuButton)
 
     addGestureRecognizer(
       UIPanGestureRecognizer(target: self, action: #selector(didSwipeToolbar(_:)))
     )
+
+    contentView.axis = .horizontal
+    contentView.distribution = .fillEqually
+    contentView.snp.makeConstraints { make in
+      make.leading.trailing.top.equalTo(self.safeAreaLayoutGuide)
+      make.bottom.equalTo(self.safeArea.bottom)
+      make.height.equalTo(UIConstants.toolbarHeight)
+    }
 
     line.snp.makeConstraints {
       $0.bottom.equalTo(self.snp.top)
@@ -77,44 +89,58 @@ class BottomToolbarView: UIView, ToolbarProtocol {
     )
 
     updateColors()
+    configureToolbarMenus(state: toolbarState)
+
+    if #unavailable(iOS 26.0) {
+      startObservingProperties()
+    }
+
+    registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+      self.helper?.updateForTraitCollection(
+        self.traitCollection,
+        browserColors: self.privateBrowsingManager.browserColors,
+        isBottomToolbar: true
+      )
+    }
   }
 
   private var privateModeCancellable: AnyCancellable?
   private func updateColors() {
     backgroundColor = privateBrowsingManager.browserColors.chromeBackground
+    line.backgroundColor = privateBrowsingManager.browserColors.dividerStrong
   }
 
-  private var isSearchButtonEnabled: Bool = false {
-    didSet {
-      addTabButton.isHidden = isSearchButtonEnabled
-      searchButton.isHidden = !addTabButton.isHidden
+  @available(iOS 26.0, *)
+  override func updateProperties() {
+    super.updateProperties()
+    updateObservedProperties()
+  }
+
+  func updateObservedProperties() {
+    backButton.isEnabled = toolbarState.canGoBack
+    shareButton.isEnabled = toolbarState.isPageSharable
+    tabsButton.updateTabCount(toolbarState.tabCount)
+
+    // The forward button replaces the share button when available
+    let canGoForward = toolbarState.canGoForward
+    forwardOrShareView.view = canGoForward ? forwardButton : shareButton
+
+    // The search button replaces the add tab button on the new tab page
+    let isNewTabPage = toolbarState.isNewTabPage
+    addOrSearchView.view = isNewTabPage ? searchButton : addTabButton
+  }
+
+  @available(iOS, introduced: 18, obsoleted: 26, message: "Use updateProperties directly")
+  private func startObservingProperties() {
+    withObservationTracking {
+      updateObservedProperties()
+    } onChange: { [weak self] in
+      DispatchQueue.main.async {
+        MainActor.assumeIsolated {
+          self?.startObservingProperties()
+        }
+      }
     }
-  }
-
-  func setSearchButtonState(url: URL?) {
-    if let url = url {
-      isSearchButtonEnabled = url.isNewTabURL
-    } else {
-      isSearchButtonEnabled = false
-    }
-  }
-
-  override func updateConstraints() {
-    contentView.snp.makeConstraints { make in
-      make.leading.trailing.top.equalTo(self)
-      make.bottom.equalTo(self.safeArea.bottom)
-      make.height.equalTo(UIConstants.toolbarHeight)
-    }
-    super.updateConstraints()
-  }
-
-  override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-    super.traitCollectionDidChange(previousTraitCollection)
-    helper?.updateForTraitCollection(
-      traitCollection,
-      browserColors: privateBrowsingManager.browserColors,
-      isBottomToolbar: true
-    )
   }
 
   private func setupAccessibility() {
@@ -130,10 +156,6 @@ class BottomToolbarView: UIView, ToolbarProtocol {
 
   required init(coder aDecoder: NSCoder) {
     fatalError("init(coder:) has not been implemented")
-  }
-
-  func addButtons(_ buttons: [UIButton]) {
-    buttons.forEach { contentView.addArrangedSubview($0) }
   }
 
   private var previousX: CGFloat = 0.0
@@ -161,8 +183,19 @@ class BottomToolbarView: UIView, ToolbarProtocol {
     }
   }
 
-  func updateForwardStatus(_ canGoForward: Bool) {
-    forwardButton.isHidden = !canGoForward
-    shareButton.isHidden = canGoForward
+  /// A slot in the toolbar that may be shared with more than one action depending on state
+  private class SharedSlotView: UIView {
+    var view: UIView? {
+      didSet {
+        if oldValue == view { return }
+        oldValue?.removeFromSuperview()
+        if let view {
+          addSubview(view)
+          view.snp.makeConstraints {
+            $0.edges.equalToSuperview()
+          }
+        }
+      }
+    }
   }
 }

@@ -64,11 +64,14 @@ import java.util.Locale;
  * menu. The customization settings are persisted in shared preferences and applied whenever the
  * menu is displayed.
  *
- * <p><strong>Note:</strong> Two menu items cannot be hidden and will always remain visible:
+ * <p><strong>Note:</strong> Three menu items cannot be hidden and will always remain visible:
  *
  * <ul>
  *   <li>The "Customize menu" item itself ({@link #BRAVE_CUSTOMIZE_ITEM_ID})
  *   <li>The main "Settings" item ({@code R.id.preferences_id})
+ *   <li>The "Site controls" item ({@code R.id.info_menu_id}), which upstream moved out of the
+ *       address bar into the app menu, making it the only way to reach a site's permissions and
+ *       connection details
  * </ul>
  *
  * <p>These items are essential for menu navigation and configuration access.
@@ -114,32 +117,34 @@ public class CustomizeBraveMenu {
 
     static {
         // Main menu items
-        MENU_ICON_MAP.put(R.id.new_tab_menu_id, R.drawable.ic_window_tab_new);
-        MENU_ICON_MAP.put(R.id.new_incognito_tab_menu_id, R.drawable.brave_menu_new_private_tab);
+        MENU_ICON_MAP.put(R.id.new_tab_menu_id, R.drawable.ic_add_box_rounded_corner);
+        MENU_ICON_MAP.put(R.id.new_incognito_tab_menu_id, R.drawable.ic_incognito);
         MENU_ICON_MAP.put(R.id.add_to_group_menu_id, R.drawable.ic_widgets);
         MENU_ICON_MAP.put(R.id.pin_tab_menu_id, R.drawable.ic_keep_24dp);
         MENU_ICON_MAP.put(R.id.new_window_menu_id, R.drawable.ic_new_window);
         MENU_ICON_MAP.put(R.id.new_incognito_window_menu_id, R.drawable.ic_incognito);
         MENU_ICON_MAP.put(R.id.move_to_other_window_menu_id, R.drawable.ic_open_in_browser);
         MENU_ICON_MAP.put(R.id.manage_all_windows_menu_id, R.drawable.ic_select_window);
-        MENU_ICON_MAP.put(R.id.open_history_menu_id, R.drawable.brave_menu_history);
-        MENU_ICON_MAP.put(R.id.downloads_menu_id, R.drawable.brave_menu_downloads);
-        MENU_ICON_MAP.put(R.id.all_bookmarks_menu_id, R.drawable.brave_menu_bookmarks);
-        MENU_ICON_MAP.put(R.id.recent_tabs_menu_id, R.drawable.brave_menu_recent_tabs);
+        MENU_ICON_MAP.put(R.id.open_history_menu_id, R.drawable.ic_history);
+        MENU_ICON_MAP.put(R.id.downloads_menu_id, R.drawable.ic_download);
+        MENU_ICON_MAP.put(R.id.all_bookmarks_menu_id, R.drawable.ic_product_bookmarks);
+        MENU_ICON_MAP.put(R.id.recent_tabs_menu_id, R.drawable.ic_browser_mobile_tabs);
+        MENU_ICON_MAP.put(R.id.brave_extensions_menu_id, R.drawable.ic_browser_extensions);
         MENU_ICON_MAP.put(R.id.brave_wallet_id, R.drawable.ic_product_brave_wallet);
-        MENU_ICON_MAP.put(R.id.brave_playlist_id, R.drawable.ic_open_playlist);
-        MENU_ICON_MAP.put(R.id.add_to_playlist_id, R.drawable.ic_baseline_add_24);
+        MENU_ICON_MAP.put(R.id.brave_playlist_id, R.drawable.ic_product_playlist);
+        MENU_ICON_MAP.put(R.id.add_to_playlist_id, R.drawable.ic_product_playlist_add);
         MENU_ICON_MAP.put(R.id.brave_news_id, R.drawable.ic_product_brave_news);
         MENU_ICON_MAP.put(R.id.brave_leo_id, R.drawable.ic_product_brave_leo);
         MENU_ICON_MAP.put(R.id.request_brave_vpn_id, R.drawable.ic_product_vpn);
-        MENU_ICON_MAP.put(R.id.brave_rewards_id, R.drawable.brave_menu_rewards);
-        MENU_ICON_MAP.put(R.id.set_default_browser, R.drawable.brave_menu_set_as_default);
-        MENU_ICON_MAP.put(R.id.exit_id, R.drawable.brave_menu_exit);
+        MENU_ICON_MAP.put(R.id.request_vpn_location_id, R.drawable.ic_location_on);
+        MENU_ICON_MAP.put(R.id.brave_rewards_id, R.drawable.ic_product_bat_outline);
+        MENU_ICON_MAP.put(R.id.default_browser_promo_menu_id, R.drawable.ic_set_as_default);
+        MENU_ICON_MAP.put(R.id.exit_id, R.drawable.ic_outside);
 
         // Page action items
         MENU_ICON_MAP.put(R.id.page_zoom_id, R.drawable.ic_zoom);
         MENU_ICON_MAP.put(R.id.share_menu_id, R.drawable.ic_share_white_24dp);
-        MENU_ICON_MAP.put(R.id.download_page_id, R.drawable.ic_download);
+        MENU_ICON_MAP.put(R.id.download_page_id, R.drawable.ic_arrow_circle_down);
         MENU_ICON_MAP.put(R.id.print_id, R.drawable.sharing_print);
         MENU_ICON_MAP.put(R.id.enable_price_tracking_menu_id, R.drawable.price_tracking_disabled);
         MENU_ICON_MAP.put(
@@ -149,15 +154,13 @@ public class CustomizeBraveMenu {
         MENU_ICON_MAP.put(R.id.readaloud_menu_id, R.drawable.ic_play_circle);
         MENU_ICON_MAP.put(R.id.reader_mode_menu_id, R.drawable.ic_mobile_friendly_24dp);
         MENU_ICON_MAP.put(R.id.open_with_id, R.drawable.ic_open_in_new);
-        MENU_ICON_MAP.put(R.id.open_webapk_id, R.drawable.ic_open_webapk);
         MENU_ICON_MAP.put(R.id.universal_install, R.drawable.ic_add_to_home_screen);
-        MENU_ICON_MAP.put(R.id.reader_mode_prefs_id, R.drawable.reader_mode_prefs_icon);
         MENU_ICON_MAP.put(R.id.auto_dark_web_contents_id, R.drawable.ic_brightness_medium_24dp);
         MENU_ICON_MAP.put(R.id.paint_preview_show_id, R.drawable.ic_photo_camera);
         MENU_ICON_MAP.put(R.id.get_image_descriptions_id, R.drawable.ic_image_descriptions);
         MENU_ICON_MAP.put(R.id.listen_to_feed_id, R.drawable.ic_play_circle);
         if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_SHRED)) {
-            MENU_ICON_MAP.put(R.id.brave_shred_id, R.drawable.ic_brave_shred);
+            MENU_ICON_MAP.put(R.id.brave_shred_id, R.drawable.ic_shred_data);
         }
     }
 
@@ -174,8 +177,11 @@ public class CustomizeBraveMenu {
         for (Iterator<MVCListAdapter.ListItem> it = modelList.iterator(); it.hasNext(); ) {
             MVCListAdapter.ListItem item = it.next();
             final int menuItemId = item.model.get(AppMenuItemProperties.MENU_ITEM_ID);
-            // Skip current item if it matches the customize menu id or settings menu id.
-            if (BRAVE_CUSTOMIZE_ITEM_ID == menuItemId || R.id.preferences_id == menuItemId) {
+            // Skip current item if it matches the customize menu id, the settings menu id or the
+            // site controls menu id.
+            if (BRAVE_CUSTOMIZE_ITEM_ID == menuItemId
+                    || R.id.preferences_id == menuItemId
+                    || R.id.info_menu_id == menuItemId) {
                 continue;
             }
             if (!isVisible(resources, menuItemId)) {
@@ -285,7 +291,14 @@ public class CustomizeBraveMenu {
         return bundle;
     }
 
-    private static void populateMenuItemData(
+    /**
+     * Converts menu items into parcelable data, with their saved visibility. Dividers are skipped.
+     *
+     * @param resources the resources used to access the entry name of a given menu item ID
+     * @param menuItemDataList the list to add the menu item data to
+     * @param menuItems the menu items to convert
+     */
+    public static void populateMenuItemData(
             final Resources resources,
             final List<MenuItemData> menuItemDataList,
             final MVCListAdapter.ModelList menuItems) {
@@ -322,6 +335,25 @@ public class CustomizeBraveMenu {
         }
         return ChromeSharedPreferences.getInstance()
                 .readBoolean(getFormattedSharedPreferenceMenuItemName(resourceName), true);
+    }
+
+    /**
+     * Saves whether a menu item is visible, as the Customize menu settings screen does.
+     *
+     * @param resources the resources used to access the entry name of a given menu item ID
+     * @param itemId the resource ID of the menu item
+     * @param visible whether the menu item is shown
+     */
+    public static void setVisible(final Resources resources, final int itemId, boolean visible) {
+        String resourceName;
+        try {
+            resourceName = resources.getResourceEntryName(itemId);
+        } catch (Resources.NotFoundException notFoundException) {
+            assert false : "Resource not found for item with ID " + itemId;
+            return;
+        }
+        ChromeSharedPreferences.getInstance()
+                .writeBoolean(getFormattedSharedPreferenceMenuItemName(resourceName), visible);
     }
 
     /**
@@ -383,6 +415,11 @@ public class CustomizeBraveMenu {
      */
     @DrawableRes
     public static int getDrawableResFromMenuItemId(@IdRes final int menuItemId) {
+        if (menuItemId == R.id.universal_install
+                && ChromeFeatureList.isEnabled(
+                        BraveFeatureList.BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT)) {
+            return R.drawable.ic_smartphone_home;
+        }
         final int drawableRes = MENU_ICON_MAP.get(menuItemId, 0);
 
         assert drawableRes != 0 : "Unexpected value for menu item ID: " + menuItemId;
@@ -450,8 +487,7 @@ public class CustomizeBraveMenu {
                         maybeApplyTinting(context, resizedDrawable);
 
                         // Return to UI thread with result.
-                        PostTask.postTask(
-                                TaskTraits.UI_DEFAULT, () -> callback.onResult(resizedDrawable));
+                        PostTask.postTask(TaskTraits.UI_DEFAULT, callback.bind(resizedDrawable));
                     });
         } else {
             // No resizing needed, apply tinting and return directly.

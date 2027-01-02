@@ -14,7 +14,7 @@
 
 #include "base/callback_list.h"
 #include "base/containers/circular_deque.h"
-#include "base/gtest_prod_util.h"
+#include "base/functional/callback_forward.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/types/expected.h"
@@ -29,6 +29,8 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_wallet_service.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "components/content_settings/core/browser/content_settings_observer.h"
+#include "components/content_settings/core/browser/content_settings_type_set.h"
 #include "components/keyed_service/core/keyed_service.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
@@ -42,6 +44,7 @@ namespace network {
 class SharedURLLoaderFactory;
 }
 
+class HostContentSettingsMap;
 class PrefService;
 
 namespace brave_wallet {
@@ -57,15 +60,15 @@ class SwapService;
 class MeldIntegrationService;
 class SimulationService;
 class BraveWalletIpfsService;
-struct PendingSignMessageRequest;
-struct PendingDecryptRequest;
-struct PendingGetEncryptPublicKeyRequest;
+class SnapService;
+template <typename Request, typename Callback>
+struct PendingRequest;
 
 class BraveWalletService : public KeyedService,
                            public mojom::BraveWalletService,
                            public KeyringServiceObserverBase,
                            public TxServiceObserverBase,
-                           public BraveWalletServiceDelegate::Observer {
+                           public content_settings::Observer {
  public:
   using APIRequestHelper = api_request_helper::APIRequestHelper;
   using SignMessageRequestCallback =
@@ -86,9 +89,13 @@ class BraveWalletService : public KeyedService,
       scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
       std::unique_ptr<BraveWalletServiceDelegate> delegate,
       PrefService* profile_prefs,
-      PrefService* local_state);
+      PrefService* local_state,
+      HostContentSettingsMap* host_content_settings_map = nullptr);
 
   ~BraveWalletService() override;
+
+  // KeyedService:
+  void Shutdown() override;
 
   BraveWalletService(const BraveWalletService&) = delete;
   BraveWalletService& operator=(const BraveWalletService&) = delete;
@@ -96,14 +103,11 @@ class BraveWalletService : public KeyedService,
   template <class T>
   void Bind(mojo::PendingReceiver<T> receiver);
 
-  static void MigrateDeadNetwork(PrefService* prefs,
-                                 const std::string& chain_id,
-                                 const std::string& fallback_chain_id,
-                                 std::string_view pref_key);
   static void MigrateAsCustomNetwork(PrefService* prefs,
                                      const mojom::NetworkInfo& network,
                                      bool is_eip1559,
                                      std::string_view pref_key);
+  static void MaybeMigrateLocalhostNetworks(PrefService* prefs);
 
   // mojom::BraveWalletService:
   void AddObserver(::mojo::PendingRemote<mojom::BraveWalletServiceObserver>
@@ -151,9 +155,6 @@ class BraveWalletService : public KeyedService,
 
   void GetDefaultBaseCurrency(GetDefaultBaseCurrencyCallback callback) override;
   void SetDefaultBaseCurrency(const std::string& currency) override;
-  void GetDefaultBaseCryptocurrency(
-      GetDefaultBaseCryptocurrencyCallback callback) override;
-  void SetDefaultBaseCryptocurrency(const std::string& cryptocurrency) override;
   void EnsureSelectedAccountForChain(
       mojom::CoinType coin,
       const std::string& chain_id,
@@ -162,34 +163,43 @@ class BraveWalletService : public KeyedService,
       mojom::CoinType coin,
       const std::string& chain_id);
   void GetNetworkForSelectedAccountOnActiveOrigin(
+      const std::string& active_origin_spec,
       GetNetworkForSelectedAccountOnActiveOriginCallback callback) override;
-  mojom::NetworkInfoPtr GetNetworkForSelectedAccountOnActiveOriginSync();
+  mojom::NetworkInfoPtr GetNetworkForSelectedAccountOnActiveOriginSync(
+      const url::Origin& origin);
   void SetNetworkForSelectedAccountOnActiveOrigin(
+      const std::string& active_origin_spec,
       const std::string& chain_id,
       SetNetworkForSelectedAccountOnActiveOriginCallback callback) override;
   void GetNetworkForAccountOnActiveOrigin(
+      const std::string& active_origin_spec,
       mojom::AccountIdPtr account,
       GetNetworkForAccountOnActiveOriginCallback callback) override;
   void SetNetworkForAccountOnActiveOrigin(
+      const std::string& active_origin_spec,
       mojom::AccountIdPtr account,
       const std::string& chain_id,
       SetNetworkForAccountOnActiveOriginCallback callback) override;
-  mojom::NetworkInfoPtr GetNetworkForAccountOnOriginSync(
+  mojom::NetworkInfoPtr GetNetworkForAccountOnActiveOriginSync(
       const url::Origin& origin,
       const mojom::AccountIdPtr& account);
-  bool SetNetworkForAccountOnOriginSync(url::Origin& origin,
-                                        const mojom::AccountIdPtr& account,
-                                        const std::string& chain_id);
+  bool SetNetworkForAccountOnActiveOriginSync(
+      const url::Origin& origin,
+      const mojom::AccountIdPtr& account,
+      const std::string& chain_id);
   std::pair<bool, std::vector<mojom::AccountIdPtr>> HasPermissionSync(
       const url::Origin& origin,
       const std::vector<mojom::AccountIdPtr>& accounts);
   bool HasPermissionSync(const url::Origin& origin,
                          const mojom::AccountIdPtr& account);
-  void HasPermission(std::vector<mojom::AccountIdPtr> accounts,
+  void HasPermission(const std::string& active_origin_spec,
+                     std::vector<mojom::AccountIdPtr> accounts,
                      HasPermissionCallback callback) override;
-  void ResetPermission(mojom::AccountIdPtr account_id,
+  void ResetPermission(const std::string& active_origin_spec,
+                       mojom::AccountIdPtr account_id,
                        ResetPermissionCallback callback) override;
-  void IsPermissionDenied(mojom::CoinType coin,
+  void IsPermissionDenied(const std::string& active_origin_spec,
+                          mojom::CoinType coin,
                           IsPermissionDeniedCallback callback) override;
   void GetWebSitesWithPermission(
       mojom::CoinType coin,
@@ -197,8 +207,6 @@ class BraveWalletService : public KeyedService,
   void ResetWebSitePermission(mojom::CoinType coin,
                               const std::string& formed_website,
                               ResetWebSitePermissionCallback callback) override;
-  void GetActiveOrigin(GetActiveOriginCallback callback) override;
-  mojom::OriginInfoPtr GetActiveOriginSync();
   void GetPendingSignMessageRequests(
       GetPendingSignMessageRequestsCallback callback) override;
   std::vector<mojom::SignMessageRequestPtr> GetPendingSignMessageRequestsSync();
@@ -207,9 +215,11 @@ class BraveWalletService : public KeyedService,
       GetPendingSignMessageErrorsCallback callback) override;
   void GetPendingSignSolTransactionsRequests(
       GetPendingSignSolTransactionsRequestsCallback callback) override;
+  std::vector<mojom::SignSolTransactionsRequestPtr>
+  GetPendingSignSolTransactionsRequestsSync() const;
   void GetPendingSignCardanoTransactionRequests(
       GetPendingSignCardanoTransactionRequestsCallback callback) override;
-  const base::circular_deque<mojom::SignCardanoTransactionRequestPtr>&
+  std::vector<mojom::SignCardanoTransactionRequestPtr>
   GetPendingSignCardanoTransactionRequestsSync() const;
 
   void NotifySignSolTransactionsRequestProcessed(
@@ -230,17 +240,9 @@ class BraveWalletService : public KeyedService,
   void NotifySignMessageErrorProcessed(const std::string& error_id) override;
   void GetPendingAddSuggestTokenRequests(
       GetPendingAddSuggestTokenRequestsCallback callback) override;
-  void GetPendingGetEncryptionPublicKeyRequests(
-      GetPendingGetEncryptionPublicKeyRequestsCallback callback) override;
-  void GetPendingDecryptRequests(
-      GetPendingDecryptRequestsCallback callback) override;
   void NotifyAddSuggestTokenRequestsProcessed(
       bool approved,
       const std::vector<std::string>& contract_addresses) override;
-  void NotifyGetPublicKeyRequestProcessed(const std::string& request_id,
-                                          bool approved) override;
-  void NotifyDecryptRequestProcessed(const std::string& request_id,
-                                     bool approved) override;
 
   void IsBase58EncodedSolanaPubkey(
       const std::string& key,
@@ -276,9 +278,6 @@ class BraveWalletService : public KeyedService,
   void GenerateReceiveAddress(mojom::AccountIdPtr account_id,
                               GenerateReceiveAddressCallback callback) override;
 
-  void GetAnkrSupportedChainIds(
-      GetAnkrSupportedChainIdsCallback callback) override;
-
   void IsPrivateWindow(IsPrivateWindowCallback callback) override;
 
   void GetTransactionSimulationOptInStatus(
@@ -290,8 +289,11 @@ class BraveWalletService : public KeyedService,
 
   void WriteToClipboard(const std::string& text, bool is_sensitive) override;
 
-  // BraveWalletServiceDelegate::Observer:
-  void OnActiveOriginChanged(const mojom::OriginInfoPtr& origin_info) override;
+  // content_settings::Observer:
+  void OnContentSettingChanged(
+      const ContentSettingsPattern& primary_pattern,
+      const ContentSettingsPattern& secondary_pattern,
+      ContentSettingsTypeSet content_type_set) override;
 
   // KeyringServiceObserverBase:
   void WalletRestored() override;
@@ -315,16 +317,8 @@ class BraveWalletService : public KeyedService,
   void AddSignMessageError(mojom::SignMessageErrorPtr error);
   void AddSuggestTokenRequest(mojom::AddSuggestTokenRequestPtr request,
                               mojom::EthereumProvider::RequestCallback callback,
-                              base::Value id);
-  void AddGetPublicKeyRequest(const mojom::AccountIdPtr& account_id,
-                              const url::Origin& origin,
-                              mojom::EthereumProvider::RequestCallback callback,
-                              base::Value id);
-  void AddDecryptRequest(const mojom::AccountIdPtr& account_id,
-                         const url::Origin& origin,
-                         std::string unsafe_message,
-                         mojom::EthereumProvider::RequestCallback callback,
-                         base::Value id);
+                              base::Value id,
+                              base::OnceClosure on_added);
   void AddSignSolTransactionsRequest(
       mojom::SignSolTransactionsRequestPtr request,
       SignSolTransactionsRequestCallback callback);
@@ -373,6 +367,9 @@ class BraveWalletService : public KeyedService,
   AccountDiscoveryManager* account_discovery_manager() {
     return account_discovery_manager_.get();
   }
+  AssetDiscoveryManager* asset_discovery_manager() {
+    return asset_discovery_manager_.get();
+  }
 
   // Might return nullptr.
   BitcoinWalletService* GetBitcoinWalletService();
@@ -382,6 +379,10 @@ class BraveWalletService : public KeyedService,
   ZCashWalletService* GetZcashWalletService();
   // Might return nullptr.
   CardanoWalletService* GetCardanoWalletService();
+#if BUILDFLAG(ENABLE_SNAP)
+  // Might return nullptr.
+  SnapService* snap_service() { return snap_service_.get(); }
+#endif
 
  protected:
   // For tests
@@ -392,20 +393,30 @@ class BraveWalletService : public KeyedService,
   friend class SolanaProviderImplUnitTest;
   friend class BraveWalletServiceUnitTest;
 
-  FRIEND_TEST_ALL_PREFIXES(BraveWalletServiceUnitTest, AddSuggestToken);
-  FRIEND_TEST_ALL_PREFIXES(BraveWalletServiceUnitTest, ImportFromMetaMask);
-  FRIEND_TEST_ALL_PREFIXES(BraveWalletServiceUnitTest, Reset);
+  bool HasPermissionForPendingRequest(const url::Origin& origin,
+                                      const mojom::AccountIdPtr& account_id);
 
-  bool HasPendingDecryptRequestForOrigin(const url::Origin& origin) const;
-  bool HasPendingGetEncryptionPublicKeyRequestForOrigin(
-      const url::Origin& origin) const;
+  void DrainSignMessageRequestsWithoutPermission();
+  void DrainSignSolTransactionsRequestsWithoutPermission();
+  void DrainSignCardanoTransactionRequestsWithoutPermission();
+
+  // Moves pending requests whose origin no longer has wallet permission out
+  // of |pending_requests| before running their callbacks, so that re-entrant
+  // mutation from a callback cannot invalidate iteration. |get_account_id|
+  // returns the account a pending request is bound to, and |drain_callback|
+  // rejects a drained request's callback as if the user declined it.
+  template <typename PendingDeque,
+            typename GetAccountId,
+            typename DrainCallback>
+  void DrainPendingRequestsWithoutPermission(PendingDeque& pending_requests,
+                                             GetAccountId get_account_id,
+                                             DrainCallback drain_callback);
 
   void OnDefaultEthereumWalletChanged();
   void OnDefaultSolanaWalletChanged();
   void OnDefaultCardanoWalletChanged();
 
   void OnDefaultBaseCurrencyChanged();
-  void OnDefaultBaseCryptocurrencyChanged();
   void OnNetworkListChanged();
   void OnBraveWalletNftDiscoveryEnabled();
 
@@ -441,11 +452,27 @@ class BraveWalletService : public KeyedService,
   bool SetUserAssetVisible(mojom::BlockchainTokenPtr token, bool visible);
   bool SetAssetSpamStatus(mojom::BlockchainTokenPtr token, bool is_spam);
   void OnNetworkChanged();
+  void QueueSuggestTokenRequest(
+      mojom::AddSuggestTokenRequestPtr request,
+      mojom::EthereumProvider::RequestCallback callback,
+      base::Value id,
+      base::OnceClosure on_added);
+  void OnGetSuggestedTokenDecimals(mojom::AddSuggestTokenRequestPtr request,
+                                   base::OnceClosure on_added,
+                                   const std::string& decimals,
+                                   mojom::ProviderError error,
+                                   const std::string& error_message);
+  void OnGetSuggestedTokenSymbol(mojom::AddSuggestTokenRequestPtr request,
+                                 base::OnceClosure on_added,
+                                 const std::string& symbol,
+                                 mojom::ProviderError error,
+                                 const std::string& error_message);
+  void RejectSuggestedTokenRequest(const std::string& contract_address,
+                                   mojom::ProviderError error,
+                                   const std::string& error_message);
   void CancelAllSuggestedTokenCallbacks();
   void CancelAllSignMessageCallbacks();
   void CancelAllSignSolTransactionsCallbacks();
-  void CancelAllGetEncryptionPublicKeyCallbacks();
-  void CancelAllDecryptCallbacks();
   void OnGetNftsForCompressedMigration(
       std::vector<mojom::BlockchainTokenPtr> nfts);
 
@@ -461,26 +488,27 @@ class BraveWalletService : public KeyedService,
   int sign_sol_transactions_id_ = 0;
   int sign_cardano_transactions_id_ = 0;
 
+  using PendingSignMessageRequest =
+      PendingRequest<mojom::SignMessageRequestPtr, SignMessageRequestCallback>;
+  using PendingSignSolTransactionsRequest =
+      PendingRequest<mojom::SignSolTransactionsRequestPtr,
+                     SignSolTransactionsRequestCallback>;
+  using PendingSignCardanoTransactionRequest =
+      PendingRequest<mojom::SignCardanoTransactionRequestPtr,
+                     SignCardanoTransactionRequestCallback>;
+
   base::circular_deque<PendingSignMessageRequest> sign_message_requests_;
   base::circular_deque<mojom::SignMessageErrorPtr> sign_message_errors_;
-  base::circular_deque<mojom::SignSolTransactionsRequestPtr>
+  base::circular_deque<PendingSignSolTransactionsRequest>
       sign_sol_transactions_requests_;
-  base::circular_deque<SignSolTransactionsRequestCallback>
-      sign_sol_transactions_callbacks_;
-
-  base::circular_deque<mojom::SignCardanoTransactionRequestPtr>
+  base::circular_deque<PendingSignCardanoTransactionRequest>
       sign_cardano_transaction_requests_;
-  base::circular_deque<SignCardanoTransactionRequestCallback>
-      sign_cardano_transaction_callbacks_;
 
   base::flat_map<std::string, mojom::EthereumProvider::RequestCallback>
       add_suggest_token_callbacks_;
   base::flat_map<std::string, base::Value> add_suggest_token_ids_;
   base::flat_map<std::string, mojom::AddSuggestTokenRequestPtr>
       add_suggest_token_requests_;
-  base::flat_map<std::string, PendingGetEncryptPublicKeyRequest>
-      pending_get_encryption_public_key_requests_;
-  base::flat_map<std::string, PendingDecryptRequest> pending_decrypt_requests_;
   mojo::RemoteSet<mojom::BraveWalletServiceObserver> observers_;
   mojo::RemoteSet<mojom::BraveWalletServiceTokenObserver> token_observers_;
   raw_ptr<PrefService> profile_prefs_ = nullptr;
@@ -502,12 +530,16 @@ class BraveWalletService : public KeyedService,
   std::unique_ptr<MeldIntegrationService> meld_integration_service_;
   std::unique_ptr<SimulationService> simulation_service_;
   std::unique_ptr<BraveWalletIpfsService> ipfs_service_;
+#if BUILDFLAG(ENABLE_SNAP)
+  std::unique_ptr<SnapService> snap_service_;
+#endif
   mojo::ReceiverSet<mojom::BraveWalletService> receivers_;
   mojo::Receiver<brave_wallet::mojom::KeyringServiceObserver>
       keyring_observer_receiver_{this};
   mojo::Receiver<brave_wallet::mojom::TxServiceObserver>
       tx_service_observer_receiver_{this};
   PrefChangeRegistrar pref_change_registrar_;
+  raw_ptr<HostContentSettingsMap> host_content_settings_map_ = nullptr;
   base::WeakPtrFactory<BraveWalletService> weak_ptr_factory_;
 };
 

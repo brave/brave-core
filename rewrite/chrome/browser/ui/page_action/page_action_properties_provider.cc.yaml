@@ -5,22 +5,79 @@
 
 substitutions:
   - description:
-      'Insert kActionShowPartitionedStorage and kActionShowPsstIcon before
+      'Insert Brave page actions, with chip priorities, before
       kActionVirtualCardEnroll'
-    pattern: 'kActionVirtualCardEnroll,'
-    replace: |-
-      kActionShowPartitionedStorage,
-              {
-                  .histogram_name = "PartitionedStorage",
-                  .type = brave::kPartitionedStorageActionIconType,
-              },
-          },
-          {
-              kActionShowPsstIcon,
-              {
-                 .histogram_name = "PsstIcon",
-                 .type = brave::kPsstIconActionIconType,
-              },
-          },
-          {
-              kActionVirtualCardEnroll,
+    regex:
+      pattern: 'kActionVirtualCardEnroll,'
+      replace: |-
+        kActionShowPartitionedStorage,
+                {
+                    .histogram_name = "PartitionedStorage",
+                    .type = PageActionIconType::kBravePartitionedStorage,
+                    .element_identifier =
+                        kBravePartitionedStoragePageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::
+                        kSecurityTrustAndPermissions,
+                },
+            },
+            {
+                kActionShowPsstIcon,
+                {
+                   .histogram_name = "PsstIcon",
+                   .type = PageActionIconType::kBravePsst,
+                   .element_identifier = kBravePsstPageActionElementId,
+                   .priority = page_actions::PageActionPriorityCategory::
+                       kProactiveSuggestion,
+                },
+            },
+            {
+                kActionShowSpeedreader,
+                {
+                    .histogram_name = "Speedreader",
+                    .type = PageActionIconType::kBraveSpeedreader,
+                    .element_identifier = kBraveSpeedreaderPageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::kQuietUtility,
+                },
+            },
+            {
+                kActionShowWaybackMachine,
+                {
+                    .histogram_name = "WaybackMachine",
+                    .type = PageActionIconType::kBraveWaybackMachine,
+                    .element_identifier =
+                        kBraveWaybackMachinePageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::
+                        kProactiveSuggestion,
+                },
+            },
+            {
+                kActionShowPlaylistPageAction,
+                {
+                    .histogram_name = "Playlist",
+                    .type = PageActionIconType::kBravePlaylist,
+                    .element_identifier = kBravePlaylistPageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::kQuietUtility,
+                },
+            },
+            {
+                kActionShowOnionLocation,
+                {
+                    .histogram_name = "OnionLocation",
+                    .type = PageActionIconType::kBraveOnionLocation,
+                    .element_identifier =
+                        kBraveOnionLocationPageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::
+                        kSecurityTrustAndPermissions,
+                },
+            },
+            {
+                kActionShowBraveNews,
+                {
+                    .histogram_name = "BraveNews",
+                    .type = PageActionIconType::kBraveNews,
+                    .element_identifier = kBraveNewsPageActionElementId,
+                    .priority = page_actions::PageActionPriorityCategory::kQuietUtility,
+                },
+            },
+            {
+                kActionVirtualCardEnroll,

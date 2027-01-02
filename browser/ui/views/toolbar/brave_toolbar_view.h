@@ -25,6 +25,7 @@ class BraveVPNButton;
 #endif
 
 class BraveBookmarkButton;
+class BrowserWindowInterface;
 class ScreenshotButton;
 class SidePanelButton;
 class TabStripComboButton;
@@ -37,14 +38,19 @@ class BraveToolbarView : public ToolbarView,
  public:
   class LayoutGuard;
 
-  explicit BraveToolbarView(Browser* browser, BrowserView* browser_view);
+  explicit BraveToolbarView(BrowserWindowInterface* browser,
+                            BrowserView* browser_view);
   ~BraveToolbarView() override;
 
   BraveBookmarkButton* bookmark_button() const { return bookmark_; }
   WalletButton* wallet_button() const { return wallet_; }
   SidePanelButton* side_panel_button() const { return side_panel_; }
+  ScreenshotButton* screenshot_button() const { return screenshot_button_; }
   ToolbarButton* vertical_tab_toggle_button() const {
     return vertical_tab_toggle_;
+  }
+  ToolbarButton* workspaces_button_for_testing() const {
+    return workspaces_button_;
   }
   TabStripComboButton* combo_button() const { return combo_button_; }
 #if BUILDFLAG(ENABLE_AI_CHAT)
@@ -62,7 +68,6 @@ class BraveToolbarView : public ToolbarView,
   void Init() override;
   void Layout(PassKey) override;
   void Update(content::WebContents* tab) override;
-  void OnThemeChanged() override;
   void OnEditBookmarksEnabledChanged();
   void OnLocationBarIsWideChanged();
   void OnShowBookmarksButtonChanged();
@@ -74,7 +79,6 @@ class BraveToolbarView : public ToolbarView,
   FRIEND_TEST_ALL_PREFIXES(BraveToolbarViewTest, ToolbarCornerRadiusTest);
   FRIEND_TEST_ALL_PREFIXES(BraveToolbarViewTest, ToolbarDividerNotShownTest);
 
-  void LoadImages() override;
   void ResetLocationBarBounds();
   void ResetBookmarkButtonBounds();
   void UpdateBookmarkVisibility();
@@ -82,8 +86,17 @@ class BraveToolbarView : public ToolbarView,
   void UpdateVerticalTabTogglePlacement();
   void UpdateVerticalTabToggleState();
   void OnVerticalTabTogglePressed();
+  void CreateWorkspaceButtonIfNeeded();
+  void OnWorkspacesButtonPressed();
+  void UpdateWorkspaceButtonVisibility();
+
+  // Shows the name of the workspace this window has open beside the icon.
+  // Unmanaged windows show the icon alone.
+  void UpdateWorkspaceButtonLabel();
+  void UpdateWorkspaceButtonPlacement();
   void OnCompactModePrefChanged();
   void UpdateComboButtonState();
+  bool IsFocusModeOverlayActive() const;
 
   // ProfileAttributesStorage::Observer:
   void OnProfileAdded(const base::FilePath& profile_path) override;
@@ -100,6 +113,8 @@ class BraveToolbarView : public ToolbarView,
   raw_ptr<TabStripComboButton> combo_button_ = nullptr;
 
   raw_ptr<ToolbarButton> vertical_tab_toggle_ = nullptr;
+  raw_ptr<ToolbarButton> workspaces_button_ = nullptr;
+  base::CallbackListSubscription workspaces_changed_subscription_;
   raw_ptr<BraveBookmarkButton> bookmark_ = nullptr;
   // Tracks the preference to determine whether bookmark editing is allowed.
   BooleanPrefMember edit_bookmarks_enabled_;
@@ -135,6 +150,7 @@ class BraveToolbarView : public ToolbarView,
   BooleanPrefMember show_title_bar_on_vertical_tabs_;
   BooleanPrefMember vertical_tabs_collapsed_;
   BooleanPrefMember vertical_tabs_on_right_;
+  BooleanPrefMember show_vertical_tab_toggle_button_;
 #if BUILDFLAG(IS_LINUX)
   BooleanPrefMember use_custom_chrome_frame_;
 #endif  // BUILDFLAG(IS_LINUX)

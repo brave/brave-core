@@ -13,10 +13,12 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.share.ShareDelegate;
 import org.chromium.chrome.browser.shields.UrlSanitizerServiceFactory;
+import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
 import org.chromium.components.embedder_support.contextmenu.ContextMenuItemDelegate;
 import org.chromium.components.embedder_support.contextmenu.ContextMenuNativeDelegate;
 import org.chromium.components.embedder_support.contextmenu.ContextMenuParams;
-import org.chromium.url_sanitizer.mojom.UrlSanitizerService;
+import org.chromium.ui.modelutil.MVCListAdapter.ModelList;
+import org.chromium.ui.mojom.MenuSourceType;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -46,24 +48,41 @@ public class BraveChromeContextMenuPopulator extends ChromeContextMenuPopulator 
     }
 
     @Override
+    public List<ModelList> buildContextMenu() {
+        List<ModelList> groupedItems = super.buildContextMenu();
+        // Hide the "Open in new tab in group" link context menu item when the Brave "Enable tab
+        // groups" master switch is off.
+        if (!BraveTabUiFeatureUtilities.isTabGroupsEnabled()) {
+            for (ModelList group : groupedItems) {
+                BraveTabUiFeatureUtilities.removeMenuItems(
+                        group, R.id.contextmenu_open_in_new_tab_in_group);
+            }
+        }
+        return groupedItems;
+    }
+
+    @Override
     public boolean onItemSelected(int itemId) {
         if (itemId != R.id.contextmenu_copy_clean_link) {
             return super.onItemSelected(itemId);
         }
-        UrlSanitizerService urlSanitizerService =
-                UrlSanitizerServiceFactory.getInstance()
-                        .getUrlSanitizerAndroidService(getProfile(), null);
-        if (urlSanitizerService != null) {
-            urlSanitizerService.sanitizeUrl(
-                    mParams.getUnfilteredLinkUrl().getSpec(),
-                    result -> {
-                        mItemDelegate.onSaveToClipboard(
-                                result, ContextMenuItemDelegate.ClipboardType.LINK_URL);
-                        urlSanitizerService.close();
-                    });
-        }
+        UrlSanitizerServiceFactory.getInstance()
+                .sanitizeUrl(
+                        getProfile(),
+                        mParams.getUnfilteredLinkUrl().getSpec(),
+                        result ->
+                                mItemDelegate.onSaveToClipboard(
+                                        result, ContextMenuItemDelegate.ClipboardType.LINK_URL));
 
         return true;
+    }
+
+    // Extension page items open a menu on any touch long-press, which cancels
+    // page gestures such as hold-for-2x in video players.
+    static boolean shouldAddMenuModelBridgeItems(ContextMenuParams params) {
+        return !params.isPage()
+                || params.getSourceType() == MenuSourceType.MOUSE
+                || params.getSourceType() == MenuSourceType.KEYBOARD;
     }
 
     private Profile getProfile() {

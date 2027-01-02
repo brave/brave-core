@@ -7,7 +7,6 @@
 
 #include <algorithm>
 #include <iterator>
-#include <memory>
 #include <optional>
 #include <queue>
 #include <string>
@@ -16,8 +15,6 @@
 #include <vector>
 
 #include "base/check.h"
-#include "base/compiler_specific.h"
-#include "base/containers/fixed_flat_map.h"
 #include "base/containers/fixed_flat_set.h"
 #include "base/containers/span.h"
 #include "base/functional/bind.h"
@@ -160,12 +157,11 @@ void DistillPageText(
     }
   }
 
-  auto snapshotter = render_frame->CreateAXTreeSnapshotter(
-      ui::AXMode::kWebContents | ui::AXMode::kHTML |
-      ui::AXMode::kExtendedProperties);
   ui::AXTreeUpdate snapshot;
-  snapshotter->Snapshot(
-      /* max_nodes= */ 9000, /* timeout= */ base::Seconds(4), &snapshot);
+  render_frame->GetWebFrame()->GetDocument().SnapshotAccessibilityTree(
+      /*max_nodes=*/9000, /*timeout=*/base::Seconds(4), &snapshot,
+      ui::AXMode::kWebContents | ui::AXMode::kHTML |
+          ui::AXMode::kExtendedProperties);
   ui::AXTree tree(snapshot);
 
   std::vector<const ui::AXNode*> content_root_nodes;
@@ -217,7 +213,8 @@ void DistillPageText(
         base::BindOnce(on_script_executed, std::move(callback)),
         blink::BackForwardCacheAware::kAllow,
         blink::mojom::WantResultOption::kWantResult,
-        blink::mojom::PromiseResultOption::kAwait);
+        blink::mojom::PromiseResultOption::kAwait,
+        /*script_injector_id=*/blink::WebString());
     return;
   }
 
@@ -255,7 +252,8 @@ void DistillPageTextViaSiteScript(
       base::BindOnce(on_script_executed, std::move(callback)),
       blink::BackForwardCacheAware::kAllow,
       blink::mojom::WantResultOption::kWantResult,
-      blink::mojom::PromiseResultOption::kDoNotWait);
+      blink::mojom::PromiseResultOption::kDoNotWait,
+      /*script_injector_id=*/blink::WebString());
 }
 
 std::optional<std::pair<std::string, bool>> LoadSiteScriptForHost(

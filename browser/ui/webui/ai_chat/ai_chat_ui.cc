@@ -5,7 +5,6 @@
 
 #include "brave/browser/ui/webui/ai_chat/ai_chat_ui.h"
 
-#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -14,6 +13,7 @@
 #include "base/feature_list.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/browser/ai_chat/tab_tracker_service_factory.h"
+#include "brave/browser/ui/side_panel/ai_chat/ai_chat_full_page_link_observer.h"
 #include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
 #include "brave/browser/ui/webui/ai_chat/ai_chat_ui_page_handler.h"
 #include "brave/browser/ui/webui/brave_webui_source.h"
@@ -27,13 +27,17 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "brave/components/ai_chat/core/common/mojom/dictation.mojom.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #include "brave/components/ai_chat/resources/grit/ai_chat_ui_generated_map.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "brave/components/version_info/version_info.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
+#include "chrome/browser/ui/webui/theme_source.h"
 #include "components/favicon_base/favicon_url_parser.h"
 #include "components/grit/brave_components_resources.h"
 #include "components/grit/brave_components_webui_strings.h"
@@ -49,9 +53,10 @@
 #include "ui/webui/webui_util.h"
 
 #if !BUILDFLAG(IS_ANDROID)
-#include "chrome/browser/ui/browser.h"
+#include "brave/browser/ui/webui/ai_chat/dictation_handler.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_model.h"
-#include "chrome/browser/ui/webui/theme_source.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #else
 #include "chrome/browser/ui/android/tab_model/tab_model.h"
 #include "chrome/browser/ui/android/tab_model/tab_model_list.h"
@@ -60,14 +65,20 @@
 #if BUILDFLAG(IS_ANDROID)
 namespace {
 content::WebContents* GetActiveWebContents(content::BrowserContext* context) {
-  auto tab_models = TabModelList::models();
-  auto iter = std::ranges::find_if(
-      tab_models, [](const auto& model) { return model->IsActiveModel(); });
-  if (iter == tab_models.end()) {
+  TabModel* active_model = nullptr;
+  TabModelList::ForEach(Profile::FromBrowserContext(context),
+                        [&](TabModel* model) {
+                          if (!model->IsActiveModel()) {
+                            return true;
+                          }
+                          active_model = model;
+                          return false;
+                        });
+  if (!active_model) {
     return nullptr;
   }
 
-  auto* active_contents = (*iter)->GetActiveWebContents();
+  auto* active_contents = active_model->GetActiveWebContents();
   if (!active_contents) {
     return nullptr;
   }
@@ -98,12 +109,28 @@ AIChatUI::AIChatUI(content::WebUI* web_ui)
   source->AddBoolean("isMobile", kIsMobile);
   source->AddBoolean("isHistoryEnabled",
                      ai_chat::features::IsAIChatHistoryEnabled());
+  source->AddBoolean(
+      "isThreadsEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatThreads));
   source->AddBoolean("isAIChatAgentProfileFeatureEnabled",
                      ai_chat::features::IsAIChatAgentProfileEnabled());
   source->AddBoolean("isAIChatAgentProfile", profile_->IsAIChatAgent());
   source->AddBoolean("isConversationShareEnabled",
                      base::FeatureList::IsEnabled(
                          ai_chat::features::kAIChatConversationShare));
+  source->AddBoolean(
+      "isAIChatExportJSONEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatExportJSON));
+  // Brave client version, used to tag serialized conversations for sharing.
+  source->AddString("braveVersion",
+                    version_info::GetBraveVersionWithoutChromiumMajorVersion());
+  source->AddBoolean(
+      "isWorkspaceToolsEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools));
+  source->AddBoolean(
+      "isWorkspaceNativeDirectoriesEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools) &&
+          ai_chat::features::kWorkspaceNativeDirectories.Get());
 
   web_ui->AddRequestableScheme(content::kChromeUIUntrustedScheme);
   source->OverrideContentSecurityPolicy(
@@ -121,14 +148,29 @@ AIChatUI::AIChatUI(content::WebUI* web_ui)
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ChildSrc,
       absl::StrFormat("child-src %s;", kAIChatUntrustedConversationUIURL));
+  // Allow framing workspace pages in the lightbox for viewing workspace files.
+  // Workspaces live at chrome-untrusted://<uuid>.leo-workspace origins.
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::FrameSrc,
+      absl::StrFormat("frame-src %s chrome-untrusted://*.%s;",
+                      kAIChatUntrustedConversationUIURL,
+                      ai_chat::kAIChatLeoWorkspaceUIHost));
 
   content::URLDataSource::Add(
       profile_, std::make_unique<FaviconSource>(
                     profile_, chrome::FaviconUrlFormat::kFavicon2));
-#if !BUILDFLAG(IS_ANDROID)
   content::URLDataSource::Add(profile_,
                               std::make_unique<ThemeSource>(profile_));
-#endif
+
+  // Links in a conversation are plain anchors, so the browser opens them
+  // without going through any AI Chat handler. Watch for that so a full-page
+  // conversation can move into the side panel and let the link take its place.
+  if (base::FeatureList::IsEnabled(
+          ai_chat::features::kAIChatMoveFullPageToSidePanel)) {
+    full_page_link_observer_ =
+        std::make_unique<ai_chat::AIChatFullPageLinkObserver>(
+            web_ui->GetWebContents());
+  }
 }
 
 AIChatUI::~AIChatUI() = default;
@@ -144,10 +186,10 @@ void AIChatUI::BindInterface(
   // Get the WebContents which SidePanel mode should be associated with
   content::WebContents* web_contents = nullptr;
 #if !BUILDFLAG(IS_ANDROID)
-  Browser* browser =
+  BrowserWindowInterface* browser =
       ai_chat::GetBrowserForWebContents(web_ui()->GetWebContents());
   if (browser) {
-    TabStripModel* tab_strip_model = browser->tab_strip_model();
+    TabStripModel* tab_strip_model = browser->GetTabStripModel();
     if (tab_strip_model) {
       // If this WebUI is a main tab, we never want to be associated with
       // the active tab
@@ -213,6 +255,15 @@ void AIChatUI::BindInterface(
   CHECK(history_ui_handler_);
 }
 
+#if !BUILDFLAG(IS_ANDROID)
+void AIChatUI::BindInterface(
+    mojo::PendingReceiver<ai_chat::mojom::DictationHandler> pending_receiver) {
+  dictation_handler_ = std::make_unique<ai_chat::DictationHandler>(
+      *profile_, *g_browser_process->local_state(),
+      std::move(pending_receiver));
+}
+#endif  // !BUILDFLAG(IS_ANDROID)
+
 bool AIChatUIConfig::IsWebUIEnabled(content::BrowserContext* browser_context) {
   return ai_chat::IsAIChatEnabled(
              user_prefs::UserPrefs::Get(browser_context)) &&
@@ -229,7 +280,9 @@ std::unique_ptr<content::WebUIController> AIChatUIConfig::CreateWebUIController(
 
 #if !BUILDFLAG(IS_ANDROID)
 AIChatUIConfig::AIChatUIConfig()
-    : DefaultTopChromeWebUIConfig(content::kChromeUIScheme, kAIChatUIHost) {}
+    : DefaultTopChromeWebUIConfig(content::kChromeUIScheme,
+                                  kAIChatUIHost,
+                                  ProcessModel::kDedicatedProcess) {}
 #else
 AIChatUIConfig::AIChatUIConfig()
     : WebUIConfig(content::kChromeUIScheme, kAIChatUIHost) {}

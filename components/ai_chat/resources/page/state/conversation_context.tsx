@@ -4,16 +4,16 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import { showAlert } from '@brave/leo/react/alertCenter'
+import { showAlert } from '@brave/nala/react/alertCenter'
 import generateReactContext from '$web-common/api/react_api'
 import { getLocale } from '$web-common/locale'
-import { Url } from 'gen/url/mojom/url.mojom.m.js'
-import { IGNORE_EXTERNAL_LINK_WARNING_KEY } from '../../common/constants'
 import {
   isFullPageScreenshot,
+  isWorkspaceContent,
   attachUploadedFilesWithLimits,
 } from '../../common/conversation_history_utils'
 import * as Mojom from '../../common/mojom'
+import type { WorkspaceFileInfo } from '../components/workspace_file_lightbox'
 import { useIsDragging } from '../hooks/useIsDragging'
 import { isLeoModel } from '../model_utils'
 import { SelectedChatDetails } from './active_chat_context'
@@ -25,39 +25,15 @@ import {
   stringifyContent,
 } from '../components/input_box/editable_content'
 
-const MAX_INPUT_CHAR = 20000
-const CHAR_LIMIT_THRESHOLD = MAX_INPUT_CHAR * 0.8
-
-export interface CharCountContext {
-  isCharLimitExceeded: boolean
-  isCharLimitApproaching: boolean
-  inputTextCharCountDisplay: string
-}
-
 export type UploadedImageData = Mojom.UploadedFile
-
-export const defaultCharCountContext: CharCountContext = {
-  isCharLimitApproaching: false,
-  isCharLimitExceeded: false,
-  inputTextCharCountDisplay: '',
-}
-
-export function useCharCountInfo(inputText: string) {
-  const isCharLimitExceeded = inputText.length >= MAX_INPUT_CHAR
-  const isCharLimitApproaching = inputText.length >= CHAR_LIMIT_THRESHOLD
-  const inputTextCharCountDisplay = `${inputText.length} / ${MAX_INPUT_CHAR}`
-
-  return {
-    isCharLimitExceeded,
-    isCharLimitApproaching,
-    inputTextCharCountDisplay,
-  }
-}
 
 // Each instance of ConversationContext should be provided with an API interface
 // connected to the relevant API endpoints.
 export type ConversationContextProps = SelectedChatDetails & {
   isNTPWidget?: boolean
+  // When non-null, entries submitted from this context are added to the given
+  // thread rather than the root conversation.
+  threadUuid: string | null
 }
 
 //
@@ -98,7 +74,12 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     setDragOver(false)
   }
   // Document-level and iframe drag handling
-  useIsDragging({ setDragActive, setDragOver, clearDragState })
+  useIsDragging({
+    setDragActive,
+    setDragOver,
+    clearDragState,
+    threadUuid: props.threadUuid,
+  })
 
   const aiChat = useAIChat()
 
@@ -106,7 +87,7 @@ export function useProvideConversationContext(props: ConversationContextProps) {
   const conversationHistory = api.useGetConversationHistoryData()
   const { getStateData: conversationState } = api.useGetState()
 
-  const sendFeedbackState = useSendFeedback(api)
+  const sendFeedbackState = useSendFeedback(api, !!props.threadUuid)
   const { tabsData } = aiChat.api.useTabs()
 
   const unassociatedTabs = React.useMemo(() => {
@@ -170,6 +151,17 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     )
   }, [conversationState.allModels, conversationState.defaultModelKey])
 
+  // The vision model offered while a submission waits for the user to decide
+  // whether to switch to it.
+  const visionModelSwitchModel = React.useMemo(() => {
+    if (!conversationState.visionModelSwitchKey) {
+      return undefined
+    }
+    return conversationState.allModels.find(
+      (m) => m.key === conversationState.visionModelSwitchKey,
+    )
+  }, [conversationState.allModels, conversationState.visionModelSwitchKey])
+
   const shouldShowLongConversationInfo = React.useMemo<boolean>(() => {
     if (!conversationHistory || !currentModel) {
       return false
@@ -220,9 +212,6 @@ export function useProvideConversationContext(props: ConversationContextProps) {
       && currentModel?.options.leoModelOptions?.access
         === Mojom.ModelAccess.PREMIUM)
   )
-  const isCharLimitExceeded = inputText.length >= MAX_INPUT_CHAR
-  const isCharLimitApproaching = inputText.length >= CHAR_LIMIT_THRESHOLD
-  const inputTextCharCountDisplay = `${inputText.length} / ${MAX_INPUT_CHAR}`
   const isCurrentModelLeo =
     currentModel !== undefined && isLeoModel(currentModel)
 
@@ -283,8 +272,7 @@ export function useProvideConversationContext(props: ConversationContextProps) {
   }
 
   const submitInputTextToAPI = () => {
-    if (!inputText) return
-    if (isCharLimitExceeded) return
+    if (stringifyContent(inputText) === '') return
     if (shouldDisableUserInput) return
 
     if (!aiChat.isStorageNoticeDismissed && aiChat.hasAcceptedAgreement) {
@@ -304,6 +292,7 @@ export function useProvideConversationContext(props: ConversationContextProps) {
         stringifyContent(inputText),
         selectedSkill.id,
         pendingMessageFiles,
+        null,
       )
     } else if (selectedActionType) {
       // The action's inline chip is a UI affordance only - the prompt is
@@ -315,11 +304,13 @@ export function useProvideConversationContext(props: ConversationContextProps) {
       api.conversationHandler.submitHumanConversationEntryWithAction(
         stringifyContent(actionInput),
         selectedActionType,
+        null,
       )
     } else {
       api.conversationHandler.submitHumanConversationEntry(
         stringifyContent(inputText),
         pendingMessageFiles,
+        null,
       )
     }
 
@@ -374,7 +365,7 @@ export function useProvideConversationContext(props: ConversationContextProps) {
 
     // Clear all staged content (not yet committed to a conversation turn).
     for (const content of conversationState.associatedContent.filter(
-      (c) => !c.conversationTurnUuid,
+      (c) => !c.conversationTurnUuid && !isWorkspaceContent(c),
     )) {
       aiChat.api.uiHandler.disassociateContent(
         content,
@@ -415,11 +406,14 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     )
 
     return aiChat.defaultTabContentId && !existingAttachedContent && tab
-      ? () => {
-          aiChat.api.uiHandler.associateTab(
-            tab,
-            conversationState.conversationUuid,
-          )
+      ? {
+          url: tab.url.url,
+          associate: () => {
+            aiChat.api.uiHandler.associateTab(
+              tab,
+              conversationState.conversationUuid,
+            )
+          },
         }
       : undefined
   }, [
@@ -431,7 +425,10 @@ export function useProvideConversationContext(props: ConversationContextProps) {
   ])
 
   const handleResetError = async () => {
-    const turn = await api.clearErrorAndGetFailedMessage()
+    const turn = await api.clearErrorAndGetFailedMessage([props.threadUuid])
+    if (!turn) {
+      return
+    }
     setInputText([turn.text])
   }
 
@@ -441,6 +438,23 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     if (humanEntry) {
       setInputText([humanEntry.text])
     }
+  }
+
+  const respondToVisionModelSwitch = (
+    decision: Mojom.VisionModelSwitchDecision,
+  ) => {
+    api.conversationHandler.respondToVisionModelSwitch(decision)
+  }
+
+  // Returns the waiting submission, files included, to the composer.
+  const cancelVisionModelSwitch = async () => {
+    const { humanEntry } =
+      await api.conversationHandler.stopGenerationAndMaybeGetHumanEntry()
+    if (humanEntry) {
+      setInputText([humanEntry.text])
+      setPendingMessageFiles(humanEntry.uploadedFiles ?? [])
+    }
+    focusInput()
   }
 
   const handleVoiceRecognition = () => {
@@ -526,6 +540,15 @@ export function useProvideConversationContext(props: ConversationContextProps) {
       try {
         const type = fileTypeToUploadedFileType(file)
 
+        // Any file can be picked, and unknown types are treated as text, so
+        // check the size before reading large files (e.g. videos) into memory.
+        if (
+          type === Mojom.UploadedFileType.kText
+          && file.size > Mojom.MAX_TEXT_FILE_SIZE_BYTES
+        ) {
+          return null
+        }
+
         const data = Array.from(new Uint8Array(await file.arrayBuffer()))
         let promise: Promise<Mojom.UploadedFile | null>
 
@@ -605,59 +628,18 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     }
   }, [inputText, selectedSkill, selectedActionType])
 
-  // TODO(https://github.com/brave/brave-browser/issues/52542): Handle this conversation's deletion:
-  // Disable everything and show undismissable dialog when
-  // the conversation is deleted on the backend.
-  // const isDeleted = api.useCurrentOnConversationDeleted().hasEmitted
+  const [previewUploadedFile, setPreviewUploadedFile] =
+    React.useState<Mojom.UploadedFile | null>(null)
 
-  const ignoreExternalLinkWarningFromLocalStorage = React.useMemo(() => {
-    return JSON.parse(
-      localStorage.getItem(IGNORE_EXTERNAL_LINK_WARNING_KEY) ?? 'false',
-    )
-  }, [])
-
-  const ignoreExternalLinkWarning = React.useRef(
-    ignoreExternalLinkWarningFromLocalStorage,
-  )
-
-  const setIgnoreExternalLinkWarning = () => {
-    localStorage.setItem(IGNORE_EXTERNAL_LINK_WARNING_KEY, 'true')
-    ignoreExternalLinkWarning.current = true
-  }
-
-  // External link open requests
-  const [generatedUrlToBeOpened, setGeneratedUrlToBeOpened] =
-    React.useState<Url>()
-  // Listen for changes to the IGNORE_EXTERNAL_LINK_WARNING_KEY key in
-  // localStorage
-  React.useEffect(() => {
-    // Update the IGNORE_EXTERNAL_LINK_WARNING_KEY state when the key changes
-    const handleStorageChange = () => {
-      ignoreExternalLinkWarning.current = JSON.parse(
-        localStorage.getItem(IGNORE_EXTERNAL_LINK_WARNING_KEY) ?? 'false',
-      )
-    }
-
-    window.addEventListener('storage', handleStorageChange)
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
-    }
-  }, [])
-
-  // Listen for userRequestedOpenGeneratedUrl requests from the child frame
-  aiChat.api.useUserRequestedOpenGeneratedUrl((url) => {
-    // If the user has ignored the warning, open the link immediately.
-    if (ignoreExternalLinkWarning.current) {
-      aiChat.api.uiHandler.openURL(url)
-      return
-    }
-    // Otherwise, set the URL to be opened in the modal.
-    setGeneratedUrlToBeOpened(url)
-  }, [])
+  const [previewWorkspaceFile, setPreviewWorkspaceFile] =
+    React.useState<WorkspaceFileInfo | null>(null)
 
   // Listen for showSkillDialog requests from the child frame
   aiChat.api.useShowSkillDialog((prompt) => {
+    // Already handled by the parent context, which renders the skill dialog.
+    if (props.threadUuid) {
+      return
+    }
     aiChat.setSkillDialog({
       id: '',
       shortcut: '',
@@ -668,8 +650,38 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     })
   })
 
-  // Listen for handleResetError requests from the child frame
-  aiChat.api.useHandleResetError(() => {
+  // Listen for showImageLightbox requests from the child frame
+  aiChat.api.useShowImageLightbox((file) => {
+    // Already handled by the parent context, which renders the lightbox.
+    if (props.threadUuid) {
+      return
+    }
+    setPreviewUploadedFile(file)
+  })
+
+  // Listen for showWorkspaceFileLightbox requests from the child frame
+  aiChat.api.useShowWorkspaceFileLightbox((filePath) => {
+    // Already handled by the parent context, which renders the lightbox.
+    if (props.threadUuid) {
+      return
+    }
+    // Find the workspace URL from the associated content
+    const workspaceContent =
+      conversationState.associatedContent?.find(isWorkspaceContent)
+    if (workspaceContent?.url?.url) {
+      setPreviewWorkspaceFile({
+        workspaceUrl: workspaceContent.url.url,
+        filePath,
+      })
+    }
+  })
+
+  // Listen for handleResetError requests from the child frame displaying this
+  // conversation or thread.
+  aiChat.api.useHandleResetError((threadUuid) => {
+    if (threadUuid !== props.threadUuid) {
+      return
+    }
     handleResetError()
   })
 
@@ -717,6 +729,7 @@ export function useProvideConversationContext(props: ConversationContextProps) {
 
     currentModel,
     userDefaultModel,
+    visionModelSwitchModel,
 
     attachmentsDialog,
     setAttachmentsDialog: (dialog: 'tabs' | 'bookmarks' | 'history' | null) => {
@@ -737,9 +750,10 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     isToolsMenuOpen,
     setIsToolsMenuOpen,
 
-    generatedUrlToBeOpened,
-    setGeneratedUrlToBeOpened,
-    setIgnoreExternalLinkWarning,
+    previewUploadedFile,
+    setPreviewUploadedFile,
+    previewWorkspaceFile,
+    setPreviewWorkspaceFile,
     disassociateContent,
     setToolsAttached,
     associateDefaultContent,
@@ -767,9 +781,6 @@ export function useProvideConversationContext(props: ConversationContextProps) {
     selectedActionType,
     apiHasError,
     shouldDisableUserInput,
-    isCharLimitApproaching,
-    isCharLimitExceeded,
-    inputTextCharCountDisplay,
     isCurrentModelLeo,
     shouldShowLongConversationInfo,
     unassociatedTabs,
@@ -779,6 +790,8 @@ export function useProvideConversationContext(props: ConversationContextProps) {
 
     handleResetError,
     handleStopGenerating,
+    respondToVisionModelSwitch,
+    cancelVisionModelSwitch,
     // Experimentally don't cache model key locally, browser should notify of model change quickly
     setCurrentModel: (model: Mojom.Model) => {
       api.conversationHandler.changeModel(model.key)
@@ -812,7 +825,6 @@ export const { useAPI: useConversation, Provider: ConversationProvider } =
   generateReactContext(useProvideConversationContext)
 
 export type ConversationContext = SendFeedbackState
-  & CharCountContext
   & ReturnType<typeof useProvideConversationContext>
 
 export function useConversationState() {

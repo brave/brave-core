@@ -6,14 +6,13 @@
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/vpn_facade.h"
 
 #include "base/types/to_address.h"
-#include "brave/components/constants/pref_names.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "components/tabs/public/tab_interface.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/browser/ui/brave_vpn/brave_vpn_controller.h"
 #include "brave/components/brave_vpn/browser/brave_vpn_service.h"
+#include "brave/components/brave_vpn/common/pref_names.h"
 #endif
 
 namespace brave_new_tab_page_refresh {
@@ -51,15 +50,13 @@ void VPNFacade::RecordWidgetUsage() {
 }
 
 std::optional<std::string> VPNFacade::GetWidgetPrefName() {
-  return kNewTabPageShowBraveVPN;
+  return brave_vpn::prefs::kNewTabPageShowBraveVPN;
 }
 
 BraveVPNController* VPNFacade::GetBraveVPNController() {
   if (auto* tab = tabs::TabInterface::MaybeGetFromContents(
           base::to_address(web_contents_))) {
-    return tab->GetBrowserWindowInterface()
-        ->GetFeatures()
-        .brave_vpn_controller();
+    return BraveVPNController::From(tab->GetBrowserWindowInterface());
   }
 
   return nullptr;

@@ -14,7 +14,7 @@
 #include "brave/components/brave_ads/core/internal/settings/test/settings_test_util.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
 
@@ -52,6 +52,29 @@ TEST_F(BraveAdsFixedUserDataBuilderTest, BuildFixedUserData) {
                       "rotatingHash": "I6KM54gXOrWqRHyrD518LmhePLHpIk4KSgCKOl0e3sc=",
                       "segment": "untargeted",
                       "studies": [],
+                      "versionNumber": "1.2.0.0"
+                    })JSON"),
+            BuildFixedUserData(transaction));
+}
+
+TEST_F(BraveAdsFixedUserDataBuilderTest,
+       BuildFixedUserDataForConversionWithRewardsUser) {
+  // Arrange
+  const TransactionInfo transaction = test::BuildUnreconciledTransaction(
+      /*value=*/0.01, mojom::AdType::kNotificationAd,
+      mojom::ConfirmationType::kConversion,
+      /*use_random_uuids=*/false);
+
+  // Act & Assert
+
+  // Matches a genuine non-Rewards user's shape; see
+  // `BuildFixedUserDataForNonRewardsUser`.
+  EXPECT_EQ(base::test::ParseJsonDict(
+                R"JSON(
+                    {
+                      "buildChannel": "release",
+                      "countryCode": "US",
+                      "platform": "windows",
                       "versionNumber": "1.2.0.0"
                     })JSON"),
             BuildFixedUserData(transaction));

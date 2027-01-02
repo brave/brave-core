@@ -57,7 +57,10 @@ import java.util.List;
 import java.util.Map;
 
 public class BraveNewsPreferencesDetails extends BravePreferenceFragment
-        implements BraveNewsPreferencesListener, ConnectionErrorHandler, SearchViewProvider {
+        implements BraveNewsPreferencesListener,
+                ConnectionErrorHandler,
+                SearchViewProvider,
+                BottomInsetViewProvider {
     private RecyclerView mRecyclerView;
 
     private BraveNewsPreferencesTypeAdapter mAdapter;
@@ -73,6 +76,11 @@ public class BraveNewsPreferencesDetails extends BravePreferenceFragment
     public View onCreateView(
             LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         return inflater.inflate(R.layout.brave_news_settings_details, container, false);
+    }
+
+    @Override
+    public View getBottomInsetView(View fragmentView) {
+        return fragmentView.findViewById(R.id.recyclerview);
     }
 
     @Override
@@ -98,10 +106,6 @@ public class BraveNewsPreferencesDetails extends BravePreferenceFragment
                 BraveNewsPreferencesType.PopularSources.toString())) {
             publisherList = BraveNewsUtils.getPopularSources();
             mPageTitle.set(getString(R.string.popular));
-        } else if (mBraveNewsPreferencesType.equalsIgnoreCase(
-                BraveNewsPreferencesType.Suggestions.toString())) {
-            publisherList = BraveNewsUtils.getSuggestionsPublisherList();
-            mPageTitle.set(getString(R.string.suggestions));
         } else if (mBraveNewsPreferencesType.equalsIgnoreCase(
                 BraveNewsPreferencesType.Channels.toString())) {
             mPageTitle.set(getString(R.string.channels));
@@ -304,6 +308,33 @@ public class BraveNewsPreferencesDetails extends BravePreferenceFragment
     }
 
     @Override
+    public void initSearchView(SearchView searchView) {
+        SearchUtils.initializeSearchView(
+                searchView,
+                mSearch,
+                getActivity(),
+                mSearchViewObserver,
+                this::onSearchQueryChanged);
+    }
+
+    private void onSearchQueryChanged(String query) {
+        boolean queryHasChanged =
+                mSearch == null ? query != null && !query.isEmpty() : !mSearch.equals(query);
+        mSearch = query;
+        if (queryHasChanged && mSearch.length() > 0) {
+            search();
+        } else if (mSearch.length() == 0) {
+            mAdapter.notifyItemRangeRemoved(0, mAdapter.getItemCount());
+            mAdapter.setItems(
+                    new ArrayList<Channel>(),
+                    new ArrayList<Publisher>(),
+                    null,
+                    BraveNewsPreferencesSearchType.Init,
+                    mFeedSearchResultItemFollowMap);
+        }
+    }
+
+    @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         MenuItem closeItem = menu.findItem(R.id.close_menu_id);
         if (closeItem != null) {
@@ -322,24 +353,10 @@ public class BraveNewsPreferencesDetails extends BravePreferenceFragment
                     mSearch,
                     getActivity(),
                     assumeNonNull(mSearchViewObserver),
-                    (query) -> {
-                        boolean queryHasChanged =
-                                mSearch == null
-                                        ? query != null && !query.isEmpty()
-                                        : !mSearch.equals(query);
-                        mSearch = query;
-                        if (queryHasChanged && mSearch.length() > 0) {
-                            search();
-                        } else if (mSearch.length() == 0) {
-                            mAdapter.notifyItemRangeRemoved(0, mAdapter.getItemCount());
-                            mAdapter.setItems(
-                                    new ArrayList<Channel>(),
-                                    new ArrayList<Publisher>(),
-                                    null,
-                                    BraveNewsPreferencesSearchType.Init,
-                                    mFeedSearchResultItemFollowMap);
-                        }
-                    });
+                    this::onSearchQueryChanged);
+            // The search view is open as soon as this page shows, so the settings host has to hide
+            // its own search box, which would otherwise overlap this one.
+            assumeNonNull(mSearchViewObserver).onUpdated(true);
         }
     }
 
@@ -385,6 +402,16 @@ public class BraveNewsPreferencesDetails extends BravePreferenceFragment
                 () -> {
                     initBraveNewsController(null);
                 });
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mSearchViewObserver != null
+                && mBraveNewsPreferencesType.equalsIgnoreCase(
+                        BraveNewsPreferencesType.Search.toString())) {
+            mSearchViewObserver.onUpdated(false);
+        }
+        super.onDestroyView();
     }
 
     @Override

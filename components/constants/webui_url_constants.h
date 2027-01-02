@@ -28,7 +28,6 @@ inline constexpr char kRewardsPageTopURL[] = "chrome://rewards.top-chrome";
 inline constexpr char kRewardsInternalsHost[] = "rewards-internals";
 inline constexpr char kWelcomeHost[] = "welcome";
 inline constexpr char kWelcomeURL[] = "chrome://welcome/";
-inline constexpr char kWelcomeJS[] = "brave_welcome.js";
 inline constexpr char kBraveNewTabJS[] = "brave_new_tab.js";
 inline constexpr char kBraveNewsHost[] = "news";
 inline constexpr char kBraveNewsURL[] = "chrome-untrusted://news/";
@@ -72,7 +71,7 @@ inline constexpr char kRewriterUIHost[] = "rewriter";
 inline constexpr char16_t kTransactionSimulationLearnMoreURL[] =
     u"https://github.com/brave/brave-browser/wiki/Transaction-Simulation";
 
-inline constexpr char kNTPNewTabTakeoverRichMediaUrl[] =
+inline constexpr char kNTPDynamicNewTabTakeoverUrl[] =
     "chrome-untrusted://new-tab-takeover/";
 
 inline constexpr char kBraveUINewTabURL[] = "chrome://newtab/";

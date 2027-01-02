@@ -13,65 +13,10 @@
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/eip1559_transaction.h"
-#include "brave/components/brave_wallet/browser/eip2930_transaction.h"
 #include "brave/components/brave_wallet/browser/eth_data_parser.h"
-#include "brave/components/brave_wallet/common/eth_address.h"
-#include "brave/components/brave_wallet/common/fil_address.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 
 namespace brave_wallet {
-
-namespace {
-
-std::optional<std::string> GetFinalRecipient(
-    const std::string& chain_id,
-    const std::string& base_to,
-    mojom::TransactionType tx_type,
-    const std::vector<std::string>& tx_args) {
-  if (tx_type == mojom::TransactionType::ETHFilForwarderTransfer) {
-    if (tx_args.empty()) {
-      return std::nullopt;
-    }
-    std::vector<uint8_t> bytes;
-    if (!PrefixedHexStringToBytes(tx_args.at(0), &bytes)) {
-      return std::nullopt;
-    }
-    std::string fil_chain_id;
-    if (chain_id == mojom::kFilecoinEthereumMainnetChainId) {
-      fil_chain_id = mojom::kFilecoinMainnet;
-    } else if (chain_id == mojom::kFilecoinEthereumTestnetChainId) {
-      fil_chain_id = mojom::kFilecoinTestnet;
-    } else {
-      return std::nullopt;
-    }
-
-    auto fil_address = FilAddress::FromBytes(fil_chain_id, bytes);
-    if (fil_address.IsEmpty()) {
-      return std::nullopt;
-    }
-    return fil_address.EncodeAsString();
-  }
-
-  if (tx_type == mojom::TransactionType::ERC20Transfer) {
-    if (tx_args.empty()) {
-      return std::nullopt;
-    }
-    return tx_args.at(0);
-  }
-
-  if (tx_type == mojom::TransactionType::ERC721TransferFrom ||
-      tx_type == mojom::TransactionType::ERC721SafeTransferFrom) {
-    if (tx_args.size() < 2) {
-      return std::nullopt;
-    }
-    // (address owner, address to, uint256 tokenId)
-    return tx_args.at(1);
-  }
-
-  return base_to;
-}
-
-}  // namespace
 
 EthTxMeta::EthTxMeta() : tx_(std::make_unique<EthTransaction>()) {}
 EthTxMeta::EthTxMeta(const mojom::AccountIdPtr& from,
@@ -80,6 +25,27 @@ EthTxMeta::EthTxMeta(const mojom::AccountIdPtr& from,
   DCHECK_EQ(from->coin, mojom::CoinType::ETH);
   set_from(from.Clone());
   set_chain_id(Uint256ValueToHex(tx_->chain_id()));
+}
+
+EthTxMeta::EthTxMeta(const mojom::AccountIdPtr& from,
+                     std::unique_ptr<EthTransaction> tx,
+                     const std::string& chain_id,
+                     mojom::SwapInfoPtr swap_info,
+                     std::optional<url::Origin> dapp_origin)
+    : TxMeta(from, chain_id, std::move(swap_info), std::move(dapp_origin)),
+      tx_(std::move(tx)) {
+  DCHECK_EQ(from->coin, mojom::CoinType::ETH);
+}
+
+std::unique_ptr<EthTxMeta> EthTxMeta::MakeUnapproved(
+    const mojom::AccountIdPtr& from,
+    std::unique_ptr<EthTransaction> tx,
+    const std::string& chain_id,
+    mojom::SwapInfoPtr swap_info,
+    std::optional<url::Origin> dapp_origin) {
+  return std::make_unique<EthTxMeta>(from, std::move(tx), chain_id,
+                                     std::move(swap_info),
+                                     std::move(dapp_origin));
 }
 
 EthTxMeta::~EthTxMeta() = default;
@@ -116,15 +82,24 @@ mojom::TransactionInfoPtr EthTxMeta::ToTransactionInfo() const {
     data = tx_->data();
   }
 
+  const std::string to = tx_->GetToChecksumAddress();
   std::optional<std::string> final_recipient;
-  auto tx_info = GetTransactionInfoFromData(data);
-  if (!tx_info) {
-  } else {
+  auto tx_info = GetTransactionInfoFromData(chain_id_, to, data);
+  if (tx_info) {
     mojom::SwapInfoPtr swap_info_from_data;
     std::tie(tx_type, tx_params, tx_args, swap_info_from_data) =
         std::move(*tx_info);
-    final_recipient = GetFinalRecipient(chain_id_, tx_->GetToChecksumAddress(),
-                                        tx_type, tx_args);
+
+    // If the user's transaction is a non-payable type and the associated send
+    // amount is non-zero, we must treat it like a general unclassified
+    // transaction whose recipient is the explicit `to` with `value`.
+    if (tx_->value() != 0 && IsNonPayableTokenTransactionType(tx_type)) {
+      tx_type = mojom::TransactionType::Other;
+      tx_params.clear();
+      tx_args.clear();
+    }
+
+    final_recipient = GetFinalRecipient(chain_id_, to, tx_type, tx_args);
 
     if (!swap_info && swap_info_from_data) {
       swap_info = std::move(swap_info_from_data);
@@ -162,14 +137,11 @@ mojom::TransactionInfoPtr EthTxMeta::ToTransactionInfo() const {
               chain_id_,
               tx_->nonce() ? Uint256ValueToHex(tx_->nonce().value()) : "",
               Uint256ValueToHex(tx_->gas_price()),
-              Uint256ValueToHex(tx_->gas_limit()), tx_->GetToChecksumAddress(),
+              Uint256ValueToHex(tx_->gas_limit()), to,
               Uint256ValueToHex(tx_->value()), tx_->data()),
           max_priority_fee_per_gas, max_fee_per_gas)),
-      status_, tx_type, tx_params, tx_args,
-      base::Milliseconds(created_time_.InMillisecondsSinceUnixEpoch()),
-      base::Milliseconds(submitted_time_.InMillisecondsSinceUnixEpoch()),
-      base::Milliseconds(confirmed_time_.InMillisecondsSinceUnixEpoch()),
-      origin_.has_value() ? MakeOriginInfo(*origin_) : nullptr, chain_id_,
+      status_, tx_type, tx_params, tx_args, created_time_, submitted_time_,
+      confirmed_time_, MakeDappOriginInfo(dapp_origin_), chain_id_,
       final_recipient, IsRetriable(), std::move(swap_info), nullptr);
 }
 

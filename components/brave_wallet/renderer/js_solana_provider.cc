@@ -10,7 +10,7 @@
 #include <utility>
 
 #include "base/check.h"
-#include "base/no_destructor.h"
+#include "base/containers/to_vector.h"
 #include "base/notreached.h"
 #include "brave/components/brave_wallet/common/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/common/brave_wallet_response_helpers.h"
@@ -24,18 +24,14 @@
 #include "components/grit/brave_components_strings.h"
 #include "content/public/common/isolated_world_ids.h"
 #include "content/public/renderer/v8_value_converter.h"
-#include "gin/array_buffer.h"
 #include "gin/converter.h"
 #include "gin/object_template_builder.h"
 #include "third_party/blink/public/platform/browser_interface_broker_proxy.h"
 #include "third_party/blink/public/platform/scheduler/web_agent_group_scheduler.h"
 #include "third_party/blink/public/platform/web_string.h"
-#include "third_party/blink/public/web/blink.h"
 #include "third_party/blink/public/web/web_console_message.h"
 #include "third_party/blink/public/web/web_local_frame.h"
-#include "third_party/blink/public/web/web_script_source.h"
 #include "ui/base/l10n/l10n_util.h"
-#include "ui/base/resource/resource_bundle.h"
 #include "v8/include/cppgc/allocation.h"
 #include "v8/include/v8-cppgc.h"
 #include "v8/include/v8-microtask-queue.h"
@@ -103,14 +99,18 @@ JSSolanaProvider::JSSolanaProvider(content::RenderFrame* render_frame)
 JSSolanaProvider::~JSSolanaProvider() = default;
 
 // static
-void JSSolanaProvider::Install(bool allow_overwrite_window_solana,
-                               content::RenderFrame* render_frame) {
-  CHECK(render_frame);
+void JSSolanaProvider::Install(
+    bool allow_overwrite_window_solana,
+    base::WeakPtr<content::RenderFrame> weak_render_frame) {
+  // An earlier installer may have removed the frame.
+  if (!weak_render_frame) {
+    return;
+  }
   v8::Isolate* isolate =
-      render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
+      weak_render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
   v8::HandleScope handle_scope(isolate);
   v8::Local<v8::Context> context =
-      render_frame->GetWebFrame()->MainWorldScriptContext();
+      weak_render_frame->GetWebFrame()->MainWorldScriptContext();
   if (context.IsEmpty()) {
     return;
   }
@@ -118,26 +118,35 @@ void JSSolanaProvider::Install(bool allow_overwrite_window_solana,
                                  v8::MicrotasksScope::kDoNotRunMicrotasks);
   v8::Context::Scope context_scope(context);
 
-  // check window.braveSolana existence
+  // Page script mustn't run while installing: it could remove the frame. A
+  // property operation that would run it fails instead.
   v8::Local<v8::Object> global = context->Global();
-  v8::Local<v8::Value> brave_solana_value =
-      global->Get(context, gin::StringToV8(isolate, kBraveSolana))
-          .ToLocalChecked();
-  if (!brave_solana_value->IsUndefined()) {
-    return;
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
+
+    // check window.braveSolana existence
+    v8::Local<v8::Value> brave_solana_value;
+    if (!global->Get(context, gin::StringToV8(isolate, kBraveSolana))
+             .ToLocal(&brave_solana_value) ||
+        !brave_solana_value->IsUndefined()) {
+      return;
+    }
   }
 
+  // The provider observes the frame, so it must still exist.
+  if (!weak_render_frame) {
+    return;
+  }
   // v8 will manage the lifetime of JSSolanaProvider
   JSSolanaProvider* provider = cppgc::MakeGarbageCollected<JSSolanaProvider>(
-      isolate->GetCppHeap()->GetAllocationHandle(), render_frame);
+      isolate->GetCppHeap()->GetAllocationHandle(), weak_render_frame.get());
   v8::Local<v8::Object> provider_object =
       provider->GetWrapper(isolate).ToLocalChecked();
 
   // Create a proxy to the actual JSSolanaProvider object which will be
   // exposed via window.braveSolana and window.solana.
-  blink::WebLocalFrame* web_frame = render_frame->GetWebFrame();
   v8::Local<v8::Value> solana_proxy_handler_val;
-  if (!ExecuteScript(web_frame, kSolanaProxyHandlerScript)
+  if (!ExecuteScript(weak_render_frame, kSolanaProxyHandlerScript)
            .ToLocal(&solana_proxy_handler_val)) {
     return;
   }
@@ -149,17 +158,25 @@ void JSSolanaProvider::Install(bool allow_overwrite_window_solana,
     return;
   }
 
-  SetProviderNonWritable(context, global, solana_proxy,
-                         gin::StringToV8(isolate, kBraveSolana), true);
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
 
-  // window.solana will be removed in the future, we use window.braveSolana
-  // mainly from now on and keep window.solana for compatibility
-  if (!allow_overwrite_window_solana) {
     SetProviderNonWritable(context, global, solana_proxy,
-                           gin::StringToV8(isolate, kSolana), true);
-  } else {
-    global->Set(context, gin::StringToSymbol(isolate, kSolana), solana_proxy)
-        .Check();
+                           gin::StringToV8(isolate, kBraveSolana), true);
+
+    // window.solana will be removed in the future, we use window.braveSolana
+    // mainly from now on and keep window.solana for compatibility.
+    // CreateDataProperty() never calls a setter.
+    if (!allow_overwrite_window_solana) {
+      SetProviderNonWritable(context, global, solana_proxy,
+                             gin::StringToV8(isolate, kSolana), true);
+    } else if (global
+                   ->CreateDataProperty(context,
+                                        gin::StringToSymbol(isolate, kSolana),
+                                        solana_proxy)
+                   .IsNothing()) {
+      return;
+    }
   }
 
   // Non-function properties are readonly guaranteed by gin::Wrappable
@@ -171,11 +188,11 @@ void JSSolanaProvider::Install(bool allow_overwrite_window_solana,
                            gin::StringToV8(isolate, method), false);
   }
 
-  ExecuteScript(web_frame,
+  ExecuteScript(weak_render_frame,
                 LoadDataResource(
                     IDR_BRAVE_WALLET_SCRIPT_SOLANA_PROVIDER_SCRIPT_BUNDLE_JS));
 
-  ExecuteScript(web_frame, kWalletStandardOnDemandScript);
+  ExecuteScript(weak_render_frame, kWalletStandardOnDemandScript);
 }
 
 gin::ObjectTemplateBuilder JSSolanaProvider::GetObjectTemplateBuilder(
@@ -183,23 +200,23 @@ gin::ObjectTemplateBuilder JSSolanaProvider::GetObjectTemplateBuilder(
   // Note: When adding a new method, you would need to update the list in
   // kSolanaProxyHandlerScript too otherwise the function call would fail.
   return gin::Wrappable<JSSolanaProvider>::GetObjectTemplateBuilder(isolate)
-      .SetProperty("isPhantom", &JSSolanaProvider::GetIsPhantom)
-      .SetProperty("isBraveWallet", &JSSolanaProvider::GetIsBraveWallet)
-      .SetProperty("isConnected", &JSSolanaProvider::GetIsConnected)
-      .SetProperty("publicKey", &JSSolanaProvider::GetPublicKey)
-      .SetMethod("connect", &JSSolanaProvider::Connect)
-      .SetMethod("disconnect", &JSSolanaProvider::Disconnect)
-      .SetMethod("signAndSendTransaction",
-                 &JSSolanaProvider::SignAndSendTransaction)
-      .SetMethod("signMessage", &JSSolanaProvider::SignMessage)
-      .SetMethod("request", &JSSolanaProvider::Request)
+      .SetProperty<&JSSolanaProvider::GetIsPhantom>("isPhantom")
+      .SetProperty<&JSSolanaProvider::GetIsBraveWallet>("isBraveWallet")
+      .SetProperty<&JSSolanaProvider::GetIsConnected>("isConnected")
+      .SetProperty<&JSSolanaProvider::GetPublicKey>("publicKey")
+      .SetMethod<&JSSolanaProvider::Connect>("connect")
+      .SetMethod<&JSSolanaProvider::Disconnect>("disconnect")
+      .SetMethod<&JSSolanaProvider::SignAndSendTransaction>(
+          "signAndSendTransaction")
+      .SetMethod<&JSSolanaProvider::SignMessage>("signMessage")
+      .SetMethod<&JSSolanaProvider::Request>("request")
       // Deprecated
-      .SetMethod("signTransaction", &JSSolanaProvider::SignTransaction)
+      .SetMethod<&JSSolanaProvider::SignTransaction>("signTransaction")
       // Deprecated
-      .SetMethod("signAllTransactions", &JSSolanaProvider::SignAllTransactions)
+      .SetMethod<&JSSolanaProvider::SignAllTransactions>("signAllTransactions")
       // Internal function used to load and initialize wallet-standard natively.
       // It only function once and further calls do nothing.
-      .SetMethod("walletStandardInit", &JSSolanaProvider::WalletStandardInit);
+      .SetMethod<&JSSolanaProvider::WalletStandardInit>("walletStandardInit");
 }
 
 const gin::WrapperInfo* JSSolanaProvider::wrapper_info() const {
@@ -225,6 +242,7 @@ void JSSolanaProvider::AccountChangedEvent(
     v8::Local<v8::Value> v8_public_key = CreatePublicKey(context, *account);
     args.push_back(std::move(v8_public_key));
   }
+  connected_account_address_ = account;
   FireEvent(kSolanaAccountChangedEvent, std::move(args));
 }
 
@@ -233,6 +251,7 @@ void JSSolanaProvider::DisconnectEvent() {
   v8::Isolate* isolate =
       render_frame()->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
   v8::HandleScope handle_scope(isolate);
+  connected_account_address_ = std::nullopt;
   FireEvent(kDisconnectEvent, std::vector<v8::Local<v8::Value>>());
 }
 
@@ -279,22 +298,19 @@ bool JSSolanaProvider::GetIsBraveWallet(gin::Arguments* arguments) {
 }
 
 bool JSSolanaProvider::GetIsConnected(gin::Arguments* arguments) {
-  bool is_connected = false;
-  if (!solana_provider_->IsConnected(&is_connected)) {
-    return false;
-  }
-  return is_connected;
+  return connected_account_address_.has_value() &&
+         !connected_account_address_->empty();
 }
 
 v8::Local<v8::Value> JSSolanaProvider::GetPublicKey(gin::Arguments* arguments) {
   v8::Isolate* isolate = arguments->isolate();
   v8::Local<v8::Context> context = isolate->GetCurrentContext();
-  std::string public_key;
-  if (!solana_provider_->GetPublicKey(&public_key) || public_key.empty()) {
+  if (!connected_account_address_.has_value() ||
+      connected_account_address_->empty()) {
     return v8::Null(isolate);
   }
 
-  return CreatePublicKey(context, public_key);
+  return CreatePublicKey(context, *connected_account_address_);
 }
 
 v8::Local<v8::Promise> JSSolanaProvider::Connect(gin::Arguments* arguments) {
@@ -353,6 +369,7 @@ v8::Local<v8::Promise> JSSolanaProvider::Disconnect(gin::Arguments* arguments) {
   }
 
   solana_provider_->Disconnect();
+  connected_account_address_ = std::nullopt;
 
   std::ignore = resolver.ToLocalChecked()->Resolve(isolate->GetCurrentContext(),
                                                    v8::Undefined(isolate));
@@ -458,7 +475,7 @@ v8::Local<v8::Promise> JSSolanaProvider::SignMessage(
   auto promise_resolver(
       v8::Global<v8::Promise::Resolver>(isolate, resolver.ToLocalChecked()));
   solana_provider_->SignMessage(
-      blob_msg->GetBlob(), display_str,
+      base::ToVector(blob_msg->GetBlob()), display_str,
       base::BindOnce(&JSSolanaProvider::OnSignMessage,
                      weak_ptr_factory_.GetWeakPtr(), std::move(global_context),
                      std::move(promise_resolver), isolate));
@@ -660,6 +677,7 @@ void JSSolanaProvider::OnConnect(
   v8::Local<v8::Value> result;
   v8::Local<v8::Value> v8_public_key;
   if (error == mojom::SolanaProviderError::kSuccess) {
+    connected_account_address_ = public_key;
     v8_public_key = CreatePublicKey(context, public_key);
     v8::Local<v8::Object> object = v8::Object::New(isolate);
     CHECK(CreateDataProperty(context, object, kPublicKey, v8_public_key)
@@ -831,6 +849,7 @@ void JSSolanaProvider::OnRequest(
       const std::string* public_key = result.FindString(kPublicKey);
       DCHECK(public_key);
 
+      connected_account_address_ = *public_key;
       v8::Local<v8::Value> v8_public_key =
           CreatePublicKey(context, *public_key);
       v8::Local<v8::Object> object = v8::Object::New(isolate);
@@ -920,7 +939,7 @@ JSSolanaProvider::GetSignatureBlobFromV8Signature(
     return std::nullopt;
   }
 
-  return sig_blob_value->GetBlob();
+  return std::move(*sig_blob_value).TakeBlob();
 }
 
 std::optional<std::string> JSSolanaProvider::GetPubkeyStringFromV8Pubkey(

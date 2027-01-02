@@ -1,20 +1,28 @@
 diff --git a/chrome/browser/content_settings/BUILD.gn b/chrome/browser/content_settings/BUILD.gn
-index 60320a154c3b2095f8b3527299b4512839d231ed..b72f9bff4661ee4ebba19af75893ebc4c163510a 100644
+index 93bc5b5bf237e02956d186064cc028b0d1ade1d4..145eca32b17512eeac4e6759345447e754c38176 100644
 --- a/chrome/browser/content_settings/BUILD.gn
 +++ b/chrome/browser/content_settings/BUILD.gn
-@@ -136,6 +136,7 @@ source_set("impl") {
-       "//extensions/browser/mime_handler",
-     ]
-   }
-+  import("//brave/browser/content_settings/sources.gni") deps += brave_browser_content_settings_deps
- }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
- # Fixes circular deps with different components. For example -
-@@ -349,6 +350,7 @@ source_set("unit_tests") {
++import("//brave/browser/content_settings/sources.gni")
+ import("//components/guest_view/buildflags/buildflags.gni")
+ import("//content/public/common/features.gni")
+ import("//extensions/buildflags/buildflags.gni")
+@@ -99,6 +100,7 @@ source_set("impl") {
+     "//services/metrics/public/cpp:ukm_builders",
+     "//ui/webui",
+   ]
++  deps += brave_browser_content_settings_deps
+ 
    if (is_android) {
-     sources += [ "javascript_optimizer_provider_android_unittest.cc" ]
-     deps += [ "//chrome/browser/android:tabs_public" ]
-+    import("//brave/browser/content_settings/sources.gni") deps += brave_browser_content_settings_unit_tests_deps
+     sources += [
+@@ -362,6 +364,7 @@ source_set("unit_tests") {
+       "//chrome/browser/flags:flags_android",
+       "//services/metrics/public/cpp:ukm_builders",
+     ]
++    deps += brave_browser_content_settings_unit_tests_deps
    } else {
      sources += [
        "generated_cookie_prefs_unittest.cc",

@@ -146,7 +146,7 @@
             android:textSize="16sp"
             tools:ignore="DuplicateSpeakableTextCheck" />
 
-        <androidx.appcompat.widget.AppCompatButton
+        <org.chromium.chrome.browser.custom_layout.DelayedButton
             android:id="@+id/fragment_add_btn_add"
             style="@style/BraveWalletButton"
             android:layout_width="wrap_content"

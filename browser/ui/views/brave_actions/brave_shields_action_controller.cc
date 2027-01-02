@@ -12,17 +12,22 @@
 #include "base/memory/weak_ptr.h"
 #include "base/strings/string_number_conversions.h"
 #include "brave/browser/ui/views/brave_actions/brave_icon_with_badge_image_source.h"
+#include "brave/components/brave_origin/buildflags/buildflags.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/constants/url_constants.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
+#include "brave/components/vector_icons/vector_icons.h"
+#include "brave/ui/color/nala/nala_color_id.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/bubble/webui_bubble_manager.h"
 #include "components/grit/brave_components_resources.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/url_constants.h"
 #include "extensions/common/constants.h"
@@ -30,9 +35,12 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/models/image_model.h"
 #include "ui/base/resource/resource_bundle.h"
+#include "ui/color/color_provider.h"
 #include "ui/color/color_provider_manager.h"
 #include "ui/gfx/image/image_skia.h"
 #include "ui/gfx/image/image_skia_rep.h"
+#include "ui/gfx/paint_vector_icon.h"
+#include "ui/native_theme/native_theme.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/view.h"
 #include "url/gurl.h"
@@ -42,7 +50,16 @@
 #endif
 
 namespace {
-constexpr SkColor kBadgeBg = SkColorSetRGB(0x63, 0x64, 0x72);
+// Returns the color provider for |web_contents|, falling back to the native UI
+// color provider when there is no active web contents.
+const ui::ColorProvider* GetColorProviderForWebContents(
+    content::WebContents* web_contents) {
+  if (web_contents) {
+    return &web_contents->GetColorProvider();
+  }
+  return ui::ColorProviderManager::Get().GetColorProviderFor(
+      ui::NativeTheme::GetInstanceForNativeUi()->GetColorProviderKey(nullptr));
+}
 }  // namespace
 
 BraveShieldsActionController::BraveShieldsActionController(
@@ -91,8 +108,8 @@ void BraveShieldsActionController::AddObserverToWebContentsIfPresent(
   if (!contents) {
     return;
   }
-  if (auto* tab_helper =
-          brave_shields::BraveShieldsTabHelper::FromWebContents(contents)) {
+  if (auto* tab_helper = brave_shields::BraveShieldsTabHelper::From(
+          tabs::TabInterface::MaybeGetFromContents(contents))) {
     if (!tab_helper->HasObserver(this)) {
       tab_helper->AddObserver(this);
     }
@@ -104,8 +121,8 @@ void BraveShieldsActionController::RemoveObserverFromWebContents(
   if (!contents) {
     return;
   }
-  if (auto* tab_helper =
-          brave_shields::BraveShieldsTabHelper::FromWebContents(contents)) {
+  if (auto* tab_helper = brave_shields::BraveShieldsTabHelper::From(
+          tabs::TabInterface::MaybeGetFromContents(contents))) {
     if (tab_helper->HasObserver(this)) {
       tab_helper->RemoveObserver(this);
     }
@@ -114,16 +131,27 @@ void BraveShieldsActionController::RemoveObserverFromWebContents(
 
 gfx::ImageSkia BraveShieldsActionController::GetIconImage(
     bool is_enabled) const {
+  const int icon_size = IconDimensionForLayout();
+#if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
+  // In the Brave Origin standalone build the Shields icon is replaced with the
+  // Brave Origin face icon, tinted to match the other location bar icons.
+  const ui::ColorProvider* color_provider =
+      GetColorProviderForWebContents(tab_strip_model_->GetActiveWebContents());
+  return gfx::CreateVectorIcon(
+      is_enabled ? kLeoBraveIconOnlyFaceIcon
+                 : kLeoBraveIconOnlyFaceDisabledIcon,
+      icon_size, color_provider->GetColor(kColorOmniboxResultsIcon));
+#else
   ui::ResourceBundle& rb = ui::ResourceBundle::GetSharedInstance();
   gfx::ImageSkia image;
   const SkBitmap bitmap =
       rb.GetImageNamed(is_enabled ? IDR_BRAVE_SHIELDS_ICON_64
                                   : IDR_BRAVE_SHIELDS_ICON_64_DISABLED)
           .AsBitmap();
-  const int icon_size = IconDimensionForLayout();
   float scale = static_cast<float>(bitmap.width()) / icon_size;
   image.AddRepresentation(gfx::ImageSkiaRep(bitmap, scale));
   return image;
+#endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 }
 
 std::unique_ptr<IconWithBadgeImageSource>
@@ -133,13 +161,7 @@ BraveShieldsActionController::GetImageSource(
 
   auto get_color_provider_callback = base::BindRepeating(
       [](base::WeakPtr<content::WebContents> weak_web_contents) {
-        const auto* const color_provider =
-            weak_web_contents
-                ? &weak_web_contents->GetColorProvider()
-                : ui::ColorProviderManager::Get().GetColorProviderFor(
-                      ui::NativeTheme::GetInstanceForNativeUi()
-                          ->GetColorProviderKey(nullptr));
-        return color_provider;
+        return GetColorProviderForWebContents(weak_web_contents.get());
       },
       web_contents ? web_contents->GetWeakPtr()
                    : base::WeakPtr<content::WebContents>());
@@ -153,20 +175,24 @@ BraveShieldsActionController::GetImageSource(
   std::string badge_text;
 
   if (web_contents) {
-    auto* shields_data_controller =
-        brave_shields::BraveShieldsTabHelper::FromWebContents(web_contents);
+    auto* shields_data_controller = brave_shields::BraveShieldsTabHelper::From(
+        tabs::TabInterface::MaybeGetFromContents(web_contents));
 
     int count = shields_data_controller->GetTotalBlockedCount();
     if (count > 0) {
       badge_text = count > 99 ? "99+" : base::NumberToString(count);
     }
 
-    is_enabled = shields_data_controller->GetBraveShieldsEnabled() &&
+    is_enabled = shields_data_controller->IsBraveShieldsEnabled() &&
                  !IsPageInReaderMode(web_contents);
 
     if (!badge_text.empty()) {
+      const ui::ColorProvider* color_provider =
+          GetColorProviderForWebContents(web_contents);
+      // White text on the fixed badge colors in every theme.
       badge = std::make_unique<IconWithBadgeImageSource::Badge>(
-          badge_text, SK_ColorWHITE, kBadgeBg);
+          badge_text, color_provider->GetColor(nala::kColorPrimitiveNeutral100),
+          color_provider->GetColor(nala::kColorPrimitiveNeutral40));
     }
   }
 
@@ -215,10 +241,9 @@ bool BraveShieldsActionController::IsPageInReaderMode(
     return false;
   }
 #if BUILDFLAG(ENABLE_SPEEDREADER)
-  if (auto* speedreader_tab_helper =
-          speedreader::SpeedreaderTabHelper::FromWebContents(web_contents)) {
-    return speedreader::DistillStates::IsDistilled(
-        speedreader_tab_helper->PageDistillState());
+  if (auto* speedreader_tab_helper = speedreader::SpeedreaderTabHelper::From(
+          tabs::TabInterface::MaybeGetFromContents(web_contents))) {
+    return speedreader::IsDistilled(speedreader_tab_helper->PageDistillState());
   }
 #endif
   return false;
@@ -253,12 +278,12 @@ void BraveShieldsActionController::ShowBubble(GURL webui_url) {
   }
   if (!webui_bubble_manager_ || webui_url != last_webui_url_) {
     webui_bubble_manager_ = create_bubble_manager_callback_.Run(
-        anchor_view_, browser_window_interface_, webui_url, IDS_BRAVE_SHIELDS,
+        browser_window_interface_, webui_url, IDS_BRAVE_SHIELDS,
         /*force_load_on_create=*/false);
   }
   last_webui_url_ = webui_url;
 
-  webui_bubble_manager_->ShowBubble();
+  webui_bubble_manager_->ShowBubble(anchor_view_.get());
 }
 
 views::Widget* BraveShieldsActionController::GetBubbleWidget() {
@@ -272,8 +297,8 @@ std::u16string BraveShieldsActionController::GetTooltipText() const {
   if (content::WebContents* web_contents =
           tab_strip_model_->GetActiveWebContents()) {
     if (auto* shields_data_controller =
-            brave_shields::BraveShieldsTabHelper::FromWebContents(
-                web_contents)) {
+            brave_shields::BraveShieldsTabHelper::From(
+                tabs::TabInterface::MaybeGetFromContents(web_contents))) {
       int count = shields_data_controller->GetTotalBlockedCount();
       if (count > 0) {
         return l10n_util::GetStringFUTF16Int(IDS_BRAVE_SHIELDS_ICON_TOOLTIP,

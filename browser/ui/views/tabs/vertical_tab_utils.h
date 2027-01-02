@@ -11,37 +11,25 @@
 class BrowserWidget;
 class BrowserWindowInterface;
 
+// Note that this utils file is directly included by //brave/browser/ui/
+// which allows circular dependency between //brave/browser/ui/ and
+// //chrome/browser/ui/. So this file should only contain code
+// related to vertical tabs and have no choices of including any header
+// from //chrome/browser/ui/. If it doesn't have any circular dependency to the
+// target, it should be put in VerticalTabController instead.
 namespace tabs::utils {
 
-// Returns true if the current |browser| might ever support vertical tabs.
-bool SupportsBraveVerticalTabs(const BrowserWindowInterface* browser);
-
-// Returns true when users chose to use vertical tabs
-bool ShouldShowBraveVerticalTabs(const BrowserWindowInterface* browser);
-
-// Returns true when we should show window title on window frame when vertical
-// tab strip is enabled.
-bool ShouldShowWindowTitleForVerticalTabs(
-    const BrowserWindowInterface* browser);
-
-// Returns true if we should trigger floating vertical tab strip on mouse over.
-bool IsFloatingVerticalTabsEnabled(const BrowserWindowInterface* browser);
-
-bool IsVerticalTabOnRight(const BrowserWindowInterface* browser);
-
-// Returns true if we should hide vertical tab completely when collapsed. In
-// this case vertical tab strip will be almost a few pixels wide vertical bar
-// when collapsed. And will expand to show tab icons when mouse is over the bar
-// regardless of the setting of kVerticalTabsFloatingEnabled.
-bool ShouldHideVerticalTabsCompletelyWhenCollapsed(
-    const BrowserWindowInterface* browser);
-
-// Returns true when the vertical tab toggle should be enabled.
+// Returns true when the vertical tab strip can be switched on or off right
+// now. On macOS it can't while the window is fullscreen.
 bool IsVerticalTabToggleEnabled(BrowserWindowInterface* browser);
 
 // Returns window caption buttons' width based on the current platform
 std::pair<int, int> GetLeadingTrailingCaptionButtonWidth(
     const BrowserWidget* frame);
+
+// Returns true when the vertical tab strip should float regardless of
+// vertical tab mode preferences, such as in focus mode or fullscreen.
+bool BraveIsVerticalTabFloatingModeForced(BrowserWindowInterface* browser);
 
 }  // namespace tabs::utils
 

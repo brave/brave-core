@@ -9,9 +9,12 @@ import { AliasList } from '../content/email_aliases_list'
 import {
   Alias,
   EmailAliasesServiceInterface,
-  MAX_ALIASES,
-} from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
+  DEFAULT_MAX_ALIASES,
+} from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
 import { clickLeoButton } from './test_utils'
+import { loadTimeData } from '$web-common/loadTimeData'
+
+const MAX_ALIASES = DEFAULT_MAX_ALIASES
 
 // Mock the clipboard API
 Object.assign(navigator, {
@@ -25,8 +28,6 @@ const mockEmailAliasesService: EmailAliasesServiceInterface = {
   updateAlias: jest.fn(),
   deleteAlias: jest.fn(),
   generateAlias: jest.fn(),
-  requestAuthentication: jest.fn(),
-  cancelAuthenticationOrLogout: jest.fn(),
   addObserver: jest.fn(),
 }
 
@@ -46,11 +47,16 @@ describe('AliasList', () => {
     },
   ]
 
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
   const renderAliasList = () => {
     render(
       <AliasList
         aliases={mockAliases}
         authEmail={mockAuthEmail}
+        aliasLimit={MAX_ALIASES}
         emailAliasesService={mockEmailAliasesService}
       />,
     )
@@ -80,6 +86,9 @@ describe('AliasList', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    // Default to desktop layout; individual tests can override this.
+    jest.spyOn(loadTimeData, 'getBoolean').mockReturnValue(false)
+
     // Mock dialog.showModal
     HTMLDialogElement.prototype.showModal = jest.fn()
     HTMLDialogElement.prototype.close = jest.fn()
@@ -104,6 +113,7 @@ describe('AliasList', () => {
     render(
       <AliasList
         aliases={maxAliases}
+        aliasLimit={MAX_ALIASES}
         authEmail={mockAuthEmail}
         emailAliasesService={mockEmailAliasesService}
       />,
@@ -114,6 +124,34 @@ describe('AliasList', () => {
       S.SETTINGS_EMAIL_ALIASES_CREATE_ALIAS_LABEL,
     )
     expect(createButton).toHaveAttribute('isdisabled', 'true')
+  })
+
+  it('renders the create button below the list by default', () => {
+    renderAliasList()
+
+    const createButton = document.getElementById('create-new-item-button')!
+    const list = screen.getByText('test2@brave.com')
+    expect(
+      list.compareDocumentPosition(createButton)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('renders the create button in the header on mobile', () => {
+    jest.spyOn(loadTimeData, 'getBoolean').mockReturnValue(true)
+    renderAliasList()
+
+    const createButton = document.getElementById('create-new-item-button')!
+    const title = screen.getByText(S.SETTINGS_EMAIL_ALIASES_LIST_TITLE)
+    expect(
+      title.compareDocumentPosition(createButton)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      createButton.compareDocumentPosition(screen.getByText('test1@brave.com'))
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(document.querySelectorAll('#create-new-item-button')).toHaveLength(1)
   })
 
   it('opens dialog when create button is clicked', async () => {

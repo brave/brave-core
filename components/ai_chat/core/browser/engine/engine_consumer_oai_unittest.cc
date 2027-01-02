@@ -7,7 +7,6 @@
 
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 #include "base/functional/callback_helpers.h"
@@ -31,9 +30,7 @@
 #include "brave/components/ai_chat/core/browser/engine/oai_message_utils.h"
 #include "brave/components/ai_chat/core/browser/engine/test_utils.h"
 #include "brave/components/ai_chat/core/browser/tools/mock_tool.h"
-#include "brave/components/ai_chat/core/browser/tools/tool_input_properties.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
-#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/customization_settings.mojom.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
@@ -42,7 +39,6 @@
 #include "components/grit/brave_components_strings.h"
 #include "components/prefs/testing_pref_service.h"
 #include "services/network/public/cpp/network_context_getter.h"
-#include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
@@ -88,14 +84,6 @@ class MockOAIAPIClient : public OAIAPIClient {
                EngineConsumer::GenerationCompletedCallback,
                const std::optional<std::vector<std::string>>&),
               (override));
-
-  std::string GetMessagesJson(std::vector<OAIMessage> messages) {
-    auto serialized = OAIAPIClient::SerializeOAIMessages(std::move(messages));
-    std::string messages_json;
-    base::JSONWriter::WriteWithOptions(
-        serialized, base::JSONWriter::OPTIONS_PRETTY_PRINT, &messages_json);
-    return messages_json;
-  }
 };
 
 class EngineConsumerOAIUnitTest : public testing::Test {
@@ -133,14 +121,6 @@ class EngineConsumerOAIUnitTest : public testing::Test {
     return static_cast<MockOAIAPIClient*>(engine_->GetAPIForTesting());
   }
 
-  std::string FormatComparableMessagesJson(std::string_view formatted_json) {
-    auto messages = base::test::ParseJson(formatted_json);
-    std::string messages_json;
-    base::JSONWriter::WriteWithOptions(
-        messages, base::JSONWriter::OPTIONS_PRETTY_PRINT, &messages_json);
-    return messages_json;
-  }
-
   void TearDown() override {}
 
  protected:
@@ -152,7 +132,7 @@ class EngineConsumerOAIUnitTest : public testing::Test {
 };
 
 TEST_F(EngineConsumerOAIUnitTest, UpdateModelOptions) {
-  PageContent page_content("Page content", false);
+  PageContent page_content("Page content", mojom::ContentType::PageContent);
   auto* client = GetClient();
 
   base::RunLoop run_loop;
@@ -206,10 +186,10 @@ TEST_F(EngineConsumerOAIUnitTest, UpdateModelOptions) {
 }
 
 TEST_F(EngineConsumerOAIUnitTest, GenerateQuestionSuggestions) {
-  PageContent page_content("This is a test page content", false);
+  PageContent page_content("This is a test page content",
+                           mojom::ContentType::PageContent);
 
   auto* client = GetClient();
-  base::RunLoop run_loop;
 
   auto invoke_completion_callback = [](const std::string& result_string) {
     return [result_string](
@@ -236,50 +216,50 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateQuestionSuggestions) {
           "<question>Question 1</question><question>Question 2</question>"
           "<question>Question 3</question>"));
 
-  engine_->GenerateQuestionSuggestions(
-      {page_content}, base::BindLambdaForTesting(
-                          [](EngineConsumer::SuggestedQuestionResult result) {
-                            EXPECT_TRUE(result.has_value());
-                            EXPECT_EQ(result.value().size(), 1ull);
-                          }));
+  base::test::TestFuture<EngineConsumer::SuggestedQuestionResult> future1;
+  base::test::TestFuture<EngineConsumer::SuggestedQuestionResult> future2;
+  base::test::TestFuture<EngineConsumer::SuggestedQuestionResult> future3;
+  base::test::TestFuture<EngineConsumer::SuggestedQuestionResult> future4;
 
-  engine_->GenerateQuestionSuggestions(
-      {page_content}, base::BindLambdaForTesting(
-                          [](EngineConsumer::SuggestedQuestionResult result) {
-                            EXPECT_EQ(result.value()[0], "Question 1");
-                            EXPECT_EQ(result.value()[1], "Question 2");
-                          }));
+  engine_->GenerateQuestionSuggestions({page_content}, future1.GetCallback());
+  engine_->GenerateQuestionSuggestions({page_content}, future2.GetCallback());
+  engine_->GenerateQuestionSuggestions({page_content}, future3.GetCallback());
+  engine_->GenerateQuestionSuggestions({page_content}, future4.GetCallback());
 
-  engine_->GenerateQuestionSuggestions(
-      {page_content}, base::BindLambdaForTesting(
-                          [](EngineConsumer::SuggestedQuestionResult result) {
-                            EXPECT_EQ(result.value()[0], "Question 1");
-                            EXPECT_EQ(result.value()[1], "Question 2");
-                          }));
+  auto result1 = future1.Take();
+  ASSERT_TRUE(result1.has_value());
+  EXPECT_EQ(result1.value().size(), 1ull);
 
-  engine_->GenerateQuestionSuggestions(
-      {page_content},
-      base::BindLambdaForTesting(
-          [&run_loop](EngineConsumer::SuggestedQuestionResult result) {
-            ASSERT_TRUE(result.has_value());
-            ASSERT_EQ(result->size(), 3u);
-            EXPECT_EQ((*result)[0], "Question 1");
-            EXPECT_EQ((*result)[1], "Question 2");
-            EXPECT_EQ((*result)[2], "Question 3");
-            run_loop.Quit();
-          }));
+  auto result2 = future2.Take();
+  ASSERT_TRUE(result2.has_value());
+  ASSERT_EQ(result2->size(), 2u);
+  EXPECT_EQ((*result2)[0], "Question 1");
+  EXPECT_EQ((*result2)[1], "Question 2");
 
-  run_loop.Run();
+  auto result3 = future3.Take();
+  ASSERT_TRUE(result3.has_value());
+  ASSERT_EQ(result3->size(), 2u);
+  EXPECT_EQ((*result3)[0], "Question 1");
+  EXPECT_EQ((*result3)[1], "Question 2");
+
+  auto result4 = future4.Take();
+  ASSERT_TRUE(result4.has_value());
+  ASSERT_EQ(result4->size(), 3u);
+  EXPECT_EQ((*result4)[0], "Question 1");
+  EXPECT_EQ((*result4)[1], "Question 2");
+  EXPECT_EQ((*result4)[2], "Question 3");
+
   testing::Mock::VerifyAndClearExpectations(client);
 }
 
 TEST_F(EngineConsumerOAIUnitTest, GenerateQuestionSuggestions_Errors) {
-  PageContent page_content("This is a test page content", false);
+  PageContent page_content("This is a test page content",
+                           mojom::ContentType::PageContent);
   auto* client = GetClient();
 
   // Test error case: result doesn't have a value
   {
-    base::RunLoop run_loop;
+    base::test::TestFuture<EngineConsumer::SuggestedQuestionResult> future;
     EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
         .WillOnce(
             [](const mojom::ModelOptions&, std::vector<OAIMessage>,
@@ -292,23 +272,18 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateQuestionSuggestions_Errors) {
                   .Run(base::unexpected(mojom::APIError::RateLimitReached));
             });
 
-    engine_->GenerateQuestionSuggestions(
-        {page_content},
-        base::BindLambdaForTesting(
-            [&run_loop](EngineConsumer::SuggestedQuestionResult result) {
-              // Check that error is properly propagated
-              EXPECT_FALSE(result.has_value());
-              EXPECT_EQ(result.error(), mojom::APIError::RateLimitReached);
-              run_loop.Quit();
-            }));
+    engine_->GenerateQuestionSuggestions({page_content}, future.GetCallback());
 
-    run_loop.Run();
+    // Check that error is properly propagated
+    auto result = future.Take();
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), mojom::APIError::RateLimitReached);
     testing::Mock::VerifyAndClearExpectations(client);
   }
 
   // Test error case: result has an empty event
   {
-    base::RunLoop run_loop;
+    base::test::TestFuture<EngineConsumer::SuggestedQuestionResult> future;
     EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
         .WillOnce(
             [](const mojom::ModelOptions&, std::vector<OAIMessage>,
@@ -322,23 +297,18 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateQuestionSuggestions_Errors) {
                       nullptr, std::nullopt /* model_key */)));
             });
 
-    engine_->GenerateQuestionSuggestions(
-        {page_content},
-        base::BindLambdaForTesting(
-            [&run_loop](EngineConsumer::SuggestedQuestionResult result) {
-              // Check that error is properly propagated
-              EXPECT_FALSE(result.has_value());
-              EXPECT_EQ(result.error(), mojom::APIError::InternalError);
-              run_loop.Quit();
-            }));
+    engine_->GenerateQuestionSuggestions({page_content}, future.GetCallback());
 
-    run_loop.Run();
+    // Check that error is properly propagated
+    auto result = future.Take();
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), mojom::APIError::InternalError);
     testing::Mock::VerifyAndClearExpectations(client);
   }
 
   // Test error case: result has a non-completion event
   {
-    base::RunLoop run_loop;
+    base::test::TestFuture<EngineConsumer::SuggestedQuestionResult> future;
     EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
         .WillOnce(
             [](const mojom::ModelOptions&, std::vector<OAIMessage>,
@@ -354,23 +324,18 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateQuestionSuggestions_Errors) {
                       std::nullopt /* model_key */)));
             });
 
-    engine_->GenerateQuestionSuggestions(
-        {page_content},
-        base::BindLambdaForTesting(
-            [&run_loop](EngineConsumer::SuggestedQuestionResult result) {
-              // Check that error is properly propagated
-              EXPECT_FALSE(result.has_value());
-              EXPECT_EQ(result.error(), mojom::APIError::InternalError);
-              run_loop.Quit();
-            }));
+    engine_->GenerateQuestionSuggestions({page_content}, future.GetCallback());
 
-    run_loop.Run();
+    // Check that error is properly propagated
+    auto result = future.Take();
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), mojom::APIError::InternalError);
     testing::Mock::VerifyAndClearExpectations(client);
   }
 
   // Test error case: result has an empty completion
   {
-    base::RunLoop run_loop;
+    base::test::TestFuture<EngineConsumer::SuggestedQuestionResult> future;
     EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
         .WillOnce(
             [](const mojom::ModelOptions&, std::vector<OAIMessage>,
@@ -386,24 +351,19 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateQuestionSuggestions_Errors) {
                       std::nullopt /* model_key */)));
             });
 
-    engine_->GenerateQuestionSuggestions(
-        {page_content},
-        base::BindLambdaForTesting(
-            [&run_loop](EngineConsumer::SuggestedQuestionResult result) {
-              // Check that error is properly propagated
-              EXPECT_FALSE(result.has_value());
-              EXPECT_EQ(result.error(), mojom::APIError::InternalError);
-              run_loop.Quit();
-            }));
+    engine_->GenerateQuestionSuggestions({page_content}, future.GetCallback());
 
-    run_loop.Run();
+    // Check that error is properly propagated
+    auto result = future.Take();
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(), mojom::APIError::InternalError);
     testing::Mock::VerifyAndClearExpectations(client);
   }
 }
 
 TEST_F(EngineConsumerOAIUnitTest,
        GenerateAssistantResponseWithDefaultSystemPrompt) {
-  PageContent page_content("Page content 1", false);
+  PageContent page_content("Page content 1", mojom::ContentType::PageContent);
   // Create a set of options WITHOUT a custom system prompt.
   auto options = mojom::CustomModelOptions::New();
   options->endpoint = GURL("https://test.com/");
@@ -442,6 +402,7 @@ TEST_F(EngineConsumerOAIUnitTest,
   // Push a single user turn into the history.
   history.push_back(mojom::ConversationTurn::New(
       "turn-1",
+      std::nullopt,                    // thread_uuid
       mojom::CharacterType::HUMAN,     // Author is the user
       mojom::ActionType::UNSPECIFIED,  // No specific action
       human_input,                     // User message
@@ -454,12 +415,13 @@ TEST_F(EngineConsumerOAIUnitTest,
       nullptr,                         // No skill
       false,                           // Not from Brave SERP
       std::nullopt,                    // No model_key
-      nullptr                          // near_verification_status
+      nullptr,                         // near_verification_status
+      std::vector<std::string>{}       // child_thread_uuids
       ));
 
   // Prepare to capture API client request
   auto* client = GetClient();
-  auto run_loop = std::make_unique<base::RunLoop>();
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
   EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
       .WillOnce(
@@ -469,6 +431,9 @@ TEST_F(EngineConsumerOAIUnitTest,
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
+            auto reply = CompleteRequestOnExit(std::move(completed_callback),
+                                               assistant_response);
+
             ASSERT_EQ(messages.size(), 2u);
 
             // System message
@@ -483,30 +448,20 @@ TEST_F(EngineConsumerOAIUnitTest,
             VerifyPageTextBlock(FROM_HERE, messages[1].content[0],
                                 "Page content 1");
             VerifyTextBlock(FROM_HERE, messages[1].content.back(), human_input);
-
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New(assistant_response)),
-                    std::nullopt /* model_key */)));
           });
 
   // Initiate the test
   engine_->GenerateAssistantResponse(
-      {{{"turn-1", {page_content}}}}, history, false, {}, std::nullopt,
-      {mojom::ConversationCapability::CHAT}, base::DoNothing(),
-      base::BindLambdaForTesting([&run_loop, &assistant_response](
-                                     EngineConsumer::GenerationResult result) {
-        EXPECT_EQ(result.value(),
-                  EngineConsumer::GenerationResultData(
-                      mojom::ConversationEntryEvent::NewCompletionEvent(
-                          mojom::CompletionEvent::New(assistant_response)),
-                      std::nullopt /* model_key */));
-        run_loop->Quit();
-      }));
+      {{{"turn-1", {page_content}}}}, EngineConsumer::ToHistoryView(history),
+      false, {}, std::nullopt, {}, base::DoNothing(), future.GetCallback());
 
-  // Run the test
-  run_loop->Run();
+  auto result = future.Take();
+  ASSERT_TRUE(result.has_value());
+  EXPECT_EQ(result.value(),
+            EngineConsumer::GenerationResultData(
+                mojom::ConversationEntryEvent::NewCompletionEvent(
+                    mojom::CompletionEvent::New(assistant_response)),
+                std::nullopt /* model_key */));
 
   // Verify the expectations
   testing::Mock::VerifyAndClearExpectations(client);
@@ -542,39 +497,38 @@ TEST_F(EngineConsumerOAIUnitTest,
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::UNSPECIFIED,
-      "Hello?", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-      std::nullopt, std::nullopt, nullptr, false, std::nullopt, nullptr));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::UNSPECIFIED, "Hello?", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt, nullptr,
+      false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   auto* client = GetClient();
-  auto run_loop = std::make_unique<base::RunLoop>();
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
   EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
       .WillOnce(
-          [&expected_system_message, &run_loop](
+          [&expected_system_message](
               const mojom::ModelOptions&, std::vector<OAIMessage> messages,
               std::optional<base::ListValue>,
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
+            auto reply = CompleteRequestOnExit(std::move(completed_callback),
+                                               "response");
+
             ASSERT_GE(messages.size(), 1u);
             EXPECT_EQ(messages[0].role, "system");
             ASSERT_EQ(messages[0].content.size(), 1u);
             VerifyTextBlock(FROM_HERE, messages[0].content[0],
                             expected_system_message);
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("response")),
-                    std::nullopt)));
-            run_loop->Quit();
           });
 
-  engine_->GenerateAssistantResponse({}, history, false, {}, std::nullopt,
-                                     {mojom::ConversationCapability::CHAT},
-                                     base::DoNothing(), base::DoNothing());
+  engine_->GenerateAssistantResponse({}, EngineConsumer::ToHistoryView(history),
+                                     false, {}, std::nullopt, {},
+                                     base::DoNothing(), future.GetCallback());
 
-  run_loop->Run();
+  EXPECT_TRUE(future.Wait());
   testing::Mock::VerifyAndClearExpectations(client);
 }
 
@@ -588,20 +542,23 @@ TEST_F(EngineConsumerOAIUnitTest,
   std::string expected_system_message = "This is a custom system prompt.";
 
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN,
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
       mojom::ActionType::SUMMARIZE_SELECTED_TEXT, human_input,
       std::nullopt /* prompt */, selected_text, std::nullopt, base::Time::Now(),
       std::nullopt, std::nullopt, nullptr /* skill */, false,
-      std::nullopt /* model_key */, nullptr /* near_verification_status */));
+      std::nullopt /* model_key */, nullptr /* near_verification_status */,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
-      assistant_input, std::nullopt /* prompt */, std::nullopt, std::nullopt,
-      base::Time::Now(), std::nullopt, std::nullopt, nullptr /* skill */, false,
-      std::nullopt /* model_key */, nullptr /* near_verification_status */));
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE, assistant_input, std::nullopt /* prompt */,
+      std::nullopt, std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt /* model_key */,
+      nullptr /* near_verification_status */,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   auto* client = GetClient();
-  auto run_loop = std::make_unique<base::RunLoop>();
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
   EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
       .WillOnce(
@@ -611,6 +568,9 @@ TEST_F(EngineConsumerOAIUnitTest,
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
+            auto reply = CompleteRequestOnExit(std::move(completed_callback),
+                                               "I dont know");
+
             // system + human turn 1 + assistant turn + human turn 3
             ASSERT_EQ(messages.size(), 4u);
 
@@ -637,12 +597,6 @@ TEST_F(EngineConsumerOAIUnitTest,
             ASSERT_EQ(messages[3].content.size(), 1u);
             VerifyTextBlock(FROM_HERE, messages[3].content.back(),
                             "What's his name?");
-
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("I dont know")),
-                    std::nullopt /* model_key */)));
           });
 
   {
@@ -653,24 +607,21 @@ TEST_F(EngineConsumerOAIUnitTest,
     history.push_back(std::move(entry));
   }
 
-  engine_->GenerateAssistantResponse(
-      {}, history, false, {}, std::nullopt,
-      {mojom::ConversationCapability::CHAT}, base::DoNothing(),
-      base::BindLambdaForTesting(
-          [&run_loop](EngineConsumer::GenerationResult result) {
-            EXPECT_EQ(result.value(),
-                      EngineConsumer::GenerationResultData(
-                          mojom::ConversationEntryEvent::NewCompletionEvent(
-                              mojom::CompletionEvent::New("I dont know")),
-                          std::nullopt /* model_key */));
-            run_loop->Quit();
-          }));
+  engine_->GenerateAssistantResponse({}, EngineConsumer::ToHistoryView(history),
+                                     false, {}, std::nullopt, {},
+                                     base::DoNothing(), future.GetCallback());
 
-  run_loop->Run();
+  auto result = future.Take();
+  ASSERT_TRUE(result.has_value());
+  EXPECT_EQ(result.value(),
+            EngineConsumer::GenerationResultData(
+                mojom::ConversationEntryEvent::NewCompletionEvent(
+                    mojom::CompletionEvent::New("I dont know")),
+                std::nullopt /* model_key */));
   testing::Mock::VerifyAndClearExpectations(client);
 
   // Test with a modified server reply.
-  run_loop = std::make_unique<base::RunLoop>();
+  base::test::TestFuture<EngineConsumer::GenerationResult> future2;
   EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
       .WillOnce(
           [&expected_system_message](
@@ -679,6 +630,9 @@ TEST_F(EngineConsumerOAIUnitTest,
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
+            auto reply =
+                CompleteRequestOnExit(std::move(completed_callback), "");
+
             // system + human turn 1 + assistant turn + human turn 3
             ASSERT_EQ(messages.size(), 4u);
 
@@ -702,22 +656,12 @@ TEST_F(EngineConsumerOAIUnitTest,
             ASSERT_EQ(messages[3].content.size(), 1u);
             VerifyTextBlock(FROM_HERE, messages[3].content.back(),
                             "Is it related to a broader series?");
-
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("")),
-                    std::nullopt /* model_key */)));
           });
 
   engine_->GenerateAssistantResponse(
-      {}, GetHistoryWithModifiedReply(), false, {}, std::nullopt,
-      {mojom::ConversationCapability::CHAT}, base::DoNothing(),
-      base::BindLambdaForTesting(
-          [&run_loop](EngineConsumer::GenerationResult result) {
-            run_loop->Quit();
-          }));
-  run_loop->Run();
+      {}, EngineConsumer::ToHistoryView(GetHistoryWithModifiedReply()), false,
+      {}, std::nullopt, {}, base::DoNothing(), future2.GetCallback());
+  EXPECT_TRUE(future2.Wait());
   testing::Mock::VerifyAndClearExpectations(client);
 }
 
@@ -729,8 +673,10 @@ TEST_F(EngineConsumerOAIUnitTest, ShouldCallSanitizeInputOnPageContent) {
     MOCK_METHOD(void, SanitizeInput, (std::string & input), (override));
   };
 
-  PageContent page_content_1("This is a page about The Mandalorian.", false);
-  PageContent page_content_2("This is a video about The Mandalorian.", true);
+  PageContent page_content_1("This is a page about The Mandalorian.",
+                             mojom::ContentType::PageContent);
+  PageContent page_content_2("This is a video about The Mandalorian.",
+                             mojom::ContentType::VideoTranscript);
 
   auto mock_engine_consumer = std::make_unique<MockOAIEngineConsumer>(
       model_->options.Clone(), nullptr, network::NetworkContextGetter(),
@@ -748,7 +694,7 @@ TEST_F(EngineConsumerOAIUnitTest, ShouldCallSanitizeInputOnPageContent) {
     history.push_back(std::move(turn));
     mock_engine_consumer->GenerateAssistantResponse(
         {{{history.back()->uuid.value(), {page_content_1, page_content_2}}}},
-        history, false, {}, std::nullopt, {mojom::ConversationCapability::CHAT},
+        EngineConsumer::ToHistoryView(history), false, {}, std::nullopt, {},
         base::DoNothing(), base::DoNothing());
     testing::Mock::VerifyAndClearExpectations(mock_engine_consumer.get());
   }
@@ -786,7 +732,7 @@ TEST_F(EngineConsumerOAIUnitTest,
   entry->text = "What is my name?";
   history.push_back(std::move(entry));
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
   EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
       .WillOnce(
           [](const mojom::ModelOptions&, std::vector<OAIMessage> messages,
@@ -794,6 +740,9 @@ TEST_F(EngineConsumerOAIUnitTest,
              EngineConsumer::GenerationDataCallback,
              EngineConsumer::GenerationCompletedCallback completed_callback,
              const std::optional<std::vector<std::string>>&) {
+            auto reply =
+                CompleteRequestOnExit(std::move(completed_callback), "");
+
             ASSERT_EQ(messages.size(), 2u);
             EXPECT_EQ(messages[0].role, "system");
             ASSERT_EQ(messages[0].content.size(), 1u);
@@ -803,21 +752,13 @@ TEST_F(EngineConsumerOAIUnitTest,
             ASSERT_EQ(messages[1].content.size(), 1u);
             VerifyTextBlock(FROM_HERE, messages[1].content.back(),
                             "What is my name?");
-
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("")),
-                    std::nullopt /* model_key */)));
           });
 
-  engine_->GenerateAssistantResponse(
-      {}, history, false, {}, std::nullopt,
-      {mojom::ConversationCapability::CHAT}, base::DoNothing(),
-      base::BindLambdaForTesting(
-          [&run_loop](EngineConsumer::GenerationResult) { run_loop.Quit(); }));
+  engine_->GenerateAssistantResponse({}, EngineConsumer::ToHistoryView(history),
+                                     false, {}, std::nullopt, {},
+                                     base::DoNothing(), future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_TRUE(future.Wait());
 }
 
 TEST_F(EngineConsumerOAIUnitTest,
@@ -867,7 +808,7 @@ TEST_F(EngineConsumerOAIUnitTest,
       {l10n_util::GetStringUTF8(
           IDS_AI_CHAT_CUSTOM_MODEL_USER_MEMORY_SYSTEM_PROMPT_SEGMENT)});
 
-  base::RunLoop run_loop;
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
   EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
       .WillOnce(
           [&](const mojom::ModelOptions&, std::vector<OAIMessage> messages,
@@ -875,6 +816,9 @@ TEST_F(EngineConsumerOAIUnitTest,
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
+            auto reply =
+                CompleteRequestOnExit(std::move(completed_callback), "");
+
             ASSERT_EQ(messages.size(), 2u);
 
             // System message should include memory system prompt segment
@@ -896,21 +840,13 @@ TEST_F(EngineConsumerOAIUnitTest,
                        "&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;"}}}));
             VerifyTextBlock(FROM_HERE, messages[1].content[1],
                             "What is my name?");
-
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("")),
-                    std::nullopt /* model_key */)));
           });
 
-  engine_->GenerateAssistantResponse(
-      {}, history, false, {}, std::nullopt,
-      {mojom::ConversationCapability::CHAT}, base::DoNothing(),
-      base::BindLambdaForTesting(
-          [&run_loop](EngineConsumer::GenerationResult) { run_loop.Quit(); }));
+  engine_->GenerateAssistantResponse({}, EngineConsumer::ToHistoryView(history),
+                                     false, {}, std::nullopt, {},
+                                     base::DoNothing(), future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_TRUE(future.Wait());
 }
 
 TEST_F(EngineConsumerOAIUnitTest,
@@ -950,7 +886,7 @@ TEST_F(EngineConsumerOAIUnitTest,
   history.push_back(std::move(entry));
 
   auto* client = GetClient();
-  base::RunLoop run_loop;
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
   EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
       .WillOnce(
@@ -959,6 +895,9 @@ TEST_F(EngineConsumerOAIUnitTest,
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
+            auto reply =
+                CompleteRequestOnExit(std::move(completed_callback), "");
+
             // Should only have 2 messages: system prompt and user message
             // NO memory content block should be present
             ASSERT_EQ(messages.size(), 2u);
@@ -975,45 +914,40 @@ TEST_F(EngineConsumerOAIUnitTest,
             ASSERT_EQ(messages[1].content.size(), 1u);
             VerifyTextBlock(FROM_HERE, messages[1].content.back(),
                             "What is my name?");
-
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("")),
-                    std::nullopt /* model_key */)));
           });
 
-  engine_->GenerateAssistantResponse(
-      {}, history,
-      true,  // is_temporary_chat = true
-      {}, std::nullopt, {mojom::ConversationCapability::CHAT},
-      base::DoNothing(),
-      base::BindLambdaForTesting(
-          [&run_loop](EngineConsumer::GenerationResult) { run_loop.Quit(); }));
+  engine_->GenerateAssistantResponse({}, EngineConsumer::ToHistoryView(history),
+                                     true,  // is_temporary_chat = true
+                                     {}, std::nullopt, {}, base::DoNothing(),
+                                     future.GetCallback());
 
-  run_loop.Run();
+  EXPECT_TRUE(future.Wait());
   testing::Mock::VerifyAndClearExpectations(client);
 }
 
 TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_Success) {
   auto* client = GetClient();
-  PageContent page_content("This is a test page about AI", false);
+  PageContent page_content("This is a test page about AI",
+                           mojom::ContentType::PageContent);
   PageContentsMap page_contents;
   page_contents["turn-1"] = {std::cref(page_content)};
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-      "What is artificial intelligence?", std::nullopt, std::nullopt,
-      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
-      nullptr /* skill */, false, std::nullopt,
-      nullptr /* near_verification_status */));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "What is artificial intelligence?",
+      std::nullopt, std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
+      std::nullopt, nullptr /* skill */, false, std::nullopt,
+      nullptr /* near_verification_status */,
+      std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE,
       "AI is a technology that enables machines to simulate human "
       "intelligence.",
       std::nullopt, std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
-      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr));
+      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
@@ -1024,6 +958,9 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_Success) {
              EngineConsumer::GenerationDataCallback,
              EngineConsumer::GenerationCompletedCallback completed_callback,
              const std::optional<std::vector<std::string>>& stop_sequences) {
+            auto reply = CompleteRequestOnExit(std::move(completed_callback),
+                                               "Understanding AI Basics");
+
             // Verify the stop sequences
             ASSERT_TRUE(stop_sequences.has_value());
             ASSERT_EQ(stop_sequences->size(), 1u);
@@ -1053,16 +990,10 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_Success) {
             VerifyTextBlock(FROM_HERE, messages[1].content[0],
                             "Here is the title for the above conversation "
                             "in <title> tags:\n<title>");
-
-            // Simulate successful title generation
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("Understanding AI Basics")),
-                    std::nullopt)));
           });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1081,15 +1012,17 @@ TEST_F(EngineConsumerOAIUnitTest,
 
   // Content 1: Exactly limit-1 chars (1199) - should NOT be truncated
   std::string content_1199(kMaxContextCharsForTitleGeneration - 1, 'a');
-  PageContent page_content1(content_1199, false);
+  PageContent page_content1(content_1199, mojom::ContentType::PageContent);
 
   // Content 2: Exactly limit chars (1200) - should NOT be truncated
   std::string content_1200(kMaxContextCharsForTitleGeneration, 'b');
-  PageContent page_content2(content_1200, false);
+  PageContent page_content2(content_1200, mojom::ContentType::PageContent);
 
   // Content 3: Exactly limit+1 chars (1201) - should be truncated to limit
   std::string content_1201(kMaxContextCharsForTitleGeneration + 1, 'c');
-  PageContent page_content3(content_1201, true);  // video content
+  PageContent page_content3(
+      content_1201,
+      mojom::ContentType::VideoTranscript);  // video content
 
   PageContentsMap page_contents;
   page_contents["turn-1"] = {std::cref(page_content1), std::cref(page_content2),
@@ -1097,15 +1030,17 @@ TEST_F(EngineConsumerOAIUnitTest,
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-      "Analyze these pages", std::nullopt, std::nullopt, std::nullopt,
-      base::Time::Now(), std::nullopt, std::nullopt, nullptr /* skill */, false,
-      std::nullopt, nullptr));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "Analyze these pages", std::nullopt,
+      std::nullopt, std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
-      "Analysis completed.", std::nullopt, std::nullopt, std::nullopt,
-      base::Time::Now(), std::nullopt, std::nullopt, nullptr /* skill */, false,
-      std::nullopt, nullptr));
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE, "Analysis completed.", std::nullopt,
+      std::nullopt, std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
@@ -1116,6 +1051,9 @@ TEST_F(EngineConsumerOAIUnitTest,
              EngineConsumer::GenerationDataCallback,
              EngineConsumer::GenerationCompletedCallback completed_callback,
              const std::optional<std::vector<std::string>>&) {
+            auto reply = CompleteRequestOnExit(std::move(completed_callback),
+                                               "Content Analysis");
+
             // Should have 2 messages: user message + assistant seed
             ASSERT_EQ(messages.size(), 2u);
 
@@ -1152,15 +1090,10 @@ TEST_F(EngineConsumerOAIUnitTest,
 
             // Assistant seed message
             EXPECT_EQ(messages[1].role, "assistant");
-
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("Content Analysis")),
-                    std::nullopt)));
           });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1176,53 +1109,53 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_WithSelectedText) {
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-      "Explain this concept", std::nullopt,
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "Explain this concept", std::nullopt,
       "Machine learning is a subset of AI", std::nullopt, base::Time::Now(),
       std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-      nullptr));
+      nullptr, std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE,
       "Machine learning allows computers to learn patterns from data.",
       std::nullopt, std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
-      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr));
+      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
   EXPECT_CALL(*client, PerformRequest(_, _, _, _, _, _))
-      .WillOnce([](const mojom::ModelOptions&, std::vector<OAIMessage> messages,
-                   std::optional<base::ListValue>,
-                   EngineConsumer::GenerationDataCallback,
-                   EngineConsumer::GenerationCompletedCallback
-                       completed_callback,
-                   const std::optional<std::vector<std::string>>&) {
-        // Should have 2 messages: user message + assistant seed
-        ASSERT_EQ(messages.size(), 2u);
+      .WillOnce(
+          [](const mojom::ModelOptions&, std::vector<OAIMessage> messages,
+             std::optional<base::ListValue>,
+             EngineConsumer::GenerationDataCallback,
+             EngineConsumer::GenerationCompletedCallback completed_callback,
+             const std::optional<std::vector<std::string>>&) {
+            auto reply = CompleteRequestOnExit(std::move(completed_callback),
+                                               "Machine Learning Explained");
 
-        // First message: user role with content blocks
-        // (page excerpt + title request)
-        EXPECT_EQ(messages[0].role, "user");
-        ASSERT_EQ(messages[0].content.size(), 2u);
+            // Should have 2 messages: user message + assistant seed
+            ASSERT_EQ(messages.size(), 2u);
 
-        // First block: page excerpt with selected text
-        VerifyPageExcerptBlock(FROM_HERE, messages[0].content[0],
-                               "Machine learning is a subset of AI");
+            // First message: user role with content blocks
+            // (page excerpt + title request)
+            EXPECT_EQ(messages[0].role, "user");
+            ASSERT_EQ(messages[0].content.size(), 2u);
 
-        // Second block: title request
-        VerifyRequestTitleBlock(FROM_HERE, messages[0].content[1],
-                                "Explain this concept");
+            // First block: page excerpt with selected text
+            VerifyPageExcerptBlock(FROM_HERE, messages[0].content[0],
+                                   "Machine learning is a subset of AI");
 
-        // Assistant seed message
-        EXPECT_EQ(messages[1].role, "assistant");
+            // Second block: title request
+            VerifyRequestTitleBlock(FROM_HERE, messages[0].content[1],
+                                    "Explain this concept");
 
-        std::move(completed_callback)
-            .Run(base::ok(EngineConsumer::GenerationResultData(
-                mojom::ConversationEntryEvent::NewCompletionEvent(
-                    mojom::CompletionEvent::New("Machine Learning Explained")),
-                std::nullopt)));
-      });
+            // Assistant seed message
+            EXPECT_EQ(messages[1].role, "assistant");
+          });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1241,17 +1174,20 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_WithUploadedFiles) {
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-      "What's in this image?", std::nullopt, std::nullopt, std::nullopt,
-      base::Time::Now(), std::nullopt, std::move(uploaded_files),
-      nullptr /* skill */, false, std::nullopt,
-      nullptr /* near_verification_status */));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "What's in this image?", std::nullopt,
+      std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
+      std::move(uploaded_files), nullptr /* skill */, false, std::nullopt,
+      nullptr /* near_verification_status */,
+      std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE,
       "The image shows a beautiful sunset over mountains.", std::nullopt,
       std::nullopt, std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
       nullptr /* skill */, false, std::nullopt,
-      nullptr /* near_verification_status */));
+      nullptr /* near_verification_status */,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
@@ -1262,6 +1198,9 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_WithUploadedFiles) {
              EngineConsumer::GenerationDataCallback,
              EngineConsumer::GenerationCompletedCallback completed_callback,
              const std::optional<std::vector<std::string>>&) {
+            auto reply = CompleteRequestOnExit(std::move(completed_callback),
+                                               "Sunset Mountain View");
+
             // Should have 2 messages: user message + assistant seed
             ASSERT_EQ(messages.size(), 2u);
 
@@ -1277,15 +1216,10 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_WithUploadedFiles) {
 
             // Assistant seed message
             EXPECT_EQ(messages[1].role, "assistant");
-
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("Sunset Mountain View")),
-                    std::nullopt)));
           });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1304,7 +1238,8 @@ TEST_F(EngineConsumerOAIUnitTest,
     EngineConsumer::ConversationHistory history;
     base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
-    engine_->GenerateConversationTitle(page_contents, history,
+    engine_->GenerateConversationTitle(page_contents,
+                                       EngineConsumer::ToHistoryView(history),
                                        future.GetCallback());
 
     auto result = future.Take();
@@ -1316,13 +1251,15 @@ TEST_F(EngineConsumerOAIUnitTest,
   {
     EngineConsumer::ConversationHistory history;
     history.push_back(mojom::ConversationTurn::New(
-        "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-        "Hello", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-        std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-        nullptr));
+        "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+        mojom::ActionType::QUERY, "Hello", std::nullopt, std::nullopt,
+        std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+        nullptr /* skill */, false, std::nullopt, nullptr,
+        std::vector<std::string>{} /* child_thread_uuids */));
 
     base::test::TestFuture<EngineConsumer::GenerationResult> future;
-    engine_->GenerateConversationTitle(page_contents, history,
+    engine_->GenerateConversationTitle(page_contents,
+                                       EngineConsumer::ToHistoryView(history),
                                        future.GetCallback());
 
     auto result = future.Take();
@@ -1334,23 +1271,28 @@ TEST_F(EngineConsumerOAIUnitTest,
   {
     EngineConsumer::ConversationHistory history;
     history.push_back(mojom::ConversationTurn::New(
-        "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-        "Hello", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-        std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-        nullptr));
+        "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+        mojom::ActionType::QUERY, "Hello", std::nullopt, std::nullopt,
+        std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+        nullptr /* skill */, false, std::nullopt, nullptr,
+        std::vector<std::string>{} /* child_thread_uuids */));
     history.push_back(mojom::ConversationTurn::New(
-        "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
+        "turn-2", std::nullopt /* thread_uuid */,
+        mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
         "Hi there!", std::nullopt, std::nullopt, std::nullopt,
         base::Time::Now(), std::nullopt, std::nullopt, nullptr /* skill */,
-        false, std::nullopt, nullptr));
+        false, std::nullopt, nullptr,
+        std::vector<std::string>{} /* child_thread_uuids */));
     history.push_back(mojom::ConversationTurn::New(
-        "turn-3", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-        "How are you?", std::nullopt, std::nullopt, std::nullopt,
-        base::Time::Now(), std::nullopt, std::nullopt, nullptr /* skill */,
-        false, std::nullopt, nullptr));
+        "turn-3", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+        mojom::ActionType::QUERY, "How are you?", std::nullopt, std::nullopt,
+        std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+        nullptr /* skill */, false, std::nullopt, nullptr,
+        std::vector<std::string>{} /* child_thread_uuids */));
 
     base::test::TestFuture<EngineConsumer::GenerationResult> future;
-    engine_->GenerateConversationTitle(page_contents, history,
+    engine_->GenerateConversationTitle(page_contents,
+                                       EngineConsumer::ToHistoryView(history),
                                        future.GetCallback());
 
     auto result = future.Take();
@@ -1367,18 +1309,21 @@ TEST_F(EngineConsumerOAIUnitTest,
   {
     EngineConsumer::ConversationHistory history;
     history.push_back(mojom::ConversationTurn::New(
-        "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-        "Hello", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-        std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-        nullptr));
+        "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+        mojom::ActionType::QUERY, "Hello", std::nullopt, std::nullopt,
+        std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+        nullptr /* skill */, false, std::nullopt, nullptr,
+        std::vector<std::string>{} /* child_thread_uuids */));
     history.push_back(mojom::ConversationTurn::New(
-        "turn-2", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-        "How are you?", std::nullopt, std::nullopt, std::nullopt,
-        base::Time::Now(), std::nullopt, std::nullopt, nullptr /* skill */,
-        false, std::nullopt, nullptr));
+        "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+        mojom::ActionType::QUERY, "How are you?", std::nullopt, std::nullopt,
+        std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+        nullptr /* skill */, false, std::nullopt, nullptr,
+        std::vector<std::string>{} /* child_thread_uuids */));
 
     base::test::TestFuture<EngineConsumer::GenerationResult> future;
-    engine_->GenerateConversationTitle(page_contents, history,
+    engine_->GenerateConversationTitle(page_contents,
+                                       EngineConsumer::ToHistoryView(history),
                                        future.GetCallback());
 
     auto result = future.Take();
@@ -1390,18 +1335,21 @@ TEST_F(EngineConsumerOAIUnitTest,
   {
     EngineConsumer::ConversationHistory history;
     history.push_back(mojom::ConversationTurn::New(
-        "turn-1", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
-        "Hello", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
+        "turn-1", std::nullopt /* thread_uuid */,
+        mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE, "Hello",
+        std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
         std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-        nullptr));
+        nullptr, std::vector<std::string>{} /* child_thread_uuids */));
     history.push_back(mojom::ConversationTurn::New(
-        "turn-2", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
-        "Hi there!", std::nullopt, std::nullopt, std::nullopt,
-        base::Time::Now(), std::nullopt, std::nullopt, nullptr /* skill */,
-        false, std::nullopt, nullptr));
+        "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+        mojom::ActionType::QUERY, "Hi there!", std::nullopt, std::nullopt,
+        std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+        nullptr /* skill */, false, std::nullopt, nullptr,
+        std::vector<std::string>{} /* child_thread_uuids */));
 
     base::test::TestFuture<EngineConsumer::GenerationResult> future;
-    engine_->GenerateConversationTitle(page_contents, history,
+    engine_->GenerateConversationTitle(page_contents,
+                                       EngineConsumer::ToHistoryView(history),
                                        future.GetCallback());
 
     auto result = future.Take();
@@ -1416,14 +1364,17 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_APIError) {
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY, "Hello",
-      std::nullopt, std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
-      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "Hello", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
-      "Hi there!", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-      std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-      nullptr));
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE, "Hi there!", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
@@ -1438,7 +1389,8 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_APIError) {
                 .Run(base::unexpected(mojom::APIError::RateLimitReached));
           });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1452,14 +1404,17 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_TitleTooLong) {
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY, "Hello",
-      std::nullopt, std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
-      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "Hello", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
-      "Hi there!", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-      std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-      nullptr));
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE, "Hi there!", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
@@ -1478,7 +1433,8 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_TitleTooLong) {
                     std::nullopt)));
           });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1492,14 +1448,17 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_EmptyResponse) {
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY, "Hello",
-      std::nullopt, std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
-      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "Hello", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
-      "Hi there!", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-      std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-      nullptr));
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE, "Hi there!", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
@@ -1518,7 +1477,8 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_EmptyResponse) {
                     std::nullopt)));
           });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1533,14 +1493,17 @@ TEST_F(EngineConsumerOAIUnitTest,
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY, "Hello",
-      std::nullopt, std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
-      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "Hello", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
-      "Hi there!", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-      std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-      nullptr));
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE, "Hi there!", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
@@ -1560,7 +1523,8 @@ TEST_F(EngineConsumerOAIUnitTest,
                     std::nullopt)));
           });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1576,14 +1540,17 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_NullEvent) {
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY, "Hello",
-      std::nullopt, std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
-      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "Hello", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
-      "Hi there!", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-      std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-      nullptr));
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE, "Hi there!", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
@@ -1600,7 +1567,8 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateConversationTitle_NullEvent) {
                     nullptr, std::nullopt)));
           });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1615,14 +1583,17 @@ TEST_F(EngineConsumerOAIUnitTest,
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::QUERY, "Hello",
-      std::nullopt, std::nullopt, std::nullopt, base::Time::Now(), std::nullopt,
-      std::nullopt, nullptr /* skill */, false, std::nullopt, nullptr));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::QUERY, "Hello", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
   history.push_back(mojom::ConversationTurn::New(
-      "turn-2", mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE,
-      "Hi there!", std::nullopt, std::nullopt, std::nullopt, base::Time::Now(),
-      std::nullopt, std::nullopt, nullptr /* skill */, false, std::nullopt,
-      nullptr));
+      "turn-2", std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+      mojom::ActionType::RESPONSE, "Hi there!", std::nullopt, std::nullopt,
+      std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr /* skill */, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
@@ -1645,7 +1616,8 @@ TEST_F(EngineConsumerOAIUnitTest,
                     std::nullopt)));
           });
 
-  engine_->GenerateConversationTitle(page_contents, history,
+  engine_->GenerateConversationTitle(page_contents,
+                                     EngineConsumer::ToHistoryView(history),
                                      future.GetCallback());
 
   auto result = future.Take();
@@ -1666,7 +1638,7 @@ TEST_F(EngineConsumerOAIUnitTest,
                                      base::DoNothing(), future.GetCallback());
 
   auto result = future.Take();
-  EXPECT_FALSE(result.has_value());
+  ASSERT_FALSE(result.has_value());
   EXPECT_EQ(result.error(), mojom::APIError::InternalError);
 
   testing::Mock::VerifyAndClearExpectations(client);
@@ -1679,7 +1651,7 @@ class EngineConsumerOAIUnitTest_GenerateRewrite
 TEST_P(EngineConsumerOAIUnitTest_GenerateRewrite, GenerateRewriteSuggestion) {
   GenerateRewriteTestParam params = GetParam();
   auto* client = GetClient();
-  base::RunLoop run_loop;
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
   std::string test_text = "Hello World";
   std::string expected_response = "Improved text here.";
@@ -1721,6 +1693,9 @@ TEST_P(EngineConsumerOAIUnitTest_GenerateRewrite, GenerateRewriteSuggestion) {
               EngineConsumer::GenerationDataCallback data_callback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>& stop_sequences) {
+            auto reply = CompleteRequestOnExit(std::move(completed_callback),
+                                               expected_response);
+
             // Verify the messages structure
             ASSERT_EQ(messages.size(), 2u);
 
@@ -1757,30 +1732,19 @@ TEST_P(EngineConsumerOAIUnitTest_GenerateRewrite, GenerateRewriteSuggestion) {
             // also test the client part here so we can make sure each logical
             // feature such as rewrite requests would produce the expected
             // serialized messages.
-            EXPECT_EQ(client->GetMessagesJson(std::move(messages)),
-                      FormatComparableMessagesJson(expected_messages));
-
-            // Return completion
-            std::move(completed_callback)
-                .Run(base::ok(EngineConsumer::GenerationResultData(
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New(expected_response)),
-                    std::nullopt /* model_key*/)));
+            EXPECT_THAT(OAIAPIClient::SerializeOAIMessages(std::move(messages)),
+                        base::test::IsJson(expected_messages));
           });
 
-  engine_->GenerateRewriteSuggestion(
-      test_text, params.action_type, base::DoNothing(),
-      base::BindLambdaForTesting([&run_loop, &expected_response](
-                                     EngineConsumer::GenerationResult result) {
-        ASSERT_TRUE(result.has_value());
-        ASSERT_TRUE(result->event);
-        ASSERT_TRUE(result->event->is_completion_event());
-        EXPECT_EQ(result->event->get_completion_event()->completion,
-                  expected_response);
-        run_loop.Quit();
-      }));
+  engine_->GenerateRewriteSuggestion(test_text, params.action_type,
+                                     base::DoNothing(), future.GetCallback());
 
-  run_loop.Run();
+  auto result = future.Take();
+  ASSERT_TRUE(result.has_value());
+  ASSERT_TRUE(result->event);
+  ASSERT_TRUE(result->event->is_completion_event());
+  EXPECT_EQ(result->event->get_completion_event()->completion,
+            expected_response);
   testing::Mock::VerifyAndClearExpectations(client);
 }
 
@@ -1885,8 +1849,8 @@ TEST_F(EngineConsumerOAIUnitTest, GetSuggestedTopics) {
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
-            EXPECT_EQ(client->GetMessagesJson(std::move(messages)),
-                      FormatComparableMessagesJson(expected_messages1));
+            EXPECT_THAT(OAIAPIClient::SerializeOAIMessages(std::move(messages)),
+                        base::test::IsJson(expected_messages1));
             auto completion_event =
                 mojom::ConversationEntryEvent::NewCompletionEvent(
                     mojom::CompletionEvent::New(
@@ -1902,8 +1866,8 @@ TEST_F(EngineConsumerOAIUnitTest, GetSuggestedTopics) {
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
-            EXPECT_EQ(client->GetMessagesJson(std::move(messages)),
-                      FormatComparableMessagesJson(expected_messages2));
+            EXPECT_THAT(OAIAPIClient::SerializeOAIMessages(std::move(messages)),
+                        base::test::IsJson(expected_messages2));
             auto completion_event =
                 mojom::ConversationEntryEvent::NewCompletionEvent(
                     mojom::CompletionEvent::New(
@@ -1919,8 +1883,8 @@ TEST_F(EngineConsumerOAIUnitTest, GetSuggestedTopics) {
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
-            EXPECT_EQ(client->GetMessagesJson(std::move(messages)),
-                      FormatComparableMessagesJson(expected_messages3));
+            EXPECT_THAT(OAIAPIClient::SerializeOAIMessages(std::move(messages)),
+                        base::test::IsJson(expected_messages3));
             auto completion_event =
                 mojom::ConversationEntryEvent::NewCompletionEvent(
                     mojom::CompletionEvent::New(
@@ -1968,8 +1932,8 @@ TEST_F(EngineConsumerOAIUnitTest, GetSuggestedTopics_SingleTabChunk) {
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
-            EXPECT_EQ(client->GetMessagesJson(std::move(messages)),
-                      FormatComparableMessagesJson(expected_messages));
+            EXPECT_THAT(OAIAPIClient::SerializeOAIMessages(std::move(messages)),
+                        base::test::IsJson(expected_messages));
             auto completion_event =
                 mojom::ConversationEntryEvent::NewCompletionEvent(
                     mojom::CompletionEvent::New(
@@ -2025,8 +1989,8 @@ TEST_F(EngineConsumerOAIUnitTest, GetFocusTabs) {
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
-            EXPECT_EQ(client->GetMessagesJson(std::move(messages)),
-                      FormatComparableMessagesJson(expected_messages1));
+            EXPECT_THAT(OAIAPIClient::SerializeOAIMessages(std::move(messages)),
+                        base::test::IsJson(expected_messages1));
             auto completion_event =
                 mojom::ConversationEntryEvent::NewCompletionEvent(
                     mojom::CompletionEvent::New(
@@ -2041,8 +2005,8 @@ TEST_F(EngineConsumerOAIUnitTest, GetFocusTabs) {
               EngineConsumer::GenerationDataCallback,
               EngineConsumer::GenerationCompletedCallback completed_callback,
               const std::optional<std::vector<std::string>>&) {
-            EXPECT_EQ(client->GetMessagesJson(std::move(messages)),
-                      FormatComparableMessagesJson(expected_messages2));
+            EXPECT_THAT(OAIAPIClient::SerializeOAIMessages(std::move(messages)),
+                        base::test::IsJson(expected_messages2));
             auto completion_event =
                 mojom::ConversationEntryEvent::NewCompletionEvent(
                     mojom::CompletionEvent::New(
@@ -2115,14 +2079,15 @@ TEST_F(EngineConsumerOAIUnitTest, GenerateAssistantResponse_WithTools) {
 
   EngineConsumer::ConversationHistory history;
   history.push_back(mojom::ConversationTurn::New(
-      "turn-1", mojom::CharacterType::HUMAN, mojom::ActionType::UNSPECIFIED,
-      "Test message", std::nullopt, std::nullopt, std::nullopt,
-      base::Time::Now(), std::nullopt, std::nullopt, nullptr, false,
-      std::nullopt, nullptr));
+      "turn-1", std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+      mojom::ActionType::UNSPECIFIED, "Test message", std::nullopt,
+      std::nullopt, std::nullopt, base::Time::Now(), std::nullopt, std::nullopt,
+      nullptr, false, std::nullopt, nullptr,
+      std::vector<std::string>{} /* child_thread_uuids */));
 
   engine_->GenerateAssistantResponse(
-      {}, history, false, {mock_tool->GetWeakPtr()}, std::nullopt,
-      {mojom::ConversationCapability::CHAT}, base::DoNothing(),
+      {}, EngineConsumer::ToHistoryView(history), false,
+      {mock_tool->GetWeakPtr()}, std::nullopt, {}, base::DoNothing(),
       base::BindLambdaForTesting(
           [&run_loop](EngineConsumer::GenerationResult) { run_loop.Quit(); }));
 

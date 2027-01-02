@@ -1,13 +1,16 @@
 diff --git a/components/sync/model/model_error.h b/components/sync/model/model_error.h
-index be8c65925d85dc4382584eaff122dc94f322ed27..d21783253efd09456e0f9c8ea8023b6a1f9a3eff 100644
+index ce30805fab035ec2d0e203d7e62ef6947fa884c6..ff7246d38383aba60c4214652b716f84f901f9b0 100644
 --- a/components/sync/model/model_error.h
 +++ b/components/sync/model/model_error.h
-@@ -200,7 +200,7 @@ class ModelError {
-     kAutofillValuableMetadataFailedToLoadMetadata = 190,
-     kDataTypeControllerInFailedState = 191,
-     kBookmarksLocalCountExceededLimitAfterInitialMerge = 192,
--    kMaxValue = kBookmarksLocalCountExceededLimitAfterInitialMerge,
-+    kAIChatFailedToLoadMetadata = 193, kMaxValue = kAIChatFailedToLoadMetadata,
+@@ -205,7 +205,10 @@ class ModelError {
+     kJourneysFailedToLoadMetadata = 194,
+     kJourneysDatabaseError = 195,
+     kAutofillEntitySuppressionEncryptionUnavailable = 196,
+-    kMaxValue = kAutofillEntitySuppressionEncryptionUnavailable,
++    kAIChatFailedToLoadMetadata,
++    kAIChatFailedToApplyRemoteChange,
++    kBraveNewsFailedToParseSpecifics,
++    kMaxValue = kBraveNewsFailedToParseSpecifics,
    };
    // LINT.ThenChange(//tools/metrics/histograms/metadata/sync/enums.xml:SyncModelError)
  

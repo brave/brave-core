@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/browser_tab_strip_model_delegate.h b/chrome/browser/ui/browser_tab_strip_model_delegate.h
+index e304d2d65d6ae67254d830d90632b75140743187..29f01c849984e39d71e81a1049035685529726c1 100644
+--- a/chrome/browser/ui/browser_tab_strip_model_delegate.h
++++ b/chrome/browser/ui/browser_tab_strip_model_delegate.h
+@@ -38,6 +38,7 @@ class BrowserTabStripModelDelegate : public TabStripModelDelegate {
+   ~BrowserTabStripModelDelegate() override;
+ 
+  private:
++  friend class BraveTabStripModelDelegate;
+   // Overridden from TabStripModelDelegate:
+   void AddTabAt(const GURL& url,
+                 int index,

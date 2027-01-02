@@ -17,7 +17,6 @@ export const getExportData = async () => {
         .filter(c => c.subscribedLocales.some(c => c === locale))
         .map(c => c.channelName)
 
-    const { suggestedPublisherIds } = await api.getSuggestedPublisherIds()
     const { urls: history } = await internalsApi.getVisitedSites()
 
     const publishersList: Publisher[] = Object.values(publishers)
@@ -33,9 +32,6 @@ ${publishersList
 
 # channels
 ${subscribedChannels.join('\n')}
-
-# suggested publishers
-${suggestedPublisherIds.join('\n')}
 
 # history
 ${history.join('\n')}

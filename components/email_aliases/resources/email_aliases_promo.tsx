@@ -6,24 +6,24 @@
 import { createRoot } from 'react-dom/client'
 import * as React from 'react'
 import styled, { StyleSheetManager } from 'styled-components'
-import Icon, { setIconBasePath } from '@brave/leo/react/icon'
-import Button from '@brave/leo/react/button'
+import Icon, { setIconBasePath } from '@brave/nala/react/icon'
+import Button from '@brave/nala/react/button'
 import {
   color,
   font,
   spacing,
   radius,
   typography,
-} from '@brave/leo/tokens/css/variables'
+} from '@brave/nala/tokens/css/variables'
 import {
   EmailAliasesServiceObserverInterface,
   EmailAliasesServiceObserverReceiver,
   EmailAliasesPromoHandlerInterface,
   EmailAliasesPromoHandler,
-} from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
+} from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
 import Col from './content/styles/Col'
 import Row from './content/styles/Row'
-import NytIcon from './content/assets/nyt-logo.svg'
+import PromoIcon from './content/assets/promo-logo.svg'
 import ArrowIcon from './content/assets/arrow.svg'
 import { getLocale } from '$web-common/locale'
 import './content/strings'
@@ -204,7 +204,7 @@ const RealEmailRow = styled(Row)`
 // Component
 // ---------------------------------------------------------------------------
 
-const EmailAliasesPromo = ({
+export const EmailAliasesPromo = ({
   onClose,
   onGetStarted,
 }: {
@@ -265,8 +265,8 @@ const EmailAliasesPromo = ({
             {/* Center — focused card */}
             <SiteCardFocused>
               <img
-                src={NytIcon}
-                alt='The New York Times'
+                src={PromoIcon}
+                alt='The Daily Chronicle'
                 style={{ alignSelf: 'center' }}
               />
               <LabelChipGroup>
@@ -353,7 +353,7 @@ export const EmailAliasesPromoConnected = ({
   return (
     <EmailAliasesPromo
       onClose={() => emailAliasesPromoHandler.onPromoClosed()}
-      onGetStarted={() => emailAliasesPromoHandler.onPromoClosed()}
+      onGetStarted={() => emailAliasesPromoHandler.onGetStarted()}
     />
   )
 }

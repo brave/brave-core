@@ -29,7 +29,8 @@ class FakeBatAdsService : public bat_ads::mojom::BatAdsService {
  public:
   FakeBatAdsService(base::RepeatingClosure initialize_callback,
                     base::RepeatingClosure shutdown_callback,
-                    bool simulate_initialization_failure);
+                    bool simulate_initialization_failure,
+                    bool simulate_shutdown_disconnect);
 
   FakeBatAdsService(const FakeBatAdsService&) = delete;
   FakeBatAdsService& operator=(const FakeBatAdsService&) = delete;
@@ -42,6 +43,8 @@ class FakeBatAdsService : public bat_ads::mojom::BatAdsService {
   const FakeBatAdsClientNotifier* bat_ads_client_notifier() const {
     return &bat_ads_client_notifier_;
   }
+
+  const FakeBatAds& bat_ads() const { return bat_ads_; }
 
   // bat_ads::mojom::BatAdsService:
   void Create(const base::FilePath& /*service_path*/,

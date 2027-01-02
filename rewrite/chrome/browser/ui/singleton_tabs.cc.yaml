@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Point Google URLs at the Brave community site in ShowSingletonTab.
+
+      ShowSingletonTab (for Browser and Profile) displays help pages, both local
+      (such as chrome://password-manager/settings) and remote (on
+      https://www.google.com and https://support.google.com). For remote URLs
+      going to Google we want to point users to our community site instead.
+    regex:
+      re_pattern: '(void ShowSingletonTab\([^)]*const GURL& )url(\) \{)'
+      replace: |-
+        \1original_url\2
+          const GURL url = original_url.DomainIs("google.com")
+                               ? GURL("https://community.brave.app/")
+                               : original_url;
+    count: 2

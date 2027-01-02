@@ -9,7 +9,7 @@ import * as React from 'react'
 import { getLocale } from '../../../../../../common/locale'
 
 // Components
-import Checkbox from '@brave/leo/react/checkbox'
+import Checkbox from '@brave/nala/react/checkbox'
 
 // Shared Styles
 import { Column, Text } from '../../shared.styles'
@@ -40,7 +40,7 @@ export const OrdinalsWarningMessage = ({ acknowledged, onChange }: Props) => {
           textAlign='left'
           isBold={false}
         >
-          {getLocale('braveWalletOrdinalsWarningMessage')}
+          {getLocale(S.BRAVE_WALLET_ORDINALS_WARNING_MESSAGE)}
         </Text>
         <CheckboxWrapper>
           <Checkbox
@@ -53,7 +53,7 @@ export const OrdinalsWarningMessage = ({ acknowledged, onChange }: Props) => {
               textAlign='left'
               isBold={false}
             >
-              {getLocale('braveWalletUserUnderstandsLabel')}
+              {getLocale(S.BRAVE_WALLET_USER_UNDERSTANDS_LABEL)}
             </Text>
           </Checkbox>
         </CheckboxWrapper>

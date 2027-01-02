@@ -1,12 +1,28 @@
 diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUILD.gn
-index 7279eb41c96574525efe69ee4ce1f3505d3e03f3..7f3ee783bb43dfb74468dbcef6569996fbf0f58c 100644
+index a3f355e8e394a4082f818fa8716d1c32211b19af..9cdc9b0515c149aae8b85f230ef2961afad6c7eb 100644
 --- a/chrome/browser/ui/startup/BUILD.gn
 +++ b/chrome/browser/ui/startup/BUILD.gn
-@@ -28,6 +28,7 @@ source_set("startup_tab") {
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/browser/ui/startup/sources.gni")
+ import("//build/buildflag_header.gni")
+ import("//build/config/chrome_build.gni")
+ import("//build/config/ozone.gni")
+@@ -30,6 +31,7 @@ source_set("startup_tab") {
    ]
  
    public_deps = [ "//url" ]
-+  import("//brave/browser/ui/startup/sources.gni") public_deps += brave_browser_ui_startup_public_deps
++  public_deps += brave_browser_ui_startup_public_deps
  }
  
  source_set("startup") {
+@@ -496,6 +498,7 @@ if (!is_android) {
+       "//base",
+       "//base/test:test_support",
+       "//base/version_info",
++      "//brave/app:brave_generated_resources_grit",
+       "//build:buildflag_header_h",
+       "//chrome/app:command_ids",
+       "//chrome/app:generated_resources",

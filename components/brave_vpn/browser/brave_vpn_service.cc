@@ -65,10 +65,31 @@ void BraveVpnService::NotifySelectedRegionChanged(mojom::RegionPtr region) {
   }
 }
 
+void BraveVpnService::NotifyAutoReconnectStateChanged(bool enabled) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  for (const auto& obs : observers_) {
+    obs->OnAutoReconnectStateChanged(enabled);
+  }
+}
+
 void BraveVpnService::NotifySmartProxyRoutingStateChanged(bool enabled) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   for (const auto& obs : observers_) {
     obs->OnSmartProxyRoutingStateChanged(enabled);
+  }
+}
+
+void BraveVpnService::NotifyAllowLanTrafficStateChanged(bool enabled) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  for (const auto& obs : observers_) {
+    obs->OnAllowLanTrafficStateChanged(enabled);
+  }
+}
+
+void BraveVpnService::NotifyAgentFailure() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  for (const auto& obs : observers_) {
+    obs->OnAgentFailure();
   }
 }
 #endif  // !BUILDFLAG(IS_ANDROID)

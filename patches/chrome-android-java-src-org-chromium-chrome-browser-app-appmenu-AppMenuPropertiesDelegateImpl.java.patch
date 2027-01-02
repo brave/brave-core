@@ -1,16 +1,25 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
-index 09f9956d31cd63647b23c873a8862226ca49fcdf..9f8a28044766304babbc406925f52f02968b4603 100644
+index e9e78b6f794679950a31078f046a14f4e1b5e63a..cb38da6f12ec4bc6f7ea40c9ef01703030460411 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
-@@ -41,6 +41,7 @@ import org.chromium.build.annotations.NullMarked;
+@@ -40,6 +40,7 @@ import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
  import org.chromium.build.annotations.RequiresNonNull;
  import org.chromium.chrome.R;
 +import org.chromium.components.embedder_support.util.UrlConstants;
  import org.chromium.chrome.browser.ActivityTabProvider;
+ import org.chromium.chrome.browser.accessibility.PageZoomMenuItemViewBinder;
  import org.chromium.chrome.browser.bookmarks.BookmarkModel;
- import org.chromium.chrome.browser.bookmarks.PowerBookmarkUtils;
-@@ -714,7 +715,7 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
+@@ -153,7 +154,7 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
+     protected @Nullable Runnable mReadAloudAppMenuResetter;
+     private boolean mHasReadAloudInserted;
+     protected final @Nullable OpenInAppMenuItemProvider mOpenInAppMenuItemProvider;
+-    private final AppMenuItemTheme mAppMenuItemTheme;
++    protected final AppMenuItemTheme mAppMenuItemTheme;
+ 
+     @VisibleForTesting
+     @IntDef({
+@@ -459,7 +460,7 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
          //                is not persisted when adding to the homescreen.
          // * If creating shortcuts it not supported by the current home screen.
          return WebappsUtils.isAddToHomeIntentSupported()

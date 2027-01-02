@@ -29,7 +29,6 @@
 #include "third_party/abseil-cpp/absl/base/macros.h"
 #include "third_party/blink/public/platform/browser_interface_broker_proxy.h"
 #include "third_party/blink/public/platform/scheduler/web_agent_group_scheduler.h"
-#include "third_party/blink/public/web/blink.h"
 #include "third_party/blink/public/web/web_local_frame.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "v8/include/cppgc/allocation.h"
@@ -170,15 +169,19 @@ bool JSEthereumProvider::EnsureConnected() {
 }
 
 // static
-void JSEthereumProvider::Install(bool install_ethereum_provider,
-                                 bool allow_overwrite_window_ethereum_provider,
-                                 content::RenderFrame* render_frame) {
-  CHECK(render_frame);
+void JSEthereumProvider::Install(
+    bool install_ethereum_provider,
+    bool allow_overwrite_window_ethereum_provider,
+    base::WeakPtr<content::RenderFrame> weak_render_frame) {
+  // An earlier installer may have removed the frame.
+  if (!weak_render_frame) {
+    return;
+  }
   v8::Isolate* isolate =
-      render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
+      weak_render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
   v8::HandleScope handle_scope(isolate);
   v8::Local<v8::Context> context =
-      render_frame->GetWebFrame()->MainWorldScriptContext();
+      weak_render_frame->GetWebFrame()->MainWorldScriptContext();
   if (context.IsEmpty()) {
     return;
   }
@@ -187,18 +190,39 @@ void JSEthereumProvider::Install(bool install_ethereum_provider,
                                  v8::MicrotasksScope::kDoNotRunMicrotasks);
   v8::Context::Scope context_scope(context);
 
-  // Check window.braveEthereum existence.
+  // Page script mustn't run while installing: it could remove the frame. A
+  // property operation that would run it fails instead.
   v8::Local<v8::Object> global = context->Global();
-  v8::Local<v8::Value> brave_ethereum_value =
-      global->Get(context, gin::StringToV8(isolate, kBraveEthereum))
-          .ToLocalChecked();
-  if (!brave_ethereum_value->IsUndefined()) {
-    return;
+  bool define_ethereum = false;
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
+
+    // Check window.braveEthereum existence.
+    v8::Local<v8::Value> brave_ethereum_value;
+    if (!global->Get(context, gin::StringToV8(isolate, kBraveEthereum))
+             .ToLocal(&brave_ethereum_value) ||
+        !brave_ethereum_value->IsUndefined()) {
+      return;
+    }
+
+    if (install_ethereum_provider) {
+      v8::Local<v8::Value> ethereum_value;
+      if (!global->Get(context, gin::StringToV8(isolate, kEthereum))
+               .ToLocal(&ethereum_value)) {
+        return;
+      }
+      define_ethereum = ethereum_value->IsUndefined();
+    }
   }
 
+  // The provider observes the frame, so it must still exist.
+  if (!weak_render_frame) {
+    return;
+  }
   JSEthereumProvider* provider =
       cppgc::MakeGarbageCollected<JSEthereumProvider>(
-          isolate->GetCppHeap()->GetAllocationHandle(), render_frame);
+          isolate->GetCppHeap()->GetAllocationHandle(),
+          weak_render_frame.get());
   v8::Local<v8::Object> provider_object =
       provider->GetWrapper(isolate).ToLocalChecked();
 
@@ -209,9 +233,8 @@ void JSEthereumProvider::Install(bool install_ethereum_provider,
   // of window.ethereum to access our provider won't throw a "Illegal
   // invocation: Function must be called on an object of type
   // JSEthereumProvider" error.
-  blink::WebLocalFrame* web_frame = render_frame->GetWebFrame();
   v8::Local<v8::Value> ethereum_proxy_handler_val;
-  if (!ExecuteScript(web_frame, kEthereumProxyHandlerScript)
+  if (!ExecuteScript(weak_render_frame, kEthereumProxyHandlerScript)
            .ToLocal(&ethereum_proxy_handler_val)) {
     return;
   }
@@ -223,24 +246,24 @@ void JSEthereumProvider::Install(bool install_ethereum_provider,
     return;
   }
 
-  // Set window.braveEthereum
-  SetProviderNonWritable(context, global, ethereum_proxy,
-                         gin::StringToV8(isolate, kBraveEthereum), true);
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
 
-  // Set window.ethereumProvider
-  if (install_ethereum_provider) {
-    v8::Local<v8::Value> ethereum_value =
-        global->Get(context, gin::StringToV8(isolate, kEthereum))
-            .ToLocalChecked();
-    if (ethereum_value->IsUndefined()) {
+    // Set window.braveEthereum
+    SetProviderNonWritable(context, global, ethereum_proxy,
+                           gin::StringToV8(isolate, kBraveEthereum), true);
+
+    // Set window.ethereumProvider. CreateDataProperty() never calls a setter.
+    if (define_ethereum) {
       if (!allow_overwrite_window_ethereum_provider) {
         SetProviderNonWritable(context, global, ethereum_proxy,
                                gin::StringToV8(isolate, kEthereum), true);
-      } else {
-        global
-            ->Set(context, gin::StringToSymbol(isolate, kEthereum),
-                  ethereum_proxy)
-            .Check();
+      } else if (global
+                     ->CreateDataProperty(
+                         context, gin::StringToSymbol(isolate, kEthereum),
+                         ethereum_proxy)
+                     .IsNothing()) {
+        return;
       }
     }
   }
@@ -261,7 +284,7 @@ void JSEthereumProvider::Install(bool install_ethereum_provider,
                          gin::StringToV8(isolate, kIsMetaMask), true);
 
   ExecuteScript(
-      web_frame,
+      weak_render_frame,
       LoadDataResource(
           IDR_BRAVE_WALLET_SCRIPT_ETHEREUM_PROVIDER_SCRIPT_BUNDLE_JS));
 }
@@ -303,8 +326,8 @@ void JSEthereumProvider::MetaMask::WillReleaseScriptContext(
 
 gin::ObjectTemplateBuilder
 JSEthereumProvider::MetaMask::GetObjectTemplateBuilder(v8::Isolate* isolate) {
-  return gin::Wrappable<MetaMask>::GetObjectTemplateBuilder(isolate).SetMethod(
-      kIsUnlocked, &JSEthereumProvider::MetaMask::IsUnlocked);
+  return gin::Wrappable<MetaMask>::GetObjectTemplateBuilder(isolate)
+      .SetMethod<&JSEthereumProvider::MetaMask::IsUnlocked>(kIsUnlocked);
 }
 
 const gin::WrapperInfo* JSEthereumProvider::MetaMask::wrapper_info() const {
@@ -401,17 +424,17 @@ gin::ObjectTemplateBuilder JSEthereumProvider::GetObjectTemplateBuilder(
   // Note: When adding a new method, you would need to update the list in
   // kEthereumProxyHandlerScript too otherwise the function call would fail.
   return gin::Wrappable<JSEthereumProvider>::GetObjectTemplateBuilder(isolate)
-      .SetProperty(kIsBraveWallet, &JSEthereumProvider::GetIsBraveWallet)
-      .SetProperty(kIsMetaMask, &JSEthereumProvider::GetIsMetaMask)
-      .SetProperty(kMetaMask, &JSEthereumProvider::GetMetaMask)
-      .SetProperty("chainId", &JSEthereumProvider::GetChainId)
-      .SetProperty("networkVersion", &JSEthereumProvider::GetNetworkVersion)
-      .SetProperty("selectedAddress", &JSEthereumProvider::GetSelectedAddress)
-      .SetMethod("request", &JSEthereumProvider::Request)
-      .SetMethod("isConnected", &JSEthereumProvider::IsConnected)
-      .SetMethod("enable", &JSEthereumProvider::Enable)
-      .SetMethod("sendAsync", &JSEthereumProvider::SendAsync)
-      .SetMethod("send", &JSEthereumProvider::SendMethod);
+      .SetProperty<&JSEthereumProvider::GetIsBraveWallet>(kIsBraveWallet)
+      .SetProperty<&JSEthereumProvider::GetIsMetaMask>(kIsMetaMask)
+      .SetProperty<&JSEthereumProvider::GetMetaMask>(kMetaMask)
+      .SetProperty<&JSEthereumProvider::GetChainId>("chainId")
+      .SetProperty<&JSEthereumProvider::GetNetworkVersion>("networkVersion")
+      .SetProperty<&JSEthereumProvider::GetSelectedAddress>("selectedAddress")
+      .SetMethod<&JSEthereumProvider::Request>("request")
+      .SetMethod<&JSEthereumProvider::IsConnected>("isConnected")
+      .SetMethod<&JSEthereumProvider::Enable>("enable")
+      .SetMethod<&JSEthereumProvider::SendAsync>("sendAsync")
+      .SetMethod<&JSEthereumProvider::SendMethod>("send");
 }
 
 const gin::WrapperInfo* JSEthereumProvider::wrapper_info() const {

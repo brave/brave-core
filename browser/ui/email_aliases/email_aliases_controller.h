@@ -9,10 +9,12 @@
 #include <optional>
 
 #include "base/memory/raw_ptr.h"
+#include "base/memory/raw_ref.h"
 #include "brave/components/email_aliases/email_aliases_metrics.h"
 #include "brave/components/email_aliases/email_aliases_service.h"
+#include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 
-class BrowserView;
+class BrowserWindowInterface;
 
 namespace content {
 class WebContents;
@@ -26,11 +28,17 @@ namespace email_aliases {
 
 class EmailAliasesController {
  public:
-  EmailAliasesController(BrowserView* browser_view,
+  DECLARE_USER_DATA(EmailAliasesController);
+
+  EmailAliasesController(BrowserWindowInterface& browser,
                          EmailAliasesService* email_aliases_service);
   ~EmailAliasesController();
   EmailAliasesController(const EmailAliasesController&) = delete;
   EmailAliasesController& operator=(const EmailAliasesController&) = delete;
+
+  // Returns the instance owned by `browser`, or nullptr. Null when the feature
+  // is disabled or the profile has no email aliases service.
+  static EmailAliasesController* From(BrowserWindowInterface* browser);
 
   bool IsAvailableFor(const content::ContextMenuParams& params) const;
 
@@ -48,12 +56,12 @@ class EmailAliasesController {
  private:
   void OnBubbleClosed(const std::string&);
   void ShowPromoBubble(content::WebContents* initiator);
-  void OnPromoBubbleClosed(const std::string&);
 
-  raw_ptr<BrowserView> browser_view_ = nullptr;
+  const raw_ref<BrowserWindowInterface> browser_;
   raw_ptr<EmailAliasesService> email_aliases_service_ = nullptr;
 
   raw_ptr<ConstrainedWebDialogDelegate> bubble_ = nullptr;
+  ui::ScopedUnownedUserData<EmailAliasesController> scoped_unowned_user_data_;
   base::WeakPtrFactory<EmailAliasesController> weak_factory_{this};
 };
 

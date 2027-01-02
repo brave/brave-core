@@ -1,13 +1,13 @@
 diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
-index f9d1b0539a91e5542e9587576bd31c02ee459d2e..434225ce92bff2624e95d01a552952410ca309a1 100644
+index e519de7acc66f8820e8189e5e0ac65bfc73eb4d5..4d316fc5dd32ea5ed1b79afa7a456391a9e8c9c2 100644
 --- a/ui/base/ui_base_features.cc
 +++ b/ui/base/ui_base_features.cc
-@@ -80,7 +80,7 @@ BASE_FEATURE(kOnlyUseWindowResizeHelperOnResize,
-              base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -519,7 +519,7 @@ BASE_FEATURE(kGlassFrame, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE_PARAM(bool, kGlassExpandOnHoverEnabled, &kGlassFrame, true);
+ BASE_FEATURE_PARAM(bool, kGlassFrameEnabledByDefault, &kGlassFrame, true);
  
- // Controls replacement of CATransactionCoordinator with a new implementation.
--BASE_FEATURE(kCATransactionV2, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_FEATURE(kCATransactionV2, base::FEATURE_DISABLED_BY_DEFAULT);
+-BASE_FEATURE(kRoundedIcons, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kRoundedIcons, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kWebUIRoundedIcons, base::FEATURE_ENABLED_BY_DEFAULT);
  
- // Make live-resize of an NSWindow be asynchronous (so it doesn't block the
- // UI thread).
+ // Updates the default dark neutrals for the theme palette.

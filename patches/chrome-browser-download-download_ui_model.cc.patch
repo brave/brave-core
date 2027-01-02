@@ -1,0 +1,43 @@
+diff --git a/chrome/browser/download/download_ui_model.cc b/chrome/browser/download/download_ui_model.cc
+index ceae0ed1e51d8fc528b7e96e975452aaeab34ed6..f3ea12f2f598f50db8ef8b8130f4bb55e1b30c64 100644
+--- a/chrome/browser/download/download_ui_model.cc
++++ b/chrome/browser/download/download_ui_model.cc
+@@ -649,6 +649,9 @@ bool DownloadUIModel::IsCommandEnabled(
+     case DownloadCommands::ALWAYS_OPEN_TYPE:
+     case DownloadCommands::OPEN_WITH_MEDIA_APP:
+     case DownloadCommands::EDIT_WITH_MEDIA_APP:
++    case DownloadCommands::REMOVE_FROM_LIST:
++    case DownloadCommands::DELETE_LOCAL_FILE:
++    case DownloadCommands::COPY_DOWNLOAD_LINK:
+       NOTREACHED();
+     case DownloadCommands::CANCEL:
+       return !IsDone();
+@@ -714,6 +717,9 @@ bool DownloadUIModel::IsCommandChecked(
+     case DownloadCommands::CANCEL_DEEP_SCAN:
+     case DownloadCommands::OPEN_WITH_MEDIA_APP:
+     case DownloadCommands::EDIT_WITH_MEDIA_APP:
++    case DownloadCommands::REMOVE_FROM_LIST:
++    case DownloadCommands::DELETE_LOCAL_FILE:
++    case DownloadCommands::COPY_DOWNLOAD_LINK:
+       return false;
+   }
+   return false;
+@@ -790,6 +796,9 @@ void DownloadUIModel::ExecuteCommand(DownloadCommands* download_commands,
+       break;
+     case DownloadCommands::OPEN_WITH_MEDIA_APP:
+     case DownloadCommands::EDIT_WITH_MEDIA_APP:
++    case DownloadCommands::REMOVE_FROM_LIST:
++    case DownloadCommands::DELETE_LOCAL_FILE:
++    case DownloadCommands::COPY_DOWNLOAD_LINK:
+ #if BUILDFLAG(IS_CHROMEOS)
+       OpenUsingMediaApp();
+       break;
+@@ -1137,7 +1146,7 @@ std::u16string
+ DownloadUIModel::StatusTextBuilderBase::GetCompletedRemovedOrSavedStatusText()
+     const {
+   if (model_->GetFileExternallyRemoved()) {
+-    return l10n_util::GetStringUTF16(IDS_DOWNLOAD_STATUS_REMOVED);
++    return l10n_util::GetStringUTF16(IDS_DOWNLOAD_FILE_REMOVED);
+   }
+   return std::u16string();
+ }

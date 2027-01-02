@@ -1,0 +1,41 @@
+diff --git a/chrome/browser/ui/tabs/split_tab_menu_model.h b/chrome/browser/ui/tabs/split_tab_menu_model.h
+index 51a7e83841f9369516db41abf36718d37323efd3..3ee714d1d35836977afeab8e7d55af6a7111f10e 100644
+--- a/chrome/browser/ui/tabs/split_tab_menu_model.h
++++ b/chrome/browser/ui/tabs/split_tab_menu_model.h
+@@ -9,6 +9,7 @@
+ #include <optional>
+ #include <string>
+ 
++#include "base/gtest_prod_util.h"
+ #include "chrome/browser/ui/tabs/existing_base_sub_menu_model.h"
+ #include "ui/base/interaction/element_identifier.h"
+ #include "ui/menus/simple_menu_model.h"
+@@ -56,7 +57,8 @@ class SplitTabMenuModel : public ui::SimpleMenuModel,
+     kExitSplit,
+     kSendFeedback,
+     kToggleOrientation,
+-    kMaxValue = kToggleOrientation,
++    kToggleLinkState,
++    kMaxValue = kToggleLinkState,
+   };
+   // LINT.ThenChange(//tools/metrics/histograms/metadata/tab/enums.xml:SplitViewMenuEntry)
+ 
+@@ -83,10 +85,17 @@ class SplitTabMenuModel : public ui::SimpleMenuModel,
+   ui::ImageModel GetIconForCommandId(int command_id) const override;
+   void ExecuteCommand(int command_id, int event_flags) override;
+ 
++ protected:
++  static CommandId GetCommandIdEnum(int command_id);
++  static int GetCommandIdInt(CommandId command_id);
++
+  private:
++  friend class BraveSplitTabMenuModel;
++  FRIEND_TEST_ALL_PREFIXES(BraveTabMenuBrowserTest,
++                           SplitViewMenuCustomizationTest);
+   // Returns the split id for the split tabs that this menu is acting on.
+   split_tabs::SplitTabId GetSplitTabId() const;
+-  const gfx::VectorIcon& GetReversePositionIcon(
++  virtual const gfx::VectorIcon& GetReversePositionIcon(
+       split_tabs::SplitTabActiveLocation active_split_tab_location) const;
+   split_tabs::SplitTabLayout GetSplitLayout() const;
+   void CloseWebContents(content::WebContents* contents);

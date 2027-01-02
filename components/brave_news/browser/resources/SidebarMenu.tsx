@@ -7,7 +7,7 @@ import * as React from 'react';
 import styled from 'styled-components';
 import FeedNavigation from './FeedNavigation';
 import SettingsButton from './SettingsButton';
-import Icon from '@brave/leo/react/icon';
+import Icon from '@brave/nala/react/icon';
 
 const Container = styled.dialog`
   top: var(--bn-top-bar-height);
@@ -39,13 +39,9 @@ const Container = styled.dialog`
   }
 `
 
-const MenuButton = styled(SettingsButton)`
-  margin-right: auto;
-`
-
 export default function SidebarMenu() {
-  const dialogRef = React.useRef<HTMLDialogElement>()
-  return <MenuButton onClick={() => dialogRef.current?.showModal()}>
+  const dialogRef = React.useRef<HTMLDialogElement>(null)
+  return <SettingsButton onClick={() => dialogRef.current?.showModal()}>
     <Icon name="hamburger-menu" />
     <Container ref={dialogRef as any} onClick={e => {
       // Close the menu on click outside.
@@ -56,5 +52,5 @@ export default function SidebarMenu() {
     }}>
       <FeedNavigation />
     </Container>
-  </MenuButton>
+  </SettingsButton>
 }

@@ -23,7 +23,6 @@ import org.chromium.base.ThreadUtils;
 import org.chromium.base.test.util.Batch;
 import org.chromium.chrome.browser.prefetch.settings.PreloadPagesSettingsBridge;
 import org.chromium.chrome.browser.prefetch.settings.PreloadPagesState;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.settings.SettingsActivityTestRule;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.chrome.test.ChromeTabbedActivityTestRule;
@@ -44,9 +43,8 @@ public class BravePrivacySettingsTest {
     private static final String PREF_HTTPS_FIRST_MODE = "https_first_mode";
     private static final String PREF_HTTPS_UPGRADE = "https_upgrade";
     private static final String PREF_FORGET_FIRST_PARTY_STORAGE = "forget_first_party_storage";
-    private static final String PREF_INCOGNITO_LOCK = "incognito_lock";
-    private static final String PREF_SURVEY_PANELIST = "survey_panelist";
-    private static final String PREF_SURVEY_PANELIST_LEARN_MORE = "survey_panelist_learn_more";
+    private static final String PREF_SPONSORED_ADS_ENABLED = "sponsored_ads_enabled";
+    private static final String PREF_SPONSORED_ADS_LEARN_MORE = "sponsored_ads_learn_more";
     private static final String PREF_PASSWORD_LEAK_DETECTION = "password_leak_detection";
     private static final String PREF_ADVANCED_PROTECTION_INFO = "advanced_protection_info";
     private static final String PREF_OTHER_PRIVACY_SETTINGS_SECTION =
@@ -55,7 +53,7 @@ public class BravePrivacySettingsTest {
     private static final String PREF_ALLOW_ELEMENTS_BLOCKING_ON_PRIVATE_TABS =
             "allow_elements_blocking_on_private_tabs";
 
-    private static final int BRAVE_PRIVACY_SETTINGS_NUMBER_OF_ITEMS = 28;
+    private static final int BRAVE_PRIVACY_SETTINGS_NUMBER_OF_ITEMS = 27;
 
     private int mItemsLeft;
 
@@ -86,9 +84,8 @@ public class BravePrivacySettingsTest {
         checkPreferenceExists(PREF_FORGET_FIRST_PARTY_STORAGE);
         checkPreferenceExists(PREF_SAFE_BROWSING);
         checkPreferenceExists(PREF_SECURE_DNS);
-        checkPreferenceExists(PREF_INCOGNITO_LOCK);
-        checkPreferenceExists(PREF_SURVEY_PANELIST);
-        checkPreferenceExists(PREF_SURVEY_PANELIST_LEARN_MORE);
+        checkPreferenceExists(PREF_SPONSORED_ADS_ENABLED);
+        checkPreferenceExists(PREF_SPONSORED_ADS_LEARN_MORE);
         checkPreferenceExists(PREF_USE_CUSTOM_TABS);
         checkPreferenceExists(PREF_ALLOW_ELEMENTS_BLOCKING_ON_PRIVATE_TABS);
 
@@ -132,8 +129,7 @@ public class BravePrivacySettingsTest {
         ThreadUtils.runOnUiThreadBlocking(
                 () -> {
                     assertFalse(
-                            PreloadPagesSettingsBridge.getState(
-                                            ProfileManager.getLastUsedRegularProfile())
+                            PreloadPagesSettingsBridge.getState(mFragment.getProfile())
                                     != PreloadPagesState.NO_PRELOADING);
                 });
     }

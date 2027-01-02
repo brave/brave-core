@@ -1,0 +1,33 @@
+diff --git a/content/browser/renderer_host/browsing_context_group_swap.h b/content/browser/renderer_host/browsing_context_group_swap.h
+index 954d7c61c94675d35d08d61d345b262d578b7ea9..7d34506d6e092d0ed530da3f0e6512afddf93884 100644
+--- a/content/browser/renderer_host/browsing_context_group_swap.h
++++ b/content/browser/renderer_host/browsing_context_group_swap.h
+@@ -57,6 +57,20 @@ class CONTENT_EXPORT BrowsingContextGroupSwap {
+   // Whether or not we should clear the window's name upon navigation.
+   bool ShouldClearWindowName() const;
+ 
++  // A security swap selected because of the navigation's page transition
++  // (typed, bookmark or search).
++  static BrowsingContextGroupSwap CreateSecuritySwapForPageTransition() {
++    BrowsingContextGroupSwap swap = CreateSecuritySwap();
++    swap.swapped_for_page_transition_ = true;
++    return swap;
++  }
++
++  // Whether the swap is selected because of the navigation's page transition
++  // (typed, bookmark or search).
++  bool swapped_for_page_transition() const {
++    return swapped_for_page_transition_;
++  }
++
+  private:
+   BrowsingContextGroupSwap(
+       BrowsingContextGroupSwapType type,
+@@ -69,6 +83,7 @@ class CONTENT_EXPORT BrowsingContextGroupSwap {
+   // by the BackForwardCache metrics. This is null if created using the
+   // `CreateDefault()` method.
+   std::optional<ShouldSwapBrowsingInstance> reason_;
++  bool swapped_for_page_transition_ = false;
+ };
+ 
+ }  // namespace content

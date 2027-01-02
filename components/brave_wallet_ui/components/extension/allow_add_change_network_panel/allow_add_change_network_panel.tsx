@@ -5,13 +5,14 @@
 
 import * as React from 'react'
 import { skipToken } from '@reduxjs/toolkit/query'
-import Button from '@brave/leo/react/button'
+import Button from '@brave/nala/react/button'
 
 // types
 import { BraveWallet } from '../../../constants/types'
 
 // utils
 import { getLocale } from '../../../../common/locale'
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
 import {
   useAcknowledgePendingAddChainRequestMutation,
   useAcknowledgeSwitchChainRequestMutation,
@@ -41,6 +42,7 @@ import {
   ArrowIconWrapper,
   ArrowIcon,
   Card,
+  ButtonRow,
 } from './allow_add_change_network_panel.style'
 import { Column, Row, VerticalDivider } from '../../shared/style'
 
@@ -72,10 +74,16 @@ export function AllowAddChangeNetworkPanel(props: Props) {
   // state
   const [showNetworkDetails, setShowNetworkDetails] = React.useState(false)
 
+  // computed from props
+  const dappOriginInfo = switchChainRequest
+    ? switchChainRequest.dappOriginInfo
+    : addChainRequest.dappOriginInfo
+
   // queries
   const { data: dappsAccounts } = useGetSelectedDappAccountsQuery()
   const { data: selectedNetwork } = useGetNetworkForAccountOnActiveOriginQuery({
     accountId: dappsAccounts?.ethAccountId,
+    activeOriginSpec: dappOriginInfo.originSpec,
   })
 
   const { data: switchChainRequestNetwork } = useGetNetworkQuery(
@@ -98,17 +106,18 @@ export function AllowAddChangeNetworkPanel(props: Props) {
   const [acknowledgeSwitchChainRequest] =
     useAcknowledgeSwitchChainRequestMutation()
 
-  // computed from props
-  const originInfo = switchChainRequest
-    ? switchChainRequest.originInfo
-    : addChainRequest.originInfo
-
   // mutations
   const [acknowledgePendingAddChainRequest] =
     useAcknowledgePendingAddChainRequestMutation()
 
+  const isConfirmDelayed = useDisabledDelay(
+    addChainRequest
+      ? addChainRequest.networkInfo.chainId
+      : switchChainRequest?.requestId,
+  )
+
   const onApproveAddNetwork = async () => {
-    if (!addChainRequest) {
+    if (isConfirmDelayed || !addChainRequest) {
       return
     }
     await acknowledgePendingAddChainRequest({
@@ -118,7 +127,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
   }
 
   const onApproveChangeNetwork = async () => {
-    if (!switchChainRequest) {
+    if (isConfirmDelayed || !switchChainRequest) {
       return
     }
     await acknowledgeSwitchChainRequest({
@@ -157,8 +166,8 @@ export function AllowAddChangeNetworkPanel(props: Props) {
       <Row padding='18px'>
         <HeaderText textColor='primary'>
           {switchChainRequest
-            ? getLocale('braveWalletAllowChangeNetworkButton')
-            : getLocale('braveWalletAddNetwork')}
+            ? getLocale(S.BRAVE_WALLET_ALLOW_CHANGE_NETWORK_BUTTON)
+            : getLocale(S.BRAVE_WALLET_ADD_NETWORK)}
         </HeaderText>
       </Row>
       <VerticalDivider />
@@ -172,23 +181,25 @@ export function AllowAddChangeNetworkPanel(props: Props) {
           height='100%'
           justifyContent='space-between'
         >
-          {originInfo && <OriginInfoCard origin={originInfo} />}
+          <OriginInfoCard origin={dappOriginInfo} />
           <Column
             padding='0px 16px'
             gap='8px'
           >
             <Title textColor='primary'>
               {switchChainRequest
-                ? getLocale('braveWalletAllowChangeNetworkTitle')
-                : getLocale('braveWalletAllowAddNetworkTitle')}
+                ? getLocale(S.BRAVE_WALLET_ALLOW_CHANGE_NETWORK_TITLE)
+                : getLocale(S.BRAVE_WALLET_ALLOW_ADD_NETWORK_TITLE)}
             </Title>
             <Description textColor='tertiary'>
               {switchChainRequest
-                ? getLocale('braveWalletAllowChangeNetworkDescription')
-                : getLocale('braveWalletAllowAddNetworkDescription')}{' '}
+                ? getLocale(S.BRAVE_WALLET_ALLOW_CHANGE_NETWORK_DESCRIPTION)
+                : getLocale(S.BRAVE_WALLET_ALLOW_ADD_NETWORK_DESCRIPTION)}{' '}
               {addChainRequest && (
                 <LearnMoreButton onClick={onLearnMore}>
-                  {getLocale('braveWalletAllowAddNetworkLearnMoreButton')}
+                  {getLocale(
+                    S.BRAVE_WALLET_ALLOW_ADD_NETWORK_LEARN_MORE_BUTTON,
+                  )}
                 </LearnMoreButton>
               )}
             </Description>
@@ -211,7 +222,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
                   justifyContent='flex-start'
                 >
                   <NetworkInfoLabel textColor='secondary'>
-                    {getLocale('braveWalletFrom')}:
+                    {getLocale(S.BRAVE_WALLET_FROM)}:
                   </NetworkInfoLabel>
                   <Row
                     gap='8px'
@@ -254,7 +265,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
                   width='100%'
                 >
                   <NetworkInfoLabel textColor='secondary'>
-                    {getLocale('braveWalletSwapTo')}:
+                    {getLocale(S.BRAVE_WALLET_SWAP_TO)}:
                   </NetworkInfoLabel>
                   <Row
                     gap='8px'
@@ -282,7 +293,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
                         <DetailsButton
                           onClick={() => setShowNetworkDetails(true)}
                         >
-                          {getLocale('braveWalletDetails')}
+                          {getLocale(S.BRAVE_WALLET_DETAILS)}
                         </DetailsButton>
                       </Row>
                       <NetworkInfoLabel
@@ -311,7 +322,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
                   justifyContent='flex-start'
                 >
                   <NetworkInfoLabel textColor='secondary'>
-                    {getLocale('braveWalletAllowAddNetworkName')}
+                    {getLocale(S.BRAVE_WALLET_ALLOW_ADD_NETWORK_NAME)}
                   </NetworkInfoLabel>
                   <NetworkInfoText textColor='primary'>
                     {addChainRequestNetwork?.chainName ?? ''}
@@ -323,7 +334,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
                   justifyContent='flex-start'
                 >
                   <NetworkInfoLabel textColor='secondary'>
-                    {getLocale('braveWalletAllowAddNetworkUrl')}
+                    {getLocale(S.BRAVE_WALLET_ALLOW_ADD_NETWORK_URL)}
                   </NetworkInfoLabel>
                   <NetworkInfoText textColor='primary'>
                     {addChainRequestNetwork?.rpcEndpoints[
@@ -339,14 +350,11 @@ export function AllowAddChangeNetworkPanel(props: Props) {
                 size='medium'
                 onClick={() => setShowNetworkDetails(true)}
               >
-                {getLocale('braveWalletAllowAddNetworkDetailsButton')}
+                {getLocale(S.BRAVE_WALLET_ALLOW_ADD_NETWORK_DETAILS_BUTTON)}
               </Button>
             )}
           </Column>
-          <Row
-            padding='16px'
-            gap='8px'
-          >
+          <ButtonRow>
             <Button
               kind='outline'
               size='medium'
@@ -354,20 +362,22 @@ export function AllowAddChangeNetworkPanel(props: Props) {
                 addChainRequest ? onCancelAddNetwork : onCancelChangeNetwork
               }
             >
-              {getLocale('braveWalletButtonCancel')}
+              {getLocale(S.BRAVE_WALLET_BUTTON_CANCEL)}
             </Button>
             <Button
               kind='filled'
               size='medium'
+              disabled={isConfirmDelayed}
+              isDisabled={isConfirmDelayed}
               onClick={
                 addChainRequest ? onApproveAddNetwork : onApproveChangeNetwork
               }
             >
               {switchChainRequest
-                ? getLocale('braveWalletAllowChangeNetworkButton')
-                : getLocale('braveWalletAllowAddNetworkButton')}
+                ? getLocale(S.BRAVE_WALLET_ALLOW_CHANGE_NETWORK_BUTTON)
+                : getLocale(S.BRAVE_WALLET_ALLOW_ADD_NETWORK_BUTTON)}
             </Button>
-          </Row>
+          </ButtonRow>
         </Card>
       </Column>
       <BottomSheet

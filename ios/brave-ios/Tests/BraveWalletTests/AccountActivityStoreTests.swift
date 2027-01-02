@@ -113,9 +113,8 @@ class AccountActivityStoreTests: XCTestCase {
   ) -> (
     BraveWallet.TestKeyringService, BraveWallet.TestJsonRpcService,
     BraveWallet.TestBraveWalletService, BraveWallet.TestBlockchainRegistry,
-    BraveWallet.TestAssetRatioService, BraveWallet.TestSwapService,
+    BraveWallet.TestAssetRatioService,
     BraveWallet.TestTxService, BraveWallet.TestSolanaTxManagerProxy,
-    IpfsAPI,
     BraveWallet.TestBitcoinWalletService,
     BraveWallet.TestZCashWalletService
   ) {
@@ -183,24 +182,10 @@ class AccountActivityStoreTests: XCTestCase {
     blockchainRegistry._allTokens = { chainId, coin, completion in
       completion(self.tokenRegistry[coin] ?? [])
     }
-    blockchainRegistry._buyTokens = { _, chainId, completion in
-      let tokensForChainId = self.tokenRegistry
-        .flatMap(\.value)
-        .filter { $0.chainId == chainId }
-      completion(tokensForChainId)
-    }
 
     let assetRatioService = BraveWallet.TestAssetRatioService()
     assetRatioService._price = { _, _, completion in
       completion(true, self.mockAssetPrices)
-    }
-
-    let swapService = BraveWallet.TestSwapService()
-    swapService._isSwapSupported = { chainId, completion in
-      let isSupported =
-        chainId == BraveWallet.MainnetChainId
-        || chainId == BraveWallet.SolanaMainnet
-      completion(isSupported)
     }
 
     let txService = BraveWallet.TestTxService()
@@ -217,8 +202,6 @@ class AccountActivityStoreTests: XCTestCase {
     )
     solTxManagerProxy._solanaTxFeeEstimation = { $2(feeEstimation, .success, "") }
 
-    let ipfsApi = TestIpfsAPI()
-
     let bitcoinWalletService = BraveWallet.TestBitcoinWalletService()
     bitcoinWalletService._balance = {
       $1(.init(totalBalance: 1000, availableBalance: 1000, pendingBalance: 0, balances: [:]), nil)
@@ -230,8 +213,10 @@ class AccountActivityStoreTests: XCTestCase {
         .init(
           totalBalance: UInt64(mockZecBalance) ?? 0,
           transparentBalance: UInt64(mockZecBalance) ?? 0,
-          shieldedBalance: 0,
-          shieldedPendingBalance: 0,
+          orchardBalance: 0,
+          orchardPendingBalance: 0,
+          ironwoodBalance: 0,
+          ironwoodPendingBalance: 0,
           balances: [:]
         ),
         nil
@@ -240,7 +225,7 @@ class AccountActivityStoreTests: XCTestCase {
 
     return (
       keyringService, rpcService, walletService, blockchainRegistry, assetRatioService,
-      swapService, txService, solTxManagerProxy, ipfsApi, bitcoinWalletService, zcashWalletService
+      txService, solTxManagerProxy, bitcoinWalletService, zcashWalletService
     )
   }
 
@@ -290,7 +275,7 @@ class AccountActivityStoreTests: XCTestCase {
     )
     let (
       keyringService, rpcService, walletService, blockchainRegistry, assetRatioService,
-      swapService, txService, solTxManagerProxy, ipfsApi, bitcoinWalletService,
+      txService, solTxManagerProxy, bitcoinWalletService,
       zcashWalletService
     ) = setupServices(
       mockEthBalanceWei: mockEthBalanceWei,
@@ -335,11 +320,9 @@ class AccountActivityStoreTests: XCTestCase {
       walletService: walletService,
       rpcService: rpcService,
       assetRatioService: assetRatioService,
-      swapService: swapService,
       txService: txService,
       blockchainRegistry: blockchainRegistry,
       solTxManagerProxy: solTxManagerProxy,
-      ipfsApi: ipfsApi,
       bitcoinWalletService: bitcoinWalletService,
       zcashWalletService: zcashWalletService,
       userAssetManager: mockAssetManager
@@ -492,7 +475,7 @@ class AccountActivityStoreTests: XCTestCase {
 
     let (
       keyringService, rpcService, walletService, blockchainRegistry, assetRatioService,
-      swapService, txService, solTxManagerProxy, ipfsApi, bitcoinWalletService, zcashWalletService
+      txService, solTxManagerProxy, bitcoinWalletService, zcashWalletService
     ) = setupServices(
       mockNFTBalances: [mockSolanaNFTTokenIdentifier: mockSolanaNFTTokenBalance],
       mockLamportBalance: mockLamportBalance,
@@ -536,11 +519,9 @@ class AccountActivityStoreTests: XCTestCase {
       walletService: walletService,
       rpcService: rpcService,
       assetRatioService: assetRatioService,
-      swapService: swapService,
       txService: txService,
       blockchainRegistry: blockchainRegistry,
       solTxManagerProxy: solTxManagerProxy,
-      ipfsApi: ipfsApi,
       bitcoinWalletService: bitcoinWalletService,
       zcashWalletService: zcashWalletService,
       userAssetManager: mockAssetManager
@@ -684,7 +665,7 @@ class AccountActivityStoreTests: XCTestCase {
       createdTime: firstTransactionDate,
       submittedTime: Date(),
       confirmedTime: Date(),
-      originInfo: nil,
+      dappOriginInfo: nil,
       chainId: BraveWallet.FilecoinMainnet,
       effectiveRecipient: nil,
       isRetriable: false,
@@ -716,7 +697,7 @@ class AccountActivityStoreTests: XCTestCase {
 
     let (
       keyringService, rpcService, walletService, blockchainRegistry, assetRatioService,
-      swapService, txService, solTxManagerProxy, ipfsApi, bitcoinWalletService, zcashWalletService
+      txService, solTxManagerProxy, bitcoinWalletService, zcashWalletService
     ) = setupServices(
       mockFilBalance: mockFilDecimalBalanceInWei,
       mockFilTestnetBalance: mockFilTestnetDecimalBalanceInWei,
@@ -754,11 +735,9 @@ class AccountActivityStoreTests: XCTestCase {
       walletService: walletService,
       rpcService: rpcService,
       assetRatioService: assetRatioService,
-      swapService: swapService,
       txService: txService,
       blockchainRegistry: blockchainRegistry,
       solTxManagerProxy: solTxManagerProxy,
-      ipfsApi: ipfsApi,
       bitcoinWalletService: bitcoinWalletService,
       zcashWalletService: zcashWalletService,
       userAssetManager: mockAssetManager
@@ -850,7 +829,7 @@ class AccountActivityStoreTests: XCTestCase {
 
     let (
       keyringService, rpcService, walletService, blockchainRegistry, assetRatioService,
-      swapService, txService, solTxManagerProxy, ipfsApi, bitcoinWalletService, zcashWalletService
+      txService, solTxManagerProxy, bitcoinWalletService, zcashWalletService
     ) = setupServices(
       mockZecBalance: zecBalanceInSatoshi,
       transactions: []
@@ -876,11 +855,9 @@ class AccountActivityStoreTests: XCTestCase {
       walletService: walletService,
       rpcService: rpcService,
       assetRatioService: assetRatioService,
-      swapService: swapService,
       txService: txService,
       blockchainRegistry: blockchainRegistry,
       solTxManagerProxy: solTxManagerProxy,
-      ipfsApi: ipfsApi,
       bitcoinWalletService: bitcoinWalletService,
       zcashWalletService: zcashWalletService,
       userAssetManager: mockAssetManager

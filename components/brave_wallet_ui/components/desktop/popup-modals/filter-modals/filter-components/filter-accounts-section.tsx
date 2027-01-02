@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Checkbox from '@brave/leo/react/checkbox'
+import Checkbox from '@brave/nala/react/checkbox'
 
 // Utils
 import { getAccountTypeDescription } from '../../../../../utils/account-utils'
@@ -89,12 +89,12 @@ export const FilterAccountsSection = (props: Props) => {
           textSize='16px'
           isBold={true}
         >
-          {getLocale('braveWalletSelectAccounts')}
+          {getLocale(S.BRAVE_WALLET_SELECT_ACCOUNTS)}
         </Title>
         <SelectAllButton onClick={onSelectOrDeselectAllAccounts}>
           {filteredOutAccountIds.length > 0
-            ? getLocale('braveWalletSelectAll')
-            : getLocale('braveWalletDeselectAll')}
+            ? getLocale(S.BRAVE_WALLET_SELECT_ALL)
+            : getLocale(S.BRAVE_WALLET_DESELECT_ALL)}
         </SelectAllButton>
       </Row>
       <Column

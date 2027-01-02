@@ -65,6 +65,10 @@ brave_grit("static_resources") {
     ]
   }
 
+  if (enable_email_aliases) {
+    deps += [ "//brave/components/email_aliases/resources:email_aliases_ui" ]
+  }
+
   if (enable_extensions) {
     deps += [ "//brave/components/brave_extension/extension/brave_extension" ]
   }
@@ -81,6 +85,7 @@ brave_grit("static_resources") {
     "enable_ai_chat=$enable_ai_chat",
     "enable_brave_vpn=$enable_brave_vpn",
     "enable_brave_wallet=$enable_brave_wallet",
+    "enable_zcash_wasm_core=$enable_zcash_wasm_core",
     "enable_email_aliases=$enable_email_aliases",
     "enable_playlist_webui=$enable_playlist_webui",
     "enable_speedreader=$enable_speedreader",
@@ -105,14 +110,8 @@ repack("resources") {
   ]
 
   if (enable_local_ai) {
-    deps += [
-      "//brave/components/local_ai/resources:local_ai_generated",
-      "//brave/components/local_ai/resources/candle_embedding_gemma:candle_embedding_module_generated",
-    ]
-    sources += [
-      "$root_gen_dir/brave/components/local_ai/resources/candle_embedding_module_generated.pak",
-      "$root_gen_dir/brave/components/local_ai/resources/local_ai_generated.pak",
-    ]
+    deps += [ "//brave/components/local_ai/resources/speech_worker:on_device_speech_recognition_worker_generated" ]
+    sources += [ "$root_gen_dir/brave/components/local_ai/resources/on_device_speech_recognition_worker_generated.pak" ]
   }
 
   if (enable_brave_ads) {
@@ -243,8 +242,14 @@ brave_grit("strings") {
     "enable_psst=$enable_psst",
   ]
 
+  if (translate_genders) {
+    grit_flags = [ "--translate-genders" ]
+  }
+
   foreach(locale, all_chrome_locales) {
-    outputs += [ "brave_components_strings_$locale.pak" ]
+    foreach(gender_suffix, gender_suffixes) {
+      outputs += [ "brave_components_strings_${locale}${gender_suffix}.pak" ]
+    }
   }
 
   output_dir = "$root_gen_dir/components"
@@ -268,5 +273,5 @@ action("about_credits") {
 
   outputs = [ "$root_gen_dir/npm_licenses.checked" ]
 
-  args = [ rebase_path("$root_gen_dir/npm_licenses.checked") ]
+  args = [ rebase_path("$root_gen_dir/npm_licenses.checked", root_build_dir) ]
 }

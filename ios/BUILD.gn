@@ -24,7 +24,6 @@ import("//brave/ios/browser/api/brave_wallet/headers.gni")
 import("//brave/ios/browser/api/certificate/headers.gni")
 import("//brave/ios/browser/api/content_settings/headers.gni")
 import("//brave/ios/browser/api/credential_provider/headers.gni")
-import("//brave/ios/browser/api/de_amp/headers.gni")
 import("//brave/ios/browser/api/developer_options_code/headers.gni")
 import("//brave/ios/browser/api/favicon/headers.gni")
 import("//brave/ios/browser/api/features/headers.gni")
@@ -89,27 +88,33 @@ brave_core_public_headers = [
   "//brave/ios/browser/ai_chat/ai_chat_utils.h",
   "//brave/ios/browser/ai_chat/ai_chat_settings_helper.h",
   "//brave/ios/browser/ai_chat/ai_chat_ui_handler_bridge.h",
-  "//brave/ios/browser/brave_account/brave_account_authentication_provider.h",
   "//brave/ios/browser/brave_account/brave_account_constants_bridge.h",
   "//brave/ios/browser/brave_account/brave_account_feature_bridge.h",
+  "//brave/ios/browser/brave_account/brave_account_screen_opener_bridge.h",
   "//brave/ios/browser/brave_origin/brave_origin_navigation_bridge.h",
   "//brave/ios/browser/brave_origin/brave_origin_service_bridge.h",
   "//brave/ios/browser/brave_origin/brave_origin_service_factory_bridge.h",
   "//brave/ios/browser/brave_news/brave_news_pref_names_bridge.h",
   "//brave/ios/browser/brave_vpn/brave_vpn_pref_names_bridge.h",
   "//brave/ios/browser/brave_wallet/brave_wallet_factory_wrappers.h",
+  "//brave/ios/browser/brave_wallet/wallet_pref_names_bridge.h",
   "//brave/ios/browser/skus/skus_sdk_factory_wrappers.h",
   "//brave/ios/browser/playlist/playlist_exclusions_bridge.h",
   "//brave/ios/browser/playlist/playlist_exclusions_factory.h",
+  "//brave/ios/browser/most_visited_sites/most_visited_sites_bridge.h",
+  "//brave/ios/browser/most_visited_sites/most_visited_sites_factory_bridge.h",
+  "//brave/ios/browser/omnibox/autocomplete_classifier_bridge.h",
+  "//brave/ios/browser/omnibox/autocomplete_classifier_factory_bridge.h",
+  "//brave/ios/browser/omnibox/autocomplete_match_bridge.h",
+  "//brave/ios/browser/search_engines/template_url_bridge.h",
+  "//brave/ios/browser/search_engines/template_url_service_bridge.h",
+  "//brave/ios/browser/search_engines/template_url_service_factory_bridge.h",
+  "//brave/ios/browser/ui/webui/brave_recap/brave_recap_page_handler_bridge.h",
   "//brave/ios/browser/api/bookmarks/brave_bookmarks_api.h",
   "//brave/ios/browser/api/bookmarks/brave_bookmarks_observer.h",
-  "//brave/ios/browser/api/bookmarks/importer/brave_bookmarks_importer.h",
   "//brave/ios/browser/api/bookmarks/exporter/brave_bookmarks_exporter.h",
-  "//brave/ios/browser/api/history/importer/brave_history_importer.h",
-  "//brave/ios/browser/api/password/importer/brave_password_importer.h",
   "//brave/ios/browser/api/history/brave_history_api.h",
   "//brave/ios/browser/api/history/brave_history_observer.h",
-  "//brave/ios/browser/api/net/certificate_utility.h",
   "//brave/ios/browser/api/password/brave_password_api.h",
   "//brave/ios/browser/api/password/brave_password_observer.h",
   "//brave/ios/browser/api/sync/brave_sync_api.h",
@@ -123,21 +128,37 @@ brave_core_public_headers = [
   "//brave/ios/browser/safari_data_import/safari_data_import_client_delegate.h",
   "//brave/ios/browser/safari_data_import/safari_data_importer_bridge.h",
   "//brave/ios/browser/safari_data_import/safari_data_importer_coordinator.h",
+  "//brave/ios/browser/user_data_importer/bookmark_importer.h",
   "//brave/ios/browser/serp_metrics/serp_metrics_bridge.h",
   "//brave/ios/browser/serp_metrics/serp_metrics_service_factory_bridge.h",
   "//brave/ios/browser/playlist/playlist_pref_names_bridge.h",
   "//brave/ios/browser/ui/l10n_utils_typed_bridge.h",
   "//ui/base/l10n/l10n_util_mac_bridge.h",
   "$root_gen_dir/brave/components/brave_account/mojom/brave_account.mojom.objc.h",
+  "$root_gen_dir/brave/components/brave_account/mojom/change_password.mojom.objc.h",
+  "$root_gen_dir/brave/components/brave_account/mojom/delete_account.mojom.objc.h",
+  "$root_gen_dir/brave/components/brave_account/mojom/get_service_token.mojom.objc.h",
+  "$root_gen_dir/brave/components/brave_account/mojom/login.mojom.objc.h",
+  "$root_gen_dir/brave/components/brave_account/mojom/register.mojom.objc.h",
+  "$root_gen_dir/brave/components/brave_account/mojom/resend_verification_email.mojom.objc.h",
+  "$root_gen_dir/brave/components/brave_account/mojom/reset_password.mojom.objc.h",
   "$root_gen_dir/components/grit/brave_components_swift_strings.h",
   "//brave/ios/browser/web/logins/logins_tab_helper_bridge.h",
   "//brave/ios/browser/brave_talk/brave_talk_tab_helper_bridge.h",
   "//brave/ios/browser/brave_search/brave_search_make_default_tab_helper_bridge.h",
+  "//brave/ios/browser/playlist/playlist_tab_helper_bridge.h",
+  "//brave/ios/browser/brave_shields/protection_stats_tab_helper_bridge.h",
   "//ios/chrome/browser/web/model/print/print_handler.h",
   "//brave/ios/browser/youtube/youtube_pref_names_bridge.h",
+  "//brave/ios/browser/web/de_amp/de_amp_pref_names_bridge.h",
   "//brave/ios/browser/global_privacy_control/gpc_pref_names_bridge.h",
   "//brave/ios/browser/shared/prefs/shared_pref_names_bridge.h",
+  "//brave/ios/browser/brave_shields/cosmetic_filtering/cosmetic_filtering_tab_helper_bridge.h",
+  "//brave/ios/browser/brave_shields/cosmetic_filtering/cosmetic_filtering_args.h",
+  "//brave/ios/browser/brave_shields/element_picker/element_picker_tab_helper_bridge.h",
+  "//brave/ios/browser/brave_shields/element_picker/element_picker_localized_texts.h",
   "//brave/ios/browser/brave_shields/request_blocking/request_blocking_tab_helper_bridge.h",
+  "//brave/ios/browser/brave_shields/scriptlets/scriptlets_tab_helper_bridge.h",
 ]
 
 brave_core_public_headers += ads_public_headers
@@ -150,7 +171,6 @@ brave_core_public_headers += brave_user_agent_component_public_headers
 brave_core_public_headers += content_settings_component_public_headers
 brave_core_public_headers += url_sanitizer_component_public_headers
 brave_core_public_headers += browser_url_sanitizer_public_headers
-brave_core_public_headers += browser_api_de_amp_public_headers
 brave_core_public_headers += debounce_component_public_headers
 brave_core_public_headers +=
     browser_api_https_upgrade_exceptions_service_public_headers
@@ -235,8 +255,6 @@ ios_framework_bundle("brave_core_ios_framework") {
   deps = [
     ":brave_core_plist",
     ":brave_core_umbrella_header",
-    "//brave/components/brave_account/mojom:mojom_objc",
-    "//brave/components/resources:strings",
     "//brave/ios/app",
     "//brave/ios/browser/ui",
     "//brave/ios/components/constants",
@@ -244,14 +262,18 @@ ios_framework_bundle("brave_core_ios_framework") {
     "//ui/base",
   ]
 
-  deps += ads_public_deps
-  deps += ai_chat_component_public_deps
-  deps += brave_wallet_public_deps
-  deps += brave_shields_component_public_deps
-  deps += rewards_public_deps
-  deps += skus_public_deps
-  deps += credential_provider_public_deps
-  deps += webcompat_reporter_public_deps
+  public_deps = [
+    "//brave/components/brave_account/mojom:mojom_objc",
+    "//brave/components/resources:strings",
+  ]
+  public_deps += ads_public_deps
+  public_deps += ai_chat_component_public_deps
+  public_deps += brave_wallet_public_deps
+  public_deps += brave_shields_component_public_deps
+  public_deps += rewards_public_deps
+  public_deps += skus_public_deps
+  public_deps += credential_provider_public_deps
+  public_deps += webcompat_reporter_public_deps
 
   sources = brave_core_public_headers
   sources += ios_web_view_public_headers
@@ -313,7 +335,7 @@ generated_file("generated_xcconfig") {
 
   # If absolute paths are stripped from debug symbols ensure that SPM/Xcode
   # also maps debug symbols the same way to allow proper debugging with LLDB
-  if (strip_absolute_paths_from_debug_symbols) {
+  if (enable_dsyms && strip_absolute_paths_from_debug_symbols) {
     ios_dir = rebase_path("//brave/ios/brave-ios")
     ios_dir_build_relative =
         rebase_path("//brave/ios/brave-ios", root_build_dir)

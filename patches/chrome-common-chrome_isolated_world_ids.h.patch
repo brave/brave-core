@@ -1,0 +1,13 @@
+diff --git a/chrome/common/chrome_isolated_world_ids.h b/chrome/common/chrome_isolated_world_ids.h
+index d158c41755525e61e08bfa2494cde25923a4e644..1bbd2f36260a89bcb7d4894873922f63d72c4507 100644
+--- a/chrome/common/chrome_isolated_world_ids.h
++++ b/chrome/common/chrome_isolated_world_ids.h
+@@ -30,6 +30,8 @@ enum ChromeIsolatedWorldIDs {
+   // Numbers for isolated worlds for extensions are set in
+   // extensions/renderer/script_injection.cc, and are are greater than or equal
+   // to this number.
++  ISOLATED_WORLD_ID_BRAVE_INTERNAL,
++  ISOLATED_WORLD_ID_BRAVE_PSST,
+   ISOLATED_WORLD_ID_EXTENSIONS
+ };
+ // LINT.ThenChange(//chrome/android/java/src/org/chromium/chrome/browser/common/ChromeIsolatedWorldIds.java)

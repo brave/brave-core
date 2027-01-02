@@ -1,0 +1,13 @@
+diff --git a/components/history_clusters/core/config.h b/components/history_clusters/core/config.h
+index ea154a1545f5f6d49385b0d5e13c786e64eba941..84e92ccc8a29206ef8fffe4b82c31798b415f994 100644
+--- a/components/history_clusters/core/config.h
++++ b/components/history_clusters/core/config.h
+@@ -28,7 +28,7 @@ struct Config {
+ 
+   // True if Journeys is enabled. Journeys is only enabled on desktop platforms.
+   bool is_journeys_enabled_no_locale_check =
+-      !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS);
++      false;
+ 
+   // The max number of visits to use for each clustering iteration. This limits
+   // the number of visits sent to the clustering backend per batch.

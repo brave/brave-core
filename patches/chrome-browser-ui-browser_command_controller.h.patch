@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/browser_command_controller.h b/chrome/browser/ui/browser_command_controller.h
+index ceb71a8f5ef5e7ba269f1569db8b8f09c70b94e2..1f0a8796f633c19ee6e33e1321766ec0074abcfd 100644
+--- a/chrome/browser/ui/browser_command_controller.h
++++ b/chrome/browser/ui/browser_command_controller.h
+@@ -131,6 +131,7 @@ class BrowserCommandController : public CommandUpdater,
+       Profile* profile);
+ 
+  private:
++  friend class BraveBrowserCommandController;
+   // CommandUpdater:
+   bool ExecuteCommandWithDispositionAndContext(
+       int id,
+@@ -205,7 +206,7 @@ class BrowserCommandController : public CommandUpdater,
+ 
+   // Update commands whose state depends on the type of fullscreen mode the
+   // window is in.
+-  void UpdateCommandsForFullscreenMode();
++  virtual void UpdateCommandsForFullscreenMode();
+ 
+   // Update commands whose state depends on whether they're available to hosted
+   // app windows.

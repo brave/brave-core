@@ -8,31 +8,14 @@
 #include "base/check.h"
 #include "base/check_is_test.h"
 #include "base/check_op.h"
-#include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
+#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "ui/views/window/caption_button_layout_constants.h"
 #include "ui/views/window/frame_caption_button.h"
 
-#define NonClientExtraTopThickness NonClientExtraTopThickness_ChromiumImpl
-
 #include <chrome/browser/ui/views/frame/browser_frame_view_layout_linux.cc>
-
-#undef NonClientExtraTopThickness
-
-int BrowserFrameViewLayoutLinux::NonClientExtraTopThickness() const {
-  // Upstream returns kExtraTopBorder (3px) whenever IsTabStripVisible() is
-  // false, intending to add a thin resize border for popup windows. With Brave
-  // vertical tabs, IsTabStripVisible() is also false even though the toolbar is
-  // present, producing a spurious 3px strip at the top. Suppress it when the
-  // toolbar is visible; only popup windows (no tab strip, no toolbar) need it.
-  if (delegate_->IsToolbarVisible()) {
-    return 0;
-  }
-
-  return NonClientExtraTopThickness_ChromiumImpl();
-}
 
 void BrowserFrameViewLayoutLinux::SetBoundsForButton(
     views::FrameButton button_id,
@@ -47,9 +30,10 @@ void BrowserFrameViewLayoutLinux::SetBoundsForButton(
   auto* browser = view_->GetBrowserView()->browser();
   DCHECK(browser);
 
+  auto* vtc = VerticalTabController::From(browser);
   const bool should_window_caption_buttons_overlap_toolbar =
-      tabs::utils::ShouldShowBraveVerticalTabs(browser) &&
-      !tabs::utils::ShouldShowWindowTitleForVerticalTabs(browser);
+      vtc && vtc->ShouldShowBraveVerticalTabs() &&
+      !vtc->ShouldShowWindowTitleForVerticalTabs();
   if (!should_window_caption_buttons_overlap_toolbar) {
     return;
   }

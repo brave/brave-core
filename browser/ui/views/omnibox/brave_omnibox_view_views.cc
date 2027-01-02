@@ -12,10 +12,11 @@
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/ui/browser_commands.h"
+#include "brave/browser/ui/omnibox/clean_link_utils.h"
 #include "chrome/app/chrome_command_ids.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/omnibox/clipboard_utils.h"
 #include "chrome/browser/ui/omnibox/omnibox_controller.h"
 #include "chrome/browser/ui/omnibox/omnibox_edit_model.h"
@@ -26,17 +27,19 @@
 #include "components/search_engines/template_url_service.h"
 #include "ui/base/clipboard/clipboard.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
-#include "ui/base/window_open_disposition.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/gfx/text_elider.h"
 
 namespace {
 void BraveUpdateContextMenu(ui::SimpleMenuModel* menu_contents, GURL url) {
-  if (!url.SchemeIsHTTPOrHTTPS())
+  if (!url.SchemeIsHTTPOrHTTPS()) {
     return;
+  }
   std::optional<size_t> copy_position = menu_contents->GetIndexOfCommandId(
       std::to_underlying(ui::TouchEditable::MenuCommands::kCopy));
-  if (!copy_position)
+  if (!copy_position) {
     return;
+  }
   menu_contents->InsertItemWithStringIdAt(
       copy_position.value() + 1, IDC_COPY_CLEAN_LINK, IDS_COPY_CLEAN_LINK);
 }
@@ -54,27 +57,11 @@ BraveOmniboxViewViews::BraveOmniboxViewViews(bool popup_window_mode,
 BraveOmniboxViewViews::~BraveOmniboxViewViews() = default;
 
 std::optional<GURL> BraveOmniboxViewViews::GetURLToCopy() {
-  GURL url;
-  bool write_url = false;
-  auto selected_text = std::u16string(GetSelectedText());
-  controller()->edit_model()->AdjustTextForCopy(
-      GetSelectedRange().GetMin(), &selected_text, &url, &write_url);
-  if (!write_url) {
-    return std::nullopt;
-  }
-  return url;
+  return brave::GetSelectedURLForCleanLink(*this, *controller()->edit_model());
 }
 
 bool BraveOmniboxViewViews::SelectedTextIsURL() {
   return GetURLToCopy().has_value();
-}
-
-void BraveOmniboxViewViews::CleanAndCopySelectedURL() {
-  auto url_to_copy = GetURLToCopy();
-  if (!url_to_copy.has_value()) {
-    return;
-  }
-  CopySanitizedURL(url_to_copy.value());
 }
 
 void BraveOmniboxViewViews::CopySanitizedURL(const GURL& url) {
@@ -144,6 +131,16 @@ void BraveOmniboxViewViews::ExecuteTextEditCommand(
 #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC)
 
 void BraveOmniboxViewViews::ExecuteCommand(int command_id, int event_flags) {
+  // Context-menu "Copy Clean Link" must use the omnibox selection, not the
+  // tab's visible URL (BraveBrowserCommandController falls back to that).
+  if (command_id == IDC_COPY_CLEAN_LINK) {
+    auto url_to_copy = GetURLToCopy();
+    if (url_to_copy.has_value()) {
+      CopySanitizedURL(url_to_copy.value());
+      return;
+    }
+  }
+
   // Do paste and search here instead of delegating to
   // OmniboxEditModel::PasteAndGo(). In OmniboxEditModel, only normal
   // profile's search provider is used because same AutocompleteClassifier is
@@ -184,7 +181,7 @@ void BraveOmniboxViewViews::OnClipboardTextForPasteAndSearchRetrieved(
 
   NavigateParams params(location_bar_view_->browser(), url,
                         ui::PAGE_TRANSITION_GENERATED);
-  params.disposition = WindowOpenDisposition::CURRENT_TAB;
+  params.disposition = ui::mojom::WindowOpenDisposition::kCurrentTab;
   Navigate(&params);
 }
 

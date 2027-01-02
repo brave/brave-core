@@ -1,0 +1,30 @@
+diff --git a/content/public/browser/content_browser_client.h b/content/public/browser/content_browser_client.h
+index 2fa1be288622ed590ee42cfeb1dd446c9c63cfba..132191e4c0d26658afce976bd837b6b7ea3482b7 100644
+--- a/content/public/browser/content_browser_client.h
++++ b/content/public/browser/content_browser_client.h
+@@ -3507,6 +3507,25 @@ class CONTENT_EXPORT ContentBrowserClient {
+   // Returns true if `web_contents` is used for NoStatePrefetch and will not be
+   // rendered.
+   virtual bool IsNoStatePrefetch(WebContents* web_contents);
++
++  // Same as `CreateWebSocket`, but also carries the initiator renderer's
++  // process id and origin, for handshakes that have no `RenderFrameHost`.
++  virtual void CreateWebSocketWithFrameId(
++      RenderFrameHost* frame,
++      WebSocketFactory factory,
++      const GURL& url,
++      const net::SiteForCookies& site_for_cookies,
++      const std::optional<std::string>& user_agent,
++      mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
++          handshake_client,
++      WebSocketOptions options,
++      int process_id,
++      const url::Origin& initiator_origin);
++
++  // Called when `navigation` is created. `current_frame_host` is the
++  // navigating frame's current RenderFrameHost at that time.
++  virtual void OnNavigationCreated(NavigationHandle& navigation,
++                                   RenderFrameHost& current_frame_host);
+ };
+ 
+ }  // namespace content

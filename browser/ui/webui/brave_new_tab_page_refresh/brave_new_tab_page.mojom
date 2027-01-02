@@ -7,6 +7,7 @@ module brave_new_tab_page_refresh.mojom;
 
 import "brave/components/brave_ads/core/mojom/brave_ads.mojom";
 import "brave/components/brave_vpn/common/mojom/brave_vpn.mojom";
+import "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom";
 
 struct BraveBackground {
   string author;
@@ -26,20 +27,22 @@ struct SelectedBackground {
   string value;
 };
 
-struct SponsoredImageLogo {
+struct NewTabTakeoverLogo {
   string alt;
   string destination_url;
   string image_url;
 };
 
-struct SponsoredImageBackground {
+struct NewTabTakeoverBackground {
   string wallpaper_type;
   string wallpaper_id;
   string creative_instance_id;
   string campaign_id;
   string image_url;
-  SponsoredImageLogo? logo;
+  NewTabTakeoverLogo? logo;
   brave_ads.mojom.NewTabPageAdMetricType metric_type;
+  bool should_display_new_tab_takeover_disclosure;
+  bool should_auto_display_new_tab_takeover_disclosure;
 };
 
 struct SearchEngineInfo {
@@ -80,6 +83,7 @@ interface NewTabPage {
   OnBackgroundsUpdated();
   OnSearchStateUpdated();
   OnTopSitesUpdated();
+  OnSponsoredSitesUpdated();
   OnClockStateUpdated();
   OnShieldsStatsUpdated();
   [EnableIf=enable_brave_talk]
@@ -100,9 +104,9 @@ interface NewTabPageHandler {
   GetBackgroundsEnabled() => (bool enabled);
   SetBackgroundsEnabled(bool enabled) => ();
 
-  // Gets or sets whether the user has enabled sponsored background images.
-  GetSponsoredImagesEnabled() => (bool enabled);
-  SetSponsoredImagesEnabled(bool enabled) => ();
+  // Gets or sets whether the user has enabled New Tab Takeovers.
+  GetNewTabTakeoversEnabled() => (bool enabled);
+  SetNewTabTakeoversEnabled(bool enabled) => ();
 
   // Returns the current collection of Brave background images.
   GetBraveBackgrounds() => (array<BraveBackground> backgrounds);
@@ -113,9 +117,9 @@ interface NewTabPageHandler {
   // Returns the user-selected or default background.
   GetSelectedBackground() => (SelectedBackground? background);
 
-  // Returns sponsored image background info, if a sponsored image should be
+  // Returns New Tab Takeover background info, if a New Tab Takeover should be
   // displayed to the user.
-  GetSponsoredImageBackground() => (SponsoredImageBackground? background);
+  GetNewTabTakeoverBackground() => (NewTabTakeoverBackground? background);
 
   // Saves the provided background as the user's selected background.
   SelectBackground(SelectedBackground background) => ();
@@ -130,11 +134,19 @@ interface NewTabPageHandler {
   // backgrounds.
   RemoveCustomBackground(string background_url) => ();
 
-  // Notifies the browser that the user has clicked the sponsored image logo.
-  NotifySponsoredImageLogoClicked(string wallpaper_id,
+  // Notifies the browser that the user has clicked the New Tab Takeover logo.
+  NotifyNewTabTakeoverLogoClicked(string wallpaper_id,
                                   string creative_instance_id,
                                   string destination_url,
                                   brave_ads.mojom.NewTabPageAdMetricType metric_type) => ();
+
+  // Permanently suppresses further auto-displays of the New Tab Takeover
+  // disclosure tooltip.
+  SuppressNewTabTakeoverDisclosureTooltipAutoDisplay() => ();
+
+  // Notifies the browser that the disclosure tooltip's auto-display timer
+  // completed and the tooltip actually became visible to the user.
+  NotifyNewTabTakeoverDisclosureTooltipAutoDisplayed() => ();
 
   // Gets or sets whether the search box is displayed on the NTP.
   GetShowSearchBox() => (bool show_search_box);
@@ -166,6 +178,10 @@ interface NewTabPageHandler {
   // Opens a URL from the search box.
   OpenURLFromSearch(string url, EventDetails details) => ();
 
+  // If the Omnibox would treat `input` as a URL, returns the canonical URL to
+  // navigate to. Otherwise returns null (the input should be searched).
+  GetUrlFromSearchInput(string input) => (string? url);
+
   // Sets Brave Search as the user's default search engine.
   SetDefaultSearchEngineAsBraveSearch() => ();
 
@@ -177,6 +193,10 @@ interface NewTabPageHandler {
   // Gets or sets whether top sites are shown on the NTP
   GetShowTopSites() => (bool show_top_sites);
   SetShowTopSites(bool show_top_sites) => ();
+
+  // Gets or sets whether sponsored sites are shown on the NTP.
+  GetShowSponsoredSites() => (bool show_sponsored_sites);
+  SetShowSponsoredSites(bool show_sponsored_sites) => ();
 
   // Gets or sets the top sites list kind.
   GetTopSitesListKind() => (TopSitesListKind list_kind);
@@ -211,6 +231,13 @@ interface NewTabPageHandler {
   // Reports a top site tile click for navigation source metrics.
   RecordTopSiteClick() => ();
 
+  // Returns all sponsored sites the user is eligible to see. Returns an
+  // empty array if sponsored sites are disabled or unavailable. The caller
+  // is responsible for filtering these down to sites relevant to the
+  // user's top sites before display.
+  GetSponsoredSites()
+      => (array<ntp_background_images.mojom.SponsoredSite> sites);
+
   // Gets or sets whether the clock is displayed on the new tab page.
   GetShowClock() => (bool show_clock);
   SetShowClock(bool show_clock) => ();
@@ -225,6 +252,12 @@ interface NewTabPageHandler {
 
   // Returns shields browsing stats for the current user.
   GetShieldsStats() => (ShieldsStats shields_stats);
+
+  // Returns whether the Brave Recap promo widget should be displayed.
+  GetShowRecapPromo() => (bool show_recap_promo);
+
+  // Dismisses the Brave Recap promo widget.
+  DismissRecapPromo() => ();
 
   // Gets or sets whether the Brave Talk widget is displayed.
   [EnableIf=enable_brave_talk]

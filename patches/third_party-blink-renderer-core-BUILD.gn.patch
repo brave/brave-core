@@ -1,12 +1,36 @@
 diff --git a/third_party/blink/renderer/core/BUILD.gn b/third_party/blink/renderer/core/BUILD.gn
-index e84a67cee87b9f77d894fbcc83f1f21df5973960..67cdd490fe3e7225e5a0ceeeb1d19fcbd7ceadaf 100644
+index 675d962c271ce44eb4ae5bf8643d8774b7505fe8..b7696560d071d0967cd651560eec4bdeba493c89 100644
 --- a/third_party/blink/renderer/core/BUILD.gn
 +++ b/third_party/blink/renderer/core/BUILD.gn
-@@ -475,6 +475,7 @@ component("core") {
+@@ -264,6 +264,7 @@ component("core") {
+     "core_initializer.cc",
+     "core_initializer.h",
+   ]
++  sources += brave_blink_renderer_core_sources
+ 
+   sources += blink_core_sources_bindings
+ 
+@@ -395,6 +396,7 @@ component("core") {
+     "//url",
+     "//v8",
+   ]
++  public_deps += brave_blink_renderer_core_public_deps
+ 
+   if (is_mac) {
+     public_deps += [ "//ui/gfx" ]
+@@ -447,6 +449,7 @@ component("core") {
+     "//ui/gfx/geometry:geometry_skia",
+     "//ui/strings",
+   ]
++  deps += brave_blink_renderer_core_deps
+ 
+   if (is_mac) {
+     deps += [ "//ui/base/mojom" ]
+@@ -479,6 +482,7 @@ component("core") {
        "Carbon.framework",
      ]
    }
-+  visibility += brave_blink_renderer_core_visibility public_deps += brave_blink_renderer_core_public_deps sources += brave_blink_renderer_core_sources deps += brave_blink_renderer_core_deps
++  visibility += brave_blink_renderer_core_visibility
  }
  
- # Certain sources should be compiled with heavy optimization enabled.
+ # Isolate loader/resource/{font_resource,ift_font}.{h,cc} from component("core")

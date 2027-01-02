@@ -6,14 +6,18 @@
 package org.chromium.chrome.browser.settings;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.preference.Preference;
+import androidx.preference.PreferenceGroupAdapter;
+import androidx.preference.PreferenceScreen;
 
 import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.ContextUtils;
 import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
+import org.chromium.build.annotations.NonNull;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveFeatureUtil;
@@ -24,7 +28,10 @@ import org.chromium.chrome.browser.BraveRewardsPolicy;
 import org.chromium.chrome.browser.appearance.settings.AppearanceSettingsFragment;
 import org.chromium.chrome.browser.bookmarks.bar.BookmarkBarUtils;
 import org.chromium.chrome.browser.brave_leo.BraveLeoPrefUtils;
+import org.chromium.chrome.browser.crypto_wallet.BraveWalletPolicy;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
+import org.chromium.chrome.browser.homepage.HomepageManager;
+import org.chromium.chrome.browser.homepage.settings.BraveHomepageSettings;
 import org.chromium.chrome.browser.multiwindow.BraveMultiWindowDialogFragment;
 import org.chromium.chrome.browser.multiwindow.BraveMultiWindowUtils;
 import org.chromium.chrome.browser.multiwindow.MultiInstanceManager.PersistedInstanceType;
@@ -34,6 +41,7 @@ import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider;
 import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
+import org.chromium.chrome.browser.theme.BraveDynamicColors;
 import org.chromium.chrome.browser.toolbar.ToolbarPositionController;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarButtonVariant;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarPrefs;
@@ -41,6 +49,8 @@ import org.chromium.chrome.browser.toolbar.adaptive.BraveAdaptiveToolbarPrefs;
 import org.chromium.chrome.browser.toolbar.adaptive.settings.BraveRadioButtonGroupAdaptiveToolbarPreference;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 import org.chromium.chrome.browser.toolbar.settings.AddressBarSettingsFragment;
+import org.chromium.chrome.browser.ui.bottombar.BottomBarConfigUtils;
+import org.chromium.chrome.browser.ui.vertical_tabs.VerticalTabUtils;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.search.PreferenceParser;
@@ -52,9 +62,10 @@ import java.util.Map;
 
 public class AppearancePreferences extends AppearanceSettingsFragment
         implements Preference.OnPreferenceChangeListener, BraveRewardsObserver {
+    /* package */ static final String PREF_NAVIGATION_SECTION = "navigation_section";
+    /* package */ static final String PREF_GENERAL_SECTION = "general_section";
     public static final String PREF_SHOW_BRAVE_REWARDS_ICON = "show_brave_rewards_icon";
     public static final String PREF_ADDRESS_BAR = "address_bar";
-    /* package */ static final String PREF_ADS_SWITCH = "ads_switch";
     /* package */ static final String PREF_BRAVE_NIGHT_MODE_ENABLED =
             "brave_night_mode_enabled_key";
     /* package */ static final String PREF_BRAVE_DISABLE_SHARING_HUB = "brave_disable_sharing_hub";
@@ -67,8 +78,19 @@ public class AppearancePreferences extends AppearanceSettingsFragment
     private BraveRewardsNativeWorker mBraveRewardsNativeWorker;
 
     @Override
+    protected @NonNull PreferenceGroupAdapter onCreateAdapter(
+            @NonNull PreferenceScreen preferenceScreen) {
+        return new BraveSettingsPreferenceGroupAdapter(preferenceScreen);
+    }
+
+    @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
         super.onCreatePreferences(savedInstanceState, rootKey);
+
+        // Upstream has its own "Address bar" row under the same key, kept while kAndroidBottomBar
+        // moves the toolbar settings into Appearance. Drop it, otherwise the screen shows both and
+        // findPreference() below resolves to upstream's row, leaving Brave's unstyled.
+        removePreferenceIfPresent(PREF_ADDRESS_BAR);
 
         SettingsUtils.addPreferencesFromResource(this, R.xml.brave_appearance_preferences);
 
@@ -79,7 +101,10 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         boolean isTablet =
                 DeviceFormFactor.isNonMultiDisplayContextOnTablet(
                         ContextUtils.getApplicationContext());
-        if (isTablet) {
+        // The bottom navigation toolbar is not available on tablets. Off tablets it has two
+        // implementations with a switch each - Brave's own bottom controls, and upstream's bottom
+        // bar, whose switch upstream removes itself while the flag is off.
+        if (isTablet || BottomToolbarConfiguration.isAndroidBottomBarEnabled()) {
             removePreferenceIfPresent(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY);
         }
 
@@ -96,6 +121,23 @@ public class AppearancePreferences extends AppearanceSettingsFragment
             removePreferenceIfPresent(PREF_ADDRESS_BAR);
         }
 
+        // The bottom bar moves upstream's "Homepage" row here from main settings, where Brave
+        // points it at its own fragment to expose the on/off switch.
+        Preference homepage = findPreference(AppearanceSettingsFragment.PREF_HOMEPAGE);
+        if (homepage != null) {
+            homepage.setFragment(BraveHomepageSettings.class.getName());
+        }
+
+        setPreferenceVisibleIfPresent(
+                PREF_BRAVE_DISABLE_SHARING_HUB, shouldShowSharingHubPreference());
+
+        if (BraveDynamicColors.isDynamicColorsAvailable()) {
+            setPreferenceVisibleIfPresent(
+                    BravePreferenceKeys.BRAVE_ANDROID_DYNAMIC_COLORS_ENABLED, true);
+        } else {
+            removePreferenceIfPresent(BravePreferenceKeys.BRAVE_ANDROID_DYNAMIC_COLORS_ENABLED);
+        }
+
         if (BraveTabUiFeatureUtilities.isBraveAndroidTabGroupsSettingsFeatureEnabled()) {
             removePreferenceIfPresent(PREF_BRAVE_ENABLE_TAB_GROUPS);
             removePreferenceIfPresent(PREF_SHOW_UNDO_WHEN_TABS_CLOSED);
@@ -105,6 +147,11 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         }
 
         applyOrdering();
+    }
+
+    @Override
+    public String getMainMenuKey() {
+        return "brave_appearance";
     }
 
     private void removePreferenceIfPresent(String key) {
@@ -130,13 +177,6 @@ public class AppearancePreferences extends AppearanceSettingsFragment
             showBraveRewardsIconPref.setOnPreferenceChangeListener(this);
         }
 
-        ChromeSwitchPreference adsSwitchPref =
-                (ChromeSwitchPreference) findPreference(PREF_ADS_SWITCH);
-        if (adsSwitchPref != null) {
-            adsSwitchPref.setChecked(getPrefAdsInBackgroundEnabled());
-            adsSwitchPref.setOnPreferenceChangeListener(this);
-        }
-
         Preference nightModeEnabled = findPreference(PREF_BRAVE_NIGHT_MODE_ENABLED);
         nightModeEnabled.setOnPreferenceChangeListener(this);
         if (nightModeEnabled instanceof ChromeSwitchPreference) {
@@ -151,16 +191,19 @@ public class AppearancePreferences extends AppearanceSettingsFragment
             enableBottomToolbar.setOnPreferenceChangeListener(this);
         }
 
-        Preference disableSharingHub = findPreference(PREF_BRAVE_DISABLE_SHARING_HUB);
-        if (disableSharingHub != null) {
-            disableSharingHub.setOnPreferenceChangeListener(this);
-            if (disableSharingHub instanceof ChromeSwitchPreference) {
-                ((ChromeSwitchPreference) disableSharingHub)
-                        .setChecked(
-                                ChromeSharedPreferences.getInstance()
-                                        .readBoolean(
-                                                BravePreferenceKeys.BRAVE_DISABLE_SHARING_HUB,
-                                                false));
+        ChromeSwitchPreference dynamicColorsPref =
+                (ChromeSwitchPreference)
+                        findPreference(BravePreferenceKeys.BRAVE_ANDROID_DYNAMIC_COLORS_ENABLED);
+        if (dynamicColorsPref != null) {
+            dynamicColorsPref.setChecked(BraveDynamicColors.isDynamicColorsEnabled());
+            dynamicColorsPref.setOnPreferenceChangeListener(this);
+        }
+
+        Preference sharingHub = findPreference(PREF_BRAVE_DISABLE_SHARING_HUB);
+        if (sharingHub != null) {
+            sharingHub.setOnPreferenceChangeListener(this);
+            if (sharingHub instanceof ChromeSwitchPreference) {
+                ((ChromeSwitchPreference) sharingHub).setChecked(isSharingHubEnabled());
             }
         }
 
@@ -204,8 +247,9 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         // Check if Brave Rewards is disabled by policy and hide the icon preference if so
         checkRewardsPolicyAndUpdatePreference();
 
-        // Check if Leo is disabled by policy for toolbar shortcut settings
+        // Check if Leo or Wallet are disabled by policy for toolbar shortcut settings
         checkLeoPolicyForToolbarShortcut();
+        checkWalletPolicyForToolbarShortcut();
 
         if (ToolbarPositionController.isToolbarPositionCustomizationEnabled(getContext(), false)) {
             updatePreferenceTitle(
@@ -237,21 +281,35 @@ public class AppearancePreferences extends AppearanceSettingsFragment
             } else {
                 updatePreferenceSummary(
                         BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY,
-                        ((ChromeSwitchPreference) enableBottomToolbar).isChecked()
-                                ? R.string.text_on
-                                : R.string.text_off);
+                        R.string.bottom_toolbar_summary);
             }
             ((ChromeSwitchPreference) enableBottomToolbar)
                     .setEnabled(BottomToolbarConfiguration.isToolbarTopAnchored());
         }
 
+        updatePreferenceTitle(
+                AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH,
+                getString(R.string.brave_bottom_bar_setting_title));
+        updatePreferenceIcon(
+                AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH,
+                R.drawable.ic_browser_mobile_bottom_toolbar);
+
         updatePreferenceIcon(
                 AppearanceSettingsFragment.PREF_TOOLBAR_SHORTCUT,
                 R.drawable.ic_browser_customizable_shortcut);
 
-        // Update the UI theme preference icon and clear the summary.
+        updatePreferenceIcon(AppearanceSettingsFragment.PREF_HOMEPAGE, R.drawable.ic_browser_home);
+
+        // Update the UI theme preference icon.
         updatePreferenceIcon(AppearanceSettingsFragment.PREF_UI_THEME, R.drawable.ic_theme_system);
-        clearPreferenceSummary(AppearanceSettingsFragment.PREF_UI_THEME);
+
+        // The bookmarks bar NTP feature picks which of these two rows is on the screen (a page
+        // link when enabled, a switch when disabled). The other is not found and is skipped.
+        updatePreferenceIcon(
+                AppearanceSettingsFragment.PREF_BOOKMARK_BAR, R.drawable.ic_product_bookmarks);
+        updatePreferenceIcon(
+                AppearanceSettingsFragment.PREF_BOOKMARK_BAR_SWITCH,
+                R.drawable.ic_product_bookmarks);
     }
 
     @Override
@@ -270,25 +328,24 @@ public class AppearancePreferences extends AppearanceSettingsFragment
             Boolean originalStatus = BottomToolbarConfiguration.isBraveBottomControlsEnabled();
             updatePreferenceSummary(
                     BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY,
-                    !originalStatus ? R.string.text_on : R.string.text_off);
+                    R.string.bottom_toolbar_summary);
             ChromeSharedPreferences.getInstance()
                     .writeBoolean(
                             BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, !originalStatus);
             shouldRelaunch = true;
         } else if (PREF_SHOW_BRAVE_REWARDS_ICON.equals(key)) {
             ChromeSharedPreferences.getInstance()
-                    .writeBoolean(PREF_SHOW_BRAVE_REWARDS_ICON, !(boolean) newValue);
+                    .writeBoolean(PREF_SHOW_BRAVE_REWARDS_ICON, (boolean) newValue);
             shouldRelaunch = true;
-        } else if (PREF_ADS_SWITCH.equals(key)) {
-            setPrefAdsInBackgroundEnabled((boolean) newValue);
         } else if (PREF_BRAVE_NIGHT_MODE_ENABLED.equals(key)) {
             BraveFeatureUtil.enableFeature(
                     BraveFeatureList.ENABLE_FORCE_DARK, (boolean) newValue, true);
             shouldRelaunch = true;
+        } else if (BravePreferenceKeys.BRAVE_ANDROID_DYNAMIC_COLORS_ENABLED.equals(key)) {
+            ChromeSharedPreferences.getInstance().writeBoolean(key, (boolean) newValue);
+            shouldRelaunch = true;
         } else if (PREF_BRAVE_DISABLE_SHARING_HUB.equals(key)) {
-            ChromeSharedPreferences.getInstance()
-                    .writeBoolean(
-                            BravePreferenceKeys.BRAVE_DISABLE_SHARING_HUB, (boolean) newValue);
+            setSharingHubEnabled((boolean) newValue);
         } else if (PREF_BRAVE_ENABLE_TAB_GROUPS.equals(key)) {
             ChromeSharedPreferences.getInstance()
                     .writeBoolean(BravePreferenceKeys.BRAVE_TAB_GROUPS_ENABLED, (boolean) newValue);
@@ -333,14 +390,19 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         return true;
     }
 
-    /** Returns the user preference for whether the brave ads in background is enabled. */
-    public static boolean getPrefAdsInBackgroundEnabled() {
-        return ChromeSharedPreferences.getInstance().readBoolean(PREF_ADS_SWITCH, false);
+    private static boolean isSharingHubEnabled() {
+        return !ChromeSharedPreferences.getInstance()
+                .readBoolean(BravePreferenceKeys.BRAVE_DISABLE_SHARING_HUB, false);
     }
 
-    /** Sets the user preference for whether the brave ads in background is enabled. */
-    public void setPrefAdsInBackgroundEnabled(boolean enabled) {
-        ChromeSharedPreferences.getInstance().writeBoolean(PREF_ADS_SWITCH, enabled);
+    private static void setSharingHubEnabled(boolean enabled) {
+        // The persisted pref predates the positive "Sharing Hub" UI label, so we invert the value.
+        ChromeSharedPreferences.getInstance()
+                .writeBoolean(BravePreferenceKeys.BRAVE_DISABLE_SHARING_HUB, !enabled);
+    }
+
+    private static boolean shouldShowSharingHubPreference() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
     }
 
     private void updatePreferenceIcon(String preferenceString, int drawable) {
@@ -364,30 +426,28 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         }
     }
 
-    private void clearPreferenceSummary(String preferenceString) {
-        Preference preference = findPreference(preferenceString);
-        if (preference != null) {
-            preference.setSummary("");
-        }
-    }
-
     // Both XMLs (upstream and brave) independently assign sequential order values starting from 0,
     // causing collisions. Setting all preferences to explicit unique values prevents alphabetical
     // tie-breaking, which would otherwise produce language-dependent ordering.
     private void applyOrdering() {
-        setPreferenceOrder(AppearanceSettingsFragment.PREF_UI_THEME, 0);
-        setPreferenceOrder(PREF_BRAVE_CUSTOMIZE_MENU, 1);
-        setPreferenceOrder(AppearanceSettingsFragment.PREF_TOOLBAR_SHORTCUT, 2);
-        setPreferenceOrder(AppearanceSettingsFragment.PREF_BOOKMARK_BAR, 3);
-        setPreferenceOrder(PREF_ADDRESS_BAR, 4);
-        setPreferenceOrder(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, 5);
-        setPreferenceOrder(PREF_SHOW_BRAVE_REWARDS_ICON, 6);
-        setPreferenceOrder(PREF_ADS_SWITCH, 7);
-        setPreferenceOrder(PREF_BRAVE_NIGHT_MODE_ENABLED, 8);
-        setPreferenceOrder(PREF_BRAVE_DISABLE_SHARING_HUB, 9);
-        setPreferenceOrder(PREF_BRAVE_ENABLE_TAB_GROUPS, 10);
-        setPreferenceOrder(PREF_ENABLE_MULTI_WINDOWS, 11);
-        setPreferenceOrder(PREF_SHOW_UNDO_WHEN_TABS_CLOSED, 12);
+        setPreferenceOrder(PREF_NAVIGATION_SECTION, 0);
+        setPreferenceOrder(AppearanceSettingsFragment.PREF_UI_THEME, 1);
+        setPreferenceOrder(BravePreferenceKeys.BRAVE_ANDROID_DYNAMIC_COLORS_ENABLED, 2);
+        setPreferenceOrder(PREF_BRAVE_CUSTOMIZE_MENU, 3);
+        setPreferenceOrder(AppearanceSettingsFragment.PREF_TOOLBAR_SHORTCUT, 4);
+        setPreferenceOrder(PREF_ADDRESS_BAR, 5);
+        // Only one of the two bottom navigation toolbar switches is present, so they share a slot.
+        setPreferenceOrder(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, 6);
+        setPreferenceOrder(AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH, 6);
+        setPreferenceOrder(AppearanceSettingsFragment.PREF_HOMEPAGE, 7);
+        setPreferenceOrder(PREF_ENABLE_MULTI_WINDOWS, 8);
+        setPreferenceOrder(PREF_GENERAL_SECTION, 9);
+        setPreferenceOrder(PREF_BRAVE_NIGHT_MODE_ENABLED, 10);
+        setPreferenceOrder(PREF_BRAVE_DISABLE_SHARING_HUB, 11);
+        setPreferenceOrder(PREF_SHOW_BRAVE_REWARDS_ICON, 12);
+        setPreferenceOrder(AppearanceSettingsFragment.PREF_BOOKMARK_BAR, 13);
+        setPreferenceOrder(PREF_BRAVE_ENABLE_TAB_GROUPS, 14);
+        setPreferenceOrder(PREF_SHOW_UNDO_WHEN_TABS_CLOSED, 15);
     }
 
     private void setPreferenceOrder(String key, int order) {
@@ -406,7 +466,6 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         if (BraveRewardsPolicy.isDisabledByPolicy(getProfile())) {
             // Policy disables Brave Rewards - remove rewards-related preferences
             removePreferenceIfPresent(PREF_SHOW_BRAVE_REWARDS_ICON);
-            removePreferenceIfPresent(PREF_ADS_SWITCH);
         }
     }
 
@@ -418,18 +477,37 @@ public class AppearancePreferences extends AppearanceSettingsFragment
     private void checkLeoPolicyForToolbarShortcut() {
         boolean isDisabled = BraveLeoPrefUtils.isLeoDisabledByPolicy(getProfile());
         BraveRadioButtonGroupAdaptiveToolbarPreference.setLeoDisabledByPolicy(isDisabled);
-        // If Leo was selected and is now disabled, reset to default
-        if (isDisabled
-                && BraveAdaptiveToolbarPrefs.getCustomizationSetting()
-                        == AdaptiveToolbarButtonVariant.LEO) {
-            @AdaptiveToolbarButtonVariant
-            int defaultVariant =
-                    DeviceFormFactor.isNonMultiDisplayContextOnTablet(
-                                    ContextUtils.getApplicationContext())
-                            ? AdaptiveToolbarButtonVariant.SHARE
-                            : AdaptiveToolbarButtonVariant.NEW_TAB;
-            AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(defaultVariant);
+        if (isDisabled) {
+            resetToolbarShortcutIfSelected(AdaptiveToolbarButtonVariant.LEO);
         }
+    }
+
+    /**
+     * Checks if Wallet is disabled by policy and updates the static flag in
+     * BraveRadioButtonGroupAdaptiveToolbarPreference. This is checked before the user can navigate
+     * to toolbar shortcut settings, so the flag will be set when the preference screen opens.
+     */
+    private void checkWalletPolicyForToolbarShortcut() {
+        boolean isDisabled = BraveWalletPolicy.isDisabledByPolicy(getProfile());
+        BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(isDisabled);
+        if (isDisabled) {
+            resetToolbarShortcutIfSelected(AdaptiveToolbarButtonVariant.WALLET);
+        }
+    }
+
+    /** Resets the toolbar shortcut to its default if the given one, now disabled, was selected. */
+    private static void resetToolbarShortcutIfSelected(
+            @AdaptiveToolbarButtonVariant int disabledVariant) {
+        if (BraveAdaptiveToolbarPrefs.getCustomizationSetting() != disabledVariant) {
+            return;
+        }
+        @AdaptiveToolbarButtonVariant
+        int defaultVariant =
+                DeviceFormFactor.isNonMultiDisplayContextOnTablet(
+                                ContextUtils.getApplicationContext())
+                        ? AdaptiveToolbarButtonVariant.SHARE
+                        : AdaptiveToolbarButtonVariant.NEW_TAB;
+        AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(defaultVariant);
     }
 
     public static final ChromeBaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
@@ -443,6 +521,24 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                         SettingsIndexData indexData,
                         Map<String, SearchIndexProvider> providerMap) {
                     super.initPreferenceXml(context, profile, indexData, providerMap);
+                    // Brave's appearance XML carries its own "Address bar" row, which upstream
+                    // also has now. Drop the upstream entry so re-parsing the key below is not a
+                    // duplicate ID.
+                    indexData.removeEntryForKey(
+                            AppearancePreferences.class.getName(), PREF_ADDRESS_BAR);
+                    // Brave never offers Gemini, so its toolbar toggle is never shown.
+                    indexData.removeEntryForKey(
+                            AppearancePreferences.class.getName(),
+                            AppearanceSettingsFragment.PREF_GLIC_BOTTOM_BAR_BUTTON_SWITCH);
+                    // Unless the bottom bar moves the "Homepage" row here, Brave keeps it in main
+                    // settings and the upstream copy would be a second search result for the same
+                    // screen.
+                    if (!BottomBarConfigUtils.shouldMoveToolbarSettingsToAppearance(context)
+                            || !HomepageManager.shouldShowHomepageSettings()) {
+                        indexData.removeEntryForKey(
+                                AppearancePreferences.class.getName(),
+                                AppearanceSettingsFragment.PREF_HOMEPAGE);
+                    }
                     PreferenceParser.parseAndPopulate(
                             context,
                             R.xml.brave_appearance_preferences,
@@ -456,6 +552,14 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                 public void updateDynamicPreferences(
                         Context context, SettingsIndexData indexData, Profile profile) {
                     String frag = AppearancePreferences.class.getName();
+                    // The row is retitled "Address bar shortcut" when the bottom bar brings the
+                    // address bar settings here.
+                    if (BottomBarConfigUtils.shouldMoveToolbarSettingsToAppearance(context)) {
+                        indexData.updateEntryForKey(
+                                frag,
+                                AppearanceSettingsFragment.PREF_TOOLBAR_SHORTCUT,
+                                R.string.address_bar_shortcut);
+                    }
                     AppearanceSettingsFragment.shouldShowToolbarShortcutPrefAsync(
                             context,
                             profile,
@@ -466,14 +570,52 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                                     indexData.resolveIndex();
                                 }
                             });
+                    // The screen keeps at most one of the two bookmark bar rows. Upstream also
+                    // puts the visibility state in the summary, but that helper is package-private.
                     if (!BookmarkBarUtils.isDeviceBookmarkBarCompatible(context)) {
+                        indexData.removeEntryForKey(
+                                frag, AppearanceSettingsFragment.PREF_BOOKMARK_BAR);
+                        indexData.removeEntryForKey(
+                                frag, AppearanceSettingsFragment.PREF_BOOKMARK_BAR_SWITCH);
+                    } else if (ChromeFeatureList.sBookmarksBarNTP.isEnabled()) {
+                        indexData.removeEntryForKey(
+                                frag, AppearanceSettingsFragment.PREF_BOOKMARK_BAR_SWITCH);
+                        indexData.updateEntrySummaryForKey(
+                                frag,
+                                AppearanceSettingsFragment.PREF_BOOKMARK_BAR,
+                                AppearanceSettingsFragment.getBookmarkBarVisibilityStateSummaryRes(
+                                        profile));
+                    } else {
                         indexData.removeEntryForKey(
                                 frag, AppearanceSettingsFragment.PREF_BOOKMARK_BAR);
                     }
 
+                    if (!VerticalTabUtils.isVerticalTabsEligible(context)) {
+                        indexData.removeEntryForKey(
+                                frag, AppearanceSettingsFragment.PREF_TAB_POSITION);
+                    }
+
+                    if (!BottomBarConfigUtils.shouldShowSettingsToggle(context)) {
+                        indexData.removeEntryForKey(
+                                frag, AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH);
+                    } else {
+                        indexData.updateEntryForKey(
+                                frag,
+                                AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH,
+                                R.string.brave_bottom_bar_setting_title);
+                    }
+
                     if (BraveRewardsPolicy.isDisabledByPolicy(profile)) {
                         indexData.removeEntryForKey(frag, PREF_SHOW_BRAVE_REWARDS_ICON);
-                        indexData.removeEntryForKey(frag, PREF_ADS_SWITCH);
+                    }
+
+                    if (!shouldShowSharingHubPreference()) {
+                        indexData.removeEntryForKey(frag, PREF_BRAVE_DISABLE_SHARING_HUB);
+                    }
+
+                    if (!BraveDynamicColors.isDynamicColorsAvailable()) {
+                        indexData.removeEntryForKey(
+                                frag, BravePreferenceKeys.BRAVE_ANDROID_DYNAMIC_COLORS_ENABLED);
                     }
 
                     if (BraveTabUiFeatureUtilities

@@ -43,19 +43,18 @@ class ChromiumTabState: TabState, TabStateImpl {
   private var navigationHandler: TabCWVNavigationHandler?
   private var uiHandler: TabCWVUIHandler?
   private var webViewObservations: [AnyCancellable] = []
-  private var virtualURL: URL?
 
   private func webViewURLDidChange(_ newURL: URL?) {
-    if newURL != nil {
-      virtualURL = nil
-    }
     observers.forEach {
       $0.tabDidUpdateURL(self)
     }
   }
 
-  private func webViewLastCommittedURLChanged(_ previousValue: URL?) {
+  private func webViewLastCommittedURLChanged(_ previousValue: URL?, newValue: URL?) {
     previousCommittedURL = previousValue
+    if newValue != nil {
+      lastKnownURL = nil
+    }
   }
 
   private func webViewIsLoadingDidChange(_ isLoading: Bool) {
@@ -115,10 +114,10 @@ class ChromiumTabState: TabState, TabStateImpl {
       ),
       webView.observe(
         \.lastCommittedURL,
-        options: [.old],
+        options: [.old, .new],
         changeHandler: { [weak self] _, change in
           guard let oldValue = change.oldValue else { return }
-          self?.webViewLastCommittedURLChanged(oldValue)
+          self?.webViewLastCommittedURLChanged(oldValue, newValue: change.newValue ?? nil)
         }
       ),
       webView.observe(
@@ -163,18 +162,20 @@ class ChromiumTabState: TabState, TabStateImpl {
     webViewObservations.append(
       contentsOf: keyValueObservations.map { observation in .init { observation.invalidate() } }
     )
-    if let webView = webView.internalWebView {
-      let sampledPageTopColorObservation =
-        StringKeyPathObserver<WKWebView, UIColor>(
-          object: webView,
-          keyPath: "_sampl\("edPageTopC")olor",
-          changeHandler: { [weak self] _ in
-            self?.webViewSampledPageTopColorDidChange()
-          }
+    if #unavailable(iOS 26.0) {
+      if let webView = webView.internalWebView {
+        let sampledPageTopColorObservation =
+          StringKeyPathObserver<WKWebView, UIColor>(
+            object: webView,
+            keyPath: "_sampl\("edPageTopC")olor",
+            changeHandler: { [weak self] _ in
+              self?.webViewSampledPageTopColorDidChange()
+            }
+          )
+        webViewObservations.append(
+          .init { sampledPageTopColorObservation.invalidate() }
         )
-      webViewObservations.append(
-        .init { sampledPageTopColorObservation.invalidate() }
-      )
+      }
     }
   }
 
@@ -266,6 +267,11 @@ class ChromiumTabState: TabState, TabStateImpl {
     observers.forEach {
       $0.tabWillDeleteWebView(self)
     }
+    // without a webView, `lastCommitedURL` becomes unavailble, so we must keep track
+    // for the gap between `deleteWebView()` and the `TabState` being deinitialized.
+    if let lastCommittedURL = webView?.lastCommittedURL {
+      lastKnownURL = lastCommittedURL
+    }
     detachWebObservers()
     webView?.removeFromSuperview()
     webView = nil
@@ -315,11 +321,17 @@ class ChromiumTabState: TabState, TabStateImpl {
   var url: URL? {
     visibleURL
   }
+  /// Used as the visible and last committed URL until the web view commits its first navigation.
+  ///
+  /// Matches upstream `WebState`, which returns the restored page URL for both `GetVisibleURL()`
+  /// and `GetLastCommittedURL()` while unrealized (`SerializedData`) and while realized but before
+  /// the restored session commits (`RealizedWebState::restored_session_`).
+  private var lastKnownURL: URL?
   var visibleURL: URL? {
-    virtualURL ?? webView?.visibleURL
+    webView?.visibleURL ?? lastKnownURL
   }
   var lastCommittedURL: URL? {
-    webView?.lastCommittedURL
+    webView?.lastCommittedURL ?? lastKnownURL
   }
   var previousCommittedURL: URL?
   var contentsMimeType: String? {
@@ -372,8 +384,6 @@ class ChromiumTabState: TabState, TabStateImpl {
   }
   var backForwardList: (any BackForwardListProxy)?
 
-  var redirectChain: [URL] = []
-
   var currentInitialURL: URL? {
     webView?.originalRequestURLForLastCommitedNavigation
   }
@@ -397,8 +407,8 @@ class ChromiumTabState: TabState, TabStateImpl {
     webView?.load(request)
   }
 
-  func setVirtualURL(_ url: URL?) {
-    virtualURL = url
+  func setLastKnownURL(_ url: URL?) {
+    lastKnownURL = url
   }
 
   func reload() {
@@ -438,8 +448,43 @@ class ChromiumTabState: TabState, TabStateImpl {
     webView.takeSnapshot(with: rect, completionHandler: handler)
   }
 
-  @MainActor func createFullPagePDF() async throws -> Data? {
-    return await webView?.createFullPagePDF()
+  @MainActor func createPDF(rect: CGRect) async throws -> Data? {
+    return await webView?.createPDF(with: rect)
+  }
+
+  @MainActor func downloadCurrentPage(to fileURL: URL) async throws {
+    guard let webView else {
+      throw URLError(.unknown)
+    }
+    // Retains the download isolated to main actor for the duration of this call since the
+    // underlying download is cancelled when its handle is deallocated.
+    @MainActor final class DownloadBox {
+      var download: CWVWebViewDownload?
+    }
+    let box = DownloadBox()
+    try await withTaskCancellationHandler {
+      try await withCheckedThrowingContinuation {
+        (continuation: CheckedContinuation<Void, Error>) in
+        box.download = webView.downloadCurrentPage(
+          toPath: fileURL.path(percentEncoded: false)
+        ) { error in
+          if let error {
+            continuation.resume(throwing: error)
+          } else {
+            continuation.resume()
+          }
+        }
+      }
+    } onCancel: {
+      Task { @MainActor in
+        box.download?.cancel()
+      }
+    }
+  }
+
+  func suggestedFilenameForCurrentPage(contentDisposition: String?) -> String {
+    webView?.suggestedFilenameForCurrentPage(contentDisposition: contentDisposition)
+      ?? "document"
   }
 
   var isFindNavigatorVisible: Bool {
@@ -547,7 +592,7 @@ class ChromiumTabState: TabState, TabStateImpl {
   var policyDeciders: OrderedSet<AnyTabPolicyDecider> = []
 }
 
-extension CWVWebView: WebViewProxy {}
+extension CWVWebView: nonisolated WebViewProxy {}
 
 extension CWVUserAgentType {
   init(_ userAgentType: UserAgentType) {

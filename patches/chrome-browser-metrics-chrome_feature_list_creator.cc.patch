@@ -1,11 +1,12 @@
 diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/browser/metrics/chrome_feature_list_creator.cc
-index 6ede500a448685cf9b0f44ac03d43afef1ce2516..ff307c039319f7e2312574aa48666b77b24abccb 100644
+index 19001ca39dd0d3b4319e49082495ef67e0be420a..101a20f12ef6a82658e135ef1b9f4162ee0abd49 100644
 --- a/chrome/browser/metrics/chrome_feature_list_creator.cc
 +++ b/chrome/browser/metrics/chrome_feature_list_creator.cc
-@@ -334,5 +334,6 @@ void ChromeFeatureListCreator::SetupInitialPrefs() {
-     local_state_->SetTime(variations::prefs::kVariationsSeedDate,
-                           base::Time::Now());
+@@ -217,6 +217,7 @@ ChromeFeatureListCreator::GetOrCreateMetricsServicesManager() {
+     if (installer_initial_prefs_) {
+       initial_seed = first_run::ExtractVariationsSeedFromInitialPrefs(
+           *installer_initial_prefs_);
++      MaybeSetVariationsCountry(initial_seed.get(), *local_state_);
+     }
    }
-+  BRAVE_CHROME_FEATURE_LIST_CREATOR_SETUP_INITIAL_PREFS
  #endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
- }

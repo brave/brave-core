@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">Valora Brave</translation>
 <translation id="4104400246019119780">Gràcies!</translation>
 <translation id="5202255382948179481">Afegeix els teus suggeriments</translation>
-<translation id="7759809451544302770">Opcional</translation>
 <translation id="4748689412569009273">En un emoji, com és la teva experiència amb Brave?</translation>
 <translation id="7335142069363686805">Valora ara</translation>
 <translation id="6681362094306959654">Us agrada Brave?</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">Trist</translation>
 <translation id="5488843227043643519">Vols deixar una valoració de Play Store?</translation>
 <translation id="5867854497245948308">Gràcies pels comentaris!</translation>
-<translation id="4935400164159327304">Fes-nos saber com podem millorar Brave.</translation>
+<translation id="5578122562331038807">Fes-nos saber com podem millorar Brave</translation>
+<translation id="1483493594462132177">Envia</translation>
+<translation id="3889034478061064651">Afegeix els teus suggeriments (opcional)</translation>
+<translation id="1769154760586570836">Comentaris enviats. Gràcies!</translation>
+<translation id="4450893287417543264">No m'ho tornis a mostrar</translation>
 <translation id="8966035543003363155">Les notificacions ràpides t'ho fan més fàcil</translation>
 <translation id="7662771815233894695">Gestiona les descàrregues, guanya tokens, consulta les estadístiques d'ús setmanal i més.</translation>
 <translation id="4265429476391459783">No estàs guanyant recompenses ni rebent informes de privacitat</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">Visita sempre les URL de pàgina originals (que no són d'AMP) en lloc de les versions d'Accelerated Mobile Pages de Google</translation>
 <translation id="920638232916443453">Redirigeix automàticament les URL de rastrejament</translation>
 <translation id="1118970888826017401">Habilita el suport per evitar les URL de rastrejament de redireccions de nivell superior.</translation>
-<translation id="94154759592465111">Bloqueja els scripts</translation>
+<translation id="4824468494729001999">Bloqueja scripts</translation>
 <translation id="7714773920987474116">Bloqueja el JavaScript (pot trencar llocs web)</translation>
 <translation id="2233004324252915283">Bloqueja el contingut recomanat de YouTube</translation>
 <translation id="1005372663692637999">Bloqueja els elements de la targeta següent i final a youtube.com.</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">Mostra suggerències de llocs web basades en els teus marcadors i historial de navegació.</translation>
 <translation id="924029461438529367">Mostra suggeriments de cerca</translation>
 <translation id="9148058034647219655">Surt</translation>
+<translation id="2139186145475833000">Afegeix a pantalla d'inici</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Filtració del contingut</translation>
 <translation id="2398817776566547893">Habilita filtres personalitzats que bloquegin elements molestos i rastrejadors regionals i específics de l'idioma</translation>
@@ -107,9 +111,9 @@
 <translation id="4176463684765177261">Desactivat</translation>
 <translation id="59174027418879706">Activat</translation>
 <translation id="6920492760024499150">Les històries més destacades d'avui a un feed privat, només per a tu.</translation>
-<translation id="8300751939969131609">Activa Notícies de Brave, i no et perdis mai una història</translation>
+<translation id="3803728444598576153">Activa Notícies de Brave i no et perdis mai una història</translation>
 <translation id="7627131190984957214">Les Notícies de Brave estan patrocinades amb anuncis privats i anònims que coincidexin amb el dispositiu.</translation>
-<translation id="7699565323725789472">Segueix les teves fonts preferides, en un únic canal. Obre una pestanya a Brave, desplaça't cap avall i… voilà!\nNotícies de Brave és un servei finançat a través de publicitat amb anuncis privats i anonimitzats.</translation>
+<translation id="7897050360583141319">Segueix les teves fonts preferides en un únic canal. Obre una pestanya a Brave, desplaça't cap avall i… voilà!</translation>
 <translation id="1765217911817124376">Activa Notícies de Brave</translation>
 <translation id="8981973962043893066">Cerca per lloc, tema o canal RSS</translation>
 <translation id="3225021799163709119">Popular</translation>
@@ -151,7 +155,39 @@
 <translation id="6975864539539353406">Esborra les galetes i altres dades dels llocs quan tanquis un lloc</translation>
 <translation id="7740929262043547697">Permet el bloqueig d'elements a les finestres d'incògnit</translation>
 <translation id="1260864846935682371">Activa la característica Bloca Elements dels Escuts a les finestres d'incògnit. Tingues en compte que els elements blocats a les finestres d'incògnit també es blocaran a les finestres no privades.</translation>
+<translation id="4021136205151368133">Nota: això pot reduir les proteccions de privadesa de Brave.</translation>
+<translation id="2876155735620608356">Escuts activats per a aquest lloc</translation>
+<translation id="8605306630462821888">Escuts desactivats per a aquest lloc</translation>
+<translation id="1574700443447059851">Rastrejadors, anuncis i més bloquejats.</translation>
+<translation id="4039014515785210563">Tria com gestionar els rastrejadors i els anuncis</translation>
+<translation id="8423733350479881051">Tria com gestionar les galetes</translation>
+<translation id="9064628362799094520">Dades del lloc shred</translation>
+<translation id="2862348905922940916">Restableix aquest lloc als valors predeterminats d'Escuts</translation>
+<translation id="269939061709857874">Lloc restablert als valors predeterminats d'Escuts</translation>
+<translation id="3623708006387030755">Configuració global d'Escuts</translation>
+<translation id="2387532482048804818">Digue'ns si el lloc no funcionava correctament amb Escuts activat.</translation>
+<translation id="5412004902081180614">Informar</translation>
+<translation id="1209739344687072997">Informa d'una pàgina web inexistent</translation>
+<translation id="2606165159306988240">Fes saber als desenvolupadors de Brave que aquesta web no funciona de forma adequada amb aquest lloc.</translation>
+<translation id="6806248680442980382">Gràcies per ajudar a fer Brave millor per a tothom. Aquest informe només contindrà la informació necessària perquè puguem corregir aquest lloc.</translation>
+<translation id="7549123865054511884">Què no funciona en aquest lloc?</translation>
+<translation id="9094461910562981998">Contacta amb mi a través de (opcional)</translation>
+<translation id="7645128170699559106">Correu electrònic, nom d'usuari d'X i més</translation>
+<translation id="446579367766109694">Si introdueixes la teva informació de contacte, aquesta serà emmagatzemada per a futurs informes</translation>
+<translation id="2653659639078652383">Envia</translation>
+<translation id="8459191579769999214">Veure la captura de pantalla</translation>
+<translation id="4530541918195747729">Informe enviat. Gràcies!</translation>
+<translation id="5528772406060281700">Dades del lloc shred</translation>
+<translation id="6795622376590884449">Shred automàtic</translation>
+<translation id="3520341243738311408">Quan es tanquen les pestanyes del lloc</translation>
+<translation id="3559735673608367395">Quan es tanca l'aplicació</translation>
+<translation id="9140049656798805345">Dades actuals del lloc shred</translation>
 <translation id="1680858055899097121">No segueixis les pestanyes entre sessions de navegació</translation>
+<translation id="3640032588085310280">Bloqueig del navegador</translation>
+<translation id="6801669043381499140">Pestanyes d'incògnit bloquejades</translation>
+<translation id="3923670775625289769">Desbloqueja les pestanyes d'incògnit</translation>
+<translation id="1898641817963032998">Obre pestanyes normals</translation>
+<translation id="7948624720465979899">Bloqueja les pestanyes d'incògnit o tota l'aplicació Brave amb el bloqueig de pantalla de l'aparell</translation>
 <translation id="7142548388914389999">Permet l'anàlisi de productes que preserven la privacitat (P3A)</translation>
 <translation id="5254037869598726291">La informació anonimitzada P3A ajuda a Brave a estimar l'ús general, i assegurar que millorem característiques populars.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -160,9 +196,9 @@
 <translation id="5987838417172370108">Ajuda a millorar l'estabilitat del producte de Brave\u2019s enviant automàticament informes de diagnòstic quan el Navegador de Brave falla o es congela.</translation>
 <translation id="7977176350719484850">Data estimada\ndesada</translation>
 <translation id="9008534313521214777">Temps estalviat estimat</translation>
-<translation id="8347743943525229984">Permetre les enquestes de Brave</translation>
-<translation id="6022939994702081659">Permet que Brave et mostri enllaços a enquestes privades a la pàgina de nova pestanya. Les enquestes ens ajuden a desenvolupar millors característiques i mesurar l'efectivitat de les campanyes publicitàries basades en el navegador.</translation>
-<translation id="7746496306508543965">Més informació sobre les enquestes de Brave</translation>
+<translation id="5668852698659986622">Activa els anuncis patrocinats</translation>
+<translation id="431194936581466649">Ajuda a donar suport a la missió de Brave de construir una web independent i centrada en l'usuari amb els anuncis patrocinats. Mesurem el rendiment dels anuncis de manera privada, sense identificar-te.</translation>
+<translation id="1939813747486101115">Més informació sobre els anuncis patrocinats</translation>
 <translation id="410351446219883937">Reproducció automàtica</translation>
 <translation id="7445411102860286510">Permet que els llocs web reprodueixin automàticament vídeos silenciats (opció recomanada)</translation>
 <translation id="7837721118676387834">Permet la reproducció automàtica de vídeos silenciats d'un lloc web concret.</translation>
@@ -175,6 +211,7 @@
 <translation id="8026334261755873520">Esborra les dades de navegació</translation>
 <translation id="1690924763769415936">Reproducció de fons</translation>
 <translation id="6332924730165919598">Si tanques totes les pestanyes, es tancarà Brave</translation>
+<translation id="2557725907027944082">Grups</translation>
 <translation id="8308305244351876417">Permet que es reprodueixi l'àudio quan canvies a una altra pestanya de Brave, a una altra aplicació o la pantalla del dispositiu estigui desactivada.</translation>
 <translation id="49147335255967913">Obre els enllaços de YouTube a Brave</translation>
 <translation id="4150201353443180367">Pantalla</translation>
@@ -185,9 +222,12 @@
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>Més informació sobre Widevine<ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">Permet (reinicia ara)</translation>
 <translation id="2433507940547922241">Aparença</translation>
+<translation id="316542773973815724">Navegació</translation>
 <translation id="9040069796107003510">Icona de Recompenses de Brave</translation>
 <translation id="6333347122924254968">Mostra la icona de Recompenses de Brave a la barra d'adreces</translation>
-<translation id="1215433243238902715">Activar botó de navegació a la barra d'eines</translation>
+<translation id="4393974575368329991">Barra d'eines de navegació inferior</translation>
+<translation id="1834226716203076292">Mostra una barra inferior per accedir ràpidament a l'inici, les adreces d'interès i el cercador</translation>
+<translation id="4710427589850912983">Barra d'eines inferior</translation>
 <translation id="1422686363939271829">Quan se selecciona la posició inferior per a la barra d'adreces, aquesta configuració es deshabilita</translation>
 <translation id="6587448235155023666">Els canvis s'aplicaran la propera vegada que reiniciïs Brave</translation>
 <translation id="8701563696941209024">REINICIA ARA</translation>
@@ -198,42 +238,37 @@
 <translation id="7198716519700700181">Bloqueja les interrupcions mentre veus vídeos</translation>
 <translation id="7095369065154683007">Subscriu-te al Projecte de Descobriment Web per ajudar a fer créixer l'índex i millorar els resultats de cerca. <ph name="LEARN_MORE_START"/>Obteniu més informació<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Logotip de Brave</translation>
-<translation id="4767173360729868049">Il·lustració d'ajuda al Cercador de Brave</translation>
-<translation id="8241918461631453498">Il·lustració de bloqueig d'interrupcions</translation>
-<translation id="8213310572767907663">Il·lustració per millorar Brave</translation>
 <translation id="2427917529469438577">Bloqueja les interrupcions als teus llocs preferits on veure vídeos.</translation>
+<translation id="4449306641116952869">Fes teu el Brave</translation>
+<translation id="6277590914988156928">Personalitza el navegador al teu gust: tema, posició de la barra d'adreces, dreceres i més.</translation>
+<translation id="7180865173735832675">Personalitzar</translation>
+<translation id="4485415417734000333">Utilitza els valors per defecte</translation>
+<translation id="142389341645668510">Personalitza Brave</translation>
+<translation id="157768355422369573">Següent: drecera de la barra d'eines</translation>
+<translation id="3267408532523306551">Següent: personalitza el menú</translation>
+<translation id="7192842096576108479">Següent: tema</translation>
+<translation id="2453860139492968684">Finalitza</translation>
+<translation id="4869146460927742717">Posició de la barra d'adreces</translation>
+<translation id="8595331512840078460">Mostra la barra d'eines inferior</translation>
 <translation id="7818938154803162778">És clar que ajudaré</translation>
 <translation id="5298784657468199167">Envia informes de l'accident</translation>
 <translation id="6188781052835527980">Envia informes de diagnòstic anònims si es produeix un bloqueig o una congelació.</translation>
 <translation id="4780647518983772446">Compartiu la informació privada i anònima de productes sobre quines funcions fan servir els usuaris de Brave.</translation>
 <translation id="5109496672133133896">Informació privada del producte</translation>
-<translation id="3545804467215833536">Toca per veure els protectors de Brave</translation>
-<translation id="1724327820822194498">Consulta tots els elements indesitjables que ha bloquejat Brave, a cada pàgina, amb els protectors.</translation>
-<translation id="5386259141409498372"><ph name="BIG_TECH"/> i <ph name="TRACKER"/> altres anuncis i rastrejadors bloquejats</translation>
-<translation id="7256200875155794202"><ph name="BIG_TECH"/> i altres anuncis i rastrejadors bloquejats</translation>
+<translation id="4340039903315468568">Consulta tots els elements indesitjables que ha bloquejat Brave a cada pàgina amb Escuts. Toca per veure'ls</translation>
 <translation id="3092683655478890840"><ph name="TRACKER_COUNT"/> anuncis i rastrejadors bloquejats</translation>
 <translation id="8281886186245836920">Omet</translation>
-<translation id="986879628471635371">Resolució de problemes a bord</translation>
 <translation id="5806601733251372221">Escuts de Brave</translation>
-<translation id="8537217141725709400">Guanya <ph name="TOKEN"/>s</translation>
-<translation id="3333887201479867589">Recompenses de Brave</translation>
-<translation id="5870330605209713397">veient anuncis respectuosos amb la privacitat i donant suport als teus llocs i creadors preferits per defecte.</translation>
-<translation id="5302488867897327287">En clicar Comença a utilitzar Recompenses de Brave, acceptes</translation>
 <translation id="4281844954008187215">Condicions del servei</translation>
 <translation id="6871397658902960384">Inicia la navegació</translation>
-<translation id="454386012157232640">No vaig veure un anunci</translation>
-<translation id="1448877943847791441">Brave et mostrarà el teu primer anunci a</translation>
-<translation id="4410793187232041318">Ara guanyaràs tokens dels Anunics e Brave.</translation>
 <translation id="6511854390690723657">Aquest és el teu primer anunci de Brave. Prem per a més informació.</translation>
-<translation id="2070991379950719711">Comença a utilitzar Recompenses de Brave</translation>
-<translation id="48520986898237073">Continua cap a la cartera</translation>
 <translation id="6213254277250932867">Tinc una frase de recuperació de 12 paraules</translation>
 <translation id="4225265925807365011">Tinc una frase de recuperació de 24 paraules</translation>
 <translation id="3570367516044491911">Configura com a navegador predeterminat</translation>
-<translation id="6800338374677644736">Configura com a navegador predeterminat</translation>
 <translation id="1545749641540134597">Escaneja codi QR</translation>
 <translation id="5317781812114905957">Instruccions</translation>
 <translation id="8515319483805157233">Per cercar per codi QR, alinea el codi QR al centre del marc.</translation>
+<translation id="3333887201479867589">Recompenses de Brave</translation>
 <translation id="7658239707568436148">Cancel·la</translation>
 <translation id="1201402288615127009">Següent</translation>
 <translation id="8481779960444041069">Per millorar la teva privacitat, estableix Brave com el teu navegador predeterminat</translation>
@@ -261,8 +296,6 @@
 <translation id="5582839680698949063">Menú principal</translation>
 <translation id="7002271985859760052">Accions de la pàgina</translation>
 <translation id="7104487676473617844">Els elements següents només seran visibles al menú quan la pàgina web oberta actualment els permeti.</translation>
-<translation id="4159764849281393303">Aplicació web</translation>
-<translation id="8428213095426709021">Configuració</translation>
 <translation id="8038539967102225446">Els anuncis de Brave són aquí!</translation>
 <translation id="222883304157347087">(aquest dispositiu)</translation>
 <translation id="4157741509680155021">DISPOSITIUS A LA CADENA DE SINCRONITZACIÓ</translation>
@@ -271,7 +304,7 @@
 <translation id="2569646144216067185">Nombre de paraules: <ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">Codi de sincronització incorrecte</translation>
 <translation id="8284063834901328650">Codi QR de sincronització incorrecte</translation>
-<translation id="859506441384380749">Aquest codi s'ha generat amb una versió obsoleta de Brave, actualitza primer l'altre dispositiu</translation>
+<translation id="4002014583969312635">Sembla que s'ha creat aquest codi en un aparell amb una versió més antiga de Brave. Actualitzeu l'altre aparell amb la versió més recent de Brave i, a continuació, creeu un codi de sincronització nou.</translation>
 <translation id="3132642509209154999">Aquest codi ha caducat. Genera'n un de nou a l'altre dispositiu i torna-ho a provar.</translation>
 <translation id="2859229680945501779">Aquest codi no és vàlid. Comprova que l'hora i la zona horària s'han establert correctament al teu dispositiu.</translation>
 <translation id="3149880132460839085">Sincronització de Brave</translation>
@@ -317,8 +350,6 @@
 <translation id="8185825081026121627">Guanya Basic Attention Tokens veient anuncis de Recompenses de Brave respectuosos amb la privacitat.</translation>
 <translation id="5321518976657560663">Restableix l'error</translation>
 <translation id="4114170343590425996">Hi ha hagut un error mentre reiniciaves Recompenses de Brave. Reinicia Brave i torna-ho a provar.</translation>
-<translation id="6417420737057016607">Anuncis de Brave</translation>
-<translation id="5611966874859284786">Mostra els anuncis de notificacions quan Brave no estigui en ús</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>Restableix dades de Recompenses de Brave…<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>Esborra dades dels Anuncis de Brave…<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">Afegeix una adreça d'interès</translation>
@@ -339,10 +370,11 @@
 <translation id="2803313416453193357">Obre la carpeta</translation>
 <translation id="8985635554450124959">No s'ha pogut configurar la sincronització</translation>
 <translation id="7173114856073700355">Obre Configuració</translation>
-<translation id="496896260395129787">Aquest compte de sincronització de Brave s'ha suprimit d'un altre dispositiu. Si no volies desactivar la sincronització, <ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/>torna a crear el compte</translation>
+<translation id="674078455841038219">Aquest compte de sincronització de Brave s'ha suprimit d'un altre dispositiu. Si no volies desactivar la sincronització, torna a crear el compte.</translation>
+<translation id="8913415701676265311">Torna a crear</translation>
 <translation id="4094590686212463338">No s'ha pogut unir a aquesta cadena de sincronització. S'ha suprimit la cadena de sincronització.</translation>
 <translation id="4908081302669157000">Números de telèfon, correus electrònics i adreces</translation>
+<translation id="1571419474754278280">Converses de Leo IA</translation>
 <translation id="1056898198331236512">Advertiment</translation>
 <translation id="1426410128494586442">Sí</translation>
 <translation id="7811264919113243207">Amb això es compartiran les teves dades de Brave, incloses les teves contrasenyes, amb el dispositiu que ha generat aquest codi QR.
@@ -366,10 +398,9 @@ Segur que vols continuar?</translation>
 <translation id="1413177583895309156">El VPN de Brave xifra i protegeix tota la teva activitat en línia, fins i tot si aquesta té lloc fora del navegador de Brave.</translation>
 <translation id="3974348661685061050">Prova-ho gratis durant 7 dies</translation>
 <translation id="5789441016350810005">Anuncis de Brave enviats quan el navegador es queda en segon pla</translation>
-<translation id="1486343603936278248">token</translation>
 <translation id="7781069478569868053">Pàgina de pestanya nova</translation>
-<translation id="5927196110206824867">Les imatges de fons patrocinades ajuden a Brave en la seva missió de construir un lloc web independent on els usuaris són la prioritat. I, a diferència de les Big Tech, mesurem el rendiment dels anuncis de manera anònima per garantir la teva privacitat.</translation>
-<translation id="8748471354357836070">Més informació / opcions de renúncia</translation>
+<translation id="1368293912421988271">Patrocinat</translation>
+<translation id="4087245663782762873">Ajuda a donar suport a la missió de Brave de construir una web independent i centrada en l'usuari amb els anuncis patrocinats. Mesurem el rendiment dels anuncis de manera privada, sense identificar-te. <ph name="BEGIN_LINK"/>Més informació/Opcions per desactivar-los<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Imatges de fons</translation>
 <translation id="8522669544471808198">Mostra imatges de fons</translation>
 <translation id="6258554626602400736">Mostrar publicitat a la pàgina de nova pestanya</translation>
@@ -377,6 +408,14 @@ Segur que vols continuar?</translation>
 <translation id="8793108040181436796">Ginys</translation>
 <translation id="8643377320501056697">Mostra llocs destacats</translation>
 <translation id="7275773481201277457">Mostra estadístiques de Brave</translation>
+<translation id="8516804522688861636">Mostra els llocs visitats freqüentment</translation>
+<translation id="4546260624932151782">Mostra els preferits</translation>
+<translation id="5313967007315987356">Afegeix un lloc web</translation>
+<translation id="1773147648972887693">Mostra els visitats freqüentment</translation>
+<translation id="7241895942170201367">Mantén premuda una icona per canviar entre els teus preferits i els llocs que visites amb més freqüència</translation>
+<translation id="7134741506051403308">Amaga el giny</translation>
+<translation id="1247759249260562308">Edita el preferit</translation>
+<translation id="7461924472993315131">Fixa</translation>
 <translation id="7462178177755090262">Pantalla d'inici</translation>
 <translation id="5365434987337264071">Darrera pestanya oberta</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Nova pestanya després d’<ph name="HOURS_ONE"/> hora d’inactivitat} other {Nova pestanya després de <ph name="HOURS_MANY"/> hores d’inactivitat}}</translation>
@@ -397,7 +436,7 @@ Segur que vols continuar?</translation>
 <translation id="7151914815476509258">Bloqueja els rastrejadors i els anuncis (Estàndard)</translation>
 <translation id="7384778069178817075">Permet tots els rastrejadors i anuncis</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>L'opció "Bloquejar totes les cookies" està obsoleta. Si vols saber com activar aquesta opció a la força, visita<ph name="END_LINK_0"/><ph name="BEGIN_LINK_1"/>la nostra pàgina d'ajuda<ph name="END_LINK_1"/></translation>
-<translation id="3763681089644577874">Bloqueja les galetes</translation>
+<translation id="8823559166155093873">Bloqueja les galetes</translation>
 <translation id="614747795780742163">Evita que els llocs web emmagatzemin informació sobre les visites prèvies.</translation>
 <translation id="6883611015375728278">Bloqueja totes les galetes</translation>
 <translation id="6196640612572343990">Bloqueja les galetes de tercers</translation>
@@ -408,7 +447,7 @@ Segur que vols continuar?</translation>
 <translation id="1876882294512858963">Passa sempre al mode Off-The-Record</translation>
 <translation id="554464532999080267">Pregunta-m'ho sempre abans de passar al mode Off-The-Record (opció predeterminada)</translation>
 <translation id="926857659063503456">No passis mai al mode Off-The-Record</translation>
-<translation id="3895527457258986253">Bloqueja l'empremta digital</translation>
+<translation id="6531019308847917584">Bloqueja l'empremta digital</translation>
 <translation id="7854108565842971747">Aquestes són les proteccions predeterminades dels nous llocs web. Si les canvies, no afectarà la configuració existent per lloc.</translation>
 <translation id="218587021686734263">Evita les empremtes digitals mitjançant la configuració de la llengua</translation>
 <translation id="1706099589708266367">Redueix la quantitat que els llocs web poden aprendre sobre tu en funció de la configuració de la llengua del teu navegador.</translation>
@@ -418,22 +457,13 @@ Segur que vols continuar?</translation>
 <translation id="7445306466605902444">Empremta dactilar bloquejada (estrictament, pot trencar llocs)</translation>
 <translation id="5582686930349810484">Empremtes dactilars bloquejades (estàndard)</translation>
 <translation id="769702552748212954">Permet totes les empremtes dactilars</translation>
-<translation id="876424292214881779">S'han bloquejat anuncis i altres coses estranyes</translation>
-<translation id="6849027612978668678">Els llocs sovint inclouen galetes i scripts que intenten identificar-te i identificar el teu dispositiu. Volen esbrinar qui ets i seguir, a partir del web, tot el que fas a cada lloc.\n\nBrave bloqueja aquestes coses de manera que pots navegar sense que et segueixin.</translation>
-<translation id="8553998445606452168">Sobre Escuts de Brave</translation>
-<translation id="8912304686498704084">AMUNT</translation>
-<translation id="4963218453264888510">AVALL</translation>
-<translation id="7474113515179313724">Navegues per aquest lloc sense les proteccions de privacitat de Brave. No funciona correctament amb Escuts?</translation>
 <translation id="4226543734057230801">Xarxes Ethereum</translation>
 <translation id="3504157706952484145">Xarxes Filecoin</translation>
 <translation id="1561541094377237745">Xarxes Solana</translation>
 <translation id="7141438739990875547">Xarxes Bitcoin</translation>
 <translation id="9055546041146396417">Si aquest lloc sembla que estigui trencat, prova de desactivar Escuts.</translation>
 <translation id="7898672232170410330">Bloqueja l'element</translation>
-<translation id="9064628362799094520">Shred les dades del lloc</translation>
-<translation id="8949611615512336262">Shred automàtic: <ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">Dades actuals del lloc shred</translation>
-<translation id="6795622376590884449">Shred automàtic</translation>
+<translation id="7205939464631857223">Esborrar tots els elements bloquejats</translation>
 <translation id="7961015016161918242">Mai</translation>
 <translation id="3200744626782631683">Les dades de navegació mai no s'eliminen automàticament.</translation>
 <translation id="1991004083507807299">Pestanyes del lloc tancades</translation>
@@ -444,23 +474,11 @@ Segur que vols continuar?</translation>
 <translation id="2997451887458851244">Actualitzar Auto Shred i ajustar quines dades s'eliminen</translation>
 <translation id="363903976200491771">Esmicolar automàticament les dades de navegació</translation>
 <translation id="1028873002018537235">Esmicolar l'historial de navegació</translation>
-<translation id="1209739344687072997">Informa d'una pàgina web inexistent</translation>
-<translation id="8510478288840333677">Fes saber als desenvolupadors de Brave que aquesta web no funciona de forma adequada amb Escuts:</translation>
-<translation id="1653405824851871276">Gràcies per ajudar a fer Brave millor per a tothom. Aquest informe només contindrà la informació necessària perquè puguem corregir aquest lloc. <ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">Més informació.</translation>
-<translation id="8740275226259417070">Això és una pàgina d'error. No es pot informar com a lloc trencat.</translation>
 <translation id="721949491455392748">Incloure una captura de pantalla de la pàgina actual</translation>
-<translation id="8459191579769999214">Veure la captura de pantalla</translation>
 <translation id="6476216365964140603">Informació addicional (opcional)</translation>
-<translation id="6145852496180774737">Contacta amb mi a través de: (opcional)</translation>
-<translation id="6367576083705149078">Si introdueixes la teva informació de contacte, aquesta serà emmagatzemada per a futurs informes.</translation>
-<translation id="7616645803364270729">Correu electrònic, Twitter, etc.</translation>
-<translation id="5299848999918506028">Gràcies!</translation>
-<translation id="76550953340008122">Gràcies per fer saber als desenvolupadors de Brave que hi ha un problema amb aquesta web. Farem tot el que puguem per arreglar-lo!</translation>
 <translation id="3037432377946455872">Quin és el principal problema que veus?</translation>
 <translation id="8731661215617360873">Selecciona una opció</translation>
 <translation id="650318023204990401">Controls avançats</translation>
-<translation id="7205939464631857223">Esborrar tots els elements bloquejats</translation>
 <translation id="5370478469168390143">Guarda les dades en línia</translation>
 <translation id="1118508688433541158">Navega més ràpid i bloqueja anuncis amb Brave</translation>
 <translation id="7427391215172269363">Cada dia estalvio dades navegant la web amb Brave.</translation>
@@ -477,7 +495,6 @@ Segur que vols continuar?</translation>
 <translation id="8903462729414407077">Rep actualitzacions setmanals</translation>
 <translation id="7450323860390658083">Informa't sobre quines pàgines web que visites són les més invasives quant a la privacitat.\n\nNomés pots veure aquestes estadístiques de privacitat. El navegador Brave no deixa mai dades personals ni l'historial de navegació al teu dispositiu.</translation>
 <translation id="6170159749517116894">Activa els informes de privacitat</translation>
-<translation id="1669047024429367828">Visibilitat</translation>
 <translation id="5966707198760109579">Setmana</translation>
 <translation id="8987927404178983737">Mes</translation>
 <translation id="4302754476737420523">3 mesos</translation>
@@ -508,19 +525,29 @@ Segur que vols continuar?</translation>
 <translation id="3980704343258720102">Esborra totes les dades de navegació</translation>
 <translation id="8089997572759938512">Restableix a zero els informes de privacitat</translation>
 <translation id="2718046830255553131">Les dades dels informes de privacitat han sigut esborrades.</translation>
-<translation id="8376263745431603066">Activa el "mode nocturn" (experimental)</translation>
+<translation id="3623948252408240879">Mode nocturn</translation>
+<translation id="1257950165130031194">Força el mode fosc per al contingut web</translation>
+<translation id="8710601165725654801">Colors dinàmics</translation>
+<translation id="7865194971711852999">El tema de l'aplicació coincideix amb els colors del fons de pantalla</translation>
 <translation id="1383876407941801731">Cerca</translation>
 <translation id="6165508094623778733">Saber més</translation>
 <translation id="13296465911709339">El text s'ha copiat al porta-retalls.</translation>
 <translation id="2735834606413553397">S'ha copiat l'adreça pública al porta-retalls.</translation>
 <translation id="2977461003134694205">Estadístiques de privacitat</translation>
+<translation id="5596627076506792578">Més opcions</translation>
+<translation id="3679710115586761518">Informe de privacitat</translation>
+<translation id="1339885674700561397">Obre el resum de Brave</translation>
+<translation id="8967142489858814610">Amaga les estadístiques de privacitat</translation>
+<translation id="2600529277811550000">El resum dels teus Escuts ja està a punt</translation>
+<translation id="8429031532928230614">Brave ha estat ocupat bloquejant el que és dolent per a tu! <ph name="BEGIN_LINK"/>Consulta el teu resum<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Política de privacitat</translation>
 <translation id="5705882733397021510">Endarrere</translation>
+<translation id="8450375131309292971">Estira per actualitzar</translation>
+<translation id="880475987868032564">Activa el gest d'estirar per actualitzar. En lliscar cap avall des de la part superior d'una pàgina, aquesta s'actualitzarà.</translation>
 <translation id="7889432931837317731">Obre automàticament quan sigui possible</translation>
 <translation id="1029304566263314007">Mostra les notificacions de progrés de baixada</translation>
 <translation id="2977501775944575564">Descàrrega en paral·lel</translation>
 <translation id="6224180438946945617">Habilitar la descàrrega en paral·lel per accelerar la velocitat de la baixada</translation>
-<translation id="8967385052772844086">Consulta l'informe de privacitat complet</translation>
 <translation id="3479552764303398839">Ara no</translation>
 <translation id="7138272885617540195">Permet que els enllaços d'aplicacions s'obrin en aplicacions fora de Brave</translation>
 <translation id="4954512758656527938">Cartera predeterminada d'Ethereum</translation>
@@ -532,7 +559,6 @@ Segur que vols continuar?</translation>
 <translation id="1822560017823072927">Interfícies públiques i privades predeterminades</translation>
 <translation id="5825943197137337319">Només interfície pública predeterminada</translation>
 <translation id="1689062823386843231">Desactiva UDP que no sigui a través de proxy</translation>
-<translation id="1483493594462132177">Envia</translation>
 <translation id="538450413584738399">Intercanvi</translation>
 <translation id="4556086616242530072">Navegador natiu.\nAutocustòdia.\nI multicadena.</translation>
 <translation id="7909462264772842773">Preneu el control de la criptografia i els NFT. Brave Wallet és compatible amb Ethereum, cadenes EVM, Solana, Filecoin i molts més.</translation>
@@ -608,7 +634,6 @@ Segur que vols continuar?</translation>
 <translation id="569068482611873351">Importa...</translation>
 <translation id="4522570452068850558">Detalls</translation>
 <translation id="3114681061018999547">Protegint</translation>
-<translation id="3784455785234192852">Bloqueig</translation>
 <translation id="4412698727486357573">Centre d'ajuda</translation>
 <translation id="8239147115686034860">Bloqueja la Cartera de Brave de forma automàtica</translation>
 <translation id="414639769490080648">El nombre de minuts que s'esperarà abans que es bloquegi automàticament la cartera de Brave</translation>
@@ -720,6 +745,8 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="1634828734222219955">Total</translation>
 <translation id="7995708795274219641">Quantitat + gas</translation>
 <translation id="2186011161688824046">Quantitat + impost</translation>
+<translation id="1118876217803190221">Balanç insuficient</translation>
+<translation id="275990379543116961">Fons insuficients per a gas</translation>
 <translation id="1950052789869821983">Transacció</translation>
 <translation id="2304783958703511257">Configuració avançada</translation>
 <translation id="4220062530885628403">Nonce</translation>
@@ -728,7 +755,7 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="4979796155378508955">La transacció no es pot propagar a la xarxa si el valor de nonce personalitzat no és seqüencial o té altres errors.</translation>
 <translation id="750843150060816463">Preu del gas (Gwei)</translation>
 <translation id="1426320910664514906">Límit de gas</translation>
-<translation id="6389441740143786465">Desactiva el Sharing Hub</translation>
+<translation id="1784950057929740513">Centre d'ús compartit</translation>
 <translation id="473775607612524610">Actualitza</translation>
 <translation id="479795390141144417">S'ha produït un error en actualitzar el compte.</translation>
 <translation id="8084782383392198011">Nom del compte no pot estar buit.</translation>
@@ -784,13 +811,9 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="2156993118928861787">Adreça no vàlida</translation>
 <translation id="7791543448312431591">Afegeix</translation>
 <translation id="6889920539620318793">Estableix com a actiu</translation>
-<translation id="2653659639078652383">Envia</translation>
 <translation id="4945690646623486292">Selecciona una xarxa</translation>
 <translation id="8006088103295786154">Accés a la Cartera de Brave</translation>
 <translation id="5308380583665731573">Connecta</translation>
-<translation id="8030169304546394654">Sense connexió</translation>
-<translation id="3423275441470187644">Confiança</translation>
-<translation id="2391762656119864333">Revoca</translation>
 <translation id="3432029672560911238">Compte d'usuari</translation>
 <translation id="5753378322046059140">Canvia de compte</translation>
 <translation id="3897092660631435901">Menú</translation>
@@ -804,10 +827,19 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="1060221736464994328">Vols permetre que aquest lloc canviï la xarxa?</translation>
 <translation id="2478788592457735063">Això canviarà la xarxa per una xarxa afegida prèviament.</translation>
 <translation id="8756686998207163764">Canvia la xarxa</translation>
+<translation id="8905793906896555159">Activa els grups de pestanyes</translation>
+<translation id="6735749683447943955">Voleu desactivar els grups de pestanyes?</translation>
+<translation id="4616687974503500682">S'eliminaran tots els grups existents i les pestanyes d'aquests grups quedaran obertes i sense agrupar a la finestra del navegador. Segur que voleu continuar?</translation>
+<translation id="4394049700291259645">Desactiva</translation>
+<translation id="3859027502409073633">Mostra els grups de pestanyes sincronitzats</translation>
+<translation id="7632160823264702523">Barra de grups de pestanyes</translation>
+<translation id="2477807195394450274">Mostra una barra inferior per accedir ràpidament a les pestanyes del grup de pestanyes obert actualment</translation>
+<translation id="8374720587111523381">Obre els enllaços en el grup de pestanyes actual</translation>
 <translation id="5324095733417835490">Obre només els enllaços en el grup de pestanyes actual</translation>
-<translation id="2620277345862119868">Obre automàticament tots els enllaços del grup de pestanyes actual</translation>
+<translation id="1227658541937938697">Obre automàticament tots els enllaços del grup de pestanyes actual</translation>
 <translation id="5242300593039211344">Bloqueja la cartera</translation>
 <translation id="1108298724135935307">Webs connectats</translation>
+<translation id="8428213095426709021">Configuració</translation>
 <translation id="4255623233927788178">Veure a l'explorador de blocs</translation>
 <translation id="8274201358637112807">Aquesta pàgina vol interactuar amb la Cartera de Brave</translation>
 <translation id="3355936511340229503">Error de connexió</translation>
@@ -825,9 +857,6 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="4305817255990598646">Canvia</translation>
 <translation id="4804818685124855865">Desconnecta</translation>
 <translation id="8009571545960303544">Es necessita la teva firma</translation>
-<translation id="3484981968509595506">Una DApp està sol·licitant la teva clau pública de xifratge</translation>
-<translation id="2300240008330189182"><ph name="URL"/> sol·licita la clau de xifratge pública de la teva cartera. Si accedeixes a proporcionar aquesta clau, el lloc podrà compondre missatges xifrats per a tu.</translation>
-<translation id="3340247553212049934">Proporciona</translation>
 <translation id="1982257600591932657">Nom de la xarxa</translation>
 <translation id="5052727830821470769">URL de la xarxa</translation>
 <translation id="4822132585477111396">Identificador de cadena</translation>
@@ -835,9 +864,6 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="7982789257301363584">Xarxa</translation>
 <translation id="6936860995365507185">Això permetrà utilitzar aquesta xarxa dins de la cartera de Brave. <ph name="CLICK_START"/>Més informació<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Vols permetre que aquest lloc afegeixi una xarxa?</translation>
-<translation id="4857321293515555666">Aquesta DApp voldria llegir aquest missatge per a completar la seva acció</translation>
-<translation id="714506544401754321">Desencripta el missatge</translation>
-<translation id="5039804452771397117">Permet</translation>
 <translation id="3378339846292573874">Afegeix un token suggerit</translation>
 <translation id="2322227405137827074">Vols importar aquest token?</translation>
 <translation id="1324417023773393937">Navegador de Brave</translation>
@@ -849,7 +875,6 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="6458565248779152483">Desactiva la VPN de Brave</translation>
 <translation id="9080536793704001825">Posa en pausa durant 15 minuts</translation>
 <translation id="803706420145725977">Posa en pausa durant 1 hora</translation>
-<translation id="4394049700291259645">Desactiva</translation>
 <translation id="7733890291091968191">Mostra les notificacions de Web3</translation>
 <translation id="1371627247679035769">\n\n\n\n#### Brave no et fa el seguiment ni sap com utilitzes la nostra aplicació, així que no sabem com has configurat la VPN. Comparteix informació sobre el problema que experimentes i farem tot el possible per resoldre'l tan aviat com puguem. ####\n\n</translation>
 <translation id="3367162038532116157">\n\nNom de l'amfitrió VPN\n <ph name="VALUE"/></translation>
@@ -912,6 +937,7 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="616021855350068202">Inicialitza mint</translation>
 <translation id="4377316227435786423">Inicialitza el compte</translation>
 <translation id="7474306790151660826">Inicialitza la signatura múltiple</translation>
+<translation id="2391762656119864333">Revoca</translation>
 <translation id="363258595406850968">Estableix l'autoritat</translation>
 <translation id="2091563464450586155">Mint a</translation>
 <translation id="1252941298291625577">Cremar</translation>
@@ -944,7 +970,7 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="7751715172931488388">Afegeix un giny</translation>
 <translation id="7285167584112910782">Cerca d'acció ràpida de Brave</translation>
 <translation id="2326703104633309781">Utilitza el Traductor de Brave</translation>
-<translation id="5802752138057422257">S'han detectat caràcters NON-ASCII!</translation>
+<translation id="6980520267116175375">S'han detectat caràcters inesperats</translation>
 <translation id="442709594176931966">Vegis el missatge original</translation>
 <translation id="2239252396088484499">Mostra el missatge en la codificació ASCII</translation>
 <translation id="4530494379350999373">Origen</translation>
@@ -962,6 +988,7 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="6365389672683343144">La teva subscripció de VPN de Brave pot protegir fins a 5 dispositius, a través d'Android, iOS i escriptori. Vincula la teva subscripció de Google Play al teu compte de Brave.</translation>
 <translation id="6610899852831463073">No es pot activar la navegació segura</translation>
 <translation id="7954263306665462056">La navegació segura s'ha desactivat al teu dispositiu. Per activar-la, assegura't que els serveis de Google Play estiguin instal·lats i actualitzats.</translation>
+<translation id="6417420737057016607">Anuncis de Brave</translation>
 <translation id="7748944510530490017">Xarxes principals</translation>
 <translation id="2781668117338732220">Xarxes secundàries</translation>
 <translation id="282560918037172384">Xarxes de proves</translation>
@@ -988,6 +1015,13 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="7530313002494358590">Habilitar o inhabilitar una funció de Brave requereix que reinicieu el navegador per aplicar els canvis. Feu clic a <ph name="BEGIN_BOLD"/>Reinicia ara<ph name="END_BOLD"/> una vegada que Brave Origin hagi acabat d'actualitzar-se.</translation>
 <translation id="1028940738207645746">Esteu segur que voleu reiniciar tota la configuració als valors per defecte?</translation>
 <translation id="5939518447894949180">Restableix</translation>
+<translation id="3222790865318305905">S'ha assolit el límit d'activacions</translation>
+<translation id="3787857711016546034">Per evitar fraus, les activacions d'Origin tenen un límit. Però sempre podeu sol·licitar més activacions per utilitzar la vostra llicència d'Origin en més aparells. Només cal fer clic a l'opció Sol·licita més activacions, o <ph name="CONTACT_SUPPORT"/> per obtenir ajuda.</translation>
+<translation id="6760819753412779585">contacta amb l'equip de suport</translation>
+<translation id="571697836019670200">Sol·licita més activacions</translation>
+<translation id="9019545131475425538">Processant…</translation>
+<translation id="7242700630179071243">A punt per activar</translation>
+<translation id="5463918917265356202">Brave Origin ja està actiu en aquest aparell. Per començar a utilitzar la funció, cal que reinicieu el navegador. Voleu reiniciar-lo ara?</translation>
 <translation id="8554205386170195281">Compra</translation>
 <translation id="8613144770663526433">Inicia la sessió amb la cartera de Brave</translation>
 <translation id="3696514931437952995">Estàs iniciant la sessió a <ph name="ORIGIN"/>. La cartera de Brave compartirà l'adreça de la teva cartera amb <ph name="ORIGIN"/>.</translation>
@@ -1084,7 +1118,7 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="6393423486818299209">Utilitza el proveïdor de serveis actual o Wikimedia DNS</translation>
 <translation id="3401384982562827787">Utilitza el proveïdor de serveis actual o Cloudfare</translation>
 <translation id="8812367543786936496">Si el vostre proveïdor de serveis actual no és segur, Brave utilitza un proveïdor de DNS alternatiu segur</translation>
-<translation id="1381108437654541567">Habilita múltiples finestres</translation>
+<translation id="750538469281113679">Múltiples finestres</translation>
 <translation id="6167344249617630304">Obre fins a 5 finestres alhora i mou les pestanyes d'una finestra a una altra</translation>
 <translation id="1063948063403254568">S'han detectat múltiples finestres</translation>
 <translation id="4661882208707630158">Mou pestanyes a una altra finestra de Brave o tanca les altres finestres de Brave abans d'inhabilitar la característica de finestres múltiples.</translation>
@@ -1105,12 +1139,18 @@ Si no acceptes la sol·licitud, la VPN no es tornarà a connectar i la teva conn
 <translation id="1336494649091412226">Segur que vols sortir de Brave?</translation>
 <translation id="6061635824229591714">Dades del lloc shred?</translation>
 <translation id="1265051174491933207">El shred suprimirà les dades del lloc i tancarà totes les pestanyes de "<ph name="SITE_NAME"/>". Això no es pot desfer.</translation>
-<translation id="5528772406060281700">Dades del lloc shred</translation>
+<translation id="6723018374385654082">Les extensions no estan disponibles a les pàgines internes</translation>
+<translation id="7139930474949607640">Extensions instal·lades</translation>
+<translation id="5734827796031203983">Configuració de les extensions</translation>
+<translation id="4477067049793511066">Configuració de l'extensió</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> no es pot executar en aquesta pàgina</translation>
+<translation id="2695943520968279338">Descobreix extensions</translation>
+<translation id="5600670687554041027">La compatibilitat amb les extensions encara és experimental. Algunes extensions no estan pensades per a mòbils, així que potser no funcionen com s'espera.</translation>
+<translation id="8429928917752180743">Més opcions per a <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Fixada</translation>
 <translation id="4426990318287827331">Dades del shred</translation>
 <translation id="7942415993090181327">Historial de xat</translation>
 <translation id="6859935199732075666">Mostra els errors de Safe Browsing</translation>
-<translation id="2735247450315842119">Permetre les captures de pantalla a les pestanyes d'incògnit</translation>
-<translation id="8420414929552321089">Si s'activa aquesta opció, les pestanyes d'incògnit també seran visibles quan hi hagi diverses aplicacions obertes.</translation>
 <translation id="7956713633345437162">Adreces d'interès mòbils</translation>
 <translation id="7984508421152399880">Comprar ara</translation>
 <translation id="6261139507111008244">Dona suport a la nostra missió i al nostre treball de codi obert</translation>

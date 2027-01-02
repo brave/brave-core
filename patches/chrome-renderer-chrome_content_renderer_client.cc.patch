@@ -1,8 +1,27 @@
 diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
-index e177eded759db56089c655d8364e0bc660e785d2..28f7f3b733b81015b951c2306cebcdae37178941 100644
+index 47833d707e822dc4f0f13dbbc77cc4a93f9458f7..f74cbff1871b65167e3e2896d5f24ecc653a5a19 100644
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
-@@ -618,7 +618,7 @@ void ChromeContentRendererClient::RenderFrameCreated(
+@@ -30,6 +30,7 @@
+ #include "base/threading/thread_restrictions.h"
+ #include "base/time/time.h"
+ #include "base/values.h"
++#include "brave/components/content_settings/renderer/brave_content_settings_agent_impl.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "chrome/common/buildflags.h"
+@@ -428,7 +429,9 @@ ChromeContentRendererClient::ChromeContentRendererClient(
+ #endif
+ }
+ 
+-ChromeContentRendererClient::~ChromeContentRendererClient() = default;
++ChromeContentRendererClient::~ChromeContentRendererClient() {
++  chrome_observer_.release();
++}
+ 
+ void ChromeContentRendererClient::RenderThreadStarted() {
+   RenderThread* thread = RenderThread::Get();
+@@ -690,7 +693,7 @@ void ChromeContentRendererClient::RenderFrameCreated(
        extensions::ExtensionsRendererClient::Get()->dispatcher());
  #endif
    content_settings::ContentSettingsAgentImpl* content_settings =
@@ -11,3 +30,12 @@ index e177eded759db56089c655d8364e0bc660e785d2..28f7f3b733b81015b951c2306cebcdae
            render_frame, std::move(content_settings_delegate));
    if (chrome_observer_.get()) {
      if (chrome_observer_->content_settings_manager()) {
+@@ -770,7 +773,7 @@ void ChromeContentRendererClient::RenderFrameCreated(
+   if (web_distiller::ShouldStartDistillabilityService()) {
+     // Create DistillabilityAgent to send distillability updates to
+     // DistillabilityDriver in the browser process.
+-    new web_distiller::DistillabilityAgent(render_frame, DCHECK_IS_ON());
++    new web_distiller::DistillabilityAgent(render_frame, false);
+   }
+ 
+   blink::AssociatedInterfaceRegistry* associated_interfaces =

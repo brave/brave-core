@@ -42,6 +42,7 @@ import java.util.ArrayList;
 
 @DisableFeatures({
     BraveFeatureList.BRAVE_SHRED,
+    BraveFeatureList.BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT,
 })
 
 /** Unit tests for {@link CustomizeBraveMenu}. */
@@ -154,6 +155,27 @@ public class CustomizeBraveMenuTest {
 
         // Both items should remain.
         assertEquals(2, mModelList.size());
+    }
+
+    @Test
+    public void testApplyCustomization_PreservesSiteControlsItem() {
+        PropertyModel siteControlsItem =
+                new PropertyModel.Builder(AppMenuItemProperties.ALL_KEYS)
+                        .with(AppMenuItemProperties.MENU_ITEM_ID, R.id.info_menu_id)
+                        .with(AppMenuItemProperties.TITLE, "Site controls")
+                        .build();
+        mModelList.add(
+                new MVCListAdapter.ListItem(
+                        AppMenuHandler.AppMenuItemType.STANDARD, siteControlsItem));
+
+        // Site controls is not offered as a customizable item, so a hidden preference can only
+        // come from a stale or hand-edited value; it must not drop the item.
+        ChromeSharedPreferences.getInstance()
+                .writeBoolean(getMenuItemPrefKey(R.id.info_menu_id), false);
+
+        CustomizeBraveMenu.applyCustomization(mResources, mModelList);
+
+        assertEquals(1, mModelList.size());
     }
 
     @Test
@@ -371,19 +393,19 @@ public class CustomizeBraveMenuTest {
     public void testGetDrawableResFromMenuItemId_ValidIds() {
         // Test common menu items.
         assertEquals(
-                R.drawable.ic_window_tab_new,
+                R.drawable.ic_add_box_rounded_corner,
                 CustomizeBraveMenu.getDrawableResFromMenuItemId(R.id.new_tab_menu_id));
         assertEquals(
-                R.drawable.brave_menu_new_private_tab,
+                R.drawable.ic_incognito,
                 CustomizeBraveMenu.getDrawableResFromMenuItemId(R.id.new_incognito_tab_menu_id));
         assertEquals(
-                R.drawable.brave_menu_downloads,
+                R.drawable.ic_download,
                 CustomizeBraveMenu.getDrawableResFromMenuItemId(R.id.downloads_menu_id));
         assertEquals(
-                R.drawable.brave_menu_bookmarks,
+                R.drawable.ic_product_bookmarks,
                 CustomizeBraveMenu.getDrawableResFromMenuItemId(R.id.all_bookmarks_menu_id));
         assertEquals(
-                R.drawable.brave_menu_history,
+                R.drawable.ic_history,
                 CustomizeBraveMenu.getDrawableResFromMenuItemId(R.id.open_history_menu_id));
         assertEquals(
                 R.drawable.ic_product_brave_wallet,
@@ -391,6 +413,9 @@ public class CustomizeBraveMenuTest {
         assertEquals(
                 R.drawable.ic_product_brave_leo,
                 CustomizeBraveMenu.getDrawableResFromMenuItemId(R.id.brave_leo_id));
+        assertEquals(
+                R.drawable.ic_location_on,
+                CustomizeBraveMenu.getDrawableResFromMenuItemId(R.id.request_vpn_location_id));
     }
 
     @SuppressLint("ResourceType")

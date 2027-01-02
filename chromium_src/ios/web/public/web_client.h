@@ -18,14 +18,18 @@ class WebState;
 
 // Add methods to override in BraveWebClient.
 //
-// `ShouldBlockJavaScript`, `GetUserAgentForRequest`, and
-// `ShouldBlockUniversalLinks` will be called from BraveCRWWKNavigationHandler
+// `ShouldBlockJavaScript`, `GetUserAgentForRequest`,
+// `ShouldBlockUniversalLinks`, `IsGlobalPrivacyControlEnabled` and
+// `GetAlternateRequest` will be called from BraveCRWWKNavigationHandler
 // to allow us to implement a Brave specific features during web navigation
 //
 // `DidResetConfiguration` will be called from
 // `BraveWKWebViewConfigurationProvider` to allow us to do some post-reset setup
 // for Brave-specific configuration updates. This additional method will be
 // removed in the future
+//
+// `UseProfileWebViewConfigurationEnabled` returns whether or not web views
+// should use the profile's WKWebViewConfiguration
 #define IsBrowserLockdownModeEnabled                                           \
   ShouldBlockJavaScript(web::WebState* web_state, NSURLRequest* request);      \
   virtual NSString* GetUserAgentForRequest(web::WebState* web_state,           \
@@ -33,8 +37,13 @@ class WebState;
                                            NSURLRequest* request);             \
   virtual bool ShouldBlockUniversalLinks(web::WebState* web_state,             \
                                          NSURLRequest* request);               \
+  virtual bool IsGlobalPrivacyControlEnabled(                                  \
+      web::BrowserState* browser_state);                                       \
+  virtual NSURLRequest* GetAlternateRequest(web::WebState* web_state,          \
+                                            NSURLRequest* request);            \
   virtual void DidResetConfiguration(web::BrowserState* browser_state,         \
                                      WKWebViewConfiguration* configuration);   \
+  virtual bool UseProfileWebViewConfigurationEnabled();                        \
   virtual bool IsBrowserLockdownModeEnabled
 #include <ios/web/public/web_client.h>  // IWYU pragma: export
 #undef IsBrowserLockdownModeEnabled

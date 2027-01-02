@@ -1,26 +1,23 @@
-/* Title for Ask Brave shortcut. Brave is the company name and should not be translated */
-"widgets.askBrave" = "Kysy Bravelta";
+/* Description for the Ask Brave widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.askBraveWidgetDescription" = "Kysy Bravelta kysymys.";
 
-/* Title for bookmarks menu item */
-"widgets.BookmarksMenuItem" = "Kirjanmerkkipalkki";
-
-/* The name of the feature */
-"widgets.braveLeo" = "Leo-tekoäly";
+/* Title for the Ask Brave widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.askBraveWidgetTitle" = "Kysy Bravelta";
 
 /* The name of the feature */
 "widgets.braveNews" = "Brave-uutiset";
 
-/* Title for downloads menu item */
-"widgets.DownloadsMenuItem" = "Lataukset";
+/* Title for the Brave Search control. Brave is the company name and should not be translated */
+"widgets.braveSearch" = "Brave-haku";
+
+/* Description for the Brave Search widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.braveSearchWidgetDescription" = "Hae verkosta Bravella.";
+
+/* Title for the Brave Search widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.braveSearchWidgetTitle" = "Brave-haku";
 
 /* Description for favorites widget on 'add widget' screen. */
 "widgets.favoritesWidgetDescription" = "Pääset nopeasti suosikkisivustoihisi.";
-
-/* Title for favorites widget on 'add widget' screen. */
-"widgets.favoritesWidgetTitle" = "Suosikit";
-
-/* Title for history menu item */
-"widgets.HistoryMenuItem" = "Historia";
 
 /* Displayed on a news widget that has failed to load */
 "widgets.newsClusteringErrorLabel" = "Yritä myöhemmin uudelleen";
@@ -34,14 +31,14 @@
 /* Title for Brave News widgets that display the top news */
 "widgets.newsClusteringWidgetTitle" = "Tärkeimmät uutiset";
 
+/* Displayed on a news widget wont load due to admin policies */
+"widgets.newsUnavailableByPolicy" = "Brave-uutiset eivät ole käytössä";
+
+/* Displayed on a news widget wont load due to admin policies */
+"widgets.newsUnavailableByPolicyDescription" = "Poistettu käytöstä organisaatiosi käytännön mukaisesti";
+
 /* This shows when you add a widget but have no favorites added in your app */
 "widgets.noFavoritesFound" = "Avaa Brave, niin näet suosikkisi täällä";
-
-/* QR Code section title */
-"widgets.QRCode" = "Viivakoodi";
-
-/* Description for the search option on the 'shortcuts' widget. */
-"widgets.searchShortcutTitle" = "Haku";
 
 /* Description for Brave Shields widget on 'add widget' screen. */
 "widgets.shieldStatsDescription" = "Yhteenveto siitä, kuinka Brave säästää aikaasi ja suojaa sinua verkossa.";
@@ -58,15 +55,6 @@
 /* Button to the browser and enter URL or make a search query there. */
 "widgets.shortcutsEnterURLButton" = "Kirjoita hakusanoja tai URL-osoite";
 
-/* Button to open new browser tab. */
-"widgets.shortcutsNewTabButton" = "Uusi välilehti";
-
-/* Button to open video playlist window. */
-"widgets.shortcutsPlaylistButton" = "Soittolista";
-
-/* Button to open new private browser tab. */
-"widgets.shortcutsPrivateTabButton" = "Yksityinen välilehti";
-
 /* Description for shortcuts widget on 'add widget' screen. */
 "widgets.shortcutsWidgetDescription" = "Nopea pääsy verkkohakuihin tai verkkosivujen avaamiseen Bravessa.";
 
@@ -78,7 +66,4 @@
 
 /* Title for Brave Shields single stat widget on 'add widget' screen. */
 "widgets.singleStatTitle" = "Tietosuojatilasto";
-
-/* Description for the Brave Wallet option on the 'shortcuts' widget. */
-"widgets.walletShortcutTitle" = "Brave-lompakko";
 

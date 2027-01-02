@@ -68,6 +68,9 @@
   <message name="IDS_EXTENSIONS_VIEW_INCOGNITO" desc="Text that signifies that the extension view is in a Private process.">
     (Private)
   </message>
+  <message name="IDS_EXTENSIONS_VIEW_ISOLATED_MODE" desc="Text that signifies that the extension view is in an Isolated mode process.">
+    (Isolated mode)
+  </message>
   <message name="IDS_EXTENSIONS_DEVELOPER_MODE" desc="The text displayed next to the checkbox to toggle developer mode in the extensions page.">
     Developer mode
   </message>
@@ -160,6 +163,9 @@
   </message>
   <message name="IDS_EXTENSIONS_HOST_PERMISSIONS_SUB_HEADING" desc="The heading above the details of which websites an extension is allowed to run on, for the new site access settings.">
     You can always click the extension to use it on any site
+  </message>
+  <message name="IDS_EXTENSIONS_HOST_PERMISSIONS_OVERRIDE_WARNING" desc="Warning text shown in the extension details page informing that site access settings can be overridden.">
+    Note: These site access settings may be overridden by enterprise policies or powerful APIs.
   </message>
   <message name="IDS_EXTENSIONS_HOST_ACCESS_ON_CLICK" desc="The text for the option to only allow an extension to read and change data when the user clicks on the extension.">
     On click
@@ -257,6 +263,9 @@
   <message name="IDS_EXTENSIONS_ITEM_ALLOW_INCOGNITO" desc="The text next to the checkbox to enable an extension in Private mode.">
     Allow in Private
   </message>
+  <message name="IDS_EXTENSIONS_ITEM_ALLOW_ISOLATED_MODE" desc="The text next to the checkbox to enable an extension in Isolated mode.">
+    Allow in Isolated mode
+  </message>
   <message name="IDS_EXTENSIONS_ITEM_ALLOW_USER_SCRIPTS" desc="The text next to the checkbox to enable an extension to run user scripts.">
     Allow User Scripts
   </message>
@@ -274,6 +283,15 @@
   </message>
   <message name="IDS_EXTENSIONS_ITEM_DETAILS" desc="The text on the button to show more details for a given extension.">
     Details
+  </message>
+  <message name="IDS_EXTENSIONS_ITEM_RATE_IT" desc="The text on the link allowing the user to rate an extension on the Web Store.">
+    Rate it
+  </message>
+  <message name="IDS_EXTENSIONS_ITEM_DISABLED_BY_EXTENSION" desc="The text to indicate that an extension was disabled by another, known extension.">
+    Extension disabled by <ph name="EXTENSION_NAME">$1<ex>AdBlock</ex></ph>
+  </message>
+  <message name="IDS_EXTENSIONS_ITEM_DISABLED_BY_EXTENSION_GENERIC" desc="The text to indicate that an extension was disabled by another extension, but that specific extension is not known.">
+    Extension disabled by another extension
   </message>
   <message name="IDS_EXTENSIONS_DETAILS_BACK_BUTTON_ARIA_LABEL" desc="Text read by screen readers when focusing on the back button on details page. If the back button is activated, it will navigate to the previous page. This text will only be announced by screen readers and will not be visible in the UI." is_accessibility_with_no_ui="true">
     <ph name="SUBPAGE_TITLE">$1<ex>Google Docs</ex></ph> details page back button
@@ -512,6 +530,12 @@
   <message name="IDS_EXTENSIONS_SHORTCUT_SCOPE_GLOBAL" desc="The label to indicate that a shortcut will be triggerable globally (including outside of the Brave application).">
     Global
   </message>
+  <message name="IDS_EXTENSIONS_SHORTCUT_INPUT_LABEL" desc="The visual text label above the shortcut input field.">
+    Type a shortcut
+  </message>
+  <message name="IDS_EXTENSIONS_SHORTCUT_SCOPE" desc="The visual text label above the shortcut scope dropdown.">
+    Scope
+  </message>
   <message name="IDS_EXTENSIONS_APPS_TITLE" desc="The text displayed in the sidebar to go to the apps section of the page.">
     Brave Apps
   </message>
@@ -536,7 +560,10 @@
   <message name="IDS_EXTENSIONS_SIDEBAR_DISCOVER_MORE" desc="The text displayed in the sidebar of the chrome://extensions page to open the Web Store to get more extensions.">
     Discover more extensions and themes on the <ph name="BEGIN_LINK">&lt;a target="_blank" href="$1"&gt;</ph>Web Store<ph name="END_LINK">&lt;/a&gt; <ex>&lt;/a&gt;</ex> </ph>
   </message>
-  <message name="IDS_EXTENSIONS_WHATS_NEW_SIDEBAR_PROMO" desc="The text displayed in the sidebar of the chrome://extensions page to promote the extension documenation, for when the user is in developer mode.">
+  <message name="IDS_EXTENSIONS_MODERN_WEB_GUIDANCE_PROMO" desc="The promotional text displayed in the sidebar of the chrome://extensions page when Developer Mode is enabled. It encourages developers to download the Brave Extensions and Web Store skill for their AI coding agents to get latest API updates and best practices.">
+    Using AI coding agents to build extensions? Install the <ph name="BEGIN_LINK">&lt;a target="_blank" href="$1"&gt;</ph><ph name="CHROME_EXTENSIONS">Brave Extensions<ex>Brave Extensions</ex></ph> and <ph name="WEB_STORE_SKILL">Web Store skill<ex>Web Store skill</ex></ph><ph name="END_LINK">&lt;/a&gt;</ph> to teach your coding agent the latest API updates and best practices.
+  </message>
+  <message name="IDS_EXTENSIONS_WHATS_NEW_PROMO" desc="The promotional text displayed in the sidebar of the chrome://extensions page when Developer Mode is enabled. It encourages developers to read about recent changes in the Brave Extensions developer documentation.">
     Developing extensions? Stay up to date on <ph name="BEGIN_LINK">&lt;a target="_blank" href="$1"&gt;</ph>What's New<ph name="END_LINK">&lt;/a&gt;</ph> with Google Extension developer documentation.
   </message>
   <message name="IDS_EXTENSIONS_SIDEBAR_KEYBOARD_SHORTCUTS" desc="The text for the link to manage keyboard shortcuts for extensions.">
@@ -568,6 +595,9 @@
   </message>
   <message name="IDS_EXTENSIONS_SECTION_HEADER" desc="The label for the extensions section in chrome://extensions.">
     All Extensions
+  </message>
+  <message name="IDS_EXTENSIONS_PIN_NEW_EXTENSIONS" desc="The label for the toggle to pin new extensions in chrome://extensions.">
+    Pin new extensions to Toolbar
   </message>
   <!-- Extension Safety Check Review Panel strings -->
   <message name="IDS_EXTENSIONS_SAFETY_HUB_HEADER" desc="Name of a section in chrome://extensions that gives users an overview over their safety status and where users can take action to improve their safety.">
@@ -672,14 +702,6 @@
   <message name="IDS_EXTENSIONS_CANT_INSTALL_MV2_EXTENSION" desc="The text shown to a user when they try to install an extension that is no longer supported by the browser.">
     Cannot install extension because it uses an unsupported manifest version.
   </message>
-<if expr="is_chromeos">
-  <message name="IDS_EXTENSIONS_WFH_PERMISSION_HANDLER_FILES" desc="Label showing file names in singular or plural form.">
-    {FILE_COUNT, plural,
-      =1 {Open and edit <ph name="FILE1">{FILE1}<ex>1.txt</ex></ph> in this extension}
-      other {Open and edit <ph name="FILE1">{FILE1}<ex>1.txt</ex></ph>, ... in this app}
-    }
-  </message>
-</if>
 
 <if expr="is_chromeos">
   <!-- Extensions Kiosk apps -->

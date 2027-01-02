@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">ລາຍຊື່ອ່ານ</translation>
 <translation id="4590997608186539865">Playlist</translation>
 <translation id="8027460023387054992">Chat Summarizer</translation>
-<translation id="8730621377337864115">ພ້ອມ</translation>
-<translation id="730042046912793465">ນີ່ແມ່ນ</translation>
-<translation id="2055363275850890030">ໜ້າສ່ວນຕົວ</translation>
-<translation id="9133213713928851646">Brave ບໍ່ຈົດຈຳຂໍ້ມູນທີ່ທ່ານໄດ້ໃນຫ້ອງສ່ວນຕົວ. Sites you visit won'камວາຫວ່າທ່ານປິດໃຫ້ຂໍມູນ new content</translation>
-<translation id="5280085559200511517">Brave ຈະບໍ່ຈື່ຈຳສິ່ງທີ່ທ່ານເຮັດໃນໜ້າສ່ວນຕົວ. ເວັບໄຊສ໌ທີ່ທ່ານເຂົ້າເບິ່ງຈະບໍ່ປາກົດໃນປະຫວັດການເຂົ້າເບິ່ງຂອງທ່ານ. ຄຸກກີ້, ຂໍ້ມູນແບບ ແລະ ຂໍ້ມູນເວັບໄຊສ໌ຈະຫາຍໄປ ເມື່ອທ່ານປິດໜ້າສ່ວນຕົວທີ່ເປີດຢູ່ທັງໝົດ. ກະລຸນາຮັບຊາບວ່າກິດຈະກຳຂອງທ່ານອາດຈະຍັງຄົງປາກົດໃຫ້ຜູ້ໃຫ້ບໍລິການທາງດ້ານອິນເຕີເນັດ, ຜູ້ສັງເກດການເຄືອຂ່າຍແບບພາສຊິບ ຫຼື ເຈົ້າຂອງ ຂອງທຸລະກິດຂອງທ່ານເຫັນ (ຖ້າຫາກທ່ານໃຊ້ເຄື່ອງ ຫຼື ເຄືອຂ່າຍບ່ອນເຮັດວຽກ).</translation>
-<translation id="2517912602053665378">ເພື່ອຄວາມເປັນສ່ວນຕົວເພີ່ມຂື້ນ, ໃຫ້ເປີດໜ້າສ່ວນຕົວດ້ວຍ Tor.</translation>
-<translation id="8759753423332885148">ຮຽນຮູ້ເພີ່ມເຕີມ.</translation>
-<translation id="8611976753572844841">ຫ້ອງພັບສ່ວນຕົວກັບການເຊື່ອມຕໍາແລ້ວ</translation>
-<translation id="1645589858096839236">Brave ແມ່ນບໍ່ໄດ້ເຂົ້າເກັບຖວາມຈຳຈາກຫ້ອງວຫ້ອງຄາວອາມາເປັນอາຫານເຊື່ອມຕຳມືສັດເລິນຕິກຊັ້ນຢຶນຂາ. However, if your personal safety depends on remaining anonymous, use the Tor Browser instead.</translation>
-<translation id="7919374705736538787">ການຄົ້ນຟາຍສ່ວນຕົວກັບ</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">ດ້ວຍເຄື່ອງຄົນຟາຍສອກ, Brave ຈະໃຊ້ DuckDuckGo ສໍາລັບການຄົ້ນຫາໃນປະກອບຫ້ອງສ່ວນຕົວ. DuckDuckGo ບໍ່ໄດ້ຕິດຕາມປະຕິບັດຮອງຊອກຂໍ້ມູນ, ລັອກຄລິບເຜີຍ</translation>
-<translation id="1925197199485958903">ໃນຫ້ອງພັບສ່ວນຕົວກັບ Tor, DuckDuckGo ແມ່ນປົກກະຕິລດໃຊ້ໃນເາ້ນການຄົ້ນຟາຍສ່ວນຕົວ. Some of the other popular search engines are harder to use with Tor. DuckDuckGo doesn’t track your search history; with Tor, they don’t even know your IP address.</translation>
-<translation id="4371533307685765155">Search with DuckDuckGo</translation>
-<translation id="548478195417408221">Make Private Windows more private</translation>
-<translation id="3294503279952534143">This Private Window is more private</translation>
-<translation id="6126226144537295436">with Tor connectivity</translation>
-<translation id="8541421872680304667">Tor ເຊື່ອມຖານຂອງຊິມຄົນທາງຂອງເວບເຟັຟຕາມຫອຍ 2 ສູງ 2 3າງກ</translation>
-<translation id="8897548669448660973">ການໃຊ້ງານຫ້ອງພັບສ່ວນຕົວເປີ່ນປຽບທຽບບໍ່ມີຄໍາຄາຊອດງານຂອງຫ້ອງຄາບ</translation>
-<translation id="6975708438781948564">Learn more about Tor in Brave</translation>
-<translation id="4712050378540986986">Tor Status</translation>
-<translation id="1939334281379458295">Tor connected successfully</translation>
+<translation id="1493864413507930903">ສ້າງການເຊື່ອມຕໍ່ Tor ສຳເລັດແລ້ວ</translation>
 <translation id="8030169304546394654">ຕັດການເຊື່ອມຕໍ່ສຳເລັດ</translation>
 <translation id="2701204441419443612">Still connecting...</translation>
 <translation id="8813986611396294203">There's some slowness in the Tor network</translation>
 <translation id="2795840524629682765">Tor connection failed</translation>
-<translation id="9102894004288640876">Tor ກໍາລັງເຊື່ອມຕໍ່... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">ມີບັນຫາໃນການເຊື່ອມຕໍ່ບໍ? ລອງ <ph name="BEGIN_LINK"/>ປິດ<ph name="END_LINK"/> ໜ້າຕ່າງສ່ວນຕົວທີ່ມີ Tor ແລະເປີດຄືນໃໝ່ໃນການຕັ້ງຄ່າ.</translation>
+<translation id="5156472750652749040">ກຳລັງເລີ່ມຕົ້ນບໍລິການ Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">ເປີດ <ph name="BEGIN_LINK"/>Brave Settings<ph name="END_LINK"/>, ປິດການໃຊ້ແທບສ່ວນຕົວກັບ Tor ແລ້ວເປີດໃໝ່.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>ຍັງມີບັນຫາບໍ? <ph name="END_BOLD"/> ລອງນຳໃຊ້ <ph name="BEGIN_BRIDGES_LINK"/>bridges<ph name="END_BRIDGES_LINK"/> ຫຼື <ph name="BEGIN_SUPPORT_LINK"/>ຕິດຕໍ່ການສະຫນອງສະໜອງ<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">ຕິດຕໍ່ການສະໜອງ.</translation>
+<translation id="408336132633586393">ໜ້າສ່ວນຕົວ</translation>
+<translation id="3536812033901548623">ໜ້າຕ່າງ Tor</translation>
+<translation id="4005777494997050678">ເຊື່ອງຂໍ້ມູນ</translation>
+<translation id="6907033119777296762">ສະແດງຂໍ້ມູນ</translation>
+<translation id="944340256927461196">ບໍ່ຖິ້ມຂໍ້ມູນໃດໆໄວ້ໃນອຸປະກອນຂອງທ່ານ</translation>
+<translation id="2063044449012253966">ເວັບໄຊທ໌ທີ່ທ່ານເຂົ້າເບິ່ງໃນໂໝດສ່ວນຕົວຈະບໍ່ປະກົດໃນປະຫວັດ. ຄຸກກີ້, ຂໍ້ມູນແບບຟອມ ແລະ ຂໍ້ມູນເວັບໄຊທ໌ຈະຖືກລົບໂດຍອັດຕະໂນມັດເມື່ອປິດໜ້າຕ່າງສ່ວນຕົວທັງໝົດ.</translation>
+<translation id="7395764193745523646">ຄວາມເປັນສ່ວນຕົວໃນການທ່ອງເວັບ</translation>
+<translation id="8435098045013317895">ກະລຸນາຮັບຮູ້ວ່າເຖິງແມ່ນວ່າໃຊ້ງານໃນໂໝດສ່ວນຕົວ, ກິດຈະກຳອອນລາຍຂອງທ່ານອາດຍັງຖືກກວດສອບໄດ້ໂດຍຜູ້ໃຫ້ບໍລິການອິນເຕີເນັດ, ຜູ້ດູແລລະບົບເຄືອຂ່າຍ ຫຼື ບໍລິສັດຂອງທ່ານ (ຖ້າໃຊ້ອຸປະກອນ ຫຼື ເຄືອຂ່າຍຂອງບ່ອນເຮັດວຽກ).</translation>
+<translation id="809108739754887762">ຄວາມປອດໄພ ແລະ ການບໍ່ເປີດເຜີຍຕົວຕົນ</translation>
+<translation id="2517912602053665378">ເພື່ອຄວາມເປັນສ່ວນຕົວເພີ່ມຂື້ນ, ໃຫ້ເປີດໜ້າສ່ວນຕົວດ້ວຍ Tor.</translation>
+<translation id="3084785415910541247">ກ່ຽວກັບໜ້າຕ່າງ Tor</translation>
+<translation id="3834838357000243521">ດ້ວຍການເຊື່ອມຕໍ່ Tor, ໄຊທ໌ຕ່າງໆຈະເຫັນທີ່ຢູ່ IP ທີ່ແທ້ຈິງຂອງທ່ານໄດ້ຍາກຂຶ້ນ ແລະ ຜູ້ສັງເກດການເຄືອຂ່າຍກໍຈະເຫັນໄດ້ຍາກຂຶ້ນວ່າທ່ານເຂົ້າເບິ່ງໄຊທ໌ໃດແດ່.</translation>
+<translation id="198090922595821447">ຖ້າຄວາມປອດໄພສ່ວນຕົວຂອງທ່ານຂຶ້ນກັບການບໍ່ເປີດເຜີຍຕົວຕົນ, ໃຫ້ໃຊ້ Tor Browser.</translation>
 <translation id="4272382368346338917">ການກອງກັນເພີ່ມເຕີມ</translation>
 <translation id="8949292968394988358">ຄຳເຕືອນ: ການເປີດໃຊ້ການກອງກັນຫຼາຍໆຈະທຳໃຫ້ປະສິດທິພາບຂອງການຳາໃຊ້ລົດລົງ.</translation>
 <translation id="8686201964111147748">ລວມຈໍານວນ ໂຄສະນາ ແລະຕົວຕິດຕາມທີ່ຖືກບລັອກ:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">ນີ້ເປັນຫນ້າຂໍ້ຜິດພາດ. ເຊິ່ງລາຍງານເປັນເວັບໄຊຕ໌ທີ່ໂດດຝະເຫີີນເບິ່ງ</translation>
 <translation id="6367576083705149078">If you provide contact info it will be stored for future reports.</translation>
 <translation id="6806248680442980382">ຂອບໃຈທີ່ຊ່ວຍພັດທະນາ Brave. ການລາຍງານນີ້ຈະປະກອບດ້ວຍຂໍ້ມູນທີ່ຈຳເປັນສຳລັບແກ້ໄຂເວັບໄຊຕ໌ນີ້ເທົ່ານັ້ນ.</translation>
+<translation id="8759753423332885148">ຮຽນຮູ້ເພີ່ມເຕີມ.</translation>
 <translation id="8731661215617360873">ເລືອກໜຶ່ງຕົວເລືອກ</translation>
 <translation id="2805770823691782631">ລາຍລະອຽດພິເສດ</translation>
 <translation id="8447940165862889275">(ຕາມທາງເລືອກ)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900">ກຳລັງລໍຖ້າຈົນກວ່າ <ph name="DATE"/></translation>
 <translation id="7849926087559412554">ໂອ໋! ເບຣາວ໌ເບຣາວ໌ຂອງທ່ານບໍ່ສາມາດຮັບໂຄສະນາສ່ວນຕົວໄດ້.</translation>
 <translation id="5177429570315095022">ເບຣາວ໌ເບຣາວ໌ຂອງທ່ານຕ້ອງການອັບເດດເພື່ອດຳເນີນຮັບໂຄສະນາຕໍ່ໄປ.</translation>
-<translation id="4593680147181354667">ລະຫັດວິເຄາະ</translation>
-<translation id="3995471429906554168">ຂໍ້ມູນການວິເຄາະ</translation>
 <translation id="752216563428219524">ບໍ່ໄດ້ຈັດຕັ້ງໂຄສະນາ, ກະລຸນາຟື້ນຟູໜ້າ.</translation>
 <translation id="7422678632904904341">ຈຳນວນ:</translation>
 <translation id="6969783933307596818">ຟື້ນຟູອັດຕະໂນມັດທຸກ 5 ວິນາທີ</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">Rewards country:</translation>
 <translation id="2152423226436243241">Auto Contribute</translation>
 <translation id="7504352885209484360">Recurring contribution</translation>
-<translation id="916115051162298064">Ad diagnostics</translation>
 <translation id="7806880412350961625">Event logs</translation>
 <translation id="4309915981827077375">General info</translation>
 <translation id="3662406032239313663">Logs</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">Deposits</translation>
 <translation id="3866249974567520381">ຄຳອະທິບາຍ</translation>
 <translation id="8605272644314973683">Brave Rewards</translation>
+<translation id="8730621377337864115">ແລ້ວ</translation>
 <translation id="298067735430872465">ລາຍຮັບຈາກ ໂຄສະນາ</translation>
 <translation id="1418534671788496616">ເບິ່ງປະຫວັດການຝາກເງິນ</translation>
 <translation id="3412655388715513818">ເອົາເວັບໄຊນີ້ອອກ</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">ກຳລັງດາວໂຫລດປະກອບສ່ວນ...</translation>
 <translation id="4894106830958548828">ຂ້ອຍມີຄວາມເຂົ້າເຂົດ</translation>
 <translation id="2729085694451916573">ສະຕຣິງທົດສອບສຳລັບ <ph name="PART_ONE"/>ຕົວຍຶດຕຳແໜ່ງ<ph name="PART_ONE_END"/>. <ph name="PART_TWO"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">ການຄົ້ນຫາ ແລະ ເນື້ອຫາໜ້າເວັບຂອງທ່ານຖືກປະມວນຜົນຢູ່ໃນອຸປະກອນນີ້. ບໍ່ມີຫຍັງຖືກສົ່ງໄປຫາ Brave ຫຼື ຖືກເບິ່ງໂດຍຜູ້ກວດສອບທີ່ເປັນມະນຸດ. ນີ້ແມ່ນຄຸນສົມບັດທົດລອງ ແລະ ອາດຈະບໍ່ຖືກຕ້ອງສະເໝີໄປ.</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="4492298165410552103">ເປີດການຮອງຮັບ Unstoppable Domains ໃນ Brave ບໍ?</translation>
 <translation id="5015092481905019948">Brave ຈະໃຊ້ <ph name="PROVIDER_NAME"/> ເພື່ອແປພາສາຊື່ໂດເມນ <ph name="DOMAIN_LIST"/> ທີ່ມີຢູ່ໃນ <ph name="DOMAIN_PROVIDER_NAME"/>. Brave ປິດບັງທີ່ຢູ່ IP ຂອງທ່ານ. ຖ້າທ່ານເປີດໃຊ້ຕົວນີ້, <ph name="PROVIDER_NAME"/> ຈະສາມາດຮູ້ໄດ້ວ່າມີຜູ້ໃຊ້ກຳລັງພະຍາຍາມເຂົ້າໄປທີ່ໂດເມນເຫຼົ່ານັ້ນແຕ່ຈະບໍ່ຮູ້ສິ່ງອື່ນໆ. ອ່ານ <ph name="PROVIDER_NAME"/> <ph name="BEGIN_PROVIDER_TOU_LINK"/>ເງື່ອນໄຂການນຳໃຊ້<ph name="END_PROVIDER_TOU_LINK"/> ແລະ <ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ<ph name="END_PROVIDER_PRIVACY_LINK"/>.</translation>
@@ -522,7 +510,7 @@
 <translation id="2584752537998444309">{PUBLISHER_COUNT, plural,=1 {ໃນເດືອນນີ້, ເຈົ້າໄດ້ເຂົ້າຊົມຜູ້ສ້າງ 1 ລາຍທີ່ຮັບການສະໜັບສະໜູນໂດຍ Brave Rewards}other {ໃນເດືອນນີ້, ເຈົ້າໄດ້ເຂົ້າຊົມຜູ້ສ້າງ # ລາຍທີ່ຮັບການສະໜັບສະໜູນໂດຍ Brave Rewards}}</translation>
 <translation id="3264975266761862670">ພ້ອມເລີ່ມຮັບລາຍໄດ້ແລ້ວຫຼືບໍ່?</translation>
 <translation id="2784412028126205842">ເອົາບັນຊີກົນການເຮັດທຸລະກຳ</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural, =0 {ເຈົ້າໄດ້ເຫັນ <ph name="COUNT_BEGIN"/> # ໂຄສະນາ<ph name="COUNT_END"/> ໃນເດືອນນີ້} =1 {ເຈົ້າສາມາດຮັບຄ່າຕອບແທນໄດ້ຈາກ <ph name="COUNT_BEGIN"/> # ໂຄສະນາ<ph name="COUNT_END"/> ທີ່ເຈົ້າໄດ້ເຫັນໃນເດືອນນີ້.} other {ເຈົ້າສາມາດຮັບຄ່າຕອບແທນໄດ້ຈາກ <ph name="COUNT_BEGIN"/> # ໂຄສະນາ<ph name="COUNT_END"/> ທີ່ເຈົ້າໄດ້ເຫັນໃນເດືອນນີ້.}}</translation>
+<translation id="4083788716319248418">{ADS_VIEWED, plural, =1 {ເຈົ້າໄດ້ເຫັນ <ph name="COUNT_BEGIN"/> # ໂຄສະນາ<ph name="COUNT_END"/> ໃນເດືອນນີ້} other {ເຈົ້າໄດ້ເຫັນ <ph name="COUNT_BEGIN"/> # ໂຄສະນາ<ph name="COUNT_END"/> ໃນເດືອນນີ້}}</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural, =0 {ເຈົ້າໄດ້ເຫັນ <ph name="COUNT_BEGIN"/> # ໂຄສະນາ<ph name="COUNT_END"/> ໃນເດືອນນີ້} =1 {ເຈົ້າກໍາລັງຮັບລາງວັນສໍາລັບການເບິ່ງ <ph name="COUNT_BEGIN"/> # ໂຄສະນາ<ph name="COUNT_END"/> ໃນເດືອນນີ້} other {ເຈົ້າກໍາລັງຮັບລາງວັນສໍາລັບການເບິ່ງ <ph name="COUNT_BEGIN"/> # ໂຄສະນາ<ph name="COUNT_END"/> ໃນເດືອນນີ້}}</translation>
 <translation id="6067959437127691361">ການໃຊ້ Brave Rewards ຊ່າວາລາຍເນື້ອໃນ, ແລະເວັດ BAT.</translation>
 <translation id="2359808026110333948">ດຳເນີນການຕໍ່</translation>
@@ -775,9 +763,7 @@
 <translation id="5486744676117070166">ບໍ່ສາມາດໄດ້ຄ່າ nonce ຕໍ່າແບບຕໍ່ໄປ</translation>
 <translation id="6180576227145734714">ຂໍ້ມູນທຸລະກຳ 'to' ຕ້ອງແມ່ນທີ່ຢູ່ທີ່ຖືກຕ້ອງເມື່ອຖືກລະບຸ</translation>
 <translation id="6688162556547723415">ວິທີການກັບ/ຫຼືບັນຊີທີ່ຜູ້ໃຊ້ດວນສ່ວນບໍ່ໄດ້ຮັບອານຸຍາດ</translation>
-<translation id="8767749833522980474">ຄຣິບໂຕ</translation>
 <translation id="6122742277607781713">ພັອກຟົນໂລ</translation>
-<translation id="7020503656406658141">ລາຄາ</translation>
 <translation id="3586775666459823714">ເອນເອຟທີ</translation>
 <translation id="1987317783729300807">ບັນຊີ</translation>
 <translation id="3567988240819868195">ຕະຫລາດ</translation>
@@ -804,8 +790,6 @@
 <translation id="223536150967420869">ຊື້</translation>
 <translation id="538450413584738399">ປ່ຽນ</translation>
 <translation id="6810855196544084176">ຂ້າມ</translation>
-<translation id="3488255243387417752">ຂາຍ</translation>
-<translation id="5223034545851554347">ບັນຊີນີ້ ບໍ່ມີ <ph name="TOKEN_SYMBOL"/> ພຽງພໍ</translation>
 <translation id="6585419509320235293">ເລືອກສິນຊັບທີ່ຈະສົ່ງ</translation>
 <translation id="1018742998826182079">ເລືອກສິນຊັບເພື່ອການປ່ຽນ</translation>
 <translation id="2791691551852500015">ປ້ອນທີ່ຢູ່ຜູ້ຮັບ</translation>
@@ -863,6 +847,7 @@
 <translation id="1114725160772317155">ສະຖານະຜູ້ສະໜອງ</translation>
 <translation id="2351357639951873714">ຢືນຢັນການປົກປ້ອງ</translation>
 <translation id="7480044382160806610">ຢືນຢັນເປີດການປົກປ້ອງ</translation>
+<translation id="6830542010524256586">ຢືນຢັນການໂອນຍ້າຍ</translation>
 <translation id="8332923694292360653">ໃຊ້ຈ່າຍ</translation>
 <translation id="3735740477244556633">ຕັ້ງລຽງຕາມ</translation>
 <translation id="6484605214219822434">ກວດກາເສັ້ນທາງ</translation>
@@ -901,7 +886,7 @@
 <translation id="1939235910515558387">ແລ່ນໄພໄລ Brave Wallet</translation>
 <translation id="5844138175312846408">ມີທີ່ຢູ່ຈິງບໍ?</translation>
 <translation id="772643556080081594">ຂ້ອຍຕ້ອງການກະແລກອັງເຍວທີ່ເຫຼວສິນຄ້າ</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave ແລະ​ສັນ​ຍາ​ລັກ Brave ແມ່ນ​ຈົດ​ທະ​ບຽນ​ສິນ​ຄ້າ​ຂອງ Brave Software, Inc. ຊື່ຜະລິດຕະພັນແລະສັນຍາລັກອື່ນອາດຈະແມ່ນສິນຄ້າຈົດທະບຽນຂອງບໍລິສັດຂອງຕົນເອງ.ສິດຂອງທັງໝົດຖືກສົມບູນ.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave ແລະ​ສັນ​ຍາ​ລັກ Brave ແມ່ນ​ຈົດ​ທະ​ບຽນ​ສິນ​ຄ້າ​ຂອງ Brave Software, Inc. ຊື່ຜະລິດຕະພັນແລະສັນຍາລັກອື່ນອາດຈະແມ່ນສິນຄ້າຈົດທະບຽນຂອງບໍລິສັດຂອງຕົນເອງ.ສິດຂອງທັງໝົດຖືກສົມບູນ.</translation>
 <translation id="7501957181231305652">ຫຼື</translation>
 <translation id="375882617301124395">ສຳຮອງກະເປົາສຕາງ crypto ຂອງທ່ານ</translation>
 <translation id="5024543173656851695">ຂ້ອຍເຂົ້າໃຈວ່າຖ້າຂ້ອຍສູນເສຍຄຳຟື້ນຟູຂອງຂ້ອຍ, ຂ້ອຍຈະບໍ່ສາມາດເເອດເຊັດກະເປົາ crypto ຂອງຂ້ອຍໄດ້.</translation>
@@ -944,6 +929,11 @@
 <translation id="4362717653795263052">ຟື້ນຟູການປ້ອງມູນຜຜາສາສະເເນໂວເວກເປັນທຸລະກລາດ.</translation>
 <translation id="3038077262567136741">ໃສ່ຄ່າຄື້ນຟູເພື່ອຫາສາງ Brave Wallet crypto account.</translation>
 <translation id="955918646509748368">ໃສ່ຄ່າຄື້ນຟູບໍ່ຖືກຕ້ອງ.</translation>
+<translation id="7496330898672236908">ປະໂຫຍກກູ້ຄືນນີ້ບໍ່ກົງກັບກະເປົາເງິນຂອງທ່ານ. ກວດສອບປະໂຫຍກແລ້ວລອງໃໝ່ອີກຄັ້ງ.</translation>
+<translation id="3798792138617904098">ເອົາບັນຊີທີ່ນຳເຂົ້າອອກບໍ?</translation>
+<translation id="2960631345291747230">ບັນຊີທີ່ນຳເຂົ້າບໍ່ໄດ້ຖືກສຳຮອງໄວ້ດ້ວຍປະໂຫຍກກູ້ຄືນຂອງທ່ານ. ບັນຊີເຫຼົ່ານັ້ນຈະຖືກເອົາອອກຈາກ Brave Wallet ແລະ ທ່ານອາດຈະສູນເສຍການເຂົ້າເຖິງເງິນໃນບັນຊີດັ່ງກ່າວຖາວອນ ເວັ້ນເສຍແຕ່ທ່ານໄດ້ສຳຮອງຄີສ່ວນຕົວຂອງບັນຊີເຫຼົ່ານັ້ນໄວ້.</translation>
+<translation id="8898583604592472741">ເອົາບັນຊີອອກ</translation>
+<translation id="1577629163207045190">ພິມ "<ph name="CONFIRMATION_PHRASE"/>" ເພື່ອຢືນຢັນ.</translation>
 <translation id="8107437138787377150">ຕົກມື້ກັບຄຳສັບຄືນມາຈາກ clipboard</translation>
 <translation id="4811736040444856406">ເບີ່ງຄຳສັບກູ່ຄືນ</translation>
 <translation id="4359319875297001084">ນຳເຂົ້າຈາກກະເປົາ Brave ເກົ່າ?</translation>
@@ -1044,6 +1034,8 @@
 <translation id="42126664696688958">ດາວນ໌ໂຫລດ</translation>
 <translation id="1366855498335432549">ຝາກເງິນເຂົ້າ</translation>
 <translation id="3852653589653889099">ເຊື່ອງ account</translation>
+<translation id="7894551779794125350">ສະແດງບັນຊີຄືນ</translation>
+<translation id="4905092798795191201">ປົດເຊື່ອງ</translation>
 <translation id="790104325876206743">ຕັ້ງຄ່າບັນຊີ</translation>
 <translation id="8856844353253421399">ອັບເດດລ່າສຸດ <ph name="TIME_AGO"/> ມາແລ້ວ</translation>
 <translation id="6322030314101903925">ບໍ່ມີຊັບສິນທີ່ມີຢູ່</translation>
@@ -1065,7 +1057,6 @@
 <translation id="1530109021798294736">ເຄືອຂ່າຍຫຼັກ</translation>
 <translation id="1613627717923045622">ເຄືອຂ່າຍທົດສອບ</translation>
 <translation id="6742767287935968736">ເຄືອຂ່າຍເສປໂປເລຍ</translation>
-<translation id="6749024162985917640">ໂລກ</translation>
 <translation id="3792938779249970121">ເລືອກບັນຊີ</translation>
 <translation id="6797737193502014008">ຄົ້ນຫາບັນຊີ</translation>
 <translation id="3505920073976671674">ເລືອກເຄືອຂ່າຍ</translation>
@@ -1082,13 +1073,6 @@
 <translation id="3586931643579894722">ເຊື່ອງລາຍລະອຽດ</translation>
 <translation id="7702907602086592255">ໂດເເມນ</translation>
 <translation id="3586752056660754651">ລາຍເຊັນ</translation>
-<translation id="4217653732094303705">ລະຫັດການເຂົ້າລະຫັດສາທາລະນະ</translation>
-<translation id="3484981968509595506">'ແອບ'ຕ້ອນການຂໍຫະດປາ</translation>
-<translation id="2300240008330189182"><ph name="URL"/> ກໍາລັງຮ້ອງຂອ້ນກະແຈເຂົ້າລຫັດສາທາລະນະຂອງກະເປົາເງິນຂອງທ່ານ. ຖ້າທ່ານຍິນຍອມ ການນີ້ຈະເຮັດໃຫ້ເວັບໄຊສາມາດສ້າງຂໍ້ຄວາມທີ່ເຂົ້າລະຫັດໄດ້.</translation>
-<translation id="3340247553212049934">ສະໜອງ</translation>
-<translation id="1619778919922494944">ແອບພລິເຄຊັນສະຕ໌ຕອງການເຊິ່ງຂໍ້ຄວາມນີ້ເພື່ອສະຖານະການທີ່ທ່ານຮ້ອງຂໍ</translation>
-<translation id="714506544401754321">ເປີດຂໍ້ຄວາມ</translation>
-<translation id="5039804452771397117">ອະນຸຍາດ</translation>
 <translation id="9032898664193335413">ອະນຸຍາດໃຫ້ແອບນີ້ໃຊ້ເງິນຢູ່ໃນ <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">ໂດຍການອະນຸຍາດສິດນີ້, ທ່ານອະນຸຍາດໃຫ້ແອບນີ້ຂໍເງິນຂອງທ່ານ <ph name="VALUE"/> ແລະຈະຄວບຄຸມລາຍການທຸລະກໍາເພື່ອທ່ານ.</translation>
 <translation id="8786100550345425552">ແກ້ໄຂສິດການອະນຸຍາດ</translation>
@@ -1126,6 +1110,7 @@
 <translation id="793994607260936590">ທຸລະກໍາທີ່ເຄີາເພາະຫຼາວເທນາເກີາ</translation>
 <translation id="4709524402122994378">ທົ່ວລາຍການ</translation>
 <translation id="4591079278963448049">ບໍ່ມີບັນຊີໂທເຄັບເຍີເນຣີຍວາສານອີງຍັນຂ້ອງ. ກໍາມະຈໍານຍໜເสົດນະ້ແລມະສານຄ່າ.</translation>
+<translation id="1468846486094099016">ການປະເມີນ Signature Payload</translation>
 <translation id="3240773103344793224">ການເປື່ອນແປງໃໝ່ສິດຂອງບັນຊີ</translation>
 <translation id="8041423758956015568">ທີ່ນຸເທັກຊາບເຊັນນີ້ຈະປ່ຽນແປງສິດໃຫ້ກັບລາຍການໃໝ່. ການດຳເນີນການນີ້ບໍ່ສາມາດກັບຄືນແລະອາດງ່າກໍາເນີນສ້າງຄ່າສູນເພື່ອເງິນໃນບັຍບັຍລຸ່ນເທິງ.</translation>
 <translation id="1426320910664514906">ກາສໄລ່າຄ່າ</translation>
@@ -1134,8 +1119,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> ບັນຊີທີ່ເຊື່ອມຕໍ່</translation>
 <translation id="4804818685124855865">ບໍ່ຕໍ່ະຢາງ</translation>
 <translation id="4305817255990598646">ປ່ຍຽນ</translation>
-<translation id="3423275441470187644">ໄວ້ໃຈ</translation>
-<translation id="2391762656119864333">ຍົກເລິກ</translation>
 <translation id="9218424917282368512">ປ່ຽນເຄືອຂ່າຍ</translation>
 <translation id="7526139040829362392">ປ່ຽນບັນຊີ</translation>
 <translation id="5565735124758917034">ເປີດໃຊ້ງານ</translation>
@@ -1296,6 +1279,12 @@
 <translation id="4642769870132666012">ການເຮັດທຸລະກຳຄັ້ງຕໍ່ໄປ</translation>
 <translation id="6917555475950364314">ທຸລະກຳກ່ອນໜ້ານີ້</translation>
 <translation id="5305367377612487857">ປະຕິເສດທຸລະກຳ <ph name="QUEUE_LENGTH"/></translation>
+<translation id="4710049353908799000">ຕັ້ງຄ່າການອະນຸມັດສຳລັບທັງໝົດ</translation>
+<translation id="2796975414977418832">ນີ້ຈະອະນຸຍາດໃຫ້ຜູ້ໃຊ້ຈ່າຍດ້ານລຸ່ມໂອນ NFT ທຸກລາຍການທີ່ທ່ານເປັນເຈົ້າຂອງໃນຄໍເລັກຊັນນີ້ ລວມທັງ NFT ທີ່ທ່ານໄດ້ຮັບໃນພາຍຫຼັງ.</translation>
+<translation id="1056898198331236512">ອຸປະກອນ</translation>
+<translation id="5152736799984934236">ໃຫ້ໄຊທ໌ນີ້ເຂົ້າເຖິງ NFT ທັງໝົດຂອງທ່ານບໍ?</translation>
+<translation id="8574800409133185056">ທ່ານກຳລັງຈະອະນຸຍາດໃຫ້ <ph name="ADDRESS"/> ໂອນ NFT ທຸກລາຍການໃນກະເປົາເງິນນີ້ ລວມທັງລາຍການທີ່ທ່ານຈະໄດ້ຮັບໃນພາຍຫຼັງ.</translation>
+<translation id="6303123556343351243">ຢືນຢັນຢູ່ດີ</translation>
 <translation id="4378475168089649292">blockchain</translation>
 <translation id="1904295039023858291">ມາດຕານໂທເພັນ</translation>
 <translation id="9033453977881595182">ລະຫັດໂທເພັນ</translation>
@@ -1321,7 +1310,6 @@
 <translation id="4312994183947987913">ຊື້/ຝາກ</translation>
 <translation id="5133421763709317473">ບໍ່ພົບຊັບສິນທີ່ຕົງກັບການຄົ້ນຫາຫຼືການຕັ້ງກັນ</translation>
 <translation id="6423985584914773314">ທີ່ຢູ່ FIL ບໍ່ຖືກຕ້ອງ</translation>
-<translation id="6153197326949684688">ຂາຍດ້ວຍ <ph name="OFFRAMP_PROVIDER"/></translation>
 <translation id="5795821518596541838">ເພື່ອນຄູ່ທຸລະກຳ</translation>
 <translation id="1916136859742693273">Brave Wallet ໃຊ້ Meld.io ເພື່ອຊ່ວຍປະມວຍຜົນແລະນໍາສະເຫນີຜູ້ໃຫ້ບໍລິການ crypto ຫລາກຫລາຍສຳລັບພື້ນທີ່ຂອງທ່ານ. ພວກເຮົາຈະແບ່ງປັນຂໍ້ມູນກັບ Meld.io ເພື່ອໃຫ້ການທຸລະກຳສຳເລັດລົງ, ຮວມທັງທີ່ຢູ່ກະເປົາແລະລະຫັດປະເທດ. ເພື່ອຂໍ້ມູນເພີ່ມຕື່ມ, ກະລຸນາອ່ານຂໍ້ຕົກລົງໃຊ້ງານຂອງ Meld.</translation>
 <translation id="245827814248186739">ຂ້ອຍໄດ້ອ່ານແລະຍອມຮັບ <ph name="LINK_BEFORE"/>ຂໍ້ຕົກລົງໃຊ້ງານของ Meld<ph name="LINK_AFTER"/></translation>
@@ -1397,8 +1385,10 @@
 <translation id="5503843345634715425">ຄືນເງິນ</translation>
 <translation id="1778601041100951971">ກໍາລັງກວງເງິນ <ph name="AMOUNT"/></translation>
 <translation id="6439110433198887239">ກໍາລັງເປີດການປົກປ້ອງ <ph name="AMOUNT"/></translation>
+<translation id="6022412719565214018">ກຳລັງໂອນຍ້າຍ <ph name="AMOUNT"/></translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> ໄດ້ຖືກກວງໄວ້ແລ້ວ</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> ໄດ້ຮັບການເປີດການປົກປ້ອງແລ້ວ</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> ໄດ້ຮັບການໂອນຍ້າຍແລ້ວ</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural, =1 {{PENDING_TRANSACTIONS} more transaction pending.} other {{PENDING_TRANSACTIONS} more transactions pending.}}</translation>
 <translation id="6954150712710630841">ການແຈ້ງເຕືອນທຸລະກຳ</translation>
 <translation id="619697073289995370">ການຊື້ຂາຍເດີນການສຳເລັດແລ້ວ</translation>
@@ -1443,6 +1433,12 @@
 <translation id="3009178788565917040">ເອົ້າພຸດ</translation>
 <translation id="7953669802889559161">ຂໍ້ມູນເຂົ້າ</translation>
 <translation id="4554024082642878647">ຂໍ້ມູນຂາອອກ</translation>
+<translation id="5371133472668945195">ບັນຊີ Mint</translation>
+<translation id="6298850625966818206">ການຖອນ</translation>
+<translation id="797064699579611882">Script Data Hash</translation>
+<translation id="2317256716536338565">ຄໍ້າປະກັນ</translation>
+<translation id="4739988172452238850">ຄືນຄໍ້າປະກັນ</translation>
+<translation id="4695732358958704457">ຄໍ້າປະກັນທັງໝົດ</translation>
 <translation id="1965889974717516497">ເຄືອຂາຍຂ້ອງ</translation>
 <translation id="7691821949666755802">ເຄືອຂ່າຍທົດສອບ</translation>
 <translation id="2816106784624007524">ຂີດຈາກັດນ້ຳຫນັກເກິນແມ່ນຕ້ອງເປັນຕົວເລກຖ້ວນທີ່ສູງກວ່າ 0</translation>
@@ -1502,7 +1498,6 @@
 <translation id="4100192671552260674">ບັນຊີ Frozen Account</translation>
 <translation id="1865659351831046902">ບັນຊີ Native Token Account</translation>
 <translation id="3430421677512658698">ບັນຊີ Token Mint</translation>
-<translation id="5371133472668945195">ບັນຊີ Mint</translation>
 <translation id="3591768665664470087">ບັນຊີ Signers</translation>
 <translation id="2761935211528145049">ບັນຊີ Delegate</translation>
 <translation id="5048094297412542354">ບັນຊີ Owner/Delegate</translation>
@@ -1588,6 +1583,13 @@
 <translation id="5333225216561354793">ພວກເຮົາຕ້ອງການທີ່ຈະໃຫ້ທ່ານຮັບຮູ້ລາຍການດ້ານລຸ່ມນີ້</translation>
 <translation id="4284971227128011550">ຂ້ອຍເຂົ້າໃຈວ່ານີ້ແມ່ນກະເປົາຂອງຕົວຂ້ອຍເອງ, ແລະຕ່າງກັນຂ້ອຍພຽງແຕ່ບໍ່ຮັບຜິດຊອບໃນບັນຊີລັງງວດເຮົາທັງໝົດ, ແລະຂ້ອຍມີຄວາມຮັບຜິດຊອບທີ່ຈະຮັບ, ປ້ອງກັນ, ແລະສຳຮອງກກະເປົາຂອງຂ້ອຍ. ຂ້ອຍເຂົ້າໃຈວ່າ Brave ບໍ່ສາມາດເຂົ້າເຖິງກະເປົາຂອງຂ້ອຍຫຼືໄລຂໍຄືນຂໍ້ມູນໃຫ້ຂ້ອຍ, ແລະປະໂຫຍກການຟື້ນຟູຂອງຂ້ອຍເປັນວິທີດຽວທີ່ຂ້ອຍສາມາດກັບໄປໃນກໍລະນີຂອງລະຫັດຜ່ານທີ່ສູນຫາຍ, ອຸປະກອນທີ່ສູນຫາຍ, ຫຼືກໍລະນີອື່ນໆທີ່ຄູ່ຄ້າ.</translation>
 <translation id="3604445540387095708">ຂ້ອຍໄດ້ອ່ານແລະເຫັນດີໂດຍສະເາລະເຖິງ <ph name="LINK_BEFORE"/>ເງື່ອນໄຂໃຊ້ງານ<ph name="LINK_AFTER"/>.</translation>
+<translation id="7298195798382681320">ແນະນຳ</translation>
+<translation id="5261730884092815272">12 ຄຳ</translation>
+<translation id="4937679440025366600">24 ຄຳ</translation>
+<translation id="7875799385764282380">ຄວາມປອດໄພທີ່ແຂງແກ່ນ ແລະ ຂຽນລົງໄດ້ໄວກວ່າ. ໃຊ້ໂດຍ wallet ສ່ວນໃຫຍ່.</translation>
+<translation id="8157829085295816223">ຂອບເຂດຄວາມປອດໄພສູງສຸດ. ດີສຳລັບການໃຊ້ໃນ wallet ອື່ນ (ຊຶ່ງອາດຕ້ອງການວະລີ 24 ຄຳ).</translation>
+<translation id="4357180991717571915">ເລືອກຄວາມຍາວຂອງ recovery phrase ຂອງທ່ານ</translation>
+<translation id="8997001537838391693">Recovery phrase ຂອງທ່ານກູ້ຄືນການເຂົ້າເຖິງ wallet ຖ້າທ່ານລືມ password ຫຼືເສຍ device. ທ່ານຈະບັນທຶກມັນໃນຂັ້ນຕອນຕໍ່ໄປ.</translation>
 <translation id="1422451606553326863">ຊື້ຄຣິບໂຕ</translation>
 <translation id="3887541341068007345">ກຳລັງກວດສອບສະໄອເວື້ນກະເປົາ...</translation>
 <translation id="8407091560429310499">ເລືອກບັນຊີ</translation>
@@ -1616,7 +1618,7 @@
 <translation id="6646456430109279404">ທີ່ສິບສີ່</translation>
 <translation id="1961743941324393172">ທີ່ສິບຫ້າ</translation>
 <translation id="9079035825546416393">ທີ່ສິບຫົກ</translation>
-<translation id="1558531209852594808">ພົບຕົວອັກສອນທີ່ບໍ່ໃຊ່ ASCII!</translation>
+<translation id="6980520267116175375">ພົບຕົວອັກສອນທີ່ບໍ່ຄາດຄິດ</translation>
 <translation id="442709594176931966">ເບິ່ງຂໍ້ຄວາມຕົ້ນສະບັບ</translation>
 <translation id="2239252396088484499">ເບິ່ງຂໍ້ຄວາມຢູ່ໃນ ASCII encoding</translation>
 <translation id="2894654529758326923">ຂໍ້ມູນ</translation>
@@ -1705,6 +1707,9 @@
 <translation id="2077392865355605472">ຊື່ໂທເຄັນຕ້ອງມີຢ່າງແນ່ນອນ</translation>
 <translation id="4636925020451566238">ຄຸນຄ່າຄາດເຊິນຂອງໂທເຄັນຕ້ອງໄດ້ຮັບການຕັ້ງ</translation>
 <translation id="3797613444743816037">Mint address</translation>
+<translation id="6571966497164575098">ໄອດີ (ID) ຊັບສິນ</translation>
+<translation id="2110442566771571217">ໄອດີ (ID) ຊັບສິນໂທເຄັນທີ່ບໍ່ຖືກຕ້ອງຫຼືຫວ່າງເປົ່າ</translation>
+<translation id="4170599358417498979">ຊັບສິນທີ່ກຳນົດເອງບໍ່ຮອງຮັບໃນເຄືອຂ່າຍນີ້</translation>
 <translation id="7951915459354237451">ຄ່າທີ່ກຳນົດເສັຽຄ່າຈຳກັດຕໍາກວ່າຄ່າພື້ນຖານ. ທຸລະກຳຂອງທ່ານ ອາດໃຊ້ເວລາຍາວ ຫຼື ລົ້ມເຫຼວ.</translation>
 <translation id="2227702748249086756">ບໍ່ສາມາດຮັບຄ່າປະເມີນຄ່າທີ່ຢູ່</translation>
 <translation id="3225624966527491351">ນຳເຂົ້າ NFT</translation>
@@ -1713,7 +1718,6 @@
 <translation id="9136462955850040542">ຮອງຮັບກັບ NFTs ໃນ Solana (SPL) ແລະ Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">ການລວບລວມ</translation>
 <translation id="8849001918648564819">ເຊື່ອງ</translation>
-<translation id="4905092798795191201">ປົດເຊື່ອງ</translation>
 <translation id="6167809958646114660">ເຊື່ອງໃນ wallet</translation>
 <translation id="6948667383954749033">ໝາຍເປັນບໍ່ໃຊ່ຂີ້ເວືອ</translation>
 <translation id="5810047320613496595">ຂີ້ເວືອ</translation>
@@ -1743,11 +1747,6 @@
 <translation id="5797060124625958778">ລຳດັບຄວາມໄວ</translation>
 <translation id="6213230117190778270">ຮັບເຂົ້າ</translation>
 <translation id="6748108480210050150">ຈາກ</translation>
-<translation id="4875290286426670462"><ph name="ASSET_SYMBOL"/> ບໍ່ຈຳກັດ</translation>
-<translation id="6018568069962140636">ໂທເຄັນນີ້ບໍ່ໄດ້ຮັບການຢືນຢັນ</translation>
-<translation id="8549067157732633185">ໂທເຄັນນີ້ໄດ້ຮັບການຢືນຢັນ</translation>
-<translation id="2130170065617939165">ໂທເຄັນນີ້ໄດ້ຮັບການຢືນຢັນຢູ່ໃນ <ph name="NUMBER_OF_LISTS"/> ລາຍການ</translation>
-<translation id="1554316484739382186">ຄົນໃຊ້ເຈົ້າເລືອກ: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291"><ph name="PROVIDER"/> account</translation>
@@ -1764,11 +1763,6 @@
 <translation id="1531836666020185856">ຂອບເຂົ້າຄັບ</translation>
 <translation id="3225021799163709119">ມາກທີ່ສຸດ</translation>
 <translation id="6854651431635060919">Test Network Account</translation>
-<translation id="626850389704042219">ເປີດໃຊ້ງານການຈຳລອງທຸລະກໍາ</translation>
-<translation id="7414944309396133072">ເບິ່ງການປ່ຽນໂຕເລກຍອດເຫລືອທີ່ຄາດຄຶດ</translation>
-<translation id="2761574758015819991">ລະບຸທຸລະກໍາທີ່ຊົ່ວຮ້າຍທີ່ມີຜົນກະທົບ</translation>
-<translation id="168533464844528463">ຊ່ວຍຢ້າມຂ່າວ້າງຖາມ</translation>
-<translation id="2410455471299328417">ການບໍລິການນີ້ຈັດສະເຫຼີມໂດຍ <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> ແລະຂຶ້ນກັບລະບຽບ <ph name="TERMS_LINK_BEFORE"/>ເງື່ອນໄຂການໃຊ້ງານ<ph name="TERMS_LINK_AFTER"/> ແລະ <ph name="PRIVACY_POLICY_LINK_BEFORE"/>ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ<ph name="PRIVACY_POLICY_LINK_AFTER"/></translation>
 <translation id="8688672835843460752">ມີພ້ອມ</translation>
 <translation id="5296640085393149413">ເງິນທັງເທົ່າທີ່ເຈົ້າສາມາດນຳໃຊ້ໄດ້.</translation>
 <translation id="2515906149804238711">ການປ່ຽນຍອດເຫລືອໃນການກະເປົາເງິນຊົ່ວຄາວ.</translation>
@@ -1796,15 +1790,8 @@
 <translation id="2454691116905703258">ຊື່ໂທເຄັນເພື່ອ NFT ໃຫ້ເປັນຊື່ສຸດສະຈານໃນການຕິດຕາມໃຫ້ເໜືອຫລາຍຕູງໃນແມ່ນໂຄງການ.</translation>
 <translation id="3212749868469431851">ປ້າຍ NFT ໝາຍເຖິງຕົວຈຳແນກນະເລີດທີ່ຖືກໃຊ້ເພື່ອຈຳແນກໂຄງການຫລືສັນຍາ NFT.</translation>
 <translation id="8198838794018761504">ສະເພາະແຕ່ເຮັດໜ້າທີ່ດູແລ</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">ບໍ່ພົບ DApps</translation>
-<translation id="4864082959618144988">ກະເປົາເງິນທີ່ມີການໃຊ້ງານຢູ່</translation>
-<translation id="5445224754926400848">ເຂົ້າເຢື່ອນເວັບໄຊ <ph name="VALUE"/></translation>
-<translation id="8355371587927005068">ຕົວກອງ</translation>
-<translation id="803703704549420287">ລ້າງຕົວກອງ</translation>
-<translation id="1472675084647422956">ສະແດງເພີ່ມເຕີມ</translation>
 <translation id="4522570452068850558">ລາຍລະອຽດ</translation>
-<translation id="4583937519241190398">ເຈົ້າໄດ້ຮັບຢ່າງອົນຸຍາດໂດຍ DaapRadar</translation>
+<translation id="7417602392941345608">ປັດຈຸບັນ Brave ກຳລັງຍ້າຍໄປໃຊ້ Zcash NU6.3. ໃນລະຫວ່າງການຍ້າຍນີ້, ຟັງຊັນຂອງ Zcash ຈະຖືກຈຳກັດພຽງແຕ່ການ unshielding ແລະ ການສົ່ງແບບ transparent-to-transparent.</translation>
 <translation id="8713438253026855351">ປ່ຽນໄປບັນຊີທີ່ມີການປ້ອງກັນ</translation>
 <translation id="3526789880090101085">ປ່ອງກັນບັນຊີ</translation>
 <translation id="3155166394760577549">ເປີດໃຊ້ການວ່າງເປົ່າເພື່ອສົ່ງໃນ</translation>
@@ -1830,6 +1817,8 @@
 <translation id="7716113567047550378">Please don’t close this window until sync finishes.</translation>
 <translation id="5123590959308755060">Continue using wallet in a new tab</translation>
 <translation id="4594014034647546191">ຊອກຢູ່ເວລານີ້</translation>
+<translation id="2242190818083876475">ຣີເຊັດວັນເກີດຂອງ account</translation>
+<translation id="5080237867196215050">ການຣີເຊັດວັນເກີດຂອງ account ຂອງທ່ານຈະຕ້ອງການ resync ເຕັມ. ໃສ່ block ວັນເກີດໃໝ່ ແລ້ວກົດ "ຣີເຊັດວັນເກີດຂອງ account" ເພື່ອສືບຕໍ່.</translation>
 <translation id="6666784075827260119">ວັນເດືອນປີເກີດຂອງບັນຊີຕ້ອງຫຼາຍກວ່າ <ph name="BLOCK_NUMBER"/></translation>
 <translation id="3102477628835823956">ບຊັອນໂຂງເໝາະຫຫາ: <ph name="BLOCK_NUMBER"/></translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> ຈຳນວນທີ່</translation>
@@ -1837,50 +1826,19 @@
 <translation id="9086302186042011942">ກຳລັງປະສານ</translation>
 <translation id="99991973626409495">ຕະຫຼາດຂອງສານຊີ້ນ</translation>
 <translation id="6779429520470417361">ກວດຄືນການເປີດການປົກປ້ອງ</translation>
+<translation id="7861093868637278059">ກວດສອບການໂອນຍ້າຍ</translation>
 <translation id="3114681061018999547">ກຳລັງສົ່ງສານ</translation>
 <translation id="1564172583156967455">ກໍາລັງເປີດການປົກປ້ອງ</translation>
+<translation id="7040674372746105444">ກຳລັງໂອນຍ້າຍ</translation>
 <translation id="8897189056319316783">ແມ່ນ ZEC</translation>
 <translation id="508249542337194541">ເປີດການປົກປ້ອງ ZEC</translation>
+<translation id="3242332985109374549">ໂອນຍ້າຍ ZEC</translation>
 <translation id="3382275793825152362">ປົກປ້ອງເງິນ</translation>
 <translation id="617149752238892649">ປົກປ້ອງເງິນ</translation>
 <translation id="8631765320256788981">ທ່ານກໍາລັງສົ່ງເງິນຈາກບັນຊີໄຫຼເປນການປົກປ້ອງໄປຍັງບັນຊີປົກປ້ອງຂອງທ່ານ.</translation>
 <translation id="3860364671495430495">ທ່ານກໍາລັງສົ່ງເງິນຈາກບັນຊີປົກປ້ອງຂອງທ່ານໄປຍັງບັນຊີໄຫຼເປນການປົກປ້ອງ.</translation>
+<translation id="9664108035970394">ທ່ານກຳລັງສົ່ງເງິນຈາກບັນຊີເກົ່າທີ່ໄດ້ຮັບການປົກປ້ອງໄປຍັງບັນຊີປົກປ້ອງຂອງທ່ານ.</translation>
 <translation id="7144878232160441200">ລອງອີກຄັ້ງ</translation>
-<translation id="9094621390791852268">ການທົດສອບທຸລະກຳລົ້ມເຫລວ.</translation>
-<translation id="4982713341035600933">ບັນລຸປ່ຽນເເປັນຊື່ເອກະສານເດີມພິທີການຂຽນຂຶ້ນ</translation>
-<translation id="7197388583016272600">ລາຍລະອຽດການຍອມຮັບ</translation>
-<translation id="3785613860627641047">ອຳນາດຄວາມປອດໄພ</translation>
-<translation id="5135378583369915147">ກຳລັງສະແກນທຸລະກຳ</translation>
-<translation id="4744699166186440">ຜູ້ຖືຫຸ້ນ</translation>
-<translation id="6313747204807079184">ຜູ້ຖອນຂອງ</translation>
-<translation id="4312670848214406213">ທ່ານກຳລັງໃຫ້ອຳນາດໃຫ້ຜູ້ອື່ນໂອນໂທເຄັນແທນທ່ານ.</translation>
-<translation id="5465460394116463557">ນີ້ແມ່ນການຮ້ອງ ຂໍ ອຳນາດໃນການໂອນໂຕນຫລາຍສິ່ງ, ປົວຈະເຫັນເທົາມັກດັດສິ່ງເທື່ອນາທີເທດ.</translation>
-<translation id="7315935420455987651">ເມນຂອບຊາເລະເຜີງນນາທີອາດຈະເຄື່ອນຮອບ.</translation>
-<translation id="7772576967285233002">ຕົວນິຕິດສຳ ສາ ອາດຈະເພື່ອເດືອນຂາວແພ໊ອໄດ້ໃນເຫດ.</translation>
-<translation id="438039795179295571">ນີ້ DApp ເປັນທາງໃນການເປີດໄປຫາໄດ້ແລ້ວໂອນໃນເທົາໂຕກອນ.</translation>
-<translation id="4852394547793286745">ເມນນີ້ໄດ້ຮັບປ້ອງປ້ອງແມ່ນຄາກັນແລ້ວ ອາດຈະພຽງເປັນຂໍ້ດັດ.</translation>
-<translation id="5832443872711287128">ເມນເພີນກລົດແລ້ວ, ບວນທຳໃ້ມືແຂູນເທົາເດືອນ.</translation>
-<translation id="5317646355693663165">ການເສຍຄອນໄທໄວ່.</translation>
-<translation id="3459325260212799301">ເຂີ້ມີເວິນເບກໃສໝູ້ໃຕ້ຍຸມຫໍນີ້.</translation>
-<translation id="5409388443146954820">ມື້ນີ້ເມນຕິດແທກໃບໄທເຫາດໂດຍໃຂ້ແທນຢູ່ການດໍາເນີນ.</translation>
-<translation id="6187462466381633445">ນີ້ ເຄື່ອນໃນຄວາມເທົາ໖໐ໜ້າປໍາມານ.</translation>
-<translation id="3322526234603442338">ການແລກເປັນປ່າສາຍຂໍ້ຜິດພາດຫາກວ່າແລວຫັນເລກທີເຖິບ.</translation>
-<translation id="4773052969794445878">ທ່ານໄດ້ສົ່ງເງີນໄປທຶນເອສອນໄດ້, ທີ່ຈະເສັຍໄປພາຍໃນເວິນໄປຍັງໂຄງການທີເປັນຂອງທ່ານແທນ.</translation>
-<translation id="8144820760826901598">ນີ້ໂທເຄັນໄດ້ທີ່ທ່ານເກີດຮູ້ບໍ່ຍ້າຍໄປ.</translation>
-<translation id="6023771436430346631">ເງີນບໍ່ພຽງພໍທີ່ຈະຈ່າຍໄລຍະສະນອງແຜນເມືອງ.</translation>
-<translation id="4753738223346804632">ເອເຊຍບໍ່ມີຕໍ່າແດູ່ດິນຜຶດ.</translation>
-<translation id="8661124952575076441">ທຸລະກຳຂອງທ່ານອາດທີ່ບໍມານ ໂດຍການສືກບໍ່ວະໂຫຕຂໍ້ມູນໃນມື້ນີ້ໄດ້.</translation>
-<translation id="7660840414862537846">ມີຄວາມຜິດພາດໂຄງການທຸລະກຳທຸກວັນທີ.</translation>
-<translation id="4683335916231560287">ບໍ່ມີການປ່ຽນແປງໃດໆໄດ້ພົບ.</translation>
-<translation id="6769279318856228158">ການປ່ຽນແປງຄວາມຂັບເຄື່ອນບໍ່ວຽງ</translation>
-<translation id="3200658657457611958">ການລອງທຸລະກຳໄດ້ຮອງຮັບໃນທາງມື້ນີ້ທໍາຫຼ່ຮັບ</translation>
-<translation id="8311005737513179222">ປ່ານີ້ບໍ່ມີແນວໃນໄລຍະສະນອງໄດ້ເຈິ</translation>
-<translation id="4282496974850444428">ທ່ານໄດ້ເຫມັນໂພ້ດີ້ນີ້ເພາະທ່ານໄດ້ເລືອກໃນການລອງຮອງການລູກມາດ</translation>
-<translation id="6094399032955582807">ເບີ່ງເວິນເຄີ້າ</translation>
-<translation id="6644973832009582039">ການສະແກນຂໍ້ຄວາມ EVM ບໍ່ໄດ້ຮັບການຮອງຮັບບໍ່ເຕະໄໝ້</translation>
-<translation id="5222675470118670784">ມີລາຍການສະແກນຂໍ້ຄວາມ EVM?</translation>
-<translation id="4085714860536252628">ມີຄວາມປອດໄຟແລະແນ້ງເປັນທີ່ສຸດໄຫ່ພາບຂອງ EVMທງແທນ.</translation>
-<translation id="7800112661494546348">ມີລູກຂອງຕາຕອນມາເລອະປ່ານຄວາມຫາກອະກູຍການແນ້ງໃນເວິນໄດ້.</translation>
 <translation id="4750109510113597688">ທຸລະການອາດມີການເປີດຄ່າວາມານອູນ.</translation>
 <translation id="6201709949885884577">ຈຳເປັນຕ້ອງປ້ອນລະຫັດຜ່ານກ່ອນທີ່ຈະເຮັດວຽກນີ້.</translation>
 <translation id="3435015606307655951">ການໂອນຍ້າຍຢ່າງປອດໄພ</translation>
@@ -1897,6 +1855,55 @@
 <translation id="2737084171727561244">ໄປທີ່ພິລະເຫດ</translation>
 <translation id="3499452861061048987">ຕື່ມໂທເກີນ</translation>
 <translation id="5046066249040287308">Brave Wallet Utility Service</translation>
+<translation id="8767749833522980474">ຄຣິບໂຕ</translation>
+<translation id="4509084261025090951">ຮັບບັດຂອງທ່ານ</translation>
+<translation id="3624463584770657372">ຢືນຢັນຕົວຕົນຂອງທ່ານເພື່ອເບິ່ງເລກບັດ ແລະ ເລີ່ມໃຊ້ຈ່າຍ.</translation>
+<translation id="2508337767012636987">ແຕະເພື່ອຢືນຢັນ</translation>
+<translation id="703964541421486259">ເຊື່ອງຍອດເງິນ</translation>
+<translation id="302114796458112924">ສະແດງຍອດເງິນ</translation>
+<translation id="9083210401924577263">ບັດ Brave Rewards</translation>
+<translation id="2433507940547922241">ການສະແດງຜົນ</translation>
+<translation id="3435738964857648380">ຄວາມປອດໄພ</translation>
+<translation id="6700561332544287722">ຕ້ອງປົດລັອກໃນຄັ້ງຕໍ່ໄປ</translation>
+<translation id="5605360570977617291">ເຊື່ອງ <ph name="CARD_NAME"/> ຈາກໜ້າຫຼັກບໍ?</translation>
+<translation id="2721464457853369512">ຍອດເງິນ <ph name="CARD_NAME"/> ຂອງທ່ານບໍ່ປ່ຽນແປງ. ນີ້ພຽງແຕ່ເຊື່ອງບັດຈາກໜ້າຫຼັກເທົ່ານັ້ນ. ທ່ານສາມາດສະແດງມັນໄດ້ຄືນທຸກເວລາໃນ Settings, ພາຍໃຕ້ Wallet.</translation>
+<translation id="1543259266592091784">ເພີ່ມເງິນທຶນ</translation>
+<translation id="6202621179510403111">ບັດໃໝ່</translation>
+<translation id="2366365638711338487">ລາຍໄດ້ <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">ດອກເບ້ຍ + <ph name="AMOUNT"/> BAT cashback</translation>
+<translation id="5124185664922725208">ການໃຊ້ຈ່າຍ</translation>
+<translation id="1591562245178063882">ເດືອນນີ້</translation>
+<translation id="2781977263564899470">ຮັບບັດທາງກາຍ</translation>
+<translation id="3388543273143324626">ໃຊ້ໃນຮ້ານ ແລະ ATM</translation>
+<translation id="1985213995572254005">ຢັ້ງຢືນບັດ</translation>
+<translation id="2337014485668045971">ກ່ອນທີ່ທ່ານຈະເຫັນເລກບັດ ຫຼື ໃຊ້ຈ່າຍດ້ວຍບັດ Brave Rewards ຂອງທ່ານໄດ້, Brave ຕ້ອງຢືນຢັນວ່າແມ່ນທ່ານ. ໃຊ້ເວລາປະມານ 2 ນາທີ.</translation>
+<translation id="2132090614799678284">ຈຳເປັນເພື່ອອອກບັດ</translation>
+<translation id="2354133342061642694">ການກວດສອບຕົວຕົນແບບດຽວກັບບັດເດບິດທົ່ວໄປ—ເພື່ອໃຫ້ມີແຕ່ທ່ານເທົ່ານັ້ນທີ່ໃຊ້ຈ່າຍຈາກຍອດ Brave Rewards ຂອງທ່ານໄດ້.</translation>
+<translation id="2340304584696196212">ບັດປະຈຳຕົວທີ່ມີຮູບ ແລະ ຮູບເຊວຟີ</translation>
+<translation id="7719863206024859058">ປ້ອນລາຍລະອຽດບາງຢ່າງ, ຖ່າຍຮູບໜັງສືຜ່ານແດນ ຫຼື ໃບຂັບຂີ່ຂອງທ່ານ, ແລ້ວຖ່າຍຮູບເຊວຟີ.</translation>
+<translation id="7244819353903542664">ດຳເນີນການຕໍ່ໃນແຖບໃໝ່</translation>
+<translation id="3250021779826199434">ເຮັດໃຫ້ສຳເລັດຢູ່ບ່ອນນັ້ນ, ແລ້ວເປີດ Brave Wallet ຄືນໃໝ່. ເມື່ອການຢັ້ງຢືນໄດ້ຮັບການອະນຸມັດ ຈະປົດລັອກເລກບັດຂອງບັດນີ້.</translation>
+<translation id="2605643000790781969">ບຣາວເຊີຂອງທ່ານ. ກະເປົາເງິນຂອງທ່ານ. ເງິນຂອງທ່ານ.</translation>
+<translation id="1926189282107219647">Brave Wallet ເກັບບັດ, ຄຣິບໂຕ ແລະ Rewards ຂອງທ່ານໄວ້ຢູ່ບ່ອນດຽວກັນ. ບັດ Brave Rewards ຂອງທ່ານໃຊ້ໄດ້ທຸກບ່ອນທີ່ຮັບ Mastercard. ກະເປົາເງິນແບບເກັບຮັກສາເອງຮອງຮັບ Ethereum, ເຄືອຂ່າຍ EVM, Solana, Filecoin, Bitcoin ແລະ ອື່ນໆ.</translation>
+<translation id="983684149370309991">ເລີ່ມຕົ້ນກັບບັນຊີໃໝ່</translation>
+<translation id="4607493634052853691">ຕັ້ງຄ່າ Brave Wallet ພາຍໃນບໍ່ເທົ່າໃດນາທີ.</translation>
+<translation id="7030074826345647106">ນໍາເຂົ້າປະໂຫຍກກູ້ຄືນຈາກກະເປົາເງິນໃດກໍໄດ້.</translation>
+<translation id="6049908226336744328">ພົບກັບ <ph name="TEXT_BEFORE"/>Brave Card<ph name="TEXT_AFTER"/> ຂອງທ່ານ</translation>
+<translation id="2657721429706157462">ເພີ່ມດຽວນີ້ ແລ້ວ wallet ຂອງທ່ານຈະເລີ່ມໄດ້ຮັບລາຍໄດ້ຕັ້ງແຕ່ມື້ທຳອິດ. ທ່ານສາມາດຂ້າມໄປກ່ອນ ແລະ ເປີດໃຊ້ຈາກ wallet ຂອງທ່ານເມື່ອໃດກໍໄດ້.</translation>
+<translation id="4392845893581178111">ບັດຂອງທ່ານ ພ້ອມເປີດໃຊ້ແລ້ວ</translation>
+<translation id="1343886829160211173">ຮັບ BAT ຄືນ 1–5% ຈາກການຊື້</translation>
+<translation id="137730856121789363">ຫາລາຍໄດ້ຈາກ Brave Ads ໃນຂະນະທີ່ທ່ານທ່ອງເວັບ</translation>
+<translation id="9139933811754364594">ຮັບ APY 4.5% ຈາກຍອດເງິນຂອງທ່ານ</translation>
+<translation id="8955879524711835843">ບໍ່ມີຄ່າທຳນຽມລາຍເດືອນ ຫຼື ລາຍປີ</translation>
+<translation id="7366202283814391889">ເພີ່ມ Brave Card</translation>
+<translation id="7852701490970071991">wallet ຂອງທ່ານພ້ອມແລ້ວ</translation>
+<translation id="6898163064315484203">ທຸກຢ່າງຮຽບຮ້ອຍແລ້ວ. ເປີດ Wallet ເພື່ອເລີ່ມສົ່ງ, ຮັບ ແລະ ຈ່າຍເງິນດ້ວຍ Brave.</translation>
+<translation id="8643021005896311803">ເປີດ wallet</translation>
+<translation id="9153261564927493725">ບັດ, ຄຣິບໂຕ ແລະ Rewards ຂອງທ່ານ</translation>
+<translation id="7322924119179955724">ຕັ້ງຄ່າ wallet ຂອງທ່ານເພື່ອປົດລັອກ Brave Rewards Card. ນຳເຂົ້າບັດທີ່ບັນທຶກໄວ້ ແລະ ຫາ BAT.</translation>
+<translation id="4472575034687746823">ເລີ່ມຕົ້ນໃຊ້ງານ</translation>
+<translation id="5137902393144339192">ໃຊ້ເວລາປະມານໜຶ່ງນາທີ</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">ຂໍ້ມູນທົ່ວໄປ</translation>
 <translation id="4045404575593562245">ເຫດການຄວົມຄຸມ Tor</translation>
@@ -1907,10 +1914,9 @@
 <translation id="6024292492796847324">ຄວາມໂຄ່ງເງິນລ້ານຂອງ Tor</translation>
 <translation id="8300751939969131609">ເປີດໃຊ້ງານ Brave News, ແລະບໍ່ພົບເຫົາຕອນທີ່ບໍ່ມີ</translation>
 <translation id="7758665172236842395">ຕົວຕານອິນທິກວທາດຄລວນ, ໃນຫນື່ງGasเฟດ. ເດິນເລືອກແທບ Brave, ຂ฿ກກັບຊົນ, ແລະ... voila!</translation>
-<translation id="2376542729617592331">Brave News ເເກຕໍ່າແລວ, ໂຄສະນາເບ່ງບໍ່ຊະນະບອ້ງ, ຫູ່ດານໂຢຂອງທ່ານ. <ph name="LINK_START"/>ຮຽນຮູ້ເພີ່ມ.<ph name="LINK_END"/></translation>
 <translation id="1765217911817124376">ເປີດໃຊ້ Brave News</translation>
 <translation id="1772301834467143364">Brave News</translation>
-<translation id="6265592479622441247">ຍ້ອນກັບ <ph name="BEGIN_BOLD"/>Dashboad<ph name="END_BOLD"/></translation>
+<translation id="1717242776111689224">ເປີດໃຊ້ງານ Brave News</translation>
 <translation id="3169472444629675720">ຄົ້ນຫາ</translation>
 <translation id="8981973962043893066">ຄົ້ນໃຈເວັບໄຊອ້າງຕັ້ງເວລານໍ້ການ</translation>
 <translation id="1498364270401875204">ຊ່ອງ</translation>
@@ -1945,8 +1951,10 @@
 <translation id="736592699917579616">ອາຫານ</translation>
 <translation id="5104499318017527547">ມ່ວນຊື່ນ</translation>
 <translation id="2228584369802328636">ເກມ</translation>
+<translation id="1748819301509295490">ລັດຖະບານ</translation>
 <translation id="6941852195052765076">ສຸຂະພາບ</translation>
 <translation id="2233040275795129413">ຄວາມຄືບຫນ້າຊີວິດ</translation>
+<translation id="4102567721634170493">ຂ່າວທ້ອງຖິ່ນ</translation>
 <translation id="5178222043222938163">ດົນຕີ</translation>
 <translation id="1322083935398004629">ການເມືອງ</translation>
 <translation id="8739620487574841501">ຂ່າວຖານລູກຄ້າ</translation>
@@ -1975,6 +1983,10 @@
 <translation id="7948579849190819732">ແທັບປະຈຸບັນ</translation>
 <translation id="7056969230130642253">ທ່ານໄດ້ຄວາມຕື່ມແລ້ວ</translation>
 <translation id="7292242212818928219">ເນື້ອໃນໃໝ່ມີແລ້ວ ຟຣີເຊີ?</translation>
+<translation id="6007028324976222777">ນຳເຂົ້າຈາກ OPML</translation>
+<translation id="8871004282386501355">ສົ່ງອອກໄປ OPML</translation>
+<translation id="481478016164478903">ເພີ່ມ <ph name="PUBLISHER_COUNT"/> publishers, <ph name="FEED_COUNT"/> direct feeds ແລະ <ph name="CHANNEL_COUNT"/> channels. ຂ້າມ <ph name="SKIPPED_COUNT"/> ທີ່ເພີ່ມແລ້ວ.</translation>
+<translation id="5537748547202815718">ບໍ່ສາມາດນຳເຂົ້າໄຟລ໌ນັ້ນໄດ້. ໃຫ້ແນ່ໃຈວ່າມັນເປັນໄຟລ໌ OPML ທີ່ຖືກຕ້ອງ.</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">ໄປຂ້າງໜ້າ</translation>
 <translation id="1272079795634619415">ຢຸດ</translation>
@@ -1982,6 +1994,9 @@
 <translation id="7211681214230730336">ຟຣີເຊີໂດຍການລ້າງແຄັດເຊ</translation>
 <translation id="1779766957982586368">ປິດໜ້າຕ່າງ</translation>
 <translation id="5210365745912300556">ປິດແທັບ</translation>
+<translation id="8852436503814917529">ວົນໄປແທັບຖັດໄປ</translation>
+<translation id="1543046737011894871">ວົນໄປແທັບກ່ອນໜ້າ</translation>
+<translation id="8577900867298864393">ປິດແຖບຊໍ້າກັນທັງໝົດ</translation>
 <translation id="2291643155573394834">ແທັບຖັດໄປ</translation>
 <translation id="7748528009589593815">ແທັບກ່ອນຫນ້າ</translation>
 <translation id="3738690686686515962">ເລືອກແທັບ 0</translation>
@@ -1999,7 +2014,6 @@
 <translation id="4841735924729216702">ເມນູໜ້າຕ່າງ</translation>
 <translation id="3649256019230929621">ຍ່ອຍຫນ້າຕ່າງ</translation>
 <translation id="906458777597946297">ຂະຫຍາຍຫນ້າຕ່າງ</translation>
-<translation id="2082612610620888017">ສະແດງຫນ້າຕ່າງທັງໝົດ</translation>
 <translation id="1111843722790053332">ເປີດໃນ PWA ໜ້າຕ່າງ</translation>
 <translation id="907981618023904259">ຕັ້ງຄ່າເວັບແອັບ</translation>
 <translation id="4138336125382947023">ຂໍ້ມູນເວັບແອັບ</translation>
@@ -2029,7 +2043,7 @@
 <translation id="418195046117003119">ສູນການແບ່ງປັນຮູບພາບໜ້າເວັບ</translation>
 <translation id="4712056949543885424">ສະແດງຜູ້ຄຸ້ມລະຫັດຜ່ານ</translation>
 <translation id="8037472847879765671">ສະແດງວິທີການຊຳລະເງິນ</translation>
-<translation id="7269867954894010756">ສະແດງທີ່ຢູ່</translation>
+<translation id="6262574309547773475">ສະແດງຂໍ້ມູນຕິດຕໍ່</translation>
 <translation id="6799213269525079335">ຄົ້ນຫາຖັດໄປ</translation>
 <translation id="8666632926482119393">ຄົ້ນຫາກ່ອນໜ້າ</translation>
 <translation id="3567467864281922039">ປິດບໍຫຼຸດເຊື່ອມຊື່ມາ</translation>
@@ -2058,7 +2072,6 @@
 <translation id="7012611213801651252">ສະແດງເມນູ Avatar</translation>
 <translation id="6263048902976129908">ພັດທະນາເຄື່ອງມືສະຫວ່າງ</translation>
 <translation id="1386786836007298307">ສວຍກໍາແນບເດັ່ນສຸດລວງນີ້</translation>
-<translation id="461433814913785913">ປຸງແຕ່ງແຖບເກ່ນສັມຜັນ</translation>
 <translation id="4722786500079380710">ຕິດຕັ້ງ PWA</translation>
 <translation id="5825969867518399495">ສະແດງຫນ້າການບໍລິຫານ</translation>
 <translation id="7888244262238732644">ສະແດງ URLs ເຕັມመາດຕະຖານ</translation>
@@ -2098,19 +2111,24 @@
 <translation id="6332027154313182926">ປ່ຽນ Brave VPN</translation>
 <translation id="6539014233195996894">ປ່ຽນປິດການສົ່ງສ້າງແທັບ</translation>
 <translation id="2682865834956428001">ປ່ຽນຕຳແໜ່ງ Sidebar</translation>
-<translation id="6105745639559695088">ປ່ຽນ Sidebar</translation>
+<translation id="7095235686444800565">ເປີດ/ປິດ side panel ປັດຈຸບັນ</translation>
+<translation id="6330741325040551950">ເປີດ/ປິດ side panel ບຸກມາກ</translation>
+<translation id="1973174482432326058">ເປີດ/ປິດ side panel Reading List</translation>
+<translation id="14910687022901840">ເປີດ/ປິດ side panel Playlist</translation>
+<translation id="3195191401552731345">ເປີດ/ປິດ side panel Brave News</translation>
 <translation id="3488252265135539275">ປ່ຽນແຖບຕັ້ງແດວ</translation>
 <translation id="7134064542341959603">ປ່ຽນຊື່ຫມ່າຍໂຫລ່</translation>
 <translation id="3067105725259639716">ຕັ້ງຄ່າ Brave News</translation>
 <translation id="6286510487460330478">ຕັ້ງຄ່າສັ້ນ</translation>
 <translation id="9214819486716388964">ສະແດງ Brave Talk</translation>
-<translation id="5950760360751948276">ສະແດງແຖບບຸກມາກທັ້ງໝົດ</translation>
-<translation id="2960757369920422313">ສະແດງ Bookmark Bar ທັ້ງໝົດໃນ NTP</translation>
-<translation id="522953399371747698">ປິດ Bookmark Bar</translation>
 <translation id="9079813619990532635">Export all bookmarks</translation>
 <translation id="134184943774258988">ປ່ຽນວາງປຸ່ມ Bookmark ທັ້ງໝົດ</translation>
 <translation id="2158862020143233462">ປ່ຽນ Shields</translation>
 <translation id="3010280727642018218">ປ່ຽນ JavaScript</translation>
+<translation id="8324318899000695659">ປິດໜ້າເນື້ອຫາ</translation>
+<translation id="1431178128425877663">ຖ່າຍພາບໜ້າຈໍພື້ນທີ່ທີ່ເລືອກ</translation>
+<translation id="1996136784280719078">ຖ່າຍພາບໜ້າຈໍພື້ນທີ່ທີ່ເບິ່ງເຫັນ</translation>
+<translation id="8628246278890401031">ຖ່າຍພາບໜ້າຈໍທັງໜ້າ</translation>
 <translation id="188822869499214197">ສະແດງ Playlist Bubble</translation>
 <translation id="3202536111478033084">ແຍກແຖັບຂອງຍຸກຍັດນີ້</translation>
 <translation id="6002210667729577411">ຍ້າຍກຸ່ມໄປທີ່ໜ້າໃໝ່</translation>
@@ -2153,7 +2171,18 @@
 <translation id="2367972762794486313">Show apps</translation>
 <translation id="3142853026316054951">ສະຫຼັບໂໝດໂຟກັສ</translation>
 <translation id="3468387898712904997">ອີເມວອະລາການໃຫມ່</translation>
+<translation id="4711475997833555304">ສ້າງອີເມວແບບສຸ່ມທີ່ສົ່ງຕໍ່ໄປຫາກ່ອງຈົດໝາຍຂອງທ່ານ.</translation>
+<translation id="5663901348199429994">ອີເມວອະລາການຂອງທ່ານ</translation>
 <translation id="2796584247246518451">ກ່ອງເກັບຊົ່ວຄາວໃໝ່</translation>
+<translation id="3245820442044726291">ແຖບໃໝ່ໃນ container 1</translation>
+<translation id="2334911887877544075">ແຖບໃໝ່ໃນ container 2</translation>
+<translation id="1602946385055480380">ແຖບໃໝ່ໃນ container 3</translation>
+<translation id="63388135083857943">ແຖບໃໝ່ໃນ container 4</translation>
+<translation id="3315024844132513863">ແຖບໃໝ່ໃນ container 5</translation>
+<translation id="7106865918745667398">ແຖບໃໝ່ໃນ container 6</translation>
+<translation id="1013900941967500002">ແຖບໃໝ່ໃນ container 7</translation>
+<translation id="6106988913692168608">ແຖບໃໝ່ໃນຄອນເທນເນີ 8</translation>
+<translation id="6193379559520495580">ແຖບໃໝ່ໃນຄອນເທນເນີ 9</translation>
 <translation id="8591883849678260674">View original</translation>
 <translation id="1969654232209826429">min. read</translation>
 <translation id="4101707289420716287">Turn off Speedreader</translation>
@@ -2212,28 +2241,28 @@
 <translation id="8743383817154663379">ມີບາງຢ່າງຕົວຍັງບໍ່ຖະລຸດ. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ.</translation>
 <translation id="2712650703044366764">ລຸ່ນນີ້ມີບໍລິການວິທີບໍ່ຖືກຕ້ອງ. ກະລຸນາກວດສອບການຕັ້ງຄ່າຂອງທ່ານແລະລອງໃໝ່.</translation>
 <translation id="7092656392206649236">ມີບາງຢ່າງຜິດພາດໃນຂະນະທີ່ສື່ສານກັບ Leo. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.</translation>
+<translation id="4539536233699928121">ມີບາງຢ່າງຜິດພາດໃນຂະນະທີ່ສື່ສານກັບ NEAR. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.</translation>
 <translation id="3552709750512842961">ລະຫັດສະຖານະ: <ph name="STATUS_CODE"/>, ລະຫັດຂໍ້ຜິດພາດ: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">ລະຫັດສະຖານະ: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">ລະຫັດສະຖານະ: <ph name="STATUS_CODE"/>, ລະຫັດສະຖານະພາຍໃນ: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">ທ່ານບໍ່ສາມາດເອົາໄດ້ນີ້ເພາະຖືກຈຳກັດວຽກວານພິເສດ. ກະລຸນາລອງໃໝ່ເພື່ອບົດຂັ້ນຕອນໃໜ່.</translation>
+<translation id="6873128487002733717">ທ່ານໄດ້ບັນລຸຂີດຈຳກັດ premium ສຳລັບໂມເດລນີ້ແລ້ວ. ເລືອກໂມເດລອື່ນ ຫຼື ລອງໃໝ່ພາຍຫຼັງ.</translation>
+<translation id="2688661132468689309">ທ່ານໄດ້ບັນລຸຂີດຈຳກັດ premium ສຳລັບໂມເດລນີ້ແລ້ວ. ມັນຈະຣີເຊັດໃນ <ph name="RESET_DURATION"/> (ເວລາ <ph name="RESET_TIME"/>). ເລືອກໂມເດລອື່ນ ຫຼື ລອງໃໝ່ຕອນນັ້ນ.</translation>
 <translation id="3683964919745779766">ທ່ານໄດ້ໃຊ້ສິດທີ່ຈະຢຸດລາຍການນີ້ເພື່ອແບບໜຶ່ງໃນການເຮັດວຽກນຳໃນໂມເດລນີ້ ຫຼືໃຊ້ໝູ່ໃນການແນະນຳຂອງທ່ານ. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.</translation>
 <translation id="7692501701960747469">ກະແບບຂອງ API ສຳລັບໂມເດລນີ້ບໍ່ຖືກຕ້ອງ. ກະລຸນາກວດຄືນການຕັ້ງຄ່າຂອງທ່ານແລະລອງໃໝ່.</translation>
 <translation id="7905602379229309187">ຂະນະນີ້ທາງເດືອນກຳລັງເຕີມແຕ່. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.</translation>
 <translation id="8151638057146502721">Configure</translation>
 <translation id="999273441077650169">ແບບລຸ່ນປ່ຽນແປງເພື່ອໃຊ້ລຸ່ນທີ່ດີທີ່ສຸດສໍາຫຼັບວຽກງານ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Llama 3.1 8B, ນາມິໄບໂດ້ສ້າງໂດຍ Meta ເພື່ອໃຫ້ມີຄວາມເປັນເລື່ອງແລະໃຫ້ເປັນທີ່ນີ້ໃນຫຼາຍກຽດ. Llama ຖືກຖືໂດຍ Brave ໂດຍຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Qwen VL 30B, ໂມເດລທີ່ສ້າງໂດຍ Alibaba Cloud ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. Qwen ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງຄວາມປອດໄພຂອງເຮົາເອງ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GLM-5, ໂມເດລທີ່ສ້າງໂດຍ Zhipu AI ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. GLM-5 ໄດ້ຖືກໂຮສໂດຍ NEAR ຜ່ານໂຄງສ້າງຄວາມປອດໄພທີ່ສາມາດກວດສອບໄດ້ຂອງພວກເຂົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GLM-5.1, ໂມເດລທີ່ສ້າງໂດຍ Zhipu AI ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. GLM-5.1 ໄດ້ຖືກໂຮສໂດຍ NEAR ຜ່ານໂຄງສ້າງຄວາມປອດໄພທີ່ສາມາດກວດສອບໄດ້ຂອງພວກເຂົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Qwen 3.6 35B, ໂມເດລທີ່ສ້າງໂດຍ Alibaba Cloud ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. Qwen ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງຄວາມປອດໄພຂອງເຮົາເອງ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GLM-5.3 Flash, ໂມເດລທີ່ສ້າງໂດຍ Zhipu AI ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. GLM-5.3 Flash ໄດ້ຖືກໂຮສໂດຍ NEAR ຜ່ານໂຄງສ້າງຄວາມປອດໄພທີ່ສາມາດກວດສອບໄດ້ຂອງພວກເຂົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">ສະບາຍດີ, ຂ້ອຍຄື Leo. ຂ້ອຍແມ່ນຜູ້ຊ່ວຍ AI ໂດຍ Brave. ຂ້ອຍຂັບເຄື່ອນດ້ວຍ Claude Instant, ຮູບແບບທີ່ Anthropic ສ້າງຂຶ້ນເພື່ອຮັບມືກັບວຽກງານການສົນທະນາແລະແປຂໍ້ຄວາມ. Claude Instant ແມ່ນໂຮສໂດຍ Brave ຜ່ານອິນຟຣາສະເຕຣັກເຊີຂອງພວກເຮົາເອງ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Claude Haiku, ນາມິໄບໂດຍ Anthropic ເພື່ອເປັນພິທີການມືນຣືທີ່ແລະລຸງນີ້ສ່ອງອັກຮີກຳມານອາການແລະການດຳລັດຄວາມ. Claude Haiku ຖືກຖືໂດຍ Brave ໂດຍຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Claude Sonnet, ນາມິໄບໂດຍ Anthropic ເພື່ອເປັນພິທີການມືນຣືທີ່ແລະລຸງນີ້ສ່ອງອັກຮີກຳມານອາການແລະການດຳລັດຄວາມ. Claude Sonnet ຖືກຖືໂດຍ Brave ໂດຍຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Llama 4 Maverick, ນາມິໄບໂດຍ Meta ເພື່ອໃຫ້ມີຄວາມເປັນເລື່ອງແລະໃຫ້ເປັນທີ່ນີ້ໃນຫຼາຍກຽດ. Llama 4 Maverick ຖືກຖືໂດຍ Brave ໂດຍຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GPT OSS 20B, ນາມິໄບໂດຍ OpenAI ເພື່ອໃຫ້ເປັນເລື່ອງແລະໃຫ້ເປັນທີ່ນີ້ໃນຫຼາຍກຽດ. GPT OSS 20B ຖືກຖືໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GPT OSS 120B, ນາມິໄບໂດຍ OpenAI ເພື່ອໃຫ້ເປັນເລື່ອງແລະໃຫ້ເປັນທີ່ນີ້ໃນຫຼາຍກຽດ. GPT OSS 120B ຖືກຖືໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Mistral Large, ນາມິໄບໂດຍ Mistral ເພື່ອໃຫ້ເປັນເລື່ອງແລະໃຫ້ເປັນທີ່ນີ້ໃນຫຼາຍກຽດ. Mistral Large ຖືກຖືໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Qwen 3 235B, ນາມິໄບໂດຍ Alibaba Cloud ເພື່ອໃຫ້ເປັນເລື່ອງແລະໃຫ້ເປັນທີ່ນີ້ໃນຫຼາຍກຽດ. Qwen 3 235B ຖືກຖືໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Deepseek V3.2, ໂມເດລທີ່ສ້າງໂດຍ Deepseek ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. Deepseek V3.2 ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງຄວາມປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Qwen 3 Coder 480B, ນາມິໄບໂດຍ Alibaba Cloud ເພື່ອໃຫ້ເປັນເລື່ອງແລະໃຫ້ເປັນທີ່ນີ້ໃນຫຼາຍກຽດ. Qwen 3 Coder 480B ຖືກຖືໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Grok 4.7, ໂມເດລ frontier reasoning ຂອງ xAI ເທິງ Amazon Bedrock. Grok 4.7 ຖືກໃຫ້ບໍລິການຜ່ານໂຄງສ້າງ AWS ທີ່ປອດໄພຂອງ Brave.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GPT Luna, ໂມເດລທີ່ໄວ, latency ຕ່ຳ ຂອງ OpenAI ເທິງ Amazon Bedrock. GPT Luna ຖືກໃຫ້ບໍລິການຜ່ານໂຄງສ້າງ AWS ທີ່ປອດໄພຂອງ Brave.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GPT 5.6 Terra, ໂມເດລ production ທີ່ສົມດຸນ ຂອງ OpenAI ເທິງ Amazon Bedrock Mantle. GPT 5.6 Terra ຖືກໃຫ້ບໍລິການຜ່ານໂຄງສ້າງ AWS ທີ່ປອດໄພຂອງ Brave.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Claude Haiku, ນາມິໄບໂດຍ Anthropic ເພື່ອເປັນພິທີການມືນຣືທີ່ແລະລຸງນີ້ສ່ອງອັກຮີກຳມານອາການແລະການດຳລັດຄວາມ. Claude Haiku ຖືກຖືໂດຍ Brave ໂດຍຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Qwen 3.8 Flash Next, ໂມເດລທີ່ສ້າງໂດຍ Alibaba Cloud ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. Qwen 3.8 Flash Next ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງຄວາມປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GLM 5.3, ໂມເດລທີ່ສ້າງໂດຍ Z.ai ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. GLM 5.3 ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງຄວາມປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Claude Opus, ທີ່ຖືກພັດທະນາໂດຍ Anthropic ເພື່ອຂັບເຄື່ອນພາລະກິດການສົນທະນາແລະການແປຂໍ້ຄວາມ. Claude Opus ໄດ້ຮັບການໂຮສໂດຍ Brave ໂດຍຜ່ານໂຄງຮ່າງທີ່ປອດໄພຂອງຕົນເອງ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GLM-4-7-Flash, ໂມເດລທີ່ສ້າງໂດຍ Zhipu AI ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. GLM-4-7-Flash ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Kimi K2.5, ໂມເດລທີ່ສ້າງໂດຍ Moonshot AI ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. Kimi K2.5 ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
@@ -2244,7 +2273,6 @@
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">ລຸ່ນທີ່ແນະນຳ</translation>
 <translation id="6568044140836233369">ສະແດງທຸກລຸ່ນ</translation>
-<translation id="6187065185557150870">ສົນທະນາ</translation>
 <translation id="4685048769603134644">ເປີດໜ້າໃໝ່</translation>
 <translation id="2961040541145689181">ສົນທະນາໃໝ່</translation>
 <translation id="7557539689487606886">ອັບເກຣດເປັນ Premium</translation>
@@ -2256,20 +2284,15 @@
 <translation id="5543505256451301851">ລອງ 7 ວັນຟຣີ</translation>
 <translation id="849535826888024304">ຄວາມໄວຕອບສອບເໝົາໝາຍ</translation>
 <translation id="2252128900328632803">ທ່ານບໍ່ສາມາດເອົາໄດ້ນີ້ຕາມປະເພທາວາລະໄຂ. ເທື່ອຊື້ຄລິກເພື່ອເກີດpremium, ຫຼືລອງເວລາໃໝ່.</translation>
-<translation id="4173478269537830374">ສຳຫຼວດໂມເດວ AI ຫຼາກຫຼາຍຮູບແບບ</translation>
-<translation id="3245401959451976966">ປົດລັອກພະລັງຄວາມຄິດສ້າງສັນຂອງທ່ານ</translation>
-<translation id="4165928407303989823">ໂຟກັດກັບຫົວຂໍ້ສົນທະນາ</translation>
-<translation id="2389665228467129817">ແຊັດໄດ້ຕໍ່ເນື່ອງດົນນານຂຶ້ນ</translation>
+<translation id="8746303650199962589">ເຂົ້າເຖິງ LLM ທີ່ທັນສະໄໝທີ່ສຸດຈາກ Anthropic, OpenAI, DeepSeek, ແລະ ອື່ນໆ</translation>
+<translation id="4366237751405135351">ຄົ້ນຫາໂມເດລສະເພາະງານສຳລັບການ coding, ການສ້າງເນື້ອຫາ, ແລະ ອື່ນໆ</translation>
+<translation id="7494418589245805538">ເພີ່ມຂີດຈຳກັດຈຳນວນສຳລັບການສົນທະນາຂອງທ່ານ</translation>
 <translation id="8556044455877152001">$ <ph name="PRICE_VALUE"/> ຕໍ່ເດືອນ (USD)</translation>
 <translation id="9031958221569934724">USD $ <ph name="PRICE_VALUE"/> ຕໍ່ປີ</translation>
-<translation id="1028627582482425924">ໜຶ່ງປີ</translation>
-<translation id="36366199652730057">ຄຸ້ມຄ່າທີ່ສຸດ</translation>
+<translation id="4955814292505481804">ລາຍປີ</translation>
+<translation id="7724435637185902140">ປະຢັດ ~17%</translation>
 <translation id="5151923271944811339">ປ່ຽນແປງເປັນແບບຟຣີ</translation>
 <translation id="5474757891469990756">ໃຊ້ງານຄຸນສົມບັດ Leo ໄດ້ເຕັມປະສິດທິພາບເມື່ອສະໝັກ Premium:</translation>
-<translation id="3453542753968940696">ເຂົ້າເຖິງໂມເດວປະສິດທິພາບສູງສຸດຫຼາກຫຼາຍປະເພດໄດ້ກ່ອນໃຜ.</translation>
-<translation id="5031778211368112461">ໃຊ້ງານໂມເດວທີ່ອອກແບບມາເພື່ອການສ້າງສັນ ແລະ ການຜະລິດເນື້ອຫາໂດຍສະເພາະ.</translation>
-<translation id="298783097210745222">ຮັບຄຳຕອບທີ່ແມ່ນຍຳຍິ່ງຂຶ້ນສຳລັບບົດສົນທະນາທີ່ຊັບຊ້ອນຫຼາຍຂຶ້ນ.</translation>
-<translation id="4314705522985583059">ເພີ່ມຂີດຈຳກັດຈຳນວນຂໍ້ຄວາມໃນການສົນທະນາໃຫ້ຫຼາຍຂຶ້ນ.</translation>
 <translation id="1068954060985569277">ການເຊື່ອມໂດຍແຜນທີ່ໃຊ້ບໍ່ຖືກຕ້ອງ. ການແກ້ໄຂການແຜນເຮົາອີຂຶ້ນເສີບແລ້ວແມ່ນສຳ້.</translation>
 <translation id="94736968936709953">ການໃຫ້ຄືນຂໍ້ສັ່ງໄດ້ສຳເລັດແລ້ວ</translation>
 <translation id="9109355817507033196">ຄຳຕອບບໍ່ຖືກນຳໃຊ້</translation>
@@ -2285,6 +2308,10 @@
 <translation id="3027575440738035995">Leo Premium ໃຫ້ການເຂົ້າເຖິງຊຸດຮູບແບບພາສາທີ່ຂະຫຍາຍອອກເພື່ອຄວາມລະອຽດອ່ອນຂອງຄຳຕອບທີ່ຍິ່ງໃຫຍ່ກວ່າເກົ່າ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">ລຶບ</translation>
 <translation id="6574153208133461043">ທ່ານໜ້າທຸກທີ່ນີ້ ແນວການລົບການສົນທະນາທີ່ຢູ່ນັ້ນ? ການກະລຸນານີ້ບໍ່ສາມາດເຮັດແມ໅ງໄດ້.</translation>
+<translation id="1020105790073039189">ປ່ຽນໄປໃຊ້ໂມເດລທີ່ສາມາດອ່ານຮູບພາບໄດ້ບໍ?</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> ບໍ່ສາມາດອ່ານຮູບພາບໄດ້, ແລະສິ່ງແນບຂອງທ່ານຕ້ອງການການປະມວນຜົນຮູບພາບ. ເພື່ອສົ່ງພວກມັນ, ໃຫ້ປ່ຽນການສົນທະນານີ້ໄປເປັນ <ph name="VISION_MODEL"/>. ມັນຈະໄດ້ຮັບການສົນທະນາທັງໝົດ, ລວມທັງຂໍ້ຄວາມກ່ອນໜ້າ. ທ່ານຍັງສາມາດຍົກເລີກ ແລະເລືອກໂມເດລອື່ນທີ່ສາມາດອ່ານຮູບພາບໄດ້. ຖ້າທ່ານສົ່ງໂດຍບໍ່ມີຮູບພາບ, Leo ຈະເບິ່ງສິ່ງແນບບໍ່ໄດ້.</translation>
+<translation id="830353068401992697">ປ່ຽນ ແລະ ສົ່ງ</translation>
+<translation id="369110003363071587">ສົ່ງໂດຍບໍ່ມີຮູບພາບ</translation>
 <translation id="7488762544858401571">ແກ້ໄຂແລ້ວ</translation>
 <translation id="5604254791550001355">ແກ້ໄຂປຸກສະນາດ</translation>
 <translation id="8115786586976830777">ກັດີເນື້ອຫາປຸກສະນາດ</translation>
@@ -2319,6 +2346,17 @@
 <translation id="8742658901413346500">ການສົນທະນານີ້ມີລາຍລະອຽດຍາວ ແລະ Leo ອາດຈະເລີ່ມລືມສິ່ງຕ່າງໆໃນໄມ່ຊ້າ. ທ່ານສາມາດໄດ້ຮັບການສົນທະນາທີ່ຍາວຂຶ້ນໂດຍການປ່ຽນໄປໃຊ້ແບບອັບເກຣດຫຼືທ່ານສາມາດລ້າງການສົນທະນາເພື່ອຮີເຟຣດອກຊັນນັ້ນໃໝ່.</translation>
 <translation id="6495402307502950726">ລ້າງການສົນທະນາ</translation>
 <translation id="903201991022343217">ເລີ່ມການສົນທະນາໃໝ່</translation>
+<translation id="8742207701089910775">ແບ່ງປັນການສົນທະນານີ້</translation>
+<translation id="4014016095804982975">ການສົນທະນາຂອງທ່ານຈະຖືກອັບໂຫລດແບບເຂົ້າລະຫັດ ແລະ ສາມາດ decrypt ໄດ້ດ້ວຍ link ທີ່ສ້າງຂຶ້ນເທົ່ານັ້ນ. Brave ຈະບໍ່ສາມາດເບິ່ງການສົນທະນາຂອງທ່ານໄດ້. ພຽງແຕ່ທ່ານ ແລະ ຄົນທີ່ທ່ານແບ່ງປັນ link ນີ້ນຳເທົ່ານັ້ນທີ່ສາມາດ decrypt ການສົນທະນາທີ່ແບ່ງປັນຂອງທ່ານໄດ້. ການສົນທະນາທີ່ແບ່ງປັນທັງໝົດຈະໝົດອາຍຸຫຼັງຈາກ 7 ວັນ.</translation>
+<translation id="2796028253343262770">ທ່ານສາມາດ <ph name="LINK_BEFORE"/>ຈັດການການແບ່ງປັນຂອງທ່ານ<ph name="LINK_AFTER"/> ເພື່ອຄົ້ນຫາ ຫຼື ລົບພວກມັນໄດ້ຕະຫຼອດເວລາ.</translation>
+<translation id="1390174375123434798">ສ້າງ link</translation>
+<translation id="8904787158537906492">ຄັດລອກ link ໄປທີ່ clipboard ແລ້ວ</translation>
+<translation id="8271640637943225289">ຈັດການການສົນທະນາທີ່ແບ່ງປັນ</translation>
+<translation id="8560840376878438871">ໃຜກໍ່ຕາມທີ່ມີລິ້ງສາມາດເບິ່ງການສົນທະນາເຫຼົ່ານີ້ໄດ້ຈົນກວ່າພວກມັນຈະໝົດອາຍຸ. ລົບການສົນທະນາທີ່ແບ່ງປັນເພື່ອຢຸດການເຮັດວຽກຂອງລິ້ງຂອງມັນ.</translation>
+<translation id="4502471087710059721">ທ່ານຍັງບໍ່ໄດ້ແບ່ງປັນການສົນທະນາໃດໆ.</translation>
+<translation id="6181755214951367004">ລົບການສົນທະນາທີ່ແບ່ງປັນ</translation>
+<translation id="3987993985790029246">ຄັດລອກລິ້ງ</translation>
+<translation id="5621789433179102273">ບໍ່ສາມາດລົບການສົນທະນາທີ່ແບ່ງປັນໄດ້. ກວດສອບການເຊື່ອມຕໍ່ຂອງທ່ານແລ້ວລອງໃໝ່ອີກຄັ້ງ.</translation>
 <translation id="8171760814579050200">ປ່ຽນຊື່ການສົນທະນາ</translation>
 <translation id="402386227879573975">ສໍາເລັດການສົນທະນາທັງໝົດ</translation>
 <translation id="5397794290049113714">ທ່ານ</translation>
@@ -2327,9 +2365,6 @@
 <translation id="4198859185714743678">ການຄິດຂອງສຳເລັດ</translation>
 <translation id="6140948187512243695">ເບິ່ງລະອຽດ</translation>
 <translation id="4881695831933465202">ເປີດ</translation>
-<translation id="1625889395409731085">ເປີດຈາກລິ້ງຈາກພາຍນອກ?</translation>
-<translation id="4211063437291114749">Leo AI ຫມາຍຄວາມວ່າເປີດເວັບໄຊ້ໃນແທັບເເໃໝ່. ເປີດລິ້ງ?</translation>
-<translation id="5526001300821542157">ເປີດເວັບໄຊ້້້້້້້</translation>
 <translation id="1243966363662220847">ໃຫ້ຄຳເຫັນການຄືນສູ່ຂໍ້ມູນການຕອບກັບ</translation>
 <translation id="7417895556119762861">ການມັກ ຫຼື ບໍ່ມັກຄຳຕອບຈະສົ່ງການໃຫ້ຄະແນນ, ການສົນທະນາ, ໂມເດວ, ພາສາ, ເວີຊັນ ແລະ ສະຖານະພຣີມຽມໄປຫາ Brave ເພື່ອປັບປຸງ Leo. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">ສົ່ງຂໍ້ຄວາມໃຫ້ Leo</translation>
@@ -2343,6 +2378,8 @@
 <translation id="4370698775470316661">ການສົນທະນານີ້ຍາວເກີນໄປ ແລະບໍ່ສາມາດສື່ຕໍ່ໄດ້. ອາດຈະມີໂມເດລອື່ນທີ່ Leo ສາມາດຮັກສາຄວາມແມ່ນຢູ່ຟູແນວສົນທະນາທີ່ຍາວກວ່ານີ້ໄດ້.</translation>
 <translation id="4744144453035015075">ກຳລັງຄົ້ນຫາຢູ່ໃນເວັບ</translation>
 <translation id="8548351747582087191">ກຳລັງຄົ້ນຫາຢູ່ໃນເວັບສຳລັບ <ph name="SEARCH_TERMS"/>.</translation>
+<translation id="4395536726196773278">ກຳລັງຄົ້ນຫາແທບທີ່ເປີດຢູ່ຂອງທ່ານສຳລັບ "<ph name="QUERY"/>"…</translation>
+<translation id="4724926708866789382">ບໍ່ມີແທບທີ່ເປີດຢູ່ໃດຕົງກັບ "<ph name="QUERY"/>".</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/> ອັຂກະພ່ອຍເພີມ...</translation>
 <translation id="8103700533980268469">Close this notice</translation>
 <translation id="3417835166382867856">ຄົ້ນແທ໋ບ</translation>
@@ -2362,13 +2399,13 @@
 <translation id="7821251979960635244">Your conversation history will appear here once you start a conversation.</translation>
 <translation id="887511360213807449">History is disabled</translation>
 <translation id="5380979378058584412">In order to view your previous conversations with Leo, you need to enable conversation history.</translation>
-<translation id="7348809809749151120">ໄວ • ຊອກຫາ</translation>
 <translation id="3185367320601718531">ການສົນທະນາ ແລະການສ້າງຂໍ້ຄວາມ</translation>
-<translation id="2793458212460902934">ໄວ • ຊອກຫາ • ເຄື່ອງມື</translation>
 <translation id="8506027496671575183">ຊອກຫາ • ການເຫັນເປັນຮູບ • ເຄື່ອງມື</translation>
 <translation id="3184606955650139158">ໄວ • ຊອກຫາ • ວິຊັນ</translation>
 <translation id="7465032796278724624">ເປັນຄວາມລັບ ກັບ NEAR AI TEE</translation>
 <translation id="8782867266498869301">ແບບລຸ່ນປ່ຽນແປງເພື່ອໃຊ້ລຸ່ນທີ່ດີທີ່ສຸດສໍາຫຼັບວຽກງານ</translation>
+<translation id="7348809809749151120">ໄວ • ຊອກຫາ</translation>
+<translation id="7711013627639951065">ໄວ • ຊອກຫາ • ການເຫັນເປັນຮູບ • ເຄື່ອງມື</translation>
 <translation id="3213834013136637671">ຊອກຫາ • ການເຫັນເປັນຮູບ</translation>
 <translation id="5276681919620506371">ຊອກຫາ • ເຄື່ອງມື</translation>
 <translation id="7434375176361995333">ສະຫຼຸບ • ໄວ</translation>
@@ -2387,6 +2424,14 @@
 <translation id="9051226419897869406">ສົນທະນາສວນຕົວກັບ Leo Brave</translation>
 <translation id="2414904697165579184">ປັບຮູບແບບຄໍາຕອບທີ່ອີງຢູ່ເນື້ອຫາຂອງແຕ່ລະແທັບ</translation>
 <translation id="8258324391302611485">ເນື້ອຫາຂອງໜ້ານີ້ຈະຖືກສົ່ງໄປຫາ Leo ພ້ອມກັບຂໍ້ຄວາມຂອງທ່ານ.</translation>
+<translation id="443008484043213881">ເຄື່ອງມື</translation>
+<translation id="4343623396828510727">ເວັບໄຊເຫຼົ່ານີ້ເປີດເຜີຍເຄື່ອງມືທີ່ Leo ສາມາດໃຊ້ເພື່ອສົ່ງຂໍ້ມູນໄປຫາ ແລະ ຈາກເວັບໄຊນີ້. ຢ່າແນບ ຫຼື ອະນຸມັດເຄື່ອງມືເຫຼົ່ານີ້ ຖ້າການສົນທະນານີ້ມີຂໍ້ມູນທີ່ທ່ານບໍ່ຕ້ອງການໃຫ້ເວັບໄຊນີ້ເຫັນ.</translation>
+<translation id="5021823940147712387">ຖອນເຄື່ອງມືອອກ</translation>
+<translation id="8712279871321308580">ເຄື່ອງມືເວັບໄຊທ໌ທີ່ມີໃຫ້</translation>
+<translation id="3690996226559605619">ເຄື່ອງມືທີ່ມີໃຫ້ (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">ອະນຸຍາດສຳລັບເຊດຊັນນີ້</translation>
+<translation id="6240821072888636753">ຖາມທຸກຄັ້ງ</translation>
+<translation id="4290920330097335010">ບໍ່ອະນຸຍາດເລີຍ</translation>
 <translation id="318819763888864209">ການສະໝັກໃຊ້ງານທັງໝົດຈະຕໍ່ອາຍຸອັດຕະໂນມັດແຕ່ທ່ານສາມາດຍົກເລີກໄດ້ຕະຫຼອດເວລາກ່ອນຮອດຮອບຖັດໄປ.</translation>
 <translation id="5091223967610958">ແຊເຫມົ້ານາມຂອງເວັບທີ່ທ່ານຢູ່ຍູ່ (<ph name="HOST_NAME"/>) ເພື່ອຊ່ວຍເຮັດໃຫ້ Leo ເປັນຫມູ່.</translation>
 <translation id="8732450785281947197">Leo AI tools</translation>
@@ -2418,10 +2463,16 @@
 <translation id="9088751620363630236">ຖ່າຍພາບ ...</translation>
 <translation id="4250229828105606438">ໜ້າຈໍ</translation>
 <translation id="7949596341600215809">ພາບໜ້າຈໍເຕັມໜ້າ</translation>
+<translation id="3024277805447899099">ເບິ່ງຕົວຢ່າງຮູບ</translation>
+<translation id="6671495933530132209">ຄັດລອກຮູບ</translation>
+<translation id="6864459304226931083">ດາວໂຫລດຮູບ</translation>
+<translation id="6323406350879995440">ເປີດໃນແທບ</translation>
+<translation id="7937103756031239024">ດາວໂຫຼດໄຟລ໌ທັງໝົດ</translation>
 <translation id="6332876390231524389">ເນື້ອໃນແທັບປັດຈຸບັນ</translation>
 <translation id="6397861830483632092">ແທບທີ່ເປີດ…</translation>
 <translation id="802080272588201037">ບຸກມາກ…</translation>
 <translation id="2716127283451902393">ປະຫວັດ…</translation>
+<translation id="8888171900079152025">ໂຟນເດີພື້ນທີ່ເຮັດວຽກ</translation>
 <translation id="49269513399674318">ໃຊ້ເວີທີບື້ນໂຄນ</translation>
 <translation id="3895031624234442305">ໂມເດລໄປທາທ</translation>
 <translation id="4572010449071015143">ເລີ່ມກຸ່ມການສົນທະນາໃຕ້ໃໝ່</translation>
@@ -2429,6 +2480,13 @@
 <translation id="6287023598025162715">ການສົນທະນາໃຕ້ໃໝ່</translation>
 <translation id="7230502562132448519">ກັ່ນຕອງການສົນທະນາ</translation>
 <translation id="821070843380699990">ກະລຸນາລອງຊອກຫາດ້ວຍຄຳອື່ນ</translation>
+<translation id="241415280196701326">ພື້ນທີ່ເຮັດວຽກຫຼ້າສຸດ</translation>
+<translation id="5388053981690151266">ການສົນທະນາໃໝ່ໃນພື້ນທີ່ເຮັດວຽກນີ້</translation>
+<translation id="8859000010726406494">ກຳລັງສ້າງ</translation>
+<translation id="9092594036947304891">ການຕອບກັບພ້ອມແລ້ວ</translation>
+<translation id="6099995078885859116">ກຳລັງລໍຖ້າການອະນຸມັດຂອງທ່ານ</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">ການຕອບກັບຂອງທ່ານພ້ອມແລ້ວ</translation>
 <translation id="7097822247923237815">ການສົນທະນາຊົ່ວຄາວ</translation>
 <translation id="7481750859362986254">ການ​ສົນ​ທະ​ນາ​ນີ້​ຈະ​ບໍ່​ຖືກ​ບັນ​ທຶກໄວ້ໃນປະ​ຫວັດ​ຂອງ​ທ່ານ​ຫລື​ໃຊ້ງານການປັບແຕ່ງຂອງ Leo ຫລືຄວາມຈໍາຂອງ.</translation>
 <translation id="4238305333951712482">ໜ່ວຍຄວາມຈຳອັບເດດ: <ph name="MEMORY_CONTENT"/></translation>
@@ -2453,10 +2511,16 @@
 <translation id="8266605059880650542">ບັນທຶກຂໍ້ມູນກ່ຽວກັບໜ້ານີ້ໄວ້ສຳລັບພາຍຫຼັງ</translation>
 <translation id="5103625298494362646">ໂໝດ Agent ເຮັດວຽກກັບໂມເດລທີ່ຮອງຮັບຄື່ງມື. ໂມເດລທີ່ບໍ່ສາມາດໃຊ້ໄດ້ຈະຖືກເຊື່ອງອອກຈາກລາຍຊື່ນີ້.</translation>
 <translation id="3397808797783614750">ການໃຫ້ AI ເບິ່ງເວັບໃຫ້ອັດຕະໂນມັດອາດຈະເຮັດໃຫ້ເກີດຜົນກະທົບຕໍ່ຄວາມສ່ຽງ, ການເງິນ, ແລະການສື່ສານອອນໄລນ໌ຂອງທ່ານ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ຕື່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">ການຄົ້ນຫາຂໍ້ມູນ Leo AI</translation>
 <translation id="4522025297473237294">ຄຳເຕືອນຄວາມປອດໄພ</translation>
+<translation id="717245811623757038">ຄຳຂໍອະນຸຍາດເຄື່ອງມື</translation>
 <translation id="6077070599873946984">Brave AI ຕ້ອງການຄວາມຍິນຍອມຂອງທ່ານສຳລັບ: <ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI ຢາກຈະປະຕິບັດ **<ph name="TOOL_NAME"/>** ໃນ **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">ການປະຕິບັດຖືກກວດພົບວ່າອາດເຂົ້າຍ້າງຕໍ່ຄໍາຂໍຂອງທ່ານ:</translation>
+<translation id="5137568953923142260">ອະນຸຍາດຄັ້ງດຽວ</translation>
 <translation id="3927932062596804919">ປະຕິເສດ</translation>
+<translation id="4191349941249805855">ສະແດງອາກິວເມັນຂອງເຄື່ອງມື</translation>
+<translation id="7237059533128264835">ເຊື່ອງອາກິວເມັນຂອງເຄື່ອງມື</translation>
 <translation id="4569155249847375786">ຢືນຢັນແລ້ວ</translation>
 <translation id="8200772114523450471">ດຳເນີນງານຕໍ່</translation>
 <translation id="7607002721634913082">ຢຸດ</translation>
@@ -2465,10 +2529,16 @@
 <translation id="7918928051723770926">ສຳເລັດໜ້າວຽກແລ້ວ</translation>
 <translation id="2113810663179257944">ການປະຕິບັດລະຫັດ</translation>
 <translation id="4838375634693651776">ກຳລັງປະຕິບັດລະຫັດໃນ sandbox ເພື່ອຊ່ວຍກັບ query ຂອງທ່ານ</translation>
+<translation id="6990975553143971265">ກຳລັງຄົ້ນຫາປະຫວັດບຣາວເຊີຂອງທ່ານສຳລັບ "<ph name="QUERY"/>"</translation>
+<translation id="8302511726757276645">ກຳລັງຄົ້ນຫາປະຫວັດບຣາວເຊີຂອງທ່ານ</translation>
+<translation id="6727762439034900202">ກຳລັງສ້າງພື້ນທີ່ເຮັດວຽກ</translation>
+<translation id="261799307673205052">ພື້ນທີ່ເຮັດວຽກ</translation>
+<translation id="8410699755320690690">Brave AI ຕ້ອງການຄົ້ນຫາປະຫວັດການທ່ອງເວັບຂອງທ່ານ. ການຄົ້ນຫາຈະດຳເນີນການເທິງອຸປະກອນຂອງທ່ານ, ດັ່ງນັ້ນປະຫວັດເຕັມຮູບແບບຂອງທ່ານຈະບໍ່ຖືກສົ່ງໄປໃສ. ພຽງແຕ່ຫົວຂໍ້, URLs ແລະ ຂໍ້ຄວາມທີ່ຖືກຈັດດັດຊະນີຂອງໜ້າທີ່ກົງກັນເທົ່ານັ້ນທີ່ຈະຖືກສົ່ງໄປຫາ Brave AI ເປັນສ່ວນໜຶ່ງຂອງການສົນທະນານີ້.</translation>
 <translation id="4379566111233326721">ລະຫັດ:</translation>
 <translation id="3542130965673205258">ເອົ້າພຸດ:</translation>
 <translation id="6911817209337314910">ກຳລັງສ້າງ options ບາງຢ່າງໃຫ້ທ່ານເລືອກ</translation>
 <translation id="5382076391290708074">ຍ້າຍແທັບຂອງເຈົ້າປະມານ</translation>
+<translation id="8717463977094156527">ການອະນຸຍາດນີ້ຈະສົ່ງ **URL** ແລະ **ຫົວຂໍ້** ຂອງແຖບ ແລະກຸ່ມແຖບທັງໝົດຂອງທ່ານໄປຫາ Brave AI, ບວກກັບ **ຂໍ້ຄວາມສັ້ນໆຂອງຂໍ້ຄວາມໜ້າ** ໃນແຖບຂອງທ່ານບ່ອນທີ່ມີຈາກ index Semantic History Search ຂອງທ່ານ, ແລະອະນຸຍາດໃຫ້ Brave AI ຍ້າຍແຖບຂອງທ່ານໄປມາ. ການອະນຸຍາດນີ້ໃຊ້ໄດ້ສະເພາະກັບການສົນທະນານີ້ເທົ່ານັ້ນ.</translation>
 <translation id="3862123464576147769">ການອະນຸຍາດນີ້ຈະສົ່ງ <ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/> ແລະ <ph name="TITLE_FORMAT_START"/>ຊື່<ph name="TITLE_FORMAT_END"/> ຂອງແທັບ ແລະກຸ່ມແທັບທັງໝົດຂອງເຈົ້າໃຫ້ Brave AI ແລະອະນຸຍາດໃຫ້ Brave AI ຍ້າຍພວກມັນອ້ອມວຽກ. ການອະນຸຍາດນີ້ໃຊ້ໄດ້ກັບການສົນທະນານີ້ເທົ່າໂນ້ນ.</translation>
 <translation id="396165714586708444">ການຄົ້ນຫາເລິກ</translation>
 <translation id="577747221882855891">ກຳລັງຊອກຫາ: "<ph name="QUERY"/>"</translation>
@@ -2493,10 +2563,10 @@
 <translation id="3486480638399578250">ເກັບທີ່ຢູ່ແທ້ຕົວຕົນຂອງທ່ານໃຫ້ແມ້ນ</translation>
 <translation id="7765422154906712751">ສ້າງທີ່ຢູ່ສຸມເໝາະທີ່ສຸມເໝາະທີ່ແນມາຫາອີເມລບັນຊີ Brave ແລະສາມາດຖືກລົບໄດ້ຕອເມລົດຕອໆມາ. ເລັກທີຢູ່ຂອງທ່ານແທ້ຈະບໍ່ຖືກໃຫຍ່ຊເຫນິນຫຼືນໍາໃຊ້ໂດຍພນຂາຍຂອງ.</translation>
 <translation id="71316462802471551">ເມລ໌ຂອງທ່ Background</translation>
+<translation id="7901376755618482277">ສະແດງຄຳໃບ້ "New Alias" ໃນຊ່ອງອີເມວ</translation>
 <translation id="6002159997868894136">ຄລິກເພື່ອຄັດລອກ aliases</translation>
 <translation id="8105770564756958406">ໃຊ້ໂດຍ <ph name="DOMAINS"/></translation>
-<translation id="5006956315579221642">ສ້າງອີເມວອະລີຍໄດ້ເຖິງ 5 ອີເມວຟໍາລໍາເພື່ອປ້ອງກັນທີ່ຢູ່ອີເມວຈິງຂອງທ່ານ.</translation>
-<translation id="5663901348199429994">ອີເມວອະລາການຂອງທ່ານ</translation>
+<translation id="6776324888261353420">ສ້າງອີເມວອະລີຍໄດ້ເຖິງ <ph name="MAX_ALIASES"/> ອີເມວຟໍາລໍາເພື່ອປ້ອງກັນທີ່ຢູ່ອີເມວຈິງຂອງທ່ານ.</translation>
 <translation id="9046133327037621173">ອີເມວອະລາການໃຫມ່</translation>
 <translation id="3768606658230902536">ສ້າງທີ່ຢູ່ອີເມວສຸ່ມເພື່ອສົ່ງໄປຫາກະດານເຂົ້າໃຫ້ທ່ານໂດຍເກັບທີ່ຢູ່ອີເມວສ່ວນຕົວຂອງທ່ານໃຫ້ຄົງຈິງ.</translation>
 <translation id="4452721050684632493">ຮອດຂີດຈຳກັດນາມແຝງແລ້ວ</translation>
@@ -2538,6 +2608,10 @@
 <translation id="367191282389216837">ການຕອບກັບທີ່ບໍ່ຖືກຕ້ອງຈາກການບໍລິການ Email Aliases</translation>
 <translation id="7203490731644771170">ຂໍ້ຜິດພາດຈາກການບໍລິການ Email Aliases: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">ຄວາມຜິດພາດ: Alias ບໍ່ພ້ອມໃຊ້</translation>
+<translation id="1706715315466634757">ອີເມວອະລາການ</translation>
+<translation id="7087933122203937032">ສ້າງທີ່ຢູ່ທີ່ບໍ່ຊ້ຳ, ແບບສຸ່ມທີ່ສົ່ງຕໍ່ໄປຫາອີເມວບັນຊີ Brave ຂອງທ່ານ ແລະ ສາມາດລົບໄດ້ທຸກເວລາ. ຮັກສາທີ່ຢູ່ອີເມວຈິງຂອງທ່ານບໍ່ໃຫ້ຖືກເປີດເຜີຍ ຫຼື ຖືກໃຊ້ໂດຍນັກໂຄສະນາ.</translation>
+<translation id="8057865981284642090">ເພື່ອໃຊ້ Email aliases, ທ່ານຕ້ອງເຂົ້າສູ່ລະບົບບັນຊີ Brave ຂອງທ່ານ. ເລີ່ມຕົ້ນໂດຍການກົດປຸ່ມຂ້າງລຸ່ມ.</translation>
+<translation id="3000160751117721864">ໄຊທ໌ທີ່ໄດ້ຮັບການສະໜັບສະໜູນແມ່ນຫຍັງ?</translation>
 <translation id="8370801182970639038">ໂດຍອັດຕະໂນມັດ (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">ເຄື່ອງມືຄົ້ນຫາທີ່ເປີດໃຊ້ແລ້ວ</translation>
 <translation id="8285901519864208412">ເຊື່ອງບັດລາງວັນໄວ້ເດີ</translation>
@@ -2553,20 +2627,26 @@
 <translation id="9173319813356700250">ຂ່າວ</translation>
 <translation id="6543799171249004861">ພາບຖ໅າຍໂດຍ <ph name="AUTHOR"/></translation>
 <translation id="2361906291514218784">Leo AI</translation>
+<translation id="7978582287767542276">ລຶບໂຄສະນາແທບໃໝ່</translation>
 <translation id="466214682712474574">ລອກອິນທ່ານ <ph name="PROVIDER"/> account to see your balance</translation>
 <translation id="8332875111286275890">ເຂົ້າເບິ ຼ ເບ່ງເງິນຂອງທ່ານ</translation>
 <translation id="5430001801813715388">ໂທ</translation>
 <translation id="988042349921505128">ຊອກຫາ ແລະ AI</translation>
 <translation id="2430295257226173518">ຖາມສິ່ງໃດກໍ່ໄດ້, ຊອກຫາສິ່ງໃດກໍ່ໄດ້...</translation>
-<translation id="167018310108390163">ປັບເປັນແທັບໃໝ່</translation>
+<translation id="4391352555758073798">ສະແດງຮູບພື້ນຫຼັງ</translation>
 <translation id="3500134717967948757">ສະແດງ Leo AI widget ໃນແທັບໃໝ່</translation>
 <translation id="6851426306697017546">ສະແດງໂມງ</translation>
 <translation id="4844370919312937270">ສະແດງເບີກມານໃໝ່ໃນສະຫໍາໃໝ່</translation>
-<translation id="7328310113820087094">ດ້ວຍ <ph name="LINK_BEGIN"/>Brave Rewards<ph name="LINK_END"/>, ທ່ານສາມາດເຮັດເພື່ອເຫັນໂຄສະນາແທັບໃໝ່.</translation>
-<translation id="4100520468072294616">ສະແດງໂຄສະນາແທບໃໝ່</translation>
+<translation id="5088374130885640159">ດ້ວຍ <ph name="REWARDS_LINK_BEGIN"/>Brave Rewards<ph name="REWARDS_LINK_END"/>, ທ່ານສາມາດຫາລາຍໄດ້ຈາກການເບິ່ງໂຄສະນາໃນໜ້າແຖບໃໝ່. <ph name="LEARN_MORE_LINK_BEGIN"/>ສຶກສາເພີ່ມເຕີມ<ph name="LEARN_MORE_LINK_END"/>.</translation>
+<translation id="7020410251711260841">ສະແດງໂຄສະນາທີ່ໄດ້ຮັບການສະໜັບສະໜູນ</translation>
+<translation id="4983925687993168579">ສະຖິຕິ</translation>
 <translation id="5009354496127441090">ສະແດງທ່ານເສຽງ</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">ໂຄສະນາແທບໃໝ່ຊ່ວຍໃຫ້ Brave ຟຣີ. ຖ້າທ່ານໃຊ້ <ph name="SITE_NAME"/>, ທ່ານກຳລັງສະໜັບສະໜູນພາລະກິດຂອງ Brave. ປິດການໃຊ້ງານພວກມັນໄດ້ຕະຫຼອດເວລາ. <ph name="LINK_BEGIN"/>ສຶກສາເພີ່ມເຕີມ<ph name="LINK_END"/>.</translation>
+<translation id="5810241219736298115">ໂຄສະນາແທບໃໝ່ຊ່ວຍໃຫ້ Brave ຟຣີ. ຖ້າທ່ານໃຊ້ພວກມັນ, ທ່ານກຳລັງສະໜັບສະໜູນພາລະກິດຂອງ Brave. <ph name="LINK_BEGIN"/>ສຶກສາເພີ່ມເຕີມ<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">ໂມເຄລາ</translation>
+<translation id="1368293912421988271">ໄດ້ຮັບການສະໜັບສະໜູນ</translation>
+<translation id="149263073689134304">ຊ່ວຍສະໜັບສະໜູນພາລະກິດຂອງ Brave ໃນການສ້າງເວັບທີ່ເປັນອິດສະຫຼະ, ໃຫ້ຄວາມສໍາຄັນກັບຜູ້ໃຊ້ເປັນອັນດັບໜຶ່ງດ້ວຍ Sponsored Ads. ພວກເຮົາວັດແທກປະສິດທິພາບຂອງ ad ຢ່າງເປັນສ່ວນຕົວ, ໂດຍບໍ່ໄດ້ລະບຸຕົວທ່ານ. <ph name="LINK_BEGIN"/>ສຶກສາເພີ່ມເຕີມ/ທາງເລືອກໃນການເລືອກບໍ່ຮັບ<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">ວີດີໂອຄອລແບບເຂົ້າລະຫັດດ້ວຍ Brave Talk</translation>
 <translation id="2671474274417808910">ການໂທດ້ວຍຄວາມຮ້ອນ</translation>
 <translation id="2100665198270190500">ຂ້ອນສູ່</translation>
@@ -2583,6 +2663,7 @@
 <translation id="8814357473522731680">ຂັບເຄື່ອນດ້ວຍ</translation>
 <translation id="7143207342074048698">ກໍາລັງເຊື່ອມຕໍ່</translation>
 <translation id="1202549130170287307">ກໍາລັງຕັດການເຊື່ອມຕໍ່</translation>
+<translation id="4989542687859782284">ບໍ່ມີໃຫ້ໃຊ້</translation>
 <translation id="8941703009412168350">VPN</translation>
 <translation id="6303294677342628402">Shields</translation>
 <translation id="8458987127502506209">ເປີດໃຊ້ງານ Brave Shields</translation>
@@ -2616,9 +2697,9 @@
 <translation id="9204041448536398473">ການຕັ້ງຄ່າ Shield ແບບໂລກ</translation>
 <translation id="2108334320919763866">ຄ່າເລີ່ມຕົ້ນແບບໂລກ</translation>
 <translation id="1896472873031845605">ການຕັ້ງຄ່າທົ່ວໄປ</translation>
-<translation id="8324318899000695659">ປິດໜ້າເນື້ອຫາ</translation>
 <translation id="7205939464631857223">ລ້າງທຸກອັນທີ່ຖືກບລ໋ອກ</translation>
 <translation id="3440043456924990296">ການຕັ້ງຄ່າທີ່ຈັດການໂດຍອົງການ</translation>
+<translation id="5039804452771397117">ອະນຸຍາດ</translation>
 <translation id="7053983685419859001">ປິດ</translation>
 <translation id="5716230673298034837">ອະນຸຍາດທັງຫມົດ</translation>
 <translation id="5279600392753459966">ບລັອກທັງຫມົດ</translation>
@@ -2674,6 +2755,21 @@
 <translation id="7586067492365979844">Brave Shields ມີໂຮມທີ່ໃຫມ່ແລະການອອກແບບ. ມັນກ່ືພົວພັນກັບຂໍ້ມູນຂອງໄຊທ໌ສໍາລັບປະສົບການຫນຶ່ງຫຼຸມ.</translation>
 <translation id="9114542678887529043">Brave Shields ມີໂຮມທີ່ໃຫມ່ແລະການອອກແບບ. ເຂົ້າເຖິງໄດ້ໂດຍການຄລິກໄອຄອນໄຊທ໌ໃນແຖບທີ່ຢູ່.</translation>
 <translation id="4242533952199664413">ເປີດຕັ້ງຄ່າ</translation>
+<translation id="3616113530831147358">ສຽງ</translation>
+<translation id="7972837668077967426">Canvas</translation>
+<translation id="2182250753201267390">ຄວາມຈຳຂອງອຸປະກອນ</translation>
+<translation id="1217374757325197995">Event Source Pool</translation>
+<translation id="1823768272150895732">ຟອນ</translation>
+<translation id="436315497893815819">Hardware Concurrency</translation>
+<translation id="7846634333498149051">ແປ້ນພິມ</translation>
+<translation id="5302048478445481009">ພາສາ</translation>
+<translation id="7986250835989845763">ອຸປະກອນມີເດຍ</translation>
+<translation id="4267171000817377500">Plugins</translation>
+<translation id="3441653493275994384">ໜ້າຈໍ</translation>
+<translation id="1772612984983840854">Speech Synthesis</translation>
+<translation id="1167475333911019229">ໝາຍເລກຊີຣຽວອຸປະກອນ Usb</translation>
+<translation id="6897140037006041989">User Agent</translation>
+<translation id="6433005682384591812">Web Sockets Pool</translation>
 <translation id="6294662480095808915">ຄວາມເປັນສ່ວນຕົວ.ເຕັມລະອຽດ.</translation>
 <translation id="4366423156486478559">ໄດ້ຮັບການປົກປ້ອງຂອງ Brave ໃນທຸກລິ້ງທີ່ເຈົ້າຄິກ.ເພີ່ມ Brave ເປັນຕ້ນຕໍ່ແລະເຂົ້າເບິ່ງ. ໂຄສົດຄົ້ນ.</translation>
 <translation id="3830912418080848377">ແປຮູບແບບການຕັ້ງຄ່າ</translation>
@@ -2702,38 +2798,87 @@
 <translation id="6764845498618413165">ເບິ່ງຂໍ້ມູນເພີ່ມເຕີມ.</translation>
 <translation id="7818938154803162778">ໄດ້ເລີຍ, ຂ້ອຍຍິນດີຊ່ວຍ.</translation>
 <translation id="7207456302801184289">ຍິນດີຕອນຮັບສູ່ Brave</translation>
+<translation id="5341040774109629148">ກຽມພ້ອມສຳລັບປະສົບການການທ່ອງເວັບທີ່ດີທີ່ສຸດ</translation>
+<translation id="6124979241984215095">ສຳຜັດປະສົບການເວັບໂດຍບໍ່ຖືກຕິດຕາມ. Brave ປົກປ້ອງທ່ານຈາກ trackers, ໂຄສະນາ, ແລະ fingerprinting, ທັງໝົດແບບອັດຕະໂນມັດ.</translation>
+<translation id="8722651357687610395">ຕັ້ງ Brave ເປັນເລີ່ມ ເບຣເຊີໆ ໄດ້</translation>
+<translation id="6385063238068436833">ເລີ່ມຈາກຕົ້ນ</translation>
+<translation id="2601678491007820794">ນຳເຂົ້າທຸກຢ່າງຈາກ browser ເກົ່າຂອງທ່ານ ແລະ ເຮັດໃຫ້ການປ່ຽນຜ່ານລຽບງ່າຍ.</translation>
+<translation id="5291297136536006359">ທ່ານຍັງສາມາດເຮັດສິ່ງນີ້ໄດ້ພາຍຫຼັງໃນການຕັ້ງຄ່າຂອງ Brave.</translation>
+<translation id="701087249209337256">ນຳເນື້ອຫາ browser ເກົ່າຂອງທ່ານມາດ້ວຍ</translation>
+<translation id="142389341645668510">ປັບແຕ່ງ Brave</translation>
+<translation id="112005628409144325">ປັບແຕ່ງປະສົບການການທ່ອງເວັບຂອງທ່ານດ້ວຍໂຄງຮ່າງແຖບ ແລະ ໂໝດສີທີ່ທ່ານມັກ.</translation>
+<translation id="4428982101636000516">ຄົ້ນຫາດ້ວຍ Brave ຫຼືພິມ URL</translation>
+<translation id="7376367936988732808">ໂຄງຮ່າງແຖບ</translation>
+<translation id="4734965478015604180">ແນວນອນ</translation>
+<translation id="490375751687810070">ແນວຕັ້ງ</translation>
+<translation id="6278428485366576908">ຮູບແບບ</translation>
+<translation id="6965978654500191972">ອຸປະກອນ</translation>
+<translation id="1807246157184219062">ແບບສິງໄຟ</translation>
+<translation id="2414886740292270097">ແບບມືດ</translation>
+<translation id="1297301331745007533">ສີເທົາ (ຄ່າເລີ່ມຕົ້ນ)</translation>
+<translation id="7463724872882590240">ເລືອກ browser ກ່ອນໜ້າຂອງທ່ານ</translation>
+<translation id="6091623542030502746">ທ່ານຕ້ອງການນຳເຂົ້າຫຍັງ?</translation>
+<translation id="4740018245743691625">ຜົນການນຳເຂົ້າ</translation>
+<translation id="5418312173593538711">ກຳລັງນຳເຂົ້າເນື້ອຫາຂອງທ່ານ</translation>
+<translation id="6865313869410766144">ຂໍ້ມູນ autofill form</translation>
+<translation id="6786747875388722282">Extensions</translation>
+<translation id="5869522115854928033">password ທີ່ບັນທຶກໄວ້</translation>
+<translation id="4692623383562244444">ເຄື່ອງມືຄົ້ນຫາ</translation>
+<translation id="4820229477869533192">ເລືອກຄຸນສົມບັດທີ່ທ່ານຕ້ອງການໃຫ້ສະແດງເປັນຄ່າເລີ່ມຕົ້ນໃນແຖບເຄື່ອງມືຫຼັກ. ທ່ານສາມາດສະແດງ ຫຼື ເຊື່ອງພວກມັນໄດ້ໃນພາຍຫຼັງໃນການຕັ້ງຄ່າ.</translation>
+<translation id="3723975047960999626">ຜູ້ຊ່ວຍ AI ອັດສະລິຍະທີ່ຝັງຢູ່ໃນຕົວທ່ອງເວັບຂອງທ່ານໂດຍກົງ. ຖາມຄຳຖາມ, ສະຫຼຸບໜ້າເວັບ, ສ້າງເນື້ອຫາໃໝ່, ແລະ ອື່ນໆ.</translation>
+<translation id="108658397513441308">Web3 wallet</translation>
+<translation id="277626258870089521">crypto wallet ທີ່ປອດໄພ ແລະ ຝັງໃນຕົວທີ່ເສີມພະລັງໃຫ້ຕົວທ່ອງເວັບຂອງທ່ານສຳລັບ Web3.</translation>
+<translation id="9019025288391074918">ສະໜັບສະໜູນຜູ້ສ້າງເນື້ອຫາ ແລະ ຫາໂທເຄັນຈາກໂຄສະນາທີ່ທ່ານເຫັນໃນ Brave.</translation>
+<translation id="3163354572023395604">ເຊື່ອງ IP address ຂອງທ່ານ, ປິດບັງທີ່ຕັ້ງຂອງທ່ານ, ແລະ ເຂົ້າເຖິງເນື້ອຫາທີ່ທ່ານມັກໄດ້ທຸກທີ່.</translation>
+<translation id="5561552922279152819">ສ້າງເວັບທີ່ດີກວ່າກັບພວກເຮົາ</translation>
+<translation id="2888496576732880897">ຊ່ວຍໃຫ້ Brave Search ເຕີບໃຫຍ່</translation>
+<translation id="3929158593488526786">ເຂົ້າຮ່ວມ Web Discovery Project ເພື່ອຊ່ວຍຂະຫຍາຍດັດຊະນີ ແລະ ປັບປຸງຜົນການຄົ້ນຫາ.</translation>
+<translation id="3772776117136934611">ຊ່ວຍພວກເຮົາເຮັດໃຫ້ຕົວທ່ອງເວັບດີຂຶ້ນ</translation>
+<translation id="9171227192121024771">ແບ່ງປັນຂໍ້ມູນການໃຊ້ງານແບບບໍ່ລະບຸຕົວຕົນເພື່ອຊ່ວຍໃຫ້ Brave ເຂົ້າໃຈວ່າຜູ້ໃຊ້ໃຊ້ງານຄຸນສົມບັດໃດແນ່</translation>
+<translation id="5298784657468199167">ສົ່ງລາຍງານການວິເຄາະຖ້າຂັດຂ້ອງ</translation>
+<translation id="6718362830686703942">ສົ່ງລາຍງານການວິເຄາະຖ້າແອັບຂັດຂ້ອງ ຫຼື ຄ້າງ.</translation>
+<translation id="8012286900922253352">ຊ່ວຍໃຫ້ Brave ດີຂຶ້ນ ແລະ ສ້າງຜະລິດຕະພັນທີ່ດີກວ່າໂດຍການເປີດໃຊ້ງານ metrics ສ່ວນຕົວເຫຼົ່ານີ້.</translation>
+<translation id="6058364846991826201">ທ່ານສາມາດປ່ຽນທາງເລືອກເຫຼົ່ານີ້ໄດ້ຕະຫຼອດເວລາໃນ Brave ຢູ່ <ph name="SETTINGS_LINK"/>. ອ່ານ <ph name="PRIVACY_POLICY_LINK_BEGIN"/>Privacy Policy<ph name="PRIVACY_POLICY_LINK_END"/> ສະບັບເຕັມຂອງພວກເຮົາ.</translation>
+<translation id="6871397658902960384">ເລີ່ມການຮູນເສື່ອງ</translation>
 <translation id="4988030440045495002">ຕີມສີຄືນສີມືດ</translation>
 <translation id="2422927186524098759">ບາເວນດ້ານ</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">ແຖບເຄື່ອງມື</translation>
 <translation id="6225572914528673855">ອະດລອດ</translation>
 <translation id="6821966107067356137">ເພີ່ມແຫຼ່ງອາຫານ RSS</translation>
 <translation id="2478076885740497414">ຕິດຕັ້ງແອັບ</translation>
 <translation id="8293206222192510085">ເພີ່ມບຸກມາກ</translation>
-<translation id="1010029336854254368">ແບ່ງປະກອບ</translation>
 <translation id="7758460733045216901">ປຸ່ມບັນດາບາດ</translation>
+<translation id="9124418807119853058">ປຸ່ມສະຫຼັບ vertical tabs</translation>
 <translation id="958268166261124668">Brave VPN: ເຊື່ອມໂດຍສຳເລັດ</translation>
 <translation id="6021669293402055982">Brave VPN: ບໍ່ເຊື່ອມ</translation>
 <translation id="3541307549916475335">Brave VPN Panel UI</translation>
 <translation id="2325196879156848326">ການເຊື່ອມຕໍ່ລົ້ມເຫລວ</translation>
+<translation id="6246488334766115273">ບໍ່ສາມາດເຊື່ອມຕໍ່ໄດ້</translation>
 <translation id="745054660363064771">ບໍ່ສາມາດເຊື່ອມໂດຍລະຫັດຄວາມຜູກພັນ</translation>
 <translation id="3936826714240735937">ເລືອກເຊີບເວີອື່ນ</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> ບໍ່ສາມາດເຊື່ອມໂດຍລະຫັດ <ph name="REGION_NAME"/>. ກະລຸນາລອງຟືນໃໝ່ ຫຼືເລືອກປະເທດອື່ນ.</translation>
-<translation id="5753795690521538679">ທົດລອງໃຊ້ງານຟຣີ 7 ມື້</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> ບໍ່ມີໃຫ້ໃຊ້. ຖ້າບັນຫາຍັງຄົງຢູ່, ກະລຸນາຕິດຕັ້ງ Brave ໃໝ່ ຫຼືຕິດຕໍ່ທີມສະໜັບສະໜູນດ້ານເຕັກນິກຂອງເຮົາ.</translation>
+<translation id="1776533911621317363">ເລີ່ມທົດລອງໃຊ້ງານຟຣີ 7 ມື້ຂອງທ່ານ</translation>
 <translation id="3357036723290257445">ຊື້ Brave VPN ໄປແລ້ວແມ່ນບໍ່?</translation>
 <translation id="8652175077544655965">ປິດການຕັ້ງຄ່າ</translation>
 <translation id="5908163815855240493">ໄປຫາການເມືອງຫຼັກ</translation>
 <translation id="7805768142964895445">ສະພາບ</translation>
 <translation id="5747552184818312860">ໝົດອາຍຸ</translation>
 <translation id="8421945428836418371">ເຊື່ອມຕໍ່ອັດຕະໂນມັດ</translation>
+<translation id="803155888130637182">ອະນຸຍາດທຣາຟຟິກ LAN</translation>
+<translation id="312469806219696524">ຊ່ວຍໃຫ້ທ່ານເຂົ້າເຖິງອຸປະກອນຕ່າງໆໃນເຄືອຂ່າຍທີ່ບ້ານ ຫຼື ຫ້ອງການຂອງທ່ານ ເຊັ່ນ ເຄື່ອງພິມ ຫຼື ໂຟນເດີທີ່ແບ່ງປັນ.</translation>
 <translation id="1775187768313123375">ເຊີເວີຈານຕົ່</translation>
 <translation id="1729266073247927443">ເຊີເວີຕົ່</translation>
 <translation id="8416695199565594645">ເຊີເວີທີ່ຖືກລາງ</translation>
 <translation id="434523916398030617">ກົດຕິດຕໍ່ການສະໜອງໄພເທິງ</translation>
 <translation id="1116694919640316211">ກ່ຽວກັບ</translation>
-<translation id="2044418816479192294">ເຄືອຂ່າຍເຊີບເວີ້ທົ່ວໂລກ</translation>
-<translation id="7410504850864021600">ຄວາມໄວການເຊື່ອມຕໍ່ລະດັບສາຍຟ້າ</translation>
-<translation id="2422309687188612485">ປົກປ້ອງອຸປະກອນໄດ້ສູງສຸດ 10 ເຄື່ອງໃນແຜນດຽວ</translation>
+<translation id="8998067240267949220">ເຂົ້າເຖິງເນື້ອຫາທີ່ທ່ານມັກໂດຍບໍ່ມີຂໍ້ຈຳກັດ</translation>
+<translation id="8666111144393179185">ເຄືອຂ່າຍເຊີບເວີ້ທົ່ວໂລກ</translation>
+<translation id="8881997962573369342">ເຊື່ອງ IP ຂອງທ່ານ &amp; ປ່ຽນຕຳແໜ່ງທີ່ຕັ້ງໄດ້ຢ່າງງ່າຍດາຍ</translation>
+<translation id="1513801084412881009">ຄວາມໄວການເຊື່ອມຕໍ່ລະດັບສາຍຟ້າ</translation>
+<translation id="6434859410115379558">ບໍ່ມີການເກັບບັນທຶກ, ໄດ້ຮັບການກວດສອບຢ່າງເປັນອິດສະຫຼະ</translation>
+<translation id="4886431881864826294">ການສະໝັກສະມາຊິກໜຶ່ງຄອບຄຸມ 10 ອຸປະກອນທັງ desktop, Android, &amp; iOS</translation>
+<translation id="3649011006120934011">ບໍ່ມີພັນທະ, ຍົກເລີກໄດ້ຕະຫຼອດເວລາ</translation>
 <translation id="1693568075761612600">ການສ້າງຕີ້ລູກປ້ອນສູນທາງລົ້ມເຫຼວ, ກະລຸນາກໍານົດການເຊື່ອມ.</translation>
 <translation id="1407707415819020643">ເລືອກເຊີບເວີເຈົ້າ</translation>
 <translation id="7406947191797765434"><ph name="CITY_COUNT"/> ເມືອງ - <ph name="SERVER_COUNT"/> ເຊີບເວີ</translation>
@@ -2795,6 +2940,7 @@
 <translation id="8048263175525832621">ເປິດ VPN - Disconnected</translation>
 <translation id="1498770726476841108">ສ້າງຊື້</translation>
 <translation id="6825718953004242472">ໂປ໖</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">Extra privacy &amp; security online.</translation>
 <translation id="3287942014983548982">Open here</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/>, currently open, press Tab then Enter to switch to the open tab</translation>
@@ -2802,6 +2948,7 @@
 <translation id="451189393813405346">Ask Leo</translation>
 <translation id="1602850501393095406">ເອື້ອນຕະຫວາ</translation>
 <translation id="8367705492654390392">ຖາມຫຍັງກໍໄດ້</translation>
+<translation id="7244061187185055290">ອະທິບາຍສິ່ງທີ່ທ່ານກຳລັງຊອກຫາເປັນສອງສາມຄຳ</translation>
 <translation id="8525248723479742219">Play Later</translation>
 <translation id="1751249301761991853">ສ່ວນຕົວ</translation>
 <translation id="1122068467107743258">ວຽກ</translation>
@@ -2822,18 +2969,149 @@
 <translation id="5816720995022674532">Origin ຟຣີທີ່ຈະໃຊ້ໃນອຸປະກອນ Linux, ແຕ່ຍັງ <ph name="BEGIN_LINK"/>ສາມາດຊື້ໄດ້<ph name="END_LINK"/> ຖ້າທ່ານຕ້ອງການສະໜັບສະໜູນ Brave ເປັນທຸລະກິດ. ການຊື້ອາດຈະປົດລັອກຄວາມສາມາດໃນການໃຊ້ Origin ໃນອຸປະກອນ Android, iOS, macOS, ແລະ Windows.</translation>
 <translation id="3065220545261045367">ສະໜັບສະໜູນ Brave ໂດຍການຊື້ Origin</translation>
 <translation id="2069499076031488636">ດຳເນີນການກັບ Origin ຟຣີໃນ Linux</translation>
+<translation id="6820590295368504396">ບໍ່ສາມາດເຊື່ອມຕໍ່ SKU service</translation>
+<translation id="2525146368601152300">ລະຫັດການຊື້ວ່າງເປົ່າ</translation>
+<translation id="7858444547014304753">ລະຫັດການຊື້ບໍ່ຖືກຕ້ອງ</translation>
+<translation id="2016076837307423164">ບໍ່ສາມາດດຶງຂໍ້ມູນຮັບຮອງ</translation>
+<translation id="3890481923176188801">ບໍ່ພົບການຊື້</translation>
+<translation id="1597517810257794849">ສະຫຼຸບ Brave Shields</translation>
+<translation id="6527203443168158308">ສະຫຼຸບ Brave Shields ຂອງທ່ານມາແລ້ວ!</translation>
+<translation id="7740269428140034641">ຕັ້ງແຕ່ <ph name="MONTH_YEAR"/> Brave Shields ໄດ້ປົກປ້ອງທ່ານໃຫ້ປອດໄພໂດຍການບລັອກໂຄສະນາ ແລະ ຕົວຕິດຕາມຂອງບຸກຄົນທີສາມ</translation>
+<translation id="4435992432129519269">ນັ້ນຄື <ph name="DAYS"/> ຂອງການທ່ອງເວັບຢ່າງສະບາຍໃຈ!</translation>
+<translation id="2690057392846590355">Brave Shields ປົກປ້ອງທ່ານໃຫ້ປອດໄພໂດຍການບລັອກໂຄສະນາ ແລະ ຕົວຕິດຕາມຂອງບຸກຄົນທີສາມ</translation>
+<translation id="4884981877882378842">ກ່ຽວກັບຂໍ້ມູນສະຫຼຸບຂອງທ່ານ</translation>
+<translation id="5115525904151228340">ບລັອກໂຄສະນາ &amp; ຕົວຕິດຕາມແລ້ວ</translation>
+<translation id="6324794422329272807">ແຕ່ລະອັນຕ້ອງການສອດແນມ, ສ້າງໂປຣໄຟລ໌ ຫຼື ລົບກວນທ່ານ ແຕ່ບໍ່ມີອັນໃດເຮັດໄດ້ສຳເລັດ</translation>
+<translation id="8907201353862732694">ຂອງເວລາລໍຖ້າທີ່ປະຢັດໄດ້</translation>
+<translation id="7185713382620185902">ເວລາທີ່ໃຊ້ກັບສິ່ງທີ່ທ່ານຕັ້ງໃຈມາ, ບໍ່ແມ່ນສິ່ງທີ່ມາລົບກວນທ່ານ</translation>
+<translation id="1751346303675532075">ຂອງຂໍ້ມູນທີ່ປະຢັດໄດ້</translation>
+<translation id="2969277568375686523">ທຸກໂຄສະນາລ້ວນໃຊ້ຂໍ້ມູນ, ແລະ ຂໍ້ມູນຂອງທ່ານໄດ້ຖືກໃຊ້ກັບສິ່ງທີ່ທ່ານຕ້ອງການແທ້ໆ</translation>
+<translation id="607361999174882709">Brave ບໍ່ເຫັນການທ່ອງເວັບຂອງທ່ານເລີຍ. ຕົວເລກໂດຍປະມານເຫຼົ່ານີ້ຖືກເກັບໄວ້ໃນອຸປະກອນຂອງທ່ານເທົ່ານັ້ນ.</translation>
+<translation id="231099825924183065">ໂພສຕ໌ໃນ X</translation>
+<translation id="5917543368595659622">ໂພສຕ໌ໃນ Reddit</translation>
+<translation id="7593571244416615643">ພວກເຮົາຈະສຳເນົາຮູບພາບຂອງທ່ານ ເພື່ອໃຫ້ທ່ານວາງໃນໂພສຕ໌ຂອງທ່ານໄດ້.</translation>
+<translation id="8539624905858785076">ບໍ່ສາມາດສຳເນົາຮູບພາບໄດ້. ກະລຸນາດາວໂຫຼດແທນ.</translation>
+<translation id="6381093333392985514">Brave ໄດ້ບລັອກໂຄສະນາ ແລະ ຕົວຕິດຕາມ <ph name="BLOCKED"/> ລາຍການໃຫ້ຂ້ອຍ, ປະຢັດເວລາໄດ້ <ph name="TIME_SAVED"/> ແລະ ຂໍ້ມູນ <ph name="DATA_SAVED"/>. <ph name="HASHTAG"/>. ລອງໃຊ້ເບິ່ງ:</translation>
+<translation id="6826437818303194402">Brave ໄດ້ບລັອກໂຄສະນາ ແລະ ຕົວຕິດຕາມ <ph name="BLOCKED"/> ລາຍການໃຫ້ຂ້ອຍ</translation>
+<translation id="3981082468100234281">ສະຫຼຸບ Brave ຂອງຂ້ອຍ</translation>
+<translation id="7469812725309524274">ຕັ້ງແຕ່ <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">ຮັບ Brave ໄດ້ທີ່ brave.com</translation>
+<translation id="2943400156390503548">ສະໄລ້</translation>
+<translation id="6839011575209473747">ສະໄລ້ <ph name="NUMBER"/> ຈາກທັງໝົດ <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">ຍັງບໍ່ມີຫຍັງໃຫ້ສະຫຼຸບ</translation>
+<translation id="8906328741446243630">Brave ຍັງບໍ່ໄດ້ບລັອກຫຍັງຫຼາຍເທື່ອ. ລອງທ່ອງເວັບໄປສັກໄລຍະ ແລ້ວກັບມາເບິ່ງວ່າ Shields ໄດ້ເຮັດຫຍັງໃຫ້ທ່ານແດ່.</translation>
+<translation id="9045581292218513357">ນັ້ນເປັນໂຄສະນາຫຼາຍກວ່າຈຳນວນຄີຂອງເປຍໂນອີກ</translation>
+<translation id="6974727000749313705">ນັ້ນເທົ່າກັບເຈ້ຍໜຶ່ງລີມເຕັມ, ໂຄສະນາໜຶ່ງອັນຕໍ່ເຈ້ຍໜຶ່ງແຜ່ນ</translation>
+<translation id="7846498484251570687">ນັ້ນເທົ່າກັບນົກກະຮຽນເຈ້ຍໜຶ່ງພັນໂຕ, ພໍສຳລັບຂໍພອນໜຶ່ງຢ່າງໃນປະເທດຍີ່ປຸ່ນ</translation>
+<translation id="2434726204808465716">ນັ້ນຫຼາຍກວ່າດາວທຸກດວງທີ່ທ່ານເຫັນໄດ້ໃນທ້ອງຟ້າຕອນກາງຄືນ</translation>
+<translation id="8677873140826691243">ນັ້ນເທົ່າກັບໜຶ່ງອັນຕໍ່ທຸກວັນຂອງຊີວິດ 68 ປີ</translation>
+<translation id="6227348687076790638">ນັ້ນເທົ່າກັບໜຶ່ງອັນຕໍ່ເສັ້ນຜົມທຸກເສັ້ນເທິງຫົວຂອງທ່ານ</translation>
+<translation id="3287289684488655844">ນັ້ນເກືອບເທົ່າກັບທຸກບ່ອນນັ່ງໃນສະໜາມກິລາທີ່ໃຫຍ່ທີ່ສຸດໃນໂລກ</translation>
+<translation id="1966147410421897923">ນັ້ນເທົ່າກັບການຫາຍໃຈປະມານໜຶ່ງອາທິດ</translation>
+<translation id="496758040773230218">ນັ້ນເທົ່າກັບໜຶ່ງອັນຕໍ່ທຸກຊົ່ວໂມງໃນ 20 ປີທີ່ຜ່ານມາ</translation>
+<translation id="4337152537854285085">ນັ້ນຫຼາຍກວ່າທະເລສາບທັງໝົດຂອງຟິນແລນ (ແລະ ຟິນແລນມີທະເລສາບຫຼາຍແທ້ໆ)</translation>
+<translation id="4963019914165114841">ນັ້ນເທົ່າກັບເມັດເຂົ້າທຸກເມັດໃນຖົງເຂົ້າ 5 ກິໂລກຣາມ</translation>
+<translation id="6348050699332696649">ນັ້ນຫຼາຍກວ່າເກາະທັງໝົດຂອງສວີເດັນ (ແລະ ສວີເດັນມີເກາະຫຼາຍກວ່າທຸກປະເທດໃນໂລກ)</translation>
+<translation id="3071610868903345321">ນັ້ນເທົ່າກັບຝູງຊົນທັງໝົດທີ່ງານ Indy 500, ງານກິລາມື້ດຽວທີ່ໃຫຍ່ທີ່ສຸດໃນໂລກ</translation>
+<translation id="3384736083564281908">ນັ້ນເທົ່າກັບໜຶ່ງອັນຕໍ່ພືດທຸກຊະນິດທີ່ຮູ້ຈັກໃນໂລກ</translation>
+<translation id="7743656085003222066">ນັ້ນເທົ່າກັບໜຶ່ງກິໂລແມັດຕໍ່ໂຄສະນາ (ພໍທີ່ຈະເດີນທາງໄປເຖິງດວງຈັນ)</translation>
+<translation id="7530730584118445417">ນັ້ນໝາຍເຖິງໜຶ່ງກິໂລຕໍ່ໂຄສະນາ ໜັກກວ່າສະຖານີອະວະກາດສາກົນ</translation>
+<translation id="3939410155694318482">ນັ້ນເກືອບເທົ່າກັບຈຳນວນຄຳທັງໝົດໃນ "ສົງຄາມ ແລະ ສັນຕິພາບ"</translation>
+<translation id="8358697632864452273">ນັ້ນເທົ່າກັບຈຳນວນຄຳໃນພົດຈະນານຸກົມອັອກຊ໌ຟອດພາສາອັງກິດ</translation>
+<translation id="5571305807913904637">ນັ້ນເທົ່າກັບຈຳນວນຫົວໃຈເຕັ້ນໃນໜຶ່ງອາທິດ</translation>
+<translation id="5579833340517085586">ນັ້ນໝາຍເຖິງໜຶ່ງກິໂລແມັດຕໍ່ໂຄສະນາ (ພໍໄປເຖິງດວງຈັນ ແລະ ກັບຄືນມາ)</translation>
+<translation id="7501366198939721328">ນັ້ນເກືອບເທົ່າກັບຈຳນວນຄຳທັງໝົດທີ່ເຊັກສເປຍເຄີຍຂຽນ</translation>
+<translation id="1456594665581376412">ນັ້ນເກືອບເທົ່າກັບຈຳນວນພິກເຊວທັງໝົດຂອງໜ້າຈໍ HD</translation>
+<translation id="2525716261810784860">ນັ້ນຄືການນັບຕິດຕໍ່ກັນ 11 ວັນເຕັມ, ໂຄສະນາໜຶ່ງອັນຕໍ່ວິນາທີ</translation>
+<translation id="602559126470298108">ນັ້ນຫຼາຍກວ່າກະເບື້ອງທັງໝົດທີ່ມຸງຫຼັງຄາຮູບໃບເຮືອຂອງໂຮງລະຄອນໂອເປຣາຊິດນີ</translation>
+<translation id="3153639327269683085">ນັ້ນຄືໝຸດຍ້ຳທຸກໂຕໃນຫໍຄອຍທັງສອງຂອງຂົວໂກລເດນເກດ</translation>
+<translation id="5932641238617513772">ນັ້ນຄືທຸກຄຳໃນ "In Search of Lost Time" ນະວະນິຍາຍທີ່ຍາວທີ່ສຸດເທົ່າທີ່ເຄີຍຂຽນມາ</translation>
+<translation id="4718975759821064361">ນັ້ນຄືກວາງວິວເດີບີດທຸກໂຕໃນການອົບພະຍົບຄັ້ງໃຫຍ່ຂ້າມທົ່ງເຊເຣນເກຕີ</translation>
+<translation id="603654778693895576">ນັ້ນຄືໜຶ່ງອັນຕໍ່ທຸກຄົນທີ່ອາໄສຢູ່ໃນບາເຊໂລນາ</translation>
+<translation id="5383502542328946675">ນັ້ນເກືອບເທົ່າກັບຈຳນວນກ້ອນຫີນທີ່ໃຊ້ສ້າງມະຫາປີຣາມິດແຫ່ງກີຊາ</translation>
+<translation id="5005362119544844580">ນັ້ນຄືໂຄສະນາໂທລະພາບໜຶ່ງເລື່ອງພໍດີທີ່ເຈົ້າບໍ່ຕ້ອງນັ່ງເບິ່ງ</translation>
+<translation id="1693337562644712684">ນັ້ນພໍທີ່ຈະຖູແຂ້ວໃຫ້ຖືກວິທີໄດ້ຊັກເທື່ອ</translation>
+<translation id="1763815414430408209">ນັ້ນຄືເວລາຊົງກາເຟເຟຣນຊ໌ເພຣສ ຕັ້ງແຕ່ຕົ້ນຈົນຈົບ</translation>
+<translation id="2407596578797740219">ນັ້ນຄືການນອນກາງວັນສັ້ນໆ, ໄປນອນເລີຍ</translation>
+<translation id="8217725244629244987">ນັ້ນຄືການຕັ້ງໃຈເຮັດວຽກເຕັມໜຶ່ງຮອບໂປໂມໂດໂຣ</translation>
+<translation id="6977838567113347038">ນັ້ນຄືຄາບຮຽນໂຍຄະໜຶ່ງຊົ່ວໂມງ, ນະມັດສະເຕ</translation>
+<translation id="4147038589415996449">ນັ້ນຄືເກມບານເຕະເຕັມ 90 ນາທີ</translation>
+<translation id="158321874624558225">ນັ້ນຄືໜັງທັງເລື່ອງ, ລວມທັງລາຍຊື່ຜູ້ສ້າງທ້າຍເລື່ອງ</translation>
+<translation id="3171377253733315701">ນັ້ນຄືຖ້ຽວບິນໄລຍະສັ້ນ, ຕັ້ງແຕ່ປະຕູຂຶ້ນຈົນເຖິງປະຕູລົງ</translation>
+<translation id="2827741487657810958">ນັ້ນຄືການຕົ້ມສະຕູດ້ວຍໄຟອ່ອນ, ຕັ້ງແຕ່ຕົ້ນຈົນຈົບ</translation>
+<translation id="853295293393920685">ນັ້ນຄືການເຮັດເຂົ້າຈີ່ເອງຕັ້ງແຕ່ຕົ້ນ, ລວມທັງເວລາລໍຖ້າແປ້ງຟູ</translation>
+<translation id="1004485059175412945">ນັ້ນຄືການຕີກ໊ອຟຄົບ 18 ຫຼຸມ</translation>
+<translation id="5719123152692630672">ນັ້ນຄືການແລ່ນມາຣາທອນດ້ວຍຄວາມໄວສະເລ່ຍ</translation>
+<translation id="1969185263998355368">ນັ້ນດົນກວ່ານັດຊິງຊະນະເລີດວິມເບິນດອນທີ່ຍາວທີ່ສຸດເທົ່າທີ່ເຄີຍມີມາ</translation>
+<translation id="8684383984893273025">ນັ້ນຄືການປີນຂຶ້ນໄປຍອດພູເຂົາຟູຈິ</translation>
+<translation id="5924289301323663242">ນັ້ນຄືຖ້ຽວບິນຈາກນິວຢອກໄປລອນດອນ</translation>
+<translation id="220362675409106521">ນັ້ນຄືການນອນຫຼັບເຕັມຄືນ</translation>
+<translation id="3159531662395695204">ນັ້ນຄືຮູບເງົາໄຕພາກ The Lord of the Rings ທັງໝົດ</translation>
+<translation id="5655594403778275903">ນັ້ນເທົ່າກັບໜຶ່ງລະດູການເຕັມ 10 ຕອນ ໂດຍບໍ່ຂ້າມຕອນເປີດເລື່ອງເລີຍ</translation>
+<translation id="3388806602672635803">ນັ້ນເທົ່າກັບການເຮັດວຽກເຕັມກະ 12 ຊົ່ວໂມງ</translation>
+<translation id="7830782014513518501">ນັ້ນເທົ່າກັບການແຂ່ງໄອຣອນແມນໄຕຣແອດລອນດ້ວຍຄວາມໄວສະເລ່ຍ</translation>
+<translation id="8112693810624718176">ນັ້ນເທົ່າກັບເວລານອນຕໍ່ມື້ຂອງແມວ</translation>
+<translation id="4668588238427629225">ນັ້ນເທົ່າກັບໂອເປຣາທັງສີ່ເລື່ອງໃນ Ring Cycle ຂອງວາກເນີ</translation>
+<translation id="3704545821610725721">ນັ້ນເທົ່າກັບຖ້ຽວບິນບໍ່ຢຸດພັກທີ່ຍາວທີ່ສຸດໃນໂລກ</translation>
+<translation id="8505035986259394626">ນັ້ນພໍທີ່ຈະຮຽນຮູ້ພື້ນຖານຂອງທັກສະໃໝ່ໄດ້</translation>
+<translation id="498694198994218935">ນັ້ນເທົ່າກັບເວລາທີ່ໂຄອາລານອນໃນໜຶ່ງມື້</translation>
+<translation id="5856080379736729049">ນັ້ນເທົ່າກັບເວລາທີ່ສັນຍານວິທະຍຸໃຊ້ເດີນທາງໄປເຖິງຍານ Voyager 1</translation>
+<translation id="5320160216816356177">ນັ້ນເທົ່າກັບໜຶ່ງມື້ເຕັມຢູ່ດາວອັງຄານ</translation>
+<translation id="1483489262539510329">ນັ້ນພໍທີ່ຈະຍ່າງໄດ້ 100 ກມ ລວມເວລາພັກແລ້ວ</translation>
+<translation id="6484843907796703401">ນັ້ນເທົ່າກັບທັງເລື່ອງ The Lord of the Rings ຕັ້ງແຕ່ຕົ້ນຈົນຈົບ</translation>
+<translation id="4339304541896324729">ນັ້ນຫຼາຍກວ່າໜ່ວຍຄວາມຈຳຂອງຄອມພິວເຕີທີ່ພາມະນຸດລົງຈອດເທິງດວງຈັນ</translation>
+<translation id="8865135238581070775">ນັ້ນເທົ່າກັບຟລອບປີ້ດິສກ໌ເຕັມໜຶ່ງແຜ່ນ (ລອງຖາມພໍ່ແມ່ຂອງເຈົ້າເບິ່ງ)</translation>
+<translation id="1249722515253086408">ນັ້ນເທົ່າກັບເພງເຕັມໜຶ່ງເພງ</translation>
+<translation id="3514591532903666971">ນັ້ນເທົ່າກັບອັນລະບັ້ມເຕັມໜຶ່ງຊຸດ ບໍ່ຂ້າມເພງໃດເລີຍ</translation>
+<translation id="4623094615984680179">ນັ້ນເທົ່າກັບແຜ່ນ CD-ROM ເຕັມໜຶ່ງແຜ່ນ ຍັງຈື່ຕອນໄຣ້ແຜ່ນພວກນັ້ນໄດ້ບໍ?</translation>
+<translation id="4907102046711959728">ນັ້ນເທົ່າກັບວິດີໂອສະຕຣີມມິງໜຶ່ງຊົ່ວໂມງ</translation>
+<translation id="3274662616564832703">ນັ້ນພໍທີ່ຈະຕິດຕັ້ງ Windows XP ໄດ້</translation>
+<translation id="3287527818550171426">ນັ້ນເທົ່າກັບຂໍ້ມູນຈາກກ້ອງສ່ອງທາງໄກອະວະກາດຮັບເບິນເຕັມໜຶ່ງມື້</translation>
+<translation id="4829397751264656861">ນັ້ນເທົ່າກັບການໂທວິດີໂອ HD ໜຶ່ງຊົ່ວໂມງ ທີ່ຈິງແລ້ວສົ່ງອີເມວກໍພໍແລ້ວ</translation>
+<translation id="6655577269887585812">ນັ້ນເທົ່າກັບຈີໂນມທັງໝົດຂອງເຈົ້າ ທີ່ສະກົດອອກມາເທື່ອລະຕົວອັກສອນ</translation>
+<translation id="7945925231628802939">ນັ້ນປະມານຮູບຖ່າຍໃນໂທລະສັບ 1,000 ຮູບ ເທົ່າກັບການໄປທ່ຽວແບບຖ່າຍຮູບບໍ່ຢຸດໜຶ່ງຖ້ຽວ</translation>
+<translation id="1616594479194849858">ນັ້ນເທົ່າກັບໜັງເຕັມໜຶ່ງເລື່ອງ ປ໊ອບຄອນເຈົ້າຕ້ອງຊື້ເອງ</translation>
+<translation id="6802033850537993825">ນັ້ນເທົ່າກັບ iPod ເຄື່ອງທຳອິດທັງໝົດ: 1,000 ເພງໃນຖົງຂອງເຈົ້າ</translation>
+<translation id="620883899462257887">ນັ້ນເທົ່າກັບໄຟລ໌ຕິດຕັ້ງ Linux ທັງຊຸດເລີຍ</translation>
+<translation id="7054727553411890670">ນັ້ນເທົ່າກັບການສະຕຣີມ 4K ໜຶ່ງຊົ່ວໂມງ</translation>
+<translation id="5879182366165117173">ນັ້ນເທົ່າກັບພື້ນທີ່ຈັດເກັບທັງໝົດໃນ iPhone ລຸ້ນທຳອິດ</translation>
+<translation id="2282875203981150280">ນັ້ນເທົ່າກັບຊີຊັນເຕັມ 10 ຕອນໃນຄຸນນະພາບ SD</translation>
+<translation id="7954562209409372211">ນັ້ນເທົ່າກັບເພງໜຶ່ງອາທິດໂດຍບໍ່ຊ້ຳກັນແມ່ນແຕ່ເພງດຽວ</translation>
+<translation id="4205997318004479166">ນັ້ນເທົ່າກັບໜັງສອງຊົ່ວໂມງໃນຄຸນນະພາບ 4K</translation>
+<translation id="5280088023831496157">ນັ້ນເທົ່າກັບທຸກຢ່າງທີ່ບັນຊີ Google ຟຣີຈຸໄດ້</translation>
+<translation id="5526068413468035748">ນັ້ນເທົ່າກັບ Kindle ເຕັມເຄື່ອງ: ປຶ້ມຫຼາຍພັນເຫຼັ້ມ</translation>
+<translation id="4237446067413104917">ນັ້ນເທົ່າກັບອິນເຕີເນັດມືຖືໜຶ່ງເດືອນຂອງສະມາດໂຟນທົ່ວໄປ</translation>
+<translation id="3331754555276848252">ນັ້ນປະມານເທົ່າກັບຂໍ້ຄວາມທັງໝົດຂອງວິກິພີເດຍພາສາອັງກິດ</translation>
+<translation id="2433789487830518533">ນັ້ນເທົ່າກັບຮູບເງົາໄຕພາກ The Lord of the Rings ທັງໝົດ ສະຕຣີມໃນຄຸນນະພາບ HD</translation>
+<translation id="4252804940910585434">ນັ້ນເປັນພຽງການອັບເດດເກມສະໄໝໃໝ່ເທື່ອດຽວເທົ່ານັ້ນ ແທ້ໆ</translation>
+<translation id="8345870985050303223">ນັ້ນເທົ່າກັບພື້ນທີ່ຈັດເກັບທັງໝົດໃນ Nintendo Switch ລຸ້ນທຳອິດ</translation>
+<translation id="1301385220243628108">ນັ້ນເທົ່າກັບການເບິ່ງ HD ຕໍ່ເນື່ອງ 12 ຊົ່ວໂມງ ສຸດອາທິດນີ້ມີແຜນແລ້ວ</translation>
+<translation id="2887899798880693126">ນັ້ນປະມານຮູບຖ່າຍໃນໂທລະສັບ 10,000 ຮູບ ເທົ່າກັບຮູບໃນຄັງຮູບຫຼາຍປີ</translation>
+<translation id="1390316644084257473">ນັ້ນເທົ່າກັບວິດີໂອ 4K ໜຶ່ງຊົ່ວໂມງຈາກກ້ອງແອັກຊັນໂດຍກົງ</translation>
+<translation id="6694790227880525876">ນັ້ນເກືອບເທົ່າກັບຂໍ້ມູນທັງມື້ຈາກກ້ອງສ່ອງທາງໄກອະວະກາດເຈມສ໌ເວບ</translation>
 <translation id="5713644099811900409">ບັນຊີ Brave</translation>
 <translation id="2906576968270573525">ເຂົ້າສູ່ລະບົບ ຫຼື ສ້າງບັນຊີ Brave</translation>
 <translation id="6972754398087986839">ເລີ່ມຕົ້ນໃຊ້ງານ</translation>
 <translation id="5378207817582281342">ໃກ້ສຳເລັດແລ້ວ!</translation>
 <translation id="3750210661641549834">ເພື່ອສ້າງບັນຊີຂອງທ່ານ, ກະລຸນາຢືນຢັນທີ່ຢູ່ອີເມວຂອງທ່ານ.</translation>
-<translation id="4129813507847680661">ໃສ່ລະຫັດລົງທະບຽນ</translation>
+<translation id="4351175281479794167">ໃສ່ລະຫັດຢືນຢັນ</translation>
 <translation id="1672793037892810340">ທ່ານຄວນໄດ້ຮັບອີເມວທີ່ມີລະຫັດທີ່ທ່ານຈະຕ້ອງປ້ອນເຂົ້າ.</translation>
-<translation id="4821255729182569254">ສົ່ງອີເມວຢືນຢັນໃໝ່</translation>
 <translation id="5837679375142747484">ບໍ່ພົບອີເມວ? ກວດກາໂຟນເດີສະແປມຂອງທ່ານຫຼື <ph name="BEGIN_LINK"/>ສົ່ງໃໝ່<ph name="END_LINK"/> ມັນ.</translation>
-<translation id="1080588816740959885">ບໍ່ພົບອີເມວ? ກວດກາໂຟນເດີສະແປມຂອງທ່ານຫຼືສົ່ງມັນໃໝ່.</translation>
 <translation id="1020730839570724178">ຍົກເລີກການລົງທະບຽນ</translation>
+<translation id="7155125570724238786">ເພື່ອຣີເຊັດລະຫັດຜ່ານຂອງທ່ານ, ກະລຸນາຢືນຢັນທີ່ຢູ່ອີເມວຂອງທ່ານ.</translation>
+<translation id="816074628631172140">ອີເມວຂອງທ່ານໄດ້ຖືກຢືນຢັນແລ້ວ. ຕັ້ງລະຫັດຜ່ານໃໝ່ເພື່ອສຳເລັດການຣີເຊັດລະຫັດຜ່ານຂອງທ່ານ.</translation>
+<translation id="7543374051303238869">ຕັ້ງລະຫັດຜ່ານໃໝ່</translation>
+<translation id="8378209932853841849">ຍົກເລີກການຣີເຊັດລະຫັດຜ່ານ</translation>
+<translation id="4405566535206792621">ເພື່ອປ່ຽນລະຫັດຜ່ານຂອງທ່ານ, ກະລຸນາຢືນຢັນທີ່ຢູ່ອີເມວຂອງທ່ານ.</translation>
+<translation id="3135333563420939059">ອີເມວຂອງທ່ານໄດ້ຖືກຢືນຢັນແລ້ວ. ຕັ້ງລະຫັດຜ່ານໃໝ່ເພື່ອສຳເລັດການປ່ຽນລະຫັດຜ່ານຂອງທ່ານ.</translation>
+<translation id="4227581348172626540">ຍົກເລີກການປ່ຽນລະຫັດຜ່ານ</translation>
+<translation id="7967687455715421528">ບໍ່ສາມາດປ່ຽນລະຫັດຜ່ານ</translation>
+<translation id="7413006094063730650">ລຶບບັນຊີ</translation>
 <translation id="4869737930995549965">ອອກຈາກລະບົບ</translation>
+<translation id="4424262960694990728">ຕ້ອງການການດຳເນີນການ</translation>
+<translation id="847260521336960132">ລາຍລະອຽດບັນຊີ</translation>
+<translation id="5399593843842221768">ຂໍ້ມູນສ່ວນຕົວກ່ຽວກັບບັນຊີ Brave ຂອງທ່ານ.</translation>
+<translation id="3423244189894451567">ເລີ່ມຕົ້ນໃຊ້ງານ - ບັນຊີ</translation>
 <translation id="5538654494923870167">ເລີ່ມຕົ້ນກັບບັນຊີ Brave ຂອງທ່ານ</translation>
 <translation id="1544145635547515689">ສ້າງບັນຊີ Brave</translation>
 <translation id="3828644479849256404">ມີບັນຊີແລ້ວ? ເຂົ້າສູ່ລະບົບ</translation>
@@ -2847,16 +3125,23 @@
 <translation id="5486261815000869482">ຢືນຢັນລະຫັດຜ່ານ</translation>
 <translation id="7345706641791090287">ຢືນຢັນລະຫັດຜ່ານຂອງທ່ານ</translation>
 <translation id="7114054701490058191">ລະຫັດຜ່ານບໍ່ກົງກັນ</translation>
+<translation id="4277028893293644418">ຣີເຊັດລະຫັດຜ່ານ</translation>
+<translation id="9033485352495162741">ການຢືນຢັນສຳເລັດ. ຕອນນີ້ໃສ່ລະຫັດຜ່ານໃໝ່ທີ່ທ່ານຕ້ອງການ:</translation>
+<translation id="808894953321890993">ປ່ຽນລະຫັດຜ່ານ</translation>
 <translation id="1293857704520741614">ເຂົ້າສູ່ລະບົບບັນຊີຂອງທ່ານ</translation>
 <translation id="118617366439356381">ລືມລະຫັດຜ່ານຂອງທ່ານບໍ?</translation>
-<translation id="5183159033908953146">ຢືນຢັນອີເມວບັນຊີ Brave ຂອງທ່ານ ແລະທ່ານຈະໄດ້ຮັບລິ້ງເພື່ອຣີເຊັດລະຫັດຜ່ານຂອງທ່ານ. ລິ້ງຈະໃຊ້ໄດ້ພຽງ 30 ນາທີເທົ່ານັ້ນ.</translation>
-<translation id="3997368361371298873">ຄຳເຕືອນ: ເນື່ອງຈາກທ່ານບໍ່ໄດ້ເຂົ້າສູ່ລະບົບໃນອຸປະກອນນີ້, ການຣີເຊັດລະຫັດຜ່ານຂອງທ່ານຈະ <ph name="BEGIN_BOLD"/>ລຶບຂໍ້ມູນທັງໝົດຂອງທ່ານ<ph name="END_BOLD"/> ໃນເຊີບເວີ. ຖ້າທ່ານມີອຸປະກອນອື່ນທີ່ທ່ານໄດ້ເຂົ້າສູ່ລະບົບແລ້ວ, ຈົ່ງປ່ຽນລະຫັດຜ່ານຂອງທ່ານຈາກອຸປະກອນນັ້ນແທນທີ່ຈະຣີເຊັດລະຫັດຜ່ານຂອງທ່ານ.</translation>
+<translation id="5636406393070713097">ຢືນຢັນອີເມວບັນຊີ Brave ຂອງທ່ານ ແລະທ່ານຈະໄດ້ຮັບລະຫັດເພື່ອຣີເຊັດ password ຂອງທ່ານ. ລະຫັດຈະໃຊ້ໄດ້ພຽງ 15 ນາທີເທົ່ານັ້ນ.</translation>
 <translation id="3674472551471103443">ຣີເຊັດລະຫັດຜ່ານຂອງທ່ານ</translation>
 <translation id="2755539422340788311">ຢືນຢັນອີເມວຂອງທ່ານ</translation>
 <translation id="6641436078676327508">ທ່ານຄວນໄດ້ຮັບອີເມວທີ່ມີລະຫັດສັ້ນ. ກະລຸນາໃສ່ມັນຢູ່ບ່ອນນີ້ເພື່ອດຳເນີນຕໍ່.</translation>
 <translation id="7228810962389847249">ໃສ່ລະຫັດຢູ່ບ່ອນນີ້</translation>
 <translation id="4683390091376980486">ຢືນຢັນລະຫັດ</translation>
 <translation id="3970028678400797622">ສົ່ງລະຫັດອີເມວໃໝ່</translation>
+<translation id="3653907916071208187">ລຶບບັນຊີ Brave ຂອງທ່ານບໍ?</translation>
+<translation id="8216839865292766307">ການລຶບບັນຊີ Brave ຈະລຶບອີເມວ alias ຂອງມັນນຳ. ທ່ານອາດຈະສູນເສຍການເຂົ້າເຖິງບໍລິການອອນລາຍທີ່ທ່ານໃຊ້ alias ເພື່ອລົງທະບຽນ. ການດຳເນີນການນີ້ບໍ່ສາມາດຍົກເລີກໄດ້.</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">ພິມ <ph name="KEYWORD"/> ເພື່ອເປີດໃຊ້ການລຶບບັນຊີ</translation>
+<translation id="536306385881145656">ລຶບບັນຊີ Brave</translation>
 <translation id="2475982808118771221">ເກີດຂໍ້ຜິດພາດ</translation>
 <translation id="5430795854491041407">ຜິດພາດ</translation>
 <translation id="2232323423357029857">ບຣາວເຊີພົບກັບຂໍ້ຜິດພາດທີ່ບໍ່ຄາດຄິດ<ph name="ERROR_CODE"/>. ກະລຸນາເລີ່ມຕົ້ນບຣາວເຊີໃໝ່ ແລະລອງອີກຄັ້ງ.</translation>
@@ -2867,10 +3152,13 @@
 <translation id="7144067487084094749">ບັນຊີສຳລັບທີ່ຢູ່ອີເມວນີ້ມີຢູ່ແລ້ວ. ລອງເຂົ້າສູ່ລະບົບແທນທີ່ຈະສ້າງບັນຊີໃໝ່.</translation>
 <translation id="5288951359968156008">ໂດເມນຂອງທີ່ຢູ່ອີເມວນີ້ບໍ່ໄດ້ຮັບການຮອງຮັບ. ກະລຸນາໃຊ້ທີ່ຢູ່ອີເມວທີ່ແຕກຕ່າງ.</translation>
 <translation id="7625678607509255072">ເກີນຂີດຈຳກັດການຢືນຢັນອີເມວ. ກະລຸນາລໍຖ້າ 30 ນາທີກ່ອນທີ່ຈະລອງໃໝ່.</translation>
-<translation id="4582421696414628320">ການຢືນຢັນໝົດອາຍຸແລ້ວ. ເລີ່ມຂັ້ນຕອນການລົງທະບຽນໃໝ່ອີກຄັ້ງ.</translation>
-<translation id="8439543211004394821">ໃສ່ລະຫັດທີ່ບໍ່ຖືກຕ້ອງຫຼາຍຄັ້ງເກີນໄປ. ເລີ່ມຂັ້ນຕອນການລົງທະບຽນໃໝ່ອີກຄັ້ງ.</translation>
 <translation id="3229986152760633988">ລະຫັດຜິດ, ກະລຸນາລອງໃໝ່.</translation>
 <translation id="818783632689113711">account ໄດ້ຖືກຮ້ອງຂໍແລ້ວສຳລັບທີ່ຢູ່ email ນີ້. ກະລຸນາກວດສອບ email ຂອງທ່ານ ຫຼືລອງໃໝ່ໃນ 30 ນາທີ.</translation>
+<translation id="4776810543245166572">ບໍ່ພົບບັນຊີສຳລັບທີ່ຢູ່ອີເມວນີ້.</translation>
+<translation id="1542836798393843657">ພະຍາຍາມຢືນຢັນຫຼາຍຄັ້ງເກີນໄປສຳລັບທີ່ຢູ່ອີເມວນີ້. ລອງໃໝ່ອີກຄັ້ງໃນ 24 ຊົ່ວໂມງ.</translation>
+<translation id="7572012011062736429">ຂໍ້ຜິດພາດພາຍໃນ. ປິດກ່ອງໂຕ້ຕອບ, ຍົກເລີກການຢືນຢັນ, ແລ້ວລອງໃໝ່ອີກຄັ້ງ.</translation>
+<translation id="7502408214945538786">ບັນຊີ Brave ຊ່ວຍໃຫ້ທ່ານສ້າງ ແລະ ຈັດການ email aliases ຂອງທ່ານ.</translation>
+<translation id="237081360011331787">ບັນຊີ Brave ຊ່ວຍໃຫ້ທ່ານສ້າງ ແລະ ຈັດການ email aliases ຂອງທ່ານ. <ph name="BEGIN_LINK"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">ບັນຊີ Brave ຈະຊ່ວຍໃຫ້ທ່ານສາມາດເຂົ້າເຖິງບໍລິການຂອງ Brave ໄດ້ງ່າຍ.</translation>
 <translation id="4902897635127068510">ທ່ານໝາຍເຖິງ <ph name="SUGGESTION"/> ບໍ?</translation>
 <translation id="8314772463905284467">Caps Lock ເປີດຢູ່</translation>
@@ -2879,9 +3167,17 @@
 <translation id="2112559299194052697">ບໍ່ສາມາດສົ່ງໃໝ່ໄດ້</translation>
 <translation id="7932611814134267012">ໄດ້ສົ່ງອີເມວຢືນຢັນຫຼາຍຄັ້ງເກີນໄປແລ້ວ. ກະລຸນາກວດກາໂຟນເດີສະແປມຂອງທ່ານ.</translation>
 <translation id="1364223093800750401">ອີເມວໄດ້ຮັບການຢືນຢັນແລ້ວ.</translation>
+<translation id="1054874027734589261">ທ່ານໃສ່ລະຫັດຜິດຫຼາຍເກີນໄປ. ຍົກເລີກການຢືນຢັນ ແລ້ວລອງໃໝ່ອີກຄັ້ງ.</translation>
+<translation id="1353061468772282268">ລະຫັດຢືນຢັນໝົດອາຍຸແລ້ວ. ຍົກເລີກການຢືນຢັນ ແລ້ວລອງໃໝ່ອີກຄັ້ງ.</translation>
 <translation id="3353844160742960162">ການປັບແຕ່ງການຕັ້ງຄ່າຄວາມເປັນສ່ວນຕົວ</translation>
 <translation id="528205534230423181">ເວັບໄຊທ໌ນີ້ມີການຕັ້ງຄ່າຄວາມເປັນສ່ວນຕົວທີ່ Brave ສາມາດປັບໃຫ້ທ່ານໂດຍອັດຕະໂນມັດ. ນີ້ແມ່ນສິ່ງທີ່ພວກເຮົາແນະນຳ:</translation>
 <translation id="1063227610401477317">ນຳໃຊ້ການປ່ຽນແປງ</translation>
 <translation id="5539769255716491933">ລາຍງານຂັ້ນຕອນທີ່ລົ້ມເຫລວ</translation>
 <translation id="7562163394445060270">ການເຮັດໜ້າວຽກໃຫ້ສຳເລັດລົ້ມເຫລວ</translation>
+<translation id="691082536326552372">ລາຍງານຂັ້ນຕອນທີ່ລົ້ມເຫລວ</translation>
+<translation id="2731141092023803480">ສົ່ງລາຍງານຂອງຂັ້ນຕອນທີ່ລົ້ມເຫລວໄປໃຫ້ທີມ Brave. ລາຍງານນີ້ຈະມີຂໍ້ມູນທີ່ຈຳເປັນສຳລັບພວກເຮົາໃນການແກ້ໄຂບັນຫາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ.<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">URL ປະຈຸບັນ</translation>
+<translation id="4739707522207259415">ຂັ້ນຕອນທີ່ລົ້ມເຫລວ</translation>
+<translation id="1767991048059195456">ສົ່ງລາຍງານ</translation>
+<translation id="2168036794078614559">ສົ່ງລາຍງານແລ້ວ</translation>
 </translationbundle>

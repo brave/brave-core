@@ -1,0 +1,12 @@
+diff --git a/chrome/common/chrome_paths_linux.cc b/chrome/common/chrome_paths_linux.cc
+index e8dd5145349295d18019186deb8b8448c711f539..4bf8b893033b4f77bf440a7b42255afe46f84c43 100644
+--- a/chrome/common/chrome_paths_linux.cc
++++ b/chrome/common/chrome_paths_linux.cc
+@@ -78,6 +78,7 @@ bool GetUserMediaDirectory(const std::string& xdg_name,
+ // for a spec on where config files go.  Using ~/.config also helps us sidestep
+ // issues with other apps grabbing ~/.chromium .
+ bool GetDefaultUserDataDirectory(base::FilePath* result) {
++  return BraveGetDefaultUserDataDirectory(result);
+   std::unique_ptr<base::Environment> env(base::Environment::Create());
+   base::FilePath config_dir;
+   std::optional<std::string> chrome_config_home_str =

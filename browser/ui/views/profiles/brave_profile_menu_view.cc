@@ -10,26 +10,29 @@
 #include <utility>
 
 #include "brave/browser/profiles/profile_util.h"
+#include "brave/components/vector_icons/vector_icons.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_attributes_entry.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/profiles/profile_window.h"
-#include "chrome/browser/ui/browser_finder.h"
+#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/profiles/profile_colors_util.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/grit/generated_resources.h"
-#include "components/vector_icons/vector_icons.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/models/image_model.h"
 
 void BraveProfileMenuView::MaybeBuildCloseBrowsersButton() {
-  Profile* profile = browser().profile();
-  int window_count = chrome::GetBrowserCount(profile);
+  Profile* profile = browser().GetProfile();
+  int window_count =
+      ProfileBrowserCollection::GetForProfile(profile)->GetSize();
   if (!profile->IsOffTheRecord() && profile->HasPrimaryOTRProfile()) {
-    window_count += chrome::GetBrowserCount(
-        profile->GetPrimaryOTRProfile(/*create_if_needed=*/true));
+    window_count +=
+        ProfileBrowserCollection::GetForProfile(
+            profile->GetPrimaryOTRProfile(/*create_if_needed=*/true))
+            ->GetSize();
   }
 
   int button_title_id = IDS_PROFILE_MENU_CLOSE_PROFILE_X_WINDOWS_BUTTON;
@@ -45,7 +48,7 @@ void BraveProfileMenuView::MaybeBuildCloseBrowsersButton() {
       l10n_util::GetPluralStringFUTF16(button_title_id, window_count),
       base::BindRepeating(&ProfileMenuView::OnExitProfileButtonClicked,
                           base::Unretained(this)),
-      vector_icons::kCloseOldIcon);
+      kLeoCloseIcon);
 }
 
 // We don't want feature buttons to manage google account

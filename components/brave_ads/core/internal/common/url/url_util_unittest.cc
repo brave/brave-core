@@ -5,10 +5,12 @@
 
 #include "brave/components/brave_ads/core/public/common/url/url_util.h"
 
+#include "base/test/scoped_feature_list.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
 
@@ -182,6 +184,34 @@ TEST(BraveAdsUrlUtilTest, ShouldSupportBraveSchemeWithLeoAiHostName) {
 TEST(BraveAdsUrlUtilTest, ShouldNotSupportBraveSchemeWithLeoAiHostNameAndPath) {
   // Act & Assert
   EXPECT_FALSE(ShouldSupportUrl(GURL("chrome://leo-ai/foo")));
+}
+
+TEST(BraveAdsUrlUtilTest, ShouldSupportBraveSchemeWithRecapHostName) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(
+      brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_TRUE(ShouldSupportUrl(GURL("chrome://recap")));
+}
+
+TEST(BraveAdsUrlUtilTest,
+     ShouldNotSupportBraveSchemeWithRecapHostNameIfFeatureIsDisabled) {
+  // Arrange
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitAndDisableFeature(brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportUrl(GURL("chrome://recap")));
+}
+
+TEST(BraveAdsUrlUtilTest, ShouldNotSupportBraveSchemeWithRecapHostNameAndPath) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(
+      brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportUrl(GURL("chrome://recap/foo")));
 }
 
 TEST(BraveAdsUrlUtilTest, ShouldNotSupportBraveSchemeWithSettingsHostName) {

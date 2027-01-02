@@ -18,6 +18,7 @@
 #include "base/strings/string_util.h"
 #include "base/time/time.h"
 #include "brave/components/brave_vpn/browser/api/brave_vpn_api_helper.h"
+#include "brave/components/brave_vpn/browser/brave_vpn_region_data_parser.h"
 #include "brave/components/brave_vpn/browser/brave_vpn_service_helper.h"
 #include "brave/components/brave_vpn/browser/connection/brave_vpn_region_data_helper.h"
 #include "brave/components/brave_vpn/browser/connection/brave_vpn_region_data_manager.h"
@@ -141,7 +142,8 @@ bool BraveVpnServiceImpl::is_purchased_user() const {
 }
 
 void BraveVpnServiceImpl::ReloadPurchasedState() {
-  LoadPurchasedState(skus::GetDomain("vpn", GetCurrentEnvironment()));
+  LoadPurchasedState(
+      skus::GetDomain(skus::GetVpnProductPrefix(), GetCurrentEnvironment()));
 }
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -327,8 +329,9 @@ void BraveVpnServiceImpl::ResetConnectionState() {
   connection_manager_->ResetConnectionState();
 }
 
-void BraveVpnServiceImpl::EnableOnDemand(bool enable) {
+void BraveVpnServiceImpl::EnableAutoReconnect(bool enable) {
 #if BUILDFLAG(IS_MAC)
+  // On macOS, auto-reconnect is implemented with NEVPNManager OnDemand rules.
   local_prefs_->SetBoolean(prefs::kBraveVPNOnDemandEnabled, enable);
 
   // If not connected, do nothing because on-demand bit will
@@ -342,7 +345,8 @@ void BraveVpnServiceImpl::EnableOnDemand(bool enable) {
 #endif
 }
 
-void BraveVpnServiceImpl::GetOnDemandState(GetOnDemandStateCallback callback) {
+void BraveVpnServiceImpl::GetAutoReconnectState(
+    GetAutoReconnectStateCallback callback) {
 #if BUILDFLAG(IS_MAC)
   std::move(callback).Run(
       /*available*/ true,
@@ -369,6 +373,33 @@ void BraveVpnServiceImpl::GetSmartProxyRoutingState(
     GetSmartProxyRoutingStateCallback callback) {
   std::move(callback).Run(
       local_prefs_->GetBoolean(prefs::kBraveVPNSmartProxyRoutingEnabled));
+}
+
+void BraveVpnServiceImpl::AllowLanTraffic(bool allow) {
+#if BUILDFLAG(ENABLE_BRAVE_VPN_WIREGUARD)
+  local_prefs_->SetBoolean(prefs::kBraveVPNWireguardAllowLanTraffic, allow);
+
+  if (delegate_) {
+    delegate_->SetAllowLanTraffic(allow);
+  }
+
+  if (IsConnected()) {
+    VLOG(2) << __func__ << " : reconnect to apply this change(" << allow
+            << ") to current connection";
+    Connect();
+  }
+#endif
+}
+
+void BraveVpnServiceImpl::GetAllowLanTraffic(
+    GetAllowLanTrafficCallback callback) {
+#if BUILDFLAG(ENABLE_BRAVE_VPN_WIREGUARD)
+  std::move(callback).Run(
+      brave_vpn::IsBraveVPNWireguardEnabled(local_prefs_),
+      local_prefs_->GetBoolean(prefs::kBraveVPNWireguardAllowLanTraffic));
+#else
+  std::move(callback).Run(/*available*/ false, /*allowed*/ false);
+#endif
 }
 
 // NOTE(bsclifton): Desktop uses API to create a ticket.
@@ -568,7 +599,7 @@ void BraveVpnServiceImpl::GetPurchasedState(
 
 void BraveVpnServiceImpl::LoadPurchasedState(const std::string& domain) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  if (!skus::DomainIsForProduct(domain, "vpn")) {
+  if (!skus::DomainIsForProduct(domain, skus::GetVpnProductPrefix())) {
     VLOG(2) << __func__ << ": LoadPurchasedState called for non-vpn product";
     return;
   }
@@ -640,7 +671,7 @@ void BraveVpnServiceImpl::RequestCredentialSummary(const std::string& domain) {
 void BraveVpnServiceImpl::OnCredentialSummary(
     const std::string& domain,
     skus::mojom::SkusResultPtr summary) {
-  if (!skus::DomainIsForProduct(domain, "vpn")) {
+  if (!skus::DomainIsForProduct(domain, skus::GetVpnProductPrefix())) {
     VLOG(2) << __func__ << ": CredentialSummary called for non-vpn product";
     return;
   }
@@ -785,7 +816,8 @@ void BraveVpnServiceImpl::OnGetSubscriberCredentialV12(
       VLOG(2) << __func__
               << " : Re-trying to fetch subscriber-credential by fetching "
                  "newer skus-credential.";
-      RequestCredentialSummary(skus::GetDomain("vpn", GetCurrentEnvironment()));
+      RequestCredentialSummary(skus::GetDomain(skus::GetVpnProductPrefix(),
+                                               GetCurrentEnvironment()));
       SetSkusCredentialFetchingRetried(local_prefs_, true);
       return;
     }
@@ -946,12 +978,12 @@ void BraveVpnServiceImpl::GetHostnamesForRegion(
                                       region_precision);
 }
 
-void BraveVpnServiceImpl::GetProfileCredentials(
+void BraveVpnServiceImpl::GetIKEv2ProfileCredentials(
     ResponseCallback callback,
     const std::string& subscriber_credential,
     const std::string& hostname) {
-  api_request_->GetProfileCredentials(std::move(callback),
-                                      subscriber_credential, hostname);
+  api_request_->GetIKEv2ProfileCredentials(std::move(callback),
+                                           subscriber_credential, hostname);
 }
 
 void BraveVpnServiceImpl::GetWireguardProfileCredentials(

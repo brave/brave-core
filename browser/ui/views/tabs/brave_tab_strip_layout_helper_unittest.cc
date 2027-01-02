@@ -11,12 +11,21 @@
 
 #include "base/logging.h"
 #include "base/strings/string_number_conversions.h"
+#include "brave/browser/ui/views/tabs/brave_tab.h"
+#include "brave/browser/ui/views/tabs/brave_tab_group_header.h"
 #include "chrome/browser/ui/tabs/tab_types.h"
+#include "chrome/browser/ui/views/tabs/fake_tab_slot_controller.h"
 #include "chrome/browser/ui/views/tabs/tab_layout_state.h"
 #include "chrome/browser/ui/views/tabs/tab_strip_layout_types.h"
 #include "chrome/browser/ui/views/tabs/tab_width_constraints.h"
+#include "chrome/test/views/chrome_views_test_base.h"
+#include "components/split_tabs/split_tab_id.h"
+#include "components/tab_groups/tab_group_id.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/views/view.h"
 
 namespace tabs {
 
@@ -41,6 +50,40 @@ TabWidthConstraints MakeTabConstraints(TabPinned pinned,
   constraints.set_is_tab_in_group(in_group);
   return constraints;
 }
+
+// Helper function to create TabWidthConstraints for a pinned tab in |split|.
+TabWidthConstraints MakePinnedSplitTabConstraints(
+    split_tabs::SplitTabId split) {
+  TabSizeInfo size_info;
+  size_info.pinned_tab_width = kVerticalTabMinWidth;
+  size_info.min_active_width = 56;
+  size_info.min_inactive_width = 32;
+  size_info.standard_width = 256;
+
+  TabLayoutState state(TabOpen::kOpen, TabPinned::kPinned, TabActive::kInactive,
+                       split);
+  return TabWidthConstraints(state, size_info);
+}
+
+// A BraveTab whose GetTabNestingInfo() is directly settable, so tests can
+// exercise tree-tab indentation/stacking without wiring up a real tree-tab
+// node graph.
+class TestBraveTab : public BraveTab {
+  METADATA_HEADER(TestBraveTab, BraveTab)
+
+ public:
+  TestBraveTab(tabs::TabHandle handle, TabSlotController* controller)
+      : BraveTab(handle, controller) {}
+
+  void set_nesting_info(TabNestingInfo info) { nesting_info_ = info; }
+  TabNestingInfo GetTabNestingInfo() const override { return nesting_info_; }
+
+ private:
+  TabNestingInfo nesting_info_;
+};
+
+BEGIN_METADATA(TestBraveTab)
+END_METADATA
 
 }  // namespace
 
@@ -144,7 +187,11 @@ TEST(BraveTabStripLayoutHelperUnitTest,
 
   // The last tab's right should be the edge of available width minus margin
   EXPECT_EQ(kAvailableWidth - kMarginForVerticalTabContainers,
-            result[2].right() + 1);
+            result[2].right());
+
+  // The spacing between tabs is the same even when their widths differ.
+  EXPECT_EQ(kVerticalTabsSpacing, result[1].x() - result[0].right());
+  EXPECT_EQ(kVerticalTabsSpacing, result[2].x() - result[1].right());
 }
 
 TEST(BraveTabStripLayoutHelperUnitTest,
@@ -198,6 +245,95 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   EXPECT_EQ(result[0].width(), result[1].width());
   EXPECT_EQ(45, result[0].width());
   EXPECT_EQ(result[0].width(), result[2].width() + 1);
+}
+
+TEST(BraveTabStripLayoutHelperUnitTest,
+     CalculatePinnedTabsBoundsInGrid_SplitTabsInSameRowShareSpacing) {
+  std::vector<gfx::Rect> expected;
+  {
+    std::vector<TabWidthConstraints> unsplit_tabs;
+    for (int i = 0; i < 3; ++i) {
+      unsplit_tabs.push_back(MakeTabConstraints(TabPinned::kPinned));
+    }
+    CalculatePinnedTabsBoundsInGrid(unsplit_tabs, 150, &expected);
+  }
+
+  const split_tabs::SplitTabId split = split_tabs::SplitTabId::GenerateNew();
+  std::vector<TabWidthConstraints> tabs;
+  tabs.push_back(MakeTabConstraints(TabPinned::kPinned));
+  tabs.push_back(MakePinnedSplitTabConstraints(split));
+  tabs.push_back(MakePinnedSplitTabConstraints(split));
+
+  std::vector<gfx::Rect> result;
+  CalculatePinnedTabsBoundsInGrid(tabs, 150, &result);
+  ASSERT_EQ(3u, result.size());
+
+  // The tab outside of the split isn't affected.
+  EXPECT_EQ(expected[0], result[0]);
+
+  // Split tabs share the spacing between them, keeping their outer edges.
+  EXPECT_EQ(result[1].y(), result[2].y());
+  EXPECT_EQ(0, result[2].x() - result[1].right());
+  EXPECT_EQ(expected[1].x(), result[1].x());
+  EXPECT_EQ(expected[2].right(), result[2].right());
+  EXPECT_EQ(expected[1].height(), result[1].height());
+  EXPECT_EQ(expected[2].height(), result[2].height());
+}
+
+TEST(BraveTabStripLayoutHelperUnitTest,
+     CalculatePinnedTabsBoundsInGrid_StackedSplitTabsShareSpacing) {
+  const split_tabs::SplitTabId split = split_tabs::SplitTabId::GenerateNew();
+  std::vector<TabWidthConstraints> tabs;
+  tabs.push_back(MakePinnedSplitTabConstraints(split));
+  tabs.push_back(MakePinnedSplitTabConstraints(split));
+
+  // Only one tab fits in a row.
+  constexpr int kAvailableWidth =
+      kVerticalTabMinWidth + 2 * kMarginForVerticalTabContainers;
+  std::vector<gfx::Rect> result;
+  CalculatePinnedTabsBoundsInGrid(tabs, kAvailableWidth, &result);
+  ASSERT_EQ(2u, result.size());
+
+  EXPECT_EQ(result[0].x(), result[1].x());
+  EXPECT_EQ(0, result[1].y() - result[0].bottom());
+  EXPECT_EQ(kMarginForVerticalTabContainers, result[0].y());
+  EXPECT_EQ(kMarginForVerticalTabContainers + 2 * kVerticalTabHeight +
+                kVerticalTabsSpacing,
+            result[1].bottom());
+}
+
+TEST(BraveTabStripLayoutHelperUnitTest,
+     CalculateVerticalTabBounds_SplitTabsKeepOuterEdges) {
+  const split_tabs::SplitTabId split = split_tabs::SplitTabId::GenerateNew();
+  auto make_unpinned_split_tab = [&]() {
+    TabSizeInfo size_info;
+    size_info.pinned_tab_width = kVerticalTabMinWidth;
+    size_info.min_active_width = 56;
+    size_info.min_inactive_width = 32;
+    size_info.standard_width = 256;
+    return TabWidthConstraints(
+        TabLayoutState(TabOpen::kOpen, TabPinned::kUnpinned,
+                       TabActive::kInactive, split),
+        size_info);
+  };
+
+  std::vector<TabWidthConstraints> tabs;
+  tabs.push_back(MakeTabConstraints(TabPinned::kUnpinned));
+  tabs.push_back(make_unpinned_split_tab());
+  tabs.push_back(make_unpinned_split_tab());
+  tabs.push_back(MakeTabConstraints(TabPinned::kUnpinned));
+
+  auto [bounds, _] = CalculateVerticalTabBounds(
+      tabs, 200, /*should_layout_pinned_tabs_in_grid=*/false);
+  ASSERT_EQ(4u, bounds.size());
+
+  // Split tabs have no spacing between them, but grow toward each other to
+  // keep the outer edges of the split.
+  EXPECT_EQ(bounds[0].bottom() + kVerticalTabsSpacing, bounds[1].y());
+  EXPECT_EQ(bounds[1].bottom(), bounds[2].y());
+  EXPECT_EQ(bounds[2].bottom() + kVerticalTabsSpacing, bounds[3].y());
+  EXPECT_EQ(2 * kVerticalTabHeight + kVerticalTabsSpacing,
+            bounds[2].bottom() - bounds[1].y());
 }
 
 TEST(BraveTabStripLayoutHelperUnitTest,
@@ -330,6 +466,37 @@ TEST(BraveTabStripLayoutHelperUnitTest,
 }
 
 TEST(BraveTabStripLayoutHelperUnitTest,
+     CalculateVerticalTabBounds_GroupedTabIsIndentedOnLeftOnly) {
+  std::vector<TabWidthConstraints> tabs;
+  tabs.push_back(MakeTabConstraints(TabPinned::kUnpinned, TabOpen::kOpen,
+                                    TabActive::kInactive, /*in_group=*/false));
+  tabs.push_back(MakeTabConstraints(TabPinned::kUnpinned, TabOpen::kOpen,
+                                    TabActive::kInactive, /*in_group=*/true));
+
+  constexpr int kAvailableWidth = 200;
+  auto [bounds, _] = CalculateVerticalTabBounds(
+      tabs, kAvailableWidth, /*should_layout_pinned_tabs_in_grid=*/false);
+
+  ASSERT_EQ(2u, bounds.size());
+
+  // A tab outside of a group is only inset by the container margins.
+  EXPECT_EQ(kMarginForVerticalTabContainers, bounds[0].x());
+  EXPECT_EQ(kAvailableWidth - 2 * kMarginForVerticalTabContainers,
+            bounds[0].width());
+
+  // A tab in a group is additionally indented from the left by the group
+  // padding, but not from the right.
+  constexpr int kGroupedTabX =
+      kMarginForVerticalTabContainers + BraveTabGroupHeader::kPaddingForGroup;
+  EXPECT_EQ(kGroupedTabX, bounds[1].x());
+  EXPECT_EQ(kAvailableWidth - kGroupedTabX - kMarginForVerticalTabContainers,
+            bounds[1].width());
+
+  // So it ends at the same right edge as a tab outside of a group.
+  EXPECT_EQ(bounds[0].right(), bounds[1].right());
+}
+
+TEST(BraveTabStripLayoutHelperUnitTest,
      CalculateVerticalTabBounds_NestingUsesBaseOffsetWhenEnoughSpace) {
   // Same three-node chain. With enough width, even_offset_per_level >= 20,
   // so offset per level is tabs::kBaseOffsetPerLevel.
@@ -430,6 +597,153 @@ TEST(BraveTabStripLayoutHelperUnitTest,
   ASSERT_EQ(1u, bounds.size());
   EXPECT_EQ(kMarginForVerticalTabContainers + 4, bounds[0].x());
   EXPECT_EQ(constraints.size_info().min_inactive_width, bounds[0].width());
+}
+
+// Tests for CalculateBoundsForVerticalDraggedViews
+
+class CalculateBoundsForVerticalDraggedViewsTest : public ChromeViewsTestBase {
+};
+
+TEST_F(CalculateBoundsForVerticalDraggedViewsTest,
+       IndentsNestedChildRelativeToParent) {
+  FakeTabSlotController controller;
+  views::View parent;
+
+  TestBraveTab* root = parent.AddChildView(
+      std::make_unique<TestBraveTab>(tabs::TabHandle(1), &controller));
+  root->SetBoundsRect({0, 0, 0, kVerticalTabHeight});
+  root->set_nesting_info({.tree_height = 1, .level = 0});
+
+  TestBraveTab* child = parent.AddChildView(
+      std::make_unique<TestBraveTab>(tabs::TabHandle(2), &controller));
+  child->SetBoundsRect({0, 0, 0, kVerticalTabHeight});
+  child->set_nesting_info({.tree_height = 1, .level = 1});
+
+  // With this width, level, and tree_height, even_offset_per_level =
+  // (200 - kVerticalTabMinWidth) / (tree_height + 1) = (200 - 32) / 2 = 84,
+  // which is >= kBaseOffsetPerLevel, so the offset is exactly
+  // kBaseOffsetPerLevel * level = 20 (same formula as
+  // CalculateVerticalTabBounds_NestingUsesBaseOffsetWhenEnoughSpace above).
+  constexpr int kDragAreaWidth = 200;
+  constexpr int kExpectedOffset = kBaseOffsetPerLevel;
+
+  std::vector<views::View*> views = {root, child};
+  std::vector<gfx::Rect> bounds = CalculateBoundsForVerticalDraggedViews(
+      views, kDragAreaWidth, /*is_vertical_tabs_floating=*/false);
+
+  ASSERT_EQ(2u, bounds.size());
+
+  // The root (level 0) isn't indented and spans the full drag area width.
+  EXPECT_EQ(0, bounds[0].x());
+  EXPECT_EQ(kDragAreaWidth, bounds[0].width());
+
+  // The nested child is indented (and narrowed) relative to its parent, the
+  // same way tabs are indented in the static (non-dragging) layout.
+  EXPECT_EQ(bounds[0].x() + kExpectedOffset, bounds[1].x());
+  EXPECT_EQ(bounds[0].width() - kExpectedOffset, bounds[1].width());
+}
+
+TEST_F(CalculateBoundsForVerticalDraggedViewsTest,
+       IndentsGroupedTabOnLeftOnly) {
+  FakeTabSlotController controller;
+  views::View parent;
+
+  TestBraveTab* ungrouped = parent.AddChildView(
+      std::make_unique<TestBraveTab>(tabs::TabHandle(1), &controller));
+  ungrouped->SetBoundsRect({0, 0, 0, kVerticalTabHeight});
+
+  TestBraveTab* grouped = parent.AddChildView(
+      std::make_unique<TestBraveTab>(tabs::TabHandle(2), &controller));
+  grouped->SetBoundsRect({0, 0, 0, kVerticalTabHeight});
+  grouped->SetGroup(tab_groups::TabGroupId::GenerateNew());
+
+  constexpr int kDragAreaWidth = 200;
+  std::vector<views::View*> views = {ungrouped, grouped};
+  std::vector<gfx::Rect> bounds = CalculateBoundsForVerticalDraggedViews(
+      views, kDragAreaWidth, /*is_vertical_tabs_floating=*/false);
+
+  ASSERT_EQ(2u, bounds.size());
+
+  // A dragged tab in a group is indented from the left by the group padding,
+  // but keeps the same right edge as an ungrouped one, the same way tabs are
+  // laid out in the static (non-dragging) layout.
+  EXPECT_EQ(0, bounds[0].x());
+  EXPECT_EQ(BraveTabGroupHeader::kPaddingForGroup, bounds[1].x());
+  EXPECT_EQ(bounds[0].right(), bounds[1].right());
+}
+
+TEST_F(CalculateBoundsForVerticalDraggedViewsTest,
+       StacksNestedChildTightlyThenResumesNormalSpacing) {
+  FakeTabSlotController controller;
+  views::View parent;
+
+  TestBraveTab* root = parent.AddChildView(
+      std::make_unique<TestBraveTab>(tabs::TabHandle(1), &controller));
+  root->SetBoundsRect({0, 0, 0, kVerticalTabHeight});
+  root->set_nesting_info({.tree_height = 1, .level = 0});
+
+  TestBraveTab* child = parent.AddChildView(
+      std::make_unique<TestBraveTab>(tabs::TabHandle(2), &controller));
+  child->SetBoundsRect({0, 0, 0, kVerticalTabHeight});
+  child->set_nesting_info({.tree_height = 1, .level = 1});
+
+  // Not nested: the subtree has ended, so this should get normal spacing.
+  TestBraveTab* sibling = parent.AddChildView(
+      std::make_unique<TestBraveTab>(tabs::TabHandle(3), &controller));
+  sibling->SetBoundsRect({0, 0, 0, kVerticalTabHeight});
+  sibling->set_nesting_info({});
+
+  std::vector<views::View*> views = {root, child, sibling};
+  std::vector<gfx::Rect> bounds = CalculateBoundsForVerticalDraggedViews(
+      views, /*drag_area_width=*/200, /*is_vertical_tabs_floating=*/false);
+
+  ASSERT_EQ(3u, bounds.size());
+
+  // The nested child is stacked tightly under its parent: it starts before
+  // the parent's bottom edge (partial overlap), instead of the normal
+  // height + kVerticalTabsSpacing gap.
+  EXPECT_EQ(bounds[1].y(), bounds[0].y() + tabs::kNestedTabStackedOffset);
+  EXPECT_LT(bounds[1].y(), bounds[0].bottom());
+
+  // Once the nested subtree ends, normal spacing resumes.
+  EXPECT_EQ(kVerticalTabsSpacing, bounds[2].y() - bounds[1].bottom());
+}
+
+// Tests for ReorderDraggedViewsForStacking
+
+class ReorderDraggedViewsForStackingTest : public ChromeViewsTestBase {};
+
+TEST_F(ReorderDraggedViewsForStackingTest, FirstDraggedViewEndsUpOnTop) {
+  FakeTabSlotController controller;
+  views::View parent;
+  BraveTab* a = parent.AddChildView(
+      std::make_unique<BraveTab>(tabs::TabHandle(1), &controller));
+  BraveTab* b = parent.AddChildView(
+      std::make_unique<BraveTab>(tabs::TabHandle(2), &controller));
+  BraveTab* c = parent.AddChildView(
+      std::make_unique<BraveTab>(tabs::TabHandle(3), &controller));
+
+  ReorderDraggedViewsForStacking(&parent, {a, b, c});
+
+  // `a` is the first dragged view, so it should end up with the highest
+  // child index (painted last, i.e. on top of the pile). `c`, the last
+  // dragged view, ends up at the bottom.
+  ASSERT_EQ(3u, parent.children().size());
+  EXPECT_EQ(0u, *parent.GetIndexOf(c));
+  EXPECT_EQ(1u, *parent.GetIndexOf(b));
+  EXPECT_EQ(2u, *parent.GetIndexOf(a));
+}
+
+TEST_F(ReorderDraggedViewsForStackingTest, SingleViewStaysInPlace) {
+  FakeTabSlotController controller;
+  views::View parent;
+  BraveTab* a = parent.AddChildView(
+      std::make_unique<BraveTab>(tabs::TabHandle(1), &controller));
+
+  ReorderDraggedViewsForStacking(&parent, {a});
+
+  ASSERT_EQ(1u, parent.children().size());
+  EXPECT_EQ(0u, *parent.GetIndexOf(a));
 }
 
 }  // namespace tabs

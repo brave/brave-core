@@ -6,7 +6,10 @@
 #ifndef BRAVE_COMPONENTS_SPEEDREADER_SPEEDREADER_DELEGATE_H_
 #define BRAVE_COMPONENTS_SPEEDREADER_SPEEDREADER_DELEGATE_H_
 
+#include <cstdint>
 #include <string>
+
+class GURL;
 
 namespace speedreader {
 
@@ -17,7 +20,9 @@ enum class DistillationResult : int;
 class SpeedreaderDelegate {
  public:
   virtual bool IsPageDistillationAllowed() = 0;
-  virtual bool IsPageContentPresent() = 0;
+  // Whether the stored page content is for the navigation |navigation_id|
+  // loading |url|.
+  virtual bool IsPageContentFor(int64_t navigation_id, const GURL& url) = 0;
   virtual std::string TakePageContent() = 0;
   virtual void OnDistillComplete(DistillationResult result) = 0;
   virtual void OnDistilledDocumentSent() = 0;

@@ -12,6 +12,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/history/history_service_factory.h"
+#include "chrome/browser/history/web_history_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sync/sync_service_factory.h"
 #include "net/base/url_util.h"
@@ -25,8 +26,12 @@ BrowsingHistoryCleaner::BrowsingHistoryCleaner(
     : profile_(profile) {
   CHECK(history_service);
   CHECK(sync_service);
+  // No device tracker is needed as the service is not used to call
+  // `GetAllSyncedClientsGroupedByName`.
   browsing_history_service_ = std::make_unique<history::BrowsingHistoryService>(
-      this, history_service, sync_service);
+      this, history_service, WebHistoryServiceFactory::GetForProfile(profile),
+      sync_service, /*device_info_tracker=*/nullptr,
+      /*critical_action_provider=*/nullptr);
 }
 
 BrowsingHistoryCleaner::~BrowsingHistoryCleaner() = default;
@@ -49,7 +54,6 @@ void BrowsingHistoryCleaner::CleanupBrowsingHistoryForDomain(
 void BrowsingHistoryCleaner::CleanupQuery(const std::string& search_domain) {
   history::QueryOptions options;
   options.max_count = 0;
-  options.host_only = false;
   options.matching_algorithm = query_parser::MatchingAlgorithm::DEFAULT;
   options.duplicate_policy = history::QueryOptions::KEEP_ALL_DUPLICATES;
   browsing_history_service_->QueryHistory(
@@ -79,9 +83,20 @@ void BrowsingHistoryCleaner::OnQueryComplete(
     base::OnceClosure continuation_closure) {
   const auto search_domain = base::UTF16ToUTF8(query_results_info.search_text);
   HistoryEntryRequests list_to_remove;
-  for (auto& entry : query_results) {
-    if (net::URLToEphemeralStorageDomain(entry.url) == search_domain) {
-      list_to_remove.emplace_back(std::move(entry));
+  for (const auto& entry : query_results) {
+    // `entry` can represent multiple same-day, same-host URLs merged together
+    // by `BrowsingHistoryService::GroupSimilarVisits()`, tracked via separate
+    // keys in |all_timestamps|. `BrowsingHistoryService::RemoveVisits` only
+    // expires the first URL it finds in that map, so split each match into its
+    // own single-URL `HistoryEntry` to make sure every matching URL actually
+    // gets removed.
+    for (const auto& [url, timestamps] : entry.all_timestamps) {
+      if (net::URLToEphemeralStorageDomain(url) != search_domain) {
+        continue;
+      }
+      auto& split_entry = list_to_remove.emplace_back(entry);
+      split_entry.url = url;
+      split_entry.all_timestamps = {{url, timestamps}};
     }
   }
 

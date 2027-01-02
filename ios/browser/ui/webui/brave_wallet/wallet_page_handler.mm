@@ -6,9 +6,12 @@
 #include "brave/ios/browser/ui/webui/brave_wallet/wallet_page_handler.h"
 
 #include "base/notimplemented.h"
+#include "base/strings/sys_string_conversions.h"
 #include "brave/components/brave_wallet/ios/browser/wallet_page_handler_bridge.h"
 #include "brave/ios/browser/ui/webui/brave_wallet/wallet_page_handler_bridge_holder.h"
 #include "ios/web/public/web_state.h"
+#include "net/base/apple/url_conversions.h"
+#include "url/gurl.h"
 
 WalletPageHandler::WalletPageHandler(
     web::WebState* web_state,
@@ -45,4 +48,34 @@ void WalletPageHandler::OpenWalletHome() {
   id<WalletPageHandlerBridge> bridge =
       brave_wallet::PageHandlerBridgeHolder::FromWebState(web_state_)->bridge();
   [bridge openWalletHome];
+}
+
+void WalletPageHandler::ScanQRCode(ScanQRCodeCallback callback) {
+  id<WalletPageHandlerBridge> bridge =
+      brave_wallet::PageHandlerBridgeHolder::FromWebState(web_state_)->bridge();
+  auto shared_callback =
+      std::make_shared<ScanQRCodeCallback>(std::move(callback));
+  [bridge scanAddressQRCode:^(NSString* address) {
+    std::move(*shared_callback).Run(base::SysNSStringToUTF8(address));
+  }];
+}
+
+void WalletPageHandler::OpenTab(const GURL& url) {
+  if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
+    return;
+  }
+
+  id<WalletPageHandlerBridge> bridge =
+      brave_wallet::PageHandlerBridgeHolder::FromWebState(web_state_)->bridge();
+  [bridge openTab:net::NSURLWithGURL(url)];
+}
+
+void WalletPageHandler::OpenCrossSiteUrl(const GURL& url) {
+  if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
+    return;
+  }
+
+  id<WalletPageHandlerBridge> bridge =
+      brave_wallet::PageHandlerBridgeHolder::FromWebState(web_state_)->bridge();
+  [bridge openCrossSiteURL:net::NSURLWithGURL(url)];
 }

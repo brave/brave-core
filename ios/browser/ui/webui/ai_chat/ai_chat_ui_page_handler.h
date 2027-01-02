@@ -12,6 +12,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
+#include "base/task/cancelable_task_tracker.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/browser/associated_content_driver.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
@@ -70,6 +71,13 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
   void GetPluralString(const std::string& key,
                        int32_t count,
                        GetPluralStringCallback callback) override;
+  void GetFaviconDataURL(const GURL& page_url,
+                         GetFaviconDataURLCallback callback) override;
+  void ShowWorkspaceFolderPicker(
+      const std::string& conversation_uuid,
+      ShowWorkspaceFolderPickerCallback callback) override;
+  void OpenWorkspaceFile(const GURL& workspace_url,
+                         const std::string& file_path) override;
   void CloseUI() override;
   void SetChatUI(mojo::PendingRemote<mojom::ChatUI> chat_ui,
                  SetChatUICallback callback) override;
@@ -86,8 +94,8 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
                            const std::string& conversation_uuid) override;
   void NewConversation(
       mojo::PendingReceiver<mojom::ConversationHandler> receiver,
-      mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler)
-      override;
+      mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler,
+      const std::optional<GURL>& workspace_url) override;
 
   void BindParentUIFrameFromChildFrame(
       mojo::PendingReceiver<mojom::ParentUIFrame> receiver);
@@ -122,6 +130,9 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
   raw_ptr<web::WebState> owner_web_state_ = nullptr;
   raw_ptr<ProfileIOS> profile_ = nullptr;
 
+  // Tracks in-progress favicon lookups so they are cancelled with `this`.
+  base::CancelableTaskTracker favicon_task_tracker_;
+
   mojo::Receiver<ai_chat::mojom::AIChatUIHandler> receiver_;
   mojo::Remote<ai_chat::mojom::ChatUI> chat_ui_;
 
@@ -130,10 +141,6 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
                           AssociatedContentDelegate::Observer>
       associated_content_delegate_observation_{this};
   std::unique_ptr<ChatContextObserver> chat_context_observer_;
-
-  // Conversations are not content associated either in standalone mode or in
-  // global side panel mode, to the owner_web_contents_.
-  bool conversations_are_content_associated_ = false;
 
   base::WeakPtrFactory<AIChatUIPageHandler> weak_ptr_factory_{this};
 };

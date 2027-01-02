@@ -9,21 +9,17 @@
 #include <string>
 
 #include "brave/browser/ui/webui/untrusted_sanitized_image_source.h"
-#include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "brave/components/market_display/resources/grit/market_display_generated_map.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/webui/theme_source.h"
 #include "components/grit/brave_components_resources.h"
+#include "components/grit/brave_components_webui_strings.h"
 #include "content/public/browser/url_data_source.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui_data_source.h"
-#include "ui/base/l10n/l10n_util.h"
 #include "ui/webui/resources/grit/webui_resources.h"
 #include "ui/webui/webui_util.h"
-
-#if !BUILDFLAG(IS_ANDROID)
-#include "chrome/browser/ui/webui/theme_source.h"
-#endif
 
 namespace market {
 
@@ -32,10 +28,7 @@ UntrustedMarketUI::UntrustedMarketUI(content::WebUI* web_ui)
   auto* untrusted_source = content::WebUIDataSource::CreateAndAdd(
       web_ui->GetWebContents()->GetBrowserContext(), kUntrustedMarketURL);
 
-  for (const auto& str : brave_wallet::kLocalizedStrings) {
-    std::u16string l10n_str = l10n_util::GetStringUTF16(str.id);
-    untrusted_source->AddString(str.name, l10n_str);
-  }
+  untrusted_source->AddLocalizedStrings(webui::kWalletStrings);
   untrusted_source->SetDefaultResource(IDR_BRAVE_WALLET_MARKET_DISPLAY_HTML);
   untrusted_source->AddResourcePaths(kMarketDisplayGenerated);
   untrusted_source->AddFrameAncestor(GURL(kBraveUIWalletPageURL));
@@ -73,10 +66,8 @@ UntrustedMarketUI::UntrustedMarketUI(content::WebUI* web_ui)
   Profile* profile = Profile::FromWebUI(web_ui);
   content::URLDataSource::Add(
       profile, std::make_unique<UntrustedSanitizedImageSource>(profile));
-#if !BUILDFLAG(IS_ANDROID)
   content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(
                                            profile, /*serve_untrusted=*/true));
-#endif
 }
 
 UntrustedMarketUI::~UntrustedMarketUI() = default;

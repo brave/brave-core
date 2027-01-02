@@ -25,9 +25,16 @@ class TranslateURLBarButton: UIButton {
 
   override init(frame: CGRect) {
     super.init(frame: frame)
-    adjustsImageWhenHighlighted = false
-    setImage(imageIcon, for: .normal)
+    var configuration = UIButton.Configuration.plain()
+    configuration.baseBackgroundColor = .clear
+    configuration.contentInsets = .zero
+    configuration.image = imageIcon
+    self.configuration = configuration
     updateIconSize()
+
+    registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+      self.updateIconSize()
+    }
   }
 
   @available(*, unavailable)
@@ -62,24 +69,17 @@ class TranslateURLBarButton: UIButton {
     self.tintColor = (isHighlighted || isSelected) ? selectedTintColor : unselectedTintColor
   }
 
-  override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-    super.traitCollectionDidChange(previousTraitCollection)
-    updateIconSize()
-  }
-
   private func updateIconSize() {
     let sizeCategory = traitCollection.toolbarButtonContentSizeCategory
     let pointSize = UIFont.preferredFont(
       forTextStyle: .body,
       compatibleWith: .init(preferredContentSizeCategory: sizeCategory)
     ).pointSize
-    setPreferredSymbolConfiguration(
-      .init(pointSize: pointSize, weight: .regular, scale: .medium),
-      forImageIn: .normal
-    )
+    configuration?.preferredSymbolConfigurationForImage =
+      .init(pointSize: pointSize, weight: .regular, scale: .medium)
   }
 
-  var translateState: TranslateState = .unavailable {
+  var translateState: TranslationState = .unavailable {
     didSet {
       switch translateState {
       case .unavailable:
@@ -117,19 +117,5 @@ class TranslateURLBarButton: UIButton {
       setImage(imageIcon, for: .normal)
       updateIconSize()
     }
-  }
-
-  enum TranslateState {
-    // Page cannot be translated
-    case unavailable
-
-    // Translation is available, the page hasn't been translated yet
-    case available
-
-    // Translation is in progress
-    case pending
-
-    // Translation complete or partially complete
-    case active
   }
 }

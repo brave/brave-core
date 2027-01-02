@@ -1,0 +1,105 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+#include "brave/components/brave_account/flows/login.h"
+
+#include <utility>
+
+#include "base/check.h"
+#include "base/functional/bind.h"
+#include "base/types/expected.h"
+#include "brave/components/brave_account/flows/make_error.h"
+#include "brave/components/brave_account/flows/make_request.h"
+#include "brave/components/brave_account/mojom/login.mojom.h"
+#include "brave/components/endpoint_client/with_headers.h"
+#include "services/network/public/cpp/shared_url_loader_factory.h"
+
+namespace brave_account {
+
+using Error = mojom::LoginError;
+using enum internal::ClientErrorCodeOf<Error>;
+
+using endpoint_client::SetBearerToken;
+using endpoint_client::WithHeaders;
+using endpoints::LoginFinalize;
+using endpoints::LoginInit;
+using internal::MakeClientError;
+using internal::MakeRequest;
+
+void Login::Step1(const std::string& email,
+                  const std::string& serialized_ke1,
+                  mojom::Authentication::LoginStep1Callback callback) {
+  CHECK(!email.empty());
+  CHECK(!serialized_ke1.empty());
+
+  auto request = MakeRequest<LoginInit::Request>();
+  request.body.email = email;
+  request.body.serialized_ke1 = serialized_ke1;
+
+  SendFlowOwnedRequest<LoginInit>(std::move(request), &Login::OnStep1,
+                                  std::move(callback));
+}
+
+void Login::Step2(const std::string& encrypted_login_token,
+                  const std::string& client_mac,
+                  mojom::Authentication::LoginStep2Callback callback) {
+  CHECK(!encrypted_login_token.empty());
+  CHECK(!client_mac.empty());
+
+  const std::string login_token = Decrypt(encrypted_login_token);
+  if (login_token.empty()) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kLoginTokenDecryptionFailed));
+  }
+
+  auto request = MakeRequest<WithHeaders<LoginFinalize::Request>>();
+  SetBearerToken(request, login_token);
+  request.body.client_mac = client_mac;
+
+  SendFlowOwnedRequest<LoginFinalize>(std::move(request), &Login::OnStep2,
+                                      std::move(callback));
+}
+
+// static
+bool Login::IsValidSuccessBody(const Step1SuccessBody& success_body) {
+  return !success_body.login_token.empty() &&
+         !success_body.serialized_ke2.empty();
+}
+
+void Login::OnStep1(mojom::Authentication::LoginStep1Callback callback,
+                    Step1SuccessBody success_body) {
+  std::string encrypted_login_token = Encrypt(success_body.login_token);
+  if (encrypted_login_token.empty()) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kLoginTokenEncryptionFailed));
+  }
+
+  std::move(callback).Run(
+      mojom::LoginStep1Result::New(std::move(encrypted_login_token),
+                                   std::move(success_body.serialized_ke2)));
+}
+
+// static
+bool Login::IsValidSuccessBody(const Step2SuccessBody& success_body) {
+  return !success_body.auth_token.empty() && !success_body.email.empty();
+}
+
+void Login::OnStep2(mojom::Authentication::LoginStep2Callback callback,
+                    Step2SuccessBody success_body) {
+  const std::string encrypted_authentication_token =
+      Encrypt(success_body.auth_token);
+  if (encrypted_authentication_token.empty()) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kAuthenticationTokenEncryptionFailed));
+  }
+
+  // See `FlowBase`'s class comment on ordering.
+  // LoggedOut ==> LoggedIn (state swap).
+  std::move(callback).Run(mojom::LoginStep2Result::New());
+  account_state_prefs_->SetLoggedIn(success_body.email,
+                                    encrypted_authentication_token);
+}
+
+}  // namespace brave_account

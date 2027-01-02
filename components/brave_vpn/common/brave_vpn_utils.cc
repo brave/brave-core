@@ -46,6 +46,7 @@ void RegisterVPNLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterTimePref(prefs::kBraveVPNSessionExpiredDate, {});
 #if BUILDFLAG(ENABLE_BRAVE_VPN_WIREGUARD)
   registry->RegisterBooleanPref(prefs::kBraveVPNWireguardEnabled, false);
+  registry->RegisterBooleanPref(prefs::kBraveVPNWireguardAllowLanTraffic, true);
 #endif
 #if BUILDFLAG(IS_MAC)
   registry->RegisterBooleanPref(prefs::kBraveVPNOnDemandEnabled, false);
@@ -192,7 +193,7 @@ void MigrateVPNSettings(PrefService* profile_prefs, PrefService* local_prefs) {
   if (result.FindBool(tokens.back())) {
     result.Remove(tokens.back());
   }
-  local_prefs->Set(prefs::kBraveVPNRootPref, base::Value(std::move(result)));
+  local_prefs->SetDict(prefs::kBraveVPNRootPref, std::move(result));
   local_prefs->SetBoolean(prefs::kBraveVPNLocalStateMigrated, true);
 
   bool show_button =

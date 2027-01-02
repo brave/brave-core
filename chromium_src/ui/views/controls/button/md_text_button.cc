@@ -26,14 +26,13 @@
 #include "ui/gfx/paint_vector_icon.h"
 #include "ui/gfx/vector_icon_types.h"
 #include "ui/native_theme/native_theme.h"
+#include "ui/views/animation/ink_drop_util.h"
 #include "ui/views/background.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/highlight_path_generator.h"
 #include "ui/views/view_class_properties.h"
 
-#define MdTextButton MdTextButtonBase
 #include <ui/views/controls/button/md_text_button.cc>
-#undef MdTextButton
 
 namespace {
 
@@ -124,11 +123,11 @@ MdTextButton::MdTextButton(
     int button_context,
     bool use_text_color_for_icon,
     std::unique_ptr<LabelButtonImageContainer> image_container)
-    : MdTextButtonBase(std::move(callback),
-                       text,
-                       button_context,
-                       use_text_color_for_icon,
-                       std::move(image_container)) {
+    : MdTextButton_ChromiumImpl(std::move(callback),
+                                text,
+                                button_context,
+                                use_text_color_for_icon,
+                                std::move(image_container)) {
   // Disabled upstream's ink-drop as we have specific color for hover state.
   InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
   SetImageLabelSpacing(6);
@@ -152,7 +151,7 @@ void MdTextButton::SetLoading(bool loading) {
 }
 
 void MdTextButton::UpdateTextColor() {
-  MdTextButtonBase::UpdateTextColor();
+  MdTextButton_ChromiumImpl::UpdateTextColor();
 
   // Use explicitely set color instead of our default colors except for
   // prominent style. As we have specific bg color for prominent, need to use
@@ -176,8 +175,12 @@ void MdTextButton::UpdateTextColor() {
 void MdTextButton::UpdateBackgroundColor() {
   auto colors = GetButtonColors();
 
-  // SubPixelRendering doesn't work if we have any background opacity.
-  SetTextSubpixelRenderingEnabled(SkColorGetA(colors.background_color) == 0xFF);
+  // SubPixelRendering doesn't work if we have any background opacity. It must
+  // also stay off in high contrast, where LabelButton paints the label to a
+  // non-opaque layer.
+  SetTextSubpixelRenderingEnabled(SkColorGetA(colors.background_color) ==
+                                      0xFF &&
+                                  !UsingPlatformHighContrastInkDrop(this));
 
   SetBackground(
       CreateBackgroundFromPainter(Painter::CreateRoundRectWith1PxBorderPainter(
@@ -185,7 +188,7 @@ void MdTextButton::UpdateBackgroundColor() {
 }
 
 void MdTextButton::UpdateColors() {
-  MdTextButtonBase::UpdateColors();
+  MdTextButton_ChromiumImpl::UpdateColors();
 
   // Update the icon color.
   if (icon_) {
@@ -236,9 +239,8 @@ MdTextButton::ButtonColors MdTextButton::GetButtonColors() {
   // 3. If dark mode, prefer the |dark_background_color|.
   // 4. If none of the above the background color is transparent.
   SkColor bg_color = SK_ColorTRANSPARENT;
-  if (auto override_color = GetBgColorOverrideDeprecated();
-      override_color.has_value()) {
-    bg_color = override_color.value();
+  if (auto override_color = GetBgColorOverride(); override_color.has_value()) {
+    bg_color = override_color->ResolveToSkColor(GetColorProvider());
   } else {
     std::optional<ui::ColorId> bg_color_id = style->background_color;
     if (is_dark && style->dark_background_color.has_value()) {

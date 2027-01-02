@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc b/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc
+index d3482689d87a9510f495d94aa2d5ff6724a3f10b..38784d3a18ea4830f0085b8bea9a7e07b1ba7e17 100644
+--- a/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc
++++ b/chrome/browser/ui/browser_ui_controller/browser_ui_controller.cc
+@@ -113,6 +113,8 @@ void BrowserUiController::UpdateUIForNavigationInTab(
+ 
+ void BrowserUiController::ScheduleUIUpdate(content::WebContents* source,
+                                            unsigned changed_flags) {
++  MaybeUpdateSidebarForUrlChange(*browser_, *tab_strip_model_, source,
++                                 changed_flags);
+   CHECK(source, base::NotFatalUntil::M162);
+   // WebContents may in some rare cases send updates after they've been detached
+   // from the tabstrip but before they are deleted, causing a potential crash if

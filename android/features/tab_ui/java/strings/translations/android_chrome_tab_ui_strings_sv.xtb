@@ -4,6 +4,7 @@
 <translation id="1049697408958544531">{NUM_WEEKS,plural, =1{Skapades för <ph name="NUM_WEEKS_ONE"/> vecka sedan}other{Skapades för <ph name="NUM_WEEKS_MANY"/> veckor sedan}}</translation>
 <translation id="1063300264396686489">Öppna flikgrupper automatiskt från andra enheter</translation>
 <translation id="1075622780330595106"><ph name="NUMBER_OF_TABS"/> av flikarna har inte använts på länge. Vill du stänga dem?</translation>
+<translation id="1760197532822135980">Få Brave-förslag i andra appar</translation>
 <translation id="1092908249939127748">{NUM_MONTHS,plural, =1{Skapades för <ph name="NUM_YEARS_ONE"/> år sedan}other{Skapades för <ph name="NUM_YEARS_MANY"/> år sedan}}</translation>
 <translation id="1137385688780024041">{DAY_COUNT,plural, =1{Inaktiva flikar och grupper stängs efter en månad}other{Inaktiva flikar och grupper stängs efter <ph name="MONTH_COUNT_MANY"/> månader}}</translation>
 <translation id="1173894706177603556">Ändra namn</translation>
@@ -20,14 +21,13 @@
 <translation id="1501480321619201731">Ta bort grupp</translation>
 <translation id="1553638665176794706">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> inaktivt objekt}other{<ph name="TABS_COUNT_MANY"/> inaktiva objekt}}</translation>
 <translation id="1568067597247500137">Stäng av webbplatsens ljud</translation>
-<translation id="1645759014353344461"><ph name="TABS_COUNT_MANY"/> flikar har grupperats</translation>
+<translation id="1639330215535800445">{TAB_COUNT,plural, =1{Flytta fliken nedåt}other{Flytta flikarna nedåt}}</translation>
 <translation id="1657719826150349398">Flytta fliken nedåt</translation>
 <translation id="1670942869417022142">Ljudet är av</translation>
 <translation id="1697284962337958118">Lägg till i</translation>
-<translation id="1713541401465507417">Stäng alla flikar och grupper</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> flikgrupp är inte längre tillgänglig}other{<ph name="TAB_GROUPS_COUNT_MANY"/> flikgrupper är inte längre tillgängliga}}</translation>
+<translation id="1759122978835002237">Flytta flikgruppen uppåt</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Läs mer<ph name="END_LINK1"/></translation>
-<translation id="1828808367831369073"><ph name="TABS_COUNT_ONE"/> flik har grupperats</translation>
 <translation id="1844381456014878100">Efter 7 dagar utan aktivitet</translation>
 <translation id="1869137256605757565">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> flik}other{<ph name="TABS_COUNT_MANY"/> flikar}}</translation>
 <translation id="1894429470045525403">{TAB_COUNT,plural, =1{Lägg till fliken i läslistan}other{Lägg till flikarna i läslistan}}</translation>
@@ -41,9 +41,11 @@
 <translation id="2118649612461486615">Butiksinformation</translation>
 <translation id="2153899164605463849">{TAB_COUNT,plural, =1{Sätt på webbplatsens ljud}other{Sätt på webbplatsernas ljud}}</translation>
 <translation id="2162620598375156287">Nu <ph name="CURRENT_PRICE"/> på <ph name="SOURCE_WEBSITE"/></translation>
+<translation id="2164232689984783657">Flytta flikgruppen nedåt</translation>
 <translation id="22623456902492423">{TABS_COUNT,plural, =1{Dela upp flik}other{Dela upp flikar}}</translation>
 <translation id="2271452184061378400">Dina flikgrupper sparas här</translation>
 <translation id="2277224997687551299">Redigera gruppnamn</translation>
+<translation id="2289567621059034186">Ny flik nedan</translation>
 <translation id="2330212241471632770">{TABS_COUNT,plural, =1{Infoga bokmärke för flik}other{Infoga bokmärken för flikar}}</translation>
 <translation id="2359808026110333948">Fortsätt</translation>
 <translation id="2371084566192454134">Flikar och flikgrupper</translation>
@@ -58,6 +60,7 @@
 <translation id="2662028055331606429"><ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/> i betyg</translation>
 <translation id="266935134738038806">Besök webbplatsen</translation>
 <translation id="2671423594960767771">Dela grupp</translation>
+<translation id="2729310339366257582">Komprimera flikar</translation>
 <translation id="2734252994837336591">{NUM_WEEKS,plural, =1{Uppdaterades för <ph name="NUM_WEEKS_ONE"/> vecka sedan}other{Uppdaterades för <ph name="NUM_WEEKS_MANY"/> veckor sedan}}</translation>
 <translation id="2753877351161418426">{NUM_HOURS,plural, =1{Uppdaterades för <ph name="NUM_HOURS_ONE"/> timme sedan}other{Uppdaterades för <ph name="NUM_HOURS_MANY"/> timmar sedan}}</translation>
 <translation id="2755485474385016903">Alla i gruppen ser ändringar som görs</translation>
@@ -74,10 +77,12 @@
 <translation id="3051031624272448591">Du kan alltid få tillbaka dem via historiken</translation>
 <translation id="3052964831964880138">Priset på <ph name="PRODUCT_NAME"/> sänkt med <ph name="PRICE_DROP"/></translation>
 <translation id="3078350928901129212">Ikon för flikgruppsfärgen <ph name="COLOR_NAME"/></translation>
+<translation id="3096105664636633011">Ändra storlek på vertikal fliklist</translation>
 <translation id="311432875115153175">Listan över flikgrupper har stängts</translation>
 <translation id="3152596030350326139">Visa flikar horisontellt</translation>
 <translation id="31806439105337256">Visa flikar vertikalt</translation>
 <translation id="3194464645767632461">betyg</translation>
+<translation id="3228962656492373217">Stäng flikarna nedan</translation>
 <translation id="3269930881809501915">{TABS_COUNT,plural, =1{Lägg till <ph name="TABS_COUNT_ONE"/> flik i gruppen}other{Lägg till <ph name="TABS_COUNT_MANY"/> flikar i gruppen}}</translation>
 <translation id="3328308545011660196">Förslag: <ph name="NUMBER_OF_TABS"/> flikar verkar höra ihop. Vill du gruppera dem?</translation>
 <translation id="3330595302841061275">{DAY_COUNT,plural, =1{Efter en dag utan aktivitet}other{Efter <ph name="DAY_COUNT_MANY"/> dagar utan aktivitet}}</translation>
@@ -93,6 +98,7 @@
 <translation id="3940195383040445971">Bevaka priser på flikar</translation>
 <translation id="3940717704786481856">{NUMBER_OF_TABS_ADDED,plural, =1{<ph name="ONE_ADDED"/> ny flik, <ph name="ANY_CLOSED"/> har stängts}other{<ph name="MANY_ADDED"/> nya flikar, <ph name="ANY_CLOSED"/> har stängts}}</translation>
 <translation id="3962134438902735041">{TABS_COUNT,plural, =1{Lossa <ph name="TABS_COUNT_ONE"/> vald flik}other{Lossa <ph name="TABS_COUNT_MANY"/> valda flikar}}</translation>
+<translation id="3979765093124840698">{TABS_COUNT,plural, =1{+<ph name="TABS_COUNT_ONE"/> till}other{+<ph name="TABS_COUNT_MANY"/> till}}</translation>
 <translation id="4009732926939031387">{NUM_DAYS,plural, =1{Skapades för <ph name="NUM_DAYS_ONE"/> dag sedan}other{Skapades för <ph name="NUM_DAYS_MANY"/> dagar sedan}}</translation>
 <translation id="4076226664360336092">Lista över flikgrupper som har öppnats över hela skärmen</translation>
 <translation id="4133493477912226187"><ph name="NUMBER_OF_TABS"/> flikar verkar höra ihop. Vill du gruppera dem?</translation>
@@ -104,6 +110,7 @@
 <translation id="4453940245650019914">{NUM_DAYS,plural, =1{Uppdaterades för <ph name="NUM_DAYS_ONE"/> dag sedan}other{Uppdaterades för <ph name="NUM_DAYS_MANY"/> dagar sedan}}</translation>
 <translation id="4496868141611329150">Flytta flikgruppen åt vänster</translation>
 <translation id="4653140634010630594">{TAB_COUNT,plural, =1{Stäng av webbplatsens ljud}other{Stäng av webbplatsernas ljud}}</translation>
+<translation id="4657810666108475055">Sök bland flikar</translation>
 <translation id="4686942373615810936">Skapades just nu</translation>
 <translation id="4783638485675352219">Dela titlar och webbadresser till öppna flikar från den här enheten med operativsystemet</translation>
 <translation id="4788280460033928884">{REVIEWS,plural, =1{(Recension av <ph name="REVIEWS_COUNT_ONE"/>)}other{(Recensioner av <ph name="REVIEWS_COUNT_MANY"/>)}}</translation>
@@ -111,7 +118,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Lägg till <ph name="TABS_COUNT_ONE"/> markerad flik i gruppen}other{Lägg till <ph name="TABS_COUNT_MANY"/> markerade flikar i gruppen}}</translation>
 <translation id="4861611890274104875">Stäng kortet.</translation>
 <translation id="4861953997778766866">Alla kan göra ändringar i dina delade flikgrupper</translation>
-<translation id="4870911314065352661">Vill du stänga alla flikar?</translation>
 <translation id="4871719318659334896">Stäng grupp</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Återställ och öppna flikgruppen <ph name="TITLE_OF_GROUP"/> med <ph name="TABS_COUNT_ONE"/> flik, färgen <ph name="COLOR_NAME"/>.}other{Återställ och öppna flikgruppen <ph name="TITLE_OF_GROUP"/> med <ph name="TABS_COUNT_MANY"/> flikar, färgen <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="4881695831933465202">Öppna</translation>
@@ -179,14 +185,15 @@
 <translation id="709473454666962555">Välj flikgrupp</translation>
 <translation id="7100731960740376323">{TABS_COUNT,plural, =1{Dela flik}other{Dela flikar}}</translation>
 <translation id="7129458170538955174">Information om den här butiken har öppnats över halva skärmen</translation>
+<translation id="7194343495483122559">Utöka flikar</translation>
 <translation id="7204204600596740190">Flervalsläge</translation>
 <translation id="7211038039686180558">Dina flikgrupper sparas och uppdateras automatiskt på alla enheter där du är inloggad</translation>
-<translation id="731648547091221002"><ph name="COLOR_NAME"/> har valts</translation>
 <translation id="7326879924029668159">Se returpolicy med mera</translation>
 <translation id="7352298686197644113">Se vilket objekt på dina öppna flikar som har ett lägre pris</translation>
 <translation id="7369451074646620503">Flikgruppen <ph name="TAB_GROUP_NAME"/> är inte längre tillgänglig</translation>
 <translation id="7402375256128852434">Lägg till de senaste flikarna</translation>
 <translation id="7452985128687107478">Flikgrupper sparas och uppdateras automatiskt på alla dina enheter</translation>
+<translation id="746137824927359035">{TAB_COUNT,plural, =1{Flytta fliken uppåt}other{Flytta flikarna uppåt}}</translation>
 <translation id="747459581954555080">Återställ alla</translation>
 <translation id="7489558427602531799">Flytta flikgruppen åt höger</translation>
 <translation id="7501728912575021674">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> objekt}other{<ph name="TABS_COUNT_MANY"/> objekt}}</translation>
@@ -207,7 +214,6 @@
 <translation id="7854360405711302755">{REVIEWS,plural, =1{ <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/> i betyg med <ph name="REVIEWS_COUNT_ONE"/> recension}other{<ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/> i betyg med <ph name="REVIEWS_COUNT_MANY"/> recensioner}}</translation>
 <translation id="7885132941432959125">Flytta fliken åt höger</translation>
 <translation id="7887334752153342268">Duplicera</translation>
-<translation id="7939917283308035850"><ph name="COLOR_NAME"/> har inte valts</translation>
 <translation id="7961015016161918242">Aldrig</translation>
 <translation id="7966321538264951561">Ignorera förslagen.</translation>
 <translation id="796696298310625748">{WINDOW_COUNT,plural, =1{Flytta fliken till ett nytt fönster}other{Flytta fliken till ett annat fönster}}</translation>
@@ -217,6 +223,7 @@
 <translation id="805809603610022708">{TABS_COUNT,plural, =1{Lägg till fliken i gruppen}other{Lägg till flikarna i gruppen}}</translation>
 <translation id="8138067144082174140">Efter 14 dagar utan aktivitet</translation>
 <translation id="8153873338998959464">{NUMBER_OF_TABS,plural, =1{Utöka flikgruppen <ph name="TITLE_OF_GROUP"/> med <ph name="TABS_COUNT_ONE"/> flik, färgen <ph name="COLOR_NAME"/>.}other{Utöka flikgruppen <ph name="TITLE_OF_GROUP"/> med <ph name="TABS_COUNT_MANY"/> flikar, färgen <ph name="COLOR_NAME"/>.}}</translation>
+<translation id="8172214054247281626">Dela webbinformation, till exempel din senaste webbhistorik, för att få förslag i utvalda appar. Denna data behandlas säkert på enheten.</translation>
 <translation id="8195186926670288294">{TABS_COUNT,plural, =1{Lossa flik}other{Lossa flikar}}</translation>
 <translation id="8205266828577616993">Flytta fliken uppåt</translation>
 <translation id="8207688828622594111">{NUM_MINS,plural, =1{Uppdaterades för <ph name="NUM_MINS_ONE"/> minut sedan}other{Uppdaterades för <ph name="NUM_MINS_MANY"/> minuter sedan}}</translation>
@@ -236,7 +243,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Skapades för <ph name="NUM_MONTHS_ONE"/> månad sedan}other{Skapades för <ph name="NUM_MONTHS_MANY"/> månader sedan}}</translation>
 <translation id="8813708480179818649">Ta bort fliken från gruppen</translation>
 <translation id="8820741577754260431">Se sänkta priser på flikar</translation>
-<translation id="8887921976452567404">Du kan öppna dina stängda flikar och grupper på nytt från avsnittet Senaste flikar och avsnittet Flikgrupper.</translation>
 <translation id="8915916167043355778">Stäng alla</translation>
 <translation id="9090098097337832354">Informationen om den här butiken stängdes</translation>
 <translation id="9114502155681725011">Öppna åtgärdsmenyn för flikgruppen <ph name="TITLE_OF_GROUP"/> med färgen <ph name="COLOR_NAME"/></translation>

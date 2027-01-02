@@ -30,7 +30,6 @@
 #include "chrome/common/url_constants.h"
 #include "components/optimization_guide/core/optimization_guide_features.h"
 #include "components/optimization_guide/optimization_guide_internals/webui/url_constants.h"
-#include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/url_utils.h"
 #include "url/gurl.h"
@@ -38,7 +37,6 @@
 #if !BUILDFLAG(IS_ANDROID)
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/brave_new_tab_page_ui.h"
 #include "brave/browser/ui/webui/new_tab_page/brave_new_tab_ui.h"
-#include "brave/browser/ui/webui/welcome_page/brave_welcome_ui.h"
 #include "brave/components/commands/common/features.h"
 #include "chrome/browser/regional_capabilities/regional_capabilities_service_factory.h"
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
@@ -66,7 +64,6 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
 #include "brave/browser/brave_ads/ads_service_factory.h"
-#include "brave/browser/ui/webui/ads_internals/ads_internals_ui.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
@@ -74,10 +71,6 @@
 #include "brave/browser/ui/webui/brave_rewards/rewards_page_ui.h"
 #include "brave/browser/ui/webui/brave_rewards/rewards_web_ui_utils.h"
 #include "brave/browser/ui/webui/brave_rewards_internals_ui.h"
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_ADS)
-#include "brave/components/brave_rewards/core/pref_names.h"
 #endif
 
 using content::WebUI;
@@ -97,15 +90,6 @@ WebUIController* NewWebUI(WebUI* web_ui, const GURL& url) {
   CHECK(profile);
   if (host == kSkusInternalsHost) {
     return new SkusInternalsUI(web_ui, url.host());
-#if BUILDFLAG(ENABLE_BRAVE_ADS)
-  } else if (host == kAdsInternalsHost &&
-             !profile->GetPrefs()->GetBoolean(
-                 brave_rewards::prefs::kDisabledByPolicy)) {
-    return new AdsInternalsUI(
-        web_ui, url.host(),
-        brave_ads::AdsServiceFactory::GetForProfile(profile),
-        *profile->GetPrefs());
-#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   } else if (host == kRewardsPageHost &&
              // We don't want to check for supported profile type here because
@@ -131,14 +115,13 @@ WebUIController* NewWebUI(WebUI* web_ui, const GURL& url) {
         web_ui, url.host(),
         brave_news::BraveNewsControllerFactory::GetForBrowserContext(profile));
 #endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
-  } else if (host == kWelcomeHost && !profile->IsGuestSession()) {
-    return new BraveWelcomeUI(web_ui, url.host());
   } else if (host == chrome::kChromeUINewTabHost) {
     // For private profiles the webui handling kChromeUINewTabHost is configured
     // with RegisterChromeWebUIConfigs, so we should not get called here with a
     // private profile.
     DCHECK(!profile->IsIncognitoProfile() && !profile->IsTor() &&
-           !profile->IsGuestSession());
+           !profile->IsGuestSession() &&
+           !profile->IsEnterpriseIsolatedModeProfile());
     // We will need to follow up on transitioning BraveNewTabUI to using
     // WebUIConfig. Currently, we can't add both BravePrivateNewTabUI and
     // BraveNewTabUI configs in RegisterChromeWebUIConfigs because they use the
@@ -200,8 +183,6 @@ WebUIFactoryFunction GetWebUIFactoryFunction(WebUI* web_ui,
       // in WebUI.
       url.host() == chrome::kChromeUINewTabHost ||
       url.host() == chrome::kChromeUISettingsHost ||
-      ((url.host() == kWelcomeHost || url.host() == kWelcomeURL) &&
-       !profile->IsGuestSession()) ||
 #endif  // !BUILDFLAG(IS_ANDROID)
 #if BUILDFLAG(ENABLE_TOR)
       url.host() == kTorInternalsHost ||
@@ -209,11 +190,6 @@ WebUIFactoryFunction GetWebUIFactoryFunction(WebUI* web_ui,
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
       url.host() == kRewardsPageHost || url.host() == kRewardsInternalsHost ||
 #endif
-#if BUILDFLAG(ENABLE_BRAVE_ADS)
-      (url.host() == kAdsInternalsHost && !profile->IsIncognitoProfile() &&
-       !profile->GetPrefs()->GetBoolean(
-           brave_rewards::prefs::kDisabledByPolicy)) ||
-#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
       (url.host() == kSkusInternalsHost &&
        base::FeatureList::IsEnabled(skus::features::kSkusFeature))) {
     return &NewWebUI;

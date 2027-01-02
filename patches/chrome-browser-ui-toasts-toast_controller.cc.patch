@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/toasts/toast_controller.cc b/chrome/browser/ui/toasts/toast_controller.cc
+index 77b520e599e7aac412305de3a27885ae7215fa5b..56dd2f7ad0c3d342c924fba2c10c2fafbb257252 100644
+--- a/chrome/browser/ui/toasts/toast_controller.cc
++++ b/chrome/browser/ui/toasts/toast_controller.cc
+@@ -139,6 +139,11 @@ std::optional<ToastId> ToastController::GetCurrentToastId() const {
+ }
+ 
+ bool ToastController::MaybeShowToast(ToastParams params) {
++  if (params.toast_id == ToastId::kLinkCopied ||
++      params.toast_id == ToastId::kImageCopied ||
++      params.toast_id == ToastId::kAddedToReadingList) {
++    return false;
++  }
+   if (!CanShowToast(params.toast_id)) {
+     RecordToastFailedToShow(params.toast_id);
+     return false;

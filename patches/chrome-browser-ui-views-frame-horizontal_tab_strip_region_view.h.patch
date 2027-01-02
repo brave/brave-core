@@ -1,13 +1,34 @@
 diff --git a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h
-index 68d573f1db7d65d1e7385c8d908e1ef43d1a288a..3c8b645d65c02a443b93815eb00e58fc4e5037ef 100644
+index 16f9fd99165682a044146bac2513658760cbb75e..ba46e430c5d7a4f55d281b48396839089c6b7bd3 100644
 --- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h
-@@ -34,7 +34,7 @@ class TabStripControlButton;
+@@ -7,6 +7,7 @@
  
- // Container for the tabstrip and the other views sharing space with it -
- // with the exception of the caption buttons.
--class HorizontalTabStripRegionView final : public TabStripRegionView {
-+class HorizontalTabStripRegionView : public TabStripRegionView {
-   METADATA_HEADER(HorizontalTabStripRegionView, TabStripRegionView)
+ #include <memory>
  
-  public:
++#include "base/gtest_prod_util.h"
+ #include "base/memory/raw_ptr.h"
+ #include "build/buildflag.h"
+ #include "chrome/browser/ui/tabs/tab_data.h"
+@@ -112,13 +113,20 @@ class HorizontalTabStripRegionViewOld : public TabStripRegionView {
+ 
+   bool HasLeadingButtons() const;
+ 
++  views::Button* new_tab_button() { return new_tab_button_; }
++  TabStripComboButton* GetComboButton() { return combo_button_; }
++
+  private:
++  friend class BraveVerticalTabStripRegionView;
++  friend class BraveTabStrip;
++  friend class BraveHorizontalTabStripRegionView;
++  FRIEND_TEST_ALL_PREFIXES(VerticalTabStripBrowserTest, MinHeight);
+   // Updates the border padding for `new_tab_button_`.  This should be called
+   // whenever any input of the computation of the border's sizing changes.
+   void UpdateButtonBorders();
+ 
+   // Updates the left and right margins for the tab strip.
+-  void UpdateTabStripMargin();
++  virtual void UpdateTabStripMargin();
+ 
+   // Gets called on `Layout` and adjusts the x-axis position of the `view` based
+   // on `offset`. This should only used for views that show before tab strip.

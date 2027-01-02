@@ -1,8 +1,8 @@
 diff --git a/chrome/installer/setup/setup_main.cc b/chrome/installer/setup/setup_main.cc
-index 97841efd285583af1485a3fb75fee5b120b74d59..ab9f2d6431f67d516b1f6110127d0bc89123e3a9 100644
+index eff88d9a603c78f7a226fffaa5355ee735f02df4..e021f3b5a90e930ee8ebb31c147907ea898742c6 100644
 --- a/chrome/installer/setup/setup_main.cc
 +++ b/chrome/installer/setup/setup_main.cc
-@@ -799,6 +799,7 @@ installer::InstallStatus InstallProducts(InstallationState& original_state,
+@@ -824,6 +824,7 @@ installer::InstallStatus InstallProducts(InstallationState& original_state,
      }
    }
  
@@ -10,7 +10,7 @@ index 97841efd285583af1485a3fb75fee5b120b74d59..ab9f2d6431f67d516b1f6110127d0bc8
    return install_status;
  }
  
-@@ -1639,6 +1640,7 @@ int SetupMain() {
+@@ -1679,6 +1680,7 @@ int SetupMain() {
                                       &exit_code)) {
      return exit_code;
    }

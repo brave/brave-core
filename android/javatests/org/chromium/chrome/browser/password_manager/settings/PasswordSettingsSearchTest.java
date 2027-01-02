@@ -19,7 +19,6 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.assertThat;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
-import static androidx.test.espresso.matcher.ViewMatchers.isRoot;
 import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withParent;
@@ -33,25 +32,26 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.sameInstance;
 
 import static org.chromium.base.test.transit.ViewFinder.waitForNoView;
+import static org.chromium.base.test.transit.ViewFinder.waitForView;
 import static org.chromium.chrome.browser.password_manager.settings.PasswordSettingsTestHelper.ARES_AT_OLYMP;
 import static org.chromium.chrome.browser.password_manager.settings.PasswordSettingsTestHelper.DEIMOS_AT_OLYMP;
 import static org.chromium.chrome.browser.password_manager.settings.PasswordSettingsTestHelper.GREEK_GODS;
 import static org.chromium.chrome.browser.password_manager.settings.PasswordSettingsTestHelper.HADES_AT_UNDERWORLD;
 import static org.chromium.chrome.browser.password_manager.settings.PasswordSettingsTestHelper.PHOBOS_AT_OLYMP;
 import static org.chromium.chrome.browser.password_manager.settings.PasswordSettingsTestHelper.ZEUS_ON_EARTH;
-import static org.chromium.ui.test.util.ViewUtils.onViewWaiting;
 
 import android.graphics.ColorFilter;
 import android.graphics.drawable.Drawable;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.StringRes;
 import androidx.appcompat.view.menu.ActionMenuItemView;
 import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.preference.PreferenceGroup;
+import androidx.preference.PreferenceScreen;
 import androidx.test.espresso.Espresso;
 import androidx.test.filters.SmallTest;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -119,7 +119,7 @@ public class PasswordSettingsSearchTest {
         mTestHelper.setPasswordSource(null); // Initialize empty preferences.
         mTestHelper.startPasswordSettingsFromMainSettings(mSettingsActivityTestRule);
         // Use a more specific matcher that excludes section headers in LinearLayouts
-        onViewWaiting(
+        waitForView(
                 allOf(
                         withText(R.string.password_manager_settings_title),
                         not(withParent(isAssignableFrom(LinearLayout.class)))));
@@ -141,22 +141,23 @@ public class PasswordSettingsSearchTest {
     @SmallTest
     @Feature({"Preferences"})
     public void testSearchTextInOverflowMenuVisible() {
-        mTestHelper.setPasswordSource(
-                null); // Initialize empty preferences.mSettingsActivityTestRule
+        mTestHelper.setPasswordSource(null); // Initialize empty preferences.
         mTestHelper.startPasswordSettingsFromMainSettings(mSettingsActivityTestRule);
         // Use a more specific matcher that excludes section headers in LinearLayouts
-        onViewWaiting(
+        waitForView(
                 allOf(
                         withText(R.string.password_manager_settings_title),
                         not(withParent(isAssignableFrom(LinearLayout.class)))));
         PasswordSettings f = mSettingsActivityTestRule.getFragment();
 
-        // Force the search option into the overflow menu.
+        // Force the search option into the overflow menu. The icon has to go first:
+        // SettingsMenuHelper.onPrepareOptionsMenu() resets every menu item that has an icon back
+        // to SHOW_AS_ACTION_IF_ROOM, and it runs each time the overflow menu is opened.
         ThreadUtils.runOnUiThreadBlocking(
                 () -> {
-                    f.getMenuForTesting()
-                            .findItem(R.id.menu_id_search)
-                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
+                    MenuItem searchItem = f.getMenuForTesting().findItem(R.id.menu_id_search);
+                    searchItem.setIcon(null);
+                    searchItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
                 });
 
         // Open the overflow menu.
@@ -181,6 +182,48 @@ public class PasswordSettingsSearchTest {
         onView(withText(ARES_AT_OLYMP.getUserName())).check(matches(isDisplayed()));
         onView(withText(PHOBOS_AT_OLYMP.getUserName())).check(matches(isDisplayed()));
         onView(withText(DEIMOS_AT_OLYMP.getUserName())).check(matches(isDisplayed()));
+    }
+
+    /**
+     * Regression test: while a search is open, a password-store update (e.g. OnLoginsRetained) must
+     * not append a second copy of the filtered rows. The results are rendered directly on the
+     * preference screen in search mode, and previously were not cleared before re-adding, so
+     * repeated updates accumulated duplicate rows.
+     */
+    @Test
+    @SmallTest
+    @Feature({"Preferences"})
+    public void testSearchResultsNotDuplicatedOnPasswordListUpdate() {
+        mTestHelper.setPasswordSourceWithMultipleEntries(GREEK_GODS);
+        mTestHelper.startPasswordSettingsFromMainSettings(mSettingsActivityTestRule);
+
+        // "Zeu" matches only Zeus, so the result is shown exactly once.
+        onView(withSearchMenuIdOrText()).perform(click());
+        onView(withId(R.id.search_src_text)).perform(click(), typeText("Zeu"), closeSoftKeyboard());
+        waitForView(allOf(withText(ZEUS_ON_EARTH.getUserName()), isDisplayed()));
+
+        // Simulate a spontaneous password-store update while the search is open. This re-fires
+        // passwordListAvailable() (bypassing rebuildPasswordLists()), which is the path that used
+        // to append a duplicate row.
+        ThreadUtils.runOnUiThreadBlocking(
+                () ->
+                        PasswordManagerHandlerProvider.getForProfile(
+                                        mSettingsActivityTestRule.getFragment().getProfile())
+                                .getPasswordManagerHandler()
+                                .updatePasswordLists());
+
+        // Loops the main thread until idle, applying the preference rebuild posted by the update
+        // above. Matching on the row instead would throw AmbiguousViewMatcherException once the
+        // duplicate exists, masking the count assertion below.
+        Espresso.onIdle();
+
+        PasswordSettings fragment = mSettingsActivityTestRule.getFragment();
+        ThreadUtils.runOnUiThreadBlocking(
+                () ->
+                        assertThat(
+                                "Filtered results on the preference screen",
+                                countPasswordEntries(fragment.getPreferenceScreen()),
+                                is(1)));
     }
 
     /** Check that the search filters the list by URL. */
@@ -243,7 +286,7 @@ public class PasswordSettingsSearchTest {
         onView(withText(R.string.section_saved_passwords_exceptions)).check(doesNotExist());
 
         onView(withContentDescription(R.string.abc_action_bar_up_description)).perform(click());
-        onViewWaiting(allOf(withText(R.string.section_saved_passwords_exceptions), isDisplayed()));
+        waitForView(allOf(withText(R.string.section_saved_passwords_exceptions), isDisplayed()));
 
         onView(withText(R.string.section_saved_passwords_exceptions)).check(matches(isDisplayed()));
     }
@@ -277,7 +320,7 @@ public class PasswordSettingsSearchTest {
 
         onView(withContentDescription(R.string.abc_action_bar_up_description)).perform(click());
         if (menuInitiallyVisible.get()) { // If the overflow menu was there, it should be restored.
-            onViewWaiting(withContentDescription(R.string.abc_action_menu_overflow_description));
+            waitForView(withContentDescription(R.string.abc_action_menu_overflow_description));
             onView(withContentDescription(R.string.abc_action_menu_overflow_description))
                     .check(matches(isDisplayed()));
         }
@@ -297,7 +340,32 @@ public class PasswordSettingsSearchTest {
         onView(withText(R.string.password_settings_save_passwords)).check(doesNotExist());
 
         onView(withContentDescription(R.string.abc_action_bar_up_description)).perform(click());
-        onViewWaiting(allOf(withText(R.string.password_settings_save_passwords), isDisplayed()));
+        waitForView(allOf(withText(R.string.password_settings_save_passwords), isDisplayed()));
+
+        onView(withText(R.string.password_settings_save_passwords)).check(matches(isDisplayed()));
+
+        onView(withId(R.id.menu_id_search)).check(matches(isDisplayed()));
+    }
+
+    /**
+     * Check that the system back gesture/button (not the toolbar arrow) collapses the search and
+     * brings back all non-password prefs. Unlike the up-arrow, this routes through the fragment's
+     * OnBackPressedCallback, which is the path that regressed.
+     */
+    @Test
+    @SmallTest
+    @Feature({"Preferences"})
+    public void testSystemBackRestoresGeneralPrefs() {
+        mTestHelper.setPasswordSourceWithMultipleEntries(GREEK_GODS);
+        mTestHelper.startPasswordSettingsFromMainSettings(mSettingsActivityTestRule);
+
+        onView(withSearchMenuIdOrText()).perform(click());
+        onView(withId(R.id.search_src_text)).perform(click(), typeText("Zeu"), closeSoftKeyboard());
+
+        onView(withText(R.string.password_settings_save_passwords)).check(doesNotExist());
+
+        Espresso.pressBack();
+        waitForView(allOf(withText(R.string.password_settings_save_passwords), isDisplayed()));
 
         onView(withText(R.string.password_settings_save_passwords)).check(matches(isDisplayed()));
 
@@ -389,7 +457,16 @@ public class PasswordSettingsSearchTest {
                 });
     }
 
-    /** Check that closing the search via back button brings back all non-password prefs. */
+    /**
+     * Regression test: in search mode the results are added straight to the preference screen, so
+     * they have to be cleared before the XML preferences are restored on the way out. Otherwise the
+     * restored list shows every matched entry twice.
+     *
+     * <p>This is asserted on the preference tree, not on the view hierarchy: the leftover rows get
+     * no explicit order, so they sort after every XML preference (order 8 at most) and end up below
+     * the fold on all but the tallest screens. Counting views therefore passes even when the bug is
+     * present.
+     */
     @Test
     @SmallTest
     @Feature({"Preferences"})
@@ -405,11 +482,33 @@ public class PasswordSettingsSearchTest {
 
         // Go back from search results to main passwords preferences
         onView(withContentDescription(R.string.abc_action_bar_up_description)).perform(click());
-        onViewWaiting(allOf(withText(R.string.password_settings_save_passwords), isDisplayed()));
+        waitForView(allOf(withText(R.string.password_settings_save_passwords), isDisplayed()));
 
-        // Here at the test duplicates never appear, even without the original issue fix.
-        // TODO(https://github.com/brave/brave-browser/issues/50538): AlexeyBarabash
-        assertViewCount(withText(ZEUS_ON_EARTH.getUserName()), 1);
+        PasswordSettings fragment = mSettingsActivityTestRule.getFragment();
+        ThreadUtils.runOnUiThreadBlocking(
+                () -> {
+                    PreferenceScreen screen = fragment.getPreferenceScreen();
+                    assertThat(
+                            "Leftover search results directly on the preference screen",
+                            countPasswordEntries(screen),
+                            is(0));
+                    PreferenceGroup savedPasswords =
+                            screen.findPreference(
+                                    PasswordSettings.PREF_KEY_CATEGORY_SAVED_PASSWORDS);
+                    assertThat(
+                            "Entries in the saved passwords category",
+                            countPasswordEntries(savedPasswords),
+                            is(GREEK_GODS.length));
+                });
+    }
+
+    /** Counts the {@link PasswordEntryPreference} children directly inside {@code group}. */
+    private static int countPasswordEntries(PreferenceGroup group) {
+        int count = 0;
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            if (group.getPreference(i) instanceof PasswordEntryPreference) count++;
+        }
+        return count;
     }
 
     /**
@@ -437,39 +536,5 @@ public class PasswordSettingsSearchTest {
                     InstrumentationRegistry.getInstrumentation().getTargetContext());
             return withText(actionLabel);
         }
-    }
-
-    /**
-     * Asserts that the number of views in the hierarchy matching the given matcher equals the
-     * expected count.
-     *
-     * <p>Example:
-     *
-     * <pre>
-     *   assertViewCount(withText("Hello"), 2);
-     * </pre>
-     */
-    public static void assertViewCount(Matcher<View> matcher, int expectedCount) {
-        onView(isRoot())
-                .check(
-                        (root, e) -> {
-                            if (e != null) throw e;
-                            int count = countMatches(root, matcher);
-                            assertThat(
-                                    "Number of views matching: " + matcher,
-                                    count,
-                                    is(expectedCount));
-                        });
-    }
-
-    private static int countMatches(View view, Matcher<View> matcher) {
-        int result = matcher.matches(view) ? 1 : 0;
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                result += countMatches(group.getChildAt(i), matcher);
-            }
-        }
-        return result;
     }
 }

@@ -9,129 +9,55 @@ This is a small, general-purpose installer for archives Brave publishes to its
 own download bucket, similar to gclient's `gcs` dependency types. This mechanism
 was first written for the Rust/WASM toolchain, and to make the process of having
 it deployed more generic, and reusable for other cases.
-
-`EXTRA_DEPS` mirrors the shape of a gclient `gcs` dependency, keyed by the
-checkout-relative destination path. Each object lists an `object_name`, its
-`sha256sum`, a `condition`, and optionally `overlayed_on`, which selects how it
-is installed:
-
-  * Overlay (with `overlayed_on`) -- extracted on top of the upstream archive it
-    names, which is validated against DEPS so we never overlay a rolled base.
-  * Owned (without `overlayed_on`) -- fully owns its destination, which is wiped
-    and re-extracted each install so no stale extraction lingers.
-
-`bucket` is just an HTTPS prefix `object_name` is appended to: one of Brave's
-buckets, or an upstream distribution (e.g. `nodejs.org/dist`) used as one.
-
-`condition` strings (both dep-level and per-object) are resolved with
-depot_tools by loading the checkout's `.gclient` config and the owning
-solution's DEPS, so every variable resolves exactly as it would during a real
-`gclient sync`.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 from collections.abc import Mapping
-from dataclasses import dataclass
-import json
+from io import StringIO
 import logging
-import shutil
 import sys
-import tarfile
-import tempfile
-import zipfile
+import tokenize
 from pathlib import Path
 
 # `src/` directory (this script lives at src/brave/tools/cr/).
 _SRC_DIR = Path(__file__).resolve().parents[3]
 
-# Importing script and depot_tools explicitly, so we can call this script from
-# the terminal without needing to set up the PYTHONPATH. `depot_tools` is
-# inserted at the front so its `third_party` package (which provides
-# `third_party.schema`, needed by gclient_eval) is not shadowed by the
-# `third_party` package in the vpython virtualenv.
-sys.path.append(str(Path(__file__).resolve().parents[2] / 'script'))
+# Importing depot_tools explicitly, so we can call this script from the terminal
+# without needing to set up the PYTHONPATH. `depot_tools` is inserted at the
+# front so its `third_party` package (which provides `third_party.schema`,
+# needed by gclient_eval) is not shadowed by the `third_party` package in the
+# vpython virtualenv.
 sys.path.insert(0, str(_SRC_DIR / 'third_party' / 'depot_tools'))
 
-import deps  # pylint: disable=wrong-import-position
-import gclient  # pylint: disable=wrong-import-position,import-error
-import gclient_eval  # pylint: disable=wrong-import-position,import-error
-import gclient_paths  # pylint: disable=wrong-import-position,import-error
-import gclient_utils  # pylint: disable=wrong-import-position,import-error
+import gclient  # pylint: disable=wrong-import-position,import-error  # noqa: E402
+import gclient_eval  # pylint: disable=wrong-import-position,import-error  # noqa: E402
+import gclient_paths  # pylint: disable=wrong-import-position,import-error  # noqa: E402
+import gclient_utils  # pylint: disable=wrong-import-position,import-error  # noqa: E402
+
+from extra_deps import (  # pylint: disable=wrong-import-position  # noqa: E402
+    EXTRA_DEPS,
+    EXTRA_DEPS_FILE,
+)
+from tarball_installer import (  # pylint: disable=wrong-import-position  # noqa: E402
+    TarballInstaller,
+)
 
 # This script's own logger, so we don't step on gclient's logger. It is also of
 # notice that most logs are DEBUG. No-op runs should not produce any output in
 # normal runs, to avoid cluttering the sync output.
 _LOG = logging.getLogger('install_extra_deps')
 
-# The extension we use for all sidecar files. Using stamp is deliberate to avoid
-# having gclient trying to read our sidecars.
-_STAMP = '.stamp'
+# Level defaults to WARNING for users of this file that import it. For the
+# application mode, the CLI determines that based on the presence of `--quiet`.
+_LOG.setLevel(logging.WARNING)
 
 
-EXTRA_DEPS = {
-    'src/third_party/rust-toolchain': {
-        'bucket': 'https://brave-build-deps-public.s3.brave.com/rust-toolchain-aux/',
-        'condition': 'not rust_force_head_revision',
-        'objects': [
-            {
-                'object_name': 'linux-x64-rust-toolchain-4c4205163abcbd08948b3efab796c543ba1ea687-5-llvmorg-23-init-10931-g20b6ec66-1.tar.xz',
-                'sha256sum': '9e8664e93466c21a3ffedfe4d9e5996a7c967b64575cd2145ab39a6cc3f0ec7f',
-                'overlayed_on': 'Linux_x64/rust-toolchain-4c4205163abcbd08948b3efab796c543ba1ea687-5-llvmorg-23-init-10931-g20b6ec66.tar.xz',
-                'condition': 'host_os == "linux"',
-            },
-            {
-                'object_name': 'mac-arm64-rust-toolchain-4c4205163abcbd08948b3efab796c543ba1ea687-5-llvmorg-23-init-10931-g20b6ec66-1.tar.xz',
-                'sha256sum': 'ed9e927ebde21a8b6f991b598e18050988a295a5f49e4db35ff70ce25e9ffeea',
-                'overlayed_on': 'Mac_arm64/rust-toolchain-4c4205163abcbd08948b3efab796c543ba1ea687-5-llvmorg-23-init-10931-g20b6ec66.tar.xz',
-                'condition': 'host_os == "mac" and host_cpu == "arm64"',
-            },
-            {
-                'object_name': 'mac-rust-toolchain-4c4205163abcbd08948b3efab796c543ba1ea687-5-llvmorg-23-init-10931-g20b6ec66-1.tar.xz',
-                'sha256sum': '6cc780e5baa3f2500633e4ee56dd3116d70c375455052b871ee71e2b90ecad62',
-                'overlayed_on': 'Mac/rust-toolchain-4c4205163abcbd08948b3efab796c543ba1ea687-5-llvmorg-23-init-10931-g20b6ec66.tar.xz',
-                'condition': 'host_os == "mac" and host_cpu == "x64"',
-            },
-            {
-                'object_name': 'win-rust-toolchain-4c4205163abcbd08948b3efab796c543ba1ea687-5-llvmorg-23-init-10931-g20b6ec66-1.tar.xz',
-                'sha256sum': '869f725b2591892218bcfe70e926e41586ac6bb7921b97b48a2b8cd6468ae569',
-                'overlayed_on': 'Win/rust-toolchain-4c4205163abcbd08948b3efab796c543ba1ea687-5-llvmorg-23-init-10931-g20b6ec66.tar.xz',
-                'condition': 'host_os == "win"',
-            },
-        ],
-    },
-    'src/brave/third_party/node': {
-        'bucket': 'https://brave-build-deps-public.s3.brave.com/nodejs/',
-        'condition': 'checkout_linux or checkout_mac or checkout_win',
-        'objects': [
-            {
-                'object_name': 'node-v24.17.0-linux-x64.tar.gz',
-                'sha256sum': 'e0472427aa791ad80bdc426ff7cc73cdd28ed0f616d1ff9689a23a7f47f1265f',
-                'condition': 'host_os == "linux"',
-            },
-            {
-                'object_name': 'node-v24.17.0-darwin-arm64.tar.gz',
-                'sha256sum': '4fc3266a3702eebc39cc37661cf4eeceeade307e242ab64e4d7ce7949197e11f',
-                'condition': 'host_os == "mac" and host_cpu == "arm64"',
-            },
-            {
-                'object_name': 'node-v24.17.0-darwin-x64.tar.gz',
-                'sha256sum': '80da552fe037290cb130e9dea590f5eeeb7aa450636f0c89ab41415511c1ec27',
-                'condition': 'host_os == "mac" and host_cpu == "x64"',
-            },
-            {
-                'object_name': 'node-v24.17.0-win-x64.zip',
-                'sha256sum': 'f2aa33b35b75aca5f3f7b85675a6f6423201053e9381911e64961f3bda2528ab',
-                'condition': 'host_os == "win"',
-            },
-        ],
-    },
-}
-
-
-def _select_object(objects: list[dict],
-                   variables: dict[str, object]) -> dict | None:
+def _select_object(
+    objects: list[dict], variables: dict[str, object]
+) -> dict | None:
     """Return the single object whose condition matches the resolved variables.
 
     Returns None if no object matches, and raises if more than one does, since
@@ -139,113 +65,179 @@ def _select_object(objects: list[dict],
     host platform).
     """
     matches = [
-        obj for obj in objects
-        if gclient_eval.EvaluateCondition(obj['condition'], variables)
+        obj
+        for obj in objects
+        if 'condition' not in obj
+        or gclient_eval.EvaluateCondition(obj['condition'], variables)
     ]
     if not matches:
         return None
     if len(matches) > 1:
-        raise RuntimeError('Multiple objects match the resolved variables: ' +
-                           ', '.join(obj['object_name'] for obj in matches))
+        raise RuntimeError(
+            'Multiple objects match the resolved variables: '
+            + ', '.join(obj['object_name'] for obj in matches)
+        )
     return matches[0]
 
 
-@dataclass(frozen=True)
-class TarballInstaller:
-    """Installs one resolved `EXTRA_DEPS` object into its destination.
+# The optional per-object overlay-base key our own EXTRA_DEPS schema adds on
+# top of upstream's GCS-dep object schema (see the module docstring).
+# `gclient_eval.SetGCS` only knows about upstream's own keys (`object_name`,
+# `sha256sum`, `size_bytes`, `generation`), so `setdep` rewrites this one
+# itself, the same way SetGCS rewrites its own.
+_OVERLAYED_ON_KEY = 'overlayed_on'
 
-    Handles the mechanics for a single object: download, sha256 verification,
-    extraction (wiping the destination first when it owns it), and the
-    gclient-style sidecar bookkeeping used to detect an existing install.
+# Object keys `setdep` can rewrite: the plain GCS-object triple, always
+# required, plus the optional overlay base.
+_SETDEP_REQUIRED_KEYS = ('object_name', 'sha256sum', 'size_bytes')
+_SETDEP_OBJECT_KEYS = _SETDEP_REQUIRED_KEYS + (_OVERLAYED_ON_KEY,)
 
-    gclient drops a set of dotfile "sidecars" next to each `gcs` dep's extracted
-    tree (see `GcsDependency` in gclient.py and `GcsRoot` in gclient_scm.py),
-    keyed by a prefix that is the object name with `/` and `.` replaced by `_`:
 
-      .{prefix}_hash                the object's sha256
-      .{prefix}_content_names       JSON list of the archive's members
+def _parse_object_spec(spec: str) -> dict[str, str]:
+    """Parse one `object_name,sha256sum,size_bytes[,overlayed_on]` setdep arg."""
+    fields = [field.strip() for field in spec.split(',')]
+    if len(fields) not in (
+        len(_SETDEP_REQUIRED_KEYS),
+        len(_SETDEP_OBJECT_KEYS),
+    ) or not all(fields):
+        raise ValueError(
+            f'Object {spec!r} must be `{",".join(_SETDEP_REQUIRED_KEYS)}`, '
+            f'optionally followed by `{_OVERLAYED_ON_KEY}` (no field may be '
+            f'empty).'
+        )
+    obj = dict(zip(_SETDEP_OBJECT_KEYS, fields))
+    if not obj['size_bytes'].isdigit():
+        raise ValueError(
+            f'size_bytes must be a non-negative integer, got '
+            f'{obj["size_bytes"]!r}.'
+        )
+    return obj
 
-    We deploy the very same files so our install state mirrors gclient's, but
-    append `.stamp` so gclient's own globs (`.*_hash`, `.*_content_names`)
-    never read or clobber ours.
+
+def format_setdep_revision(path: str, objects: list[dict]) -> str:
+    """Build one `setdep`/`-r` argument from `path`'s current EXTRA_DEPS.
+
+    Renders each object as `object_name,sha256sum,size_bytes`, plus
+    `overlayed_on` when the object has one, joined with `?` in order -- the
+    inverse of `_parse_object_spec`.
     """
 
-    # The checkout directory the archive is extracted into.
-    dest_dir: Path
-    # The full URL the archive is downloaded from.
-    url: str
-    # The bucket object name; drives sidecar naming and diagnostics.
-    object_name: str
-    # The expected sha256 of the archive.
-    sha256sum: str
-    # True when the dep owns dest_dir (wiped before extract); False when it
-    # overlays an existing upstream tree (extracted on top).
-    owns_dest: bool
+    def render(obj: dict) -> str:
+        keys = (
+            _SETDEP_OBJECT_KEYS
+            if _OVERLAYED_ON_KEY in obj
+            else _SETDEP_REQUIRED_KEYS
+        )
+        return ','.join(str(obj[key]) for key in keys)
 
-    def is_installed(self) -> bool:
-        """True when the `_hash` sidecar already records `sha256sum`."""
-        return self._installed_hash() == self.sha256sum
+    return f'{path}@' + '?'.join(render(obj) for obj in objects)
 
-    def install(self) -> bool:
-        """Download and extract the object, writing the sidecars on success.
 
-        Returns False when the sidecar already records `sha256sum` and nothing
-        needed to be done.
-        """
-        if self.is_installed():
-            return False
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            archive_path = Path(tmp_dir) / self.object_name
-            with archive_path.open('wb') as archive_file:
-                deps.DownloadUrl(self.url, archive_file)
-            deps.VerifySHA256(str(archive_path), self.sha256sum, self.url)
-            if self.owns_dest and self.dest_dir.exists():
-                # Drop the previous extraction so nothing stale lingers;
-                # overlays deliberately keep the upstream tree they sit on.
-                shutil.rmtree(self.dest_dir)
-            member_names = self._extract(archive_path)
-        self._write_sidecars(member_names)
-        return True
+def _load_editable_extra_deps(extra_deps_file: Path) -> gclient_eval._NodeDict:
+    """Parse `extra_deps_file` into gclient's token-aware, editable form.
 
-    def _extract(self, archive_path: Path) -> list[str]:
-        """Extract the archive (tar or zip) into `dest_dir`.
+    We drive the tokeniser, capturing every comment, blank line, and quote
+    style.
 
-        Returns the archive's member names, as gclient records them in its
-        `.*_content_names` sidecar (`ZipFile.namelist()` / `tar.getnames()`).
-        """
-        if zipfile.is_zipfile(archive_path):
-            with zipfile.ZipFile(archive_path) as archive:
-                names = archive.namelist()
-                archive.extractall(path=self.dest_dir)
-                return names
-        with tarfile.open(archive_path, mode='r:*') as tar:
-            names = tar.getnames()
-            tar.extractall(path=self.dest_dir, filter='data')
-            return names
+    gclient's in-place editor (`SetGCS`) and renderer key off a top-level
+    `deps` mapping, so the table is also exposed under `deps` (sharing the very
+    same nodes and tokens) to drive that machinery unchanged.
+    """
+    content = extra_deps_file.read_text(encoding='utf-8')
+    filename = str(extra_deps_file)
 
-    def _sidecar(self, suffix: str) -> Path:
-        """The `.{prefix}{suffix}.stamp` sidecar path in `dest_dir`."""
-        prefix = self.object_name.replace('/', '_').replace('.', '_')
-        return self.dest_dir / f'.{prefix}{suffix}{_STAMP}'
+    # pylint: disable=protected-access
+    tokens = {
+        token[2]: list(token)
+        for token in tokenize.generate_tokens(StringIO(content).readline)
+    }
+    scope = gclient_eval._NodeDict({}, tokens)
+    for statement in ast.parse(content, filename=filename).body:
+        if (
+            not isinstance(statement, ast.Assign)
+            or len(statement.targets) != 1
+            or not isinstance(statement.targets[0], ast.Name)
+        ):
+            raise ValueError(
+                f'{filename}: only simple `name = ...` assignments are '
+                f'supported.'
+            )
+        scope.SetNode(
+            statement.targets[0].id,
+            gclient_eval._gclient_eval(statement.value, filename),
+            statement.value,
+        )
 
-    def _installed_hash(self) -> str:
-        """The sha256 from the `_hash` sidecar, or '' when absent."""
-        hash_file = self._sidecar('_hash')
-        if hash_file.is_file():
-            return hash_file.read_bytes().decode('utf-8').strip()
-        return ''
+    if 'extra_deps' not in scope:
+        raise ValueError(f'{filename}: no `extra_deps` assignment found.')
+    scope.SetNode('deps', scope['extra_deps'], scope.GetNode('extra_deps'))
+    return scope
 
-    def _write_sidecars(self, member_names: list[str]) -> None:
-        """Write the gclient-equivalent sidecar set, each with a `.stamp` tail.
-        """
-        contents = {
-            '_hash': self.sha256sum,
-            '_content_names': json.dumps(member_names),
-        }
-        for suffix, content in contents.items():
-            self._sidecar(suffix).write_text(f'{content}\n',
-                                             encoding='utf-8',
-                                             newline='')
+
+def _set_objects(
+    scope: gclient_eval._NodeDict, path: str, new_objects: list[dict[str, str]]
+) -> None:
+    """Rewrite one EXTRA_DEPS entry's objects in place, in `scope`'s tokens.
+
+    Delegates `object_name`/`sha256sum`/`size_bytes` to `gclient_eval.SetGCS`,
+    which also enforces the object-count match, then separately rewrites
+    `overlayed_on` for the objects that specify it, since `SetGCS` only knows
+    about upstream's own GCS-dep keys.
+    """
+    gclient_eval.SetGCS(scope, path, new_objects)
+
+    tokens = scope.tokens
+    objects_node = scope['deps'][path].GetNode('objects')
+    for index, object_node in enumerate(objects_node.elts):
+        overlayed_on = new_objects[index].get(_OVERLAYED_ON_KEY)
+        if overlayed_on is None:
+            continue
+        for key, value in zip(object_node.keys, object_node.values):
+            if key.value == _OVERLAYED_ON_KEY:
+                # pylint: disable-next=protected-access
+                gclient_eval._UpdateAstString(tokens, value, overlayed_on)
+                break
+        else:
+            raise ValueError(
+                f'Object {index} of {path!r} has no '
+                f'{_OVERLAYED_ON_KEY!r} key to update.'
+            )
+
+
+def setdep(revisions: list[str], extra_deps_file: Path | None = None) -> None:
+    """Repin one or more EXTRA_DEPS entries in place, preserving formatting.
+
+    Each `revisions` element is a `DEP@object[?object...]` string (as
+    `gclient setdep -r` takes), where every object is an
+    `object_name,sha256sum,size_bytes` triple, optionally followed by
+    `overlayed_on`. The number of objects must match the entry's current
+    object count, and their order is preserved.
+    """
+    extra_deps_file = extra_deps_file or EXTRA_DEPS_FILE
+    scope = _load_editable_extra_deps(extra_deps_file)
+    for revision in revisions:
+        path, separator, objects_spec = revision.partition('@')
+        if not separator or not path or not objects_spec:
+            raise ValueError(
+                f'Revision {revision!r} must be of the form `DEP@object,...`.'
+            )
+        if path not in scope['extra_deps']:
+            raise ValueError(
+                f'Unknown EXTRA_DEPS entry {path!r}. Known '
+                f'entries: {sorted(scope["extra_deps"])}.'
+            )
+        new_objects = [
+            _parse_object_spec(obj) for obj in objects_spec.split('?')
+        ]
+        _set_objects(scope, path, new_objects)
+        _LOG.info('Repinned %s', path)
+
+    # `RenderDEPSFile` untokenizes the (now-mutated) tokens back to source, so
+    # everything the edit did not touch is byte-for-byte preserved. `newline=''`
+    # keeps the file's `\n` line endings intact on every platform.
+    extra_deps_file.write_text(
+        gclient_eval.RenderDEPSFile(scope), encoding='utf-8', newline=''
+    )
 
 
 class ExtraDepsRunner:
@@ -273,14 +265,24 @@ class ExtraDepsRunner:
         """
         parser = gclient.OptionParser()
         options, _ = parser.parse_args([])
-        root = gclient_paths.FindGclientRoot(str(_SRC_DIR.parent),
-                                             options.config_filename)
+        root = gclient_paths.FindGclientRoot(
+            str(_SRC_DIR.parent), options.config_filename
+        )
         if root is None:
             raise RuntimeError(
-                f'Could not find a .gclient root from {_SRC_DIR.parent}')
+                f'Could not find a .gclient root from {_SRC_DIR.parent}'
+            )
+        config_file = Path(root) / options.config_filename
+        config = gclient_eval.ParseLocalConfig(
+            gclient_utils.FileRead(config_file), str(config_file)
+        )
+        # Nothing here fetches through the git cache, so its location doesn't
+        # matter, and `SetConfig()` rejects one inside the gclient root.
+        config.pop('cache_dir', None)
         client = gclient.GClient(root, options)
         client.SetConfig(
-            gclient_utils.FileRead(Path(root) / options.config_filename))
+            ''.join(f'{name} = {value!r}\n' for name, value in config.items())
+        )
         return cls(client)
 
     def _solution_scope(self, name: str) -> dict[str, object]:
@@ -288,24 +290,26 @@ class ExtraDepsRunner:
 
         Returns a dict with two keys:
 
-          * `vars` -- the exact dict gclient builds while processing that
+          * `vars`: the exact dict gclient builds while processing that
             solution's DEPS during a sync: the DEPS-declared `vars` overlaid
             with `.gclient` custom_vars, plus the built-in vars (`host_os`,
             `host_cpu`, `checkout_*`, ...). Letting depot_tools load and merge
             everything means this script never has to know which variables exist
             or how to compute their values. Conditions resolve the same way they
             would with `sync`.
-          * `deps` -- the raw `deps` mapping declared in the DEPS file, keyed by
+          * `deps`: the raw `deps` mapping declared in the DEPS file, keyed by
             checkout-relative path. Used to cross-check that an overlay still
             targets the upstream archive currently pinned in DEPS.
         """
         if name not in self._scope_by_solution:
             solution = next(
-                (d for d in self._client.dependencies if d.name == name), None)
+                (d for d in self._client.dependencies if d.name == name), None
+            )
             if solution is None:
                 names = [d.name for d in self._client.dependencies]
                 raise RuntimeError(
-                    f'No gclient solution named {name!r} (have: {names})')
+                    f'No gclient solution named {name!r} (have: {names})'
+                )
             # Resolve the solution's DEPS READ-ONLY. We deliberately do NOT call
             # `solution.ParseDepsFile()`, as that will have other side effects.
             # For example: for `gcs`-type deps, gclient's dependency processing
@@ -313,8 +317,11 @@ class ExtraDepsRunner:
             builtin_vars = solution.get_builtin_vars()
             deps_file = _SRC_DIR.parent / solution.name / solution.deps_file
             local_scope = gclient_eval.Parse(
-                deps_file.read_bytes().decode('utf-8'), str(deps_file),
-                solution.custom_vars, builtin_vars)
+                deps_file.read_bytes().decode('utf-8'),
+                str(deps_file),
+                solution.custom_vars,
+                builtin_vars,
+            )
             merged: dict[str, object] = dict(local_scope.get('vars', {}))
             merged.update(builtin_vars)
             merged.update(solution.custom_vars or {})
@@ -325,8 +332,7 @@ class ExtraDepsRunner:
         return self._scope_by_solution[name]
 
     def _solution_vars(self, name: str) -> dict[str, object]:
-        """Return (and cache) the fully-resolved DEPS variables for a solution.
-        """
+        """Return (and cache) the fully-resolved DEPS variables for a solution."""
         return self._solution_scope(name)['vars']
 
     def _validate_overlay_target(self, path: str, overlayed_on: str) -> None:
@@ -351,23 +357,25 @@ class ExtraDepsRunner:
             raise RuntimeError(
                 f'Refusing to install {path}: it is not a `gcs` dependency in '
                 f'DEPS, so the overlay base {overlayed_on!r} cannot be '
-                f'verified.')
+                f'verified.'
+            )
         objects = dep.get('objects') or []
         if not any(obj.get('object_name') == overlayed_on for obj in objects):
             available = sorted(str(obj.get('object_name')) for obj in objects)
             raise RuntimeError(
                 f'Refusing to install {path}: DEPS does not pin the expected '
                 f'overlay base {overlayed_on!r} (upstream may have rolled the '
-                f'toolchain). Objects currently pinned in DEPS: {available}.')
+                f'toolchain). Objects currently pinned in DEPS: {available}.'
+            )
 
     def install(self, path: str, spec: dict) -> None:
-        """Download and install the matching object for one `EXTRA_DEPS` entry.
-        """
+        """Download and install the matching object for one `EXTRA_DEPS` entry."""
         variables = self._solution_vars(path.split('/', 1)[0])
 
         condition = spec.get('condition')
         if condition and not gclient_eval.EvaluateCondition(
-                condition, variables):
+            condition, variables
+        ):
             _LOG.debug('Skipping %s: condition %r is false', path, condition)
             return
 
@@ -376,45 +384,93 @@ class ExtraDepsRunner:
             _LOG.debug('No matching object for %s on this host', path)
             return
 
+        overlayed_on = obj.get('overlayed_on')
+        installer = TarballInstaller.for_object(
+            _SRC_DIR.parent / path, spec['bucket'], obj
+        )
+
         # An overlay must sit on the base it was built against: validate it
         # still matches DEPS before touching the destination. No `overlayed_on`
         # means the dep owns its destination, so there is no base to validate.
-        overlayed_on = obj.get('overlayed_on')
         if overlayed_on:
             self._validate_overlay_target(path, overlayed_on)
 
-        installer = TarballInstaller(dest_dir=_SRC_DIR.parent / path,
-                                     url=spec['bucket'] + obj['object_name'],
-                                     object_name=obj['object_name'],
-                                     sha256sum=obj['sha256sum'],
-                                     owns_dest=not overlayed_on)
-        if installer.install():
-            _LOG.info('Installed %s into %s', obj['object_name'],
-                      installer.dest_dir)
-        else:
-            _LOG.debug('%s already up to date (%s)', path, obj['object_name'])
+        # `install()` no-ops (returns False) when the sidecar already records
+        # this object's sha, so there is no separate deployment check here.
+        installer.install()
 
 
 def main() -> int:
     # The gclient machinery used to resolve DEPS conditions logs very verbosely
     # on the root logger (every dependency's `verify_validity`, recursedeps,
-    # etc.). Keep the root at ERROR to silence that chatter, and emit this
-    # script's own messages through `_LOG` (at INFO) so they still surface.
+    # etc.). Keep the root at ERROR to silence that chatter; this script's own
+    # messages go through `_LOG`, whose level is set from `--quiet` below.
     logging.basicConfig(level=logging.ERROR, format='%(message)s')
-    _LOG.setLevel(logging.INFO)
 
     parser = argparse.ArgumentParser(
-        description='Download and install the bucket-hosted archive for the '
-        'given EXTRA_DEPS entry.')
-    parser.add_argument(
-        'dep',
+        description='Download and install the bucket-hosted archive(s) for the '
+        'given EXTRA_DEPS entries.'
+    )
+    subparsers = parser.add_subparsers(dest='command', required=True)
+
+    # Shared by every subcommand, so `--quiet` is accepted after the command
+    # name rather than only ahead of it.
+    common_parser = argparse.ArgumentParser(add_help=False)
+    common_parser.add_argument(
+        '-q',
+        '--quiet',
+        action='store_true',
+        help='Report nothing but warnings and errors.',
+    )
+
+    sync_parser = subparsers.add_parser(
+        'sync',
+        parents=[common_parser],
+        help='Download and install the bucket-hosted archive(s) for the given '
+        'EXTRA_DEPS entries.',
+    )
+    sync_parser.add_argument(
+        'deps',
+        nargs='+',
         choices=sorted(EXTRA_DEPS),
         metavar='DEP_PATH',
-        help='Path key in EXTRA_DEPS identifying the entry to install '
-        '(e.g. src/third_party/rust-toolchain).')
-    args = parser.parse_args()
+        help='One or more path keys in EXTRA_DEPS identifying the entries to '
+        'install. Entries whose condition is false on this host are skipped, '
+        'so a single invocation may list every per-platform variant.',
+    )
 
-    ExtraDepsRunner.from_checkout().install(args.dep, EXTRA_DEPS[args.dep])
+    setdep_parser = subparsers.add_parser(
+        'setdep',
+        parents=[common_parser],
+        help='Repin EXTRA_DEPS entries in place, preserving comments and '
+        'formatting (like `gclient setdep`).',
+    )
+    setdep_parser.add_argument(
+        '-r',
+        '--revision',
+        action='append',
+        dest='revisions',
+        required=True,
+        metavar='DEP@object_name,sha256sum,size_bytes[,overlayed_on][?...]',
+        help='Repin the EXTRA_DEPS entry DEP to the given object(s). Each '
+        'object is an `object_name,sha256sum,size_bytes` triple, optionally '
+        'followed by `overlayed_on`. Join multiple objects with `?`, in the '
+        'entry\'s existing order. The object count must match the entry\'s '
+        'current count. May be repeated to repin several entries in one '
+        'invocation.',
+    )
+
+    args = parser.parse_args()
+    if not args.quiet:
+        _LOG.setLevel(logging.INFO)
+
+    if args.command == 'setdep':
+        setdep(args.revisions)
+        return 0
+
+    runner = ExtraDepsRunner.from_checkout()
+    for dep in args.deps:
+        runner.install(dep, EXTRA_DEPS[dep])
     return 0
 
 

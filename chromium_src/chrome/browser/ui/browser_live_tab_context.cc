@@ -8,25 +8,34 @@
 
 #include "base/feature_list.h"
 #include "brave/browser/ui/tabs/tree_tab_session_manager.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/features.h"
+
+namespace pinned_tab_reset {
+
+void MaybePopulateExtraData(BrowserWindowInterface& browser,
+                            int index,
+                            std::map<std::string, std::string>& extra_data);
+
+}  // namespace pinned_tab_reset
 
 namespace {
 
 // Called from BrowserLiveTabContext::GetExtraDataForTab to record the tree-tab
 // position of the tab being closed. Writes kBraveTreeNodeIdKey and
 // kBraveTreeParentNodeIdKey, and kBraveTreeNodeCollapsedKey into |extra_data|.
-void MaybePopulateTreeTabExtraData(
+// It also records the URL of a pinned tab.
+void MaybePopulateBraveExtraData(
     BrowserWindowInterface& browser,
     int index,
     std::map<std::string, std::string>& extra_data) {
+  pinned_tab_reset::MaybePopulateExtraData(browser, index, extra_data);
+
   if (!base::FeatureList::IsEnabled(tabs::kBraveTreeTab)) {
     return;
   }
 
-  auto* tree_tab_session_manager =
-      browser.GetFeatures().GetTreeTabSessionManager();
+  auto* tree_tab_session_manager = TreeTabSessionManager::From(&browser);
   if (!tree_tab_session_manager) {
     // Can be null if the browser isn't a normal browser.
     return;

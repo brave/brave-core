@@ -4,8 +4,8 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Label from '@brave/leo/react/label'
-import Icon from '@brave/leo/react/icon'
+import Label from '@brave/nala/react/label'
+import Icon from '@brave/nala/react/icon'
 
 // Utils
 import { getLocale } from '../../../../common/locale'
@@ -16,7 +16,7 @@ export const ShieldedLabel = () => {
       <div slot='icon-before'>
         <Icon name='shield-done' />
       </div>
-      {getLocale('braveWalletShielded')}
+      {getLocale(S.BRAVE_WALLET_SHIELDED)}
     </Label>
   )
 }

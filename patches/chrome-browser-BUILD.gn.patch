@@ -1,20 +1,37 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index 311a3dfebc076092e33ff29c502ed77f1b0836c3..949658ee3a54cd00e7c062bff4c9f7f304b16c64 100644
+index 24b6bb06717957bece5a2cb75d2d82106de43b9f..4ba4eea089ce60bacc12008627c3f0c5d34646c6 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -2643,6 +2643,7 @@ static_library("browser") {
-     "//chrome/browser/sharing/glic_experimental_triggering:impl",
-     "//chrome/browser/ui/webauthn:impl",
+@@ -1090,6 +1090,7 @@ source_set("core") {
+     ":unexpire_flags",
+     ":universal_web_contents_observers",
+     "//base/allocator:buildflags",
++    "//brave/browser:brave_global_features",
+     "//build/config/linux/dbus:buildflags",
+     "//chrome/browser/accessibility",
+     "//chrome/browser/accessibility/accessibility_prefs",
+@@ -1464,6 +1465,7 @@ source_set("core") {
+     "//ui/webui/resources/cr_components/color_change_listener:mojom",
+     "//ui/webui/tracked_element",
    ]
-+  import("//brave/browser/sources.gni") sources += brave_chrome_browser_sources deps += brave_chrome_browser_deps public_deps += brave_chrome_browser_public_deps allow_circular_includes_from += brave_chrome_browser_allow_circular_includes_from
++  deps += [ "//brave/components/v8/buildflags" ]
  
    if (enable_webui_ntp) {
      deps += [
-@@ -5355,6 +5356,7 @@ group("browser_public_dependencies") {
-       "//components/offline_pages/core/background:background_offliner",
-     ]
-   }
-+  import("//brave/browser/sources.gni") public_deps += brave_chrome_browser_public_deps
- }
+@@ -2240,6 +2242,7 @@ source_set("browser") {
+     ":browser_features",
+     ":buildflags",
+     ":primitives",
++    "//brave/browser:core",
+     "//chrome/browser/accessibility/accessibility_prefs",
+     "//chrome/browser/browsing_data",
+     "//chrome/browser/download",
+@@ -4149,7 +4152,7 @@ source_set("browser") {
  
- # All generated files in //chrome/browser/ depended on by
+   # TODO(https://crbug.com/356905053): Add more dependencies here and merge this
+   # block with the `enable_extensions` block above.
+-  if (enable_desktop_android_extensions) {
++  if (is_android && enable_extensions_core) {
+     deps += [
+       "//chrome/browser/ui/android/extensions",
+       "//chrome/browser/ui/android/extensions/browser_window_helper/internal",

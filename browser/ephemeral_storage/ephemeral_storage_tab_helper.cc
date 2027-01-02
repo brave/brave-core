@@ -5,8 +5,9 @@
 
 #include "brave/browser/ephemeral_storage/ephemeral_storage_tab_helper.h"
 
+#include <algorithm>
+
 #include "base/feature_list.h"
-#include "brave/browser/ephemeral_storage/ephemeral_storage_service_factory.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/ephemeral_storage/ephemeral_storage_service.h"
 #include "chrome/browser/content_settings/cookie_settings_factory.h"
@@ -32,7 +33,6 @@ using content::WebContents;
 
 namespace ephemeral_storage {
 
-
 #if BUILDFLAG(IS_ANDROID)
 namespace {
 
@@ -49,22 +49,21 @@ TabModel* AddTabModelObserver(WebContents* web_contents,
     return nullptr;
   }
 
-  for (TabModel* tab_model : TabModelList::models()) {
-    if (tab_model->GetProfile() != current_profile) {
-      continue;
-    }
+  TabModel* observed_tab_model = nullptr;
+  TabModelList::ForEach(current_profile, [&](TabModel* tab_model) {
     const size_t tab_count = tab_model->GetTabCount();
     for (size_t index = 0; index < tab_count; index++) {
-      auto* tab = tab_model->GetTabAt(index);
-      if (!tab) {
+      if (!tab_model->GetTabAt(index)) {
         continue;
       }
       tab_model->AddObserver(tab_helper);
-      return tab_model;
+      observed_tab_model = tab_model;
+      return false;
     }
-  }
+    return true;
+  });
 
-  return nullptr;
+  return observed_tab_model;
 }
 
 void RemoveTabModelObserver(TabModel* tab_model,
@@ -74,11 +73,8 @@ void RemoveTabModelObserver(TabModel* tab_model,
   }
   // Verify TabModel is still valid (not destroyed) before using it.
   // This protects against dangling pointers during browser shutdown.
-  for (TabModel* model : TabModelList::models()) {
-    if (model == tab_model) {
-      tab_model->RemoveObserver(tab_helper);
-      return;
-    }
+  if (TabModelList::Contains(tab_model)) {
+    tab_model->RemoveObserver(tab_helper);
   }
 }
 
@@ -89,13 +85,16 @@ void RemoveTabModelObserver(TabModel* tab_model,
 // For more information about the design of ephemeral storage please see the
 // design document at:
 // https://github.com/brave/brave-browser/wiki/Ephemeral-Storage-Design
-EphemeralStorageTabHelper::EphemeralStorageTabHelper(WebContents* web_contents)
+EphemeralStorageTabHelper::EphemeralStorageTabHelper(
+    WebContents* web_contents,
+    EphemeralStorageService* ephemeral_storage_service)
     : WebContentsObserver(web_contents),
       content::WebContentsUserData<EphemeralStorageTabHelper>(*web_contents),
       host_content_settings_map_(HostContentSettingsMapFactory::GetForProfile(
           web_contents->GetBrowserContext())),
       cookie_settings_(CookieSettingsFactory::GetForProfile(
-          Profile::FromBrowserContext(web_contents->GetBrowserContext()))) {
+          Profile::FromBrowserContext(web_contents->GetBrowserContext()))),
+      ephemeral_storage_service_(ephemeral_storage_service) {
 #if BUILDFLAG(IS_ANDROID)
   registered_tab_model_ = AddTabModelObserver(web_contents, this);
 #endif
@@ -118,10 +117,8 @@ EphemeralStorageTabHelper::~EphemeralStorageTabHelper() {
 
 std::optional<base::UnguessableToken>
 EphemeralStorageTabHelper::GetEphemeralStorageToken(const url::Origin& origin) {
-  if (auto* ephemeral_storage_service =
-          EphemeralStorageServiceFactory::GetForContext(
-              web_contents()->GetBrowserContext())) {
-    return ephemeral_storage_service->Get1PESToken(origin);
+  if (ephemeral_storage_service_) {
+    return ephemeral_storage_service_->Get1PESToken(origin);
   }
   return std::nullopt;
 }
@@ -199,7 +196,8 @@ void EphemeralStorageTabHelper::CreateEphemeralStorageAreasForDomainAndURL(
 
   tld_ephemeral_lifetime_ = TLDEphemeralLifetime::GetOrCreate(
       {browser_context, new_domain,
-       site_instance->GetSecurityPrincipal().GetStoragePartitionConfig()});
+       site_instance->GetSecurityPrincipal().GetStoragePartitionConfig()},
+      ephemeral_storage_service_);
 }
 
 void EphemeralStorageTabHelper::CreateProvisionalTLDEphemeralLifetime(
@@ -222,10 +220,12 @@ void EphemeralStorageTabHelper::CreateProvisionalTLDEphemeralLifetime(
   auto* browser_context = web_contents()->GetBrowserContext();
   auto* site_instance = web_contents()->GetSiteInstance();
 
-  provisional_tld_ephemeral_lifetimes_.emplace(
-      TLDEphemeralLifetime::GetOrCreate(
+  if (auto lifetime = TLDEphemeralLifetime::GetOrCreate(
           {browser_context, new_domain,
-           site_instance->GetSecurityPrincipal().GetStoragePartitionConfig()}));
+           site_instance->GetSecurityPrincipal().GetStoragePartitionConfig()},
+          ephemeral_storage_service_)) {
+    provisional_tld_ephemeral_lifetimes_.emplace(std::move(lifetime));
+  }
 }
 
 void EphemeralStorageTabHelper::UpdateShieldsState(const GURL& url) {
@@ -233,7 +233,7 @@ void EphemeralStorageTabHelper::UpdateShieldsState(const GURL& url) {
     return;
   }
   const bool shields_enabled =
-      brave_shields::GetBraveShieldsEnabled(host_content_settings_map_, url);
+      brave_shields::IsBraveShieldsEnabled(host_content_settings_map_, url);
   const bool cookies_restricted =
       brave_shields::GetCookieControlType(host_content_settings_map_,
                                           cookie_settings_.get(), url) !=
@@ -243,8 +243,13 @@ void EphemeralStorageTabHelper::UpdateShieldsState(const GURL& url) {
 }
 
 #if BUILDFLAG(IS_ANDROID)
-void EphemeralStorageTabHelper::WillCloseTab(TabAndroid* tab) {
-  if (!tab || tab->web_contents() != web_contents()) {
+void EphemeralStorageTabHelper::WillCloseTabs(
+    const std::vector<TabAndroid*>& tabs,
+    bool is_all_tabs,
+    bool allow_undo) {
+  if (!std::ranges::any_of(tabs, [this](TabAndroid* tab) {
+        return tab && tab->web_contents() == web_contents();
+      })) {
     return;
   }
   // Reset TLDEphemeralLifetime when a tab closes, since on Android

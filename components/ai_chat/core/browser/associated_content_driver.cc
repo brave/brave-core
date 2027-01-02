@@ -16,15 +16,16 @@
 #include "base/functional/bind.h"
 #include "base/location.h"
 #include "base/logging.h"
+#include "base/memory/ptr_util.h"
 #include "base/memory/weak_ptr.h"
 #include "base/one_shot_event.h"
 #include "base/strings/strcat.h"
-#include "brave/brave_domains/service_domains.h"
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
 #include "brave/components/ai_chat/core/browser/brave_search_responses.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/api_request_helper/api_request_helper.h"
+#include "brave/components/brave_domains/service_domains.h"
 #include "net/base/url_util.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -97,6 +98,8 @@ void AssociatedContentDriver::OnExistingGeneratePageContentComplete(
     GetPageContentCallback callback,
     int64_t navigation_id) {
   if (navigation_id != content_id()) {
+    // Stale page. Answer anyway; callers wait forever on a dropped callback.
+    std::move(callback).Run(PageContent());
     return;
   }
   std::move(callback).Run(cached_page_content());
@@ -112,6 +115,8 @@ void AssociatedContentDriver::OnGeneratePageContentComplete(
            << ", invalidation_token=" << invalidation_token
            << "): " << contents_text;
   if (navigation_id != content_id()) {
+    // Stale page, so don't cache it, but still release whoever is waiting.
+    SignalPageTextFetchComplete();
     return;
   }
 
@@ -122,15 +127,25 @@ void AssociatedContentDriver::OnGeneratePageContentComplete(
     // Cache page content on instance so we don't always have to re-fetch
     // if the content fetcher knows the content won't have changed and the fetch
     // operation is expensive (e.g. network).
-    set_cached_page_content(PageContent(std::move(contents_text), is_video));
+    set_cached_page_content(PageContent(
+        std::move(contents_text), is_video ? mojom::ContentType::VideoTranscript
+                                           : mojom::ContentType::PageContent));
 
     if (cached_page_content().content.empty()) {
       DVLOG(1) << __func__ << ": No data";
     }
   }
 
-  on_page_text_fetch_complete_->Signal();
-  on_page_text_fetch_complete_ = nullptr;
+  SignalPageTextFetchComplete();
+}
+
+void AssociatedContentDriver::SignalPageTextFetchComplete() {
+  if (!on_page_text_fetch_complete_) {
+    return;
+  }
+  // release() nulls the member before Signal(): OneShotEvent CHECKs that
+  // Signal() is called at most once.
+  base::WrapUnique(on_page_text_fetch_complete_.release())->Signal();
 }
 
 void AssociatedContentDriver::GetStagedEntriesFromContent(

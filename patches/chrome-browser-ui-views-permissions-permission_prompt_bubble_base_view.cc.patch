@@ -1,12 +1,50 @@
 diff --git a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
-index c7cd8732718fdae93bf4ce9eeca833f88994c0cd..e8960fd98ce879c15ba2c404f6086031770bb69e 100644
+index ce603d5375a2a90756d126d1442a4769261e8a00..88783c89b1469e0dfa96db4c4f824259a8ae7081 100644
 --- a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 +++ b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
-@@ -182,6 +182,7 @@ void PermissionPromptBubbleBaseView::CreatePermissionButtons(
+@@ -90,6 +90,7 @@ PermissionPromptBubbleBaseView::~PermissionPromptBubbleBaseView() = default;
+ void PermissionPromptBubbleBaseView::CreatePermissionButtons(
+     const std::u16string& allow_always_text,
+     const std::u16string& block_text) {
++  [&]() -> void {
+   if (delegate_) {
+     if (std::optional<std::u16string> explanation =
+             GetSubAppsPermissionExplanation(
+@@ -181,6 +182,20 @@ void PermissionPromptBubbleBaseView::CreatePermissionButtons(
      SetButtonStyle(ui::mojom::DialogButton::kOk, ui::ButtonStyle::kTonal);
      SetButtonStyle(ui::mojom::DialogButton::kCancel, ui::ButtonStyle::kTonal);
    }
-+  BRAVE_PERMISSION_PROMPT_BUBBLE_BASE_VIEW
++  }();
++  BrowserWindowInterface* const brave_browser = GetBrowser();
++  AddAdditionalPermissionViewControlsIfNeeded(this, delegate_->Requests());
++  auto* permission_lifetime_view =
++      AddPermissionLifetimeComboboxIfNeeded(this, delegate_.get());
++  AddFootnoteViewIfNeeded(this, delegate_->Requests(), brave_browser);
++  if (permission_lifetime_view) {
++    set_fixed_width(
++        std::max(GetPreferredSize().width(),
++                 permission_lifetime_view->GetPreferredSize().width()) +
++        margins().width());
++    set_should_ignore_snapping(true);
++  }
++  AddGeolocationDescriptionIfNeeded(this, delegate_.get(), brave_browser);
  }
  
  void PermissionPromptBubbleBaseView::CreateExtraTextLabel(
+@@ -203,6 +218,7 @@ void PermissionPromptBubbleBaseView::Show() {
+ }
+ 
+ void PermissionPromptBubbleBaseView::CreateWidget() {
++  [&]() -> void {
+   CHECK(GetNativeWindow());
+ 
+   UpdateAnchorPosition();
+@@ -217,6 +233,8 @@ void PermissionPromptBubbleBaseView::CreateWidget() {
+   }
+ 
+   widget->SetZOrderSublevel(ChromeWidgetSublevel::kSublevelSecurity);
++  }();
++  z_order_manager_ = std::make_unique<PermissionPromptBubbleZOrderManager>(*this);
+ }
+ 
+ void PermissionPromptBubbleBaseView::ShowWidget() {

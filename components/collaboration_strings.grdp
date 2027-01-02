@@ -99,9 +99,6 @@
   <message name="IDS_COLLABORATION_ENTREPRISE_SYNC_DISABLED_HEADER" desc="The header of the error dialog when entreprise sync disabled.">
     Your organization limits what you can save
   </message>
-  <message name="IDS_COLLABORATION_ENTREPRISE_SYNC_DISABLED_BODY" desc="The body of the error dialog when entreprise sync disabled.">
-    When your organization limits saving to your Brave sync chain, you can’t share or join tab groups
-  </message>
   <message name="IDS_COLLABORATION_ENTREPRISE_TABS_SYNC_DISABLED_BODY" desc="The body of the error dialog when entreprise sync disabled.">
     When your organization limits saving to your Brave sync chain, you can’t share tabs or collaborate with others
   </message>
@@ -157,6 +154,12 @@
   </message>
   <message name="IDS_DATA_SHARING_RECENT_ACTIVITY_MEMBER_CHANGED_THIS_TAB" desc="A description of the user changing the current tab for the recent activity dialog. Only for Desktop.">
     <ph name="MEMBER_FIRST_NAME">$1<ex>Ali</ex></ph> changed this tab
+  </message>
+  <message name="IDS_TAB_AX_DATA_SHARING_RECENT_ACTIVITY_MEMBER_ADDED_THIS_TAB" desc="A description of the user adding the current tab including the title for accessibility. Only for Desktop." is_accessibility_with_no_ui="true">
+    <ph name="MEMBER_FIRST_NAME">$1<ex>Ali</ex></ph> added this tab, <ph name="TAB_TITLE">$2<ex>Brave</ex></ph>
+  </message>
+  <message name="IDS_TAB_AX_DATA_SHARING_RECENT_ACTIVITY_MEMBER_CHANGED_THIS_TAB" desc="A description of the user changing the current tab including the title for accessibility. Only for Desktop." is_accessibility_with_no_ui="true">
+    <ph name="MEMBER_FIRST_NAME">$1<ex>Ali</ex></ph> changed this tab, <ph name="TAB_TITLE">$2<ex>Brave</ex></ph>
   </message>
   <message name="IDS_DATA_SHARING_RECENT_ACTIVITY_TAB_REMOVED" desc="Text on a recent activity bottom sheet row that says user removed a tab.">
     <ph name="USER_DISPLAY_NAME">$1<ex>User 1</ex></ph> removed a tab

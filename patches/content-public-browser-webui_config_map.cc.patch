@@ -1,0 +1,14 @@
+diff --git a/content/public/browser/webui_config_map.cc b/content/public/browser/webui_config_map.cc
+index ac1fc639527c752ce67986836d89418d720a002e..84793e11a0b5394d6ace07ba0dfc2c194147fd19 100644
+--- a/content/public/browser/webui_config_map.cc
++++ b/content/public/browser/webui_config_map.cc
+@@ -139,6 +139,9 @@ WebUIConfig* WebUIConfigMap::GetRegisteredConfig(const GURL& url) const {
+   }
+ 
+   auto origin_and_config = configs_map_.find(url::Origin::Create(url));
++  if (origin_and_config == configs_map_.end()) {
++    origin_and_config = FindConfigForSubdomain(configs_map_, url);
++  }
+   if (origin_and_config == configs_map_.end()) {
+     return nullptr;
+   }

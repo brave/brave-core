@@ -243,7 +243,7 @@ class JsonRpcService : public mojom::JsonRpcService {
   void AddChain(mojom::NetworkInfoPtr chain,
                 AddChainCallback callback) override;
   std::string AddEthereumChainForOrigin(mojom::NetworkInfoPtr chain,
-                                        const url::Origin& origin);
+                                        const url::Origin& dapp_origin);
   void AddEthereumChainRequestCompleted(const std::string& chain_id,
                                         bool approved) override;
   void RemoveChain(const std::string& chain_id,
@@ -267,12 +267,6 @@ class JsonRpcService : public mojom::JsonRpcService {
   void NotifySwitchChainRequestProcessed(const std::string& request_id,
                                          bool approved) override;
   void GetAllNetworks(GetAllNetworksCallback callback) override;
-  void GetCustomNetworks(mojom::CoinType coin,
-                         GetCustomNetworksCallback callback) override;
-  void GetKnownNetworks(mojom::CoinType coin,
-                        GetKnownNetworksCallback callback) override;
-  void GetHiddenNetworks(mojom::CoinType coin,
-                         GetHiddenNetworksCallback callback) override;
   void AddHiddenNetwork(mojom::CoinType coin,
                         const std::string& chain_id,
                         AddHiddenNetworkCallback callback) override;
@@ -418,9 +412,13 @@ class JsonRpcService : public mojom::JsonRpcService {
   // return false when there is an error before processing request
   bool AddSwitchEthereumChainRequest(
       const std::string& chain_id,
-      const url::Origin& origin,
+      const url::Origin& dapp_origin,
       mojom::EthereumProvider::RequestCallback callback,
       base::Value id);
+
+  bool HasPendingRpcRequestsForTesting() const {
+    return api_request_helper_->HasPendingRequestsForTesting();  // IN-TEST
+  }
 
   void SetAPIRequestHelperForTesting(
       scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory);

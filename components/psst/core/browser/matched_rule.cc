@@ -17,11 +17,13 @@ namespace psst {
 MatchedRule::MatchedRule(const std::string& name,
                          const std::string& user_script,
                          const std::string& policy_script,
-                         int version)
+                         int version,
+                         const PsstRule& rule)
     : name_(name),
       user_script_(user_script),
       policy_script_(policy_script),
-      version_(version) {}
+      version_(version),
+      rule_(rule) {}
 
 MatchedRule::~MatchedRule() = default;
 
@@ -40,8 +42,9 @@ std::unique_ptr<MatchedRule> MatchedRule::Create(
     return nullptr;
   }
 
-  return base::WrapUnique<MatchedRule>(new MatchedRule(
-      rule.name(), user_script.value(), policy_script.value(), rule.version()));
+  return base::WrapUnique<MatchedRule>(
+      new MatchedRule(rule.name(), user_script.value(), policy_script.value(),
+                      rule.version(), rule));
 }
 
 }  // namespace psst

@@ -3,10 +3,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../common/strings'
+
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { initLocale } from 'brave-ui'
+import StyledComponentsProvider from '$web-common/StyledComponentsProvider'
 import { loadTimeData } from '../../common/loadTimeData'
 
 // css
@@ -19,7 +22,7 @@ import walletDarkTheme from '../theme/wallet-dark'
 import walletLightTheme from '../theme/wallet-light'
 
 // leo icons setup
-import { setIconBasePath } from '@brave/leo/react/icon'
+import { setIconBasePath } from '@brave/nala/react/icon'
 
 // constants
 import {
@@ -50,17 +53,16 @@ import {
   searchCoinMarkets,
   sortCoinMarkets,
 } from '../utils/coin-market-utils'
-import { getAssetSymbol } from '../utils/meld_utils'
 
 // Options
 import { AssetFilterOptions } from '../options/market-data-filter-options'
 import { marketGridHeaders } from '../options/market-data-headers'
 
 // components
-import { TopRow } from '../components/desktop/views/market/style'
+import { TopRow } from '../page/screens/market/market.style'
 import {
   AssetsFilterDropdown, //
-} from '../components/desktop/assets-filter-dropdown/index'
+} from './components/assets_filter_dropdown/assets_filter_dropdown'
 import { SearchBar } from '../components/shared/search-bar/index'
 import { MarketGrid } from '../components/shared/market-grid/market-grid'
 setIconBasePath('chrome-untrusted://resources/brave-icons')
@@ -117,8 +119,7 @@ const App = () => {
       return (
         buyableAssets?.some(
           (asset) =>
-            getAssetSymbol(asset).toLowerCase()
-            === coinMarket.symbol.toLowerCase(),
+            asset.symbol.toLowerCase() === coinMarket.symbol.toLowerCase(),
         ) ?? false
       )
     },
@@ -275,7 +276,11 @@ const App = () => {
 function initialize() {
   initLocale(loadTimeData.data_)
   const root = createRoot(document.getElementById('mountPoint')!)
-  root.render(<App />)
+  root.render(
+    <StyledComponentsProvider>
+      <App />
+    </StyledComponentsProvider>,
+  )
 }
 
 document.addEventListener('DOMContentLoaded', initialize)

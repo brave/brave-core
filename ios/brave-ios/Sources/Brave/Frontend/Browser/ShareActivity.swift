@@ -43,12 +43,9 @@ extension UIViewController {
     var activities = [UIActivity]()
 
     // Copy Clean URL Activity
-    if !url.isLocal, !InternalURL.isValid(url: url), !url.isInternalURL(for: .readermode) {
+    if let tab, !url.isLocal, !InternalURL.isValid(url: url), !url.isInternalURL(for: .readermode) {
       let cleanedURL =
-        URLSanitizerServiceFactory.get(
-          privateMode: tab?.isPrivate ?? true
-        )?.sanitize(url: url) ?? url
-
+        URLSanitizerServiceFactory.get(profile: tab.profile)?.sanitize(url: url) ?? url
       activities.append(
         BasicMenuActivity(
           activityType: .copyCleanLink,
@@ -133,9 +130,9 @@ extension UIViewController {
             if let translateHelper = tab.legacyTranslateHelper {
               translateHelper.presentUI(on: self)
 
-              if tab.translationState == .active {
+              if translateHelper.translationState == .active {
                 translateHelper.revertTranslation()
-              } else if tab.translationState != .active {
+              } else if translateHelper.translationState != .active {
                 translateHelper.startTranslation(canShowToast: true)
               }
             }
@@ -234,7 +231,9 @@ extension UIViewController {
       }
 
       // Create PDF Activity
-      if let tab, tab.temporaryDocument == nil, tab.lastCommittedURL?.isWebPage() == true {
+      if let tab, !ShareableDocument.isShareable(tab),
+        tab.lastCommittedURL?.isWebPage() == true
+      {
         activities.append(
           BasicMenuActivity(
             activityType: .createPDF,
@@ -242,7 +241,7 @@ extension UIViewController {
               guard let self else { return }
               Task { @MainActor in
                 do {
-                  guard let pdfData = try await tab.createFullPagePDF() else {
+                  guard let pdfData = try await tab.createPDF(rect: .null) else {
                     return
                   }
                   // Create a valid filename
@@ -320,7 +319,8 @@ extension UIViewController {
     }
 
     // Add Search Engine Activity
-    if let onAddSearchEngine = callbacks.onAddSearchEngine,
+    if !FeatureList.kUseChromiumSearchEngines.enabled,
+      let onAddSearchEngine = callbacks.onAddSearchEngine,
       tab?.pageMetadataHelper?.metadata?.search != nil,
       tab?.visibleURL?.isSecureWebPage() == true
     {

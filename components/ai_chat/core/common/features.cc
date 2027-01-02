@@ -7,11 +7,15 @@
 
 #include <string>
 
+#include "base/check.h"
 #include "base/feature_list.h"
 #include "base/metrics/field_trial_params.h"
+#include "base/time/time.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/ai_chat/core/common/constants.h"
+#include "brave/components/ai_chat/core/common/pref_names.h"
 #include "build/build_config.h"
+#include "components/prefs/pref_service.h"
 
 namespace ai_chat::features {
 
@@ -21,7 +25,7 @@ const base::FeatureParam<std::string> kAIModelsDefaultKey{
 const base::FeatureParam<std::string> kAIModelsPremiumDefaultKey{
     &kAIChat, "default_premium_model", kChatAutomaticModelKey};
 const base::FeatureParam<std::string> kAIModelsVisionDefaultKey{
-    &kAIChat, "default_vision_model", kClaudeHaikuModelKey};
+    &kAIChat, "default_vision_model", kChatAutomaticModelKey};
 const base::FeatureParam<std::string> kAIModelsPremiumVisionDefaultKey{
     &kAIChat, "default_vision_model", kClaudeSonnetModelKey};
 const base::FeatureParam<bool> kFreemiumAvailable(&kAIChat,
@@ -49,8 +53,14 @@ const base::FeatureParam<bool> kAutomaticModelSupportsTools{
 const base::FeatureParam<bool> kShouldIndentPageContentBlocks{
     &kAIChat, "should_indent_page_content_blocks", true};
 
+const base::FeatureParam<size_t> kMaxConnectionIssueRetries{
+    &kAIChat, "max_connection_issue_retries", 1};
+
 // Enable remote model fetching from server endpoint
 BASE_FEATURE(kAIChatRemoteModelsConfig, base::FEATURE_DISABLED_BY_DEFAULT);
+
+const base::FeatureParam<base::TimeDelta> kRemoteModelsCacheTTL{
+    &kAIChatRemoteModelsConfig, "cache_ttl", base::Days(1)};
 
 bool IsAIChatEnabled() {
   return base::FeatureList::IsEnabled(features::kAIChat);
@@ -68,7 +78,14 @@ bool IsAIChatFirstEnabled() {
   return base::FeatureList::IsEnabled(features::kAIChatFirst);
 }
 
-BASE_FEATURE(kAIChatUserChoiceTool, base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kAIChatUserChoiceTool, base::FEATURE_ENABLED_BY_DEFAULT);
+
+// Enables experimental "workspace" local coding-agent tools that let Leo view,
+// search, and edit files within a user-selected local folder.
+// See https://github.com/brave/brave-browser/issues/57388.
+BASE_FEATURE(kAIChatWorkspaceTools, base::FEATURE_DISABLED_BY_DEFAULT);
+const base::FeatureParam<bool> kWorkspaceNativeDirectories{
+    &kAIChatWorkspaceTools, "workspace_native_directories", false};
 
 BASE_FEATURE(kAIChatAgentProfile, base::FEATURE_DISABLED_BY_DEFAULT);
 
@@ -79,6 +96,11 @@ bool IsAIChatAgentProfileEnabled() {
   return false;
 #endif
 }
+
+// Allows conversations in the user's main profiles - every profile other than
+// the dedicated agent profile - to offer the content agent tools to the user.
+BASE_FEATURE(kAIChatContentAgentMainProfiles,
+             base::FEATURE_DISABLED_BY_DEFAULT);
 
 BASE_FEATURE(kAIChatDetailedPageContentExtraction,
              base::FEATURE_DISABLED_BY_DEFAULT);
@@ -95,6 +117,8 @@ bool IsAIChatGlobalSidePanelEverywhereEnabled() {
   return base::FeatureList::IsEnabled(
       features::kAIChatGlobalSidePanelEverywhere);
 }
+
+BASE_FEATURE(kAIChatMoveFullPageToSidePanel, base::FEATURE_ENABLED_BY_DEFAULT);
 
 BASE_FEATURE(kCustomSiteDistillerScripts, base::FEATURE_ENABLED_BY_DEFAULT);
 
@@ -150,12 +174,6 @@ BASE_FEATURE(kNEARModels,
              "AIChatNEARModels",
              base::FEATURE_DISABLED_BY_DEFAULT);
 
-const base::FeatureParam<bool> kNEARModelsEncryption{&kNEARModels, "encryption",
-                                                     false};
-
-const base::FeatureParam<bool> kNEARModelsEncryptionSearch{
-    &kNEARModels, "encryption_search", false};
-
 bool IsNEARModelsEnabled() {
   return base::FeatureList::IsEnabled(features::kNEARModels);
 }
@@ -187,23 +205,37 @@ bool IsCodeExecutionToolEnabled() {
   return base::FeatureList::IsEnabled(features::kCodeExecutionTool);
 }
 
-#if BUILDFLAG(IS_IOS)
-BASE_FEATURE(kAIChatWebUIEnabled, base::FEATURE_ENABLED_BY_DEFAULT);
-
-bool IsAIChatWebUIEnabled() {
-  return base::FeatureList::IsEnabled(kAIChatWebUIEnabled);
-}
-#endif
-
 BASE_FEATURE(kShowAIChatInputOnNewTabPage, base::FEATURE_DISABLED_BY_DEFAULT);
 
-bool IsShowAIChatInputOnNewTabPageEnabled() {
-  return base::FeatureList::IsEnabled(features::kShowAIChatInputOnNewTabPage);
+const base::FeatureParam<bool> kShowAIChatInputOnNewTabPageDayZero{
+    &kShowAIChatInputOnNewTabPage, "day_zero", false};
+
+bool IsShowAIChatInputOnNewTabPageEnabled(PrefService* local_state,
+                                          bool is_first_run) {
+  CHECK(local_state);
+  if (local_state->GetString(ai_chat::prefs::kNtpInputSourceSuffix).empty()) {
+    local_state->SetString(ai_chat::prefs::kNtpInputSourceSuffix,
+                           is_first_run ? "c" : "b");
+  }
+  // If feature was enabled via day zero experiment at install time, leave
+  // the feature enabled forever.
+  if (local_state->GetBoolean(ai_chat::prefs::kNtpInputDayZeroEnabled)) {
+    return true;
+  }
+  if (!base::FeatureList::IsEnabled(features::kShowAIChatInputOnNewTabPage)) {
+    return false;
+  }
+  if (kShowAIChatInputOnNewTabPageDayZero.Get()) {
+    if (!is_first_run) {
+      // Existing users are not included in the day zero study.
+      return false;
+    }
+    local_state->SetBoolean(ai_chat::prefs::kNtpInputDayZeroEnabled, true);
+  }
+  return true;
 }
 
-BASE_FEATURE(kAIChatDeepResearch,
-             "AIChatDeepResearch",
-             base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kAIChatDeepResearch, base::FEATURE_DISABLED_BY_DEFAULT);
 
 bool IsAIChatDeepResearchEnabled() {
   return base::FeatureList::IsEnabled(features::kAIChatDeepResearch);
@@ -215,6 +247,24 @@ bool IsBraveSyncAIChatEnabled() {
   return base::FeatureList::IsEnabled(features::kBraveSyncAIChat);
 }
 
-BASE_FEATURE(kAIChatConversationShare, base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kAIChatThreads, base::FEATURE_DISABLED_BY_DEFAULT);
+
+const base::FeatureParam<size_t> kMaxThreadsPerOriginEntry{
+    &kAIChatThreads, "max_threads_per_origin_entry", 1};
+
+BASE_FEATURE(kAIChatConversationShare, base::FEATURE_ENABLED_BY_DEFAULT);
+
+const base::FeatureParam<std::string> kAIChatConversationShareBaseUrl{
+    &kAIChatConversationShare, "viewer_base_url",
+    "https://leo-ai.brave.app/shared/"};
+
+const base::FeatureParam<int> kAIChatConversationShareExpiryDays{
+    &kAIChatConversationShare, "expiry_days", 7};
+
+BASE_FEATURE(kAIChatExportJSON, base::FEATURE_DISABLED_BY_DEFAULT);
+
+BASE_FEATURE(kAIChatMathRendering, base::FEATURE_ENABLED_BY_DEFAULT);
+
+BASE_FEATURE(kAIChatCompletionNotifications, base::FEATURE_ENABLED_BY_DEFAULT);
 
 }  // namespace ai_chat::features

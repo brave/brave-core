@@ -12,6 +12,7 @@
 #include "base/feature_list.h"
 #include "brave/browser/containers/containers_service_factory.h"
 #include "brave/browser/ui/browser_commands.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_split_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -40,17 +41,21 @@ BraveTabMenuModel::BraveTabMenuModel(
     ui::SimpleMenuModel::Delegate* delegate,
     TabMenuModelDelegate* tab_menu_model_delegate,
     TabStripModel* tab_strip_model,
-    int index)
-    : TabMenuModel(delegate, tab_menu_model_delegate, tab_strip_model, index) {
-  auto* tab = tab_strip_model->GetTabAtIndex(index);
+    tabs::TabHandle context_tab)
+    : TabMenuModel(delegate,
+                   tab_menu_model_delegate,
+                   tab_strip_model,
+                   context_tab) {
+  auto* tab = context_tab.Get();
   CHECK(tab);
+  const int index = tab_strip_model->GetIndexOfTab(tab);
   auto* browser_window = tab->GetBrowserWindowInterface();
   CHECK(browser_window);
 
   restore_service_ =
       TabRestoreServiceFactory::GetForProfile(browser_window->GetProfile());
 
-  vertical_tab_controller_ = VerticalTabController::FromBrowser(browser_window);
+  vertical_tab_controller_ = VerticalTabController::From(browser_window);
 
   auto* model = static_cast<BraveTabStripModel*>(tab_strip_model);
   auto indices = model->GetTabIndicesForCommandAt(index);
@@ -118,9 +123,7 @@ void BraveTabMenuModel::Build(BrowserWindowInterface* browser_window,
   AddItemWithStringId(TabStripModel::CommandBookmarkAllTabs,
                       IDS_TAB_CXMENU_BOOKMARK_ALL_TABS);
 
-  // TODO(https://github.com/brave/brave-browser/issues/54241): Update
-  // brave::CanBringAllTabs() to accept BrowserWindowInterface*.
-  if (brave::CanBringAllTabs(browser_window->GetBrowserForMigrationOnly())) {
+  if (brave::CanBringAllTabs(browser_window)) {
     AddItemWithStringId(TabStripModel::CommandBringAllTabsToThisWindow,
                         IDS_TAB_CXMENU_BRING_ALL_TABS_TO_THIS_WINDOW);
   }
@@ -128,6 +131,20 @@ void BraveTabMenuModel::Build(BrowserWindowInterface* browser_window,
   AddSeparator(ui::NORMAL_SEPARATOR);
 
   if (vertical_tab_controller_->SupportsBraveVerticalTabs()) {
+    // Upstream unconditionally adds its own "Show/Switch to Vertical Tab" item
+    // (TabStripModel::CommandToggleVertical) to the menu built by the base
+    // class constructor above. Remove it here (and the separator before it) so
+    // it doesn't duplicate the CommandShowVerticalTabs item we add below.
+    if (auto toggle_vertical_index =
+            GetIndexOfCommandId(TabStripModel::CommandToggleVertical)) {
+      size_t index = *toggle_vertical_index;
+      RemoveItemAt(index);
+      if (index > 0 &&
+          GetTypeAt(index - 1) == ui::MenuModel::TYPE_SEPARATOR) {
+        RemoveItemAt(index - 1);
+      }
+    }
+
     AddCheckItemWithStringId(TabStripModel::CommandShowVerticalTabs,
                              IDS_TAB_CXMENU_SHOW_VERTICAL_TABS);
   }
@@ -168,6 +185,21 @@ void BraveTabMenuModel::BuildSplitTabEntry(TabStripModel* tab_strip_model,
     return;
   }
 
+  // The web panel's tab is a plain pinned tab, so upstream offers to split it
+  // like any other. It must never join a split. Drop the entry both when the
+  // panel is the clicked tab and when it's the active tab, because
+  // CommandAddToSplit pairs the clicked tab with the active one.
+  // CommandArrangeSplit is exempt: it only rearranges an existing split and
+  // never adds a tab, so it has to keep working on a real split tab while the
+  // panel is open beside it.
+  auto* tab = tab_strip_model->GetTabAtIndex(selected_index);
+  if (*split_cmd != TabStripModel::CommandArrangeSplit &&
+      (sidebar::IsWebPanelTab(tab) ||
+       sidebar::IsWebPanelTabActive(tab->GetBrowserWindowInterface()))) {
+    RemoveItemAt(split_index);
+    return;
+  }
+
   // Capture item properties before removal so we can re-insert at the target.
   const auto label = GetLabelAt(split_index);
   const auto icon = GetIconAt(split_index);
@@ -190,7 +222,7 @@ void BraveTabMenuModel::BuildSplitTabEntry(TabStripModel* tab_strip_model,
   if (*split_cmd == TabStripModel::CommandArrangeSplit) {
     arrange_split_view_submenu_ = std::make_unique<BraveSplitTabMenuModel>(
         tab_strip_model, SplitTabMenuModel::MenuSource::kTabContextMenu,
-        selected_index);
+        tab->GetHandle());
     InsertSubMenuWithStringIdAt(
         insert_index, TabStripModel::CommandArrangeSplit,
         IDS_TAB_CXMENU_ARRANGE_SPLIT, arrange_split_view_submenu_.get());

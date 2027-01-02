@@ -25,19 +25,18 @@ import org.jni_zero.NativeMethods;
 
 import org.chromium.base.Log;
 import org.chromium.brave_wallet.mojom.AccountInfo;
-import org.chromium.brave_wallet.mojom.BraveWalletService;
 import org.chromium.brave_wallet.mojom.CoinType;
 import org.chromium.brave_wallet.mojom.KeyringService;
+import org.chromium.brave_wallet.mojom.OriginInfo;
 import org.chromium.brave_wallet.mojom.PermissionLifetimeOption;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.app.domain.WalletModel;
 import org.chromium.chrome.browser.app.helpers.ImageLoader;
 import org.chromium.chrome.browser.crypto_wallet.BraveWalletServiceFactory;
-import org.chromium.chrome.browser.crypto_wallet.fragments.dapps.ConnectAccountFragment;
-import org.chromium.chrome.browser.crypto_wallet.permission.BravePermissionAccountsListAdapter.Mode;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletConstants;
+import org.chromium.chrome.browser.custom_layout.DelayedButton;
 import org.chromium.components.browser_ui.modaldialog.ModalDialogView;
 import org.chromium.mojo.bindings.ConnectionErrorHandler;
 import org.chromium.mojo.system.MojoException;
@@ -65,13 +64,17 @@ public class BraveDappPermissionPromptDialog
     private long mNativeDialogController;
     private PropertyModel mPropertyModel;
     private final String mFavIconURL;
+
+    // The origin that requested the permission and receives the grant. It differs from the tab's
+    // origin when the request comes from an iframe.
+    private final OriginInfo mRequestingOrigin;
+
     private MaterialCardView mCvFavContainer;
     private ImageView mFavIconImage;
     private RecyclerView mRecyclerView;
-    private BravePermissionAccountsListAdapter mAccountsListAdapter;
+    private BravePermissionAccountSelectionAdapter mAccountsListAdapter;
     private KeyringService mKeyringService;
     private boolean mMojoServicesClosed;
-    private BraveWalletService mBraveWalletService;
     private View mPermissionDialogPositiveButton;
     private WalletModel mWalletModel;
 
@@ -80,18 +83,30 @@ public class BraveDappPermissionPromptDialog
             long nativeDialogController,
             @NonNull WindowAndroid windowAndroid,
             String favIconURL,
-            @CoinType.EnumType int coinType) {
+            @CoinType.EnumType int coinType,
+            String originSpec,
+            String eTldPlusOne) {
         return new BraveDappPermissionPromptDialog(
-                nativeDialogController, windowAndroid, favIconURL, coinType);
+                nativeDialogController,
+                windowAndroid,
+                favIconURL,
+                coinType,
+                originSpec,
+                eTldPlusOne);
     }
 
     public BraveDappPermissionPromptDialog(
             long nativeDialogController,
             @NonNull WindowAndroid windowAndroid,
             String favIconURL,
-            @CoinType.EnumType int coinType) {
+            @CoinType.EnumType int coinType,
+            String originSpec,
+            String eTldPlusOne) {
         mNativeDialogController = nativeDialogController;
         mFavIconURL = favIconURL;
+        mRequestingOrigin = new OriginInfo();
+        mRequestingOrigin.originSpec = originSpec;
+        mRequestingOrigin.eTldPlusOne = eTldPlusOne;
         mContext = windowAndroid.getActivity().get();
         mWindow = windowAndroid.getWindow();
         mModalDialogManager = windowAndroid.getModalDialogManager();
@@ -122,17 +137,16 @@ public class BraveDappPermissionPromptDialog
         setFavIcon();
         mRecyclerView = customView.findViewById(R.id.accounts_list);
 
-        initBraveWalletService();
         TextView domain = customView.findViewById(R.id.domain);
-        mBraveWalletService.getActiveOrigin(
-                originInfo -> {
-                    domain.setText(Utils.geteTldSpanned(originInfo));
-                });
+        domain.setText(Utils.geteTldSpanned(mRequestingOrigin));
 
         mPropertyModel =
                 new PropertyModel.Builder(ModalDialogProperties.ALL_KEYS)
                         .with(ModalDialogProperties.CONTROLLER, this)
                         .with(ModalDialogProperties.CUSTOM_VIEW, customView)
+                        .with(
+                                ModalDialogProperties.CONTENT_DESCRIPTION,
+                                mContext.getString(R.string.permissions_connect_brave_wallet_title))
                         .with(
                                 ModalDialogProperties.POSITIVE_BUTTON_TEXT,
                                 mContext.getString(
@@ -143,6 +157,9 @@ public class BraveDappPermissionPromptDialog
                                 mContext.getString(
                                         R.string.permissions_connect_brave_wallet_back_button_text))
                         .with(ModalDialogProperties.FILTER_TOUCH_FOR_SECURITY, true)
+                        .with(
+                                ModalDialogProperties.BUTTON_TAP_PROTECTION_PERIOD_MS,
+                                DelayedButton.DELAY_MS)
                         .build();
         mModalDialogManager.showDialog(mPropertyModel, ModalDialogType.TAB);
         initKeyringService();
@@ -184,32 +201,15 @@ public class BraveDappPermissionPromptDialog
         return (ViewGroup) viewParent;
     }
 
-    private void initBraveWalletService() {
-        if (mBraveWalletService != null) {
-            return;
-        }
-        mBraveWalletService = BraveWalletServiceFactory.getInstance().getBraveWalletService(this);
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
     private void initAccounts() {
         assert mKeyringService != null;
         assert mWalletModel != null;
-        // Solana accounts support only single account selection,
-        // while Ethereum account offer multiple selection mode.
-        final Mode mode =
-                mCoinType == CoinType.SOL
-                        ? Mode.SINGLE_ACCOUNT_SELECTION
-                        : Mode.MULTIPLE_ACCOUNT_SELECTION;
         mAccountsListAdapter =
-                new BravePermissionAccountsListAdapter(
+                new BravePermissionAccountSelectionAdapter(
                         new AccountInfo[0],
-                        mode,
-                        null,
-                        (account, checked) -> {
+                        account -> {
                             if (mPermissionDialogPositiveButton != null) {
-                                mPermissionDialogPositiveButton.setEnabled(
-                                        getSelectedAccounts().length > 0);
+                                mPermissionDialogPositiveButton.setEnabled(true);
                             }
                         });
         mRecyclerView.setAdapter(mAccountsListAdapter);
@@ -222,22 +222,6 @@ public class BraveDappPermissionPromptDialog
                         selectedAccountAllAccounts -> {
                             List<AccountInfo> accounts = selectedAccountAllAccounts.second;
                             mAccountsListAdapter.setAccounts(accounts.toArray(new AccountInfo[0]));
-                            mAccountsListAdapter.notifyDataSetChanged();
-
-                            // We are on the flow from ConnectAccountFragment.connectAccount
-                            ConnectAccountFragment.ConnectAccountPendingData capd =
-                                    ConnectAccountFragment.getAndResetConnectAccountPendingData();
-                            if (capd != null) {
-                                final String[] selectedAccounts = {capd.accountAddress};
-                                BraveDappPermissionPromptDialogJni.get()
-                                        .onPrimaryButtonClicked(
-                                                mNativeDialogController,
-                                                selectedAccounts,
-                                                capd.permissionLifetimeOption);
-                                mModalDialogManager.dismissDialog(
-                                        mPropertyModel,
-                                        DialogDismissalCause.POSITIVE_BUTTON_CLICKED);
-                            }
                         });
     }
 
@@ -256,24 +240,19 @@ public class BraveDappPermissionPromptDialog
                 });
     }
 
-    public String[] getSelectedAccounts() {
-        assert mAccountsListAdapter != null;
-        AccountInfo[] accountInfo = mAccountsListAdapter.getCheckedAccounts();
-        String[] accounts = new String[accountInfo.length];
-        for (int i = 0; i < accountInfo.length; i++) {
-            accounts[i] = accountInfo[i].address;
-        }
-
-        return accounts;
-    }
-
     @Override
     public void onClick(PropertyModel model, @ButtonType int buttonType) {
         if (buttonType == ButtonType.POSITIVE) {
+            assert mAccountsListAdapter != null;
+            final AccountInfo account = mAccountsListAdapter.getCheckedAccount();
+            if (account == null) {
+                // The connect button is disabled until an account is selected.
+                return;
+            }
             BraveDappPermissionPromptDialogJni.get()
                     .onPrimaryButtonClicked(
                             mNativeDialogController,
-                            getSelectedAccounts(),
+                            account.accountId.uniqueKey,
                             getPermissionLifetimeOption());
             mModalDialogManager.dismissDialog(
                     mPropertyModel, DialogDismissalCause.POSITIVE_BUTTON_CLICKED);
@@ -303,10 +282,6 @@ public class BraveDappPermissionPromptDialog
             mKeyringService.close();
             mKeyringService = null;
         }
-        if (mBraveWalletService != null) {
-            mBraveWalletService.close();
-            mBraveWalletService = null;
-        }
     }
 
     @Override
@@ -331,7 +306,7 @@ public class BraveDappPermissionPromptDialog
     interface Natives {
         void onPrimaryButtonClicked(
                 long nativeBraveDappPermissionPromptDialogController,
-                String[] accounts,
+                String accountUniqueKey,
                 int permissionLifetimeOption);
 
         void onNegativeButtonClicked(long nativeBraveDappPermissionPromptDialogController);

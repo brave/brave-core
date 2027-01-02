@@ -3,12 +3,8 @@
 
 <settings-section
   id="getStarted"
-  page-title="$i18n{braveGetStartedTitle}">
-  <template is="dom-if" if="[[isBraveAccountEnabled_]]">
-    <settings-brave-account-row></settings-brave-account-row>
-  </template>
+  page-title="$i18n{braveCustomizeBraveTitle}">
   <settings-people-page
-    prefs="{{prefs}}"
     page-visibility="[[pageVisibility]]">
   </settings-people-page>
   <div route-path="default">
@@ -18,7 +14,7 @@
     </if>
     <div class="settings-box">$i18n{onStartup}</div>
     <div class="settings-box continuation">
-      <settings-on-startup-page prefs="{{prefs}}">
+      <settings-on-startup-page class="flex no-min-width">
       </settings-on-startup-page>
     </div>
   </div>

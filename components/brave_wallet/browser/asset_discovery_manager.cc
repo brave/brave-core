@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-#include "base/no_destructor.h"
+#include "base/check_is_test.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
@@ -108,14 +108,29 @@ AssetDiscoveryManager::GetFungibleSupportedChains() {
   supported_chains.push_back(
       mojom::ChainId::New(mojom::CoinType::SOL, mojom::kSolanaMainnet));
 
+  if (IsPolkadotEnabled()) {
+    for (std::string chain_id :
+         {mojom::kPolkadotMainnetAssetHub, mojom::kPolkadotTestnetAssetHub,
+          mojom::kPolkadotPaseoAssetHub}) {
+      supported_chains.push_back(
+          mojom::ChainId::New(mojom::CoinType::DOT, std::move(chain_id)));
+    }
+  }
+
   return supported_chains;
 }
 
 std::vector<mojom::ChainIdPtr>
 AssetDiscoveryManager::GetNonFungibleSupportedChains() {
   // Use fungible chains as a base.
-  std::vector<mojom::ChainIdPtr> non_fungible_supported_chains =
-      CloneVector(GetFungibleSupportedChains());
+  std::vector<mojom::ChainIdPtr> non_fungible_supported_chains;
+  for (const auto& entry : kEthBalanceScannerContractAddresses) {
+    non_fungible_supported_chains.push_back(
+        mojom::ChainId::New(mojom::CoinType::ETH, std::string(entry.first)));
+  }
+
+  non_fungible_supported_chains.push_back(
+      mojom::ChainId::New(mojom::CoinType::SOL, mojom::kSolanaMainnet));
 
   // Add in all the user networks that are supported by SimpleHash
   auto custom_non_fungible_eth_chains =
@@ -165,11 +180,18 @@ void AssetDiscoveryManager::FinishTask() {
 
 void AssetDiscoveryManager::AccountsAdded(
     std::vector<mojom::AccountInfoPtr> added_accounts) {
+  if (!auto_discovery_enabled_) {
+    CHECK_IS_TEST();
+    return;
+  }
+
   std::vector<mojom::AccountIdPtr> accounts;
   for (const auto& account : added_accounts) {
     auto& account_id = account->account_id;
     if (account->account_id->coin == mojom::CoinType::ETH ||
-        account->account_id->coin == mojom::CoinType::SOL) {
+        account->account_id->coin == mojom::CoinType::SOL ||
+        (account->account_id->coin == mojom::CoinType::DOT &&
+         IsPolkadotEnabled())) {
       accounts.push_back(account_id.Clone());
     }
   }

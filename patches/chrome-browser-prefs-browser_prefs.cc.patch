@@ -1,36 +1,78 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index e2f470d579aada51bd6d2a81d89e6db7c125756d..35c8236b4bd64aff8589211f91ac54466b9c1e05 100644
+index 9a3e612b5203b112d7aa874489940a4b32c2bce7..d13b8e8c377f41bbf6616037d2e46746e18b9071 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1632,6 +1632,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
-       false);
- 
-   // This is intentionally last.
+@@ -1251,6 +1251,7 @@ inline constexpr char kLomProfileId[] = "private_metrics.lom.profile_id";
+ // Register local state used only for migration (clearing or moving to a new
+ // key).
+ void RegisterLocalStatePrefsForMigration(PrefRegistrySimple* registry) {
 +  brave::RegisterLocalStatePrefs(registry);
-   RegisterLocalStatePrefsForMigration(registry);
- }
- 
-@@ -2144,6 +2145,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+   // Deprecated 12/2025.
+   registry->RegisterIntegerPref(kPrivacyBudgetGeneration, 0);
+   registry->RegisterStringPref(kPrivacyBudgetSeenSurfaces, std::string());
+@@ -2150,6 +2151,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+ // Register prefs applicable to all profiles.
+ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+                           const std::string& locale) {
++  [&]() -> void {
+   TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
+   // User prefs. Please keep this list alphabetized.
+   AccessibilityLabelsService::RegisterProfilePrefs(registry);
+@@ -2693,6 +2695,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
  #endif  // BUILDFLAG(IS_ANDROID)
  
    registry->RegisterBooleanPref(prefs::kStaticStorageQuotaEnabled, false);
++  }();
 +  brave::RegisterProfilePrefs(registry);
  }
  
  void RegisterUserProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
-@@ -2451,6 +2453,7 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
+@@ -2733,6 +2737,7 @@ void RegisterSigninProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+ // This method should be periodically pruned of year+ old migrations.
+ // See chrome/browser/prefs/README.md for details.
+ void MigrateObsoleteLocalStatePrefs(PrefService* local_state) {
++  [&]() -> void {
+   // IMPORTANT NOTE: This code is *not* run on iOS Chrome. If a pref is migrated
+   // or cleared here, and that pref is also used in iOS Chrome, it may also need
+   // to be migrated or cleared specifically for iOS as well. This could be by
+@@ -2873,12 +2878,16 @@ void MigrateObsoleteLocalStatePrefs(PrefService* local_state) {
+   // doing the migration in feature code that's called by all platforms instead
+   // of here, or by calling migration code in the appropriate place for iOS
+   // specifically, e.g. ios/chrome/browser/shared/model/prefs/browser_prefs.mm.
++  }();
++  MigrateObsoleteBraveLocalStatePrefsAfterChromium(local_state);
+ }
+ 
+ // This method should be periodically pruned of year+ old migrations.
+ // See chrome/browser/prefs/README.md for details.
+ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
+                                  const base::FilePath& profile_path) {
++  [&]() -> void {
++  MigrateObsoleteBraveProfilePrefsBeforeChromium(profile_prefs);
+   // IMPORTANT NOTE: This code is *not* run on iOS Chrome. If a pref is migrated
+   // or cleared here, and that pref is also used in iOS Chrome, it may also need
+   // to be migrated or cleared specifically for iOS as well. This could be by
+@@ -2914,6 +2923,7 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
    profile_prefs->ClearPref(kObsoletePasswordsUseUPMLocalAndSeparateStores);
    profile_prefs->ClearPref(kObsoleteEmptyProfileStoreLoginDatabase);
    profile_prefs->ClearPref(kObsoleteUpmAutoExportCsvNeedsDeletion);
 +#if 0
-   base::DeleteFile(profile_path.Append(FILE_PATH_LITERAL("Login Data")));
-   base::DeleteFile(
-       profile_path.Append(FILE_PATH_LITERAL("Login Data For Account")));
-@@ -2458,6 +2461,7 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
-       profile_path.Append(FILE_PATH_LITERAL("Login Data-journal")));
-   base::DeleteFile(
-       profile_path.Append(FILE_PATH_LITERAL("Login Data For Account-journal")));
+   // Blocking is disallowed on the UI thread after browser startup, and a
+   // profile can be loaded after that (e.g. a second profile), so delete the
+   // obsolete files in the background.
+@@ -2933,6 +2943,7 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
+                 FILE_PATH_LITERAL("Login Data For Account-journal")));
+           },
+           profile_path));
 +#endif
  #endif  // BUILDFLAG(IS_ANDROID)
  
    // Added 09/2025.
+@@ -3355,4 +3366,7 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
+   // doing the migration in feature code that's called by all platforms instead
+   // of here, or by calling migration code in the appropriate place for iOS
+   // specifically, e.g. ios/chrome/browser/shared/model/prefs/browser_prefs.mm.
++  }();
++  MigrateObsoleteBraveProfilePrefsAfterChromium(profile_prefs,
++                                                 profile_path);
+ }

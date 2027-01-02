@@ -3,34 +3,45 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include "brave/components/brave_wallet/renderer/js_ethereum_provider.h"
+
 #include <memory>
 #include <optional>
+#include <string_view>
 
 #include "base/functional/callback_helpers.h"
+#include "base/memory/weak_ptr.h"
 #include "base/path_service.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
+#include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/browser/wallet_data_files_installer.h"
 #include "brave/components/brave_wallet/common/brave_wallet_types.h"
+#include "brave/components/brave_wallet/renderer/v8_helper.h"
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/renderer/render_frame.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/render_view_test.h"
+#include "extensions/buildflags/buildflags.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/web/web_frame.h"
+#include "third_party/blink/public/web/web_local_frame.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_EXTENSIONS)
@@ -67,6 +78,38 @@ std::string NonWriteableScriptProperty(const std::string& property) {
          !(window.ethereum.%s === "brave");)",
       property, property);
 }
+
+// Resolves with the provider's chain id once it equals `chain_id`. The check
+// and the listener registration run in one JS task, so a change cannot slip
+// between them. The event arguments are used because the provider updates its
+// cached chainId after firing the events. `connect` is needed too: until the
+// provider's first chain id lookup returns, chainId is empty, and that lookup
+// may already see the new chain, which fires `connect` and suppresses the
+// following `chainChanged`.
+std::string WaitForChainIdScript(const std::string& provider,
+                                 const std::string& chain_id) {
+  return absl::StrFormat(
+      R"(new Promise((resolve) => {
+           const expected = '%s';
+           const provider = window.%s;
+           if (provider.chainId === expected) {
+             resolve(expected);
+             return;
+           }
+           provider.on('chainChanged', (id) => {
+             if (id === expected) {
+               resolve(id);
+             }
+           });
+           provider.on('connect', (info) => {
+             if (info.chainId === expected) {
+               resolve(info.chainId);
+             }
+           });
+         }))",
+      chain_id, provider);
+}
+
 std::string NonWriteableScriptMethod(const std::string& provider,
                                      const std::string& method) {
   return absl::StrFormat(
@@ -100,7 +143,7 @@ class JSEthereumProviderBrowserTest : public InProcessBrowserTest {
 
   void SetUpOnMainThread() override {
     brave_wallet::SetDefaultEthereumWallet(
-        browser()->profile()->GetPrefs(),
+        browser()->GetProfile()->GetPrefs(),
         brave_wallet::mojom::DefaultWallet::BraveWallet);
     InProcessBrowserTest::SetUpOnMainThread();
 
@@ -128,19 +171,27 @@ class JSEthereumProviderBrowserTest : public InProcessBrowserTest {
   }
 
   void ReloadAndWaitForLoadStop() {
-    chrome::Reload(browser(), WindowOpenDisposition::CURRENT_TAB);
+    chrome::Reload(browser(), ui::mojom::WindowOpenDisposition::kCurrentTab);
     ASSERT_TRUE(content::WaitForLoadStop(web_contents()));
   }
 
   brave_wallet::JsonRpcService* GetJsonRpcService() {
     return brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
-               browser()->profile())
+               browser()->GetProfile())
         ->json_rpc_service();
   }
   brave_wallet::KeyringService* GetKeyringService() {
     return brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
-               browser()->profile())
+               browser()->GetProfile())
         ->keyring_service();
+  }
+
+  // Providers are only injected once a wallet exists, so most tests here need
+  // one before they navigate.
+  void RestoreWallet() {
+    ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
+        brave_wallet::kMnemonicScarePiece, brave_wallet::kTestWalletPassword,
+        false));
   }
 
  protected:
@@ -150,8 +201,9 @@ class JSEthereumProviderBrowserTest : public InProcessBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, AttachOnReload) {
+  RestoreWallet();
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::None);
   const GURL url = https_server_.GetURL("/simple.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
@@ -163,7 +215,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, AttachOnReload) {
   EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
 
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWallet);
   ReloadAndWaitForLoadStop();
 
@@ -176,7 +228,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, AttachOnReload) {
   EXPECT_TRUE(content::EvalJs(primary_main_frame(), overwrite).is_ok());
   ASSERT_TRUE(content::EvalJs(primary_main_frame(), command).ExtractBool());
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
   ReloadAndWaitForLoadStop();
   // overwrite successfully
@@ -187,7 +239,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, AttachOnReload) {
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
                        DoNotAttachToChromePages) {
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::None);
   ASSERT_TRUE(
       ui_test_utils::NavigateToURL(browser(), GURL("chrome://newtab/")));
@@ -212,7 +264,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
 
   EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWallet);
   ReloadAndWaitForLoadStop();
 
@@ -242,23 +294,20 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
   GetKeyringService()->Reset(false);
 
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
 
   const GURL url = https_server_.GetURL("/simple.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
 
-  {
-    std::string command = "window.ethereum.isBraveWallet";
+  // Neither the prefixed nor the unprefixed provider is injected before the
+  // user has created a wallet.
+  for (const char* command : {"window.ethereum.isBraveWallet",
+                              "window.braveEthereum.isBraveWallet"}) {
+    SCOPED_TRACE(command);
     EXPECT_THAT(content::EvalJs(primary_main_frame(), command),
                 content::EvalJsResult::ErrorIs(
                     testing::HasSubstr("Cannot read properties of undefined")));
-  }
-
-  {
-    std::string command = "window.braveEthereum.isBraveWallet";
-    EXPECT_EQ(base::Value(true),
-              content::EvalJs(primary_main_frame(), command));
   }
 
   EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
@@ -268,7 +317,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, AttachIfWalletCreated) {
   GetKeyringService()->CreateWallet("password", base::DoNothing());
 
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
 
   const GURL url = https_server_.GetURL("/simple.html");
@@ -294,7 +343,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
   GetKeyringService()->CreateWallet("password", base::DoNothing());
 
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::None);
 
   const GURL url = https_server_.GetURL("/simple.html");
@@ -321,7 +370,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, EIP6369) {
   GetKeyringService()->CreateWallet("password", base::DoNothing());
 
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
 
   const GURL url = https_server_.GetURL("/simple.html");
@@ -341,11 +390,11 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
       extensions::ExtensionBuilder("MetaMask")
           .SetID(brave_wallet::kMetamaskExtensionId)
           .Build());
-  extensions::ExtensionRegistrar::Get(browser()->profile())
+  extensions::ExtensionRegistrar::Get(browser()->GetProfile())
       ->AddExtension(extension);
 
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
 
   const GURL url = https_server_.GetURL("/simple.html");
@@ -371,11 +420,11 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
       extensions::ExtensionBuilder("MetaMask")
           .SetID(brave_wallet::kMetamaskExtensionId)
           .Build());
-  extensions::ExtensionRegistrar::Get(browser()->profile())
+  extensions::ExtensionRegistrar::Get(browser()->GetProfile())
       ->AddExtension(extension);
 
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
 
   const GURL url = https_server_.GetURL("/simple.html");
@@ -401,6 +450,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
 #endif  // BUILDFLAG(ENABLE_EXTENSIONS)
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, NonWritable) {
+  RestoreWallet();
   const GURL url = https_server_.GetURL("/simple.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
 
@@ -453,6 +503,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, NonWritable) {
 
 // See https://github.com/brave/brave-browser/issues/22213 for details
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, IsMetaMaskWritable) {
+  RestoreWallet();
   const GURL url = https_server_.GetURL("/simple.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
 
@@ -463,8 +514,9 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, IsMetaMaskWritable) {
 }
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, NonConfigurable) {
+  RestoreWallet();
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWallet);
   const GURL url = https_server_.GetURL("/simple.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
@@ -482,11 +534,12 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, NonConfigurable) {
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
                        BraveEthereum_NonConfigurable) {
+  RestoreWallet();
   brave_wallet::mojom::DefaultWallet non_configurable_states[] = {
       brave_wallet::mojom::DefaultWallet::BraveWallet,
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension};
   for (const auto& default_wallet : non_configurable_states) {
-    brave_wallet::SetDefaultEthereumWallet(browser()->profile()->GetPrefs(),
+    brave_wallet::SetDefaultEthereumWallet(browser()->GetProfile()->GetPrefs(),
                                            default_wallet);
     const GURL url = https_server_.GetURL("/simple.html");
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
@@ -504,26 +557,30 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, OnlyWriteOwnProperty) {
+  RestoreWallet();
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWallet);
   const GURL url = https_server_.GetURL("/simple.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
 
   const std::string get_chain_id = "window.ethereum.chainId";
 
-  ASSERT_EQ(content::EvalJs(primary_main_frame(), get_chain_id).ExtractString(),
+  ASSERT_EQ(content::EvalJs(primary_main_frame(),
+                            WaitForChainIdScript("ethereum", "0x1")),
             "0x1");
 
-  GetJsonRpcService()->SetNetwork(
-      "0xaa36a7", brave_wallet::mojom::CoinType::ETH, std::nullopt);
-  // Needed so ChainChangedEvent observers run
-  base::RunLoop().RunUntilIdle();
+  ASSERT_TRUE(GetJsonRpcService()->SetNetwork(
+      "0xaa36a7", brave_wallet::mojom::CoinType::ETH, std::nullopt));
+  // The chain change reaches the renderer asynchronously, so wait for it.
+  ASSERT_EQ(content::EvalJs(primary_main_frame(),
+                            WaitForChainIdScript("ethereum", "0xaa36a7")),
+            "0xaa36a7");
   EXPECT_EQ(content::EvalJs(primary_main_frame(), get_chain_id).ExtractString(),
             "0xaa36a7");
 
   brave_wallet::SetDefaultEthereumWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
   ReloadAndWaitForLoadStop();
   ASSERT_EQ(content::EvalJs(
@@ -532,15 +589,20 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, OnlyWriteOwnProperty) {
                 .ExtractString(),
             "0x89");
 
-  GetJsonRpcService()->SetNetwork("0x4", brave_wallet::mojom::CoinType::ETH,
-                                  std::nullopt);
-  // Needed so ChainChangedEvent observers run
-  base::RunLoop().RunUntilIdle();
+  // 0x1 is used because 0x4 is not a known chain.
+  ASSERT_TRUE(GetJsonRpcService()->SetNetwork(
+      "0x1", brave_wallet::mojom::CoinType::ETH, std::nullopt));
+  // Wait for the Brave provider to receive the chain change, then check that
+  // the overwritten window.ethereum was left alone.
+  ASSERT_EQ(content::EvalJs(primary_main_frame(),
+                            WaitForChainIdScript("braveEthereum", "0x1")),
+            "0x1");
   EXPECT_EQ(content::EvalJs(primary_main_frame(), get_chain_id).ExtractString(),
             "0x89");
 }
 
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, Iframe3P) {
+  RestoreWallet();
   constexpr char kEvalEthereumUndefined[] =
       R"(typeof window.ethereum === 'undefined')";
 
@@ -559,108 +621,40 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, Iframe3P) {
     GURL iframe_url;
   } ethereum_undefined_cases[] =
       {{// 3p iframe
-        "true", secure_top_url, iframe_url_3p},
-       {// 1st party iframe with allow="ethereum 'none'"
-        R"(
-      document.querySelector('iframe').setAttribute('allow', 'ethereum \'none\'');
-      true
-      )",
-        secure_top_url, iframe_url_1p},
+        "", secure_top_url, iframe_url_3p},
        {// 1st party iframe with sandbox="allow-scripts"
         R"(
-      document.querySelector('iframe').removeAttribute('allow');
       document.querySelector('iframe').setAttribute('sandbox', 'allow-scripts');
-      true
       )",
         secure_top_url, iframe_url_1p},
        {// 3p iframe with sandbox="allow-scripts allow-same-origin"
         R"(
-      document.querySelector('iframe').removeAttribute('allow');
       document.querySelector('iframe')
           .setAttribute('sandbox', 'allow-scripts allow-same-origin');
-      true
       )",
         secure_top_url, iframe_url_3p},
-       {// 3p iframe with allow="solana"
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe').setAttribute('allow', 'solana');
-      true
-      )",
-        secure_top_url, iframe_url_3p},
-
-       {// 3p iframe with allow="solana; ethereum" but insecure top level
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'solana; ethereum');
-      true
-      )",
-        insecure_top_url, iframe_url_3p},
-
-       {// 3p iframe with allow="solana; ethereum" but insecure top level (data
-        // URI)
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'solana; ethereum');
-      true
-      )",
-        data_top_url, iframe_url_3p},
-       {// 3p iframe with allow="solana; ethereum" but insecure iframe
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'solana; ethereum');
-      true
-      )",
-        secure_top_url, data_simple_url},
-       {// insecure top level and insecure iframe allow="solana; ethereum"
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'solana; ethereum');
-      true
-      )",
-        data_top_url, data_simple_url}},
+       {// 3p iframe with insecure top level
+        "", insecure_top_url, iframe_url_3p},
+       {// 3p iframe with insecure top level (data URI)
+        "", data_top_url, iframe_url_3p},
+       {// insecure iframe
+        "", secure_top_url, data_simple_url},
+       {// insecure top level and insecure iframe
+        "", data_top_url, data_simple_url}},
     ethereum_defined_cases[] = {
         {// 1st party iframe
-         "true", secure_top_url, iframe_url_1p},
+         "", secure_top_url, iframe_url_1p},
         {// 1st party iframe sandbox="allow-scripts allow-same-origin"
          R"(
-      document.querySelector('iframe').removeAttribute('allow');
       document.querySelector('iframe')
           .setAttribute('sandbox', 'allow-scripts allow-same-origin');
-      true
       )",
-         secure_top_url, iframe_url_1p},
-        {// 3p iframe with allow="ethereum"
-         R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe').setAttribute('allow', 'ethereum');
-      true
-      )",
-         secure_top_url, iframe_url_3p},
-        {// 3p iframe with allow="solana; ethereum"
-         R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'solana; ethereum');
-      true
-      )",
-         secure_top_url, iframe_url_3p},
-        {// 3rd party iframe with sandbox="allow-scripts" allow="ethereum"
-         R"(
-      document.querySelector('iframe').setAttribute('allow', 'ethereum');
-      document.querySelector('iframe').setAttribute('sandbox', 'allow-scripts');
-      true
-      )",
-         secure_top_url, iframe_url_3p}};
+         secure_top_url, iframe_url_1p}};
 
   for (auto& c : ethereum_undefined_cases) {
     SCOPED_TRACE(testing::Message() << c.script << c.top_url << c.iframe_url);
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), c.top_url));
-    EXPECT_TRUE(content::EvalJs(primary_main_frame(), c.script).ExtractBool());
+    EXPECT_TRUE(content::ExecJs(primary_main_frame(), c.script));
     EXPECT_TRUE(NavigateIframeToURL(web_contents(), "test", c.iframe_url));
     EXPECT_TRUE(content::EvalJs(ChildFrameAt(primary_main_frame(), 0),
                                 kEvalEthereumUndefined)
@@ -669,7 +663,7 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, Iframe3P) {
   for (auto& c : ethereum_defined_cases) {
     SCOPED_TRACE(testing::Message() << c.script << c.top_url << c.iframe_url);
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), c.top_url));
-    EXPECT_TRUE(content::EvalJs(primary_main_frame(), c.script).ExtractBool());
+    EXPECT_TRUE(content::ExecJs(primary_main_frame(), c.script));
     EXPECT_TRUE(NavigateIframeToURL(web_contents(), "test", c.iframe_url));
     EXPECT_FALSE(content::EvalJs(ChildFrameAt(primary_main_frame(), 0),
                                  kEvalEthereumUndefined)
@@ -677,7 +671,51 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, Iframe3P) {
   }
 }
 
+// Page script must not run while providers are installed: a getter on a
+// property only they use can remove the frame in the middle of the navigation
+// commit, which Blink doesn't expect and crashes the renderer. The getter is
+// defined on the window of a sandboxed iframe without allow-scripts, then a
+// same-origin navigation with allow-scripts reuses that window and installs the
+// providers. Resolves with the number of times the getter ran.
+IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
+                       PageScriptDoesNotRunDuringInstall) {
+  RestoreWallet();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("/simple.html")));
+  // The providers touch these properties only if they get installed.
+  ASSERT_TRUE(content::EvalJs(primary_main_frame(),
+                              "!!window.braveEthereum && !!window.braveSolana")
+                  .ExtractBool());
+
+  for (const char* property : {"braveEthereum", "braveSolana"}) {
+    SCOPED_TRACE(property);
+    EXPECT_EQ(0,
+              content::EvalJs(primary_main_frame(), absl::StrFormat(R"(
+          new Promise((resolve) => {
+            let runs = 0;
+            const f = document.createElement('iframe');
+            f.sandbox = 'allow-same-origin';
+            f.src = location.href;
+            document.body.appendChild(f);
+            Object.defineProperty(f.contentWindow, '%s', {
+              get() {
+                ++runs;
+                f.remove();
+                return 1;
+              }
+            });
+            f.onload = () => resolve(runs);
+            f.sandbox = 'allow-same-origin allow-scripts';
+            f.src = location.href + '?2';
+          }))",
+                                                                    property)));
+    // The renderer must have survived the install.
+    EXPECT_EQ(2, content::EvalJs(primary_main_frame(), "1 + 1"));
+  }
+}
+
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, SecureContextOnly) {
+  RestoreWallet();
   // Secure context HTTPS server
   GURL url = https_server_.GetURL("a.com", "/simple.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
@@ -702,4 +740,78 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, SecureContextOnly) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   EXPECT_TRUE(
       content::EvalJs(primary_main_frame(), kEvalEthereum).ExtractBool());
+}
+
+// The installer is called directly, not from DidClearWindowObject(), so that a
+// frame removed by the test doesn't also reach Blink code that doesn't expect
+// it.
+class EthereumFrameRemovalTest : public content::RenderViewTest {
+ public:
+  void SetUp() override {
+    content::RenderViewTest::SetUp();
+    LoadHTMLWithUrlOverride(
+        R"(<html><body><iframe id="child"></iframe></body></html>)",
+        "https://example.test");
+    blink::WebFrame* child = GetMainFrame()->FirstChild();
+    ASSERT_TRUE(child);
+    lifetime_observer_ =
+        std::make_unique<brave_wallet::RenderFrameLifetimeObserver>(
+            content::RenderFrame::FromWebFrame(child->ToWebLocalFrame()));
+  }
+
+  void TearDown() override {
+    lifetime_observer_.reset();
+    content::RenderViewTest::TearDown();
+  }
+
+ protected:
+  // Makes `property` of the child's window a getter that removes the child,
+  // installs, and checks that the getter didn't run.
+  void ExpectInstallDoesNotRunGetter(std::string_view property) {
+    ExecuteJavaScriptForTests(absl::StrFormat(
+        R"((() => {
+          const f = document.getElementById('child');
+          window.getterRuns = 0;
+          Object.defineProperty(f.contentWindow, '%s', {
+            get() { ++window.getterRuns; f.remove(); }
+          });
+        })())",
+        property));
+    base::WeakPtr<content::RenderFrame> frame =
+        lifetime_observer_->GetWeakPtr();
+    ASSERT_TRUE(frame.get());
+
+    brave_wallet::JSEthereumProvider::Install(
+        /*install_ethereum_provider=*/true,
+        /*allow_overwrite_window_ethereum_provider=*/false, frame);
+
+    EXPECT_NE(nullptr, frame.get());
+    int runs = -1;
+    ASSERT_TRUE(
+        ExecuteJavaScriptAndReturnIntValue(u"window.getterRuns", &runs));
+    EXPECT_EQ(0, runs);
+  }
+
+  std::unique_ptr<brave_wallet::RenderFrameLifetimeObserver> lifetime_observer_;
+};
+
+TEST_F(EthereumFrameRemovalTest, DoesNotRunBraveEthereumGetter) {
+  ExpectInstallDoesNotRunGetter("braveEthereum");
+}
+
+TEST_F(EthereumFrameRemovalTest, DoesNotRunEthereumGetter) {
+  ExpectInstallDoesNotRunGetter("ethereum");
+}
+
+// An installer that runs after another one that removed the frame is called
+// with a frame that is already gone.
+TEST_F(EthereumFrameRemovalTest, SkipsAFrameThatIsAlreadyGone) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+  ExecuteJavaScriptForTests("document.getElementById('child').remove()");
+  ASSERT_EQ(nullptr, frame.get());
+
+  brave_wallet::JSEthereumProvider::Install(
+      /*install_ethereum_provider=*/true,
+      /*allow_overwrite_window_ethereum_provider=*/false, frame);
 }

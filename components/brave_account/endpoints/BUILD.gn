@@ -7,8 +7,11 @@ import("//tools/json_schema_compiler/json_schema_api.gni")
 
 source_set("endpoints") {
   sources = [
+    "accounts_delete.h",
     "auth_logout.h",
     "auth_validate.h",
+    "keys_get.h",
+    "keys_post.h",
     "login_finalize.h",
     "login_init.h",
     "password_finalize.h",
@@ -20,26 +23,28 @@ source_set("endpoints") {
     "verify_resend.h",
   ]
 
-  deps = [ "//brave/components/brave_account/endpoint_client" ]
-
-  public_deps =
-      [ "//brave/components/brave_account/endpoints:generated_api_types" ]
+  public_deps = [
+    "//brave/components/brave_account/endpoints:generated_api_types",
+    "//brave/components/endpoint_client",
+    "//brave/components/endpoint_client:brave_endpoint",
+  ]
 }
 
 generated_types("generated_api_types") {
   sources = [
-    "auth_logout_bodies.idl",
-    "auth_validate_bodies.idl",
-    "error_body.idl",
-    "login_finalize_bodies.idl",
-    "login_init_bodies.idl",
-    "password_finalize_bodies.idl",
-    "password_init_bodies.idl",
-    "service_token_bodies.idl",
-    "verify_complete_bodies.idl",
-    "verify_delete_bodies.idl",
-    "verify_init_bodies.idl",
-    "verify_resend_bodies.idl",
+    "accounts_delete_bodies.webidl",
+    "auth_validate_bodies.webidl",
+    "error_body.webidl",
+    "keys_get_bodies.webidl",
+    "keys_post_bodies.webidl",
+    "login_finalize_bodies.webidl",
+    "login_init_bodies.webidl",
+    "password_finalize_bodies.webidl",
+    "password_init_bodies.webidl",
+    "service_token_bodies.webidl",
+    "verify_complete_bodies.webidl",
+    "verify_init_bodies.webidl",
+    "verify_resend_bodies.webidl",
   ]
 
   deps = [ "//base" ]
@@ -51,9 +56,12 @@ source_set("unit_tests") {
   testonly = true
 
   sources = [
+    "accounts_delete_unittest.cc",
     "auth_logout_unittest.cc",
     "auth_validate_unittest.cc",
     "endpoint_test.h",
+    "keys_get_unittest.cc",
+    "keys_post_unittest.cc",
     "login_finalize_unittest.cc",
     "login_init_unittest.cc",
     "password_finalize_unittest.cc",
@@ -68,12 +76,13 @@ source_set("unit_tests") {
   deps = [
     "//base",
     "//base/test:test_support",
-    "//brave/components/brave_account/endpoint_client",
     "//brave/components/brave_account/endpoints",
+    "//brave/components/endpoint_client",
+    "//brave/components/endpoint_client:test_support",
     "//net",
     "//services/network:test_support",
     "//services/network/public/cpp",
+    "//testing/gmock",
     "//testing/gtest",
-    "//url",
   ]
 }

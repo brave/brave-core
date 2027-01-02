@@ -1,0 +1,43 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Map Brave's TREE_NODE collection type in GetTypeFromNode().
+
+      TREE_NODE is Brave-specific type and we need to map collection and node types
+    regex:
+      re_pattern: |-
+        (TabCollectionNode::Type GetTypeFromNode\([^)]*\)\s*\{.*?\n\s*switch[^{]*\{)
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+              case tabs::TabCollection::Type::TREE_NODE:
+                return TabCollectionNode::Type::TREE_NODE;
+
+  - description: |-
+      Never create a view for a TREE_NODE in CreateViewForNode().
+
+      Tree tab node collections are unwrapped in the view model, see
+      BraveTabStripCollection.
+    regex:
+      re_pattern: |-
+        (TabCollectionNode::CreateViewForNode\([^)]*\)\s*\{.*?\n\s*switch[^{]*\{)
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+            case Type::TREE_NODE:
+              NOTREACHED();
+
+  - description: |-
+      Walk the children without tree tab node collections in Initialize()
+
+      TabCollectionNode::Initialize() iterates the collection's children, but
+      the view model (TabCollectionNode) must not know about tree nodes, so it
+      iterates them with the tree nodes unwrapped.
+    regex:
+      pattern: 'const auto& child_data : collection->GetChildren()'
+      replace: |-
+        const tabs::Child& child_data : tree_tab_view_utils::GetUnwrappedChildren(*collection)

@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import { showAlert } from '@brave/leo/react/alertCenter'
+import { showAlert } from '@brave/nala/react/alertCenter'
 import { getLocale } from '$web-common/locale'
 import { ConversationAPI } from '../api/conversation_api'
 import { useAIChat } from './ai_chat_context'
@@ -25,6 +25,7 @@ export interface SendFeedbackState {
   handleRateMessage: (
     turnUuid: string,
     isLiked: boolean,
+    threadUuid?: string | null,
     ignoreFutureWarnings?: boolean,
   ) => Promise<void>
 }
@@ -46,6 +47,7 @@ export const defaultSendFeedbackState: SendFeedbackState = {
  */
 export default function useSendFeedback(
   api: ConversationAPI,
+  isThread: boolean,
 ): SendFeedbackState {
   const aiChat = useAIChat()
 
@@ -62,7 +64,7 @@ export default function useSendFeedback(
   // send the rating. To cancel, set handleCloseRateMessagePrivacyModal.
   // Also further allows a feedback form after a negative rating.
   const handleRateMessage = React.useCallback(
-    async (turnUuid: string, isLiked: boolean) => {
+    async (turnUuid: string, isLiked: boolean, threadUuid?: string | null) => {
       // Reset feedback form
       feedbackId.current = null
       setIsFeedbackFormVisible(false)
@@ -78,6 +80,7 @@ export default function useSendFeedback(
       const response = await api.conversationHandler.rateMessage(
         isLiked,
         turnUuid,
+        threadUuid ?? null,
       )
       if (!response.ratingId) {
         showAlert({
@@ -102,6 +105,7 @@ export default function useSendFeedback(
           {
             type: 'info',
             content: getLocale(S.CHAT_UI_ANSWER_DISLIKED),
+            isInlineActions: true,
             actions: [
               {
                 text: getLocale(S.CHAT_UI_ADD_FEEDBACK_BUTTON_LABEL),
@@ -119,7 +123,16 @@ export default function useSendFeedback(
   )
 
   // Listen to ratings requests from the child frame
-  aiChat.api.useRateMessage(handleRateMessage, [])
+  aiChat.api.useRateMessage(
+    (turnUuid, isLiked, threadUuid) => {
+      // Already handled by the parent context, which renders the rating UI.
+      if (isThread) {
+        return
+      }
+      handleRateMessage(turnUuid, isLiked, threadUuid)
+    },
+    [isThread],
+  )
 
   function handleFeedbackFormCancel() {
     setIsFeedbackFormVisible(false)

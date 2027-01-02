@@ -12,6 +12,7 @@ import {
 
 // Utils
 import { getLocale } from '../../common/locale'
+import Amount from './amount'
 
 // Types
 import { BraveWallet, externalWalletProviders } from '../constants/types'
@@ -23,8 +24,7 @@ export const getRewardsProviderName = (provider?: string) => {
     return ''
   }
 
-  const capitalized = provider.charAt(0).toUpperCase() + provider.slice(1)
-  const localeString = `braveWallet${capitalized}`
+  const localeString = `BRAVE_WALLET_${provider.toUpperCase()}`
   try {
     const foundLocale = getLocale(localeString)
     // If getLocale returns the string it was passed, that means
@@ -40,7 +40,7 @@ export const getRewardsAccountName = (provider?: string) => {
   if (!provider) {
     return ''
   }
-  return getLocale('braveWalletRewardsAccount').replace(
+  return getLocale(S.BRAVE_WALLET_REWARDS_ACCOUNT).replace(
     '$1',
     getRewardsProviderName(provider),
   )
@@ -52,7 +52,7 @@ export const getRewardsTokenDescription = (
   if (!provider) {
     return ''
   }
-  return getLocale('braveWalletBraveRewardsDescription').replace(
+  return getLocale(S.BRAVE_WALLET_BRAVE_REWARDS_DESCRIPTION).replace(
     '$1',
     getRewardsProviderName(provider),
   )
@@ -180,9 +180,15 @@ export const getRewardsBATToken = (
     tokenId: '',
     coingeckoId: '',
     coin: BraveWallet.CoinType.ETH,
-    isShielded: false,
+    zcashTokenType: BraveWallet.ZCashTokenType.kNone,
     chainId: provider,
   }
+}
+
+/** Style guide: BAT balances use three decimal places (`80.000 BAT`). */
+export const formatBATBalance = (balance?: number) => {
+  const formatted = new Amount(balance ?? 0).formatFixed(3)
+  return formatted === '' ? '0.000 BAT' : `${formatted} BAT`
 }
 
 export const isRewardsAssetId = (assetId: string) => {

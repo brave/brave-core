@@ -4,6 +4,7 @@
 <translation id="1049697408958544531">{NUM_WEEKS,plural, =1{Създадено преди <ph name="NUM_WEEKS_ONE"/> седмица}other{Създадено преди <ph name="NUM_WEEKS_MANY"/> седмици}}</translation>
 <translation id="1063300264396686489">Автоматично отваряне на групи раздели от други устройства</translation>
 <translation id="1075622780330595106"><ph name="NUMBER_OF_TABS"/> от разделите ви не са използвани наскоро. Искате ли да ги затворите?</translation>
+<translation id="1760197532822135980">Получаване на предложения от Brave в други приложения</translation>
 <translation id="1092908249939127748">{NUM_MONTHS,plural, =1{Създадено преди <ph name="NUM_YEARS_ONE"/> година}other{Създадено преди <ph name="NUM_YEARS_MANY"/> години}}</translation>
 <translation id="1137385688780024041">{DAY_COUNT,plural, =1{Неактивните раздели и групи ще бъдат затворени след 1 месец}other{Неактивните раздели и групи ще бъдат затворени след <ph name="MONTH_COUNT_MANY"/> месеца}}</translation>
 <translation id="1173894706177603556">Преименуване</translation>
@@ -20,14 +21,13 @@
 <translation id="1501480321619201731">Изтриване на групата</translation>
 <translation id="1553638665176794706">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> неактивен елемент}other{<ph name="TABS_COUNT_MANY"/> неактивни елемента}}</translation>
 <translation id="1568067597247500137">Заглушаване на сайта</translation>
-<translation id="1645759014353344461"><ph name="TABS_COUNT_MANY"/> раздела са групирани</translation>
+<translation id="1639330215535800445">{TAB_COUNT,plural, =1{Преместване на раздела надолу}other{Преместване на разделите надолу}}</translation>
 <translation id="1657719826150349398">Преместване на раздела надолу</translation>
 <translation id="1670942869417022142">Спрян звук</translation>
 <translation id="1697284962337958118">Добавяне към</translation>
-<translation id="1713541401465507417">Затваряне на всички раздели и групи</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> група раздели вече не е налице}other{<ph name="TAB_GROUPS_COUNT_MANY"/> групи раздели вече не са налице}}</translation>
+<translation id="1759122978835002237">Преместване на групата раздели нагоре</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Научете повече<ph name="END_LINK1"/></translation>
-<translation id="1828808367831369073"><ph name="TABS_COUNT_ONE"/> раздел е групиран</translation>
 <translation id="1844381456014878100">След 7 дни неактивност</translation>
 <translation id="1869137256605757565">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> раздел}other{<ph name="TABS_COUNT_MANY"/> раздела}}</translation>
 <translation id="1894429470045525403">{TAB_COUNT,plural, =1{Добавяне на раздела към списъка за четене}other{Добавяне на разделите към списъка за четене}}</translation>
@@ -41,9 +41,11 @@
 <translation id="2118649612461486615">Информация за магазина</translation>
 <translation id="2153899164605463849">{TAB_COUNT,plural, =1{Включване отново на звука на сайта}other{Включване отново на звука на сайтовете}}</translation>
 <translation id="2162620598375156287">Сега цената е <ph name="CURRENT_PRICE"/> в(ъв) <ph name="SOURCE_WEBSITE"/></translation>
+<translation id="2164232689984783657">Преместване на групата раздели надолу</translation>
 <translation id="22623456902492423">{TABS_COUNT,plural, =1{Разгрупиране на раздела}other{Разгрупиране на разделите}}</translation>
 <translation id="2271452184061378400">Групите ви раздели се запазват тук</translation>
 <translation id="2277224997687551299">Редактиране на името на групата</translation>
+<translation id="2289567621059034186">Нов раздел по-долу</translation>
 <translation id="2330212241471632770">{TABS_COUNT,plural, =1{Отметка към раздела}other{Отметка към разделите}}</translation>
 <translation id="2359808026110333948">Напред</translation>
 <translation id="2371084566192454134">Раздели и групи раздели</translation>
@@ -58,6 +60,7 @@
 <translation id="2662028055331606429">Оценка: <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">Към сайта</translation>
 <translation id="2671423594960767771">Споделяне на групата</translation>
+<translation id="2729310339366257582">Свиване на разделите</translation>
 <translation id="2734252994837336591">{NUM_WEEKS,plural, =1{Актуализирано преди <ph name="NUM_WEEKS_ONE"/> седмица}other{Актуализирано преди <ph name="NUM_WEEKS_MANY"/> седмици}}</translation>
 <translation id="2753877351161418426">{NUM_HOURS,plural, =1{Актуализирано преди <ph name="NUM_HOURS_ONE"/> час}other{Актуализирано преди <ph name="NUM_HOURS_MANY"/> часа}}</translation>
 <translation id="2755485474385016903">Направените промени се виждат от всички в групата</translation>
@@ -74,10 +77,12 @@
 <translation id="3051031624272448591">Винаги можете да отворите съответните раздели от историята</translation>
 <translation id="3052964831964880138">Понижение на цената на <ph name="PRODUCT_NAME"/> в размер на <ph name="PRICE_DROP"/></translation>
 <translation id="3078350928901129212">Цвят на иконата на групата раздели: <ph name="COLOR_NAME"/></translation>
+<translation id="3096105664636633011">Преоразмеряване на лентата с вертикални раздели</translation>
 <translation id="311432875115153175">Списъкът с групите раздели е затворен</translation>
 <translation id="3152596030350326139">Показване на разделите хоризонтално</translation>
 <translation id="31806439105337256">Показване на разделите вертикално</translation>
 <translation id="3194464645767632461">оценка</translation>
+<translation id="3228962656492373217">Затваряне на разделите по-долу</translation>
 <translation id="3269930881809501915">{TABS_COUNT,plural, =1{Добавяне на <ph name="TABS_COUNT_ONE"/> раздел към група}other{Добавяне на <ph name="TABS_COUNT_MANY"/> раздела към група}}</translation>
 <translation id="3328308545011660196">Предложение: <ph name="NUMBER_OF_TABS"/> раздела изглеждат сродни. Искате ли да ги групирате?</translation>
 <translation id="3330595302841061275">{DAY_COUNT,plural, =1{След 1 ден неактивност}other{След <ph name="DAY_COUNT_MANY"/> дни неактивност}}</translation>
@@ -93,6 +98,7 @@
 <translation id="3940195383040445971">Проследяване на цените в разделите</translation>
 <translation id="3940717704786481856">{NUMBER_OF_TABS_ADDED,plural, =1{<ph name="ONE_ADDED"/> нов раздел, затворихте <ph name="ANY_CLOSED"/>}other{<ph name="MANY_ADDED"/> нови раздела, затворихте <ph name="ANY_CLOSED"/>}}</translation>
 <translation id="3962134438902735041">{TABS_COUNT,plural, =1{Освобождаване на <ph name="TABS_COUNT_ONE"/> избран раздел}other{Освобождаване на <ph name="TABS_COUNT_MANY"/> избрани раздела}}</translation>
+<translation id="3979765093124840698">{TABS_COUNT,plural, =1{+ още <ph name="TABS_COUNT_ONE"/>}other{+ още <ph name="TABS_COUNT_MANY"/>}}</translation>
 <translation id="4009732926939031387">{NUM_DAYS,plural, =1{Създадено преди <ph name="NUM_DAYS_ONE"/> ден}other{Създадено преди <ph name="NUM_DAYS_MANY"/> дни}}</translation>
 <translation id="4076226664360336092">Списъкът с групите раздели е отворен на пълната височина</translation>
 <translation id="4133493477912226187"><ph name="NUMBER_OF_TABS"/> раздела изглеждат сродни. Искате ли да ги групирате?</translation>
@@ -104,6 +110,7 @@
 <translation id="4453940245650019914">{NUM_DAYS,plural, =1{Актуализирано преди <ph name="NUM_DAYS_ONE"/> ден}other{Актуализирано преди <ph name="NUM_DAYS_MANY"/> дни}}</translation>
 <translation id="4496868141611329150">Преместване на групата раздели наляво</translation>
 <translation id="4653140634010630594">{TAB_COUNT,plural, =1{Спиране на звука на сайта}other{Спиране на звука на сайтовете}}</translation>
+<translation id="4657810666108475055">Търсене на раздели</translation>
 <translation id="4686942373615810936">Създадено току-що</translation>
 <translation id="4783638485675352219">Споделяне с операционната система на заглавията и URL адресите на отворените раздели от това устройство</translation>
 <translation id="4788280460033928884">{REVIEWS,plural, =1{(<ph name="REVIEWS_COUNT_ONE"/> отзив)}other{(<ph name="REVIEWS_COUNT_MANY"/> отзива)}}</translation>
@@ -111,7 +118,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Добавяне на <ph name="TABS_COUNT_ONE"/> избран раздел към група}other{Добавяне на <ph name="TABS_COUNT_MANY"/> избрани раздела към група}}</translation>
 <translation id="4861611890274104875">Отхвърляне на картата.</translation>
 <translation id="4861953997778766866">Всеки може да прави промени в споделените от вас групи раздели</translation>
-<translation id="4870911314065352661">Искате ли да затворите всички раздели?</translation>
 <translation id="4871719318659334896">Затваряне на групата</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Възстановяване и отваряне на групата раздели „<ph name="TITLE_OF_GROUP"/>“ с(ъс) <ph name="COLOR_NAME"/> цвят, в която има <ph name="TABS_COUNT_ONE"/> раздел.}other{Възстановяване и отваряне на групата раздели „<ph name="TITLE_OF_GROUP"/>“ с(ъс) <ph name="COLOR_NAME"/> цвят, в която има <ph name="TABS_COUNT_MANY"/> раздела.}}</translation>
 <translation id="4881695831933465202">Отваряне</translation>
@@ -179,14 +185,15 @@
 <translation id="709473454666962555">Изберете група раздели</translation>
 <translation id="7100731960740376323">{TABS_COUNT,plural, =1{Споделяне на раздела}other{Споделяне на разделите}}</translation>
 <translation id="7129458170538955174">Информацията за този магазин е отворена на половината височина</translation>
+<translation id="7194343495483122559">Разгъване на разделите</translation>
 <translation id="7204204600596740190">Режим за избор на няколко раздела</translation>
 <translation id="7211038039686180558">Групите раздели се запазват и актуализират автоматично на всички устройства, на които сте влезли в профила си</translation>
-<translation id="731648547091221002">Избрахте: <ph name="COLOR_NAME"/></translation>
 <translation id="7326879924029668159">Вижте правилата за връщане и др.</translation>
 <translation id="7352298686197644113">Вижте кой артикул в отворените раздели е с по-ниска цена</translation>
 <translation id="7369451074646620503">Групата раздели „<ph name="TAB_GROUP_NAME"/>“ вече не е налице</translation>
 <translation id="7402375256128852434">Добавяне на скорошни раздели</translation>
 <translation id="7452985128687107478">Групите раздели се запазват и актуализират автоматично на всичките ви устройства</translation>
+<translation id="746137824927359035">{TAB_COUNT,plural, =1{Преместване на раздела нагоре}other{Преместване на разделите нагоре}}</translation>
 <translation id="747459581954555080">Възстановяване на всички</translation>
 <translation id="7489558427602531799">Преместване на групата раздели надясно</translation>
 <translation id="7501728912575021674">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> елемент}other{<ph name="TABS_COUNT_MANY"/> елемента}}</translation>
@@ -207,7 +214,6 @@
 <translation id="7854360405711302755">{REVIEWS,plural, =1{ Оценка: <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/>, <ph name="REVIEWS_COUNT_ONE"/> отзив}other{Оценка: <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/>, <ph name="REVIEWS_COUNT_MANY"/> отзива}}</translation>
 <translation id="7885132941432959125">Преместване на раздела надясно</translation>
 <translation id="7887334752153342268">Дублиране</translation>
-<translation id="7939917283308035850">Не сте избрали: <ph name="COLOR_NAME"/></translation>
 <translation id="7961015016161918242">Никога</translation>
 <translation id="7966321538264951561">Отхвърляне на предложенията.</translation>
 <translation id="796696298310625748">{WINDOW_COUNT,plural, =1{Преместване на раздела в нов прозорец}other{Преместване на раздела в друг прозорец}}</translation>
@@ -217,6 +223,7 @@
 <translation id="805809603610022708">{TABS_COUNT,plural, =1{Добавяне на раздела към група}other{Добавяне на разделите към група}}</translation>
 <translation id="8138067144082174140">След 14 дни неактивност</translation>
 <translation id="8153873338998959464">{NUMBER_OF_TABS,plural, =1{Разгъване на групата раздели „<ph name="TITLE_OF_GROUP"/>“ с(ъс) <ph name="COLOR_NAME"/> цвят, в която има <ph name="TABS_COUNT_ONE"/> раздел.}other{Разгъване на групата раздели „<ph name="TITLE_OF_GROUP"/>“ с(ъс) <ph name="COLOR_NAME"/> цвят, в която има <ph name="TABS_COUNT_MANY"/> раздела.}}</translation>
+<translation id="8172214054247281626">Споделяйте данни за сърфирането, като например скорошната си история на сърфиране, за да получавате предложения в определени приложения. Тези данни се обработват по сигурен начин на устройството ви.</translation>
 <translation id="8195186926670288294">{TABS_COUNT,plural, =1{Освобождаване на раздела}other{Освобождаване на разделите}}</translation>
 <translation id="8205266828577616993">Преместване на раздела нагоре</translation>
 <translation id="8207688828622594111">{NUM_MINS,plural, =1{Актуализирано преди <ph name="NUM_MINS_ONE"/> минута}other{Актуализирано преди <ph name="NUM_MINS_MANY"/> минути}}</translation>
@@ -236,7 +243,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Създадено преди <ph name="NUM_MONTHS_ONE"/> месец}other{Създадено преди <ph name="NUM_MONTHS_MANY"/> месеца}}</translation>
 <translation id="8813708480179818649">Премахване на раздела от групата</translation>
 <translation id="8820741577754260431">Преглед на пониженията на цените от разделите ви</translation>
-<translation id="8887921976452567404">Затворените раздели и групи могат да бъдат отворени отново от секциите „Скорошни раздели“ и „Групи раздели“.</translation>
 <translation id="8915916167043355778">Затваряне на всички</translation>
 <translation id="9090098097337832354">Информацията за този магазин е затворена</translation>
 <translation id="9114502155681725011">Отваряне на менюто с действия за групата раздели „<ph name="TITLE_OF_GROUP"/>“ с(ъс) <ph name="COLOR_NAME"/> цвят</translation>

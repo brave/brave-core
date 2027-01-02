@@ -144,16 +144,15 @@ public protocol TabState: AnyObject {
   var serverTrust: SecTrust? { get }
   /// The current cached favicon for the realized tab
   var faviconStatus: FaviconStatus? { get }
-  /// The current URL loaded on the page, regardless of the navigation status or spoofing
-  @available(iOS, deprecated, message: "Use `visibleURL` or `lastCommittedURL` instead")
-  var url: URL? { get }
   /// Gets the URL currently being displayed in the URL bar, if there is one.
   ///
   /// This URL might be a pending navigation that hasn't committed yet, so it is not guaranteed to
-  /// match the current page in this TabState.
+  /// match the current page in this TabState. Before the web view has a visible URL this returns
+  /// the tab's last known URL.
   var visibleURL: URL? { get }
   /// The URL associated with the most recent navigation that committed and represents the current
-  /// security context
+  /// security context. Until the first navigation commits (i.e. unrealized or restoring tabs) this
+  /// returns the tab's last known URL.
   var lastCommittedURL: URL? { get }
   /// The URL associated with the previous navigation that committed
   var previousCommittedURL: URL? { get }
@@ -171,15 +170,6 @@ public protocol TabState: AnyObject {
   var canGoForward: Bool { get }
   /// The current back forward list
   var backForwardList: (any BackForwardListProxy)? { get }
-  /// The current redirect chain for the navigation.
-  ///
-  /// If no redirects occur during the navigation, this only contains the original request URL
-  @available(
-    iOS,
-    deprecated,
-    message: "Assemble a redirect chain in a tab helper using TabObserver instead"
-  )
-  var redirectChain: [URL] { get }
   /// The original request for the current page
   ///
   /// Remove when CWVBackFowardListItem exposes original request URL
@@ -191,13 +181,14 @@ public protocol TabState: AnyObject {
 
   /// Starts a navigation for the given request
   func loadRequest(_ request: URLRequest)
-  /// Override the current `visibleURL`
+  /// Sets the URL returned by `visibleURL` and `lastCommittedURL` until the web view commits its
+  /// first navigation
   ///
   /// This should only be used in certain scenarios such as restoring a tab, creating a child tab as
-  /// typically the `visibleURL` property is updated based on web navigations.
+  /// typically these properties are updated based on web navigations.
   ///
   /// - warning: This does not notify TabObserver's that the url has changed
-  func setVirtualURL(_ url: URL?)
+  func setLastKnownURL(_ url: URL?)
   /// Reloads the page contents
   func reload()
   /// Reloads the page contents with an explicit user agent type
@@ -215,8 +206,18 @@ public protocol TabState: AnyObject {
   /// Takes a snapshot of the web contents with the given rect. Pass in a `null` rect to capture
   /// the entire page. `handler` may be called more than once
   func takeSnapshot(rect: CGRect, handler: @escaping (UIImage?) -> Void)
-  /// Creates a full page PDF of the web contents
-  func createFullPagePDF() async throws -> Data?
+  /// Creates a PDF of the web contents in the given rect, in the document's coordinate space. Pass
+  /// in a `null` rect to create a PDF of the entire page
+  func createPDF(rect: CGRect) async throws -> Data?
+  /// Downloads the last committed page to `fileURL` using the web view's network session.
+  ///
+  /// Throws `CancellationError` if the calling task is cancelled.
+  func downloadCurrentPage(to fileURL: URL) async throws
+  /// A filename suitable for saving the last committed page to disk.
+  ///
+  /// Uses `contentDisposition` if provided, otherwise the last committed URL, with an extension
+  /// derived from the page's MIME type when missing or unreliable (e.g. blob URLs).
+  func suggestedFilenameForCurrentPage(contentDisposition: String?) -> String
   /// Whether or not find in page is currently visible
   var isFindNavigatorVisible: Bool { get }
   /// Presents the find in page interaction using the provided text as an initial search query
@@ -261,6 +262,7 @@ public protocol TabState: AnyObject {
   /// Returns the PDF data for the current page if one is being displayed
   var dataForDisplayedPDF: Data? { get }
   /// Returns a colour that was sampled from the top of the page for UI purposes
+  @available(iOS, obsoleted: 26.0, message: "Page top color is not sampled on iOS 26+")
   var sampledPageTopColor: UIColor? { get }
   /// The scale applied to the WKWebView which can be used to apply custom zoom settings to a page
   var viewScale: CGFloat { get set }
@@ -368,11 +370,19 @@ extension TabState {
 }
 
 /// A basic proxy over the underlying web view that may be displaying web content
-public protocol WebViewProxy {
+public protocol WebViewProxy: AnyObject {
   var scrollView: UIScrollView? { get }
   var bounds: CGRect { get }
   var frame: CGRect { get }
   var isKeyboardVisible: Bool { get }
+  var obscuredInsets: UIEdgeInsets { get set }
+  func setMinimumViewportInset(_ minInset: UIEdgeInsets, maximumViewportInset: UIEdgeInsets)
+  func overrideLayoutParameters(
+    obscuredInsets: UIEdgeInsets,
+    minimumViewportInset: UIEdgeInsets,
+    maximumViewportInset: UIEdgeInsets
+  )
+  func clearOverrideLayoutParameters()
   func becomeFirstResponder() -> Bool
 }
 

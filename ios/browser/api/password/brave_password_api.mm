@@ -6,6 +6,7 @@
 #include "brave/ios/browser/api/password/brave_password_api.h"
 
 #include "base/functional/bind.h"
+#include "base/memory/self_deleting.h"
 #include "base/strings/sys_string_conversions.h"
 #include "brave/ios/browser/api/password/brave_password_observer.h"
 #include "brave/ios/browser/api/password/password_store_listener_ios.h"
@@ -131,23 +132,28 @@ PasswordFormScheme PasswordFormSchemeFromPasswordManagerScheme(
 
 #pragma mark - PasswordStoreConsumerIOS
 
-class PasswordStoreConsumerIOS
-    : public password_manager::PasswordStoreConsumer {
+class PasswordStoreConsumerIOS : public password_manager::PasswordStoreConsumer,
+                                 public base::SelfDeleting {
  public:
   PasswordStoreConsumerIOS(
       base::OnceCallback<void(std::vector<password_manager::PasswordForm>)>
-          callback)
-      : consumer_callback(std::move(callback)) {}
+          callback,
+      base::SelfDeletingPassKey key)
+      : SelfDeleting(key), consumer_callback(std::move(callback)) {}
 
   base::WeakPtr<PasswordStoreConsumerIOS> GetWeakPtr();
 
  private:
+  ~PasswordStoreConsumerIOS() override = default;
+
   base::OnceCallback<void(std::vector<password_manager::PasswordForm>)>
       consumer_callback;
 
   void OnGetPasswordStoreResultsOrErrorFrom(
       password_manager::PasswordStoreInterface* store,
-      password_manager::LoginsResultOrError results_or_error) override;
+      base::expected<std::vector<password_manager::StoredCredential>,
+                     password_manager::PasswordStoreBackendError>
+          results_or_error) override;
 
   base::WeakPtrFactory<PasswordStoreConsumerIOS> weak_ptr_factory_{this};
 };
@@ -158,15 +164,16 @@ base::WeakPtr<PasswordStoreConsumerIOS> PasswordStoreConsumerIOS::GetWeakPtr() {
 
 void PasswordStoreConsumerIOS::OnGetPasswordStoreResultsOrErrorFrom(
     password_manager::PasswordStoreInterface* store,
-    password_manager::LoginsResultOrError results_or_error) {
-  if (std::holds_alternative<std::vector<password_manager::StoredCredential>>(
-          results_or_error)) {
-    std::move(consumer_callback)
-        .Run(password_manager::ToPasswordForms(
-            std::get<std::vector<password_manager::StoredCredential>>(
-                results_or_error)));
-  } else {
+    base::expected<std::vector<password_manager::StoredCredential>,
+                   password_manager::PasswordStoreBackendError>
+        results_or_error) {
+  if (!results_or_error) {
     std::move(consumer_callback).Run({});
+  } else {
+    std::vector<password_manager::StoredCredential> results =
+        std::move(*results_or_error);
+    std::move(consumer_callback)
+        .Run(password_manager::ToPasswordForms(results));
   }
   delete this;
 }
@@ -245,8 +252,8 @@ void PasswordStoreConsumerIOS::OnGetPasswordStoreResultsOrErrorFrom(
   }
 
   if (passwordForm.passwordValue) {
-    passwordCredentialForm.password_value =
-        base::SysNSStringToUTF16(passwordForm.passwordValue);
+    passwordCredentialForm.password_value = password_manager::PasswordString(
+        base::SysNSStringToUTF16(passwordForm.passwordValue));
   }
 
   if (passwordForm.dateCreated) {
@@ -312,8 +319,8 @@ void PasswordStoreConsumerIOS::OnGetPasswordStoreResultsOrErrorFrom(
         completion(credentials);
       };
 
-  auto* password_consumer =
-      new PasswordStoreConsumerIOS(base::BindOnce(fetchCredentialsCallback));
+  auto* password_consumer = base::MakeSelfDeleting<PasswordStoreConsumerIOS>(
+      base::BindOnce(fetchCredentialsCallback));
   password_store_->GetAllLogins(password_consumer->GetWeakPtr());
 }
 
@@ -332,8 +339,8 @@ void PasswordStoreConsumerIOS::OnGetPasswordStoreResultsOrErrorFrom(
         completion(credentials);
       };
 
-  auto* password_consumer =
-      new PasswordStoreConsumerIOS(base::BindOnce(fetchCredentialsCallback));
+  auto* password_consumer = base::MakeSelfDeleting<PasswordStoreConsumerIOS>(
+      base::BindOnce(fetchCredentialsCallback));
 
   password_manager::PasswordFormDigest form_digest_args =
       password_manager::PasswordFormDigest(
@@ -359,7 +366,8 @@ void PasswordStoreConsumerIOS::OnGetPasswordStoreResultsOrErrorFrom(
             usernameElement:base::SysUTF16ToNSString(result.username_element)
               usernameValue:base::SysUTF16ToNSString(result.username_value)
             passwordElement:base::SysUTF16ToNSString(result.password_element)
-              passwordValue:base::SysUTF16ToNSString(result.password_value)
+              passwordValue:base::SysUTF16ToNSString(
+                                result.password_value.value())
             isBlockedByUser:result.blocked_by_user
                      scheme:brave::ios::
                                 PasswordFormSchemeFromPasswordManagerScheme(

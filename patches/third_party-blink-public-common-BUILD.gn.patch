@@ -1,12 +1,20 @@
 diff --git a/third_party/blink/public/common/BUILD.gn b/third_party/blink/public/common/BUILD.gn
-index 15ef3766c159329fc15bc1632d155bca9b7d6d35..be6f3786f2be1a2604e2195799f1316c7c848999 100644
+index e8d6fab0bf30bd0dd078f113a834c5935cc6bcd4..a928c89fa2fe711b723560b6dc57f594c39a7441 100644
 --- a/third_party/blink/public/common/BUILD.gn
 +++ b/third_party/blink/public/common/BUILD.gn
-@@ -388,6 +388,7 @@ source_set("headers") {
-   if (is_mac) {
-     sources += [ "sandbox_support/sandbox_support_mac.h" ]
-   }
-+  import("//brave/components/brave_wallet/sources.gni") deps += brave_blink_public_common_deps
- }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
- if (is_android || is_win) {
++import("//brave/third_party/blink/public/common/sources.gni")
+ import("//build/buildflag_header.gni")
+ import("//build/config/compiler/compiler.gni")
+ import("//build/config/features.gni")
+@@ -359,6 +360,7 @@ source_set("headers") {
+     "//net",
+     "//ui/base",
+   ]
++  deps += brave_blink_public_common_deps
+ 
+   # Chromium without blink doesn't use and must not depend on //media
+   if (use_blink) {

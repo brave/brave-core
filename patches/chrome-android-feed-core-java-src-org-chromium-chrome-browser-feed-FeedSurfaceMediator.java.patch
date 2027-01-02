@@ -1,8 +1,8 @@
 diff --git a/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java b/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java
-index 93e72cef836cc0d4fbf92ffe7ab74de8605d7088..2e17b8849964669904882188631f049290240d22 100644
+index 3961865acd329cd06e51089c76217cdfaa9c71e0..71bd7532ea2ba610b6087c581c6f5bfbe20c75d3 100644
 --- a/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java
 +++ b/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java
-@@ -273,7 +273,7 @@ public class FeedSurfaceMediator
+@@ -176,7 +176,7 @@ public class FeedSurfaceMediator
          // Start is showing, update the value of Pref.ENABLE_SNIPPETS_BY_DSE here. The
          // value should be updated before adding an observer to prevent an extra call of
          // updateContent().
@@ -10,4 +10,4 @@ index 93e72cef836cc0d4fbf92ffe7ab74de8605d7088..2e17b8849964669904882188631f0492
 +        if (FeedFeatures.isFeedEnabled(mProfile)) getPrefService()
                  .setBoolean(
                          Pref.ENABLE_SNIPPETS_BY_DSE,
-                         !mIsNewTabSearchEngineUrlAndroidEnabled
+                         mTemplateUrlService.isDefaultSearchEngineGoogle());

@@ -21,15 +21,16 @@
 #include "brave/components/brave_ads/content/browser/creatives/search_result_ad/creative_search_result_ad_url_placement_id_extractor.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
-#include "content/public/browser/web_contents_user_data.h"
 #include "url/gurl.h"
 
 namespace brave_ads {
@@ -52,11 +53,21 @@ constexpr std::string_view kDataPlacementIdVisibilityCheckJavaScript =
 
 }  // namespace
 
+// static
+std::unique_ptr<CreativeSearchResultAdTabHelper>
+CreativeSearchResultAdTabHelper::MaybeCreate(tabs::TabInterface& tab) {
+  content::BrowserContext* const browser_context =
+      tab.GetContents()->GetBrowserContext();
+  if (!browser_context || browser_context->IsOffTheRecord()) {
+    return nullptr;
+  }
+
+  return std::make_unique<CreativeSearchResultAdTabHelper>(tab);
+}
+
 CreativeSearchResultAdTabHelper::CreativeSearchResultAdTabHelper(
-    content::WebContents* web_contents)
-    : content::WebContentsObserver(web_contents),
-      content::WebContentsUserData<CreativeSearchResultAdTabHelper>(
-          *web_contents) {}
+    tabs::TabInterface& tab)
+    : tabs::ContentsObservingTabFeature(tab) {}
 
 CreativeSearchResultAdTabHelper::~CreativeSearchResultAdTabHelper() = default;
 
@@ -67,19 +78,6 @@ void CreativeSearchResultAdTabHelper::SetAdsServiceForTesting(
   CHECK(!g_ads_service_for_testing || !ads_service);
 
   g_ads_service_for_testing = ads_service;
-}
-
-// static
-void CreativeSearchResultAdTabHelper::MaybeCreateForWebContents(
-    content::WebContents* web_contents) {
-  CHECK(web_contents);
-
-  if (!web_contents->GetBrowserContext() ||
-      web_contents->GetBrowserContext()->IsOffTheRecord()) {
-    return;
-  }
-
-  CreateForWebContents(web_contents);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -116,6 +114,13 @@ void CreativeSearchResultAdTabHelper::MaybeCreateCreativeSearchResultAdHandler(
     content::NavigationHandle* const navigation_handle) {
   CHECK(navigation_handle);
 
+  if (!GetPrefs()->GetBoolean(prefs::kSponsoredEnabled)) {
+    // Extracting JSON-LD web page entities is wasted when Sponsored Ads is
+    // disabled, since a search result ad can never show here.
+    creative_search_result_ad_handler_.reset();
+    return;
+  }
+
   // Do not trigger ad viewed events if the user navigates back or forward.
   const bool should_trigger_creative_ad_viewed_events =
       (navigation_handle->GetPageTransition() &
@@ -142,8 +147,7 @@ void CreativeSearchResultAdTabHelper::
 }
 
 void CreativeSearchResultAdTabHelper::MaybeHandleCreativeAdViewedEvents(
-    std::vector<mojom::CreativeSearchResultAdInfoPtr>
-        creative_search_result_ads) {
+    CreativeSearchResultAdList creative_search_result_ads) {
   for (auto& creative_search_result_ad : creative_search_result_ads) {
     MaybeHandleCreativeAdViewedEvent(std::move(creative_search_result_ad));
   }
@@ -206,10 +210,6 @@ void CreativeSearchResultAdTabHelper::MaybeHandleCreativeAdClickedEvent(
 
 void CreativeSearchResultAdTabHelper::MaybeHandleCreativeAdClickedEventCallback(
     mojom::CreativeSearchResultAdInfoPtr creative_search_result_ad) {
-  if (!creative_search_result_ad) {
-    return;
-  }
-
   AdsService* ads_service = GetAdsService();
   if (!ads_service) {
     return;
@@ -221,6 +221,17 @@ void CreativeSearchResultAdTabHelper::MaybeHandleCreativeAdClickedEventCallback(
       base::BindOnce(&CreativeSearchResultAdTabHelper::
                          MaybeTriggerCreativeAdClickedEventCallback,
                      weak_factory_.GetWeakPtr()));
+}
+
+void CreativeSearchResultAdTabHelper::OnDiscardContents(
+    tabs::TabInterface* tab,
+    content::WebContents* old_contents,
+    content::WebContents* new_contents) {
+  // The handler and any pending callbacks are for the old contents' page.
+  creative_search_result_ad_handler_.reset();
+  weak_factory_.InvalidateWeakPtrs();
+  tabs::ContentsObservingTabFeature::OnDiscardContents(tab, old_contents,
+                                                       new_contents);
 }
 
 void CreativeSearchResultAdTabHelper::DidStartNavigation(
@@ -248,11 +259,5 @@ void CreativeSearchResultAdTabHelper::
     DocumentOnLoadCompletedInPrimaryMainFrame() {
   MaybeExtractCreativeAdPlacementIdsFromWebPageAndHandleViewedEvents();
 }
-
-void CreativeSearchResultAdTabHelper::WebContentsDestroyed() {
-  creative_search_result_ad_handler_.reset();
-}
-
-WEB_CONTENTS_USER_DATA_KEY_IMPL(CreativeSearchResultAdTabHelper);
 
 }  // namespace brave_ads

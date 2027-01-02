@@ -14,15 +14,17 @@
 #include "base/check_op.h"
 #include "base/feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
-#include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
+#include "brave/browser/ui/views/tabs/brave_tab_strip_layout_helper.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/views/tabs/dragging/tab_drag_context.h"
 #include "chrome/browser/ui/views/tabs/dragging/window_finder.h"
+#include "chrome/browser/ui/views/tabs/tab.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_group.h"
 #include "ui/views/view_utils.h"
@@ -33,8 +35,8 @@ BraveTabDragController::~BraveTabDragController() = default;
 
 BraveTabDragController::Liveness BraveTabDragController::Init(
     TabDragContext* source_context,
-    TabSlotView* source_view,
-    const std::vector<TabSlotView*>& dragging_views,
+    views::View* source_view,
+    const std::vector<views::View*>& dragging_views,
     const gfx::Point& offset_from_source_view,
     ui::ListSelectionModel initial_selection_model,
     ui::mojom::DragEventSource event_source) {
@@ -54,19 +56,19 @@ BraveTabDragController::Liveness BraveTabDragController::Init(
           ->browser();
 
   if (base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs) &&
-      browser->profile()->GetPrefs()->GetBoolean(
+      browser->GetProfile()->GetPrefs()->GetBoolean(
           brave_tabs::kSharedPinnedTab)) {
-    if (std::ranges::any_of(dragging_views, [](TabSlotView* slot_view) {
+    if (std::ranges::any_of(dragging_views, [](views::View* view) {
           // We don't allow sharable pinned tabs to be detached.
-          return slot_view->GetTabSlotViewType() ==
-                     TabSlotView::ViewType::kTab &&
-                 views::AsViewClass<Tab>(slot_view)->data().pinned;
+          const Tab* tab = views::AsViewClass<Tab>(view);
+          return tab && tab->data().pinned;
         })) {
       detach_behavior_ = DetachBehavior::kNotDetachable;
     }
   }
 
-  is_showing_vertical_tabs_ = tabs::utils::ShouldShowBraveVerticalTabs(browser);
+  is_showing_vertical_tabs_ =
+      VerticalTabController::From(browser)->ShouldShowBraveVerticalTabs();
 
   return BraveTabDragController::BraveTabDragController::Liveness::kAlive;
 }
@@ -81,6 +83,17 @@ void BraveTabDragController::StartDraggingTabsSession(
       offset_from_first_dragged_view_.y());
   dragging_tabs_session_->set_is_showing_vertical_tabs(
       is_showing_vertical_tabs_);
+
+  // Vertical tabs can render a dragged tree-tab subtree as a partially
+  // overlapping stack (see CalculateBoundsForVerticalDraggedViews). Children
+  // added later paint on top by default (see
+  // TabDragContextImpl::PaintChildren / ZOrderableTabContainerElement), which
+  // would otherwise let the last dragged view cover all the others. Fix the
+  // paint order once here rather than on every drag layout pass.
+  if (is_showing_vertical_tabs_) {
+    tabs::ReorderDraggedViewsForStacking(attached_context_,
+                                         drag_data_.attached_views());
+  }
 }
 
 void BraveTabDragController::DetachAndAttachToNewContext(
@@ -93,8 +106,8 @@ void BraveTabDragController::DetachAndAttachToNewContext(
   }
 
   auto get_region_view = [this] {
-    auto* browser_view = static_cast<BraveBrowserView*>(
-        BrowserView::GetBrowserViewForNativeWindow(
+    auto* browser_view =
+        BraveBrowserView::From(BrowserView::GetBrowserViewForNativeWindow(
             GetAttachedBrowserWidget()->GetNativeWindow()));
     DCHECK(browser_view);
 

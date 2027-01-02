@@ -7,6 +7,7 @@
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_AD_UNITS_AD_HANDLER_H_
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 #include "base/scoped_observation.h"
@@ -27,6 +28,8 @@
 #include "brave/components/brave_ads/core/internal/user_engagement/site_visit/site_visit.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/site_visit/site_visit_observer.h"
 #include "brave/components/brave_ads/core/public/ads_callback.h"
+
+class GURL;
 
 namespace brave_ads {
 
@@ -63,6 +66,37 @@ class AdHandler final : public ConversionsObserver, SiteVisitObserver {
       mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
       mojom::SearchResultAdEventType mojom_ad_event_type,
       ResultCallback callback);
+
+  void MaybeGetOrderPatterns(
+      int32_t tab_id,
+      const GURL& url,
+      std::optional<std::string> detected_language,
+      Conversions::MaybeGetOrderPatternsCallback callback);
+
+  const SubdivisionTargeting& GetSubdivisionTargeting() const {
+    return subdivision_targeting_;
+  }
+
+  const TextClassificationResource& GetTextClassificationResource() const {
+    return text_classification_resource_;
+  }
+
+  const PurchaseIntentResource& GetPurchaseIntentResource() const {
+    return purchase_intent_resource_;
+  }
+
+  const AntiTargetingResource& GetAntiTargetingResource() const {
+    return anti_targeting_resource_;
+  }
+
+  const OrderExtractionPatternsResource& GetOrderExtractionPatternsResource()
+      const {
+    return conversions_.GetOrderExtractionPatternsResource();
+  }
+
+  // Returns the real `Conversions` instance, since a second standalone
+  // one would also react to `TabManager` notifications and race it.
+  Conversions& GetConversionsForTesting() { return conversions_; }
 
  private:
   // ConversionsObserver:

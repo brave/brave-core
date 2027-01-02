@@ -8,20 +8,20 @@ import * as React from 'react'
 // Mocks
 import {
   mockUniswapOriginInfo, //
-} from '../../../stories/mock-data/mock-origin-info'
-import { mockAccount } from '../../../common/constants/mocks'
+} from '$wallet/stories/mock-data/mock-origin-info'
+import { mockAccount } from '$wallet/common/constants/mocks'
 
 // Components
 import { ConnectWithSite } from './connect-with-site-panel'
 import {
   WalletPanelStory, //
-} from '../../../stories/wrappers/wallet-panel-story-wrapper'
+} from '$wallet/stories/wrappers/wallet-panel-story-wrapper'
 
 export const _ConnectWithSitePanel = {
   render: () => {
     return (
       <ConnectWithSite
-        accountsToConnect={[mockAccount]}
+        accountIdsToConnect={[mockAccount.accountId]}
         originInfo={mockUniswapOriginInfo}
       />
     )

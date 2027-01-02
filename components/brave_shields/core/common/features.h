@@ -13,8 +13,7 @@
 #include "base/metrics/field_trial_params.h"
 #include "base/time/time.h"
 
-namespace brave_shields {
-namespace features {
+namespace brave_shields::features {
 BASE_DECLARE_FEATURE(kAdBlockDefaultResourceUpdateInterval);
 BASE_DECLARE_FEATURE(kBraveAdblockCnameUncloaking);
 BASE_DECLARE_FEATURE(kBraveAdblockCollapseBlockedElements);
@@ -22,20 +21,20 @@ BASE_DECLARE_FEATURE(kBraveAdblockCookieListDefault);
 BASE_DECLARE_FEATURE(kBraveAdblockCosmeticFiltering);
 BASE_DECLARE_FEATURE(kBraveAdblockProceduralFiltering);
 BASE_DECLARE_FEATURE(kBraveAdblockCspRules);
+BASE_DECLARE_FEATURE(kBraveAdblockReplaceRules);
 BASE_DECLARE_FEATURE(kBraveAdblockDefault1pBlocking);
 BASE_DECLARE_FEATURE(kBraveAdblockMobileNotificationsListDefault);
 BASE_DECLARE_FEATURE(kBraveAdblockExperimentalListDefault);
 BASE_DECLARE_FEATURE(kBraveAdblockScriptletDebugLogs);
 BASE_DECLARE_FEATURE(kBraveAdblockShowHiddenComponents);
-BASE_DECLARE_FEATURE(kBraveDarkModeBlock);
 BASE_DECLARE_FEATURE(kBraveDomainBlock);
 BASE_DECLARE_FEATURE(kBraveDomainBlock1PES);
 BASE_DECLARE_FEATURE(kBraveExtensionNetworkBlocking);
 BASE_DECLARE_FEATURE(kBraveFarbling);
+BASE_DECLARE_FEATURE(kBraveFarblingTokenReset);
 BASE_DECLARE_FEATURE(kBraveReduceLanguage);
 BASE_DECLARE_FEATURE(kBraveShredFeature);
 BASE_DECLARE_FEATURE(kBraveShredCacheData);
-BASE_DECLARE_FEATURE(kBraveShieldsContentSettingsIOS);
 BASE_DECLARE_FEATURE(kBraveIOSDebugAdblock);
 BASE_DECLARE_FEATURE(kBraveIOSEnableFarblingPlugins);
 BASE_DECLARE_FEATURE(kBraveShowStrictFingerprintingMode);
@@ -45,6 +44,8 @@ BASE_DECLARE_FEATURE(kCosmeticFilteringSyncLoad);
 BASE_DECLARE_FEATURE(kBlockAllCookiesToggle);
 BASE_DECLARE_FEATURE(kBraveShieldsElementPicker);
 BASE_DECLARE_FEATURE(kWebKitAdvancedPrivacyProtections);
+BASE_DECLARE_FEATURE(kWebKitGlobalPrivacyControl);
+BASE_DECLARE_FEATURE(kTransitionToUpstreamHttpsUpgrades);
 extern const base::FeatureParam<int> kComponentUpdateCheckIntervalMins;
 extern const base::FeatureParam<std::string>
     kCosmeticFilteringSubFrameFirstSelectorsPollingDelayMs;
@@ -85,7 +86,6 @@ BASE_DECLARE_FEATURE(kShowUpdatedShieldsPanel);
 
 BASE_DECLARE_FEATURE(kAdblockDATCache);
 
-}  // namespace features
-}  // namespace brave_shields
+}  // namespace brave_shields::features
 
 #endif  // BRAVE_COMPONENTS_BRAVE_SHIELDS_CORE_COMMON_FEATURES_H_

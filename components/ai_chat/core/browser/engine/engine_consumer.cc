@@ -9,8 +9,8 @@
 #include <string>
 
 #include "base/base64.h"
+#include "base/containers/to_vector.h"
 #include "base/json/json_reader.h"
-#include "base/strings/escape.h"
 #include "base/strings/strcat.h"
 #include "brave/components/ai_chat/core/browser/constants.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
@@ -54,11 +54,11 @@ EngineConsumer::Error::Error(mojom::APIError api_error,
 
 // static
 std::string EngineConsumer::GetPromptForEntry(
-    const mojom::ConversationTurnPtr& entry) {
-  const mojom::ConversationTurnPtr& prompt_entry =
-      (entry->edits && !entry->edits->empty()) ? entry->edits->back() : entry;
+    const mojom::ConversationTurn& entry) {
+  const mojom::ConversationTurn& prompt_entry =
+      (entry.edits && !entry.edits->empty()) ? *entry.edits->back() : entry;
 
-  return prompt_entry->prompt.value_or(prompt_entry->text);
+  return prompt_entry.prompt.value_or(prompt_entry.text);
 }
 
 // static
@@ -91,12 +91,20 @@ std::string EngineConsumer::GetPdfDataURL(base::span<uint8_t> pdf_data) {
 }
 
 bool EngineConsumer::CanPerformCompletionRequest(
-    const ConversationHistory& conversation_history) const {
+    const ConversationHistoryView& conversation_history) const {
   if (conversation_history.empty()) {
     return false;
   }
 
   return true;
+}
+
+// static
+EngineConsumer::ConversationHistoryView EngineConsumer::ToHistoryView(
+    const ConversationHistory& conversation_history) {
+  return base::ToVector<const mojom::ConversationTurn*>(
+      conversation_history,
+      [](const mojom::ConversationTurnPtr& turn) { return turn.get(); });
 }
 
 const std::string& EngineConsumer::GetModelName() const {
@@ -155,7 +163,8 @@ void EngineConsumer::MergeSuggestTopicsResults(
 // static
 base::expected<std::vector<std::string>, mojom::APIError>
 EngineConsumer::GetStrArrFromTabOrganizationResponses(
-    std::vector<GenerationResult>& results) {
+    std::vector<GenerationResult>& results,
+    EmptyResult empty_result) {
   // Use RE2 to extract the array from the response, then use rust JSON::Reader
   // to safely parse the array.
   std::vector<std::string> str_arr;
@@ -202,7 +211,7 @@ EngineConsumer::GetStrArrFromTabOrganizationResponses(
     return base::unexpected(error);
   }
 
-  if (str_arr.empty()) {
+  if (str_arr.empty() && empty_result == EmptyResult::kIsError) {
     return base::unexpected(mojom::APIError::InternalError);
   }
 

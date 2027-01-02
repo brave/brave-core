@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h
+index 8f00550c7d1aa85e38961ffde5af0b3e64edd74e..3b2f23859f446b136787e05bc6c253b2099bf15f 100644
+--- a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h
++++ b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h
+@@ -264,6 +264,7 @@ class BookmarkBarView
+       int available_width);
+ 
+  private:
++  friend class BraveBookmarkBarView;
+   using BookmarkButtonAndNode =
+       std::pair<raw_ptr<views::LabelButton>,
+                 raw_ptr<const bookmarks::BookmarkNode>>;
+@@ -411,7 +412,7 @@ class BookmarkBarView
+   // Updates the visibility of |other_bookmarks_button_| and
+   // |managed_bookmarks_button_|. Also shows or hides the separator if required.
+   // Returns true if something changed and a LayoutAndPaint() is needed.
+-  bool UpdateOtherAndManagedButtonsVisibility();
++  virtual bool UpdateOtherAndManagedButtonsVisibility();
+ 
+   // Updates the visibility of |bookmarks_separator_view_|.
+   void UpdateBookmarksSeparatorVisibility();

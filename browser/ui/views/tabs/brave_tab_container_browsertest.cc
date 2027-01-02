@@ -7,37 +7,48 @@
 
 #include <algorithm>
 
+#include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/location.h"
-#include "base/run_loop.h"
-#include "base/task/sequenced_task_runner.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/brave_tab_strip_region_view.h"
+#include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
+#include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip.h"
 #include "chrome/browser/defaults.h"
+#include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/sessions/session_service.h"
+#include "chrome/browser/sessions/session_service_factory.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
+#include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_root_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h"
+#include "chrome/browser/ui/views/tabs/tab.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/browser/ui/views/tabs/tab_strip_control_button.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/accessibility/ax_enums.mojom.h"
+#include "ui/accessibility/ax_node_data.h"
 #include "ui/events/base_event_utils.h"
 #include "ui/events/event_constants.h"
 #include "ui/events/test/event_generator.h"
+#include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/animation/ink_drop.h"
-#include "ui/views/repeat_controller.h"
 #include "ui/views/view_utils.h"
 #include "ui/views/widget/widget_utils.h"
 #include "url/url_constants.h"
@@ -49,7 +60,7 @@ class HorizontalScrollableTabStripBrowserTest : public InProcessBrowserTest {
   }
 
   BraveBrowserView* browser_view() {
-    return static_cast<BraveBrowserView*>(browser()->window());
+    return BraveBrowserView::GetBrowserViewForBrowser(browser());
   }
 
   void AppendTab() { chrome::AddTabAt(browser(), GURL(), -1, true); }
@@ -120,7 +131,7 @@ class HorizontalScrollableTabStripBrowserTest : public InProcessBrowserTest {
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
     // Horizontal scrolling requires kBraveScrollableTabStrip and this pref.
-    browser()->profile()->GetPrefs()->SetBoolean(
+    browser()->GetProfile()->GetPrefs()->SetBoolean(
         brave_tabs::kScrollableHorizontalTabStrip, true);
   }
 
@@ -148,7 +159,7 @@ IN_PROC_BROWSER_TEST_F(
     GetScrollDirectionNotHorizontalWhenScrollableHorizontalPrefDisabled) {
   // kBraveScrollableTabStrip is enabled in the fixture, but horizontal strip
   // scrolling is still gated by kScrollableHorizontalTabStrip.
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kScrollableHorizontalTabStrip, false);
   RunScheduledLayouts();
 
@@ -334,7 +345,7 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
       tab_strip->GetTabContainerForTesting());
   ASSERT_TRUE(container);
 
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, false);
 
   while (container->GetMaxScrollOffsetForTesting() == 0) {
@@ -356,7 +367,7 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
       tab_strip->GetTabContainerForTesting());
   ASSERT_TRUE(container);
 
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, true);
   StopAnimatingAndLayout();
 
@@ -382,7 +393,7 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
       tab_strip->GetTabContainerForTesting());
   ASSERT_TRUE(container);
 
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, true);
   StopAnimatingAndLayout();
 
@@ -394,7 +405,7 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
   ASSERT_TRUE(region->tab_scroll_next_for_testing());
   ASSERT_FALSE(region->tab_scroll_next_for_testing()->GetVisible());
 
-  views::View* ntb = region->new_tab_button_for_testing();
+  views::View* ntb = region->new_tab_button();
   ASSERT_TRUE(ntb);
 
   const int pad = GetLayoutConstant(LayoutConstant::kTabStripPadding);
@@ -405,7 +416,7 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
                        NewTabButtonTrailingGapWhenScrollButtonsVisible) {
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, true);
 
   auto* tab_strip = views::AsViewClass<BraveTabStrip>(
@@ -425,15 +436,13 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
   ASSERT_TRUE(next);
   ASSERT_TRUE(next->GetVisible());
 
-  views::View* ntb = region->new_tab_button_for_testing();
+  views::View* ntb = region->new_tab_button();
   ASSERT_TRUE(ntb);
 
   const int pad = GetLayoutConstant(LayoutConstant::kTabStripPadding);
-  const int divider = GetLayoutConstant(LayoutConstant::kToolbarDividerSpacing);
-  EXPECT_EQ(ntb->x(), next->bounds().right() + pad + divider)
+  EXPECT_EQ(ntb->x(), next->bounds().right() + pad)
       << "ntb->x()=" << ntb->x()
-      << " next->bounds().right()=" << next->bounds().right() << " pad=" << pad
-      << " divider=" << divider;
+      << " next->bounds().right()=" << next->bounds().right() << " pad=" << pad;
 }
 
 IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
@@ -448,14 +457,14 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
   // HorizontalScrollButtonsHiddenWhenPrefOff). Adding many tabs while the
   // scroll-button chrome is visible can change active-tab sizing so much that
   // the strip no longer reports overflow, which makes ScrollTabsBy a no-op.
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, false);
   while (container->GetMaxScrollOffsetForTesting() == 0) {
     AppendTab();
     StopAnimatingAndLayout();
   }
 
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, true);
   StopAnimatingAndLayout();
 
@@ -494,7 +503,7 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
                        HorizontalScrollButtonsHiddenWithVerticalTabs) {
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, true);
 
   auto* tab_strip = views::AsViewClass<BraveTabStrip>(
@@ -508,8 +517,8 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
     StopAnimatingAndLayout();
   }
 
-  browser()->profile()->GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled,
-                                               true);
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      prefs::kBraveVerticalTabsEnabled, true);
   StopAnimatingAndLayout();
 
   BraveHorizontalTabStripRegionView* region = tab_strip_region();
@@ -527,7 +536,7 @@ IN_PROC_BROWSER_TEST_F(
       tab_strip->GetTabContainerForTesting());
   ASSERT_TRUE(container);
 
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, true);
   StopAnimatingAndLayout();
   GrowHorizontalStripUntilMaxOffsetAtLeastNTimesStep(container, 2);
@@ -579,9 +588,9 @@ IN_PROC_BROWSER_TEST_F(
       tab_strip->GetTabContainerForTesting());
   ASSERT_TRUE(container);
 
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, false);
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, true);
   StopAnimatingAndLayout();
   GrowHorizontalStripUntilMaxOffsetAtLeastNTimesStep(container, 2);
@@ -610,12 +619,10 @@ IN_PROC_BROWSER_TEST_F(
       browser_view()->GetNativeWindow());
   event_generator.MoveMouseTo(back->GetBoundsInScreen().CenterPoint());
   event_generator.PressLeftButton();
-  base::RunLoop run_loop;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
-      FROM_HERE, run_loop.QuitClosure(),
-      views::RepeatController::GetInitialWaitForTesting() +
-          views::RepeatController::GetRepeatingWaitForTesting() * 2);
-  run_loop.Run();
+  // The press scrolls one step; wait until the repeat timer scrolls further.
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return before - container->GetScrollOffsetForTesting() > step;
+  }));
   event_generator.ReleaseLeftButton();
   StopAnimatingAndLayout();
 
@@ -632,9 +639,9 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
       tab_strip->GetTabContainerForTesting());
   ASSERT_TRUE(container);
 
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, false);
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, true);
   GrowHorizontalStripUntilMaxOffsetAtLeastNTimesStep(container, 2);
 
@@ -719,7 +726,7 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
   // ---- Disable horizontal scrolling ----
   // OnScrollableHorizontalTabStripPrefChanged() fires synchronously and
   // must clear all clip paths and make all tabs visible.
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kScrollableHorizontalTabStrip, false);
   StopAnimatingAndLayout();
 
@@ -744,9 +751,9 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
       tab_strip->GetTabContainerForTesting());
   ASSERT_TRUE(container);
 
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, false);
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       brave_tabs::kShowHorizontalTabScrollButtons, true);
   GrowHorizontalStripUntilMaxOffsetAtLeastNTimesStep(container, 2);
 
@@ -774,4 +781,292 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
   ASSERT_EQ(back->GetState(), views::Button::STATE_NORMAL);
   EXPECT_EQ(views::InkDrop::Get(back)->GetMode(),
             views::InkDropHost::InkDropMode::ON);
+}
+
+IN_PROC_BROWSER_TEST_F(
+    HorizontalScrollableTabStripBrowserTest,
+    TabStripRightMarginShouldBeZeroWhenScrollButtonsAreVisible) {
+  auto* tab_strip = views::AsViewClass<BraveTabStrip>(
+      browser_view()->horizontal_tab_strip_for_testing());
+  BraveTabContainer* container = views::AsViewClass<BraveTabContainer>(
+      tab_strip->GetTabContainerForTesting());
+  ASSERT_TRUE(container);
+
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      brave_tabs::kShowHorizontalTabScrollButtons, true);
+
+  while (container->GetMaxScrollOffsetForTesting() == 0) {
+    AppendTab();
+    StopAnimatingAndLayout();
+  }
+
+  BraveHorizontalTabStripRegionView* region = tab_strip_region();
+  ASSERT_TRUE(region);
+  ASSERT_TRUE(region->tab_scroll_next_for_testing());
+  ASSERT_TRUE(region->tab_scroll_next_for_testing()->GetVisible());
+
+  auto* margins = tab_strip->GetProperty(views::kMarginsKey);
+  ASSERT_TRUE(margins);
+  EXPECT_EQ(margins->right(), 0)
+      << "When scroll buttons are visible, the tab strip's right margin "
+         "should be zero to avoid extra spacing between the last tab and "
+         "the scroll button.";
+}
+
+// Regression test for https://github.com/brave/brave-browser/issues/62823 and
+// https://github.com/brave/brave-browser/issues/62642. Tabs are sized for the
+// width available to the tab strip, which can change while the tab container's
+// size doesn't (e.g. scroll buttons are shown or hidden). TabStrip::Layout()
+// relies on laying out the container to pick up such a change; otherwise tabs
+// keep the stale width and overflow, which shows scroll buttons even though the
+// tabs could still shrink.
+IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
+                       AvailableWidthChangeWithoutResizeRelayoutsTabs) {
+  auto* tab_strip = views::AsViewClass<BraveTabStrip>(
+      browser_view()->horizontal_tab_strip_for_testing());
+  BraveTabContainer* container = views::AsViewClass<BraveTabContainer>(
+      tab_strip->GetTabContainerForTesting());
+  ASSERT_TRUE(container);
+
+  AppendTab();
+  StopAnimatingAndLayout();
+  ASSERT_EQ(2, container->GetTabCount());
+  ASSERT_EQ(0, container->GetMaxScrollOffsetForTesting());
+
+  const gfx::Size container_size = container->size();
+  const int full_tabs_right = container->GetIdealBounds(1).right();
+  ASSERT_GT(full_tabs_right, 0);
+
+  // Narrow the available width only. The tab strip's preferred width doesn't
+  // depend on it, so the container keeps its size.
+  const int narrowed_width = full_tabs_right * 3 / 4;
+  tab_strip->SetAvailableWidthCallback(
+      base::BindRepeating([](int width) { return width; }, narrowed_width));
+  tab_strip->InvalidateLayout();
+  RunScheduledLayouts();
+
+  ASSERT_EQ(container_size, container->size());
+  EXPECT_LE(container->GetIdealBounds(1).right(), narrowed_width)
+      << "Tabs should shrink to the new available width even though the tab "
+         "container's size didn't change.";
+
+  // Restore the available width. Tabs should grow back.
+  tab_strip->SetAvailableWidthCallback(base::RepeatingCallback<int()>());
+  tab_strip->InvalidateLayout();
+  RunScheduledLayouts();
+
+  ASSERT_EQ(container_size, container->size());
+  EXPECT_EQ(full_tabs_right, container->GetIdealBounds(1).right());
+  EXPECT_EQ(0, container->GetMaxScrollOffsetForTesting());
+}
+
+class VerticalTabsScrollBarModeBrowserTest : public InProcessBrowserTest {
+ public:
+  BraveBrowserView* browser_view() {
+    return static_cast<BraveBrowserView*>(
+        BrowserWindow::FromBrowser(browser()));
+  }
+
+  BraveTabContainer* container() {
+    return views::AsViewClass<BraveTabContainer>(
+        views::AsViewClass<BraveTabStrip>(
+            browser_view()->horizontal_tab_strip_for_testing())
+            ->GetTabContainerForTesting());
+  }
+
+  BraveVerticalTabStripRegionView* region_view() {
+    auto* container_view = browser_view()->vertical_tab_strip_container_view();
+    return container_view ? container_view->vertical_tab_strip_region_view()
+                          : nullptr;
+  }
+
+  void ToggleVerticalTabStrip() { brave::ToggleVerticalTabStrip(browser()); }
+};
+
+// When the vertical tab strip is collapsed while floating mode is enabled,
+// the scrollbar shouldn't be shown since hovering over it would expand the
+// strip anyway.
+IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
+                       ScrollBarHiddenWhenCollapsedWithFloatingMode) {
+  ToggleVerticalTabStrip();
+
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
+
+  auto* vtc = VerticalTabController::From(browser());
+  ASSERT_TRUE(vtc);
+  ASSERT_TRUE(vtc->IsFloatingVerticalTabsEnabled())
+      << "Floating mode is enabled by default";
+
+  auto* container_view = container();
+  ASSERT_TRUE(container_view);
+  auto* region = region_view();
+  ASSERT_TRUE(region);
+
+  using State = BraveVerticalTabStripRegionView::State;
+  ASSERT_EQ(State::kExpanded, region->state());
+  EXPECT_EQ(views::ScrollView::ScrollBarMode::kEnabled,
+            container_view->GetScrollBarMode())
+      << "Scrollbar should be shown while expanded, even in floating mode";
+
+  // Collapse the strip while floating mode is still enabled.
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
+  ASSERT_EQ(State::kCollapsed, region->state());
+  EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
+            container_view->GetScrollBarMode())
+      << "Scrollbar should be hidden while collapsed in floating mode";
+
+  // Re-expanding should bring the scrollbar back.
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, false);
+  ASSERT_EQ(State::kExpanded, region->state());
+  EXPECT_EQ(views::ScrollView::ScrollBarMode::kEnabled,
+            container_view->GetScrollBarMode());
+}
+
+// When floating mode is disabled, collapsing the vertical tab strip doesn't
+// hide the tabs behind a hover-to-expand affordance, so the scrollbar should
+// remain visible.
+IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
+                       ScrollBarVisibleWhenCollapsedWithoutFloatingMode) {
+  ToggleVerticalTabStrip();
+
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled, false);
+
+  auto* vtc = VerticalTabController::From(browser());
+  ASSERT_TRUE(vtc);
+  ASSERT_FALSE(vtc->IsFloatingVerticalTabsEnabled());
+
+  auto* container_view = container();
+  ASSERT_TRUE(container_view);
+  auto* region = region_view();
+  ASSERT_TRUE(region);
+
+  using State = BraveVerticalTabStripRegionView::State;
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
+  ASSERT_EQ(State::kCollapsed, region->state());
+  EXPECT_EQ(views::ScrollView::ScrollBarMode::kEnabled,
+            container_view->GetScrollBarMode())
+      << "Without floating mode, collapsing shouldn't hide the scrollbar";
+}
+
+// When the scrollbar pref itself is off, collapsing/floating state shouldn't
+// matter: GetScrollBarMode() should stay kHiddenButEnabled.
+IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
+                       ScrollBarStaysHiddenWhenPrefOffRegardlessOfState) {
+  ToggleVerticalTabStrip();
+
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  ASSERT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsShowScrollbar));
+
+  auto* container_view = container();
+  ASSERT_TRUE(container_view);
+  auto* region = region_view();
+  ASSERT_TRUE(region);
+
+  using State = BraveVerticalTabStripRegionView::State;
+  EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
+            container_view->GetScrollBarMode());
+
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
+  ASSERT_EQ(State::kCollapsed, region->state());
+  EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
+            container_view->GetScrollBarMode());
+}
+
+using VerticalTabContainerBrowserTest = VerticalTabsScrollBarModeBrowserTest;
+
+// Upstream refreshes the accessible tab indices at the end of Layout(), which
+// BraveTabContainer skips in scroll mode when its size hasn't changed. Moving a
+// tab doesn't change the size, so the indices must still be refreshed.
+IN_PROC_BROWSER_TEST_F(VerticalTabContainerBrowserTest,
+                       AccessibleTabIndicesUpdatedAfterMove) {
+  ToggleVerticalTabStrip();
+  chrome::AddTabAt(browser(), GURL(), -1, true);
+  chrome::AddTabAt(browser(), GURL(), -1, true);
+
+  BraveTabContainer* tab_container = container();
+  ASSERT_TRUE(tab_container);
+  ASSERT_EQ(views::LayoutOrientation::kVertical,
+            tab_container->GetScrollDirection());
+  const int tab_count = tab_container->GetTabCount();
+  ASSERT_EQ(3, tab_count);
+
+  // Settle the layout so the next one sees an unchanged size.
+  tab_container->CompleteAnimationAndLayout();
+
+  browser()->tab_strip_model()->MoveWebContentsAt(0, 2,
+                                                  /*select_after_move=*/false);
+  RunScheduledLayouts();
+
+  for (int i = 0; i < tab_count; ++i) {
+    ui::AXNodeData ax_node_data;
+    tab_container->GetTabAtModelIndex(i)
+        ->GetViewAccessibility()
+        .GetAccessibleNodeData(&ax_node_data);
+    EXPECT_EQ(i + 1,
+              ax_node_data.GetIntAttribute(ax::mojom::IntAttribute::kPosInSet));
+    EXPECT_EQ(tab_count,
+              ax_node_data.GetIntAttribute(ax::mojom::IntAttribute::kSetSize));
+  }
+}
+
+// Setting the startup preference to LAST makes the relaunch in the non-PRE_
+// test restore the previous session.
+class VerticalTabContainerSessionRestoreBrowserTest
+    : public VerticalTabContainerBrowserTest {
+ public:
+  void SetUpOnMainThread() override {
+    VerticalTabContainerBrowserTest::SetUpOnMainThread();
+    SessionStartupPref::SetStartupPref(
+        browser()->GetProfile(), SessionStartupPref(SessionStartupPref::LAST));
+  }
+};
+
+// Builds [pinned][group: tab1, tab2][tab3 (active)] with vertical tabs on.
+IN_PROC_BROWSER_TEST_F(VerticalTabContainerSessionRestoreBrowserTest,
+                       PRE_RestoreActiveTabAfterLeadingGroup) {
+  ToggleVerticalTabStrip();
+  ASSERT_TRUE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
+
+  auto* model = browser()->tab_strip_model();
+  for (int i = 0; i < 3; ++i) {
+    chrome::AddTabAt(browser(), GURL(url::kAboutBlankURL), -1, true);
+    ASSERT_TRUE(content::NavigateToURL(model->GetWebContentsAt(i + 1),
+                                       GURL(url::kAboutBlankURL)));
+  }
+  ASSERT_TRUE(content::NavigateToURL(model->GetWebContentsAt(0),
+                                     GURL(url::kAboutBlankURL)));
+  ASSERT_EQ(4, model->count());
+
+  model->SetTabPinned(0, true);
+  model->AddToNewGroup({1, 2});
+  model->ActivateTabAt(3);
+  ASSERT_EQ(3, model->active_index());
+
+  // Force the session to be written so the next launch restores it.
+  SessionServiceFactory::GetForProfile(browser()->GetProfile())
+      ->ResetFromCurrentBrowsersForTesting();
+}
+
+// Restoring a session whose active tab follows a leading tab group must not
+// read the group header's ideal bounds while the layout is locked for session
+// restore.
+IN_PROC_BROWSER_TEST_F(VerticalTabContainerSessionRestoreBrowserTest,
+                       RestoreActiveTabAfterLeadingGroup) {
+  auto* model = browser()->tab_strip_model();
+  // The four tabs from `PRE_RestoreActiveTabAfterLeadingGroup` are restored
+  // ahead of the `about:blank` tab that browser tests launch the browser with.
+  ASSERT_EQ(5, model->count());
+  EXPECT_TRUE(model->IsTabPinned(0));
+  EXPECT_TRUE(model->GetTabGroupForTab(1).has_value());
+  EXPECT_EQ(model->GetTabGroupForTab(1), model->GetTabGroupForTab(2));
+
+  BraveTabContainer* tab_container = container();
+  ASSERT_TRUE(tab_container);
+  EXPECT_EQ(views::LayoutOrientation::kVertical,
+            tab_container->GetScrollDirection());
+  EXPECT_EQ(5, tab_container->GetTabCount());
 }

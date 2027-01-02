@@ -365,20 +365,13 @@ extension BraveWalletJsonRpcService {
     for coins: [BraveWallet.CoinType],
     respectHiddenNetworksPreference: Bool = true
   ) async -> [BraveWallet.NetworkInfo] {
-    let allNetworks = await self.allNetworks().sorted { lhs, rhs in
+    let result = await self.allNetworks()
+    let allNetworks = result.networks.sorted { lhs, rhs in
       // sort solana chains to the front of the list
       lhs.coin == .sol && rhs.coin != .sol
     }
-    var allHiddenChainIds: [String] = []
-    for coin in coins {
-      let hiddenChainIdsForCoin = await self.hiddenNetworks(coin: coin)
-      allHiddenChainIds.append(contentsOf: hiddenChainIdsForCoin)
-    }
+    let allHiddenChainIds = result.hiddenChainIds
     let filteredNetworks = allNetworks.filter { network in
-      if network.chainId == BraveWallet.LocalhostChainId {
-        // localhost not supported on iOS
-        return false
-      }
       if network.chainId == BraveWallet.BitcoinTestnet {
         if respectHiddenNetworksPreference {
           // check bitcoin testnet is enabled and visibility
@@ -395,8 +388,7 @@ extension BraveWalletJsonRpcService {
           return Preferences.Wallet.isZcashTestnetEnabled.value
         }
       } else if network.coin == .ada {
-        return FeatureList.kBraveWalletWebUIIOS?.enabled == true
-          && FeatureList.kBraveWalletCardanoEnabled?.enabled == true
+        return FeatureList.kBraveWalletCardanoEnabled?.enabled == true
       }
       if respectHiddenNetworksPreference {
         // filter out hidden networks
@@ -409,8 +401,7 @@ extension BraveWalletJsonRpcService {
 
   /// Returns a nullable NFT metadata
   @MainActor func fetchNFTMetadata(
-    for token: BraveWallet.BlockchainToken,
-    ipfsApi: IpfsAPI
+    for token: BraveWallet.BlockchainToken
   ) async -> BraveWallet.NftMetadata? {
     let nftIdentifier: BraveWallet.NftIdentifier =
       .init(
@@ -421,13 +412,12 @@ extension BraveWalletJsonRpcService {
     let result = await self.nftMetadatas(
       nftIdentifiers: [nftIdentifier]
     ).0.first
-    return result?.httpfyIpfsUrl(ipfsApi: ipfsApi)
+    return result?.httpfyIpfsUrl()
   }
 
   /// Returns a map of Token.id with its `BraveWallet.NftMetadata`
   @MainActor func fetchNFTMetadata(
-    tokens: [BraveWallet.BlockchainToken],
-    ipfsApi: IpfsAPI
+    tokens: [BraveWallet.BlockchainToken]
   ) async -> [String: BraveWallet.NftMetadata] {
     var tokenCoinMap = [BraveWallet.CoinType: [BraveWallet.BlockchainToken]]()
     for coin in WalletConstants.supportedCoinTypes() {
@@ -459,7 +449,7 @@ extension BraveWalletJsonRpcService {
           var result = [String: BraveWallet.NftMetadata]()
           for (index, token) in tokensPerCoin.enumerated() {
             if let metadata = metadatas[safe: index] {
-              result[token.id] = metadata.httpfyIpfsUrl(ipfsApi: ipfsApi)
+              result[token.id] = metadata.httpfyIpfsUrl()
             }
           }
           return result
@@ -493,25 +483,6 @@ extension BraveWalletJsonRpcService {
       }
       return await group.reduce([BraveWallet.BlockchainToken?](), { $0 + $1 })
     }.compactMap { $0 }
-  }
-
-  /// Returns an array of all hidden network's chainId for givin coins.
-  @MainActor func allHiddenNetworks(
-    for coins: [BraveWallet.CoinType]
-  ) async -> [String] {
-    await withTaskGroup(of: [String].self) {
-      @MainActor [weak self] group -> [String] in
-      guard let self = self else { return [] }
-      for coinType in coins {
-        group.addTask { @MainActor in
-          let chains = await self.hiddenNetworks(coin: coinType)
-          return chains.filter {  // localhost not supported
-            $0 != BraveWallet.LocalhostChainId
-          }
-        }
-      }
-      return await group.reduce([String](), { $0 + $1 })
-    }
   }
 
   /// Remove multiple networks based on its chainId and coin type.

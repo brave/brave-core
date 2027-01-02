@@ -4,15 +4,22 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import Icon from '@brave/leo/react/icon'
-import Toggle from '@brave/leo/react/toggle'
+import Icon from '@brave/nala/react/icon'
+import Toggle from '@brave/nala/react/toggle'
 
-import { TopSitesListKind } from '../../state/top_sites_store'
+import {
+  TopSitesListKind,
+  sponsoredSiteLearnMoreURL,
+} from '../../state/top_sites_store'
 import {
   useTopSitesState,
   useTopSitesActions,
 } from '../../context/top_sites_context'
+import { useRewardsState } from '../../context/rewards_context'
 import { getString } from '../../lib/strings'
+import { SettingsPanel } from './settings_panel'
+import { formatString } from '$web-common/formatString'
+import { Link } from '../common/link'
 import classNames from '$web-common/classnames'
 
 import { style } from './top_sites_panel.style'
@@ -21,7 +28,10 @@ export function TopSitesPanel() {
   const actions = useTopSitesActions()
 
   const showTopSites = useTopSitesState((s) => s.showTopSites)
+  const showSponsoredSites = useTopSitesState((s) => s.showSponsoredSites)
   const listKind = useTopSitesState((s) => s.topSitesListKind)
+  const rewardsFeatureEnabled = useRewardsState((s) => s.rewardsFeatureEnabled)
+  const rewardsExternalWallet = useRewardsState((s) => s.rewardsExternalWallet)
 
   function renderSelectedMarker(kind: TopSitesListKind) {
     if (kind === listKind) {
@@ -35,7 +45,10 @@ export function TopSitesPanel() {
   }
 
   return (
-    <div data-css-scope={style.scope}>
+    <SettingsPanel
+      cssScope={style.scope}
+      title={getString(S.NEW_TAB_TOP_SITES_SETTINGS_TITLE)}
+    >
       <Toggle
         className='toggle-row'
         size='small'
@@ -48,6 +61,40 @@ export function TopSitesPanel() {
           {getString(S.NEW_TAB_SHOW_TOP_SITES_LABEL)}
         </span>
       </Toggle>
+      {showTopSites && rewardsFeatureEnabled && !rewardsExternalWallet && (
+        <Toggle
+          className='toggle-row'
+          size='small'
+          checked={showSponsoredSites}
+          onChange={({ checked }) => {
+            actions.setShowSponsoredSites(checked)
+          }}
+        >
+          <div className='label'>
+            <div>
+              {getString(S.NEW_TAB_SHOW_SPONSORED_SITES_LABEL)}
+              <div
+                className='subtext'
+                onClick={(e) => e.stopPropagation()}
+              >
+                {formatString(
+                  getString(S.NEW_TAB_SPONSORED_SITES_DESCRIPTION),
+                  {
+                    $1: (content) => (
+                      <Link
+                        url={sponsoredSiteLearnMoreURL}
+                        openInNewTab
+                      >
+                        {content}
+                      </Link>
+                    ),
+                  },
+                )}
+              </div>
+            </div>
+          </div>
+        </Toggle>
+      )}
       {showTopSites && (
         <div className='list-view-options'>
           <button
@@ -82,6 +129,6 @@ export function TopSitesPanel() {
           </button>
         </div>
       )}
-    </div>
+    </SettingsPanel>
   )
 }

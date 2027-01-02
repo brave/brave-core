@@ -1,12 +1,28 @@
 diff --git a/components/update_client/BUILD.gn b/components/update_client/BUILD.gn
-index eb06944cbb1f3ae54162959b33cda272e7efa7d0..5a922fe5f00b9cb36b835c28a8b811db73019c0b 100644
+index 52e7a1b7126cd1bd43ba3997b225d0a160cb21bd..480d779bdc72fc338c1368df67a4602c66816425 100644
 --- a/components/update_client/BUILD.gn
 +++ b/components/update_client/BUILD.gn
-@@ -201,6 +201,7 @@ static_library("update_client") {
-       "background_downloader_win.h",
-     ]
-   }
-+  sources += brave_components_update_client_sources deps += brave_components_update_client_deps public_deps = brave_components_update_client_public_deps
+@@ -86,6 +86,7 @@ group("common_impl") {
  }
  
- if (is_mac) {
+ static_library("update_client") {
++  public_deps = brave_components_update_client_public_deps
+   include_dirs = [ "//third_party/puffin/src/include" ]
+   sources = [
+     "action_runner.cc",
+@@ -173,6 +174,7 @@ static_library("update_client") {
+     "utils.cc",
+     "utils.h",
+   ]
++  sources += brave_components_update_client_sources
+ 
+   deps = [
+     "//base",
+@@ -186,6 +188,7 @@ static_library("update_client") {
+     "//third_party/zlib/google:compression_utils",
+     "//url",
+   ]
++  deps += brave_components_update_client_deps
+ 
+   if (is_mac) {
+     sources += [

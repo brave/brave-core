@@ -6,6 +6,8 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ADS_BROWSER_TEST_FAKE_BAT_ADS_H_
 #define BRAVE_COMPONENTS_BRAVE_ADS_BROWSER_TEST_FAKE_BAT_ADS_H_
 
+#include <cstddef>
+#include <optional>
 #include <string>
 
 #include "base/functional/callback.h"
@@ -14,6 +16,7 @@
 #include "mojo/public/cpp/bindings/associated_receiver.h"
 #include "mojo/public/cpp/bindings/pending_associated_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
+#include "url/gurl.h"
 
 namespace mojo {
 template <typename T>
@@ -27,9 +30,13 @@ namespace brave_ads::test {
 // all other methods are no-ops.
 class FakeBatAds : public bat_ads::mojom::BatAds {
  public:
-  // `initialize_callback` is called when `Initialize` succeeds.
+  // `initialize_callback` is called when `Initialize` succeeds. When
+  // `simulate_shutdown_disconnect` is true, `Shutdown` severs the pipe
+  // instead of replying, simulating the bat ads utility process
+  // disconnecting mid-shutdown.
   FakeBatAds(base::RepeatingClosure initialize_callback,
-             bool simulate_initialization_failure);
+             bool simulate_initialization_failure,
+             bool simulate_shutdown_disconnect);
 
   FakeBatAds(const FakeBatAds&) = delete;
   FakeBatAds& operator=(const FakeBatAds&) = delete;
@@ -38,6 +45,10 @@ class FakeBatAds : public bat_ads::mojom::BatAds {
 
   void BindReceiver(mojo::PendingAssociatedReceiver<bat_ads::mojom::BatAds>
                         bat_ads_pending_associated_receiver);
+
+  size_t trigger_notification_ad_event_count() const {
+    return trigger_notification_ad_event_count_;
+  }
 
   // bat_ads::mojom::BatAds:
   void AddBatAdsObserver(mojo::PendingRemote<bat_ads::mojom::BatAdsObserver>
@@ -54,6 +65,12 @@ class FakeBatAds : public bat_ads::mojom::BatAds {
   void Shutdown(ShutdownCallback callback) override;
   void GetInternals(GetInternalsCallback callback) override;
   void GetDiagnostics(GetDiagnosticsCallback callback) override;
+  void EvaluateConditionMatcher(
+      const std::string& pref_path,
+      const std::string& condition,
+      const std::optional<std::string>& test_value,
+      bat_ads::mojom::BatAds::EvaluateConditionMatcherCallback callback)
+      override;
   void GetStatementOfAccounts(GetStatementOfAccountsCallback callback) override;
   void ParseAndSaveNewTabPageAds(
       base::DictValue /*value*/,
@@ -73,6 +90,11 @@ class FakeBatAds : public bat_ads::mojom::BatAds {
       TriggerNotificationAdEventCallback callback) override;
   void MaybeGetSearchResultAd(const std::string& /*placement_id*/,
                               MaybeGetSearchResultAdCallback callback) override;
+  void MaybeGetOrderPatterns(
+      int32_t /*tab_id*/,
+      const GURL& /*url*/,
+      const std::optional<std::string>& /*detected_language*/,
+      MaybeGetOrderPatternsCallback callback) override;
   void TriggerSearchResultAdEvent(
       brave_ads::mojom::CreativeSearchResultAdInfoPtr /*mojom_creative_ad*/,
       brave_ads::mojom::SearchResultAdEventType /*mojom_ad_event_type*/,
@@ -101,9 +123,12 @@ class FakeBatAds : public bat_ads::mojom::BatAds {
  private:
   base::RepeatingClosure initialize_callback_;
   bool simulate_initialization_failure_;
+  bool simulate_shutdown_disconnect_;
 
   mojo::AssociatedReceiver<bat_ads::mojom::BatAds> bat_ads_associated_receiver_{
       this};
+
+  size_t trigger_notification_ad_event_count_ = 0;
 };
 
 }  // namespace brave_ads::test

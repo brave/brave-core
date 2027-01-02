@@ -26,11 +26,9 @@ import org.chromium.brave_shields.mojom.FilterListConstants;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.BraveFeatureUtil;
 import org.chromium.chrome.browser.BraveLaunchIntentDispatcher;
 import org.chromium.chrome.browser.BraveLocalState;
-import org.chromium.chrome.browser.BraveRelaunchUtils;
-import org.chromium.chrome.browser.brave_origin.BraveOriginSubscriptionPrefs;
+import org.chromium.chrome.browser.BraveRewardsPolicy;
 import org.chromium.chrome.browser.browsing_data.BraveClearBrowsingDataFragment;
 import org.chromium.chrome.browser.crypto_wallet.BraveWalletPolicy;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
@@ -42,20 +40,23 @@ import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.preferences.Pref;
 import org.chromium.chrome.browser.preferences.website.BraveShieldsContentSettings;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.safe_browsing.settings.NoGooglePlayServicesDialog;
 import org.chromium.chrome.browser.safety_hub.SafetyHubExpandablePreference;
 import org.chromium.chrome.browser.settings.BraveDialogPreference;
 import org.chromium.chrome.browser.settings.BravePreferenceDialogFragment;
+import org.chromium.chrome.browser.settings.BraveTextButtonPreference;
 import org.chromium.chrome.browser.settings.BraveWebrtcPolicyPreference;
 import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider;
 import org.chromium.chrome.browser.shields.FilterListServiceFactory;
+import org.chromium.chrome.browser.ssl.HttpsFirstModeSettingsFragment;
+import org.chromium.chrome.browser.theme.BraveDynamicColors;
 import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.chrome.browser.webcompat_reporter.WebcompatReporterServiceFactory;
 import org.chromium.components.browser_ui.settings.ChromeBasePreference;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.TextMessagePreference;
+import org.chromium.components.browser_ui.settings.search.PreferenceParser;
 import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
 import org.chromium.components.user_prefs.UserPrefs;
 import org.chromium.gms.ChromiumPlayServicesAvailability;
@@ -68,8 +69,8 @@ import org.chromium.webcompat_reporter.mojom.WebcompatReporterHandler;
 public class BravePrivacySettings extends PrivacySettings {
     private static final String BLOCK_ALL_COOKIES_LEARN_MORE_LINK =
             "https://github.com/brave/brave-browser/wiki/Block-all-cookies-global-Shields-setting";
-    private static final String SURVEY_PANELIST_LEARN_MORE_LINK =
-            "https://support.brave.app/hc/en-us/articles/36550092449165";
+    private static final String SPONSORED_ADS_LEARN_MORE_LINK =
+            "https://support.brave.app/hc/en-us/articles/48376231110413";
 
     // Chromium Prefs
     private static final String PREF_CAN_MAKE_PAYMENT = "can_make_payment";
@@ -83,8 +84,6 @@ public class BravePrivacySettings extends PrivacySettings {
     private static final String PREF_PRIVACY_SANDBOX = "privacy_sandbox";
     private static final String PREF_HTTPS_FIRST_MODE_LEGACY = "https_first_mode_legacy";
     private static final String PREF_HTTPS_FIRST_MODE = "https_first_mode";
-    private static final String PREF_INCOGNITO_SCREENSHOT = "incognito_screenshot";
-    private static final String PREF_INCOGNITO_LOCK = "incognito_lock";
     private static final String PREF_PHONE_AS_A_SECURITY_KEY = "phone_as_a_security_key";
     private static final String PREF_FINGERPRINT_LANGUAGE = "fingerprint_language";
     private static final String PREF_SHIELDS_SAVE_CONTACT_INFO = "brave_shields_save_contact_info";
@@ -117,8 +116,8 @@ public class BravePrivacySettings extends PrivacySettings {
     private static final String PREF_SEND_P3A = "send_p3a_analytics";
     private static final String PREF_SEND_CRASH_REPORTS = "send_crash_reports";
     private static final String PREF_BRAVE_STATS_USAGE_PING = "brave_stats_usage_ping";
-    private static final String PREF_SURVEY_PANELIST = "survey_panelist";
-    private static final String PREF_SURVEY_PANELIST_LEARN_MORE = "survey_panelist_learn_more";
+    private static final String PREF_SPONSORED_ADS_ENABLED = "sponsored_ads_enabled";
+    private static final String PREF_SPONSORED_ADS_LEARN_MORE = "sponsored_ads_learn_more";
     public static final String PREF_APP_LINKS = "app_links";
     public static final String PREF_APP_LINKS_RESET = "app_links_reset";
 
@@ -178,8 +177,6 @@ public class BravePrivacySettings extends PrivacySettings {
         PREF_SAFE_BROWSING,
         PREF_APP_LINKS,
         PREF_WEBRTC_POLICY,
-        PREF_INCOGNITO_SCREENSHOT,
-        PREF_INCOGNITO_LOCK,
         PREF_CAN_MAKE_PAYMENT,
         PREF_UNSTOPPABLE_DOMAINS,
         PREF_ENS,
@@ -194,8 +191,8 @@ public class BravePrivacySettings extends PrivacySettings {
         PREF_SEND_P3A,
         PREF_SEND_CRASH_REPORTS,
         PREF_BRAVE_STATS_USAGE_PING,
-        PREF_SURVEY_PANELIST,
-        PREF_SURVEY_PANELIST_LEARN_MORE,
+        PREF_SPONSORED_ADS_ENABLED,
+        PREF_SPONSORED_ADS_LEARN_MORE,
         PREF_USAGE_STATS,
         PREF_PRIVACY_SANDBOX,
         PREF_ADVANCED_PROTECTION_INFO,
@@ -229,8 +226,8 @@ public class BravePrivacySettings extends PrivacySettings {
     private @Nullable ChromeSwitchPreference mSendP3A;
     private @Nullable ChromeSwitchPreference mSendCrashReports;
     private @Nullable ChromeSwitchPreference mBraveStatsUsagePing;
-    private ChromeSwitchPreference mSurveyPanelist;
-    private ChromeBasePreference mSurveyPanelistLearnMore;
+    private @Nullable ChromeSwitchPreference mSponsoredAdsEnabled;
+    private @Nullable BraveTextButtonPreference mSponsoredAdsLearnMore;
     private ChromeSwitchPreference mBlockSwitchToAppNoticesPref;
     private PreferenceCategory mSocialBlockingCategory;
     private ChromeSwitchPreference mSocialBlockingGoogle;
@@ -239,7 +236,6 @@ public class BravePrivacySettings extends PrivacySettings {
     private ChromeSwitchPreference mSocialBlockingLinkedin;
     private ChromeSwitchPreference mUseCustomTabs;
     private ChromeSwitchPreference mAppLinks;
-    private ChromeSwitchPreference mIncognitoScreenshot;
     private ChromeBasePreference mWebrtcPolicy;
     private ChromeSwitchPreference mClearBrowsingDataOnExit;
     private Preference mUstoppableDomains;
@@ -337,7 +333,9 @@ public class BravePrivacySettings extends PrivacySettings {
                                     "<LINK_1>",
                                     "</LINK_1>",
                                     new ChromeClickableSpan(
-                                            requireContext().getColor(R.color.brave_link),
+                                            BraveDynamicColors.getTextButtonColor(
+                                                    requireContext().getTheme(),
+                                                    requireContext().getColor(R.color.brave_link)),
                                             result -> {
                                                 TabUtils.openUrlInCustomTab(
                                                         requireContext(),
@@ -428,29 +426,26 @@ public class BravePrivacySettings extends PrivacySettings {
             mBraveStatsUsagePing.setOnPreferenceChangeListener(this);
         }
 
-        boolean surveyPanelistEnabled =
-                ChromeFeatureList.isEnabled(
-                                BraveFeatureList.BRAVE_NTP_BRANDED_WALLPAPER_SURVEY_PANELIST)
-                        && !BraveOriginSubscriptionPrefs.getIsCredentialSummaryActiveCached();
-        mSurveyPanelist = (ChromeSwitchPreference) findPreference(PREF_SURVEY_PANELIST);
-        mSurveyPanelist.setOnPreferenceChangeListener(this);
-        mSurveyPanelist.setVisible(surveyPanelistEnabled);
-        mSurveyPanelistLearnMore =
-                (ChromeBasePreference) findPreference(PREF_SURVEY_PANELIST_LEARN_MORE);
-        mSurveyPanelistLearnMore.setVisible(surveyPanelistEnabled);
-        SpannableString spannableString =
-                new SpannableString(getContext().getString(R.string.survey_panelist_learn_more));
-        spannableString.setSpan(
-                new ForegroundColorSpan(getContext().getColor(R.color.brave_link)),
-                0,
-                spannableString.length(),
-                0);
-        mSurveyPanelistLearnMore.setTitle(spannableString);
-        mSurveyPanelistLearnMore.setOnPreferenceClickListener(
-                preference -> {
-                    TabUtils.openUrlInCustomTab(requireContext(), SURVEY_PANELIST_LEARN_MORE_LINK);
-                    return true;
-                });
+        // Hide Sponsored Ads setting if Brave Rewards is disabled by policy
+        if (BraveRewardsPolicy.isDisabledByPolicy(getProfile())) {
+            removePreferenceIfPresent(PREF_SPONSORED_ADS_ENABLED);
+            removePreferenceIfPresent(PREF_SPONSORED_ADS_LEARN_MORE);
+            mSponsoredAdsEnabled = null;
+            mSponsoredAdsLearnMore = null;
+        } else {
+            mSponsoredAdsEnabled =
+                    (ChromeSwitchPreference) findPreference(PREF_SPONSORED_ADS_ENABLED);
+            mSponsoredAdsEnabled.setOnPreferenceChangeListener(this);
+            mSponsoredAdsLearnMore =
+                    (BraveTextButtonPreference) findPreference(PREF_SPONSORED_ADS_LEARN_MORE);
+            mSponsoredAdsLearnMore.setTitle(R.string.sponsored_ads_learn_more);
+            mSponsoredAdsLearnMore.setOnPreferenceClickListener(
+                    preference -> {
+                        TabUtils.openUrlInCustomTab(
+                                requireContext(), SPONSORED_ADS_LEARN_MORE_LINK);
+                        return true;
+                    });
+        }
 
         mSocialBlockingCategory =
                 (PreferenceCategory) findPreference(PREF_BRAVE_SOCIAL_BLOCKING_SECTION);
@@ -490,14 +485,12 @@ public class BravePrivacySettings extends PrivacySettings {
                 ChromeSharedPreferences.getInstance().readBoolean(PREF_APP_LINKS, true);
         mAppLinks.setChecked(isAppLinksAllowed);
 
-        mIncognitoScreenshot = (ChromeSwitchPreference) findPreference(PREF_INCOGNITO_SCREENSHOT);
-        mIncognitoScreenshot.setOnPreferenceChangeListener(this);
-
         mWebrtcPolicy = (ChromeBasePreference) findPreference(PREF_WEBRTC_POLICY);
 
         removePreferenceIfPresent(PREF_AD_BLOCK);
         removePreferenceIfPresent(PREF_SYNC_AND_SERVICES_LINK);
         removePreferenceIfPresent(PREF_NETWORK_PREDICTIONS);
+        removePreferenceIfPresent("incognito_lock");
         removePreferenceIfPresent(PREF_PRIVACY_SANDBOX);
         removePreferenceIfPresent(PREF_PRIVACY_SECTION);
         removePreferenceIfPresent(PREF_THIRD_PARTY_COOKIES);
@@ -555,39 +548,44 @@ public class BravePrivacySettings extends PrivacySettings {
         String key = preference.getKey();
         SharedPreferencesManager preferencesManager = ChromeSharedPreferences.getInstance();
         if (PREF_HTTPS_FIRST_MODE.equals(key)) {
-            UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            UserPrefs.get(getProfile())
                     .setBoolean(Pref.HTTPS_ONLY_MODE_ENABLED, (boolean) newValue);
         } else if (PREF_HTTPS_UPGRADE.equals(key)) {
             switch ((int) newValue) {
                 case STRICT:
                     BraveShieldsContentSettings.setHttpsUpgradePref(
-                            BraveShieldsContentSettings.BLOCK_RESOURCE);
-                    mHttpsUpgradePref.setSummary(getActivity().getResources().getString(
-                            R.string.https_upgrade_option_1));
+                            getProfile(), BraveShieldsContentSettings.BLOCK_RESOURCE);
+                    mHttpsUpgradePref.setSummary(
+                            getActivity()
+                                    .getResources()
+                                    .getString(R.string.https_upgrade_option_1));
                     mHttpsUpgradePref.setCheckedIndex(0);
                     break;
                 case STANDARD:
                     BraveShieldsContentSettings.setHttpsUpgradePref(
-                            BraveShieldsContentSettings.BLOCK_THIRDPARTY_RESOURCE);
-                    mHttpsUpgradePref.setSummary(getActivity().getResources().getString(
-                            R.string.https_upgrade_option_2));
+                            getProfile(), BraveShieldsContentSettings.BLOCK_THIRDPARTY_RESOURCE);
+                    mHttpsUpgradePref.setSummary(
+                            getActivity()
+                                    .getResources()
+                                    .getString(R.string.https_upgrade_option_2));
                     mHttpsUpgradePref.setCheckedIndex(1);
                     break;
                 case ALLOW:
                 default:
                     BraveShieldsContentSettings.setHttpsUpgradePref(
-                            BraveShieldsContentSettings.ALLOW_RESOURCE);
-                    mHttpsUpgradePref.setSummary(getActivity().getResources().getString(
-                            R.string.https_upgrade_option_3));
+                            getProfile(), BraveShieldsContentSettings.ALLOW_RESOURCE);
+                    mHttpsUpgradePref.setSummary(
+                            getActivity()
+                                    .getResources()
+                                    .getString(R.string.https_upgrade_option_3));
                     mHttpsUpgradePref.setCheckedIndex(2);
                     break;
             }
         } else if (PREF_DE_AMP.equals(key)) {
-            UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            UserPrefs.get(getProfile())
                     .setBoolean(BravePref.DE_AMP_PREF_ENABLED, (boolean) newValue);
         } else if (PREF_DEBOUNCE.equals(key)) {
-            UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                    .setBoolean(BravePref.DEBOUNCE_ENABLED, (boolean) newValue);
+            UserPrefs.get(getProfile()).setBoolean(BravePref.DEBOUNCE_ENABLED, (boolean) newValue);
         } else if (PREF_BLOCK_SWITCH_TO_APP_NOTICES.equals(key)) {
             if (mFilterListAndroidHandler != null) {
                 mFilterListAndroidHandler.enableFilter(
@@ -598,26 +596,31 @@ public class BravePrivacySettings extends PrivacySettings {
                 final String newStringValue = String.valueOf(newValue);
                 switch (newStringValue) {
                     case BraveShieldsContentSettings.BLOCK_RESOURCE:
-                        BraveShieldsContentSettings.setFingerprintingPref(newStringValue);
+                        BraveShieldsContentSettings.setFingerprintingPref(
+                                getProfile(), newStringValue);
                         mFingerprintingProtectionPref.setSummary(
-                                getActivity().getResources().getString(
-                                        R.string.block_fingerprinting_option_1));
+                                getActivity()
+                                        .getResources()
+                                        .getString(R.string.block_fingerprinting_option_1));
                         mFingerprintingProtectionPref.setCheckedIndex(0);
                         break;
                     case BraveShieldsContentSettings.DEFAULT:
-                        BraveShieldsContentSettings.setFingerprintingPref(newStringValue);
+                        BraveShieldsContentSettings.setFingerprintingPref(
+                                getProfile(), newStringValue);
                         mFingerprintingProtectionPref.setSummary(
-                                getActivity().getResources().getString(
-                                        R.string.block_fingerprinting_option_2));
+                                getActivity()
+                                        .getResources()
+                                        .getString(R.string.block_fingerprinting_option_2));
                         mFingerprintingProtectionPref.setCheckedIndex(1);
                         break;
                     case BraveShieldsContentSettings.ALLOW_RESOURCE:
                     default:
                         BraveShieldsContentSettings.setFingerprintingPref(
-                                BraveShieldsContentSettings.ALLOW_RESOURCE);
+                                getProfile(), BraveShieldsContentSettings.ALLOW_RESOURCE);
                         mFingerprintingProtectionPref.setSummary(
-                                getActivity().getResources().getString(
-                                        R.string.block_fingerprinting_option_3));
+                                getActivity()
+                                        .getResources()
+                                        .getString(R.string.block_fingerprinting_option_3));
                         mFingerprintingProtectionPref.setCheckedIndex(2);
                         break;
                 }
@@ -625,15 +628,16 @@ public class BravePrivacySettings extends PrivacySettings {
         } else if (PREF_FINGERPRINTING_PROTECTION2.equals(key)) {
             boolean protect = (boolean) newValue;
             BraveShieldsContentSettings.setFingerprintingPref(
+                    getProfile(),
                     protect
                             ? BraveShieldsContentSettings.DEFAULT
                             : BraveShieldsContentSettings.ALLOW_RESOURCE);
         } else if (PREF_REQUEST_OTR.equals(key)) {
-            UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            UserPrefs.get(getProfile())
                     .setInteger(BravePref.REQUEST_OTR_ACTION_OPTION, (int) newValue);
             updateRequestOtrPref();
         } else if (PREF_FINGERPRINT_LANGUAGE.equals(key)) {
-            UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            UserPrefs.get(getProfile())
                     .setBoolean(BravePref.REDUCE_LANGUAGE_ENABLED, (boolean) newValue);
         } else if (PREF_SHIELDS_SAVE_CONTACT_INFO.equals(key)) {
             handleShieldsSaveContactInfo((boolean) newValue);
@@ -647,30 +651,37 @@ public class BravePrivacySettings extends PrivacySettings {
             switch ((int) newValue) {
                 case STRICT:
                     BraveShieldsContentSettings.setCookiesPref(
-                            BraveShieldsContentSettings.BLOCK_RESOURCE);
-                    mBlockCrosssiteCookies.setSummary(getActivity().getResources().getString(
-                            R.string.block_cookies_option_1));
+                            getProfile(), BraveShieldsContentSettings.BLOCK_RESOURCE);
+                    mBlockCrosssiteCookies.setSummary(
+                            getActivity()
+                                    .getResources()
+                                    .getString(R.string.block_cookies_option_1));
                     mBlockCrosssiteCookies.setCheckedIndex(0);
                     break;
                 case STANDARD:
                     BraveShieldsContentSettings.setCookiesPref(
-                            BraveShieldsContentSettings.BLOCK_THIRDPARTY_RESOURCE);
-                    mBlockCrosssiteCookies.setSummary(getActivity().getResources().getString(
-                            R.string.block_cookies_option_2));
+                            getProfile(), BraveShieldsContentSettings.BLOCK_THIRDPARTY_RESOURCE);
+                    mBlockCrosssiteCookies.setSummary(
+                            getActivity()
+                                    .getResources()
+                                    .getString(R.string.block_cookies_option_2));
                     mBlockCrosssiteCookies.setCheckedIndex(1);
                     break;
                 case ALLOW:
                 default:
                     BraveShieldsContentSettings.setCookiesPref(
-                            BraveShieldsContentSettings.ALLOW_RESOURCE);
-                    mBlockCrosssiteCookies.setSummary(getActivity().getResources().getString(
-                            R.string.block_cookies_option_3));
+                            getProfile(), BraveShieldsContentSettings.ALLOW_RESOURCE);
+                    mBlockCrosssiteCookies.setSummary(
+                            getActivity()
+                                    .getResources()
+                                    .getString(R.string.block_cookies_option_3));
                     mBlockCrosssiteCookies.setCheckedIndex(2);
             }
         } else if (PREF_BLOCK_SCRIPTS.equals(key)) {
-            BraveShieldsContentSettings.setJavascriptPref((boolean) newValue);
+            BraveShieldsContentSettings.setJavascriptPref(getProfile(), (boolean) newValue);
         } else if (PREF_FORGET_FIRST_PARTY_STORAGE.equals(key)) {
-            BraveShieldsContentSettings.setForgetFirstPartyStoragePref((boolean) newValue);
+            BraveShieldsContentSettings.setForgetFirstPartyStoragePref(
+                    getProfile(), (boolean) newValue);
         } else if (PREF_ALLOW_ELEMENTS_BLOCKING_ON_PRIVATE_TABS.equals(key)) {
             BraveShieldsContentSettings.setAllowElementBlockerInPrivateModeEnabledPref(
                     (boolean) newValue);
@@ -685,13 +696,10 @@ public class BravePrivacySettings extends PrivacySettings {
                     (boolean) newValue, ChangeMetricsReportingStateCalledFrom.UI_SETTINGS);
         } else if (PREF_BRAVE_STATS_USAGE_PING.equals(key)) {
             BraveLocalState.get().setBoolean(BravePref.STATS_REPORTING_ENABLED, (boolean) newValue);
-        } else if (PREF_SURVEY_PANELIST.equals(key)) {
-            UserPrefs.get(getProfile())
-                    .setBoolean(
-                            BravePref.NEW_TAB_PAGE_SPONSORED_IMAGES_SURVEY_PANELIST,
-                            (boolean) newValue);
+        } else if (PREF_SPONSORED_ADS_ENABLED.equals(key)) {
+            UserPrefs.get(getProfile()).setBoolean(BravePref.SPONSORED_ENABLED, (boolean) newValue);
         } else if (PREF_SOCIAL_BLOCKING_GOOGLE.equals(key)) {
-            UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+            UserPrefs.get(getProfile())
                     .setBoolean(BravePref.GOOGLE_LOGIN_CONTROL_TYPE, (boolean) newValue);
         } else if (PREF_SOCIAL_BLOCKING_FACEBOOK.equals(key)) {
             BraveLocalState.get().setBoolean(BravePref.FB_EMBED_CONTROL_TYPE, (boolean) newValue);
@@ -712,31 +720,33 @@ public class BravePrivacySettings extends PrivacySettings {
         } else if (PREF_APP_LINKS.equals(key)) {
             preferencesManager.writeBoolean(PREF_APP_LINKS, (boolean) newValue);
             preferencesManager.writeBoolean(BravePrivacySettings.PREF_APP_LINKS_RESET, false);
-        } else if (PREF_INCOGNITO_SCREENSHOT.equals(key)) {
-            BraveFeatureUtil.enableFeature(
-                    BraveFeatureList.BRAVE_INCOGNITO_SCREENSHOT, (boolean) newValue, false);
-            BraveRelaunchUtils.askForRelaunch(getActivity());
         } else if (PREF_BLOCK_TRACKERS_ADS.equals(key)) {
             if (newValue instanceof String) {
                 final String newStringValue = String.valueOf(newValue);
                 switch (newStringValue) {
                     case BraveShieldsContentSettings.BLOCK_RESOURCE:
-                        BraveShieldsContentSettings.setTrackersPref(newStringValue);
-                        mAdsTrakersBlockPref.setSummary(getActivity().getResources().getString(
-                                R.string.block_trackers_ads_option_1));
+                        BraveShieldsContentSettings.setTrackersPref(getProfile(), newStringValue);
+                        mAdsTrakersBlockPref.setSummary(
+                                getActivity()
+                                        .getResources()
+                                        .getString(R.string.block_trackers_ads_option_1));
                         mAdsTrakersBlockPref.setCheckedIndex(0);
                         break;
                     case BraveShieldsContentSettings.DEFAULT:
-                        BraveShieldsContentSettings.setTrackersPref(newStringValue);
-                        mAdsTrakersBlockPref.setSummary(getActivity().getResources().getString(
-                                R.string.block_trackers_ads_option_2));
+                        BraveShieldsContentSettings.setTrackersPref(getProfile(), newStringValue);
+                        mAdsTrakersBlockPref.setSummary(
+                                getActivity()
+                                        .getResources()
+                                        .getString(R.string.block_trackers_ads_option_2));
                         mAdsTrakersBlockPref.setCheckedIndex(1);
                         break;
                     default:
                         BraveShieldsContentSettings.setTrackersPref(
-                                BraveShieldsContentSettings.ALLOW_RESOURCE);
-                        mAdsTrakersBlockPref.setSummary(getActivity().getResources().getString(
-                                R.string.block_trackers_ads_option_3));
+                                getProfile(), BraveShieldsContentSettings.ALLOW_RESOURCE);
+                        mAdsTrakersBlockPref.setSummary(
+                                getActivity()
+                                        .getResources()
+                                        .getString(R.string.block_trackers_ads_option_3));
                         mAdsTrakersBlockPref.setCheckedIndex(2);
                         break;
                 }
@@ -776,12 +786,12 @@ public class BravePrivacySettings extends PrivacySettings {
         updateClearBrowsingFragment();
 
         SharedPreferencesManager preferencesManager = ChromeSharedPreferences.getInstance();
-        String blockAdTrackersPref = BraveShieldsContentSettings.getTrackersPref();
+        String blockAdTrackersPref = BraveShieldsContentSettings.getTrackersPref(getProfile());
         int cookiesBlockPref = preferencesManager.readInt(PREF_BLOCK_CROSS_SITE_COOKIES, 1);
-        String fingerprintingPref = BraveShieldsContentSettings.getFingerprintingPref();
-        String httpsUpgradePref = BraveShieldsContentSettings.getHttpsUpgradePref();
+        String fingerprintingPref = BraveShieldsContentSettings.getFingerprintingPref(getProfile());
+        String httpsUpgradePref = BraveShieldsContentSettings.getHttpsUpgradePref(getProfile());
 
-        mBlockScriptsPref.setChecked(BraveShieldsContentSettings.getJavascriptPref());
+        mBlockScriptsPref.setChecked(BraveShieldsContentSettings.getJavascriptPref(getProfile()));
 
         // HTTPS only mode
         boolean httpsByDefaultIsEnabled =
@@ -790,8 +800,7 @@ public class BravePrivacySettings extends PrivacySettings {
             assumeNonNull(mHttpsFirstModePrefLegacy);
             mHttpsFirstModePrefLegacy.setVisible(!httpsByDefaultIsEnabled);
             mHttpsFirstModePrefLegacy.setChecked(
-                    UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                            .getBoolean(Pref.HTTPS_ONLY_MODE_ENABLED));
+                    UserPrefs.get(getProfile()).getBoolean(Pref.HTTPS_ONLY_MODE_ENABLED));
         } else {
             assumeNonNull(mHttpsFirstModePref);
             mHttpsFirstModePref.setVisible(!httpsByDefaultIsEnabled);
@@ -862,7 +871,7 @@ public class BravePrivacySettings extends PrivacySettings {
         }
 
         mForgetFirstPartyStoragePref.setChecked(
-                BraveShieldsContentSettings.getForgetFirstPartyStoragePref());
+                BraveShieldsContentSettings.getForgetFirstPartyStoragePref(getProfile()));
 
         if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_SHIELDS_ELEMENT_PICKER)
                 && mAllowElementsBlockingOnPrivateTabsPref != null) {
@@ -895,9 +904,10 @@ public class BravePrivacySettings extends PrivacySettings {
                     BraveLocalState.get().getBoolean(BravePref.STATS_REPORTING_ENABLED));
         }
 
-        mSurveyPanelist.setChecked(
-                UserPrefs.get(getProfile())
-                        .getBoolean(BravePref.NEW_TAB_PAGE_SPONSORED_IMAGES_SURVEY_PANELIST));
+        if (mSponsoredAdsEnabled != null) {
+            mSponsoredAdsEnabled.setChecked(
+                    UserPrefs.get(getProfile()).getBoolean(BravePref.SPONSORED_ENABLED));
+        }
 
         mWebrtcPolicy.setSummary(
                 webrtcPolicyToString(BravePrefServiceBridge.getInstance().getWebrtcPolicy()));
@@ -906,8 +916,7 @@ public class BravePrivacySettings extends PrivacySettings {
                 preferencesManager.readBoolean(BravePreferenceKeys.BRAVE_CLEAR_ON_EXIT, false));
 
         mFingerprntLanguagePref.setChecked(
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                        .getBoolean(BravePref.REDUCE_LANGUAGE_ENABLED));
+                UserPrefs.get(getProfile()).getBoolean(BravePref.REDUCE_LANGUAGE_ENABLED));
         if (mFilterListAndroidHandler != null) {
             mFilterListAndroidHandler.isFilterListEnabled(
                     FilterListConstants.SWITCH_TO_APP_UUID,
@@ -918,15 +927,13 @@ public class BravePrivacySettings extends PrivacySettings {
         // Debounce
         if (mDebouncePref != null) {
             mDebouncePref.setChecked(
-                    UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                            .getBoolean(BravePref.DEBOUNCE_ENABLED));
+                    UserPrefs.get(getProfile()).getBoolean(BravePref.DEBOUNCE_ENABLED));
         }
 
         // Social blocking
         if (mSocialBlockingGoogle != null) {
             mSocialBlockingGoogle.setChecked(
-                    UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                            .getBoolean(BravePref.GOOGLE_LOGIN_CONTROL_TYPE));
+                    UserPrefs.get(getProfile()).getBoolean(BravePref.GOOGLE_LOGIN_CONTROL_TYPE));
         }
         if (mSocialBlockingFacebook != null) {
             mSocialBlockingFacebook.setChecked(
@@ -943,8 +950,7 @@ public class BravePrivacySettings extends PrivacySettings {
 
         if (mDeAmpPref != null) {
             mDeAmpPref.setChecked(
-                    UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                            .getBoolean(BravePref.DE_AMP_PREF_ENABLED));
+                    UserPrefs.get(getProfile()).getBoolean(BravePref.DE_AMP_PREF_ENABLED));
         }
 
         if (!ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_REQUEST_OTR_TAB)) {
@@ -966,8 +972,7 @@ public class BravePrivacySettings extends PrivacySettings {
 
     private void updateRequestOtrPref() {
         int requestOtrPrefValue =
-                UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                        .getInteger(BravePref.REQUEST_OTR_ACTION_OPTION);
+                UserPrefs.get(getProfile()).getInteger(BravePref.REQUEST_OTR_ACTION_OPTION);
         if (requestOtrPrefValue == BraveShieldsContentSettings.ALWAYS) {
             mRequestOtrPref.setCheckedIndex(0);
             mRequestOtrPref.setSummary(
@@ -1009,6 +1014,28 @@ public class BravePrivacySettings extends PrivacySettings {
         return "";
     }
 
+    // The HTTPS-First Mode prefs come from upstream's privacy_preferences.xml, which this provider
+    // doesn't parse.
+    private static void addHttpsFirstModeEntry(SettingsIndexData indexData, String frag) {
+        if (!ChromeFeatureList.isEnabled(ChromeFeatureList.HTTPS_FIRST_BALANCED_MODE)) {
+            indexData.addEntryForKey(
+                    frag,
+                    PREF_HTTPS_FIRST_MODE_LEGACY,
+                    R.string.settings_https_first_mode_title,
+                    R.string.settings_https_first_mode_summary);
+            return;
+        }
+        indexData.addEntryForKey(
+                frag,
+                PREF_HTTPS_FIRST_MODE,
+                R.string.settings_https_first_mode_title,
+                /* summaryId= */ 0,
+                HttpsFirstModeSettingsFragment.class.getName());
+        indexData.addChildParentLink(
+                HttpsFirstModeSettingsFragment.class.getName(),
+                PreferenceParser.createUniqueId(frag, PREF_HTTPS_FIRST_MODE));
+    }
+
     public static final ChromeBaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
             new ChromeBaseSearchIndexProvider(
                     BravePrivacySettings.class.getName(), R.xml.brave_privacy_preferences) {
@@ -1035,11 +1062,6 @@ public class BravePrivacySettings extends PrivacySettings {
                         indexData.removeEntryForKey(
                                 frag, PREF_ALLOW_ELEMENTS_BLOCKING_ON_PRIVATE_TABS);
                     }
-                    if (!ChromeFeatureList.isEnabled(
-                                    BraveFeatureList.BRAVE_NTP_BRANDED_WALLPAPER_SURVEY_PANELIST)
-                            || BraveOriginSubscriptionPrefs.getIsCredentialSummaryActiveCached()) {
-                        indexData.removeEntryForKey(frag, PREF_SURVEY_PANELIST);
-                    }
                     if (ChromeFeatureList.isEnabled(
                             BraveFeatureList.BRAVE_GOOGLE_SIGN_IN_PERMISSION)) {
                         indexData.removeEntryForKey(frag, PREF_SOCIAL_BLOCKING_GOOGLE);
@@ -1061,6 +1083,7 @@ public class BravePrivacySettings extends PrivacySettings {
                             ChromeFeatureList.isEnabled(BraveFeatureList.HTTPS_BY_DEFAULT);
                     if (!httpsByDefault) {
                         indexData.removeEntryForKey(frag, PREF_HTTPS_UPGRADE);
+                        addHttpsFirstModeEntry(indexData, frag);
                     }
 
                     // Policy-based removals
@@ -1080,9 +1103,12 @@ public class BravePrivacySettings extends PrivacySettings {
                             .isManagedPreference(BravePref.STATS_REPORTING_ENABLED)) {
                         indexData.removeEntryForKey(frag, PREF_BRAVE_STATS_USAGE_PING);
                     }
+                    if (BraveRewardsPolicy.isDisabledByPolicy(profile)) {
+                        indexData.removeEntryForKey(frag, PREF_SPONSORED_ADS_ENABLED);
+                    }
 
                     // Dynamic summaries for dialog prefs
-                    String trackersPref = BraveShieldsContentSettings.getTrackersPref();
+                    String trackersPref = BraveShieldsContentSettings.getTrackersPref(profile);
                     int trackersSummaryId = R.string.block_trackers_ads_option_2;
                     if (trackersPref.equals(BraveShieldsContentSettings.BLOCK_RESOURCE)) {
                         trackersSummaryId = R.string.block_trackers_ads_option_1;
@@ -1105,7 +1131,7 @@ public class BravePrivacySettings extends PrivacySettings {
                             frag, PREF_BLOCK_CROSS_SITE_COOKIES, cookiesSummaryId);
 
                     if (showStrictFingerprinting) {
-                        String fpPref = BraveShieldsContentSettings.getFingerprintingPref();
+                        String fpPref = BraveShieldsContentSettings.getFingerprintingPref(profile);
                         int fpSummaryId = R.string.block_fingerprinting_option_2;
                         if (fpPref.equals(BraveShieldsContentSettings.BLOCK_RESOURCE)) {
                             fpSummaryId = R.string.block_fingerprinting_option_1;
@@ -1117,7 +1143,8 @@ public class BravePrivacySettings extends PrivacySettings {
                     }
 
                     if (httpsByDefault) {
-                        String httpsUpgradePref = BraveShieldsContentSettings.getHttpsUpgradePref();
+                        String httpsUpgradePref =
+                                BraveShieldsContentSettings.getHttpsUpgradePref(profile);
                         int httpsSummaryId = R.string.https_upgrade_option_2;
                         if (httpsUpgradePref.equals(BraveShieldsContentSettings.BLOCK_RESOURCE)) {
                             httpsSummaryId = R.string.https_upgrade_option_1;
@@ -1130,7 +1157,8 @@ public class BravePrivacySettings extends PrivacySettings {
                     }
 
                     if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_SHRED)) {
-                        String autoShredPref = BraveShieldsContentSettings.getAutoShredPref();
+                        String autoShredPref =
+                                BraveShieldsContentSettings.getAutoShredPref(profile);
                         int autoShredSummaryId = R.string.brave_shields_auto_shred_never_mode_text;
                         if (autoShredPref.equals(
                                 BraveShieldsContentSettings.AUTO_SHRED_MODE_LAST_TAB_CLOSED)) {
@@ -1186,5 +1214,10 @@ public class BravePrivacySettings extends PrivacySettings {
     @Override
     public MonotonicObservableSupplier<String> getPageTitle() {
         return mBravePageTitle;
+    }
+
+    @Override
+    public String getMainMenuKey() {
+        return "brave_shields_and_privacy";
     }
 }

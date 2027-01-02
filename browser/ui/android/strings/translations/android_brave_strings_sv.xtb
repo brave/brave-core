@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">Betygsätt Brave</translation>
 <translation id="4104400246019119780">Tack!</translation>
 <translation id="5202255382948179481">Lägg till dina förslag</translation>
-<translation id="7759809451544302770">Valfritt</translation>
 <translation id="4748689412569009273">Hur betygsätter du din upplevelse av Brave med en emoji?</translation>
 <translation id="7335142069363686805">Betygsätt nu</translation>
 <translation id="6681362094306959654">Gillar du Brave?</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">Ledsen</translation>
 <translation id="5488843227043643519">Vill du ge ett betyg i Play Butik?</translation>
 <translation id="5867854497245948308">Tack för din feedback!</translation>
-<translation id="4935400164159327304">Berätta hur vi kan förbättra Brave.</translation>
+<translation id="5578122562331038807">Berätta hur vi kan förbättra Brave</translation>
+<translation id="1483493594462132177">Skicka</translation>
+<translation id="3889034478061064651">Lägg till dina förslag (valfritt)</translation>
+<translation id="1769154760586570836">Feedback skickad. Tack!</translation>
+<translation id="4450893287417543264">Visa inte igen.</translation>
 <translation id="8966035543003363155">Brave-aviseringar gör allt enklare</translation>
 <translation id="7662771815233894695">Hantera nedladdningar, tjäna tokens, se veckovis användarstatistik med mera.</translation>
 <translation id="4265429476391459783">Du tjänar inte belöningar eller får integritetsrapporter</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">Besök alltid ursprungliga (icke-AMP) sidadresser i stället för Googles Accelerated Mobile Page-versioner</translation>
 <translation id="920638232916443453">Automatisk omdirigering av spårningsadresser</translation>
 <translation id="1118970888826017401">Aktivera stöd för att kringgå spårningsadresser för omdirigering på toppnivå.</translation>
-<translation id="94154759592465111">Blockera script</translation>
+<translation id="4824468494729001999">Blockera skript</translation>
 <translation id="7714773920987474116">Blockerar JavaScript (kan få webbplatser att krascha)</translation>
 <translation id="2233004324252915283">Blockera rekommenderat innehåll på YouTube</translation>
 <translation id="1005372663692637999">Blockerar nästa och slutkortselementen på youtube.com.</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">Visa förslag på webbplatser baserat på dina bokmärken och webbhistorik.</translation>
 <translation id="924029461438529367">Visa sök förslag</translation>
 <translation id="9148058034647219655">Avsluta</translation>
+<translation id="2139186145475833000">Lägg till på startskärmen</translation>
 <translation id="7534079972563542000">Ostoppbara domäner</translation>
 <translation id="6486983549008741930">Innehållsfiltrering</translation>
 <translation id="2398817776566547893">Aktivera anpassade filter som blockerar regionala och språkspecifika spårare och irritationsmoment.</translation>
@@ -107,9 +111,9 @@
 <translation id="4176463684765177261">Inaktiverad</translation>
 <translation id="59174027418879706">Aktiverat</translation>
 <translation id="6920492760024499150">Dagens toppnyheter i ett privat flöde, bara för dig.</translation>
-<translation id="8300751939969131609">Aktivera Brave News så missar du inga nyheter</translation>
+<translation id="3803728444598576153">Aktivera Brave Nyheter så missar du inga nyheter</translation>
 <translation id="7627131190984957214">Brave Nyheter visar annonser som är helt privata och anonymt matchade på din enhet.</translation>
-<translation id="7699565323725789472">Följ dina favoritkällor i ett enda flöde. Öppna bara en flik i Brave, bläddra ner och … voila!\nBrave News stöds av annonser med helt privata och anonymiserade annonser.</translation>
+<translation id="7897050360583141319">Följ dina favoritkällor i ett enda flöde. Öppna bara en flik i Brave, bläddra ner och … voila!</translation>
 <translation id="1765217911817124376">Aktivera Brave News</translation>
 <translation id="8981973962043893066">Sök efter webbplats, ämne eller RSS-feed</translation>
 <translation id="3225021799163709119">Populära</translation>
@@ -151,7 +155,39 @@
 <translation id="6975864539539353406">Rensa cookies och andra webbplatsdata när du stänger en webbplats</translation>
 <translation id="7740929262043547697">Tillåt elementblockering i privata fönster</translation>
 <translation id="1260864846935682371">Aktiverar funktionen Shields Blockera element i privata fönster. Observera att element som blockeras i privata fönster också blockeras i icke-privata fönster.</translation>
+<translation id="4021136205151368133">Obs! Det här kan minska Braves sekretessskydd.</translation>
+<translation id="2876155735620608356">Shields aktiverat för denna webbplats</translation>
+<translation id="8605306630462821888">Shields inaktiverat för denna webbplats</translation>
+<translation id="1574700443447059851">Spårare, annonser och mycket mer blockeras.</translation>
+<translation id="4039014515785210563">Välj hur trackers och annonser ska hanteras</translation>
+<translation id="8423733350479881051">Välj hur cookies ska hanteras</translation>
+<translation id="9064628362799094520">Ta bort webbplatsdata</translation>
+<translation id="2862348905922940916">Återställ denna webbplats till Shields standardinställningar</translation>
+<translation id="269939061709857874">Webbplats återställd till Shields standardinställningar</translation>
+<translation id="3623708006387030755">Globala Shields-inställningar</translation>
+<translation id="2387532482048804818">Berätta för oss om webbplatsen inte fungerade korrekt när Shields är aktiverat.</translation>
+<translation id="5412004902081180614">Rapportera</translation>
+<translation id="1209739344687072997">Rapportera en trasig webbplats</translation>
+<translation id="2606165159306988240">Låt Braves utvecklare vet att denna webbplats inte fungerar korrekt med denna webbplats.</translation>
+<translation id="6806248680442980382">Tack för att du hjälper till att göra Brave bättre för alla. Denna rapport kommer endast att innehålla information som är nödvändig för att vi ska kunna åtgärda webbplatsen.</translation>
+<translation id="7549123865054511884">Vad fungerar inte på denna webbplats?</translation>
+<translation id="9094461910562981998">Kontakta mig på (valfritt)</translation>
+<translation id="7645128170699559106">E-post, X-användarnamn och mer</translation>
+<translation id="446579367766109694">Om du uppger kontaktinformation kommer den att lagras för framtida rapporter</translation>
+<translation id="2653659639078652383">Skicka</translation>
+<translation id="8459191579769999214">Visa skärmdump</translation>
+<translation id="4530541918195747729">Rapport skickad. Tack!</translation>
+<translation id="5528772406060281700">Vill du ta bort webbplatsdata</translation>
+<translation id="6795622376590884449">Ta bort automatiskt</translation>
+<translation id="3520341243738311408">När webbplatsens flikar stängs</translation>
+<translation id="3559735673608367395">När appen avslutas</translation>
+<translation id="9140049656798805345">Ta bort webbplatsdata nu</translation>
 <translation id="1680858055899097121">Behåll inte flikarna mellan surfsessioner</translation>
+<translation id="3640032588085310280">Webbläsarlås</translation>
+<translation id="6801669043381499140">Privata flikar låsta</translation>
+<translation id="3923670775625289769">Lås upp privata flikar</translation>
+<translation id="1898641817963032998">Öppna vanliga flikar</translation>
+<translation id="7948624720465979899">Lås privata flikar eller hela Brave-appen med enhetens skärmlås</translation>
 <translation id="7142548388914389999">Tillåt integritetsbevarande produktanalys (P3A)</translation>
 <translation id="5254037869598726291">Anonymiserad P3A-info hjälper Brave att uppskatta den totala användningen och se till att vi förbättrar populära funktioner.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -160,9 +196,9 @@
 <translation id="5987838417172370108">Hjälp till att förbättra Braves produktstabilitet genom att automatiskt skicka diagnostikrapporter när Brave Browser kraschar eller fryser.</translation>
 <translation id="7977176350719484850">Uppsk. data\nsparade</translation>
 <translation id="9008534313521214777">Ber. tid\nsparad</translation>
-<translation id="8347743943525229984">Tillåt Brave-undersökningar</translation>
-<translation id="6022939994702081659">Tillåter Brave att visa länkar till privata undersökningar i den nya fliken. Undersökningar hjälper oss att bygga bättre funktioner och mäta effektiviteten i webbläsarbaserade annonskampanjer.</translation>
-<translation id="7746496306508543965">Läs mer om Brave-undersökningar</translation>
+<translation id="5668852698659986622">Aktivera Sponsrade annonser</translation>
+<translation id="431194936581466649">Hjälp till att stödja Braves uppdrag att bygga en oberoende, användarfokuserad webb med Sponsrade annonser. Vi mäter annonsprestanda privat, utan att identifiera dig.</translation>
+<translation id="1939813747486101115">Läs mer om Sponsrade annonser</translation>
 <translation id="410351446219883937">Automatisk uppspelning</translation>
 <translation id="7445411102860286510">Tillåt att webbplatser automatiskt spelar upp videor utan ljud (rekommenderas)</translation>
 <translation id="7837721118676387834">Tillåt automatisk uppspelning av videor utan ljud för en specifik webbplats.</translation>
@@ -175,6 +211,7 @@
 <translation id="8026334261755873520">Rensa webbinformation</translation>
 <translation id="1690924763769415936">Uppspelning i bakgrunden</translation>
 <translation id="6332924730165919598">Att stänga alla flikar stänger Brave</translation>
+<translation id="2557725907027944082">Grupper</translation>
 <translation id="8308305244351876417">Tillåter att ljud spelas upp när du växlar till en annan flik i Brave, en annan app eller enhetens skärm är avstängd.</translation>
 <translation id="49147335255967913">Öppna YouTube-länkar i Brave</translation>
 <translation id="4150201353443180367">Skärm</translation>
@@ -185,9 +222,12 @@
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>Läs mer om Widevine<ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">Tillåt (Starta om nu)</translation>
 <translation id="2433507940547922241">Utseende</translation>
+<translation id="316542773973815724">Navigering</translation>
 <translation id="9040069796107003510">Brave Rewards-ikon</translation>
 <translation id="6333347122924254968">Visa ikonen Brave-belöningar i adressfältet</translation>
-<translation id="1215433243238902715">Aktivera det nedre navigeringsfältet</translation>
+<translation id="4393974575368329991">Nedre navigeringsfält</translation>
+<translation id="1834226716203076292">Visa ett nedre fält för snabb åtkomst till hem, bokmärken och sökning</translation>
+<translation id="4710427589850912983">Nedre verktygsfält</translation>
 <translation id="1422686363939271829">Denna inställning är inaktiverad när den nedre adressfältspositionen är vald</translation>
 <translation id="6587448235155023666">Dina ändringar träder i kraft nästa gång du startar om Brave</translation>
 <translation id="8701563696941209024">STARTA OM NU</translation>
@@ -198,42 +238,37 @@
 <translation id="7198716519700700181">Blockera avbrott när du streamar</translation>
 <translation id="7095369065154683007">Anmäl dig till Web Discovery-projektet för att bidra till att utöka indexet och förbättra sökresultaten. <ph name="LEARN_MORE_START"/>Läs mer<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave-logotyp</translation>
-<translation id="4767173360729868049">Illustrationen Hjälp Brave Sök</translation>
-<translation id="8241918461631453498">Illustrationen Blockera avbrott</translation>
-<translation id="8213310572767907663">Illustrationen Gör Brave bättre</translation>
 <translation id="2427917529469438577">Blockera irriterande avbrott på dina favorit-streamingwebbplatser.</translation>
+<translation id="4449306641116952869">Gör Brave till ditt eget</translation>
+<translation id="6277590914988156928">Anpassa webbläsaren efter dina önskemål: tema, adressfältets placering, genvägar med mera.</translation>
+<translation id="7180865173735832675">Anpassa</translation>
+<translation id="4485415417734000333">Använd standardinställningar</translation>
+<translation id="142389341645668510">Anpassa Brave</translation>
+<translation id="157768355422369573">Nästa: Genväg i verktygsfältet</translation>
+<translation id="3267408532523306551">Nästa: Anpassa meny</translation>
+<translation id="7192842096576108479">Nästa: Tema</translation>
+<translation id="2453860139492968684">Slutför</translation>
+<translation id="4869146460927742717">Adressfältets position</translation>
+<translation id="8595331512840078460">Visa nedre verktygsfältet</translation>
 <translation id="7818938154803162778">Ok, jag hjälper till.</translation>
 <translation id="5298784657468199167">Skicka kraschrapporter</translation>
 <translation id="6188781052835527980">Skicka anonyma diagnostikrapporter om du upplever en krasch eller frysning.</translation>
 <translation id="4780647518983772446">Dela anonyma produktinsikter om vilka Brave-funktioner som används.</translation>
 <translation id="5109496672133133896">Privata produktinsikter</translation>
-<translation id="3545804467215833536">Tryck för att visa Brave Shields</translation>
-<translation id="1724327820822194498">Se alla dåliga saker som Brave har blockerat, på varje sida, med Shields.</translation>
-<translation id="5386259141409498372"><ph name="BIG_TECH"/> och <ph name="TRACKER"/> andra annonser och spårare har blockerats</translation>
-<translation id="7256200875155794202"><ph name="BIG_TECH"/> och andra annonser och spårare blockerades</translation>
+<translation id="4340039903315468568">Se alla dåliga saker som Brave har blockerat på varje sida med Skydd. Tryck för att visa</translation>
 <translation id="3092683655478890840"><ph name="TRACKER_COUNT"/> annonser och spårare har blockerats</translation>
 <translation id="8281886186245836920">Hoppa över</translation>
-<translation id="986879628471635371">Felsökning onboarding</translation>
 <translation id="5806601733251372221">Brave Shields</translation>
-<translation id="8537217141725709400">Tjäna <ph name="TOKEN"/>s</translation>
-<translation id="3333887201479867589">Brave Rewards</translation>
-<translation id="5870330605209713397">Genom att titta på annonser som värnar din integritet och stödja dina favoritsajter och -skapare.</translation>
-<translation id="5302488867897327287">Genom att trycka på Börja använda Brave Rewards godkänner du</translation>
 <translation id="4281844954008187215">Användarvillkor</translation>
 <translation id="6871397658902960384">Börja surfa</translation>
-<translation id="454386012157232640">Jag såg ingen annons</translation>
-<translation id="1448877943847791441">Brave kommer att visa din första annons i</translation>
-<translation id="4410793187232041318">Nu får du polletter från Brave Ads.</translation>
 <translation id="6511854390690723657">Detta är din första Brave-annons. Tryck för att läsa mer.</translation>
-<translation id="2070991379950719711">Börja använda Brave Rewards</translation>
-<translation id="48520986898237073">Fortsätt till plånboken</translation>
 <translation id="6213254277250932867">Jag har en återställningsfras med 12 ord</translation>
 <translation id="4225265925807365011">Jag har en återställningsfras med 24 ord</translation>
 <translation id="3570367516044491911">Ställ in som standardwebbläsare</translation>
-<translation id="6800338374677644736">Ställ in som standardwebbläsare</translation>
 <translation id="1545749641540134597">Skanna QR-koden</translation>
 <translation id="5317781812114905957">Instruktioner</translation>
 <translation id="8515319483805157233">Om du vill söka med en QR-kod ska du placera QR-koden inom ramen.</translation>
+<translation id="3333887201479867589">Brave Rewards</translation>
 <translation id="7658239707568436148">Avbryt</translation>
 <translation id="1201402288615127009">Nästa</translation>
 <translation id="8481779960444041069">Om du vill förbättra din integritet anger du Brave som standardwebbläsare</translation>
@@ -261,8 +296,6 @@
 <translation id="5582839680698949063">Huvudmeny</translation>
 <translation id="7002271985859760052">Sidåtgärder</translation>
 <translation id="7104487676473617844">Följande objekt visas endast i menyn när de stöds av den aktuella öppna webbsidan.</translation>
-<translation id="4159764849281393303">WebApp</translation>
-<translation id="8428213095426709021">Inställningar</translation>
 <translation id="8038539967102225446">Brave Ads är här!</translation>
 <translation id="222883304157347087">(denna enhet)</translation>
 <translation id="4157741509680155021">ENHETER PÅ SYNKRONISERINGSKEDJAN</translation>
@@ -271,7 +304,7 @@
 <translation id="2569646144216067185">Antal ord: <ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">Fel synkningskod</translation>
 <translation id="8284063834901328650">Fel synknings- eller QR-kod</translation>
-<translation id="859506441384380749">Den här koden genererades av en Brave-version som är för gammal, uppgradera enheten först</translation>
+<translation id="4002014583969312635">Det ser ut som att den här koden skapades på en enhet som kör en äldre version av Brave. Uppdatera till den senaste versionen av Brave på din andra enhet och skapa sedan en ny synkroniseringskod.</translation>
 <translation id="3132642509209154999">Den här koden har upphört att gälla. Generera en ny på din andra enhet och försök igen.</translation>
 <translation id="2859229680945501779">Den här koden är ogiltig. Kontrollera att tid och tidszon är korrekt inställda på din enhet.</translation>
 <translation id="3149880132460839085">Brave Synk</translation>
@@ -317,8 +350,6 @@
 <translation id="8185825081026121627">Tjäna BAT (Basic Attention Token), för att se annonser från Brave Rewards som respekterar din integritet.</translation>
 <translation id="5321518976657560663">Återställningsfel</translation>
 <translation id="4114170343590425996">Det gick inte att återställa Brave Rewards. Starta om Brave och försök igen.</translation>
-<translation id="6417420737057016607">Brave annonser</translation>
-<translation id="5611966874859284786">Visa annonser när Brave inte används</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>Återställ Brave Belöningar-data …<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>Rensa Brave Annonser-data …<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">Lägg till bokmärke</translation>
@@ -339,10 +370,11 @@
 <translation id="2803313416453193357">Öppna mapp</translation>
 <translation id="8985635554450124959">Synkronisering kunde inte konfigureras</translation>
 <translation id="7173114856073700355">Inställningar</translation>
-<translation id="496896260395129787">Detta Brave Sync-konto togs bort från en annan enhet. Om du inte ville inaktivera Sync kan du <ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/> återskapa kontot</translation>
+<translation id="674078455841038219">Detta Brave Synk-konto togs bort från en annan enhet. Om du inte ville inaktivera Sync kan du återskapa kontot.</translation>
+<translation id="8913415701676265311">Återskapa</translation>
 <translation id="4094590686212463338">Det gick inte att gå med i den här synkroniseringskedjan. Synkroniseringskedjan har tagits bort.</translation>
 <translation id="4908081302669157000">Telefonnummer, e-postadresser och adresser</translation>
+<translation id="1571419474754278280">Leo AI-konversationer</translation>
 <translation id="1056898198331236512">Varning</translation>
 <translation id="1426410128494586442">Ja</translation>
 <translation id="7811264919113243207">Detta kommer att dela dina Brave-data inklusive eventuellt dina lösenord, med enheten som genererade QR-koden.
@@ -366,10 +398,9 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="1413177583895309156">Brave VPN krypterar och skyddar allt du gör på nätet, även utanför Brave-webbläsaren.</translation>
 <translation id="3974348661685061050">Testa gratis i 7 dagar</translation>
 <translation id="5789441016350810005">Brave Ads skickas när webbläsaren är i bakgrunden</translation>
-<translation id="1486343603936278248">pollett</translation>
 <translation id="7781069478569868053">Ny flik</translation>
-<translation id="5927196110206824867">Sponsrade bakgrundsbilder stöder Braves uppdrag att bygga en oberoende, användarvänlig webb. Och till skillnad från de stora teknikföretagen mäter vi annonsprestanda anonymt för att bevara din integritet.</translation>
-<translation id="8748471354357836070">Läs mer / välj bort alternativ</translation>
+<translation id="1368293912421988271">Sponsrad</translation>
+<translation id="4087245663782762873">Hjälp till att stödja Braves uppdrag att bygga en oberoende, användarfokuserad webb med sponsrade annonser. Vi mäter annonsprestanda privat, utan att identifiera dig. <ph name="BEGIN_LINK"/>Läs mer/Alternativ för att välja bort<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Bakgrundsbilder</translation>
 <translation id="8522669544471808198">Visa bakgrundsbilder</translation>
 <translation id="6258554626602400736">Visa annonser på sidan Ny flik</translation>
@@ -377,6 +408,14 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="8793108040181436796">Widgetar</translation>
 <translation id="8643377320501056697">Visa populäraste webbplatser</translation>
 <translation id="7275773481201277457">Visa Brave-statistik</translation>
+<translation id="8516804522688861636">Visa ofta besökta webbplatser</translation>
+<translation id="4546260624932151782">Visa favoriter</translation>
+<translation id="5313967007315987356">Lägg till webbplats</translation>
+<translation id="1773147648972887693">Visa ofta besökta</translation>
+<translation id="7241895942170201367">Tryck länge på en ikon för att växla mellan dina favoriter och ofta besökta webbplatser</translation>
+<translation id="7134741506051403308">Dölj widget</translation>
+<translation id="1247759249260562308">Ändra favorit</translation>
+<translation id="7461924472993315131">Fäst</translation>
 <translation id="7462178177755090262">Startskärm</translation>
 <translation id="5365434987337264071">Senast öppnade flik</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Ny flik efter <ph name="HOURS_ONE"/> timmes inaktivitet} other {Ny flik efter <ph name="HOURS_MANY"/> timmars inaktivitet}}</translation>
@@ -397,7 +436,7 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="7151914815476509258">Blockera spårare och annonser (Standard)</translation>
 <translation id="7384778069178817075">Tillåt alla spårare och annonser</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>Alternativet "Blockera alla cookies" har utgått. Om du vill veta hur du tvingar fram aktivering av det här alternativet kan du besöka<ph name="END_LINK_0"/> <ph name="BEGIN_LINK_1"/>vår hjälpsida<ph name="END_LINK_1"/></translation>
-<translation id="3763681089644577874">Blockera cookies</translation>
+<translation id="8823559166155093873">Blockera cookies</translation>
 <translation id="614747795780742163">Förhindrar att sajter sparar information om dina tidigare besök.</translation>
 <translation id="6883611015375728278">Blockera alla kakor</translation>
 <translation id="6196640612572343990">Blockera kakor från tredje part</translation>
@@ -408,7 +447,7 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="1876882294512858963">Var alltid Off-The-Record</translation>
 <translation id="554464532999080267">Fråga alltid innan du går Off-The-Record (standard)</translation>
 <translation id="926857659063503456">Var aldrig Off-The-Record</translation>
-<translation id="3895527457258986253">Blockera fingeravtrycksläsning</translation>
+<translation id="6531019308847917584">Blockera fingeravtryck</translation>
 <translation id="7854108565842971747">Det här är standardinställningarna för Shields för nya webbplatser. Om du ändrar dessa påverkas inte dina befintliga inställningar per webbplats.</translation>
 <translation id="218587021686734263">Förhindra fingeravtryck via språkinställningar</translation>
 <translation id="1706099589708266367">Minskar hur mycket webbplatser kan lära sig om dig baserat på din webbläsares språkinställningar.</translation>
@@ -418,22 +457,13 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="7445306466605902444">Fingeravtrycksläsning hindrad (strikt, kan bryta sajter)</translation>
 <translation id="5582686930349810484">Fingeravtrycksläsning hindrad (standard)</translation>
 <translation id="769702552748212954">Tillåt att alla fingeravtryck tas</translation>
-<translation id="876424292214881779">annonser och andra oönskade saker har blockerats</translation>
-<translation id="6849027612978668678">Webbplatser innehåller ofta cookies och skript som försöker identifiera dig och din enhet. De vill ta reda på vem du är och följa dig över hela webben och spåra vad du gör på varje webbplats.\n\nBrave blockerar dessa saker så att du kan surfa utan att bli förföljd.</translation>
-<translation id="8553998445606452168">Om Brave Shields</translation>
-<translation id="8912304686498704084">UPP</translation>
-<translation id="4963218453264888510">NED</translation>
-<translation id="7474113515179313724">Du surfar på denna sajt utan Braves integritetsskydd. Fungerar den inte som den ska med Shields?</translation>
 <translation id="4226543734057230801">Ethereum-nätverk</translation>
 <translation id="3504157706952484145">Filecoin-nätverk</translation>
 <translation id="1561541094377237745">Solana-nätverk</translation>
 <translation id="7141438739990875547">Bitcoin-nätverk</translation>
 <translation id="9055546041146396417">Prova att ha Shields nere om det verkar vara fel på sajten.</translation>
 <translation id="7898672232170410330">Blockera element</translation>
-<translation id="9064628362799094520">Ta bort webbplatsdata</translation>
-<translation id="8949611615512336262">Ta bort automatiskt: <ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">Ta bort webbplatsdata nu</translation>
-<translation id="6795622376590884449">Ta bort automatiskt</translation>
+<translation id="7205939464631857223">Rensa alla blockerade element</translation>
 <translation id="7961015016161918242">Aldrig</translation>
 <translation id="3200744626782631683">Webbläsardata raderas aldrig automatiskt</translation>
 <translation id="1991004083507807299">Webbplatsflikar stängda</translation>
@@ -444,23 +474,11 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="2997451887458851244">Uppdatera Auto Shred och ange vilka data som ska raderas</translation>
 <translation id="363903976200491771">Radera webbläsaruppgifter automatiskt</translation>
 <translation id="1028873002018537235">Radera webbläsarhistoriken</translation>
-<translation id="1209739344687072997">Rapportera en trasig webbplats</translation>
-<translation id="8510478288840333677">Låt Braves utvecklare veta att denna webbplats inte fungerar korrekt med Shields:</translation>
-<translation id="1653405824851871276">Tack för att du hjälper till att göra Brave bättre för alla. Denna rapport kommer endast att innehålla information som är nödvändig för att vi ska kunna åtgärda webbplatsen. <ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">Lär dig mer.</translation>
-<translation id="8740275226259417070">Detta är en felsida. Den kan inte rapporteras som en ej fungerande webbplats.</translation>
 <translation id="721949491455392748">Inkludera skärmdump av den aktuella sidan</translation>
-<translation id="8459191579769999214">Visa skärmdump</translation>
 <translation id="6476216365964140603">Ytterligare information (valfritt)</translation>
-<translation id="6145852496180774737">Kontakta mig på: (valfritt)</translation>
-<translation id="6367576083705149078">Om du uppger kontaktinformation kommer den att lagras för framtida rapporter.</translation>
-<translation id="7616645803364270729">E-post, Twitter, osv.</translation>
-<translation id="5299848999918506028">Tack!</translation>
-<translation id="76550953340008122">Tack för att du lät Braves utvecklare veta att något är fel på denna webbplats. Vi ska göra vårt bästa för att fixa det!</translation>
 <translation id="3037432377946455872">Vad ser du som det huvudsakliga problemet?</translation>
 <translation id="8731661215617360873">Välj ett alternativ</translation>
 <translation id="650318023204990401">Avancerade kontroller</translation>
-<translation id="7205939464631857223">Rensa alla blockerade element</translation>
 <translation id="5370478469168390143">Spara data online</translation>
 <translation id="1118508688433541158">Surfa snabbare och blocka annonser med Brave</translation>
 <translation id="7427391215172269363">Varje dag sparar jag data genom att surfa på webben med Brave.</translation>
@@ -477,7 +495,6 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="8903462729414407077">Få uppdateringar varje vecka</translation>
 <translation id="7450323860390658083">Bli informerad om vilka webbplatser du besöker som inkräktar mest på integriteten.\n\nEndast du kan se denna integritetsstatistik. Ingen personlig information eller surfhistorik lämnar någonsin Brave-webbläsaren på din enhet.</translation>
 <translation id="6170159749517116894">Aktivera integritetsrapporter</translation>
-<translation id="1669047024429367828">Synlighet</translation>
 <translation id="5966707198760109579">Vecka</translation>
 <translation id="8987927404178983737">Månad</translation>
 <translation id="4302754476737420523">3 månader</translation>
@@ -508,19 +525,29 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="3980704343258720102">Rensar alla webbläsardata</translation>
 <translation id="8089997572759938512">Återställer dina integritetsrapporter till noll</translation>
 <translation id="2718046830255553131">Data för integritetsrapporter har rensats.</translation>
-<translation id="8376263745431603066">Aktivera "Nattläge" (experimentellt)</translation>
+<translation id="3623948252408240879">Nattläge</translation>
+<translation id="1257950165130031194">Tvinga fram mörkt läge för webbinnehåll</translation>
+<translation id="8710601165725654801">Dynamiska färger</translation>
+<translation id="7865194971711852999">Apptemat matchar bakgrundsbildens färger</translation>
 <translation id="1383876407941801731">Sök</translation>
 <translation id="6165508094623778733">Lär dig mer</translation>
 <translation id="13296465911709339">Din text har kopierats till urklipp.</translation>
 <translation id="2735834606413553397">Den offentliga adressen har kopierats till urklipp.</translation>
 <translation id="2977461003134694205">Sekretessstatistik</translation>
+<translation id="5596627076506792578">Fler alternativ</translation>
+<translation id="3679710115586761518">Integritetsrapport</translation>
+<translation id="1339885674700561397">Starta Brave-sammanfattning</translation>
+<translation id="8967142489858814610">Dölj integritetsstatistik</translation>
+<translation id="2600529277811550000">Din sammanfattning av Skydd är klar</translation>
+<translation id="8429031532928230614">Brave har haft fullt upp med att blockera det dåliga åt dig! <ph name="BEGIN_LINK"/>Se din sammanfattning<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Integritetspolicy</translation>
 <translation id="5705882733397021510">Gå tillbaka</translation>
+<translation id="8450375131309292971">Dra för att uppdatera</translation>
+<translation id="880475987868032564">Aktiverar gesten dra för att uppdatera. Genom att svepa nedåt från toppen av en sida uppdateras sidan.</translation>
 <translation id="7889432931837317731">Öppna automatiskt när det är möjligt</translation>
 <translation id="1029304566263314007">Visa meddelanden om nedladdningsframsteg</translation>
 <translation id="2977501775944575564">Parallell nedladdning</translation>
 <translation id="6224180438946945617">Aktivera parallell nedladdning för att påskynda nedladdningshastigheten</translation>
-<translation id="8967385052772844086">Se hela sekretessrapporten</translation>
 <translation id="3479552764303398839">Inte nu</translation>
 <translation id="7138272885617540195">Tillåt applänkar att öppnas i appar utanför Brave</translation>
 <translation id="4954512758656527938">Standardplånbok för Ethereum</translation>
@@ -532,7 +559,6 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="1822560017823072927">Offentliga och privata standardgränssnitt</translation>
 <translation id="5825943197137337319">Endast offentligt standardgränssnitt</translation>
 <translation id="1689062823386843231">Inaktivera icke-proxad UDP</translation>
-<translation id="1483493594462132177">Skicka</translation>
 <translation id="538450413584738399">Swap</translation>
 <translation id="4556086616242530072">Inbyggd webbläsare.\nSjälvförvaring.\nOch flera kedjor.</translation>
 <translation id="7909462264772842773">Ta kontroll över din krypto och NFT:er. Brave Wallet stöder Ethereum, EVM-kedjor, Solana, Filecoin med flera.</translation>
@@ -608,7 +634,6 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="569068482611873351">Importera ...</translation>
 <translation id="4522570452068850558">Detaljer</translation>
 <translation id="3114681061018999547">Skyddar</translation>
-<translation id="3784455785234192852">Lås</translation>
 <translation id="4412698727486357573">Hjälpcenter</translation>
 <translation id="8239147115686034860">Lås automatiskt Brave Wallet</translation>
 <translation id="414639769490080648">Antalet minuter att vänta tills Brave Wallet automatiskt låses</translation>
@@ -720,6 +745,8 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="1634828734222219955">Total</translation>
 <translation id="7995708795274219641">Belopp + bränsle</translation>
 <translation id="2186011161688824046">Belopp + avgift</translation>
+<translation id="1118876217803190221">Otillräcklig balans</translation>
+<translation id="275990379543116961">Otillräckliga medel för gas</translation>
 <translation id="1950052789869821983">Transaktion</translation>
 <translation id="2304783958703511257">Avancerade inställningar</translation>
 <translation id="4220062530885628403">Nonce</translation>
@@ -728,7 +755,7 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="4979796155378508955">Transaktionen får inte spridas i nätverket om det anpassade nonce-värdet inte är sekventiellt eller har andra fel.</translation>
 <translation id="750843150060816463">Bränslepris (Gwei)</translation>
 <translation id="1426320910664514906">Gasgräns</translation>
-<translation id="6389441740143786465">Inaktivera Sharing Hub</translation>
+<translation id="1784950057929740513">Delningshubb</translation>
 <translation id="473775607612524610">Uppdatera</translation>
 <translation id="479795390141144417">Kontouppdatering misslyckades.</translation>
 <translation id="8084782383392198011">Kontonamnet får inte vara tomt.</translation>
@@ -784,13 +811,9 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="2156993118928861787">Ogiltig adress</translation>
 <translation id="7791543448312431591">Lägg till</translation>
 <translation id="6889920539620318793">Ange som aktiv</translation>
-<translation id="2653659639078652383">Skicka</translation>
 <translation id="4945690646623486292">Välj nätverk</translation>
 <translation id="8006088103295786154">Åtkomst till Brave Wallet</translation>
 <translation id="5308380583665731573">Anslut</translation>
-<translation id="8030169304546394654">Frånkopplad</translation>
-<translation id="3423275441470187644">Lita på</translation>
-<translation id="2391762656119864333">Återkalla</translation>
 <translation id="3432029672560911238">Användarkonto</translation>
 <translation id="5753378322046059140">Byt konto</translation>
 <translation id="3897092660631435901">Meny</translation>
@@ -804,10 +827,19 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="1060221736464994328">Tillåt denna webbplats att byta nätverket?</translation>
 <translation id="2478788592457735063">Detta byter nätverket till ett som har lagts till tidigare.</translation>
 <translation id="8756686998207163764">Byta nätverk</translation>
+<translation id="8905793906896555159">Aktivera flikgrupper</translation>
+<translation id="6735749683447943955">Inaktivera flikgrupper?</translation>
+<translation id="4616687974503500682">Alla befintliga grupper raderas, och flikarna i de grupperna blir öppna, ogrupperade flikar i ditt webbläsarfönster. Är du säker på att du vill fortsätta?</translation>
+<translation id="4394049700291259645">Inaktivera</translation>
+<translation id="3859027502409073633">Visa synkroniserade flikgrupper</translation>
+<translation id="7632160823264702523">Flikgruppsfält</translation>
+<translation id="2477807195394450274">Visa ett nedre fält för snabb åtkomst till flikar i den för närvarande öppna flikgruppen</translation>
+<translation id="8374720587111523381">Öppna länkar i aktuell flikgrupp</translation>
 <translation id="5324095733417835490">Öppna endast länkar i aktuell flikgrupp</translation>
-<translation id="2620277345862119868">Öppnar automatiskt alla länkar i den aktuella flikgruppen</translation>
+<translation id="1227658541937938697">Öppnar automatiskt alla länkar i den aktuella flikgruppen</translation>
 <translation id="5242300593039211344">Lås plånbok</translation>
 <translation id="1108298724135935307">Anslutna webbplatser</translation>
+<translation id="8428213095426709021">Inställningar</translation>
 <translation id="4255623233927788178">Visa på block explorer</translation>
 <translation id="8274201358637112807">Den här sidan vill interagera med Brave Wallet</translation>
 <translation id="3355936511340229503">Anslutningsfel</translation>
@@ -825,9 +857,6 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="4305817255990598646">Växla</translation>
 <translation id="4804818685124855865">Koppla från</translation>
 <translation id="8009571545960303544">En begäran om din signatur har skickats</translation>
-<translation id="3484981968509595506">En DApp begär att få din offentliga krypteringsnyckel</translation>
-<translation id="2300240008330189182"><ph name="URL"/> begär din plånboks offentliga krypteringsnyckel. Om du samtycker till att tillhandahålla den här nyckeln kan webbplatsen skriva krypterade meddelanden till dig.</translation>
-<translation id="3340247553212049934">Förse</translation>
 <translation id="1982257600591932657">Nätverksnamn</translation>
 <translation id="5052727830821470769">Nätverk URL</translation>
 <translation id="4822132585477111396">Chain ID</translation>
@@ -835,9 +864,6 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="7982789257301363584">Nätverk</translation>
 <translation id="6936860995365507185">Det här låter nätverket användas med Brave-plånboken. <ph name="CLICK_START"/>Läs mer<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Tillåta denna webbplats att lägga till ett nätverk?</translation>
-<translation id="4857321293515555666">Denna DApp vill läsa detta meddelande för att slutföra din förfrågan.</translation>
-<translation id="714506544401754321">Dekryptera meddelande</translation>
-<translation id="5039804452771397117">Tillåt</translation>
 <translation id="3378339846292573874">Lägg till föreslagna token</translation>
 <translation id="2322227405137827074">Vill du importera denna token?</translation>
 <translation id="1324417023773393937">Brave-webbläsaren</translation>
@@ -849,7 +875,6 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="6458565248779152483">Inaktivera Brave VPN</translation>
 <translation id="9080536793704001825">Pausa i 15 minuter</translation>
 <translation id="803706420145725977">Pausa i 1 timme</translation>
-<translation id="4394049700291259645">Inaktivera</translation>
 <translation id="7733890291091968191">Visa web3-notiser</translation>
 <translation id="1371627247679035769">\n\n\n\n#### Brave spårar inte dig och vet inte hur du använder appen, så vi kan inte se hur du har konfigurerat VPN. Berätta mer om problemet så ska vi göra vårt bästa för att hjälpa dig så fort som möjligt. ####\n\n</translation>
 <translation id="3367162038532116157">\n\nVPN-värdnamn\n <ph name="VALUE"/></translation>
@@ -912,6 +937,7 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="616021855350068202">Initiera mint</translation>
 <translation id="4377316227435786423">Initiera konto</translation>
 <translation id="7474306790151660826">Initiera multisignatur</translation>
+<translation id="2391762656119864333">Återkalla</translation>
 <translation id="363258595406850968">Ange auktoritet</translation>
 <translation id="2091563464450586155">Mint till</translation>
 <translation id="1252941298291625577">Bränna</translation>
@@ -944,7 +970,7 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="7751715172931488388">Lägg till widget</translation>
 <translation id="7285167584112910782">Brave-snabbsökning</translation>
 <translation id="2326703104633309781">Använd Brave Translate</translation>
-<translation id="5802752138057422257">Icke-ASCII-tecken upptäckta!</translation>
+<translation id="6980520267116175375">Oväntade tecken upptäckta</translation>
 <translation id="442709594176931966">Visa originalmeddelande</translation>
 <translation id="2239252396088484499">Visa meddelande i ASCII-kodning</translation>
 <translation id="4530494379350999373">Ursprung</translation>
@@ -962,6 +988,7 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="6365389672683343144">Din Brave VPN-prenumeration kan skydda upp till 5 enheter, på Android, iOS och stationära datorer. Länka bara din Google Play-prenumeration till ditt Brave-konto.</translation>
 <translation id="6610899852831463073">Kan inte aktivera säker webbsökning</translation>
 <translation id="7954263306665462056">Säker webbsökning har inaktiverats på din enhet. För att aktivera det, se till att Google Play Services är installerat och att det är uppdaterat.</translation>
+<translation id="6417420737057016607">Brave annonser</translation>
 <translation id="7748944510530490017">Primära nätverk</translation>
 <translation id="2781668117338732220">Sekundära nätverk</translation>
 <translation id="282560918037172384">Testnätverk</translation>
@@ -988,6 +1015,13 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="7530313002494358590">Aktivering eller inaktivering av en Brave-funktion kräver att webbläsaren startas om för att ändringar ska tillämpas. Tryck på <ph name="BEGIN_BOLD"/>Starta om nu<ph name="END_BOLD"/> när Brave Origin har slutat uppdateras.</translation>
 <translation id="1028940738207645746">Vill du återställa alla inställningar till standard?</translation>
 <translation id="5939518447894949180">Återställ</translation>
+<translation id="3222790865318305905">Aktiveringsgränsen nådd</translation>
+<translation id="3787857711016546034">För att förhindra bedrägeri är Origin-aktiveringar begränsade. Men du kan alltid begära fler aktiveringar för att använda din Origin-licens på fler enheter. Klicka bara på alternativet Begär fler aktiveringar, eller <ph name="CONTACT_SUPPORT"/> för hjälp.</translation>
+<translation id="6760819753412779585">kontakta support</translation>
+<translation id="571697836019670200">Begär fler aktiveringar</translation>
+<translation id="9019545131475425538">Bearbetar…</translation>
+<translation id="7242700630179071243">Redo att aktivera</translation>
+<translation id="5463918917265356202">Brave Origin är nu aktivt på den här enheten. För att börja använda funktionen måste du starta om webbläsaren. Vill du starta om nu?</translation>
 <translation id="8554205386170195281">Köp</translation>
 <translation id="8613144770663526433">Logga in med Brave Wallet</translation>
 <translation id="3696514931437952995">Du loggar in på <ph name="ORIGIN"/>. Brave wallet kommer att dela din plånboksadress med <ph name="ORIGIN"/>.</translation>
@@ -1084,7 +1118,7 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="6393423486818299209">Använd din nuvarande tjänsteleverantör eller Wikimedia DNS</translation>
 <translation id="3401384982562827787">Använd din nuvarande tjänsteleverantör eller Cloudflare</translation>
 <translation id="8812367543786936496">Om din nuvarande tjänsteleverantör är osäker använder Brave en säker, alternativ DNS-leverantör</translation>
-<translation id="1381108437654541567">Aktivera flera fönster</translation>
+<translation id="750538469281113679">Flera fönster</translation>
 <translation id="6167344249617630304">Öppna upp till fem fönster samtidigt och flytta flikar från ett fönster till ett annat</translation>
 <translation id="1063948063403254568">Flera fönster har identifierats</translation>
 <translation id="4661882208707630158">Slå samman flikar till ett annat Brave-fönster eller stäng andra Brave-fönster innan du inaktiverar funktionen för flera fönster.</translation>
@@ -1105,12 +1139,18 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="1336494649091412226">Är du säker på att du vill lämna Brave?</translation>
 <translation id="6061635824229591714">Vill du ta bort webbplatsdata?</translation>
 <translation id="1265051174491933207">Borttagning stänger alla flikar och tar bort alla webbplatsdata för '<ph name="SITE_NAME"/>'. Detta kan inte ångras.</translation>
-<translation id="5528772406060281700">Vill du ta bort webbplatsdata</translation>
+<translation id="6723018374385654082">Tillägg är inte tillgängliga på interna sidor</translation>
+<translation id="7139930474949607640">Installerade tillägg</translation>
+<translation id="5734827796031203983">Tilläggsinställningar</translation>
+<translation id="4477067049793511066">Tilläggsinställningar</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> kan inte köras på den här sidan</translation>
+<translation id="2695943520968279338">Upptäck tillägg</translation>
+<translation id="5600670687554041027">Stödet för tillägg är fortfarande experimentellt. Vissa tillägg är inte byggda för mobil, så de kanske inte fungerar som förväntat.</translation>
+<translation id="8429928917752180743">Fler alternativ för <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Fäst</translation>
 <translation id="4426990318287827331">Ta bort data</translation>
 <translation id="7942415993090181327">Chatthistorik</translation>
 <translation id="6859935199732075666">Visa fel i Säker surfning</translation>
-<translation id="2735247450315842119">Tillåt skärmdumpar i privata flikar</translation>
-<translation id="8420414929552321089">Om det är tillåtet kommer privata flikar även att vara synliga när flera appar är öppna.</translation>
 <translation id="7956713633345437162">Mobilbokmärken</translation>
 <translation id="7984508421152399880">Köp nu</translation>
 <translation id="6261139507111008244">Stödja vårt uppdrag &amp; arbete med öppen källkod</translation>

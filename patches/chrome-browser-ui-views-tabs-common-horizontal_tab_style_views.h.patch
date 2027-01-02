@@ -1,0 +1,37 @@
+diff --git a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.h b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.h
+index b0e557342d06ba74f4097adeebfea367c39911ee..60e9cb05c75eb3c376ffd6fd047e841c91cbbd2f 100644
+--- a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.h
++++ b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.h
+@@ -79,12 +79,13 @@ class HorizontalTabStyleViews : public TabStyleViews {
+   TabStyle::SeparatorOpacities GetSeparatorOpacitiesForTesting() const override;
+ 
+  private:
++  friend class BraveVerticalTabStyle;
+   // Returns the color for the separator.
+   static SkColor GetTabSeparatorColor(const views::View* view);
+   SkColor GetTabSeparatorColor() const;
+ 
+   // Painting helper functions:
+-  SkColor GetCurrentTabBackgroundColor(
++  virtual SkColor GetCurrentTabBackgroundColor(
+       TabStyle::TabSelectionState selection_state,
+       bool hovered) const;
+ 
+@@ -105,7 +106,7 @@ class HorizontalTabStyleViews : public TabStyleViews {
+   // Returns a single separator's opacity based on whether it is the
+   // logically `leading` separator. `for_layout` has the same meaning as in
+   // GetSeparatorOpacities().
+-  float GetSeparatorOpacity(bool for_layout, bool leading) const;
++  virtual float GetSeparatorOpacity(bool for_layout, bool leading) const;
+ 
+   // Helper that returns an interpolated opacity if the tab or its neighbor
+   // `other_tab` is mid-hover-animation. Used in almost all cases when a
+@@ -126,7 +127,7 @@ class HorizontalTabStyleViews : public TabStyleViews {
+   TabStyle::SeparatorOpacities GetSeparatorOpacities(bool for_layout) const;
+ 
+   // Returns whether the mouse is currently hovering this tab.
+-  bool IsHovering() const;
++  virtual bool IsHovering() const;
+ 
+   // Returns whether the hover animation is being shown.
+   bool IsHoverAnimationActive() const;

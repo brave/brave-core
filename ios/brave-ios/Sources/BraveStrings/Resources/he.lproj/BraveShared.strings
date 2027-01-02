@@ -1,18 +1,6 @@
 /* About settings section title */
 "About" = "מידע כללי";
 
-/* The title of the screen explaining Brave Shields */
-"AboutBraveShields" = "אודות Brave Shields";
-
-/* The body of the screen explaining Brave Shields */
-"AboutBraveShieldsBody" = "אתרים לרוב כוללים קובצי עוגיות וסקריפטים שמנסים לזהות אותך ואת המכשיר שלך במטרה להבין מי את/ה ולעקוב אחריך ברחבי הרשת  — תוך מעקב אחר הפעולות שלך בכל אתר.\n\nBrave חוסם את הדברים האלה כדי שתהיה לך אפשרות לגלוש בלי שיעקבו אחריך.";
-
-/* See http://mzl.la/1G7uHo7 */
-"AccessPhotoDeniedAlertMessage" = "זה מאפשר לך לשמור את התמונה בסרט הצילום שלך.";
-
-/* See http://mzl.la/1G7uHo7 */
-"AccessPhotoDeniedAlertTitle" = "Brave מעוניין לגשת לתמונות שלך";
-
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "addBookmarkTitle" = "הוספת סימנייה";
 
@@ -36,9 +24,6 @@
 
 /* Text for the toggle switch to clear 'Brave Ads' data in settings */
 "ads.braveAdsDataToggleOption" = "נתוני מודעות Brave";
-
-/* individual blocking statistic title */
-"AdsAndTrackers" = "פרסומות ועוקבים";
 
 /* Setting to always request the desktop version of a website. */
 "AlwaysRequestDesktopSite" = "לבקש תמיד את גרסת שולחן העבודה של האתר";
@@ -73,11 +58,11 @@
 /* Username textbox in Authentication prompt */
 "AuthPromptAlertUsernamePlaceholderText" = "שם משתמש";
 
-/* Settings autofill section title */
-"Autofill" = "מילוי אוטומטי";
-
 /* Label for account when indicating that a domain has multiple accounts */
 "autofill.managePassword.multipleAccounts" = "חשבונות";
+
+/* The reason string shown in the biometric/passcode authentication prompt when the user tries to access autofill management. */
+"autofill.managePasswords.authenticationReason" = "יש לבצע אימות כדי לנהל את הסיסמאות שלך.";
 
 /* Alert message warning the user that deleting non-synced passwords will permanently remove them */
 "autofill.managePasswords.deleteCredentialConfirmMessage" = "פעולה זו תסיר את הסיסמאות השמורות עבור %@ משרשרת הסנכרון שלך ומהמכשיר שלך.";
@@ -87,6 +72,9 @@
 
 /* Label for the button used to delete the current login. */
 "autofill.managePasswords.deleteManagePasswordButtonTitle" = "מחיקה";
+
+/* Label for the button used to confirm delete action for the current password. */
+"autofill.managePasswords.deleteManagePasswordConfrimButtonTitle" = "מחיקת סיסמה";
 
 /* Title for the section header in the Manage Passwords list screen, that lists the saved sites */
 "autofill.managePasswords.headerTitle" = "בוצעה שמירה";
@@ -100,6 +88,18 @@
 /* Display text for the option to offer to save passwords */
 "autofill.managePasswords.offerToSavePasswords" = "הצעה לשמירת סיסמאות";
 
+/* Navigation title when creating a new saved login from password management */
+"autofill.managePasswords.passwordDetail.addCredentialTitle" = "הוספת סיסמה";
+
+/* Alert message warning the user that deleting the password will remove it from their sync chain and device */
+"autofill.managePasswords.passwordDetail.deleteConfirmMessage" = "סיסמה זו תוסר משרשרת הסנכרון שלך ומהמכשיר שלך.";
+
+/* Placeholder for the password field when adding or editing a login */
+"autofill.managePasswords.passwordDetail.inputPasswordPlaceholder" = "יש להזין ססמה";
+
+/* Reveal password label */
+"autofill.managePasswords.passwordDetail.revealPassword" = "חשיפה";
+
 /* Prompt that is diplayed in the search bar of the Manage Passwords list screen */
 "autofill.managePasswords.searchWebsitesPrompt" = "חיפוש אתרים";
 
@@ -112,20 +112,17 @@
 /* Settings autofill section title */
 "autofill.settings.title" = "מילוי אוטומטי";
 
-/* This is a title for a setting toggle that enables/disables auto-redirect of Google's AMP (Accelerated Mobile Page) pages to the original (non-AMP) pages. The text 'AMP' is not to be translated. */
-"AutoRedirectAMPPages" = "הפניה אוטומטית של דפי AMP";
+/* A subtitle that appears in the dynamic island when a download is continuing while Brave is backgrounded. The %@'s are replaced with the current downloaded amount (e.g. '20MB') */
+"backgroundDownloadingSubtitle" = "%@";
 
-/* This is a description for a setting toggle that enables/disables auto-redirect of Google's AMP (Accelerated Mobile Page) pages to the original (non-AMP) pages. The text 'AMP' and 'Accelerated Mobile Page' is not to be translated. */
-"AutoRedirectAMPPagesDescription" = "בקר/י תמיד בכתובות URL של דפים מקוריים (שאינם AMP), במקום בגרסאות דפי המובייל המואצים של גוגל. ";
+/* A subtitle that appears in the dynamic island when a download is continuing while Brave is backgrounded. The %@'s are replaced with a progress and a file size. E.g. '1MB of 20MB' */
+"backgroundDownloadingSubtitleWithExpectedSize" = "%1$@ מתוך %2$@";
 
-/* This is a title for a setting toggle that enables/disables auto-redirection of tracking pages (Debouncing). Debouncing skips certain intermediate tracker pages and goes directly to the target without the intermediate tracker page. */
-"AutoRedirectTrackingURLs" = "הפניה אוטומטית של כתובת URL למעקב";
+/* A title that appears in the dynamic island when a download is continuing while Brave is backgrounded. %lld is replaced with the number of active downloads */
+"backgroundDownloadingTitleMultiDownload" = "מוריד %lld קבצים";
 
-/* This is a description for a setting toggle that enables/disables auto-redirect of tracking URLs (i.e. Debouncing). */
-"AutoRedirectTrackingURLsDescription" = "הפעלת תמיכה בעקיפה של כתובות URL למעקב אחר הפניות מחדש";
-
-/* cookie settings option */
-"Block3rdPartyCookies" = "חסימת כל קובצי עוגיות צד שלישי";
+/* A title that appears in the dynamic island when a download is continuing while Brave is backgrounded. %@ is replaced with a file name */
+"backgroundDownloadingTitleSingleDownload" = "מוריד את \"%@\"";
 
 /* Title for setting to block all website cookies. */
 "BlockAllCookies" = "חסימת כל קובצי העוגיות";
@@ -142,29 +139,11 @@
 /* Message of alert displayed to user when block all cookie operation fails */
 "BlockAllCookiesFailedAlertMsg" = "הגדרת ההעדפה נכשלה. יש לנסות שוב.";
 
-/* A title for a setting that enables cookie consent notices */
-"BlockCookieConsentNotices" = "חסימת התראות הסכמה לקובצי עוגיות";
-
-/* title for section showing page blocking statistics */
-"BlockingMonitor" = "מוניטור חסימה";
-
 /* Setting to enable popup blocking */
 "BlockPopups" = "חסימת חלונות קופצים";
 
-/* No comment provided by engineer. */
-"BlockScripts" = "חסימת תסריטים";
-
-/* No comment provided by engineer. */
-"BlockScriptsDescription" = "זה חוסם את JavaScript (עלול להפריע לפעולה של אתרים).";
-
 /* Action item title of long press for Adding Bookmark for All Tabs in Tab List - The parameter indicates the number of tabs like Add Bookmark for 5 Tabs */
 "BookmarkAllTabsTitle" = "הוספת סימנייה עבור כרטיסיות %lld ";
-
-/* Bookmark Folder Section Title */
-"BookmarkFolder" = "תיקיית סימניות";
-
-/* Bookmark Info Section Title */
-"BookmarkInfo" = "מידע על סימניות";
 
 /* Title for root level bookmarks cell */
 "BookmarkRootLevelCellTitle" = "סימניות";
@@ -221,49 +200,10 @@
 "braveSearchPromotion.braveSearchPromotionBannerDismissButtonTitle" = "סגור";
 
 /* No comment provided by engineer. */
-"BraveShieldsAdvancedControls" = "בקרות מתקדמות";
-
-/* No comment provided by engineer. */
 "BraveShieldsAndPrivacy" = "מגני Brave ופרטיות";
 
 /* No comment provided by engineer. */
 "BraveShieldsAndPrivacyTitle" = "מגנים ופרטיות";
-
-/* The number of ads and trackers blocked will be next to this */
-"BraveShieldsBlockedCountLabel" = "פרסומות ומטרדים אחרים נחסמו";
-
-/* What the screen reader will read out when the user has VoiceOver on and taps on the question-mark info button on the shields panel */
-"BraveShieldsBlockedInfoButtonAccessibilityLabel" = "למידע נוסף";
-
-/* No comment provided by engineer. */
-"BraveShieldsGlobalChangeButton" = "שינוי הגדרות ברירת מחדל גלובליות של מגנים";
-
-/* No comment provided by engineer. */
-"BraveShieldsGlobalControls" = "הגדרות גלובליות";
-
-/* Shields panel toggle label that would save webcompat report contact info data when enabled. */
-"BraveShieldsSaveContactInfo" = "אחסון פרטי קשר עבור דוחות עתידיים על אתרים לא תקינים";
-
-/* Description for shields panel toggle label that would save webcompat report contact info data when enabled. */
-"BraveShieldsSaveContactInfoDescription" = "אם סיפקת פרטי קשר, הם יאוחסנו עבור דוחות עתידיים";
-
-/* No comment provided by engineer. */
-"BraveShieldsSiteBroken" = "אם האתר לא מופיע כהלכה, אפשר לנסות לכבות את המגנים";
-
-/* Context: 'Brave Shields Up' or 'Brave Shields Down' */
-"BraveShieldsStatusTitle" = "Brave Shields";
-
-/* Context: The 'Down' in 'Brave Shields Down' */
-"BraveShieldsStatusValueDown" = "למטה";
-
-/* Context: The 'Up' in 'Brave Shields Up' */
-"BraveShieldsStatusValueUp" = "למעלה";
-
-/* The accessibility hint spoken when focused on the main shields toggle */
-"BraveShieldsToggleHint" = "יש ללחוץ לחיצה כפולה כדי להפעיל או לכבות את המגנים של Brave";
-
-/* The name of the feature */
-"bravetalk.braveTalkTitle" = "Brave Talk";
 
 /* Title for the button that allows you go to the language selection screen, to select a language you want to translate to/from. */
 "BraveTranslate.languageSelectionButtonTitle" = "בחירת שפה";
@@ -451,14 +391,8 @@
 /* Section title in settings panel */
 "ClearPrivateData" = "ניקוי נתונים פרטיים";
 
-/* The cancel button when confirming clear private data. */
-"ClearPrivateDataAlertCancelButtonTitle" = "ביטול";
-
 /* No comment provided by engineer. */
 "ClearPrivateDataAlertMessage" = "האם את/ה בטוח/ה?";
-
-/* The button that clears private data. */
-"ClearPrivateDataAlertOkButtonTitle" = "אישור";
 
 /* No comment provided by engineer. */
 "ClearPrivateDataAlertTitle" = "נקה נתונים";
@@ -477,9 +411,6 @@
 
 /* The confirmation button that clears history even when Sync is connected. */
 "ClearSyncedHistoryAlertOkButtoTitle" = "אישור";
-
-/* Client is in an invalid state which caused the error */
-"clientErrorMessage" = "שגיאת לקוח";
 
 /* Button title to close a menu. */
 "Close" = "סגור";
@@ -517,17 +448,11 @@
 /* A menu option available when long pressing on a link which allows you to copy a clean version of the url which strips out some query parameters. */
 "CopyCleanLink" = "העתקת קישור נקי";
 
-/* Context menu item for copying an image to the clipboard */
-"CopyImageActionTitle" = "העתקת תמונה";
-
 /* Context menu item for copying a link URL to the clipboard */
 "CopyLinkActionTitle" = "העתקת קישור";
 
 /* Copy Tabs info to clipboard action sheet action. */
 "copyTabsDebugToClipboard" = "העתקת כרטיסיות ללוח הגזירים";
-
-/* Copy rewards internals info for support */
-"CopyWalletSupportInfo" = "העתקת נתוני תמיכה";
 
 /* Create PDF share action. */
 "CreatePDF" = "יצירת PDF";
@@ -540,9 +465,6 @@
 
 /* Label explaining how to add search engine. */
 "customSearchEngine.addEngineDescription" = "יש לכתוב את כתובת ה-URL לחיפוש ולהחליף את השאילתה ב-%1$s.\nלדוגמה:  https://youtube.com/search?q=%2$s\n(אם האתר תומך ב-OpenSearch, תסופק אפשרות הוספה אוטומטית במהלך עריכת השדה הזה).";
-
-/* Button title for Auto Add in header */
-"customSearchEngine.autoAddTitle" = "הוספה אוטומטית";
 
 /* A title explaining that an error shown while adding custom search engine */
 "customSearchEngine.customSearchEngineAddErrorTitle" = "שגיאה בהוספת מנוע חיפוש מותאם אישית";
@@ -626,12 +548,6 @@
 "defaultBrowserCallout.notificationTitle" = "ליהנות מההגנה של Brave, בכל קישור";
 
 /* No comment provided by engineer. */
-"defaultBrowserCalloutCloseAccesabilityLabel" = "סגירת חלון דפדפן ברירת מחדל";
-
-/* Name for default Brave theme. */
-"defaultThemeName" = "ברירת מחדל Brave";
-
-/* No comment provided by engineer. */
 "Delete" = "מחיקה";
 
 /* Message for the alert shown when the user tries to delete a bookmarks folder */
@@ -685,9 +601,6 @@
 /* Title for downloads menu item */
 "DownloadsMenuItem" = "הורדות";
 
-/* Title for when a user has nothing downloaded onto their device, and the list is empty. */
-"DownloadsPanelEmptyStateTitle" = "קבצים שהורדו יופיעו כאן.";
-
 /* Action item title of long press for Opening the existing - active Tab url in a new Tab */
 "DuplicateActiveTab" = "שכפול כרטיסייה פעילה";
 
@@ -718,53 +631,32 @@
 /* Accessibility Title for the button that edits the quick-search engines list. */
 "EditQuickSearchEnginesAccessibilityTitle" = "עריכת מנועי חיפוש מהירים";
 
+/* The message on an alert presented to the user after the app crashes */
+"EnableCrashReporterAlertMessage" = "אם אתה חווה קריסה או קיפאון, ‏Brave יכול לשלוח אוטומטית דוחות אבחון אנונימיים כדי לתקן את הבעיה. תמיד תוכל לכבות זאת בהגדרות מאוחר יותר.";
+
+/* The title on an alert presented to the user after the app crashes */
+"EnableCrashReporterAlertTitle" = "הפעל דוחות קריסה אוטומטיים";
+
+/* The confirmation button title on an alert presented to the user after the app crashes which will enable crash reporting */
+"EnableCrashReporterConfirmButtonTitle" = "הפעל";
+
+/* The button title on an alert presented to the user after the app crashes that ignores the alert */
+"EnableCrashReporterDenyButtonTitle" = "לא עכשיו";
+
 /* Describes whether or not the feature that allows the user to pull down from the top of a web page a certain amount before it triggers a page refresh */
 "enablePullToRefresh" = "הפעלת משיכה מטה לרענון";
 
 /* Description for new folder popup */
 "EnterFolderName" = "הזנת שם תיקייה";
 
-/* Additional warning text when clicking the Advanced button on error pages. %@ is a placeholder, do not localize it. Do not localize <br />. */
-"ErrorPagesAdvancedErrorPinningDetails" = "%1$@ בדרך כלל עושה שימוש בהצפנה כדי להגן על המידע שלך. כש-Brave ניסה להתחבר אל %2$@ הפעם, האתר שלח חזרה אישורים לא רגילים ולא נכונים. זה עלול לקרות כשתוקף מנסה להתחזות ל%3$@, או כשמסך התחברות של Wi-Fi הפריע לחיבור. המידע שלך עדיין בטוח כי Brave עצר את החיבור לפני שהתבצע כל חילוף של נתונים.<br />אין לך אפשרות לבקר ב%4$@ כרגע, משום שהאתר משתמש בהצמדת תעודה. שגיאות רשת ומתקפות הן בדרך כלל זמניות, כך שהדף הזה כנראה יחזור לעבוד מאוחר יותר.";
+/* Button to exclude a topsite url from the most visited list */
+"ExcludeMostVisitedSite" = "הסר";
 
-/* Additional warning text when clicking the Advanced button on error pages */
-"ErrorPagesAdvancedWarningDetails" = "השרת הזה לא יכול להוכיח שהוא %@; מערכת ההפעלה של המכשיר שלך לא בוטחת בתעודת האבטחה שלו. זה עלול לנבוע מתצורה שגויה או כיוון שתוקף מנסה ליירט את החיבור שלך.";
+/* Message for the alert shown before excluding a site from the most visited list */
+"ExcludeMostVisitedSiteAlertMessage" = "אתר זה לא יופיע ברשימת הנצפים ביותר שלך, אך הוא לא יוסר מההיסטוריה שלך.";
 
-/* Warning text when clicking the Advanced button on error pages */
-"ErrorPagesAdvancedWarningTitle" = "ייתכן שתוקפים מנסים לגנוב את המידע שלך מ%@ (לדוגמה, סיסמאות, הודעות או פרטי אשראי).";
-
-/* Label for button to go back from the error page */
-"ErrorPagesBackToSafetyButton" = "חזרה לבטיחות";
-
-/* Title on the certificate error page */
-"ErrorPagesCertErrorTitle" = "האתר הזה לא יכול לספק חיבור מאובטח";
-
-/* Title on the certificate error page */
-"ErrorPagesCertWarningTitle" = "החיבור שלך אינו פרטי";
-
-/* Label for button to hide advanced actions on the error page */
-"ErrorPagesHideDetailsButton" = "הסתר פרטים";
-
-/* Label for learn more link on error page */
-"ErrorPagesLearnMoreButton" = "למידע נוסף";
-
-/* Label for button to perform advanced actions on the error page */
-"ErrorPagesMoreDetailsButton" = "פרטים נוספים";
-
-/* Title of the No Internet error page */
-"ErrorPagesNoInternetTitle" = "אין גישה לאינטרנט";
-
-/* Text telling the user to Try: The following list of things */
-"ErrorPagesNoInternetTry" = "נראה שאינך מחובר לאינטרנט. כדי לתקן את זה, אפשר לנסות";
-
-/* List of things to try when internet is not working */
-"ErrorPagesNoInternetTryItem1" = "לבדוק את כבלי הרשת, המודם והנתב";
-
-/* List of things to try when internet is not working */
-"ErrorPagesNoInternetTryItem2" = "להתחבר מחדש ל-Wi-Fi";
-
-/* Button label to temporarily continue to the site from the certificate error page */
-"ErrorPagesProceedAnywayButton" = "להמשיך אל %@ (לא בטוח)";
+/* Title for the alert shown before excluding a site from the most visited list */
+"ExcludeMostVisitedSiteAlertTitle" = "להסיר מהנצפים ביותר?";
 
 /* %@ will launch an external application */
 "ExternalAppURLAlertMessage" = "%@ יפתח אפליקציה חיצונית";
@@ -790,38 +682,14 @@
 /* Share action title */
 "FindInPage" = "חיפוש בדף";
 
-/* Done button in Find in Page Toolbar. */
-"FindInPageDoneButtonAccessibilityLabel" = "סיום";
-
 /* Find `search query` */
 "FindInPageFormat" = "חיפוש ";
-
-/* Accessibility label for next result button in Find in Page Toolbar. */
-"FindInPageNextResultButtonAccessibilityLabel" = "התוצאה הבאה בדף";
-
-/* Accessibility label for previous result button in Find in Page Toolbar. */
-"FindInPagePreviousResultButtonAccessibilityLabel" = "התוצאה הקודמת בדף";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "findInPageTitle" = "חיפוש בדף";
 
-/* Label to display in the Discoverability overlay for keyboard shortcuts */
-"findNextTitle" = "החיפוש הבא";
-
 /* Section header for find in page option */
 "FindOnPageSectionHeader" = "בדף זה";
-
-/* Label to display in the Discoverability overlay for keyboard shortcuts */
-"findPreviousTitle" = "החיפוש הקודם";
-
-/* individual blocking statistic title */
-"FingerprintingMethods" = "שיטות Fingerprinting";
-
-/* No comment provided by engineer. */
-"FingerprintingProtection" = "חסום טביעות אצבע";
-
-/* No comment provided by engineer. */
-"FingerprintingProtectionDescription" = "מקשה על אתרים לזהות את המאפיינים הייחודיים של המכשיר שלך.";
 
 /* Setting to follow universal links */
 "FollowUniversalLinks" = "לאפשר לקישורים אוניברסליים להיפתח באפליקציות חיצוניות";
@@ -846,9 +714,6 @@
 
 /* Hides the rewards icon */
 "HideRewardsIcon" = "הסתר את סמלון Brave Rewards";
-
-/* Hide the rewards icon explination. */
-"HideRewardsIconSubtitle" = "מסתיר את סמל התגמולים של Brave כשהתגמולים של Brave מושבתים";
 
 /* Title for history menu item */
 "HistortMenuItem" = "היסטוריה";
@@ -889,23 +754,11 @@
 /* No comment provided by engineer. */
 "Home" = "בית";
 
-/* No comment provided by engineer. */
-"HTTPSEverywhere" = "שדרג חיבורים ל-HTTPS";
-
-/* No comment provided by engineer. */
-"HTTPSEverywhereDescription" = "פותח אתרים באמצעות HTTPS בטוח במקום HTTP כשניתן";
-
-/* individual blocking statistic title */
-"HTTPSUpgrades" = "שדרוגי HTTPS";
-
 /* Title of the button in settings where the user can import browsing data from other browsers. */
 "importBrowsingDataSettingsMenuTitle" = "ייבוא נתוני גלישה";
 
-/* title for per-site shield toggles */
-"IndividualControls" = "אמצעי בקרה פרטניים";
-
-/* Error message if details don't have the right type or values */
-"invalidDetailsMessage" = "פרטים לא חוקיים בבקשת תשלום";
+/* Title of a JavaScript alert, confirm, or prompt dialog shown by an embedded frame that has no displayable origin, such as a sandboxed iframe */
+"JavaScriptDialogEmbeddedPageTitle" = "דף מוטמע בדף זה";
 
 /* History tableview section header */
 "LastMonth" = "בחודש שעבר";
@@ -918,6 +771,9 @@
 
 /* Title for Brave Leo menu item. Brave Leo is the name of a product and should not be translated */
 "LeoMenuItem" = "Leo";
+
+/* Title for Brave Leo voice input menu item. Brave Leo is the name of a product and should not be translated */
+"LeoVoiceInputMenuItem" = "קלט קולי של Leo";
 
 /* The message displayed in alert when a login entry deleted */
 "login.loginEntryDeleteAlertMessage" = "התחברות שמורה תימחק לצמיתות.";
@@ -958,30 +814,6 @@
 /* The text for placeholder inside search bar in login list */
 "login.loginListSearchBarPlaceHolderTitle" = "סינון";
 
-/* Footer label describing when the current login was last modified with the timestamp as the parameter. */
-"LoginDetailLastModifiedCellFormatTitle" = "שונה לאחרונה %@";
-
-/* Label displayed above the password row in Login Detail View. */
-"LoginDetailPasswordCellTitle" = "סיסמה";
-
-/* Label displayed above the username row in Login Detail View. */
-"LoginDetailUsernameCellTitle" = "שם משתמש";
-
-/* Label displayed above the website row in Login Detail View. */
-"LoginDetailWebsiteCellTitle" = "אתר";
-
-/* Label for the button used to deselect all logins. */
-"LoginListDeselectAllButtonTitle" = "ביטול בחירה של הכול";
-
-/* Label displayed when no logins are found after searching. */
-"LoginListNoLoginTitle" = "לא נמצאו כניסות";
-
-/* Title for Logins List View screen. */
-"LoginListScreenTitle" = "כניסות";
-
-/* Label for the button used to select all logins. */
-"LoginListSelectAllButtonTitle" = "בחר הכל";
-
 /* Setting to allow media to play in the background */
 "MediaAutoBackgrounding" = "לאפשר שמע ברקע";
 
@@ -996,15 +828,6 @@
 
 /* Reveal password text selection menu item */
 "MenuItemRevealPasswordTitle" = "חשיפה";
-
-/* Abbreviation for 'Month', use full word' Month' if this word can't be shortened in your language */
-"monthAbbreviation" = "חודש";
-
-/* No comment provided by engineer. */
-"MyFirstAdBody" = "יש ללחוץ כאן למידע נוסף.";
-
-/* No comment provided by engineer. */
-"MyFirstAdTitle" = "זו מודעת Brave הראשונה שלך";
 
 /* Bookmark title / Device name */
 "Name" = "שם";
@@ -1081,9 +904,6 @@
 /* No comment provided by engineer. */
 "ntp.learnMoreAboutSI" = "למד/י עוד על תמונות ממומנות";
 
-/* A setting to enable or disable the device's keyboard from opening automatically when creating a new tab. */
-"ntp.settingsAutoOpenKeyboard" = "פתיחה אוטומטית של מקלדת";
-
 /* A setting to enable or disable background on the NTP screen. */
 "ntp.settingsBackgroundImages" = "רקע";
 
@@ -1092,9 +912,6 @@
 
 /* A selection to let the users only see a set of predefined, default images on the background of the app. */
 "ntp.settingsDefaultImagesOnly" = "תמונות ברירת מחדל";
-
-/* A selection to let the users see sponsored image and video backgrounds when opening a new tab. */
-"ntp.settingsSponsoredImagesAndVideosSelection" = "תמונות וסרטונים ממומנים";
 
 /* A selection to let the users see sponsored image backgrounds when opening a new tab. */
 "ntp.settingsSponsoredImagesSelection" = "תמונות ממומנות";
@@ -1108,56 +925,23 @@
 /* No comment provided by engineer. */
 "ntp.sponsoredImageDescription" = "את/ה תומכ/ת ביוצרי תוכן ומפרסמים באמצעות צפייה בתמונה המוממנת הזו.";
 
+/* The title of a picker for user to pick which type of topsites to show in NTP */
+"ntp.topsites" = "אתרים מובילים";
+
+/* Favorites type of topsites. Selection means NTP will display favorites tiles if there is any. */
+"ntp.topsitesTypeFavorites" = "מועדפים";
+
+/* MostVisited type of topsites. Selection means NTP will display most visited tiles if there is any. */
+"ntp.topsitesTypeMostVisited" = "ביקורים תכופים";
+
+/* None type of topsites. Selection means there won't be any topsites tiles in NTP */
+"ntp.topsitesTypeNone" = "ללא";
+
 /* The placeholder says 'Terms of Service'. So full sentence goes like: 'By turning Rewards, you agree to the Terms of Service'. */
 "ntp.turnRewardsTos" = "הפעלה של תגמולים מהווה את הסכמתך ל%@.";
 
-/* Message when opting into brave Ads when region becomes available */
-"OBAdsOptInMessage" = "להרוויח אסימונים ולתגמל יוצרים על תוכן נהדר בזמן הגלישה.";
-
-/* Message when opting into brave Ads when region becomes available */
-"OBAdsOptInMessageJapan" = "להרוויח נקודות ולתגמל יוצרים על תוכן נהדר בזמן הגלישה.";
-
-/* Title when opting into brave Ads when region becomes available */
-"OBAdsOptInTitle" = "מודעות Brave כבר כאן!";
-
-/* Title for ads onboarding screen */
-"OBAdsTitle" = "Brave יציג את המודעה הראשונה שלך ב-";
-
-/* Title for when the user completes onboarding */
-"OBCompleteTitle" = "עכשיו הכול מוכן.";
-
-/* Button to show information on how to enable ads */
-"OBDidntSeeAdButton" = "לא ראיתי פרסומת";
-
-/* A generic error body for onboarding */
-"OBErrorDetails" = "משהו השתבש במהלך יצירת הארנק שלך. יש לנסות שוב";
-
 /* No comment provided by engineer. */
 "OBErrorOkay" = "בסדר";
-
-/* A generic error title for onboarding */
-"OBErrorTitle" = "מצטערים";
-
-/* Button to finish onboarding and start using the app. */
-"OBFinishButton" = "התחל גלישה";
-
-/* Button to join Brave Rewards. */
-"OBJoinButton" = "הצטרפות";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentClipboardPermission" = "לאפשר ל-Brave לבדוק את לוח ההעתקה שלי כדי לחפש קוד הפניה תואם";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentDetail" = "ייתכן שהורדת את Brave בתמיכת אדם שהפנה אותך. כדי לזהות את מי שהפנה אותך, Brave מבצעת בדיקה חד-פעמית של לוח ההעתקה שלך כדי לאתר את קוד ההפניה התואם. הבדיקה הזו מוגבלת רק לאותו קוד ולא כוללת העברה של נתונים אישיים כלשהם. אם ביטלת את ההסכמה לכך, האדם שהפנה אותך לא יקבל תגמולים מ-Brave.";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentNoButton" = "לא לאפשר את הבדיקה הזו";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentTitle" = "בדיקת קוד הפניה אנונימית";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentYesButton" = "לאפשר בדיקת לוח חד-פעמית";
 
 /* Detail text for rewards agreement onboarding screen */
 "OBRewardsAgreementDetail" = "לחיצה על ״כן״ מהווה הסכמה ל";
@@ -1174,32 +958,8 @@
 /* Detail text for rewards onboarding screen */
 "OBRewardsDetail" = "הצטרפות למודעות פרטיות של Brave תומכת במפרסמים וביוצרי תוכן עם כל צפייה במודעה.";
 
-/* Detail text for rewards onboarding screen */
-"OBRewardsDetailInAdRegion" = "להרוויח אסימונים ולתגמל יוצרים על תוכן נהדר בזמן הגלישה.";
-
 /* Detail text for rewards agreement onboarding screen */
 "OBRewardsPrivacyPolicyDetailLink" = "מדיניות הפרטיות";
-
-/* Title for rewards onboarding screen */
-"OBRewardsTitle" = "Brave Rewards";
-
-/* Save button to save current selection */
-"OBSaveButton" = "שמור";
-
-/* Detail text for search engine onboarding screen */
-"OBSearchEngineDetail" = "בחר/י את מנוע החיפוש המוגדר כברירת המחדל שלך";
-
-/* Title for search engine onboarding screen */
-"OBSearchEngineTitle" = "ברוכים הבאים לדפדפן Brave";
-
-/* Detail text for shields onboarding screen */
-"OBShieldsDetail" = "לחסום כלי מעקב שפולשים לפרטיות, כך שתהיה לך אפשרות לגלוש בלי שיעקבו אחריך ברחבי הרשת";
-
-/* Title for shields onboarding screen */
-"OBShieldsTitle" = "Brave Shields";
-
-/* Button to show the Brave Rewards Ads. */
-"OBShowMeButton" = "תציגו לי";
 
 /* Button to show Brave Rewards. */
 "OBTurnOnButton" = "התחלה";
@@ -1234,20 +994,11 @@
 /* Context menu item for opening all folder bookmarks */
 "OpenAllBookmarks" = "פתיחת הכול (%i)";
 
-/* Button title for opening the Brave Rewards panel to settings */
-"OpenBraveRewardsSettings" = "פתיחת הגדרות תגמולים של Brave";
-
 /* Error description when there is an error while navigating to Files App */
 "OpenDownloadsFolderErrorDescription" = "אירעה שגיאה לא ידועה במהלך הפתיחה של תיקיית ההורדות באפליקציית הקבצים.";
 
-/* This will be used to indicate which website is calling the action. %s will replace the name of the website for instance: 'google.com says:' */
-"openExternalAppURLHost" = "%2$lld אומר:";
-
 /* This will be used to indicate which website is calling the action. %@ will replace the name of the website for instance: 'Allow google.com to switch apps?' */
 "openExternalAppURLTitle" = "לאפשר ל-%@ להחליף אפליקציות?";
-
-/* Context menu for opening image in new tab */
-"OpenImageInNewTab" = "פתיחת תמונה בכרטיסיה חדשה";
 
 /* Context menu item for opening a link in a new private browsing window */
 "OpenInNewPrivateWindowTitle" = "פתיחה בחלון פרטי חדש";
@@ -1384,12 +1135,6 @@
 /* Section name for other privacy settings */
 "OtherPrivacySettingsSection" = "הגדרות פרטיות אחרות";
 
-/* Section name for other settings. */
-"OtherSettingsSection" = "הגדרות אחרות";
-
-/* A button to proceed with the rest of the user onboarding after they see the P3A introduction. It means to continue browsing or continue with the rest of the onboarding */
-"p3a.continue" = "המשך";
-
 /* A subtitle shown on the setting that toggles analytics on Brave. */
 "p3a.settingSubtitle" = "התגובות הפרטיות האלה מסייעות ל-Brave להעריך את השימוש הכולל בתכונות מסוימות ולשפר אותן למענך.";
 
@@ -1420,12 +1165,6 @@
 /* Title for the section for the global/default zoom level */
 "pagezoom.settings.defaultZoomLevelSectionTitle" = "ברירת המחדל למרחק מתצוגה של דף אינטרנט";
 
-/* Description for the empty Web-Page zoom view */
-"pagezoom.settings.emptyWebsitesDescription" = "כשהמרחק מתצוגה של אתר השתנתה, האתר יופיע ברשימה זו. כרגע, אין אתרים שהמרחק מהתצוגה שלהם הוגדל או הוקטן.";
-
-/* Title for the empty Web-Page zoom view */
-"pagezoom.settings.emptyWebsitesTitle" = "לא נוספו אתרים";
-
 /* Title for the section for the Web-Page zoom level of other websites */
 "pagezoom.settings.otherWebsitesZoomLevelSectionTitle" = "כל האתרים האחרים";
 
@@ -1450,12 +1189,6 @@
 /* Setting to allow the app to restore private browsing tabs */
 "PersistentPrivateBrowsing" = "שחזור גלישה פרטית";
 
-/* Persistent private browsing alert message to existing users */
-"PersistentPrivateBrowsingAlertMessage" = "לאפשר ל-Brave לשחזר כרטיסיות גלישה פרטית, אפילו אם סגרת / פתחת מחדש את האפליקציה";
-
-/* Persistent private browsing alert title to existing users */
-"PersistentPrivateBrowsingAlertTitle" = "שחזור כרטיסיות פרטיות";
-
 /* Label that says who took a photograph that will be displayed to the user. '%@' is a placeholder and will include be a specific person's name, example 'Bill Gates'. */
 "PhotoBy" = "תמונה מאת %@";
 
@@ -1470,12 +1203,6 @@
 
 /* The title of the screen in CarPlay that contains all the audio/playback options */
 "playlist.carplayOptionsScreenTitle" = "אפשרויות נגינה";
-
-/* The already disabled button title with instructions telling the user they can tap it to enable playback. */
-"playlist.carplayRestartPlaybackButtonStateDisabled" = "מושבת. יש ללחוץ כדי לאפשר הפעלה מחדש של נגינה.";
-
-/* The already enabled button title with instructions telling the user they can tap it to disable playback. */
-"playlist.carplayRestartPlaybackButtonStateEnabled" = "מופעל. יש ללחוץ כדי להשבית הפעלה מחדש של נגינה.";
 
 /* The description of the checkbox that allows the user to restart audio/video playback */
 "playlist.carplayRestartPlaybackOptionDetailsTitle" = "להחליט אם אי-בחירת פריט שמנוגן כרגע תפעיל מחדש את הנגינה או תמשיך לנגן מהמקום שבו היא הופסקה בפעם האחרונה";
@@ -1497,12 +1224,6 @@
 
 /* The title for the alert that shows up when an item is expired */
 "playList.expiredAlertTitle" = "סרטון פג תוקף";
-
-/* Number of items in the playlsit folder. Example: '10 items' */
-"playlist.folderItemCountPlural" = "%d פריטים";
-
-/* Title for when there's a single item inside of a folder */
-"playlist.foldersCountSingular" = "פריט %d";
 
 /* Description for load resources error alert */
 "playList.loadResourcesErrorAlertDescription" = "הייתה בעיה בטעינת המקור!";
@@ -1534,7 +1255,7 @@
 /* Title for the Playlist Settings Option for Enable/Disable Auto-Play */
 "playlist.playlistAutoPlaySettingsOptionTitle" = "נגינה אוטומטית";
 
-/* Auto Download turn Off Option */
+/* Auto Cache turn Off Option */
 "playlist.playlistAutoSaveOptionOff" = "כבוי";
 
 /* Auto Save turn On Option */
@@ -1543,10 +1264,10 @@
 /* Option Text for Auto Save Only Wi-Fi Option */
 "playlist.playlistAutoSaveOptionOnlyWifi" = "רק Wi-Fi";
 
-/* Description for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi) */
-"playlist.playlistAutoSaveSettingsDescription" = "הוספת קובצי שמע ווידאו עבור שימוש לא מקוון עלולה לעשות שימוש בנפח אחסון רב במכשיר שלך, כמו גם בנתונים ניידים";
+/* Description for the Playlist Settings Option for Auto Caching media (Off/On/Only Wi-fi) */
+"playlist.playlistAutoSaveSettingsDescription" = "שמירה במטמון של קובצי וידאו ואודיו עלולה לצרוך גם נתונים סלולריים וגם שטח אחסון בהתקן שלך";
 
-/* Footer Text for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi)) */
+/* Footer Text for the Playlist Settings Option for media Auto Cache (Off/On/Only Wi-fi)) */
 "playlist.playlistAutoSaveSettingsFooterText" = "ברגע שפתחת תוכן בתוך פלייליסט, האפשרות הזו תשמור פריטי פלייליסט פתוחים במכשיר שלך כך שתהיה לך אפשרות לנגן אותם ללא חיבור לאינטרנט.";
 
 /* Title for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi) */
@@ -1556,7 +1277,7 @@
 "playlist.playlistDiskSpaceAddAnywayButtonTitle" = "הוסף בכל זאת";
 
 /* When the user's disk space is almost full */
-"playlist.playlistDiskSpaceWarningMessage" = "ההתקן שלך חסר מקום. הוספת סרטון זה ל-פלייליסט עלולה להיכשל או להשפיע על הורדות אחרות.";
+"playlist.playlistDiskSpaceWarningMessage" = "ההתקן שלך חסר מקום. הוספת סרטון זה ל-פלייליסט עלולה להיכשל או להשפיע על סרטונים אחרים ששמורים במטמון.";
 
 /* When the user's disk space is almost full */
 "playlist.playlistDiskSpaceWarningTitle" = "האחסון כמעט מלא";
@@ -1567,20 +1288,17 @@
 /* Title for the Playlist Settings Option for long press gesture */
 "playlist.playlistLongPressSettingsOptionTitle" = "הפעלת לחיצה ארוכה";
 
-/* Text for Playlist Media & Offline Data Toggle while clearing the offline data storage in settings */
-"playlist.playlistMediaAndOfflineDataToggleOption" = "מדיה של פלייליסטים ונתונים לא מקוונים";
-
-/* Text for Playlist Offline Data Toggle while clearing the offline data storage in settings */
-"playlist.playlistOfflineDataToggleOption" = "נתונים לא מקוונים של פלייליסטים";
+/* Text for Playlist Data Toggle for clearing the cache in settings */
+"playlist.playlistOfflineDataToggleOption" = "נתוני פלייליסט";
 
 /* Title of a button displayed when first adding some media to Playlist. Its shown next to the name of a folder that the item is recently added to to imply that you are changing the folder it was saved to */
 "playlist.playlistPopoverChangeFoldersButtonTitle" = "שנה";
 
-/* The title for the alert that shows up when removing all videos and their offline mode storage. */
+/* The title for the alert that shows up when removing all playlist data. */
 "playList.playlistResetAlertTitle" = "איפוס";
 
 /* Footer Text for the Playlist Settings Option for resetting Playlist. */
-"playlist.playlistResetPlaylistOptionFooterText" = "האפשרות הזו תסיר את כל הסרטונים מהפלייליסט, כמו גם מהאחסון של מצב לא מקוון.";
+"playlist.playlistResetPlaylistOptionFooterText" = "אפשרות זו תסיר את כל נתוני הפלייליסט.";
 
 /* Title Playlist (used for back button, and playlist settings) */
 "playList.playListSettingTitle" = "רשימת השמעה";
@@ -1591,7 +1309,7 @@
 /* Title for the Playlist Settings Option for Enable/Disable ability to start playing from the point where user last left-off */
 "playlist.playlistStartPlaybackSettingsOptionTitle" = "זכירת מיקום הפעלה בקובץ";
 
-/* Title for removing offline mode storage */
+/* Title for removing cached media from the playlist */
 "playList.removeActionButtonTitle" = "הסר";
 
 /* A message shown when the user removes media from the playlist. '%@' will be replaced by the folder it was added to. Example: 'Removed from Play Later' */
@@ -1611,9 +1329,6 @@
 
 /* The title for the toast that shows up on a page containing a playlist item */
 "playList.toastAddToPlaylistTitle" = "הוסף לרשימת השמעה";
-
-/* The title for the toast that shows up on a page when an item that has already been added, was updated. */
-"playList.toastExitingItemPlaylistTitle" = "הצגה בפלייליסט Brave";
 
 /* A button title that when tapped will re-add the media item (undo the removal) that the user recently removed. */
 "playList.undoRemoveButtonTitle" = "ביטול הפעולה";
@@ -1642,17 +1357,8 @@
 /* The title of the screen to create a new folder */
 "playlistFolders.newFolderScreenTitle" = "רשימת השמעה חדשה";
 
-/* The sub-title of the folder. Example: This folder contains 10 Items. This folder contains 3 Items. */
-"playlistFolders.subtitleItemCount" = "%lld פריטים";
-
-/* The sub-title of the folder. Example: This folder contains ONE item. This folder contains 1 Item. */
-"playlistFolders.subtitleItemSingleCount" = "פריט 1";
-
 /* The title of a folder when the user enters no name (untitled) */
 "playlistFolders.untitledFolderTitle" = "פלייליסט ללא שם";
-
-/* Description for closing the `Brave Shields` popover menu that is displayed. */
-"PopoverShieldsMenuClose" = "סגירת תפריט מגנים";
 
 /* Settings privacy section title */
 "Privacy" = "פרטיות";
@@ -1703,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "ניקוי נתוני מרכז פרטיות";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "לנקות את כל נתוני המגנים?";
+"privacyHub.clearAllDataPrompt" = "לנקות את כל הנתונים של מרכז פרטיות?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "הסתר";
@@ -1744,9 +1450,6 @@
 /* Text of a button that opens up a Privacy Reports screen. */
 "privacyHub.onboardingButtonTitle" = "פתיחת מרכז הפרטיות";
 
-/* The title of the button action which open the privacy hub */
-"privacyHub.openPrivacyHubWidgetActionTitle" = "פתיחת מרכז הפרטיות";
-
 /* Text of a disclaimer that explains how the data for generating privacy reprots is stored. */
 "privacyHub.privacyReportsDisclaimer" = "נתוני מרכז הפרטיות מאוחסנים באופן מקומי ואף פעם לא נשלחים לשום מקום.";
 
@@ -1759,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "האתר עם הכי הרבה כלי מעקב";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "ניקוי נתוני מרכז פרטיות";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "מרכז הפרטיות מציג ספירה של מה שנחסם על ידי מגנים. ההגדרה לא תשפיע על המונה של מגנים בכרטיסיה חדשה. נתוני מגנים לא נספרים בחלונות פרטיים.";
 
@@ -1770,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "הצגת התראות VPN";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "מאפס את הספירה של כל מה שנחסם על ידי מגנים.";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "ניקוי נתוני מגנים";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "מגנים";
@@ -1816,32 +1516,38 @@
 /* Private button title */
 "Private" = "פרטי";
 
-/* No comment provided by engineer. */
-"PrivateBrowsing" = "גלישה פרטית";
-
 /* Setting to keep app in private mode */
 "PrivateBrowsingOnly" = "גלישה פרטית בלבד";
 
 /* When 'Private Browsing Only' is enabled, we need to alert the user of their normal tabs being destroyed */
 "PrivateBrowsingOnlyWarning" = "המצב ׳גלישה פרטית בלבד׳ יסגור את כל הכרטיסיות הנוכחיות שלך וינתק אותך מכל האתרים.";
 
-/* Private tab details */
-"PrivateTabBody" = "כרטיסיות פרטיות לא נשמרות ב-Brave, אבל הן לא הופכות אותך לאנונימי/ת ברשת. אתרים שביקרת בהם בכרטיסייה פרטית לא יופיעו בהיסטוריה שלך וקובצי העוגיות שלהם ייעלמו ברגע שסגרת אותם  — לא יישארו עקבות שלהם ב-Brave. עם זאת, הורדות כן יישמרו.\nספק האינטרנט שלך (הבעלים של רשת ה-Wi-Fi או של ה-VPN שדרכם התחברת) יכול לראות באילו אתרים ביקרת, והאתרים האלה יידעו את כתובת ה-IP הציבורית שלך, אפילו בכרטיסיות פרטיות.";
-
-/* Private tab detail text */
-"PrivateTabDetails" = "השימוש בכרטיסיות פרטיות משנה רק את מה ש-Brave עושה במכשיר שלך, זה לא משנה את ההתנהגות של כל השאר.\n\nאתרים תמיד רואים את כתובת ה-IP שלך בעת הביקור שלך בהם. בהסתמך על כך, הם לרוב יכולים לנחש בערך את המיקום שלך  — בדרך כלל את העיר. לפעמים ניחוש המיקום יכול להיות הרבה יותר מדויק. אתרים יודעים גם את כל מה שאמרת להם באופן מפורש, כמו מונחי החיפוש שהשתמשת בהם. אם הזנת פרטי כניסה לאתר, האתר ידע שאת/ה בעלי החשבון. עדיין תנותק/י בעת סגירת הכרטיסיות הפרטיות כי Brave תמיד ישליך את קובצי העוגיות ששומרים אותך במצב מחובר.\n\nכל מי שיחבר אותך לאינטרנט (ספק שירותי האינטרנט שלך) יוכל לראות את כל הפעילות שלך ברשת. לרוב מדובר בספק האינטרנט או הטלפון הנייד שלך. אם התחברת לרשת Wi-Fi, מדובר בבעלים של אותה רשת, ואם השתמשת ב-VPN, מדובר במי שמנהל את ה-VPN הזה. ספק שירותי האינטרנט שלך יכול לראות באילו אתרים ביקרת במהלך הביקור שלך בהם. אם האתרים האלה משתמשים ב-HTTPS, אין לו אפשרות לבצע יותר מניחוש מושכל לגבי מה שביצעת בהם. אבל אם אתר משתמש רק ב-HTTP, אז ספק שירותי האינטרנט שלך יכול לראות הכול: את מונחי החיפוש שלך, אילו דפים קראת ועל אילו קישורים לחצת.\n\nאם מעסיק מנהל את המכשיר שלך, הוא גם עשוי לשמור תיעוד של מה שאת/ה עושה איתו. השימוש בכרטיסיות פרטיות כנראה לא ימנע ממנו לדעת באילו אתרים ביקרת. ייתכן גם שמישהו אחר עם גישה למכשיר שלך התקין תוכנות למעקב אחרי הפעילות שלך, וכרטיסיות פרטיות לא יגנו עליך גם מהאפשרות הזו.";
-
-/* Private tab information link */
-"PrivateTabLink" = "מידע נוסף על כרטיסיות פרטיות.";
-
 /* Default engine for private search. */
 "PrivateTabSearch" = "כרטיסייה פרטית";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "לשאול את Leo";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "עריכת חיפוש מהיר";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "מנועי חיפוש מהיר";
 
 /* Accessibility text for an icon button which will go back to the previous page in QuickView mode. */
 "quickview.back.accessibility.label" = "העמוד הקודם";
+
+/* Button title to keep opening links in QuickView after the confirmation alert. */
+"quickview.confirmation.alert.keep.button.title" = "המשך להשתמש ב-QuickView";
+
+/* Message of the alert shown the first time a user closes QuickView, explaining the feature and where to change it. */
+"quickview.confirmation.alert.message" = "QuickView מאפשר לך לצפות בתצוגה מקדימה של קישורים מבלי לצאת מהדף. ניתן לכבות זאת בכל עת בהגדרות.";
+
+/* Title of the alert shown the first time a user closes QuickView, asking if they want to keep using it for future links. */
+"quickview.confirmation.alert.title" = "להמשיך לפתוח קישורים של שיחות ב-Quick View?";
+
+/* Button title to stop opening links in QuickView after the confirmation alert. */
+"quickview.confirmation.alert.turnOff.button.title" = "כבה";
 
 /* Accessibility text for an icon button which will go forward to the next page in QuickView mode. */
 "quickview.forward.accessibility.label" = "העמוד הבא";
@@ -1879,12 +1585,6 @@
 /* Accessibility label for brightness adjustment slider in Reader Mode display settings */
 "ReaderModeBrightSliderAccessibilityLabel" = "בהירות";
 
-/* Name for display settings button in reader mode. Display in the meaning of presentation, not monitor. */
-"ReaderModeDisplaySettingsButtonTitle" = "הגדרות תצוגה";
-
-/* Error displayed when reader mode cannot be enabled */
-"ReaderModeErrorConvertDisplayText" = "אירעה שגיאה בהמרת העמוד";
-
 /* Font type setting in the reading view settings */
 "ReaderModeFontButtonSansSerifTitle" = "Sans-serif";
 
@@ -1896,15 +1596,6 @@
 
 /* Accessibility hint for the font type buttons in reader mode display settings */
 "ReaderModeFontTypeButtonAccessibilityHint" = "משנה סוג פונט.";
-
-/* Message displayed when the reader mode page is loading. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModeLoadingContentDisplayText" = "התוכן בטעינה...";
-
-/* Link for going to the non-reader page when the reader view could not be loaded. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModeLoadOriginalLinkText" = "טעינת עמוד מקורי";
-
-/* Message displayed when the reader mode page could not be loaded. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModePageCantShowDisplayText" = "לא ניתן להציג את העמוד בתצוגת קורא.";
 
 /* Title of a bar that show up when you enter reader mode. */
 "readerModeSettingsButton" = "תצוגת קורא";
@@ -1927,14 +1618,8 @@
 /* Title for empty screen Recently Closed Tabs */
 "recently.closed.empty.list.title" = "אין כרטיסיות שנסגרו לאחרונה";
 
-/* Open Tab action title */
-"recently.closed.open" = "פתח";
-
 /* Re-open Last Tab action title */
 "recently.closed.reopen.latest" = "פתיחה מחדש של הכרטיסיה האחרונה שנסגרה";
-
-/* Description for alert to ask user for opening last closed tab in list */
-"recently.closed.shake.description" = "לפתוח את הכרטיסיה האחרונה שנסגרה?";
 
 /* Action item title of long press for Opening recently closed tab view */
 "recently.closed.title" = "כרטיסיות שנסגרו לאחרונה";
@@ -2002,41 +1687,8 @@
 /* Button to remove a favorite */
 "RemoveFavorite" = "הסרת מועדף";
 
-/* No comment provided by engineer. */
-"ReportABrokenSite" = "דווח/י על אתר לא תקין";
-
 /* Providers the user an email page where they can submit a but report. */
 "ReportABug" = "דיווח על באג";
-
-/* A label for a text entry field where the user can provide additional details for a web-compatibility report */
-"ReportBrokenAdditionalDetails" = "פרטים נוספים (אופציונלי)";
-
-/* A label for a text entry field where the user can provide additional details for a web-compatibility report */
-"reportBrokenAdditionalDetailsRequired" = "פרטים נוספים";
-
-/* A label for a drop down where the user provides a category for a web-compatibility report */
-"reportBrokenCategory" = "מה הבעיה העיקרית?";
-
-/* A label for a text entry field where the user can provide contact details within a web-compatibilty report */
-"ReportBrokenContactMe" = "צור איתי קשר בכתובת: (לא חובה)";
-
-/* Contact info storing description */
-"ReportBrokenContactMeDescription" = "אם סיפקת פרטי קשר, הם יאוחסנו עבור דיווחים עתידיים על אתרים לא תקינים.";
-
-/* A placeholder for a text entry field within a web-compatibilty report which shows a few suggestions of what the user should enter for their contact contact details (in a 'Contact me at: (optional)' field). */
-"ReportBrokenContactMeSuggestions" = "דואר אלקטרוני, טוויטר וכו'.";
-
-/* A placeholder for a drop down where the user provides a category for a web-compatibility report */
-"ReportBrokenPlaceholder" = "יש לבחור אפשרות אחת";
-
-/* First part of the report a broken site copy. After the colon is a new line and then a website address */
-"ReportBrokenSiteBody1" = "אפשר להודיע למפתחים של Brave שהאתר הזה לא עובד כצפוי:";
-
-/* This is the info text that is presented when a user is submitting a web-compatibility report. */
-"ReportBrokenSiteBody2" = "הערה: הדוח שנשלח לשרתי Brave יכלול את כתובת האתר, מספר גרסה של Brave, הגדרות Shields, סטטוס VPN והגדרות שפה.";
-
-/* No comment provided by engineer. */
-"ReportBrokenSubmitButtonTitle" = "שלח";
 
 /* A title that appears on a permissions dialog on whether or not the user wants to allow a web page to access their device's camera & microphone. %@ will be replaced with the websites address (for example: "talk.brave.com") */
 "requestCameraAndMicrophonePermissionPrompt" = "\"%@\" מבקש גישה למצלמה והמיקרופון";
@@ -2053,12 +1705,6 @@
 /* A title that appears on a permissions dialog on whether or not the user wants to allow a web page to access their device's microphone. %@ will be replaced with the websites address (for example: "talk.brave.com") */
 "requestMicrophonePermissionPrompt" = "\"%@\" מבקש גישה למיקרופון";
 
-/* Name of folder where restored bookmarks are retrieved */
-"RestoredBookmarksFolderName" = "סימניות ששוחזרו";
-
-/* Name of folder where restored favorites are retrieved */
-"RestoredFavoritesFolderName" = "מועדפים ששוחזרו";
-
 /* Restore Tabs Affirmative Action */
 "RestoreTabAffirmativeButtonTitle" = "כן";
 
@@ -2070,21 +1716,6 @@
 
 /* Restore Tabs Prompt Title */
 "RestoreTabOnCrashAlertTitle" = "Brave נסגר באופן לא צפוי.";
-
-/* Body for Brave Talk rewards opt-in screen */
-"rewards.braveTalkRewardsOptInBody" = "עם תגמולי Brave, יש לך אפשרות לצפות במודעות משמרות-פרטיות מרשת מודעות Brave. בלי כלי מעקב. בלי האטות. והנתונים שלך נשארים בטוחים לחלוטין.";
-
-/* Title for Brave Talk rewards opt-in screen button */
-"rewards.braveTalkRewardsOptInButtonTitle" = "הפעל את Rewards";
-
-/* Body for successful Brave Talk rewards opt-in */
-"rewards.braveTalkRewardsOptInSuccessBody" = "הקש בכל מקום על המסך על מנת להמשיך ל-Brave Talk";
-
-/* Title for successful Brave Talk rewards opt-in */
-"rewards.braveTalkRewardsOptInSuccessTitle" = "כעת תוכל/י להתחיל שיחה בחינם";
-
-/* Title for Brave Talk rewards opt-in screen */
-"rewards.braveTalkRewardsOptInTitle" = "להתחלת שיחה שיחה בחינם, יש להפעיל את Brave Rewards";
 
 /* Displayed when Brave Rewards is disabled */
 "rewards.disabledBody" = "יש להפעיל כדי לתמוך ב-Brave ובקהילת BAT.";
@@ -2098,8 +1729,14 @@
 /* Displayed in the status container when rewards is enabled but you're not currently supporting any publishers (0 AC count) */
 "rewards.enabledStatusBody" = "תודה על הסיוע בתמיכה ב-Brave ובקהילת BAT!";
 
-/* The placeholders say 'Terms of Service' and 'Privacy Policy'. So full sentence goes like: 'By clicking, you agree to the Terms of Service and Privacy Policy...' */
-"rewards.optInDisclaimer" = "הלחיצה מהווה הסכמה ל%1$@ ו%2$@. אפשר להשבית את זה בכל עת בהגדרות.";
+/* Message of a confirmation dialog shown before resetting Brave Rewards */
+"rewards.settingsResetConfirmationMessage" = "על ידי איפוס, פרופיל תגמולי Brave הנוכחי שלך יימחק, ותגמולי Brave לא יהיו מופעלים עוד.";
+
+/* Title of a confirmation dialog shown before resetting Brave Rewards */
+"rewards.settingsResetConfirmationTitle" = "איפוס Brave Rewards";
+
+/* Title of a button that resets the user's Brave Rewards profile */
+"rewards.settingsResetTitle" = "איפוס";
 
 /* No comment provided by engineer. */
 "rewards.settingsToggleMessage" = "לעזור לתמוך ב-Brave ובקהילת BAT באמצעות הפעלת תגמולי Brave וצפייה במודעות Brave.";
@@ -2110,80 +1747,11 @@
 /* Displayed under verified publishers */
 "rewards.supportingPublisher" = "יוצר/ת התוכן מאומת/ת על ידי יוצרי Brave";
 
-/* Displayed next to a number representing the total number of publishers supported */
-"rewards.totalSupportedCount" = "מספר יוצרי התוכן שאת/ה עוזר/ת לתמוך בהם החודש.";
-
 /* Displayed under unverified publishers */
 "rewards.unverifiedPublisher" = "היוצר/ת לא מאומת/ת והיא או הוא לא יכללו בתמיכת היוצרים";
 
 /* No comment provided by engineer. */
 "RewardsInternalsAmount" = "כמות";
-
-/* No comment provided by engineer. */
-"RewardsInternalsAnonymous" = "אנונימי";
-
-/* No comment provided by engineer. */
-"RewardsInternalsBalanceInfoHeader" = "מידע על יתרה";
-
-/* No comment provided by engineer. */
-"RewardsInternalsClearLogsConfirmation" = "בטוח שאת/ה רוצה למחוק את כל יומני התגמולים?";
-
-/* No comment provided by engineer. */
-"RewardsInternalsClearLogsTitle" = "ניקוי יומנים";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionAmount" = "סכום התרומה";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorBraveTokens" = "אסימונים של Brave";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorNone" = "ללא";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorUphold" = "Uphold";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorUserFunds" = "כספי משתמש";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepACOff" = "תרומה אוטומטית כבויה";
-
-/* 'AC' refers to Auto-Contribute */
-"RewardsInternalsContributionsStepACTableEmpty" = "טבלת תרומה אוטומטית ריקה";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepCompleted" = "הושלם";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepCreds" = "פרטי התחברות";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepExternalTransaction" = "עסקה חיצונית";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepFailed" = "נכשל";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepNotEnoughFunds" = "אין מספיק כספים";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepPrepare" = "הכן/י";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepReserve" = "שמור";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepRewardsOff" = "תגמולים כבויים";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepStart" = "התחלה";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsTitle" = "תרומות";
-
-/* No comment provided by engineer. */
-"RewardsInternalsCreatedAt" = "נוצר ב";
 
 /* No comment provided by engineer. */
 "RewardsInternalsDeviceInfoHeader" = "פרטי המכשיר";
@@ -2203,9 +1771,6 @@
 /* No comment provided by engineer. */
 "RewardsInternalsKeyInfoSeed" = "Key Info Seed";
 
-/* %d will be the number of logs currently being shown, i.e. '10 logs shown' */
-"RewardsInternalsLogsCount" = "%dיומנים ";
-
 /* No comment provided by engineer. */
 "RewardsInternalsLogsTitle" = "יומנים";
 
@@ -2216,34 +1781,13 @@
 "RewardsInternalsNotSupported" = "לא נתמך";
 
 /* No comment provided by engineer. */
-"RewardsInternalsProcessor" = "מעבד";
-
-/* No comment provided by engineer. */
 "RewardsInternalsPublisher" = "מפרסם";
-
-/* No comment provided by engineer. */
-"RewardsInternalsPublishers" = "מפרסמים";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRetryCount" = "מספר ניסיונות חוזרים";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeAutoContribute" = "תרומה אוטומטית";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeOneTimeTip" = "טיפ חד פעמי";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeRecurringTip" = "טיפ חוזר";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableBasicDescription" = "הדבקה וכניסה";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableBasicTitle" = "מידע בסיסי";
-
-/* No comment provided by engineer. */
-"RewardsInternalsSharableContributionsDescription" = "כל התרומות שבוצעו למפרסמים באמצעות טיפים או תרומה אוטומטית";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableDatabaseDescription" = "אחסון הנתונים הפנימי";
@@ -2279,9 +1823,6 @@
 "RewardsInternalsTitle" = "פרטי תגמולים";
 
 /* No comment provided by engineer. */
-"RewardsInternalsTotalAmount" = "סכום כולל";
-
-/* No comment provided by engineer. */
 "RewardsInternalsTotalBalance" = "יתרה כוללת";
 
 /* No comment provided by engineer. */
@@ -2308,23 +1849,14 @@
 /* Label for the button used to save data */
 "SaveButtonTitle" = "שמור";
 
-/* Label for the button used to save changes in some text input. */
-"SaveChangesButtonTitle" = "שמירת שינויים";
-
 /* Settings item for clearing passwords and login data */
 "SavedLogins" = "אירועי התחברות שנשמרו";
 
 /* The title for the folder created when all bookmarks are being */
 "SavedTabsFolderTitle" = "כרטיסיות שנשמרו";
 
-/* Context menu item for saving an image */
-"SaveImageActionTitle" = "שמירת תמונה";
-
 /* Setting to enable the built-in password manager */
 "SaveLogins" = "שמירת אירועי התחברות";
-
-/* individual blocking statistic title */
-"ScriptsBlocked" = "סקריפטים חסומים";
 
 /* The placeholder text for bookmark search */
 "searchBookmarksTitle" = "חיפוש סימניות";
@@ -2335,23 +1867,8 @@
 /* Search engines section of settings */
 "SearchEngines" = "מנועי חיפוש";
 
-/* Accessibility hint describing the action performed when a search suggestion is clicked */
-"SearchesForSuggestionButtonAccessibilityText" = "חיפוש אחר ההצעה";
-
 /* Section header for history and bookmarks and open tabs option */
 "SearchHistorySectionHeader" = "במכשיר שלך";
-
-/* Accessibility message e.g. spoken by VoiceOver after the user taps the close button in the search field to clear the search and exit search mode */
-"SearchInputViewClearButtonTitle" = "ניקוי חיפוש";
-
-/* Accessibility label for entering search mode for logins */
-"SearchInputViewOverlayAccessibilityLabel" = "כניסה למצב חיפוש";
-
-/* Accessibility label for the search input field in the Logins list */
-"SearchInputViewTextFieldAccessibilityLabel" = "שדה הקלט של חיפוש";
-
-/* Title for the search field at the top of the Logins list screen */
-"SearchInputViewTitle" = "חיפוש";
 
 /* The prefix of a user input search query displayed in the quick bar which is on the top of the search suggestion list. */
 "searchQuickBarPrefix" = "חיפוש \"%@\"";
@@ -2365,9 +1882,6 @@
 /* Label for showing browser suggestion setting */
 "SearchSettingBrowserSuggestionCellTitle" = "הצגת הצעות דפדפן";
 
-/* Navigation title for search settings. */
-"SearchSettingNavTitle" = "חיפוש";
-
 /* Label for showing recent search setting. */
 "SearchSettingRecentSearchesCellTitle" = "הצגת חיפושים אחרונים";
 
@@ -2377,23 +1891,11 @@
 /* Label for show search suggestions setting. */
 "SearchSettingSuggestionCellTitle" = "הצגת הצעות חיפוש";
 
-/* Accessibility label for image of default search engine displayed left to the actual search suggestions from the engine. The parameter substituted for "%@" is the name of the search engine. E.g.: Search suggestions from Google */
-"SearchSuggestionFromFormatText" = "הצעות חיפוש מאת %@";
-
 /* Action title for open a playlist item in Playlist. */
 "searchSuggestionOpenPlaylistActionTitle" = "פתח ברשימת השמעה";
 
 /* Action title for Switching to an existing tab for the suggestion item shown on the table list */
 "searchSuggestionOpenTabActionTitle" = "החלפה לכרטיסיה זו";
-
-/* Section Title when showing search suggestions. The parameter substituted for "%@" is the name of the search engine. E.g.: Google Search */
-"SearchSuggestionSectionTitleFormat" = "חיפוש %@";
-
-/* Section Title when showing search suggestions and the engine does not contain the word 'Search'. */
-"SearchSuggestionSectionTitleNoSearchFormat" = "חיפוש";
-
-/* Section header for search suggestions option */
-"SearchSuggestionsSectionHeader" = "הצעות חיפוש";
 
 /* Search suggestions optin subtitle when prompting to turn on suggestions */
 "searchSuggestionsSubtitle" = "האם ברצונך להפעיל את ׳הצעות חיפוש׳?";
@@ -2413,8 +1915,8 @@
 /* Used as a button label for crash dialog prompt */
 "SendReportButtonTitle" = "שליחת דוח";
 
-/* No comment provided by engineer. */
-"setDefaultBrowserCalloutTitle" = "Brave יכול עכשיו להיות מוגדר כדפדפן ברירת המחדל ב-iOS. יש ללחוץ כאן כדי לפתוח את ההגדרות.";
+/* A callout that explains how to set Brave as the default browser. This is a markdown string, the ** is for bold. */
+"setDefaultBrowserCalloutTitle" = "**הגדר את Brave כדפדפן ברירת המחדל שלך וחסום מודעות בכל אתר שאתה מבקר בו.** הקש כאן כדי לפתוח את ההגדרות ולהגדיר את Brave כברירת מחדל.";
 
 /* Settings item to set the Brave as a default browser on the iOS device. */
 "setDefaultBrowserSettingsCell" = "הגדר כדפדפן ברירת המחדל";
@@ -2482,26 +1984,29 @@
 /* Title for the quality settings view */
 "settings.qualitySettings" = "הגדרות איכות";
 
+/* Description to explain the send crash reports toggle */
+"settings.sendCrashReportsDescription" = "שלחו דוחות אבחון אנונימיים אם חווית קריסה או הקפאה.";
+
+/* Title to explain the send crash reports toggle */
+"settings.sendCrashReportsTitle" = "שלח דוחות קריסה";
+
 /* Description to explain the daily usage ping toggle */
 "settings.sendUsagePingDescription" = "ה-ping הפרטי מאפשר ל-Brave להעריך משתמשים פעילים.";
 
 /* Title to explain the daily usage ping toggle */
 "settings.sendUsagePingTitle" = "שלח/י PING של שימוש יומי ל-Brave";
 
-/* Description to explain the survey panelist toggle */
-"settings.surveyPanelistDescription" = "מאפשר ל-Brave להציג לינקים לסקרים פרטיים בדף הכרטיסייה החדשה. סקרים עוזרים לנו לבנות פיצ׳רים טובים יותר ולמדוד את היעילות של קמפיינים פרסומיים בדפדפן. [למידע נוסף](%@)";
+/* Markdown formatted description under the settings toggle that enables Sponsored Ads. %@ is replaced by a URL and should not be localized. */
+"settings.sponsoredAdsEnabledDescription" = "עזרו לתמוך במשימה של Brave לבנות רשת עצמאית שממקמת את המשתמש במקום הראשון, באמצעות מודעות ממומנות. אנחנו מודדים את ביצועי המודעות באופן פרטי, מבלי לזהות אתכם. [מידע נוסף](%@)";
 
-/* Title to explain the survey panelist toggle */
-"settings.surveyPanelistTitle" = "הפעלת סקרי Brave";
+/* Title of the settings toggle that enables Sponsored Ads */
+"settings.sponsoredAdsEnabledTitle" = "הפעלת מודעות ממומנות";
 
 /* Header for the YouTube settings section */
 "settings.youtube" = "YouTube";
 
 /* Row name for licenses. */
 "SettingsLicenses" = "רישיונות";
-
-/* Title for settings menu item */
-"SettingsMenuItem" = "הגדרות";
 
 /* An option for the URL bar position. (Top Bar and Bottom Bar). Refers to the location of the url bar */
 "SettingsTabsOptionBottomBar" = "בר תחתון";
@@ -2514,9 +2019,6 @@
 
 /* Context menu item for sharing a link URL */
 "ShareLinkActionTitle" = "שיתוף קישור";
-
-/* Title for sharing url menu item */
-"ShareWithMenuItem" = "שיתוף עם...";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "shareWithTitle" = "שיתוף עם...";
@@ -2551,9 +2053,6 @@
 /* Action title for actionable Share warnings */
 "shieldEducation.shareTheNewsTitle" = "שתף/י את החדשות עם אחרים";
 
-/* Subtitle for Shield Education Tracker Ad Warning */
-"shieldEducation.trackerAdWarningSubTitle" = "מגני Brave הרגע הגנו על הפרטיות שלך ברשת.";
-
 /* Subtitle for Shield Education Tracker Count Share */
 "shieldEducation.trackerCountShareSubtitle" = "מזל טוב. את/ה די מיוחד/ת.";
 
@@ -2566,20 +2065,17 @@
 /* Title for Shield Education Tracker Video Ad Block */
 "shieldEducation.videoAdBlockTitle" = "באתר זה הפרסומות חסומות בעת צפייה בסרטונים.";
 
-/* Section title for adbblock, tracking protection, HTTPS-E, and cookies */
-"ShieldsDefaults" = "הגדרות גלובליות של מגני Brave";
+/* Title for the Brave Wallet shortcut. Brave Wallet is the name of a product and should not be translated */
+"shortcut.braveWallet" = "ארנק Brave";
 
-/* Section footer for global shields defaults */
-"ShieldsDefaultsFooter" = "אלו הן הגדרות ברירת המחדל של Shields עבור אתרים חדשים. שינוי הגדרות אלו לא ישפיע על ההגדרות הספציפיות הקיימות עבור אתר מסוים.";
+/* Title for the private tab shortcut. */
+"shortcut.privateTab" = "כרטיסייה פרטית";
 
-/* No comment provided by engineer. */
-"ShieldsDownDisclaimer" = "הינך גולש/ת באתר זה ללא הגנת הפרטיות של Brave. האם זה לא עובד כמו שצריך עם Shields?";
+/* Title for the QR Code shortcut. */
+"shortcut.qrCode" = "קוד QR";
 
-/* shields overview message */
-"ShieldsOverview" = "מגני אתרים מאפשרים לך להחליט מתי פרסומות וכלי מעקב ייחסמו בכל אתר שבו תבקר/י. אם תעדיפ/י לראות פרסומות באתר מסוים, ניתן לאפשר אותן כאן. ";
-
-/* shields overview footer message */
-"ShieldsOverviewFooter" = "לתשומת ליבך: אתרים מסוימים עשויים לדרוש סקריפטים כדי לפעול כהלכה, לכן מצב ברירת המחדל של המגן הזה הוא כבוי. ";
+/* Title for the Search shortcut. */
+"shortcut.search" = "חיפוש";
 
 /* Quick Action for 3D-Touch on the Application Icon */
 "ShortcutItemTitleNewPrivateTab" = "כרטיסייה פרטית חדשה";
@@ -2740,14 +2236,8 @@
 /* No comment provided by engineer. */
 "shortcuts.shortcutSettingsTitle" = "קיצורי דרך של Siri";
 
-/* Button to show the bookmarks list */
-"ShowBookmarks" = "הצגת סימניות";
-
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "showDownloadsTitle" = "הצגת הורדות";
-
-/* Button to show the history list */
-"ShowHistory" = "הצגת היסטוריה";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "showHistoryTitle" = "הצגת היסטוריה";
@@ -2766,15 +2256,6 @@
 
 /* Settings item for clearing site-specific settings and shields settings. */
 "SiteAndShieldsSettings" = "הגדרות אתר ו-Shields";
-
-/* No comment provided by engineer. */
-"SiteReportedBody" = "תודה שהודעת למפתחים של Brave שמשהו לא תקין באתר זה. נעשה כמיטב יכולתנו לתקן זאת!";
-
-/* No comment provided by engineer. */
-"SiteReportedTitle" = "תודה";
-
-/* Brave panel topmost title */
-"SiteShieldSettings" = "מגנים";
 
 /* Title used when in warning pop-over when domain specific data save appears */
 "socialSharing.domainSpecificDataSavedTitle" = "כל יום נחסכים לי נתונים בזכות הגלישה ב-Brave.";
@@ -2884,9 +2365,6 @@
 /* Information Text underneath the toggles for enable/disable different sync types for the device */
 "sync.configurationInformationText" = "נהל/י את המידע שברצונך לסנכרן בין מכשירים. הגדרות אלה משפיעות על מכשיר זה בלבד.";
 
-/* Copied action complete title */
-"sync.copied" = "הועתק!";
-
 /* Copied codewords title */
 "sync.copiedToClipboard" = "הועתק ללוח!";
 
@@ -2929,14 +2407,8 @@
 /* Sync enter code words */
 "sync.enterCodeWords" = "הכנס/י מילות קוד";
 
-/* Enter sync code words below */
-"sync.enterCodeWordsBelow" = "יש להזין את מילות הקוד למטה";
-
 /* Sync Error message for when the sync code is expired */
 "sync.expiredError" = "קוד הסנכרון הזה פג תוקף, יש לייצר קוד סנכרון חדש ולנסות שוב.";
-
-/* Generic Sync Error Description */
-"sync.genericError" = "מצטערים, משהו השתבש";
 
 /* Grand camera access */
 "sync.grantCameraAccess" = "מתן גישה למצלמה";
@@ -2966,7 +2438,7 @@
 "sync.maximumDeviceReachedErrorTitle" = "מגבלת מכשירים";
 
 /* New sync code button title */
-"sync.newSyncCode" = "התחלת שרשרת סנכרון חדשה";
+"sync.newSyncCode" = "שרשרת סנכרון חדשה";
 
 /* No internet connection alert body. */
 "sync.noConnectionBody" = "יש לבדוק את חיבור האינטרנט ולנסות שוב.";
@@ -2979,9 +2451,6 @@
 
 /* Error title for when the sync code does not have the correct amount of words */
 "sync.notEnoughWordsTitle" = "אין מספיק מילים";
-
-/* Sync pair device settings section title */
-"sync.pair" = "התאמה";
 
 /* QR Code section title */
 "sync.qrCode" = "קוד QR";
@@ -3016,12 +2485,6 @@
 /* Title for removing other device from Sync */
 "sync.removeOtherDeviceTitle" = "להסיר את %@ משרשרת הסנכרון?";
 
-/* Sync remove device. */
-"sync.removeThisDevice" = "הסרת מכשיר זה";
-
-/* Sync remove device? */
-"sync.removeThisDeviceQuestionDesc" = "המכשיר הזה ינותק מקבוצת הסנכרון ולא יקבל או ישלח יותר נתונים לסנכרון. כל הנתונים הקיימים יישארו על המכשיר.";
-
 /* Scan sync code title */
 "sync.scan" = "סריקה";
 
@@ -3040,20 +2503,11 @@
 /* Title for Sync Settings Toggle Header */
 "sync.settingsTitle" = "הגדרות סנכרון";
 
-/* Show code words instead */
-"sync.showCodeWords" = "הצגת מילות קוד במקום";
-
 /* Switch back to camera button */
 "sync.switchBackToCameraButton" = "אני אשתמש במצלמה שלי...";
 
 /* Part 3 Description for Alert used action Delete Sync Account. */
 "sync.syncDeleteAccountAlertDescriptionPart3" = "המחיקה הזו היא לצמיתות ואין דרך לשחזר את הנתונים. אם תחליט/י להתחיל להשתמש בסינכרון שוב, תצטרכ/י ליצור חשבון חדש ולהוסיף מחדש כל מכשיר אחד אחד.";
-
-/* Sync you browser settings across devices. */
-"sync.Syncdevices" = "מכשירים והגדרות";
-
-/* Sync remove device? */
-"sync.syncRemoveThisDeviceQuestion" = "הסרת מכשיר זה?";
 
 /* Sync settings section title */
 "sync.syncTitle" = "סנכרון";
@@ -3090,9 +2544,6 @@
 
 /* Word count title */
 "sync.wordCount" = "ספירת מילים: %i";
-
-/* Accessibility label for action denoting closing a tab in tab list (tray) */
-"TabAccessibilityCloseActionLabel" = "סגור";
 
 /* Accessibility label for a close button that when tapped opens a new tab */
 "tabGrid.addTabAccessibilityLabel" = "כרטיסייה חדשה";
@@ -3133,14 +2584,11 @@
 /* A title shown when in private browsing mode with no tabs open */
 "tabGrid.privateBrowsingInfoTitle" = "כרטיסייה פרטית";
 
-/* Accessibility label for the regular browsing option in the browsing mode picker */
-"tabGrid.privateBrowsingModeAccessibilityLabel" = "גלישה פרטית";
+/* A label in the tab tray mode switcher for private browsing mode */
+"tabGrid.privateBrowsingModeTitle" = "פרטי";
 
 /* A button title which when tapped will present settings for private tabs */
 "tabGrid.privateTabsSettingsTitle" = "הגדרות כרטיסיות פרטיות";
-
-/* Accessibility label for the regular browsing option in the browsing mode picker */
-"tabGrid.regularBrowsingModeAccessibilityLabel" = "גלישה רגילה";
 
 /* A text label showing how many tabs the user has currently selected in edit mode. It is shown next to the number of selected tabs e.g. "Selected tabs: 4" */
 "tabGrid.selectedTabs" = "כרטיסיות נבחרות";
@@ -3163,26 +2611,32 @@
 /* Accessibility label for a button that when tapped presents the users history & recently closed tabs */
 "tabGrid.viewHistoryAccessibilityLabel" = "הצגת היסטוריה";
 
+/* Label for history menu item button that when tapped presents the users history & recently closed tabs */
+"tabGrid.viewHistoryMenuItemLabel" = "היסטוריה";
+
 /* Accessibility label for a button that when tapped presents the users synced tabs */
 "tabGrid.viewSyncedTabsAccessibilityLabel" = "הצגת כרטיסיות מסונכרנות";
 
-/* Accessiblity hint for toggling on/off private mode */
-"TabPrivateModeToggleAccessibilityHint" = "מפעיל או מכבה מצב פרטי";
-
-/* Accessibility label for toggling on/off private mode */
-"TabPrivateModeToggleAccessibilityLabel" = "מצב פרטי";
-
-/* Toggled OFF accessibility value */
-"TabPrivateModeToggleAccessibilityValueOff" = "כבוי";
-
-/* Toggled ON accessibility value */
-"TabPrivateModeToggleAccessibilityValueOn" = "פועל";
+/* Label for synced tabs menu item that when tapped presents the users synced tabs */
+"tabGrid.viewSyncedTabsMenuItemLabel" = "סנכרון";
 
 /* The description of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardDescription" = "התמקד באופן אוטומטי בשורת הכתובת בעת יצירת כרטיסיה חדשה";
 
 /* The title of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardTitle" = "פתיחה אוטומטית של מקלדת";
+
+/* A description next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar. Describes what gestures the user can perform and what will happen */
+"tabs.settings.enableToolbarGesturesDescription" = "החליפו כרטיסיות במהירות על ידי החלקה שמאלה או ימינה בסרגל הכלים התחתון";
+
+/* A title next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar */
+"tabs.settings.enableToolbarGesturesTitle" = "הפעלת מחוות בסרגל הכלים";
+
+/* The description of the toggle for user to turn on open link in quick view mode. */
+"tabs.settings.openLinkInQuickViewModeDescription" = "פתיחת קישורים מ-Ask Brave ומחיפוש Brave בלשוניות תצוגה מקדימה";
+
+/* The title of the toggle for user to turn on open link in quick view mode. */
+"tabs.settings.openLinkInQuickViewModeTitle" = "הפעלת לשוניות תצוגה מהירה";
 
 /* No comment provided by engineer. */
 "tabs.settings.persistentPrivateBrowsingDescription" = "משאיר את כרטיסיות הגלישה הפרטית פתוחות בעת סגירת האפליקציה, מה שמבטיח שסשנים של גלישה פרטית ימשיכו ללא הפרעות.";
@@ -3232,9 +2686,6 @@
 /* Accessibility Label for the tab toolbar Forward button */
 "TabToolbarForwardButtonAccessibilityLabel" = "קדימה";
 
-/* Accessibility label for the lock icon, which is only present if the connection is secure */
-"TabToolbarLockImageAccessibilityLabel" = "חיבור מאובטח";
-
 /* Accessibility Label for the browser toolbar Menu button */
 "TabToolbarMenuButtonAccessibilityLabel" = "תפריט";
 
@@ -3249,9 +2700,6 @@
 
 /* Accessibility label for the Reader View button */
 "TabToolbarReaderViewButtonAccessibilityLabel" = "תצוגת קורא";
-
-/* Accessibility label for action adding current page to reading list. */
-"TabToolbarReaderViewButtonTitle" = "הוספה לרשימת קריאה";
 
 /* Accessibility Label for the tab toolbar Reload button */
 "TabToolbarReloadButtonAccessibilityLabel" = "ניסיון טעינה נוסף";
@@ -3268,47 +2716,14 @@
 /* Accessibility Label for the tab toolbar voice search button */
 "tabToolbarVoiceSearchButtonAccessibilityLabel" = "חיפוש קולי";
 
-/* Accessibility label for the lock icon, which is only present if the connection is insecure */
-"TabToolbarWarningImageAccessibilityLabel" = "חיבור לא מאובטח";
-
-/* Accessibility label for the Tabs Tray view. */
-"TabTrayAccessibilityLabel" = "מגש הכרטיסיות";
-
-/* Accessibility label for the Add Tab button in the Tab Tray. */
-"TabTrayAddTabAccessibilityLabel" = "הוספת כרטיסייה";
-
-/* Accessibility hint for tab tray's displayed tab. */
-"TabTrayCellCloseAccessibilityHint" = "יש להחליק ימינה או שמאלה עם שלוש אצבעות כדי לסגור את הכרטיסייה.";
-
-/* Accessibility label (used by assistive technology) notifying the user that the tab is being closed. */
-"TabTrayClosingTabAccessibilityNotificationText" = "כרטיסייה נסגרת";
-
-/* Message spoken by VoiceOver to indicate that there are no tabs in the Tabs Tray */
-"TabTrayEmptyVoiceOverText" = "אין כרטיסיות";
-
-/* Message spoken by VoiceOver saying the range of tabs that are currently visible in Tabs Tray, along with the total number of tabs. E.g. "Tabs 8 to 10 of 15" says tabs 8, 9 and 10 are visible, out of 15 tabs total. */
-"TabTrayMultiTabPositionFormatVoiceOverText" = "כרטיסיות %1$@ עד %2$@ מתוך %3$@";
-
-/* Accessibility label for the New Tab button in the tab toolbar. */
-"TabTrayNewTabButtonAccessibilityLabel" = "כרטיסייה חדשה";
-
 /* Title displayed for placeholder inside Search Bar in Tab Tray */
 "TabTraySearchBarTitle" = "חיפוש בכרטיסיות";
-
-/* Message spoken by VoiceOver saying the position of the single currently visible tab in Tabs Tray, along with the total number of tabs. E.g. "Tab 2 of 5" says that tab 2 is visible (and is the only visible tab), out of 5 tabs total. */
-"TabTraySingleTabPositionFormatVoiceOverText" = "כרטיסייה %1$@ מתוך %2$@";
 
 /* No comment provided by engineer. */
 "TermsOfService" = "תנאי שירות";
 
 /* Show Brave Browser TOS page from the Privacy section in the settings. */
 "TermsOfUse" = "תנאי שימוש";
-
-/* Text for button to share referral's QR code. */
-"themeQRCodeShareButton" = "שיתוף...";
-
-/* Title for QR popup encouraging users to share the code with their friends. */
-"themeQRCodeShareTitle" = "שתפ/י את Brave עם חבריך!";
 
 /* Selection to automatically color/style the user interface. */
 "ThemesAutomaticOption" = "אוטומטי";
@@ -3321,9 +2736,6 @@
 
 /* Selection to color/style the user interface with a light theme. */
 "ThemesLightOption" = "בהיר";
-
-/* Name for app theme settings */
-"themesSettings" = "ערכות נושא";
 
 /* No comment provided by engineer. */
 "Title" = "כותרת";
@@ -3454,9 +2866,6 @@
 /* A title at the top of the screen that shows a list of sources that are ranked the highest */
 "today.popularSourcesTitle" = "מקורות פופולריים";
 
-/* A button title that is placed on promoted cards */
-"today.promoted" = "מקודם";
-
 /* Title for long press action sheet list which has item for rate / hide */
 "today.rateBraveCardActionSheetTitle" = "דירוג Brave ב-App Store";
 
@@ -3511,14 +2920,8 @@
 /* Title of an action that allows the user to translate the current web-page to another language */
 "TranslatePage" = "תרגום דף";
 
-/* Prompt shown before enabling provider search queries */
-"Turn on search suggestions?" = "להפעיל הצעות חיפוש?";
-
 /* No comment provided by engineer. */
 "UnlockButtonTitle" = "בטל נעילה";
-
-/* Error message if list of Payment Instruments doesn't include BAT */
-"unsupportedInstrumentMessage" = "אמצעי תשלום לא נתמכים";
 
 /* Bookmark URL */
 "URL" = "כתובת אתר";
@@ -3528,21 +2931,6 @@
 
 /* Setting title for option to automatically redirect a url to another url */
 "urlRedirectsSettings" = "הפניית אתר";
-
-/* Error message if the payment workflow is canceled by the user */
-"userCancelledMessage" = "בוטל על ידי המשתמש/ת";
-
-/* Setting to allow user in non-english locale to use adblock rules specifc to their language */
-"UseRegionalAdblock" = "שימוש בחוסם מודעות מקומי";
-
-/* No comment provided by engineer. */
-"UserWalletCloseButtonTitle" = "סגור";
-
-/* No comment provided by engineer. */
-"UserWalletGenericErrorMessage" = "הייתה בעיה בכניסה לחשבון Uphold שלך. יש לנסות שוב";
-
-/* No comment provided by engineer. */
-"UserWalletGenericErrorTitle" = "מצטערים, משהו השתבש";
 
 /* Message for error alert when a VCard contact file cannot be parsed or opened */
 "VCard.unableToOpenContactErrorMessage" = "לא היה ניתן לקרוא את קובץ איש הקשר. ייתכן שהוא פגום או בפורמט שאינו נתמך.";
@@ -3607,9 +2995,6 @@
 /* Title of the settings for widgets part */
 "widgets.widgetTitle" = "ווידג'טים";
 
-/* Abbreviation for 'Year', use full word' Yeara' if this word can't be shortened in your language */
-"yearAbbreviation" = "שנה";
-
 /* For search suggestions prompt. This string should be short so it fits nicely on the prompt row. */
 "Yes" = "כן";
 
@@ -3619,20 +3004,11 @@
 /* History tableview section header */
 "Yesterday" = "אתמול";
 
-/* Setting to enable high quality youtube videos */
-"YoutubeMediaQuality" = "לאפשר סרטוני יוטיוב באיכות גבוהה";
-
-/* Description of setting to enable high quality youtube videos */
-"YoutubeMediaQualityDetails" = "הפעלת הפיצ׳ר הניסיוני הזה תנגן סרטונים באיכות המרבית הזמינה ותעשה שימוש בנתונים נוספים.";
-
 /* Setting that disables highest quality video playback */
 "YoutubeMediaQualityOff" = "כבוי";
 
 /* Setting that enables high quality playback always */
 "YoutubeMediaQualityOn" = "פועל";
-
-/* Title for youtube playback quality settings */
-"YoutubeMediaQualitySettingsTitle" = "איכות הפעלת סרטוני YouTube";
 
 /* Setting that enables high quality playback on wifi only */
 "YoutubeMediaQualityWifi" = "פועל בחיבור Wi-Fi";

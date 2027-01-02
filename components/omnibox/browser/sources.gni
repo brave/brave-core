@@ -5,6 +5,7 @@
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/commander/common/buildflags/buildflags.gni")
+import("//brave/components/local_ai/buildflags/buildflags.gni")
 import("//brave/components/omnibox/buildflags/buildflags.gni")
 
 brave_components_omnibox_browser_sources = [
@@ -22,8 +23,6 @@ brave_components_omnibox_browser_sources = [
   "//brave/components/omnibox/browser/brave_on_device_head_provider.h",
   "//brave/components/omnibox/browser/brave_search_provider.cc",
   "//brave/components/omnibox/browser/brave_search_provider.h",
-  "//brave/components/omnibox/browser/brave_search_suggestion_parser.cc",
-  "//brave/components/omnibox/browser/brave_search_suggestion_parser.h",
   "//brave/components/omnibox/browser/brave_shortcuts_provider.cc",
   "//brave/components/omnibox/browser/brave_shortcuts_provider.h",
   "//brave/components/omnibox/browser/open_here_action.cc",
@@ -32,6 +31,8 @@ brave_components_omnibox_browser_sources = [
   "//brave/components/omnibox/browser/promotion_provider.h",
   "//brave/components/omnibox/browser/promotion_utils.cc",
   "//brave/components/omnibox/browser/promotion_utils.h",
+  "//brave/components/omnibox/browser/semantic_history_scope.cc",
+  "//brave/components/omnibox/browser/semantic_history_scope.h",
 ]
 
 brave_components_omnibox_browser_deps = [
@@ -49,6 +50,7 @@ brave_components_omnibox_browser_deps = [
 brave_components_omnibox_browser_public_deps = [
   "//brave/components/ai_chat/core/common/buildflags",
   "//brave/components/commander/common/buildflags",
+  "//brave/components/local_ai/buildflags",
 ]
 
 if (enable_ai_chat) {
@@ -65,6 +67,16 @@ if (enable_ai_chat) {
   ]
 }
 
+if (enable_local_ai) {
+  brave_components_omnibox_browser_sources += [
+    "//brave/components/omnibox/browser/brave_history_embeddings_provider.cc",
+    "//brave/components/omnibox/browser/brave_history_embeddings_provider.h",
+  ]
+
+  brave_components_omnibox_browser_deps +=
+      [ "//brave/components/history_embeddings/core" ]
+}
+
 if (enable_commander) {
   brave_components_omnibox_browser_sources += [
     "//brave/components/omnibox/browser/commander_action.cc",
@@ -78,6 +90,8 @@ if (enable_commander) {
 }
 
 if (enable_strict_query_check_for_search_suggestions) {
-  brave_components_omnibox_browser_deps +=
-      [ "//brave/components/omnibox/browser/search_suggestions" ]
+  brave_components_omnibox_browser_deps += [
+    "//brave/components/omnibox/browser:arithmetic_evaluator",
+    "//brave/components/omnibox/browser/search_suggestions",
+  ]
 }

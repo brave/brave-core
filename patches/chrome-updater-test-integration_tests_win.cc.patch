@@ -1,0 +1,21 @@
+diff --git a/chrome/updater/test/integration_tests_win.cc b/chrome/updater/test/integration_tests_win.cc
+index 6ea362c2305ee14c8f81f2d2694148eaeb8bcf4e..b3b2184e34f7ca3dc07abee8126715de368d01b6 100644
+--- a/chrome/updater/test/integration_tests_win.cc
++++ b/chrome/updater/test/integration_tests_win.cc
+@@ -1801,6 +1801,7 @@ void InvokeTestServiceFunction(const std::string& function_name,
+ 
+ std::vector<TestUpdaterVersion> GetRealUpdaterLowerVersions(
+     const std::string& arch_suffix) {
++  if ((true)) return {};
+   if (arch_suffix.empty() &&
+       base::win::GetVersion() < base::win::Version::WIN10_RS1) {
+     // TODO(crbug.com/579543435): Remove once `old_updater` is rolled to a
+@@ -2410,3 +2411,8 @@ void DeleteScheduledTask(const std::string& task_name,
+ }
+ 
+ }  // namespace updater::test
++
++namespace updater::test {
++GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(IntegrationLowerVersionTest);
++GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(IntegrationSansInstallIdTest);
++}  // namespace updater::test

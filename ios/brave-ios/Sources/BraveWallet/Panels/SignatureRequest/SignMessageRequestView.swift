@@ -17,8 +17,6 @@ struct SignMessageRequestView: View {
   let network: BraveWallet.NetworkInfo?
   let requestIndex: Int
   let requestCount: Int
-  /// A map between request id and a boolean value indicates this request message needs pilcrow formating.
-  @Binding var needPilcrowFormatted: [Int32: Bool]
   /// A map between request id and a boolean value indicates this request message is displayed as
   /// its original content.
   @Binding var showOrignalMessage: [Int32: Bool]
@@ -26,6 +24,23 @@ struct SignMessageRequestView: View {
   var action: (_ approved: Bool) -> Void
 
   @State private var isWarningShown: Bool = false
+
+  /// The request whose sign button has been visible long enough to accept a
+  /// tap. Nil until the delay elapses, and stale as soon as a new request is
+  /// shown, so a tap aimed elsewhere cannot approve a request that was just
+  /// drawn.
+  @State private var signEnabledRequestId: Int32?
+
+  private var isSignDelayed: Bool {
+    signEnabledRequestId != request.id
+  }
+
+  /// Dismissing the warning swaps `Continue` for `Sign` in place, so the step
+  /// is part of the key to make `Sign` wait out its own delay.
+  private var signDelayKey: String {
+    "\(request.id)-\(isWarningShown)"
+  }
+
   @Environment(\.sizeCategory) private var sizeCategory
   @ScaledMetric private var blockieSize = 54
   private let maxBlockieSize: CGFloat = 108
@@ -63,7 +78,7 @@ struct SignMessageRequestView: View {
             .foregroundColor(Color(braveSystemName: .textSecondary))
         }
       }
-      Text(originInfo: request.originInfo)
+      Text(dappOriginInfo: request.dappOriginInfo)
         .font(.caption)
         .foregroundColor(Color(braveSystemName: .textPrimary))
         .multilineTextAlignment(.center)
@@ -92,7 +107,6 @@ struct SignMessageRequestView: View {
         } else {
           SignMessageRequestContentView(
             request: request,
-            needPilcrowFormatted: $needPilcrowFormatted,
             showOrignalMessage: $showOrignalMessage
           )
         }
@@ -129,6 +143,11 @@ struct SignMessageRequestView: View {
     .onAppear {
       isWarningShown = request.signData.isWarningsNeeded
     }
+    .task(id: signDelayKey) {
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      signEnabledRequestId = request.id
+    }
   }
 
   /// Cancel & Sign button container
@@ -149,15 +168,19 @@ struct SignMessageRequestView: View {
     if isWarningShown {
       cancelButton
       Button {  // Continue
+        guard !isSignDelayed else { return }
+        signEnabledRequestId = nil
         isWarningShown = false
       } label: {
         Text(Strings.Wallet.continueButtonTitle)
       }
       .buttonStyle(.filled)
       .controlSize(.large)
+      .disabled(isSignDelayed)
     } else {
       cancelButton
       Button {  // approve
+        guard !isSignDelayed else { return }
         action(true)
       } label: {
         Label(Strings.Wallet.sign, braveSystemImage: "leo.key")
@@ -165,7 +188,7 @@ struct SignMessageRequestView: View {
       }
       .buttonStyle(.filled)
       .controlSize(.large)
-      .disabled(requestIndex != 0)
+      .disabled(requestIndex != 0 || isSignDelayed)
     }
   }
 

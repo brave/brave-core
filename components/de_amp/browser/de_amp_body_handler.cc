@@ -27,8 +27,9 @@
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/page_navigator.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
+#include "url/origin.h"
 
 namespace de_amp {
 
@@ -94,7 +95,7 @@ std::unique_ptr<DeAmpBodyHandler> DeAmpBodyHandler::Create(
     const network::ResourceRequest& request,
     const content::WebContents::Getter& wc_getter) {
   auto* contents = wc_getter.Run();
-  if (!contents) {
+  if (!contents || !request.url.SchemeIsHTTPOrHTTPS()) {
     return nullptr;
   }
   PrefService* prefs =
@@ -221,6 +222,13 @@ bool DeAmpBodyHandler::OpenCanonicalURL(const GURL& new_url) {
     }
   }
 
+  // Never De-AMP a view-source: navigation. Redirecting would replace the
+  // source view with a rendered canonical page, letting an untrusted page move
+  // the user out of view-source.
+  if (entry->IsViewSourceMode()) {
+    return false;
+  }
+
   // If we've already navigated to the canonical URL last time, we
   // should stop De-AMPing. This is done to prevent redirect loops.
   // https://github.com/brave/brave-browser/issues/22610
@@ -230,14 +238,34 @@ bool DeAmpBodyHandler::OpenCanonicalURL(const GURL& new_url) {
     return false;
   }
 
+  // The canonical URL comes from the AMP document's markup, so a pending
+  // canonical navigation must not reach the omnibox for renderer-driven loads
+  // (the pending entry would be shown, spoofing the address bar). A load with
+  // an initiator is renderer-driven. A history traversal or reload (e.g.
+  // history.back() to an entry first opened from browser UI) has no initiator
+  // but is not an omnibox load either. Other loads without an initiator are
+  // direct omnibox loads and stay browser-initiated, so that the previous entry
+  // isn't marked as skippable by the history manipulation intervention.
+  const bool is_history_traversal_or_reload =
+      entry == contents->GetController().GetPendingEntry() &&
+      ((entry->GetTransitionType() & ui::PAGE_TRANSITION_FORWARD_BACK) ||
+       ui::PageTransitionCoreTypeIs(entry->GetTransitionType(),
+                                    ui::PAGE_TRANSITION_RELOAD));
+  const bool is_renderer_initiated =
+      request_.request_initiator.has_value() || is_history_traversal_or_reload;
+
   content::OpenURLParams params(
       new_url,
       content::Referrer::SanitizeForRequest(new_url, entry->GetReferrer()),
       contents->GetPrimaryMainFrame()->GetFrameTreeNodeId(),
-      WindowOpenDisposition::CURRENT_TAB, ui::PAGE_TRANSITION_CLIENT_REDIRECT,
-      false);
+      ui::mojom::WindowOpenDisposition::kCurrentTab,
+      ui::PAGE_TRANSITION_CLIENT_REDIRECT, is_renderer_initiated);
 
   params.initiator_origin = request_.request_initiator;
+  if (is_renderer_initiated && !params.initiator_origin) {
+    // A renderer-initiated navigation must carry an initiator origin.
+    params.initiator_origin = url::Origin::Create(response_url_);
+  }
   params.user_gesture = request_.has_user_gesture;
   auto redirect_chain = request_.navigation_redirect_chain;
   // This is added to check for server redirect loops

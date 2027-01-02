@@ -12,7 +12,7 @@ import WebKit
 import os.log
 
 protocol BraveTranslateScriptHandlerDelegate: NSObject {
-  func updateTranslateURLBar(tab: some TabState, state: TranslateURLBarButton.TranslateState)
+  func updateTranslateURLBar(tab: some TabState, state: TranslationState)
   func canShowTranslateOnboarding(tab: some TabState) -> Bool
   func showTranslateOnboarding(
     tab: some TabState,
@@ -274,8 +274,10 @@ class BraveTranslateScriptLanguageDetectionHandler: NSObject, TabContentScript {
       }
 
       Task { [weak translateHelper] in
-        try await translateHelper?.finishSetup()
-        replyHandler(nil, nil)
+        do {
+          try await translateHelper?.finishSetup()
+          replyHandler(nil, nil)
+        } catch {}
       }
     } catch {
       Logger.module.error("Brave Translate Language Detection Error: \(error)")

@@ -14,8 +14,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 
+import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
+import androidx.fragment.app.FragmentActivity;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceGroupAdapter;
+import androidx.preference.PreferenceScreen;
 
 import org.chromium.base.BraveFeatureList;
 import org.chromium.base.Callback;
@@ -27,9 +31,10 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.accessibility.BraveAccessibilitySettings;
-import org.chromium.chrome.browser.autofill.options.BraveAutofillOptionsSearchIndex;
-import org.chromium.chrome.browser.autofill.options.BraveAutofillOptionsSearchIndex.SettingsRoutes;
-import org.chromium.chrome.browser.autofill.settings.HomeOfTransactionsFragment;
+import org.chromium.chrome.browser.app_icon.BraveAppIconManager;
+import org.chromium.chrome.browser.autofill.settings.AutofillAndPasswordsFragment;
+import org.chromium.chrome.browser.autofill.settings.options.BraveAutofillOptionsSearchIndex;
+import org.chromium.chrome.browser.autofill.settings.options.BraveAutofillOptionsSearchIndex.SettingsRoutes;
 import org.chromium.chrome.browser.brave_leo.BraveLeoPrefUtils;
 import org.chromium.chrome.browser.brave_news.BraveNewsPolicy;
 import org.chromium.chrome.browser.brave_origin.BraveOriginPlansActivity;
@@ -37,20 +42,23 @@ import org.chromium.chrome.browser.brave_origin.BraveOriginSubscriptionPrefs;
 import org.chromium.chrome.browser.crypto_wallet.BraveWalletPolicy;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.homepage.settings.BraveHomepageSettings;
+import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthManager;
+import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthSettingUtils;
 import org.chromium.chrome.browser.notifications.BraveNotificationWarningDialog;
 import org.chromium.chrome.browser.notifications.BravePermissionUtils;
 import org.chromium.chrome.browser.notifications.permissions.BraveNotificationPermissionRationaleDialog;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
 import org.chromium.chrome.browser.partnercustomizations.CloseBraveManager;
 import org.chromium.chrome.browser.policy.PolicyServiceFactory;
+import org.chromium.chrome.browser.privacy.BraveBrowserLockManager;
 import org.chromium.chrome.browser.privacy.settings.BravePrivacySettings;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.rate.BraveRateDialogFragment;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider;
 import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
+import org.chromium.chrome.browser.ui.bottombar.BottomBarConfigUtils;
 import org.chromium.chrome.browser.vpn.BraveVpnPolicy;
 import org.chromium.chrome.browser.vpn.settings.VpnCalloutPreference;
 import org.chromium.chrome.browser.vpn.utils.BraveVpnPrefUtils;
@@ -66,6 +74,7 @@ import org.chromium.components.browser_ui.site_settings.BraveSiteSettingsPrefere
 import org.chromium.components.browser_ui.site_settings.SiteSettings;
 import org.chromium.components.policy.PolicyService;
 import org.chromium.ui.base.DeviceFormFactor;
+import org.chromium.ui.modaldialog.ModalDialogManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -95,13 +104,11 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
     @VisibleForTesting static final String PREF_BRAVE_NEWS_V2 = "brave_news_v2";
     private static final String PREF_BRAVE_PLAYLIST = "brave_playlist";
     private static final String PREF_SYNC = "brave_sync_layout";
-    private static final String PREF_PASSWORDS = "passwords";
     private static final String PREF_NOTIFICATIONS = "notifications";
-    private static final String PREF_PAYMENT_METHODS = "autofill_payment_methods";
-    private static final String PREF_ADDRESSES = "autofill_addresses";
     private static final String PREF_TABS = "tabs";
     private static final String PREF_MEDIA = "media";
     private static final String PREF_APPEARANCE = "brave_appearance";
+    private static final String PREF_APP_ICON = "app_icon";
     private static final String PREF_NEW_TAB_PAGE = "background_images";
     private static final String PREF_ACCESSIBILITY = "accessibility";
     private static final String PREF_CONTENT_SETTINGS = "content_settings";
@@ -111,19 +118,32 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
     @VisibleForTesting static final String PREF_BRAVE_VPN = "brave_vpn";
     @VisibleForTesting static final String PREF_BRAVE_LEO = "brave_leo";
     private static final String PREF_BRAVE_ORIGIN = "brave_origin";
+    private static final String PREF_BRAVE_EXTENSIONS = "brave_extensions";
     private static final String PREF_LANGUAGES = "languages";
     private static final String PREF_BRAVE_LANGUAGES = "brave_languages";
     private static final String PREF_RATE_BRAVE = "rate_brave";
     private static final String PREF_BRAVE_STATS = "brave_stats";
     private static final String PREF_DOWNLOADS = "brave_downloads";
+    private static final String PREF_BROWSER_LOCK = "brave_browser_lock";
     private static final String PREF_HOME_SCREEN_WIDGET = "home_screen_widget";
     private static final String PREF_SAFETY_CHECK = "safety_check";
     private static final String PREF_TOOLBAR_SHORTCUT = "toolbar_shortcut";
 
+    // Delay before opening OS security settings from Browser lock, so the toast shown just before
+    // it isn't dropped by the foreground app switching.
+    private static final long SECURITY_SETTINGS_REDIRECT_DELAY_MS = 50;
+
     private final HashMap<String, Preference> mRemovedPreferences = new HashMap<>();
     private @Nullable BraveAccountSectionController mAccountController;
+    private @Nullable BraveEmailAliasesSectionController mEmailAliasesController;
     private @Nullable VpnCalloutPreference mVpnCalloutPreference;
     private boolean mNotificationClicked;
+
+    // Whether Browser Lock was reachable (reauth feature available + device screen lock
+    // configured) as of the last time this fragment resumed. The settings search index is a
+    // session-long-cached singleton that isn't rebuilt just because this fragment resumed — see
+    // invalidateSearchIndexIfBrowserLockGatingChanged().
+    private @Nullable Boolean mLastKnownBrowserLockIndexable;
 
     // Observes the profile policy service so we can defer the policy-controlled feature rows
     // until Brave Origin policies are merged into the managed pref store. See
@@ -144,7 +164,8 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         // Forward the custom menu item keys from main settings to appearance preference screen.
         CustomizeBraveMenu.propagateMenuItemExtras(findPreference(PREF_APPEARANCE), getArguments());
 
-        mAccountController = BraveAccountSectionController.maybeCreate(this, getProfile());
+        mAccountController = BraveAccountSectionController.maybeCreate(this);
+        mEmailAliasesController = BraveEmailAliasesSectionController.maybeCreate(this);
 
         overrideChromiumPreferences();
         initRateBrave();
@@ -154,6 +175,18 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {}
+
+    @Override
+    protected PreferenceGroupAdapter onCreateAdapter(PreferenceScreen preferenceScreen) {
+        return new BraveSettingsPreferenceGroupAdapter(preferenceScreen) {
+            @Override
+            protected boolean shouldClearIconTint(Preference preference) {
+                String key = preference.getKey();
+                return BraveAccountSectionController.PREF_BRAVE_ACCOUNT.equals(key)
+                        || PREF_APP_ICON.equals(key);
+            }
+        };
+    }
 
     @Override
     public void onResume() {
@@ -201,11 +234,6 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         super.onDestroy();
 
         removeFeaturePolicyServiceObserver();
-
-        if (mAccountController != null) {
-            mAccountController.destroy();
-            mAccountController = null;
-        }
     }
 
     private void showNotificationRationale() {
@@ -330,12 +358,11 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         }
 
         int braveAccountSectionOrder = firstSectionOrder;
-        for (String key : BraveAccountSectionController.ALL_PREFERENCE_KEYS) {
-            if (mAccountController != null) {
-                setPreferenceOrder(key, ++braveAccountSectionOrder);
-            } else {
-                removePreferenceIfPresent(key);
-            }
+        if (mAccountController != null) {
+            setPreferenceOrder(
+                    BraveAccountSectionController.PREF_BRAVE_ACCOUNT, ++braveAccountSectionOrder);
+        } else {
+            removePreferenceIfPresent(BraveAccountSectionController.PREF_BRAVE_ACCOUNT);
         }
 
         int featuresSectionOrder = braveAccountSectionOrder;
@@ -388,11 +415,28 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
             findPreference(PREF_NOTIFICATIONS).setOrder(++generalOrder);
         }
         setPreferenceOrder(PREF_CONTENT_SETTINGS, ++generalOrder);
+        if (shouldShowExtensionsPreference()) {
+            setPreferenceOrder(PREF_BRAVE_EXTENSIONS, ++generalOrder);
+        } else {
+            removePreferenceIfPresent(PREF_BRAVE_EXTENSIONS);
+        }
         setPreferenceOrder(PREF_DOWNLOADS, ++generalOrder);
-        if (BraveTabUiFeatureUtilities.isBraveAndroidTabGroupsSettingsFeatureEnabled()) {
+        boolean tabGroupsSettingsEnabled =
+                BraveTabUiFeatureUtilities.isBraveAndroidTabGroupsSettingsFeatureEnabled();
+        if (tabGroupsSettingsEnabled) {
             removePreferenceIfPresent(PREF_CLOSING_ALL_TABS_CLOSES_BRAVE);
         } else {
             setPreferenceVisibleIfPresent(PREF_CLOSING_ALL_TABS_CLOSES_BRAVE, true);
+        }
+
+        if (IncognitoReauthManager.isIncognitoReauthFeatureAvailable()) {
+            setPreferenceVisibleIfPresent(PREF_BROWSER_LOCK, true);
+            setPreferenceOrder(PREF_BROWSER_LOCK, ++generalOrder);
+        } else {
+            removePreferenceIfPresent(PREF_BROWSER_LOCK);
+        }
+
+        if (!tabGroupsSettingsEnabled) {
             setPreferenceOrder(PREF_CLOSING_ALL_TABS_CLOSES_BRAVE, ++generalOrder);
         }
 
@@ -402,22 +446,42 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
             removePreferenceIfPresent(PREF_BRAVE_ORIGIN);
         }
 
+        // Only present when the upstream default browser entry point is enabled.
+        Preference defaultBrowser = findPreference(MainSettings.PREF_DEFAULT_BROWSER);
+        if (defaultBrowser != null) {
+            defaultBrowser.setOrder(++generalOrder);
+        }
+
         int displaySectionOrder = generalOrder;
         setPreferenceOrder(PREF_DISPLAY_SECTION, ++displaySectionOrder);
 
         setPreferenceOrder(PREF_TABS, ++displaySectionOrder);
         setPreferenceOrder(PREF_MEDIA, ++displaySectionOrder);
         setPreferenceOrder(PREF_APPEARANCE, ++displaySectionOrder);
+        setPreferenceOrder(PREF_APP_ICON, ++displaySectionOrder);
+        Preference appIcon = findPreference(PREF_APP_ICON);
+        if (appIcon != null) {
+            appIcon.setIcon(
+                    BraveAppIconPreferences.getIconDrawable(
+                            requireContext(),
+                            BraveAppIconManager.getIcon(),
+                            getResources()
+                                    .getDimensionPixelSize(R.dimen.app_icon_main_settings_size)));
+        }
         setPreferenceOrder(PREF_NEW_TAB_PAGE, ++displaySectionOrder);
         setPreferenceOrder(PREF_ACCESSIBILITY, ++displaySectionOrder);
         setPreferenceOrder(PREF_BRAVE_LANGUAGES, ++displaySectionOrder);
 
         int passwordsAndAutofillSectionOrder = displaySectionOrder;
-        setPreferenceOrder(MainSettings.PREF_AUTOFILL_SECTION, ++passwordsAndAutofillSectionOrder);
-        setPreferenceOrder(PREF_PASSWORDS, ++passwordsAndAutofillSectionOrder);
-        setPreferenceOrder(MainSettings.PREF_AUTOFILL_OPTIONS, ++passwordsAndAutofillSectionOrder);
-        setPreferenceOrder(PREF_PAYMENT_METHODS, ++passwordsAndAutofillSectionOrder);
-        setPreferenceOrder(PREF_ADDRESSES, ++passwordsAndAutofillSectionOrder);
+        setPreferenceOrder(
+                MainSettings.PREF_AUTOFILL_AND_PASSWORDS, ++passwordsAndAutofillSectionOrder);
+        if (mEmailAliasesController != null) {
+            setPreferenceOrder(
+                    BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES,
+                    ++passwordsAndAutofillSectionOrder);
+        } else {
+            removePreferenceIfPresent(BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES);
+        }
 
         int supportSectionOrder = passwordsAndAutofillSectionOrder;
         setPreferenceOrder(PREF_SUPPORT_SECTION, ++supportSectionOrder);
@@ -437,10 +501,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         }
         setPreferenceOrder(PREF_ABOUT_CHROME, ++aboutSectionOrder);
 
-        // We don't have home button on address bar at the moment.
-        if (!DeviceFormFactor.isTablet()
-                && !BottomToolbarConfiguration.isBraveBottomControlsEnabled()
-                && BottomToolbarConfiguration.isToolbarTopAnchored()) {
+        if (!shouldShowHomepagePreference()) {
             removePreferenceIfPresent(MainSettings.PREF_HOMEPAGE);
         }
 
@@ -451,6 +512,23 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         removePreferenceIfPresent(MainSettings.PREF_APPEARANCE);
 
         resortPreferenceScreenChildren();
+    }
+
+    // Tablets reach extensions from the toolbar instead.
+    private static boolean shouldShowExtensionsPreference() {
+        return !DeviceFormFactor.isTablet()
+                && ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS);
+    }
+
+    /** Whether any toolbar carries a home button, which the homepage setting applies to. */
+    @VisibleForTesting
+    static boolean shouldShowHomepagePreference() {
+        // We don't have home button on address bar at the moment. The bottom bar always carries
+        // one, either itself or in the top toolbar.
+        return DeviceFormFactor.isTablet()
+                || BottomToolbarConfiguration.isBraveBottomControlsEnabled()
+                || BottomBarConfigUtils.isBottomBarEnabled(ContextUtils.getApplicationContext())
+                || BottomToolbarConfiguration.isToolbarBottomAnchored();
     }
 
     // PreferenceGroup (with orderingFromXml=false) only re-sorts its children list when
@@ -488,32 +566,32 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
     }
 
     private void updatePreferenceIcons() {
-        updatePreferenceIcon(PREF_PASSWORDS, R.drawable.ic_key);
+        updatePreferenceIcon(
+                BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES, R.drawable.ic_email_shield);
         updatePreferenceIcon(PREF_CONTENT_SETTINGS, R.drawable.ic_tune);
-        updatePreferenceIcon(PREF_PAYMENT_METHODS, R.drawable.ic_credit_card);
         updatePreferenceIcon(PREF_DOWNLOADS, R.drawable.ic_download);
         updatePreferenceIcon(PREF_LANGUAGES, R.drawable.ic_product_translate);
         updatePreferenceIcon(PREF_BRAVE_LANGUAGES, R.drawable.ic_product_translate);
         updatePreferenceIcon(PREF_ABOUT_CHROME, R.drawable.ic_info_outline);
         updatePreferenceIcon(PREF_ACCESSIBILITY, R.drawable.ic_accessibility);
         updatePreferenceIcon(PREF_PRIVACY, R.drawable.ic_bar_chart_search);
-        updatePreferenceIcon(PREF_ADDRESSES, R.drawable.ic_location_on);
         updatePreferenceIcon(PREF_NOTIFICATIONS, R.drawable.ic_notification);
         updatePreferenceIcon(MainSettings.PREF_DEVELOPER, R.drawable.ic_code);
         updatePreferenceIcon(MainSettings.PREF_HOMEPAGE, R.drawable.ic_browser_home);
         updatePreferenceIcon(MainSettings.PREF_TABS, R.drawable.ic_browser_mobile_tabs);
+        // Same icon as the "Set as default browser" main menu item.
+        updatePreferenceIcon(MainSettings.PREF_DEFAULT_BROWSER, R.drawable.ic_set_as_default);
         updatePreferenceIcon(
                 MainSettings.PREF_ADDRESS_BAR,
                 BottomToolbarConfiguration.isToolbarTopAnchored()
                         ? R.drawable.ic_browser_mobile_tabs_top
                         : R.drawable.ic_browser_mobile_tabs_bottom);
-        updatePreferenceIcon(MainSettings.PREF_AUTOFILL_OPTIONS, R.drawable.ic_autofill);
+        updatePreferenceIcon(MainSettings.PREF_AUTOFILL_AND_PASSWORDS, R.drawable.ic_autofill);
         updatePreferenceIcon(PREF_TOOLBAR_SHORTCUT, R.drawable.ic_browser_customizable_shortcut);
     }
 
     private void updateSearchEnginePreference() {
-        if (!TemplateUrlServiceFactory.getForProfile(ProfileManager.getLastUsedRegularProfile())
-                .isLoaded()) {
+        if (!TemplateUrlServiceFactory.getForProfile(getProfile()).isLoaded()) {
             ChromeBasePreference searchEnginePref =
                     (ChromeBasePreference) findPreference(PREF_BRAVE_SEARCH_ENGINES);
             assumeNonNull(searchEnginePref);
@@ -530,6 +608,70 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
 
     private void updateSummaries() {
         updateSummary(PREF_BRAVE_STATS, BraveStatsPreferences.getPreferenceSummary());
+
+        Preference browserLockPref = findPreference(PREF_BROWSER_LOCK);
+        if (browserLockPref != null && getActivity() != null) {
+            boolean deviceScreenLockEnabled =
+                    IncognitoReauthSettingUtils.isDeviceScreenLockEnabled();
+            invalidateSearchIndexIfBrowserLockGatingChanged(deviceScreenLockEnabled);
+            if (!deviceScreenLockEnabled) {
+                // No screen lock: redirect the tap straight to OS security settings so the user
+                // isn't sent into a useless sub-screen. The toast explains the redirect and
+                // should appear over the system settings. Some Android releases drop a toast
+                // shown after a request to open another app, so show it first and delay the
+                // intent briefly.
+                browserLockPref.setOnPreferenceClickListener(
+                        pref -> {
+                            Context context = requireContext();
+                            // Not org.chromium.ui.widget.Toast: that is a custom-view toast, which
+                            // Android hides once Brave goes to the background. This plain text
+                            // toast stays visible over the system settings.
+                            android.widget.Toast.makeText(
+                                            context,
+                                            R.string.brave_browser_lock_requires_screen_lock,
+                                            android.widget.Toast.LENGTH_LONG)
+                                    .show();
+                            PostTask.postDelayedTask(
+                                    TaskTraits.UI_DEFAULT,
+                                    () -> {
+                                        if (!isAdded()
+                                                || getActivity() == null
+                                                || getActivity().isFinishing()) {
+                                            return;
+                                        }
+                                        // This redirect hands control straight back to OS
+                                        // security settings and returns shortly after, not a
+                                        // genuine backgrounding, so don't let it needlessly
+                                        // re-show the lock on return.
+                                        BraveBrowserLockManager.suppressNextRearm();
+                                        context.startActivity(
+                                                IncognitoReauthSettingUtils
+                                                        .getSystemSecuritySettingsIntent());
+                                    },
+                                    SECURITY_SETTINGS_REDIRECT_DELAY_MS);
+                            return true;
+                        });
+            } else {
+                browserLockPref.setOnPreferenceClickListener(null);
+            }
+        }
+    }
+
+    // The search index (unlike browserLockPref's own summary/click-listener above, which this
+    // method already refreshes on every resume) isn't rebuilt just because this fragment
+    // resumed — it's a singleton cached for the lifetime of the Settings activity. Without this,
+    // a user who leaves Settings open, configures a device screen lock from OS settings, and
+    // comes back would keep getting stale Browser Lock search results until Settings is fully
+    // closed and reopened. Detect the transition and force a rebuild on the next search.
+    private void invalidateSearchIndexIfBrowserLockGatingChanged(boolean deviceScreenLockEnabled) {
+        boolean indexable =
+                IncognitoReauthManager.isIncognitoReauthFeatureAvailable()
+                        && deviceScreenLockEnabled;
+        if (mLastKnownBrowserLockIndexable != null && mLastKnownBrowserLockIndexable != indexable) {
+            SettingsIndexData indexData = SettingsIndexData.getInstance();
+            if (indexData != null) indexData.setNeedsIndexing();
+        }
+        mLastKnownBrowserLockIndexable = indexable;
     }
 
     private void overrideChromiumPreferences() {
@@ -676,9 +818,9 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
     }
 
     /**
-     * Hides the policy-controlled feature rows (VPN/Rewards-News/Wallet/Leo and the VPN promo
-     * callout) for Brave Origin subscribers until the profile policy service has finished applying
-     * Brave Origin policies, then evaluates their real policy state.
+     * Hides the policy-controlled feature rows (VPN/Rewards-News/Wallet/Leo/Email Aliases and the
+     * VPN promo callout) for Brave Origin subscribers until the profile policy service has finished
+     * applying Brave Origin policies, then evaluates their real policy state.
      *
      * <p>Brave Origin merges its feature policies into the managed pref store as part of profile
      * policy initialization. In the brief window before that completes -- most visibly when the
@@ -741,6 +883,9 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         checkNewsPolicyAndUpdatePreference();
         checkVpnPolicyAndUpdatePreference();
         checkWalletPolicyAndUpdatePreference();
+        if (mEmailAliasesController != null) {
+            mEmailAliasesController.updateVisibility();
+        }
     }
 
     /** Toggles visibility of every policy-controlled feature surface still on the screen. */
@@ -750,6 +895,15 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         setPreferenceVisibleIfPresent(PREF_BRAVE_VPN, visible);
         setPreferenceVisibleIfPresent(PREF_BRAVE_WALLET, visible);
         setPreferenceVisibleIfPresent(PREF_BRAVE_VPN_CALLOUT, visible);
+        if (mEmailAliasesController != null) {
+            if (visible) {
+                // Email Aliases is hidden rather than removed when disabled, so re-evaluate it.
+                mEmailAliasesController.updateVisibility();
+            } else {
+                setPreferenceVisibleIfPresent(
+                        BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES, false);
+            }
+        }
     }
 
     private void setPreferenceVisibleIfPresent(String key, boolean visible) {
@@ -767,17 +921,115 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
         mFeaturePolicyServiceObserver = null;
     }
 
+    // Handles Settings-search results that have no android:fragment and therefore reach
+    // MainSettings.openSearchResult(). Bytecode redirects that call here (see
+    // BraveMainPreferenceBaseClassAdapter) so Brave-only keys can be handled before delegating the
+    // rest back to the upstream implementation.
+    public static boolean openSearchResult(
+            Context context,
+            Profile profile,
+            String key,
+            Bundle extras,
+            ModalDialogManager modalDialogManager,
+            boolean shownInTab) {
+        if (PREF_HOME_SCREEN_WIDGET.equals(key)) {
+            // The Home screen widget entry has no sub-screen to open; it triggers a system
+            // "pin widget" request. Keep the search state as is, like the other external-activity
+            // results handled upstream.
+            BraveSearchWidgetUtils.requestPinAppWidget();
+            return false;
+        }
+        if (PREF_RATE_BRAVE.equals(key)) {
+            if (ContextUtils.activityFromContext(context) instanceof FragmentActivity activity) {
+                BraveRateDialogFragment.newInstance(true)
+                        .show(
+                                activity.getSupportFragmentManager(),
+                                BraveRateDialogFragment.TAG_FRAGMENT);
+            }
+            return false;
+        }
+        if (BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES.equals(key)) {
+            // Email Aliases opens in its own activity rather than a settings sub-screen.
+            BraveEmailAliasesSectionController.open(ContextUtils.activityFromContext(context));
+            return false;
+        }
+        return MainSettings.openSearchResult(
+                context, profile, key, extras, modalDialogManager, shownInTab);
+    }
+
     // Wraps MainSettings.SEARCH_INDEX_DATA_PROVIDER and additionally removes upstream preferences
     // that BraveMainPreferencesBase hides from the Brave main settings UI.
     private static final SettingsRoutes AUTOFILL_OPTIONS_SEARCH_INDEX_ROUTES =
             new SettingsRoutes(
                     MainSettings.class.getName(),
                     MainSettings.PREF_AUTOFILL_AND_PASSWORDS,
-                    MainSettings.PREF_AUTOFILL_OPTIONS,
-                    HomeOfTransactionsFragment.class.getName(),
-                    HomeOfTransactionsFragment.PREF_AUTOFILL_SETTINGS,
-                    HomeOfTransactionsFragment.EXTRA_REFERRER,
-                    HomeOfTransactionsFragment.AutofillSettingsReferrer.SETTINGS_MENU);
+                    AutofillAndPasswordsFragment.class.getName(),
+                    AutofillAndPasswordsFragment.PREF_AUTOFILL_SETTINGS,
+                    AutofillAndPasswordsFragment.EXTRA_REFERRER,
+                    AutofillAndPasswordsFragment.AutofillSettingsReferrer.SETTINGS_MENU);
+
+    // Search headers come from the XML categories, which don't match the sections the main
+    // settings are reordered into at runtime in rearrangePreferenceOrders().
+    private static void updateSearchIndexSectionHeaders(
+            Context context, SettingsIndexData indexData) {
+        setSearchIndexHeader(
+                context,
+                indexData,
+                R.string.prefs_section_features,
+                PREF_SHIELDS_AND_PRIVACY,
+                PREF_BRAVE_NEWS_V2,
+                PREF_BRAVE_WALLET,
+                PREF_BRAVE_PLAYLIST,
+                PREF_BRAVE_VPN,
+                PREF_BRAVE_LEO);
+        setSearchIndexHeader(
+                context,
+                indexData,
+                R.string.prefs_section_general,
+                PREF_BRAVE_SEARCH_ENGINES,
+                MainSettings.PREF_HOMEPAGE,
+                PREF_HOME_SCREEN_WIDGET,
+                PREF_SYNC,
+                PREF_BRAVE_STATS,
+                PREF_NOTIFICATIONS,
+                PREF_CONTENT_SETTINGS,
+                PREF_BRAVE_EXTENSIONS,
+                PREF_DOWNLOADS,
+                PREF_BROWSER_LOCK,
+                PREF_BRAVE_ORIGIN,
+                MainSettings.PREF_DEFAULT_BROWSER);
+        setSearchIndexHeader(
+                context,
+                indexData,
+                R.string.prefs_section_display,
+                PREF_TABS,
+                PREF_MEDIA,
+                PREF_APPEARANCE,
+                PREF_APP_ICON,
+                PREF_NEW_TAB_PAGE,
+                PREF_ACCESSIBILITY,
+                PREF_BRAVE_LANGUAGES,
+                MainSettings.PREF_AUTOFILL_AND_PASSWORDS);
+        setSearchIndexHeader(context, indexData, R.string.prefs_support_section, PREF_RATE_BRAVE);
+        setSearchIndexHeader(
+                context,
+                indexData,
+                R.string.prefs_about_section,
+                MainSettings.PREF_DEVELOPER,
+                PREF_ABOUT_CHROME);
+    }
+
+    private static void setSearchIndexHeader(
+            Context context, SettingsIndexData indexData, @StringRes int headerId, String... keys) {
+        String header = context.getString(headerId);
+        for (String key : keys) {
+            SettingsIndexData.Entry entry =
+                    indexData.getEntryForKey(MainSettings.class.getName(), key);
+            if (entry == null) continue;
+            indexData.updateEntry(
+                    entry.id, new SettingsIndexData.Entry.Builder(entry).setHeader(header).build());
+        }
+    }
 
     public static final ChromeBaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
             new ChromeBaseSearchIndexProvider(MainSettings.class.getName(), 0) {
@@ -808,6 +1060,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                             context, indexData, profile);
                     BraveAutofillOptionsSearchIndex.updateSearchIndexEntries(
                             context, indexData, AUTOFILL_OPTIONS_SEARCH_INDEX_ROUTES);
+                    updateSearchIndexSectionHeaders(context, indexData);
                     // Remove upstream preferences hidden from the main settings UI.
                     // "languages" is safe to remove now that
                     // LanguageSettings.SEARCH_INDEX_DATA_PROVIDER
@@ -827,17 +1080,25 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                     indexData.removeEntry(getUniqueId(MainSettings.PREF_ADDRESS_BAR));
                     // Account section is only shown when Brave Account is enabled.
                     if (!BraveAccountFeatures.isBraveAccountEnabled()) {
-                        for (String key : BraveAccountSectionController.ALL_PREFERENCE_KEYS) {
-                            indexData.removeEntry(getUniqueId(key));
-                        }
+                        indexData.removeEntry(
+                                getUniqueId(BraveAccountSectionController.PREF_BRAVE_ACCOUNT));
                     }
-                    // Brave leaf switches/actions in main settings have no sub-screen to
-                    // navigate to from search results, so exclude them from the index.
+                    if (!BraveEmailAliasesSectionController.isEnabled(profile)) {
+                        indexData.removeEntry(
+                                getUniqueId(BraveEmailAliasesSectionController.PREF_EMAIL_ALIASES));
+                    }
+                    // Leaf switch with no sub-screen to navigate to from search results.
                     indexData.removeEntry(getUniqueId(PREF_CLOSING_ALL_TABS_CLOSES_BRAVE));
-                    indexData.removeEntry(getUniqueId(PREF_RATE_BRAVE));
                     // Leaf prefs from brave_main_preferences.xml that are conditionally hidden.
                     if (!BraveSearchWidgetUtils.isRequestPinAppWidgetSupported()) {
                         indexData.removeEntry(getUniqueId(PREF_HOME_SCREEN_WIDGET));
+                    }
+                    if (!shouldShowExtensionsPreference()) {
+                        indexData.removeEntry(getUniqueId(PREF_BRAVE_EXTENSIONS));
+                    }
+                    if (!IncognitoReauthManager.isIncognitoReauthFeatureAvailable()
+                            || !IncognitoReauthSettingUtils.isDeviceScreenLockEnabled()) {
+                        indexData.removeEntry(getUniqueId(PREF_BROWSER_LOCK));
                     }
                     // Remove features disabled by Brave Origin or enterprise policy.
                     if (BraveLeoPrefUtils.isLeoDisabledByPolicy(profile)) {

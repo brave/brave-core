@@ -21,7 +21,6 @@ import {
   handleEndpointError,
 } from '../../../utils/api-utils'
 import { NetworksRegistry, getNetworkId } from '../entities/network.entity'
-import { getEntitiesListFromEntityState } from '../../../utils/entities.utils'
 import { LOCAL_STORAGE_KEYS } from '../../constants/local-storage-keys'
 import {
   makeInitialFilteredOutNetworkKeys,
@@ -35,27 +34,6 @@ export const networkEndpoints = ({
 }: WalletApiEndpointBuilderParams) => {
   return {
     // queries
-    /** Gets all networks, regardless of which coin-types are enabled */
-    getAllKnownNetworks: query<BraveWallet.NetworkInfo[], void>({
-      queryFn: async (_arg, { endpoint }, extraOptions, baseQuery) => {
-        try {
-          const { data: api } = baseQuery(undefined)
-
-          const { networks } = await api.jsonRpcService.getAllNetworks()
-
-          return {
-            data: [...networks],
-          }
-        } catch (error) {
-          return handleEndpointError(
-            endpoint,
-            'Unable to fetch all known networks',
-            error,
-          )
-        }
-      },
-      providesTags: ['Network'],
-    }),
     getNetworksRegistry: query<NetworksRegistry, void>({
       queryFn: async (arg, { endpoint }, extraOptions, baseQuery) => {
         try {
@@ -76,93 +54,28 @@ export const networkEndpoints = ({
           ? ['UNKNOWN_ERROR']
           : [{ type: 'Network', id: NETWORK_TAG_IDS.REGISTRY }],
     }),
-    getSwapSupportedNetworks: query<BraveWallet.NetworkInfo[], void>({
-      queryFn: async (arg, { endpoint }, extraOptions, baseQuery) => {
-        try {
-          const {
-            data: { swapService },
-            cache,
-          } = baseQuery(undefined)
-
-          const networksRegistry = await cache.getNetworksRegistry()
-
-          const chainIdsWithSupportFlags = await mapLimit(
-            networksRegistry.ids,
-            10,
-            async (chainId: string) => {
-              const { result } = await swapService.isSwapSupported(
-                chainId.toString(),
-              )
-              return {
-                chainId,
-                supported: result,
-              }
-            },
-          )
-
-          const swapChainIds = chainIdsWithSupportFlags
-            .filter(({ supported }) => !!supported)
-            .map((net) => net.chainId.toString())
-
-          return {
-            data: getEntitiesListFromEntityState(
-              networksRegistry,
-              swapChainIds,
-            ),
-          }
-        } catch (error) {
-          return handleEndpointError(
-            endpoint,
-            'Unable to get Swap-Supported Networks',
-            error,
-          )
-        }
-      },
-      providesTags: [{ type: 'Network', id: NETWORK_TAG_IDS.SWAP_SUPPORTED }],
-    }),
     invalidateSelectedChain: mutation<boolean, void>({
       queryFn: () => {
         return { data: true }
       },
       invalidatesTags: [{ type: 'Network', id: NETWORK_TAG_IDS.SELECTED }],
     }),
-    getSelectedChain: query<BraveWallet.NetworkInfo | null, void>({
-      queryFn: async (_arg, { endpoint }, _extraOptions, baseQuery) => {
-        try {
-          const { data: api } = baseQuery(undefined)
-          const { network } = await api.braveWalletService //
-            .getNetworkForSelectedAccountOnActiveOrigin()
-          return {
-            data: network,
-          }
-        } catch (error) {
-          return handleEndpointError(
-            endpoint,
-            `Unable to fetch the currently selected chain`,
-            error,
-          )
-        }
-      },
-      providesTags: (res, err) =>
-        err
-          ? ['UNKNOWN_ERROR']
-          : [{ type: 'Network', id: NETWORK_TAG_IDS.SELECTED }],
-    }),
     getNetworkForAccountOnActiveOrigin: query<
       BraveWallet.NetworkInfo | null,
       {
+        activeOriginSpec: string
         accountId: BraveWallet.AccountId | undefined
       }
     >({
       queryFn: async (args, { endpoint }, _extraOptions, baseQuery) => {
-        const { accountId } = args
+        const { accountId, activeOriginSpec } = args
         if (!accountId) {
           return { data: null }
         }
         try {
           const { data: api } = baseQuery(undefined)
           const { network } = await api.braveWalletService //
-            .getNetworkForAccountOnActiveOrigin(accountId)
+            .getNetworkForAccountOnActiveOrigin(activeOriginSpec, accountId)
           return {
             data: network,
           }
@@ -183,6 +96,7 @@ export const networkEndpoints = ({
       /** success */
       true,
       {
+        activeOriginSpec: string
         accountId: BraveWallet.AccountId
         chainId: string
       }
@@ -192,6 +106,7 @@ export const networkEndpoints = ({
           const { data: api } = baseQuery(undefined)
 
           api.braveWalletService.setNetworkForAccountOnActiveOrigin(
+            arg.activeOriginSpec,
             arg.accountId,
             arg.chainId,
           )
@@ -379,10 +294,14 @@ export const networkEndpoints = ({
         needsAccountForNetwork?: boolean
         selectedAccountId?: BraveWallet.AccountId
       },
-      Pick<BraveWallet.NetworkInfo, 'chainId' | 'coin'>
+      {
+        chainId: string
+        coin: BraveWallet.CoinType
+        activeOriginSpec: string
+      }
     >({
       queryFn: async (
-        { chainId, coin },
+        { chainId, coin, activeOriginSpec },
         { endpoint },
         extraOptions,
         baseQuery,
@@ -408,7 +327,10 @@ export const networkEndpoints = ({
           const {
             success, //
           } = await braveWalletService //
-            .setNetworkForSelectedAccountOnActiveOrigin(chainId)
+            .setNetworkForSelectedAccountOnActiveOrigin(
+              activeOriginSpec,
+              chainId,
+            )
           if (!success) {
             throw new Error(
               'braveWalletService.'

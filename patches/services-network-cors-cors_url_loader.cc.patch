@@ -1,12 +1,12 @@
 diff --git a/services/network/cors/cors_url_loader.cc b/services/network/cors/cors_url_loader.cc
-index da595fe0730d1717dec8ce46ef2aa85d2a3e4e5d..bae9cb5a461ba2136321cdb4d9894d33ba71fe40 100644
+index 08a0c92777ed8ec84160190f98f3a1a930309d08..b0407c252051746bca3c306860bc76a667ef1564 100644
 --- a/services/network/cors/cors_url_loader.cc
 +++ b/services/network/cors/cors_url_loader.cc
-@@ -962,6 +962,7 @@ void CorsURLLoader::StartRequest() {
-         cors::ShouldAllowUnsafeHeaders(
-             *origin_access_list_, request_.request_initiator, request_.url);
+@@ -1228,6 +1228,7 @@ bool CorsURLLoader::ShouldIncludeOriginHeader() const {
  
-+    BRAVE_CORS_URL_LOADER_START_REQUEST
-     if (!has_custom_origin_header_with_bypass) {
-       if (tainted_) {
-         request_.headers.SetHeader(net::HttpRequestHeaders::kOrigin,
+ void CorsURLLoader::MaybeSetOriginHeader(
+     network::HttpRequestHeadersUpdateParams* headers_update_params) {
++  tainted_ |= ShouldTaintOnionOrigin(request_);
+   if (!ShouldIncludeOriginHeader()) {
+     return;
+   }

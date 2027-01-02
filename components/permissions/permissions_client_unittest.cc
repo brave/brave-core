@@ -5,7 +5,6 @@
 
 #include "components/permissions/permissions_client.h"
 
-#include "base/compiler_specific.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -16,7 +15,7 @@ namespace permissions {
 using PermissionsClientUnitTest = testing::Test;
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-TEST_F(PermissionsClientUnitTest, BraveCanBypassEmbeddingOriginCheck) {
+TEST_F(PermissionsClientUnitTest, CanBypassEmbeddingOriginCheck) {
   auto* client = PermissionsClient::Get();
   ASSERT_TRUE(client);
 
@@ -40,22 +39,25 @@ TEST_F(PermissionsClientUnitTest, BraveCanBypassEmbeddingOriginCheck) {
             "test.com__"
             "addr1q8gg2r3vf9zggn48g7m8vx62rwf6warcs4k7ej8mdzmqmesj30jz7psduyk6n"
             "4n2qrud2xlv9fgj53n6ds3t8cs4fvzs05yzmz:123"),
-       ContentSettingsType::BRAVE_CARDANO}};
+       ContentSettingsType::BRAVE_CARDANO},
+      {GURL("https://test.com__354_14_0_0"),
+       GURL("https://test.com__354_14_0_0:123"),
+       ContentSettingsType::BRAVE_POLKADOT}};
 
   size_t i = 0;
   for (const auto& test_case : cases) {
     GURL embedding_origin("https://test.com");
-    EXPECT_TRUE(client->BraveCanBypassEmbeddingOriginCheck(
+    EXPECT_TRUE(client->CanBypassEmbeddingOriginCheck(
         test_case.type, test_case.requesting_origin, embedding_origin))
         << "case: " << i;
 
     GURL embedding_origin_with_port("https://test.com:123");
-    EXPECT_TRUE(client->BraveCanBypassEmbeddingOriginCheck(
+    EXPECT_TRUE(client->CanBypassEmbeddingOriginCheck(
         test_case.type, test_case.requesting_origin_with_port,
         embedding_origin_with_port))
         << "case: " << i;
 
-    EXPECT_FALSE(client->BraveCanBypassEmbeddingOriginCheck(
+    EXPECT_FALSE(client->CanBypassEmbeddingOriginCheck(
         ContentSettingsType::GEOLOCATION, test_case.requesting_origin,
         embedding_origin))
         << "case: " << i;

@@ -267,9 +267,6 @@
   <message name="IDS_WEBSITE_SETTINGS_USAGE_CATEGORY" desc="The headline above the usage stats (how much storage the site is using) on the website details page.">
     Usage
   </message>
-  <message name="IDS_WEBSITE_SETTINGS_RELATED_SITES" desc="The headline above the related sites (Related Website Sets) on the website details page.">
-    Related sites
-  </message>
   <message name="IDS_WEBSITE_SETTINGS_PERMISSIONS_CATEGORY" desc="The headline above all the permissions on the website details page.">
     Permissions
   </message>
@@ -694,36 +691,11 @@
   <message name="IDS_WEBSITE_SETTINGS_THIRD_PARTY_COOKIES_PAGE_ADD_ALLOW_EXCEPTION_DESCRIPTION" desc="The description of a dialog box. Dialog to add a third-party cookie exception to allow a site">
     Allow a site to use third-party cookies
   </message>
-  <message name="IDS_WEBSITE_SETTINGS_THIRD_PARTY_COOKIES_PAGE_BLOCK_RADIO_SUB_LABEL_RWS_DISABLED" desc="This string appears as a sub label beneath the 'Block third-party cookies' label. It summarizes the result of choosing this option. A site you visit may rely on cookies for certain functionality, such as remembering your language preferences or maintaining a shopping cart. If the user chooses this option, some sites they visit may not work as designed.">
-    Features on some sites may not work
-  </message>
   <message name="IDS_WEBSITE_SETTINGS_CATEGORY_COOKIE_BLOCK_THIRD_PARTY_SUBTITLE" desc="Text used as subtitle for the block third-party cookies subpage option in settings">
     Block third-party cookies:
   </message>
   <message name="IDS_WEBSITE_SETTINGS_CATEGORY_COOKIE_ALLOW_THIRD_PARTY_SUBTITLE" desc="" translateable="false">
     Allow third-party cookies:
-  </message>
-  <message name="IDS_WEBSITE_SETTINGS_CATEGORY_COOKIE_RWS_TOGGLE_TITLE" desc="Related Website Sets toggle title in the cookie site settings subpage.">
-    Allow related sites to see your activity in the group
-  </message>
-  <message name="IDS_WEBSITE_SETTINGS_CATEGORY_COOKIE_RWS_TOGGLE_DESCRIPTION" desc="Related Website Sets toggle description in the cookie site settings subpage.">
-     A company can define a group of sites that can use cookies to share your activity in the group. This is off in Private.
-  </message>
-  <message name="IDS_ALLSITES_RWS_SUMMARY" desc="Related Website Sets cookie info, shown as site summary in the all sites settings page.">
-    {COUNT, plural,
-      =1 {<ph name="RWS_MEMBERS_COUNT">%1$s<ex>1</ex></ph> site in <ph name="RWS_OWNER">%2$s<ex>gannette.com</ex></ph>'s group of sites that can see your activity in the group}
-      other {<ph name="RWS_MEMBERS_COUNT">%1$s<ex>1</ex></ph> sites in <ph name="RWS_OWNER">%2$s<ex>gannette.com</ex></ph>'s group of sites that can see your activity in the group}}
-  </message>
-  <message name="IDS_ALLSITES_RWS_LIST_SUMMARY" desc="Related Website Sets cookie info, shown as site summary in the all sites list settings page.">
-    {COUNT, plural,
-      =1 {Cookies allowed for <ph name="RWS_MEMBERS_COUNT">%1$s<ex>1</ex></ph> <ph name="RWS_OWNER">%2$s<ex>gannette.com</ex></ph> site}
-      other {Cookies allowed for <ph name="RWS_MEMBERS_COUNT">%1$s<ex>9</ex></ph> <ph name="RWS_OWNER">%2$s<ex>gannette.com</ex></ph> sites}}
-  </message>
-  <message name="IDS_COOKIE_INFO_RWS_TITLE" desc="Related Website Sets title in the cookies info page.">
-      Related sites
-   </message>
-  <message name="IDS_COOKIE_INFO_RWS_SUMMARY" desc="Related Website Sets summary in the cookies info page.">
-    This site is in a group that can see your activity. The group is defined by <ph name="RWS_OWNER">%1$s<ex>google.com</ex></ph>
   </message>
 
   <!-- Desktop Site -->
@@ -1121,10 +1093,10 @@
   </message>
 
   <message name="IDS_WEBSITE_SETTINGS_REVOKE_ALL_PERMISSIONS_FOR_DEVICE" desc="Content description for revoking all of the website permissions for a device.">
-    Revoke all permissions for device
+    Revoke all permissions for device <ph name="DEVICE_NAME">%1$s<ex>DualShock 4</ex></ph>
   </message>
-  <message name="IDS_WEBSITE_SETTINGS_REVOKE_DEVICE_PERMISSION" desc="Content description for revoking a website's permission to access a device.">
-    Revoke device permission
+  <message name="IDS_WEBSITE_SETTINGS_REVOKE_DEVICE_PERMISSION" desc="Content description for revoking a website's permission to access a device. NAME can be a website name or a device name.">
+    Revoke device permission for <ph name="NAME">%1$s<ex>example.com</ex></ph>
   </message>
   <message name="IDS_WEBSITE_SETTINGS_USB" desc="Title for USB settings, which control which of the user's USB devices can be accessed from websites.">
     USB
@@ -1219,6 +1191,29 @@
     Don't allow sites to connect to serial ports
   </message>
 
+  <!-- HID Devices -->
+  <message name="IDS_WEBSITE_SETTINGS_CATEGORY_HID_DEVICES_ASK" desc="Summary text explaining that the HID devices permission is set to ask the user for permission to access individual devices. To be shown in the list of permission categories.">
+    Ask before allowing sites to connect to a device (recommended)
+  </message>
+  <message name="IDS_WEBSITE_SETTINGS_CATEGORY_HID_DEVICES_BLOCKED" desc="Summary text explaining that the HID devices permission is set to block all requests for access to devices. To be shown in the list of permission categories.">
+    Block sites from connecting to devices
+  </message>
+  <message name="IDS_WEBSITE_SETTINGS_CATEGORY_HID_DEVICES_A11Y" desc="The screen reader announcement describing a toggle with two states, controlling sites can request permission to use HID devices. It is important to keep this string as two full sentences terminated by a period.">
+    When on, sites can ask to use HID devices. When off, sites can’t use HID devices.
+  </message>
+  <message name="IDS_WEBSITE_SETTINGS_HID_DEVICES" desc="Title for HID device settings, which control which of the user's HID devices can be accessed from websites.">
+    HID devices
+  </message>
+  <message name="IDS_WEBSITE_SETTINGS_HID_DEVICES_PAGE_DESCRIPTION" desc="Description of the HID devices content settings">
+    Sites usually connect to HID devices for features that use uncommon keyboards, game controllers, and other devices
+  </message>
+  <message name="IDS_WEBSITE_SETTINGS_HID_DEVICES_ASK" desc="Primary text corresponding to the ask button in the HID device permission radio button group.">
+    Sites can ask to connect to HID devices
+  </message>
+  <message name="IDS_WEBSITE_SETTINGS_HID_DEVICES_BLOCK" desc="Primary text corresponding to the block button in the HID device permission radio button group.">
+    Don't allow sites to connect to HID devices
+  </message>
+
   <!-- Local Network Access -->
   <message name="IDS_WEBSITE_SETTINGS_LOCAL_NETWORK_PAGE_DESCRIPTION" desc="Description of the local network content setting.">
     Sites can use this feature to access other devices on your local network
@@ -1280,7 +1275,7 @@
 
     <!-- Automatic Picture-in-Picture -->
   <message name="IDS_WEBSITE_SETTINGS_AUTOMATIC_PICTURE_IN_PICTURE_PAGE_DESCRIPTION" desc="Description of the automatic picture-in-picture content setting.">
-    Sites use this feature to enter picture-in-picture automatically. This lets you continue watching a video, while freeing up your screen for other tasks.
+    Sites can enter picture-in-picture automatically. This lets you continue watching a video, while freeing up your screen for other tasks.
   </message>
   <message name="IDS_WEBSITE_SETTINGS_CATEGORY_AUTOMATIC_PICTURE_IN_PICTURE_ALLOWED" desc="Summary text explaining that sites are alllowed to enter picture-in-picture automatically.">
    Sites can enter picture-in-picture automatically

@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/webauthn/android/BUILD.gn b/chrome/browser/webauthn/android/BUILD.gn
+index af8f0ecb25a99a4b0158cbce8edff582eca47c85..dde1f59f7b0206ffb60a04822a18f724c1f3ddbd 100644
+--- a/chrome/browser/webauthn/android/BUILD.gn
++++ b/chrome/browser/webauthn/android/BUILD.gn
+@@ -18,6 +18,7 @@ android_library("java") {
+     ":java_resources",
+     "$google_play_services_package:google_play_services_tasks_java",
+     "//base:base_java",
++    "//brave/browser/autofill/android:java",
+     "//build/android:build_java",
+     "//chrome/android:chrome_app_java_resources",
+     "//chrome/browser/autofill/android:java",

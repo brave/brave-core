@@ -23,6 +23,7 @@
 #include "brave/components/skus/common/features.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/enterprise/browser_management/management_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_window.h"
 #include "chrome/browser/ui/tabs/recent_tabs_sub_menu_model.h"
@@ -30,8 +31,13 @@
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/policy/core/common/management/scoped_management_service_override_for_testing.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/test_utils.h"
+
+#if BUILDFLAG(ENABLE_AI_CHAT)
+#include "brave/components/ai_chat/core/common/features.h"
+#endif
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
 #include "brave/browser/brave_vpn/brave_vpn_service_factory.h"
@@ -46,16 +52,22 @@
 class BraveAppMenuModelBrowserTest : public InProcessBrowserTest {
  public:
   BraveAppMenuModelBrowserTest() {
+    std::vector<base::test::FeatureRef> enabled_features;
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-    scoped_feature_list_.InitWithFeatures(
-        {skus::features::kSkusFeature, brave_vpn::features::kBraveVPN}, {});
+    enabled_features.push_back(skus::features::kSkusFeature);
+    enabled_features.push_back(brave_vpn::features::kBraveVPN);
 #endif
+#if BUILDFLAG(ENABLE_AI_CHAT)
+    enabled_features.push_back(ai_chat::features::kAIChat);
+#endif
+    scoped_feature_list_.InitWithFeatures(enabled_features, {});
   }
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-  void SetPurchasedUserForBraveVPN(Browser* browser, bool purchased) {
+  void SetPurchasedUserForBraveVPN(BrowserWindowInterface* browser,
+                                   bool purchased) {
     auto* service =
-        brave_vpn::BraveVpnServiceFactory::GetForProfile(browser->profile());
+        brave_vpn::BraveVpnServiceFactory::GetForProfile(browser->GetProfile());
     ASSERT_TRUE(!!service);
     auto target_state = purchased
                             ? brave_vpn::mojom::PurchasedState::PURCHASED
@@ -65,19 +77,21 @@ class BraveAppMenuModelBrowserTest : public InProcessBrowserTest {
     // Call explicitely to update vpn commands status because mojo works in
     // async way.
     static_cast<chrome::BraveBrowserCommandController*>(
-        browser->command_controller())
+        chrome::BrowserCommandController::From(browser))
         ->OnPurchasedStateChanged(target_state, std::nullopt);
   }
-
-  base::test::ScopedFeatureList scoped_feature_list_;
 #endif
 
-  void RunCommandFromAppMenuModel(Browser* browser, int command_id) {
+  void RunCommandFromAppMenuModel(BrowserWindowInterface* browser,
+                                  int command_id) {
     auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
     BraveAppMenuModel model(browser_view->toolbar(), browser);
     model.Init();
     model.ExecuteCommand(command_id, /*event_flags=*/0);
   }
+
+ private:
+  base::test::ScopedFeatureList scoped_feature_list_;
 };
 
 void CheckCommandsAreDisabledInMenuModel(
@@ -89,7 +103,7 @@ void CheckCommandsAreDisabledInMenuModel(
 }
 
 void CheckCommandsAreDisabledInMenuModel(
-    Browser* browser,
+    BrowserWindowInterface* browser,
     const std::vector<int>& disabled_commands) {
   auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
   BraveAppMenuModel model(browser_view->toolbar(), browser);
@@ -103,15 +117,15 @@ void CheckCommandsAreInOrderInMenuModel(
   std::vector<size_t> commands_index;
   for (int id : commands_in_order) {
     std::optional<size_t> index = model->GetIndexOfCommandId(id);
-    EXPECT_TRUE(index.has_value());
-    commands_index.push_back(index.value());
+    ASSERT_TRUE(index.has_value()) << "Missing command id " << id;
+    commands_index.push_back(*index);
   }
   EXPECT_TRUE(
       std::is_sorted(std::begin(commands_index), std::end(commands_index)));
 }
 
 void CheckCommandsAreInOrderInMenuModel(
-    Browser* browser,
+    BrowserWindowInterface* browser,
     const std::vector<int>& commands_in_order) {
   auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
   BraveAppMenuModel model(browser_view->toolbar(), browser);
@@ -120,40 +134,46 @@ void CheckCommandsAreInOrderInMenuModel(
 }
 
 void CheckMoreToolsCommandsAreInOrderInMenuModel(
-    Browser* browser,
+    BrowserWindowInterface* browser,
     const std::vector<int>& more_tools_commands_in_order) {
   auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
   BraveAppMenuModel model(browser_view->toolbar(), browser);
   model.Init();
-  ui::SimpleMenuModel* more_tools_model =
-      static_cast<ui::SimpleMenuModel*>(model.GetSubmenuModelAt(
-          model.GetIndexOfCommandId(IDC_MORE_TOOLS_MENU).value()));
+  std::optional<size_t> more_tools_index =
+      model.GetIndexOfCommandId(BraveAppMenuModel::kMoreToolsMenuPlaceholder);
+  ASSERT_TRUE(more_tools_index.has_value());
+  ui::SimpleMenuModel* more_tools_model = static_cast<ui::SimpleMenuModel*>(
+      model.GetSubmenuModelAt(*more_tools_index));
   CheckCommandsAreInOrderInMenuModel(more_tools_model,
                                      more_tools_commands_in_order);
 }
 
 void CheckMoreToolsCommandsAreDisabledInMenuModel(
-    Browser* browser,
+    BrowserWindowInterface* browser,
     const std::vector<int>& more_tools_disabled_commands) {
   auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
   BraveAppMenuModel model(browser_view->toolbar(), browser);
   model.Init();
-  ui::SimpleMenuModel* more_tools_model =
-      static_cast<ui::SimpleMenuModel*>(model.GetSubmenuModelAt(
-          model.GetIndexOfCommandId(IDC_MORE_TOOLS_MENU).value()));
+  std::optional<size_t> more_tools_index =
+      model.GetIndexOfCommandId(BraveAppMenuModel::kMoreToolsMenuPlaceholder);
+  ASSERT_TRUE(more_tools_index.has_value());
+  ui::SimpleMenuModel* more_tools_model = static_cast<ui::SimpleMenuModel*>(
+      model.GetSubmenuModelAt(*more_tools_index));
   CheckCommandsAreDisabledInMenuModel(more_tools_model,
                                       more_tools_disabled_commands);
 }
 
 void CheckHelpCommandsAreInOrderInMenuModel(
-    Browser* browser,
+    BrowserWindowInterface* browser,
     const std::vector<int>& help_commands_in_order) {
   auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
   BraveAppMenuModel model(browser_view->toolbar(), browser);
   model.Init();
+  std::optional<size_t> help_index =
+      model.GetIndexOfCommandId(BraveAppMenuModel::kHelpMenuPlaceholder);
+  ASSERT_TRUE(help_index.has_value());
   ui::SimpleMenuModel* help_model =
-      static_cast<ui::SimpleMenuModel*>(model.GetSubmenuModelAt(
-          model.GetIndexOfCommandId(IDC_HELP_MENU).value()));
+      static_cast<ui::SimpleMenuModel*>(model.GetSubmenuModelAt(*help_index));
   CheckCommandsAreInOrderInMenuModel(help_model, help_commands_in_order);
 }
 
@@ -186,26 +206,26 @@ IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, MenuOrderTest) {
 #if defined(TOOLKIT_VIEWS)
       IDC_SIDEBAR_SHOW_OPTION_MENU,
 #endif
-      IDC_RECENT_TABS_MENU,
-      IDC_BOOKMARKS_MENU,
+      BraveAppMenuModel::kRecentTabsMenuPlaceholder,
+      BraveAppMenuModel::kBookmarksMenuPlaceholder,
       IDC_SHOW_DOWNLOADS,
-      IDC_EXTENSIONS_SUBMENU,
+      BraveAppMenuModel::kExtensionsSubmenuPlaceholder,
       IDC_CLEAR_BROWSING_DATA,
-      IDC_ZOOM_MENU,
+      BraveAppMenuModel::kZoomMenuPlaceholder,
       IDC_PRINT,
-      IDC_FIND_AND_EDIT_MENU,
-      IDC_SAVE_AND_SHARE_MENU,
-      IDC_MORE_TOOLS_MENU,
-      IDC_HELP_MENU,
+      BraveAppMenuModel::kFindAndEditMenuPlaceholder,
+      BraveAppMenuModel::kSaveAndShareMenuPlaceholder,
+      BraveAppMenuModel::kMoreToolsMenuPlaceholder,
+      BraveAppMenuModel::kHelpMenuPlaceholder,
       IDC_OPTIONS,
   };
 
   std::vector<int> commands_disabled_for_normal_profile = {
       IDC_NEW_TOR_CONNECTION_FOR_SITE,
-      IDC_SAVED_TAB_GROUPS_MENU,
+      BraveAppMenuModel::kSavedTabGroupsMenuPlaceholder,
   };
-  CheckCommandsAreInOrderInMenuModel(browser(),
-                                     commands_in_order_for_normal_profile);
+  ASSERT_NO_FATAL_FAILURE(CheckCommandsAreInOrderInMenuModel(
+      browser(), commands_in_order_for_normal_profile));
   CheckCommandsAreDisabledInMenuModel(browser(),
                                       commands_disabled_for_normal_profile);
 
@@ -215,14 +235,16 @@ IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, MenuOrderTest) {
       IDC_HELP_PAGE_VIA_MENU,
       IDC_SHOW_BRAVE_WEBCOMPAT_REPORTER,
   };
-  CheckHelpCommandsAreInOrderInMenuModel(browser(), help_commands_in_order);
+  ASSERT_NO_FATAL_FAILURE(CheckHelpCommandsAreInOrderInMenuModel(
+      browser(), help_commands_in_order));
 
   std::vector<int> more_tools_in_order = {
       IDC_ADD_NEW_PROFILE, IDC_OPEN_GUEST_PROFILE, IDC_SHOW_BRAVE_SYNC,
       IDC_SHOW_APPS_PAGE,  IDC_DEV_TOOLS,          IDC_TASK_MANAGER_APP_MENU,
   };
 
-  CheckMoreToolsCommandsAreInOrderInMenuModel(browser(), more_tools_in_order);
+  ASSERT_NO_FATAL_FAILURE(CheckMoreToolsCommandsAreInOrderInMenuModel(
+      browser(), more_tools_in_order));
 
   auto* private_browser = CreateIncognitoBrowser();
   std::vector<int> commands_in_order_for_private_profile = {
@@ -238,59 +260,59 @@ IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, MenuOrderTest) {
 #if defined(TOOLKIT_VIEWS)
       IDC_SIDEBAR_SHOW_OPTION_MENU,
 #endif
-      IDC_BOOKMARKS_MENU,
+      BraveAppMenuModel::kBookmarksMenuPlaceholder,
       IDC_SHOW_DOWNLOADS,
-      IDC_EXTENSIONS_SUBMENU,
-      IDC_ZOOM_MENU,
+      BraveAppMenuModel::kExtensionsSubmenuPlaceholder,
+      BraveAppMenuModel::kZoomMenuPlaceholder,
       IDC_PRINT,
-      IDC_FIND_AND_EDIT_MENU,
-      IDC_SAVE_AND_SHARE_MENU,
-      IDC_MORE_TOOLS_MENU,
-      IDC_HELP_MENU,
+      BraveAppMenuModel::kFindAndEditMenuPlaceholder,
+      BraveAppMenuModel::kSaveAndShareMenuPlaceholder,
+      BraveAppMenuModel::kMoreToolsMenuPlaceholder,
+      BraveAppMenuModel::kHelpMenuPlaceholder,
       IDC_OPTIONS,
   };
 
   std::vector<int> commands_disabled_for_private_profile = {
       IDC_NEW_TOR_CONNECTION_FOR_SITE,
-      IDC_RECENT_TABS_MENU,
+      BraveAppMenuModel::kRecentTabsMenuPlaceholder,
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
       IDC_SHOW_BRAVE_VPN_PANEL,
 #endif
   };
 
-  CheckCommandsAreInOrderInMenuModel(private_browser,
-                                     commands_in_order_for_private_profile);
+  ASSERT_NO_FATAL_FAILURE(CheckCommandsAreInOrderInMenuModel(
+      private_browser, commands_in_order_for_private_profile));
   CheckCommandsAreDisabledInMenuModel(private_browser,
                                       commands_disabled_for_private_profile);
-  CheckHelpCommandsAreInOrderInMenuModel(private_browser,
-                                         help_commands_in_order);
+  ASSERT_NO_FATAL_FAILURE(CheckHelpCommandsAreInOrderInMenuModel(
+      private_browser, help_commands_in_order));
 
   // SHOW_APPS_PAGE isn't available in incognito
   std::erase(more_tools_in_order, IDC_SHOW_APPS_PAGE);
-  CheckMoreToolsCommandsAreInOrderInMenuModel(private_browser,
-                                              more_tools_in_order);
+  ASSERT_NO_FATAL_FAILURE(CheckMoreToolsCommandsAreInOrderInMenuModel(
+      private_browser, more_tools_in_order));
 
   ui_test_utils::BrowserCreatedObserver browser_creation_observer;
   profiles::SwitchToGuestProfile(base::DoNothing());
 
-  Browser* guest_browser = browser_creation_observer.Wait();
+  BrowserWindowInterface* guest_browser = browser_creation_observer.Wait();
   DCHECK(guest_browser);
-  EXPECT_TRUE(guest_browser->profile()->IsGuestSession());
+  EXPECT_TRUE(guest_browser->GetProfile()->IsGuestSession());
   std::vector<int> commands_in_order_for_guest_profile = {
       IDC_NEW_TAB,
       IDC_NEW_WINDOW,
       IDC_SHOW_DOWNLOADS,
-      IDC_ZOOM_MENU,
+      BraveAppMenuModel::kZoomMenuPlaceholder,
       IDC_PRINT,
-      IDC_FIND_AND_EDIT_MENU,
-      IDC_SAVE_AND_SHARE_MENU,
-      IDC_MORE_TOOLS_MENU,
-      IDC_HELP_MENU,
+      BraveAppMenuModel::kFindAndEditMenuPlaceholder,
+      BraveAppMenuModel::kSaveAndShareMenuPlaceholder,
+      BraveAppMenuModel::kMoreToolsMenuPlaceholder,
+      BraveAppMenuModel::kHelpMenuPlaceholder,
       IDC_OPTIONS,
   };
 
-  CheckCommandsAreInOrderInMenuModel(guest_browser,
-                                     commands_in_order_for_guest_profile);
+  ASSERT_NO_FATAL_FAILURE(CheckCommandsAreInOrderInMenuModel(
+      guest_browser, commands_in_order_for_guest_profile));
   std::vector<int> commands_disabled_for_guest_profile = {
       IDC_NEW_INCOGNITO_WINDOW,
 #if BUILDFLAG(ENABLE_TOR)
@@ -303,35 +325,36 @@ IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, MenuOrderTest) {
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
       IDC_SHOW_BRAVE_VPN_PANEL,
 #endif
-      IDC_RECENT_TABS_MENU,
-      IDC_BOOKMARKS_MENU,
+      BraveAppMenuModel::kRecentTabsMenuPlaceholder,
+      BraveAppMenuModel::kBookmarksMenuPlaceholder,
   };
 
   CheckCommandsAreDisabledInMenuModel(guest_browser,
                                       commands_disabled_for_guest_profile);
-  CheckHelpCommandsAreInOrderInMenuModel(guest_browser, help_commands_in_order);
+  ASSERT_NO_FATAL_FAILURE(CheckHelpCommandsAreInOrderInMenuModel(
+      guest_browser, help_commands_in_order));
 
   std::vector<int> more_tools_in_order_for_guest_profile = {
       IDC_DEV_TOOLS,
       IDC_TASK_MANAGER_APP_MENU,
   };
-  CheckMoreToolsCommandsAreInOrderInMenuModel(
-      guest_browser, more_tools_in_order_for_guest_profile);
+  ASSERT_NO_FATAL_FAILURE(CheckMoreToolsCommandsAreInOrderInMenuModel(
+      guest_browser, more_tools_in_order_for_guest_profile));
 
   std::vector<int> more_tools_disabled_for_guest_profile = {
       IDC_ADD_NEW_PROFILE,
       IDC_OPEN_GUEST_PROFILE,
       IDC_SHOW_BRAVE_SYNC,
   };
-  CheckMoreToolsCommandsAreDisabledInMenuModel(
-      guest_browser, more_tools_disabled_for_guest_profile);
+  ASSERT_NO_FATAL_FAILURE(CheckMoreToolsCommandsAreDisabledInMenuModel(
+      guest_browser, more_tools_disabled_for_guest_profile));
 
 #if BUILDFLAG(ENABLE_TOR)
   ui_test_utils::BrowserCreatedObserver tor_browser_creation_observer;
   brave::NewOffTheRecordWindowTor(browser());
-  Browser* tor_browser = tor_browser_creation_observer.Wait();
+  BrowserWindowInterface* tor_browser = tor_browser_creation_observer.Wait();
   DCHECK(tor_browser);
-  EXPECT_TRUE(tor_browser->profile()->IsTor());
+  EXPECT_TRUE(tor_browser->GetProfile()->IsTor());
   std::vector<int> commands_in_order_for_tor_profile = {
       IDC_NEW_TAB,
       IDC_NEW_TOR_CONNECTION_FOR_SITE,
@@ -341,30 +364,32 @@ IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, MenuOrderTest) {
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
       IDC_SHOW_BRAVE_WALLET,
 #endif
-      IDC_BOOKMARKS_MENU,
+      BraveAppMenuModel::kBookmarksMenuPlaceholder,
       IDC_SHOW_DOWNLOADS,
-      IDC_EXTENSIONS_SUBMENU,
-      IDC_ZOOM_MENU,
+      BraveAppMenuModel::kExtensionsSubmenuPlaceholder,
+      BraveAppMenuModel::kZoomMenuPlaceholder,
       IDC_PRINT,
-      IDC_FIND_AND_EDIT_MENU,
-      IDC_SAVE_AND_SHARE_MENU,
-      IDC_MORE_TOOLS_MENU,
-      IDC_HELP_MENU,
+      BraveAppMenuModel::kFindAndEditMenuPlaceholder,
+      BraveAppMenuModel::kSaveAndShareMenuPlaceholder,
+      BraveAppMenuModel::kMoreToolsMenuPlaceholder,
+      BraveAppMenuModel::kHelpMenuPlaceholder,
       IDC_OPTIONS,
   };
   std::vector<int> commands_disabled_for_tor_profile = {
-      IDC_RECENT_TABS_MENU,
+      BraveAppMenuModel::kRecentTabsMenuPlaceholder,
       IDC_TOGGLE_AI_CHAT,
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
       IDC_SHOW_BRAVE_VPN_PANEL,
 #endif
   };
-  CheckCommandsAreInOrderInMenuModel(tor_browser,
-                                     commands_in_order_for_tor_profile);
+  ASSERT_NO_FATAL_FAILURE(CheckCommandsAreInOrderInMenuModel(
+      tor_browser, commands_in_order_for_tor_profile));
   CheckCommandsAreDisabledInMenuModel(tor_browser,
                                       commands_disabled_for_tor_profile);
-  CheckHelpCommandsAreInOrderInMenuModel(tor_browser, help_commands_in_order);
-  CheckMoreToolsCommandsAreInOrderInMenuModel(tor_browser, more_tools_in_order);
+  ASSERT_NO_FATAL_FAILURE(CheckHelpCommandsAreInOrderInMenuModel(
+      tor_browser, help_commands_in_order));
+  ASSERT_NO_FATAL_FAILURE(CheckMoreToolsCommandsAreInOrderInMenuModel(
+      tor_browser, more_tools_in_order));
 
 #endif
 }
@@ -380,8 +405,8 @@ IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, BraveVPNMenuTest) {
   };
 
   SetPurchasedUserForBraveVPN(browser(), false);
-  CheckCommandsAreInOrderInMenuModel(browser(),
-                                     commands_enabled_for_non_purchased);
+  ASSERT_NO_FATAL_FAILURE(CheckCommandsAreInOrderInMenuModel(
+      browser(), commands_enabled_for_non_purchased));
   CheckCommandsAreDisabledInMenuModel(browser(),
                                       commands_disabled_for_non_purchased);
 
@@ -393,11 +418,35 @@ IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, BraveVPNMenuTest) {
   };
 
   SetPurchasedUserForBraveVPN(browser(), true);
-  CheckCommandsAreInOrderInMenuModel(browser(), commands_enabled_for_purchased);
+  ASSERT_NO_FATAL_FAILURE(CheckCommandsAreInOrderInMenuModel(
+      browser(), commands_enabled_for_purchased));
   CheckCommandsAreDisabledInMenuModel(browser(),
                                       commands_disabled_for_purchased);
 }
 #endif
+
+IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, ShareAndSaveSubmenuTest) {
+  auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  BraveAppMenuModel model(browser_view->toolbar(), browser());
+  model.Init();
+
+  std::optional<size_t> save_and_share_index = model.GetIndexOfCommandId(
+      BraveAppMenuModel::kSaveAndShareMenuPlaceholder);
+  ASSERT_TRUE(save_and_share_index.has_value());
+  ui::SimpleMenuModel* save_and_share_model = static_cast<ui::SimpleMenuModel*>(
+      model.GetSubmenuModelAt(*save_and_share_index));
+  ASSERT_TRUE(save_and_share_model);
+
+  // Check that the Screenshot menu item is present in the Save and Share
+  // submenu after "Save Page As..." menu item.
+  const auto screenshot_index =
+      save_and_share_model->GetIndexOfCommandId(IDC_SHARING_HUB_SCREENSHOT);
+  const auto save_page_as_index =
+      save_and_share_model->GetIndexOfCommandId(IDC_SAVE_PAGE);
+  ASSERT_TRUE(screenshot_index.has_value());
+  ASSERT_TRUE(save_page_as_index.has_value());
+  EXPECT_EQ(screenshot_index.value(), save_page_as_index.value() + 1);
+}
 
 void CheckMenuIcons(ui::MenuModel* menu,
                     int submenu_depth,
@@ -433,21 +482,40 @@ IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest, MenuItemsHaveIcons) {
   CheckMenuIcons(&model, 1);
 }
 
+// Upstream adds a Chrome Enterprise release notes link for managed browsers on
+// Linux; Brave removes it.
+IN_PROC_BROWSER_TEST_F(BraveAppMenuModelBrowserTest,
+                       NoEnterpriseReleaseNotesWhenManaged) {
+  policy::ScopedManagementServiceOverrideForTesting profile_management(
+      policy::ManagementServiceFactory::GetForProfile(browser()->GetProfile()),
+      policy::EnterpriseManagementAuthority::CLOUD_DOMAIN);
+
+  auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  BraveAppMenuModel model(browser_view->toolbar(), browser());
+  model.Init();
+
+  EXPECT_TRUE(model.GetIndexOfCommandId(IDC_SHOW_MANAGEMENT_PAGE).has_value());
+  EXPECT_FALSE(model.GetIndexOfCommandId(IDC_CHROME_ENTERPRISE_RELEASE_NOTES)
+                   .has_value());
+}
+
 #if BUILDFLAG(ENABLE_EMAIL_ALIASES)
+struct EmailAliasesMenuTestCase {
+  bool email_aliases_enabled;
+  bool brave_account_enabled;
+};
+
 class BraveAppMenuModelBrowserTestForEmailAliases
     : public InProcessBrowserTest,
-      public testing::WithParamInterface<bool> {
+      public testing::WithParamInterface<EmailAliasesMenuTestCase> {
  public:
   BraveAppMenuModelBrowserTestForEmailAliases() {
-    if (IsEmailAliasesEnabled()) {
-      scoped_feature_list_.InitWithFeatures(
-          {email_aliases::features::kEmailAliases,
-           brave_account::features::BraveAccountFeatureForTesting()},
-          {});
-    }
+    scoped_feature_list_.InitWithFeatureStates(
+        {{email_aliases::features::kEmailAliases,
+          GetParam().email_aliases_enabled},
+         {brave_account::features::BraveAccountFeatureForTesting(),
+          GetParam().brave_account_enabled}});
   }
-
-  bool IsEmailAliasesEnabled() const { return GetParam(); }
 
  private:
   base::test::ScopedFeatureList scoped_feature_list_;
@@ -459,18 +527,26 @@ IN_PROC_BROWSER_TEST_P(BraveAppMenuModelBrowserTestForEmailAliases,
   BraveAppMenuModel model(browser_view->toolbar(), browser());
   model.Init();
 
-  ui::SimpleMenuModel* autofill_menu_model =
-      static_cast<ui::SimpleMenuModel*>(model.GetSubmenuModelAt(
-          model.GetIndexOfCommandId(IDC_PASSWORDS_AND_AUTOFILL_MENU).value()));
+  std::optional<size_t> autofill_index = model.GetIndexOfCommandId(
+      BraveAppMenuModel::kPasswordsAndAutofillMenuPlaceholder);
+  ASSERT_TRUE(autofill_index.has_value());
+  ui::SimpleMenuModel* autofill_menu_model = static_cast<ui::SimpleMenuModel*>(
+      model.GetSubmenuModelAt(*autofill_index));
   ASSERT_TRUE(autofill_menu_model);
 
   bool present =
       autofill_menu_model->GetIndexOfCommandId(IDC_SHOW_EMAIL_ALIASES)
           .has_value();
-  EXPECT_EQ(IsEmailAliasesEnabled(), present);
+  EXPECT_EQ(GetParam().email_aliases_enabled, present);
 }
 
-INSTANTIATE_TEST_SUITE_P(All,
-                         BraveAppMenuModelBrowserTestForEmailAliases,
-                         testing::Bool());
+INSTANTIATE_TEST_SUITE_P(
+    All,
+    BraveAppMenuModelBrowserTestForEmailAliases,
+    testing::Values(EmailAliasesMenuTestCase{.email_aliases_enabled = false,
+                                             .brave_account_enabled = true},
+                    EmailAliasesMenuTestCase{.email_aliases_enabled = true,
+                                             .brave_account_enabled = true},
+                    EmailAliasesMenuTestCase{.email_aliases_enabled = false,
+                                             .brave_account_enabled = false}));
 #endif  // BUILDFLAG(ENABLE_EMAIL_ALIASES)

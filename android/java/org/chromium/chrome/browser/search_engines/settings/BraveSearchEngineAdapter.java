@@ -15,7 +15,6 @@ import org.chromium.base.Log;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.search_engines.R;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.components.search_engines.TemplateUrl;
@@ -37,11 +36,30 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
         super(context, profile, siteSearchClickHandler);
     }
 
-    public static void setDSEPrefs(TemplateUrl templateUrl, Profile profile) {
+    public static void setDSEPrefs(String templateUrlShortName, Profile profile) {
         ChromeSharedPreferences.getInstance()
                 .writeString(
                         profile.isOffTheRecord() ? PRIVATE_DSE_SHORTNAME : STANDARD_DSE_SHORTNAME,
-                        templateUrl.getShortName());
+                        templateUrlShortName);
+    }
+
+    public static void setStandardDSEPrefs(String templateUrlShortName) {
+        ChromeSharedPreferences.getInstance()
+                .writeString(STANDARD_DSE_SHORTNAME, templateUrlShortName);
+    }
+
+    // The private DSE short name is a Java-only pref. Read/write it without materializing the OTR
+    // profile: creating one CHECK-fails when incognito is disabled by policy. See
+    // OffTheRecordProfileImpl::Init in chrome/browser/profiles/off_the_record_profile_impl.cc.
+    public static void setPrivateDSEPrefs(String templateUrlShortName) {
+        ChromeSharedPreferences.getInstance()
+                .writeString(PRIVATE_DSE_SHORTNAME, templateUrlShortName);
+    }
+
+    // Java-only counterpart of getDSEShortName() for private mode: reads the same
+    // SharedPreferences entry without needing an OTR profile. Returns null if unset.
+    public static String getPrivateDSEShortName() {
+        return ChromeSharedPreferences.getInstance().readString(PRIVATE_DSE_SHORTNAME, null);
     }
 
     public static void updateActiveDSE(Profile profile, TemplateUrlService templateUrlServiceArg) {
@@ -59,7 +77,7 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
         if (templateUrlService != null) {
             templateUrlService.setSearchEngine(keyword);
         } else {
-            setDSEPrefs(templateUrl, profile);
+            setDSEPrefs(templateUrl.getShortName(), profile);
         }
     }
 
@@ -84,7 +102,7 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
             // overwrite.
             if (BraveSearchEnginePrefHelper.getInstance().getFetchSEFromNative()) {
                 // Set it for normal tab only
-                setDSEPrefs(dseTemplateUrl, ProfileManager.getLastUsedRegularProfile());
+                setStandardDSEPrefs(dseTemplateUrl.getShortName());
                 BraveSearchEnginePrefHelper.getInstance().setFetchSEFromNative(false);
             }
         }
@@ -151,22 +169,17 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
 
     @Override
     public void onClick(View view) {
+        // Read the engine before super, which rebuilds the list and shifts positions.
+        TemplateUrlSnapshot templateUrlSnapshot =
+                view.getTag() == null ? null : getItem((int) view.getTag());
+
         super.onClick(view);
 
-        if (view.getTag() == null) {
+        if (templateUrlSnapshot == null) {
             return;
         }
 
-        int position = (int) view.getTag();
-
-        if (getItemViewType(position) == ViewType.SITE_SEARCH_SETTINGS) {
-            // Super class already processed it, see
-            // SearchEngineAdapter.onClick.
-            return;
-        }
-
-        TemplateUrl templateUrl = (TemplateUrl) getItem(position);
-        setDSEPrefs(templateUrl, mProfile);
+        setDSEPrefs(templateUrlSnapshot.getShortName(), mProfile);
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.DEFAULT_SEARCH_ENGINE_CHANGED, true);
     }

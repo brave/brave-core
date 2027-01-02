@@ -35,6 +35,15 @@
           preferences.allowsContentJavaScript = false;
         }
 
+#if defined(__IPHONE_27_0) && __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_27_0
+        if (@available(iOS 27, *)) {
+          bool isGPCEnabled =
+              web::GetWebClient()->IsGlobalPrivacyControlEnabled(
+                  self.webStateImpl->GetBrowserState());
+          preferences.globalPrivacyControlEnabled = isGPCEnabled;
+        }
+#endif
+
         if (@available(iOS 18, *)) {
         } else {
 #pragma clang diagnostic push
@@ -57,6 +66,19 @@
           if (userAgent &&
               ![webView.customUserAgent isEqualToString:userAgent]) {
             webView.customUserAgent = userAgent;
+          }
+        }
+
+        if (@available(iOS 27, *)) {
+          if (policy == WKNavigationActionPolicyAllow &&
+              action.targetFrame.mainFrame && preferences) {
+            NSURLRequest* alternateRequest =
+                web::GetWebClient()->GetAlternateRequest(
+                    static_cast<web::WebState*>(self.webStateImpl),
+                    action.request);
+            if (alternateRequest) {
+              preferences.alternateRequest = alternateRequest;
+            }
           }
         }
 

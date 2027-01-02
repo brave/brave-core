@@ -1,8 +1,8 @@
 diff --git a/ui/views/view.h b/ui/views/view.h
-index 8c4da8f506b40fcf6d4d601eb3a87107697f40b3..3e03d87cebd32d6cd0ee63f2ac623960a4582e0d 100644
+index 91e5d6df0912bb6b440ee60097b05707496da1ce..e6ebadec1dd7a6a89594d30c78e19c38f600d247 100644
 --- a/ui/views/view.h
 +++ b/ui/views/view.h
-@@ -320,6 +320,7 @@ class VIEWS_EXPORT View : public ui::LayerDelegate,
+@@ -298,6 +298,7 @@ class VIEWS_EXPORT View : public ui::LayerDelegate,
      FRIEND_TEST_ALL_PREFIXES(WebViewUnitTest, CrashedOverlayView);
  
      OwnedByClientPassKey() = default;

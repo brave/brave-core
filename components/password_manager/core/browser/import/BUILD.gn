@@ -17,6 +17,7 @@ source_set("importer") {
     ":csv",
     "//base",
     "//components/password_manager/core/browser:password_form",
+    "//components/password_manager/core/browser/password_store:password_store_interface",
   ]
 
   deps = [
@@ -41,8 +42,6 @@ source_set("csv") {
   sources = [
     "csv_safari_password.cc",
     "csv_safari_password.h",
-    "csv_safari_password_iterator.cc",
-    "csv_safari_password_iterator.h",
     "csv_safari_password_sequence.cc",
     "csv_safari_password_sequence.h",
   ]

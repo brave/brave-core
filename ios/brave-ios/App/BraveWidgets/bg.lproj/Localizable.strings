@@ -1,26 +1,23 @@
-/* Title for Ask Brave shortcut. Brave is the company name and should not be translated */
-"widgets.askBrave" = "Попитайте Brave";
+/* Description for the Ask Brave widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.askBraveWidgetDescription" = "Задайте въпрос на Brave.";
 
-/* Title for bookmarks menu item */
-"widgets.BookmarksMenuItem" = "Отметки";
-
-/* The name of the feature */
-"widgets.braveLeo" = "Leo AI";
+/* Title for the Ask Brave widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.askBraveWidgetTitle" = "Попитайте Brave";
 
 /* The name of the feature */
 "widgets.braveNews" = "Brave новини";
 
-/* Title for downloads menu item */
-"widgets.DownloadsMenuItem" = "Изтегляния";
+/* Title for the Brave Search control. Brave is the company name and should not be translated */
+"widgets.braveSearch" = "Brave Търсене";
+
+/* Description for the Brave Search widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.braveSearchWidgetDescription" = "Търсете в интернет с Brave.";
+
+/* Title for the Brave Search widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.braveSearchWidgetTitle" = "Brave Търсене";
 
 /* Description for favorites widget on 'add widget' screen. */
 "widgets.favoritesWidgetDescription" = "Бърз достъп до любимите ти уебсайтове.";
-
-/* Title for favorites widget on 'add widget' screen. */
-"widgets.favoritesWidgetTitle" = "Любими";
-
-/* Title for history menu item */
-"widgets.HistoryMenuItem" = "История";
 
 /* Displayed on a news widget that has failed to load */
 "widgets.newsClusteringErrorLabel" = "Опитай пак по-късно";
@@ -34,14 +31,14 @@
 /* Title for Brave News widgets that display the top news */
 "widgets.newsClusteringWidgetTitle" = "Топ новини";
 
+/* Displayed on a news widget wont load due to admin policies */
+"widgets.newsUnavailableByPolicy" = "Brave Новини са дезактивирани";
+
+/* Displayed on a news widget wont load due to admin policies */
+"widgets.newsUnavailableByPolicyDescription" = "Изключено от правилата на твоята организация";
+
 /* This shows when you add a widget but have no favorites added in your app */
 "widgets.noFavoritesFound" = "Моля, отвори Brave, за да видиш любимите си тук";
-
-/* QR Code section title */
-"widgets.QRCode" = "QR код";
-
-/* Description for the search option on the 'shortcuts' widget. */
-"widgets.searchShortcutTitle" = "Търсене";
 
 /* Description for Brave Shields widget on 'add widget' screen. */
 "widgets.shieldStatsDescription" = "Обобщение на това как Brave ти спестява време и те защитава онлайн.";
@@ -58,15 +55,6 @@
 /* Button to the browser and enter URL or make a search query there. */
 "widgets.shortcutsEnterURLButton" = "Потърси или въведи URL адрес";
 
-/* Button to open new browser tab. */
-"widgets.shortcutsNewTabButton" = "Нов раздел";
-
-/* Button to open video playlist window. */
-"widgets.shortcutsPlaylistButton" = "Плейлист";
-
-/* Button to open new private browser tab. */
-"widgets.shortcutsPrivateTabButton" = "Поверителен раздел";
-
 /* Description for shortcuts widget on 'add widget' screen. */
 "widgets.shortcutsWidgetDescription" = "Бърз достъп до търсене в мрежата или отваряне на страници в Brave.";
 
@@ -78,7 +66,4 @@
 
 /* Title for Brave Shields single stat widget on 'add widget' screen. */
 "widgets.singleStatTitle" = "Статистика за поверителност";
-
-/* Description for the Brave Wallet option on the 'shortcuts' widget. */
-"widgets.walletShortcutTitle" = "Портфейл в Brave";
 

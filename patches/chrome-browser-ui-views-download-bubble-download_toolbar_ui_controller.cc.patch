@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
-index 522adcc2c4d0428ab17d3a1d93b6e1cc84a374ae..6e28bcf9f2afdc3c19f7ac3b2821f24b68cddd3e 100644
+index cbc88d3fcf1223347bc5452ee55c1e1af5d3dc99..4e54b9cf3e456c7f38b6eb9ad55b82d8bb9591f3 100644
 --- a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
 +++ b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
-@@ -727,6 +727,7 @@ void DownloadToolbarUIController::UpdateIcon() {
-   GetImageBadge(browser_view_)
-       ->UpdateImage(is_active, progress_download_count, progress_color,
-                     badge_background_color);
+@@ -429,6 +429,7 @@ void DownloadToolbarUIController::UpdateIcon() {
+   button->UpdateProgressRing(ring_status, progress_info_.progress_percentage);
+   button->UpdateBadge(is_active, progress_download_count, badge_text_color,
+                       badge_background_color);
 +  UpdateIcon_BraveImpl(browser_view_, *new_icon, state_, active_, action_item_);
+ }
  
-   // Do not show the progress ring when there is no in progress download.
-   if (state_ == IconState::kComplete || progress_info_.download_count == 0) {
+ void DownloadToolbarUIController::OpenPrimaryDialog() {

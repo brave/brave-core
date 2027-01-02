@@ -8,7 +8,7 @@ import BraveShields
 import Data
 import Preferences
 import Shared
-import Web
+@_spi(ChromiumWebViewAccess) import Web
 import os.log
 
 extension TabDataValues {
@@ -26,11 +26,11 @@ extension TabDataValues {
 /// legacy `TrackingProtectionStats` script handler and the
 /// `ProtectionStatsJavaScriptFeature` bridge.
 @MainActor
-class ProtectionStatsTabHelper {
+class ProtectionStatsTabHelper: TabObserver, @preconcurrency ProtectionStatsTabHelperBridge {
   /// A single resource reported by the page.
   struct BlockedResource {
     let resourceURL: String
-    let resourceType: AdblockEngine.ResourceType
+    let resourceType: AdblockResourceType
   }
 
   private enum BlockedType: Hashable {
@@ -39,9 +39,46 @@ class ProtectionStatsTabHelper {
   }
 
   private weak var tab: (any TabState)?
+  private let shieldStats: BraveGlobalShieldStats
 
-  init(tab: some TabState) {
+  init(tab: some TabState, shieldStats: BraveGlobalShieldStats) {
     self.tab = tab
+    self.shieldStats = shieldStats
+
+    tab.addObserver(self)
+  }
+
+  isolated deinit {
+    tab?.removeObserver(self)
+  }
+
+  // MARK: - TabObserver
+
+  func tabDidCreateWebView(_ tab: some TabState) {
+    if FeatureList.kUseProfileWebViewConfiguration.enabled {
+      BraveWebView.from(tab: tab)?.protectionStatsHelper = self
+    }
+  }
+
+  func tabWillBeDestroyed(_ tab: some TabState) {
+    tab.removeObserver(self)
+  }
+
+  // MARK: - ProtectionStatsTabHelperBridge
+
+  func handleBlockedResources(
+    _ resources: [ProtectionStatsResource],
+    securityOrigin: URL
+  ) {
+    let blockedResources = resources.compactMap { resource -> BlockedResource? in
+      guard let resourceType = AdblockResourceType(rawValue: resource.resourceType)
+      else {
+        return nil
+      }
+      return BlockedResource(resourceURL: resource.resourceURL, resourceType: resourceType)
+    }
+
+    handleBlockedResources(blockedResources, sourceURL: securityOrigin)
   }
 
   // MARK: -
@@ -50,7 +87,7 @@ class ProtectionStatsTabHelper {
   /// content blocker stats and the global Shields stats for any resource that
   /// is determined to be blocked.
   func handleBlockedResources(_ resources: [BlockedResource], sourceURL: URL) {
-    guard let tab, let currentTabURL = tab.visibleURL else {
+    guard let tab, let currentTabURL = tab.lastCommittedURL else {
       return
     }
 
@@ -72,7 +109,7 @@ class ProtectionStatsTabHelper {
           if let contentBlocker = tab.contentBlocker {
             contentBlocker.stats = contentBlocker.stats.adding(scriptCount: 1)
           }
-          BraveGlobalShieldStats.shared.scripts += 1
+          shieldStats.scripts += 1
           return
         }
 
@@ -111,7 +148,7 @@ class ProtectionStatsTabHelper {
         let subframeBaseDomains = (tab.currentPageData?.allSubframeURLs ?? [])
           .compactMap(\.baseDomain)
         guard let sourceURLBaseDomain = sourceURL.baseDomain,
-          tab.visibleURL?.baseDomain == sourceURLBaseDomain
+          tab.lastCommittedURL?.baseDomain == sourceURLBaseDomain
             || subframeBaseDomains.contains(sourceURLBaseDomain) == true
         else {
           return
@@ -143,15 +180,12 @@ class ProtectionStatsTabHelper {
           )
         )
 
-        // Increase global stats (here due to BlocklistName being in Client and
-        // BraveGlobalShieldStats being in BraveShared)
-        let stats = BraveGlobalShieldStats.shared
         switch blockedType {
         case .ad:
-          stats.adblock += 1
+          shieldStats.adblock += 1
           contentBlocker.stats = contentBlocker.stats.adding(adCount: 1)
         case .image:
-          stats.images += 1
+          shieldStats.images += 1
         }
       }
     }
@@ -161,7 +195,7 @@ class ProtectionStatsTabHelper {
     requestURL: URL,
     sourceURL: URL,
     enabledRuleTypes: Set<ContentBlockerManager.GenericBlocklistType>,
-    resourceType: AdblockEngine.ResourceType,
+    resourceType: AdblockResourceType,
     isAdBlockEnabled: Bool,
     isAdBlockModeAggressive: Bool
   ) async -> BlockedType? {

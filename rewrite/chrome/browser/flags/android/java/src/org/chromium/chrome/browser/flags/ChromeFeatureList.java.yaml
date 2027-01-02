@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Ship the AndroidTipsNotifications safe default disabled.
+
+      Matches the C++ default Brave sets for kAndroidTipsNotifications, so the
+      tips opt-in promo stays off before native flags are cached.
+    regex:
+      pattern: 'newMutableFlagWithSafeDefault(ANDROID_TIPS_NOTIFICATIONS, true)'
+      replace:
+        'newMutableFlagWithSafeDefault(ANDROID_TIPS_NOTIFICATIONS, false)'
+
+  - description: |-
+      Ship the MaliciousApkDownloadCheck cached flag disabled.
+
+      Matches the C++ default Brave sets for
+      safe_browsing::kMaliciousApkDownloadCheck, so the download UI doesn't
+      offer APK scanning before native flags are cached.
+    regex:
+      re_pattern: |-
+        (MALICIOUS_APK_DOWNLOAD_CHECK,\s*/\* defaultValue= \*/ )true
+      replace: '\1false'

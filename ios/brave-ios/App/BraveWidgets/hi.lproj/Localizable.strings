@@ -1,26 +1,23 @@
-/* Title for Ask Brave shortcut. Brave is the company name and should not be translated */
-"widgets.askBrave" = "Brave से पूछें";
+/* Description for the Ask Brave widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.askBraveWidgetDescription" = "Brave से कोई प्रश्न पूछें।";
 
-/* Title for bookmarks menu item */
-"widgets.BookmarksMenuItem" = "बुकमार्क";
-
-/* The name of the feature */
-"widgets.braveLeo" = "लियो AI";
+/* Title for the Ask Brave widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.askBraveWidgetTitle" = "Brave से पूछें";
 
 /* The name of the feature */
 "widgets.braveNews" = "Brave News";
 
-/* Title for downloads menu item */
-"widgets.DownloadsMenuItem" = "डाउनलोड";
+/* Title for the Brave Search control. Brave is the company name and should not be translated */
+"widgets.braveSearch" = "Brave सर्च";
+
+/* Description for the Brave Search widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.braveSearchWidgetDescription" = "Brave के साथ वेब पर सर्च करें।";
+
+/* Title for the Brave Search widget on 'add custom control' screen. Brave is the company name and should not be translated */
+"widgets.braveSearchWidgetTitle" = "Brave सर्च";
 
 /* Description for favorites widget on 'add widget' screen. */
 "widgets.favoritesWidgetDescription" = "अपनी पसंदीदा वेबसाइटें तुरंत ऐक्सेस करें।";
-
-/* Title for favorites widget on 'add widget' screen. */
-"widgets.favoritesWidgetTitle" = "पसंदीदा";
-
-/* Title for history menu item */
-"widgets.HistoryMenuItem" = "इतिहास";
 
 /* Displayed on a news widget that has failed to load */
 "widgets.newsClusteringErrorLabel" = "बाद में कोशिश करें";
@@ -34,14 +31,14 @@
 /* Title for Brave News widgets that display the top news */
 "widgets.newsClusteringWidgetTitle" = "बड़ी ख़बरें";
 
+/* Displayed on a news widget wont load due to admin policies */
+"widgets.newsUnavailableByPolicy" = "Brave News अक्षम है";
+
+/* Displayed on a news widget wont load due to admin policies */
+"widgets.newsUnavailableByPolicyDescription" = "आपके संगठन की पॉलिसी द्वारा बंद कर दिया गया";
+
 /* This shows when you add a widget but have no favorites added in your app */
 "widgets.noFavoritesFound" = "यहाँ अपने पसंदीदा देखने के लिए, कृपया Brave खोलें";
-
-/* QR Code section title */
-"widgets.QRCode" = "QR कोड";
-
-/* Description for the search option on the 'shortcuts' widget. */
-"widgets.searchShortcutTitle" = "खोज";
 
 /* Description for Brave Shields widget on 'add widget' screen. */
 "widgets.shieldStatsDescription" = "इस बात का सारांश कि Brave आपका समय कैसे बचाता है और आपको ऑनलाइन कैसे सुरक्षित रखता है।";
@@ -58,15 +55,6 @@
 /* Button to the browser and enter URL or make a search query there. */
 "widgets.shortcutsEnterURLButton" = "सर्च करें या URL टाइप करें";
 
-/* Button to open new browser tab. */
-"widgets.shortcutsNewTabButton" = "नया टैब";
-
-/* Button to open video playlist window. */
-"widgets.shortcutsPlaylistButton" = "प्लेलिस्ट";
-
-/* Button to open new private browser tab. */
-"widgets.shortcutsPrivateTabButton" = "प्राइवेट टैब";
-
 /* Description for shortcuts widget on 'add widget' screen. */
 "widgets.shortcutsWidgetDescription" = "वेब सर्च करने या Brave में वेब पेज खोलने के लिए तुरंत ऐक्सेस।";
 
@@ -78,7 +66,4 @@
 
 /* Title for Brave Shields single stat widget on 'add widget' screen. */
 "widgets.singleStatTitle" = "प्राइवेसी से जुड़े आँकड़े";
-
-/* Description for the Brave Wallet option on the 'shortcuts' widget. */
-"widgets.walletShortcutTitle" = "Brave वॉलेट";
 

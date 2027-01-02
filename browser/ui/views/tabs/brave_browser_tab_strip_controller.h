@@ -23,16 +23,12 @@ class TreeTabNodeId;
 class BraveBrowserTabStripController : public BrowserTabStripController {
  public:
   BraveBrowserTabStripController(TabStripModel* model,
-                                 BrowserView* browser_view,
-                                 std::unique_ptr<TabMenuModelFactory>
-                                     menu_model_factory_override = nullptr);
+                                 BrowserView* browser_view);
   BraveBrowserTabStripController(const BraveBrowserTabStripController&) =
       delete;
   BraveBrowserTabStripController& operator=(
       const BraveBrowserTabStripController&) = delete;
   ~BraveBrowserTabStripController() override;
-
-  Browser* browser() const { return browser_view_->browser(); }
 
   bool IsCommandEnabledForTab(TabStripModel::ContextMenuCommand command_id,
                               const Tab* tab);
@@ -60,6 +56,7 @@ class BraveBrowserTabStripController : public BrowserTabStripController {
   void OnTreeTabChanged(const TreeTabChange& change) override;
 
   // BrowserTabStripController overrides:
+  void SelectTab(int model_index, const ui::Event& event) override;
   void ExecuteContextMenuCommand(tabs::TabInterface* tab,
                                  TabStripModel::ContextMenuCommand command_id,
                                  int event_flags) override;
@@ -73,10 +70,33 @@ class BraveBrowserTabStripController : public BrowserTabStripController {
       const TabStripModelChange& change,
       const TabStripSelectionChange& selection) override;
 
+ protected:
+  // BrowserTabStripController overrides:
+  // Instantiate BraveTabMenuModel while base class instantiate
+  // TabMenuModel. This let upstream build target avoid dependency
+  // to brave target.
+  std::unique_ptr<TabMenuModel> CreateTabMenuModel(
+      ui::SimpleMenuModel::Delegate* delegate,
+      TabMenuModelDelegate* tab_menu_model_delegate,
+      TabStripModel* tab_strip_model,
+      tabs::TabHandle context_tab) override;
+
  private:
   bool ShouldShowTreeTabs();
 
   void ExpandAllCollapsedAncestors(const tree_tab::TreeTabNodeId& id);
+
+  // Set to the resolved model index right after SelectTab() expands a
+  // tree-tab parent's subtree selection on a mouse press, and consumed (read
+  // then cleared) by the very next SelectTab() call. Tab::OnMousePressed()
+  // only calls SelectTab() on press when the tab wasn't already selected, and
+  // Tab::OnMouseReleased() unconditionally calls it again right afterward
+  // when no drag occurred - so a first click on a previously-unselected
+  // parent produces two SelectTab() calls for the same physical click. Without
+  // this, the release call would see the subtree as "already selected" (from
+  // the press moments earlier) and mistake it for a deliberate second click,
+  // collapsing what it just selected. See SelectTab() for details.
+  std::optional<int> tree_tab_subtree_expanded_on_press_index_;
 };
 
 #endif  // BRAVE_BROWSER_UI_VIEWS_TABS_BRAVE_BROWSER_TAB_STRIP_CONTROLLER_H_

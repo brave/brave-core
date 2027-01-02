@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/notifications/NotificationPlatformBridge.java b/chrome/android/java/src/org/chromium/chrome/browser/notifications/NotificationPlatformBridge.java
-index 367fb81b6daa9482697a79ed55fb55f55e4ffef8..067562d3609d39a27372b4b76bedf9e284f3eefd 100644
+index f6e4c8f43bc567d71fa103c15e315bf9abca76d5..9afabd1202a6764b906e81aa9a63be479ec7a11d 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/notifications/NotificationPlatformBridge.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/notifications/NotificationPlatformBridge.java
-@@ -147,7 +147,7 @@ public class NotificationPlatformBridge {
+@@ -145,7 +145,7 @@ public class NotificationPlatformBridge {
      private static long sLastPreUnsubscribePreNativeTaskStartRealMillis = -1;
  
      /** Encapsulates attributes that identify a notification and where it originates from. */
@@ -11,7 +11,7 @@ index 367fb81b6daa9482697a79ed55fb55f55e4ffef8..067562d3609d39a27372b4b76bedf9e2
          public final String notificationId;
          public final @NotificationType int notificationType;
          public final String origin;
-@@ -1034,7 +1034,7 @@ public class NotificationPlatformBridge {
+@@ -1045,7 +1045,7 @@ public class NotificationPlatformBridge {
                  .storeNotificationResourcesIfSuspended(notification);
      }
  

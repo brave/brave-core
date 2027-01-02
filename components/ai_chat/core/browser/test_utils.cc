@@ -5,6 +5,7 @@
 
 #include "brave/components/ai_chat/core/browser/test_utils.h"
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -14,6 +15,7 @@
 #include "base/time/time.h"
 #include "base/uuid.h"
 #include "brave/components/ai_chat/core/browser/associated_content_manager.h"
+#include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/test_utils.h"
@@ -64,9 +66,11 @@ void ExpectConversationEquals(base::Location location,
     // has_content is not persisted
     a->has_content = false;
     b->has_content = false;
-    // Date is not persisted
-    a->updated_time = base::Time::Now();
-    b->updated_time = base::Time::Now();
+    // Date is not persisted. Use a single timestamp for both so the clones
+    // compare equal regardless of any clock tick between the assignments.
+    const base::Time now = base::Time::Now();
+    a->updated_time = now;
+    b->updated_time = now;
     // content_id is not persisted
     for (auto& content : a->associated_content) {
       content->content_id = 0;
@@ -86,6 +90,9 @@ void ExpectAssociatedContentEquals(
     bool compare_non_persisted_fields) {
   SCOPED_TRACE(testing::Message() << location.ToString());
   EXPECT_EQ(a.size(), b.size());
+  if (a.size() != b.size()) {
+    return;
+  }
 
   for (size_t i = 0; i < a.size(); ++i) {
     SCOPED_TRACE(testing::Message()
@@ -117,6 +124,9 @@ void ExpectConversationHistoryEquals(
     bool compare_uuid) {
   SCOPED_TRACE(testing::Message() << location.ToString());
   EXPECT_EQ(a.size(), b.size());
+  if (a.size() != b.size()) {
+    return;
+  }
   for (auto i = 0u; i < a.size(); i++) {
     SCOPED_TRACE(testing::Message() << "Comparing entries at index " << i);
     ExpectConversationEntryEquals(FROM_HERE, a.at(i), b.at(i), compare_uuid);
@@ -143,7 +153,10 @@ mojom::Conversation* GetConversation(
                          [&uuid](const mojom::ConversationPtr& conversation) {
                            return conversation->uuid == uuid;
                          });
-  EXPECT_NE(it, conversations.end());
+  if (it == conversations.end()) {
+    ADD_FAILURE() << "No conversation with uuid " << uuid;
+    return nullptr;
+  }
   return it->get();
 }
 
@@ -162,12 +175,14 @@ std::vector<mojom::ConversationTurnPtr> CreateSampleChatHistory(
     }
     history.push_back(mojom::ConversationTurn::New(
         base::Uuid::GenerateRandomV4().AsLowercaseString(),
-        mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
+        std::nullopt /* thread_uuid */, mojom::CharacterType::HUMAN,
+        mojom::ActionType::QUERY,
         base::StrCat({"query", base::NumberToString(i)}),
         std::nullopt /* prompt */, std::nullopt, std::nullopt,
         now + base::Seconds(i * 60) + base::Hours(future_hours), std::nullopt,
         std::move(uploaded_files), nullptr /* skill */, false,
-        std::nullopt /* model_key */, nullptr /* near_verification_status */));
+        std::nullopt /* model_key */, nullptr /* near_verification_status */,
+        std::vector<std::string>{} /* child_thread_uuids */));
     // response
     std::vector<mojom::ConversationEntryEventPtr> events;
     events.emplace_back(mojom::ConversationEntryEvent::NewCompletionEvent(
@@ -182,11 +197,13 @@ std::vector<mojom::ConversationTurnPtr> CreateSampleChatHistory(
             base::StrCat({"Another search query", base::NumberToString(i)})})));
     history.push_back(mojom::ConversationTurn::New(
         base::Uuid::GenerateRandomV4().AsLowercaseString(),
-        mojom::CharacterType::ASSISTANT, mojom::ActionType::RESPONSE, "",
-        std::nullopt /* prompt */, std::nullopt, std::move(events),
+        std::nullopt /* thread_uuid */, mojom::CharacterType::ASSISTANT,
+        mojom::ActionType::RESPONSE, "", std::nullopt /* prompt */,
+        std::nullopt, std::move(events),
         now + base::Seconds((i * 60) + 30) + base::Hours(future_hours),
-        std::nullopt, std::nullopt, nullptr /* skill */, false, "chat-basic",
-        nullptr));
+        std::nullopt, std::nullopt, nullptr /* skill */, false,
+        kChatAutomaticModelKey, nullptr,
+        std::vector<std::string>{} /* child_thread_uuids */));
   }
   return history;
 }

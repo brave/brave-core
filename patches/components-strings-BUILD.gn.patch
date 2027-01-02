@@ -1,8 +1,25 @@
 diff --git a/components/strings/BUILD.gn b/components/strings/BUILD.gn
-index 5fdb24398562e7f74063356cb368589beeabc9bf..68c928e706811b2edd73e76e67a27324df008b6e 100644
+index b67a4eec0233ed5c709540c7a28213c09ba908a7..d3d677a1549e2a6f4dbb6eb572fd492a177e4ba3 100644
 --- a/components/strings/BUILD.gn
 +++ b/components/strings/BUILD.gn
-@@ -65,6 +65,7 @@ grit_strings("components_locale_settings") {
+@@ -116,7 +116,7 @@ grit_strings("components_branded_strings") {
+   source = "../components_${branding_path_product}_strings.grd"
+   inputs = process_file_template(
+           xtb_locales,
+-          [ "components_${branding_path_product}_strings_{{source_name_part}}.xtb" ])
++          [ "components_chromium_strings_{{source_name_part}}.xtb" ])
+   outputs = [ "grit/components_branded_strings.h" ]
+ }
+ 
+@@ -129,6 +129,7 @@ grit_strings("components_locale_settings") {
+                    "en-XA",
+                    "ur",
+                  ]
++  _xtb_locales -= brave_extended_locales_exclusions
+   if (is_android) {
+     _xtb_locales -= [ "cy" ]
+   }
+@@ -177,6 +178,7 @@ grit_strings("components_locale_settings") {
    if (is_android) {
      create_android_resources = true
    }

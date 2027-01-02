@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/omnibox/omnibox_popup_view.h b/chrome/browser/ui/omnibox/omnibox_popup_view.h
-index c7cc6a7e9b76dc84978a39a609ed665e5fa2e4fa..85a4cc6139aac9d7aabca37baa3bd9f9b0b5a3d9 100644
+index 1997e01476574551a582fda10f24c671c58b898e..310f786119e648bb398c9c87f886ecf123ee67c5 100644
 --- a/chrome/browser/ui/omnibox/omnibox_popup_view.h
 +++ b/chrome/browser/ui/omnibox/omnibox_popup_view.h
-@@ -95,6 +95,7 @@ class OmniboxPopupView {
-   base::TimeTicks construction_time() const { return construction_time_; }
+@@ -162,6 +162,7 @@ class OmniboxPopupView {
+   virtual const OmniboxController* controller() const;
  
-  protected:
-+  BRAVE_OMNIBOX_POPUP_VIEW_FRIEND
-   friend class OmniboxResultView;
-   friend class OmniboxSuggestionButtonRowView;
+  private:
++  friend class BraveOmniboxResultView;
+   // Owned by the LocationBarView that owns this. Outlives this.
+   const raw_ptr<OmniboxController> controller_;
  

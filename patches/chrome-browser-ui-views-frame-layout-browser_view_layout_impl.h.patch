@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h b/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h
+index a044b4ef0f98e8d0d3b365892507eb2e54275f45..a1c479e7c2ce622a1ed16026794c6f50996b6751 100644
+--- a/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h
++++ b/chrome/browser/ui/views/frame/layout/browser_view_layout_impl.h
+@@ -76,6 +76,7 @@ class BrowserViewLayoutImpl : public BrowserViewLayout {
+     // Searches the tree for `descendant` and returns its layout, otherwise,
+     // returns null if not found.
+     const ProposedLayout* GetLayoutFor(const views::View* descendant) const;
++  ProposedLayout* GetLayoutFor(const views::View* descendant);
+ 
+     // Finds `descendant`'s layout in the tree and returns its bounds relative
+     // to `relative_to`.

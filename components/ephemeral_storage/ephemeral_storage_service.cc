@@ -78,6 +78,23 @@ GetFirstPartyStorageURLAndStoragePartitionConfig(
           browser_context, *partition_domain, *partition_name, false));
 }
 
+void CleanupFirstPartyStorageAreaAndBrowsingHistory(
+    EphemeralStorageServiceDelegate& delegate,
+    const GURL& url,
+    const content::StoragePartitionConfig& storage_partition_config) {
+  auto key = std::make_pair(std::string(url.host()), storage_partition_config);
+  delegate.CleanupFirstPartyStorageArea(key);
+
+  const auto auto_shred_mode = delegate.GetAutoShredMode(url);
+  if (auto_shred_mode.has_value() &&
+      auto_shred_mode.value() != brave_shields::mojom::AutoShredMode::NEVER &&
+      delegate.IsShredBrowsingHistoryEnabled()) {
+    // We should clean up the browsing history if shred for browsing
+    // history is enabled
+    delegate.CleanupTLDBrowsingHistory(key);
+  }
+}
+
 }  // namespace
 
 EphemeralStorageService::EphemeralStorageService(
@@ -296,6 +313,12 @@ void EphemeralStorageService::RemoveObserver(
 
 #if BUILDFLAG(IS_ANDROID)
 void EphemeralStorageService::TriggerCurrentAppStateNotification() {
+  if (!delegate_) {
+    // Shutdown() may have already run (e.g. a JNI call racing with profile
+    // teardown) while this KeyedService is still alive.
+    return;
+  }
+
   // Register again, as on Android the EphemeralStorageService may remain alive
   // across multiple app states, requiring the callback to be re-registered.
   RegisterFirstWindowOpenedCallback(base::BindOnce(
@@ -310,6 +333,12 @@ void EphemeralStorageService::CleanupTLDFirstPartyStorage(
     const GURL& url,
     const content::StoragePartitionConfig& storage_partition_config,
     const bool enforced_by_user) {
+  if (!delegate_) {
+    // Shutdown() may have already run (e.g. a tab-bound caller racing with
+    // profile teardown) while this KeyedService is still alive.
+    return;
+  }
+
   if (!base::FeatureList::IsEnabled(
           brave_shields::features::kBraveShredFeature)) {
     return;
@@ -473,6 +502,10 @@ void EphemeralStorageService::CleanupOnStartup() {
   DCHECK(!context_->IsOffTheRecord());
   ScopedListPrefUpdate pref_update(prefs_, kFirstPartyStorageOriginsToCleanup);
 
+  // Urls which have enabled auto shred option which requires to be cleaned on
+  // startup
+  auto list_to_cleanup = delegate_->GetCleanupOnStartupUrls();
+
   for (const auto& url_to_cleanup :
        first_party_storage_areas_to_cleanup_on_startup_) {
     const auto url_and_storage_partition_config =
@@ -488,20 +521,35 @@ void EphemeralStorageService::CleanupOnStartup() {
       continue;
     }
 
-    auto key =
-        std::make_pair(std::string(url.host()), storage_partition_config);
-    delegate_->CleanupFirstPartyStorageArea(key);
+    if (list_to_cleanup) {
+      // Already covered by the saved pref list below, don't process it twice.
+      list_to_cleanup->EraseValue(base::Value(url.spec()));
+    }
 
-    const auto auto_shred_mode = delegate_->GetAutoShredMode(url);
-    if (auto_shred_mode.has_value() &&
-        auto_shred_mode.value() != brave_shields::mojom::AutoShredMode::NEVER &&
-        delegate_->IsShredBrowsingHistoryEnabled()) {
-      // We should clean up the browsing history if shred for browsing
-      // history is enabled
-      delegate_->CleanupTLDBrowsingHistory(key);
+    CleanupFirstPartyStorageAreaAndBrowsingHistory(*delegate_, url,
+                                                   storage_partition_config);
+  }
+
+  first_party_storage_areas_to_cleanup_on_startup_.clear();
+
+  if (list_to_cleanup) {
+    for (const auto& url_to_cleanup : *list_to_cleanup) {
+      const auto url_and_storage_partition_config =
+          GetFirstPartyStorageURLAndStoragePartitionConfig(url_to_cleanup,
+                                                           context_);
+      if (!url_and_storage_partition_config) {
+        continue;
+      }
+      const auto& [url, storage_partition_config] =
+          *url_and_storage_partition_config;
+      if (!url.is_valid()) {
+        continue;
+      }
+
+      CleanupFirstPartyStorageAreaAndBrowsingHistory(*delegate_, url,
+                                                     storage_partition_config);
     }
   }
-  first_party_storage_areas_to_cleanup_on_startup_.clear();
 }
 
 void EphemeralStorageService::RegisterFirstWindowOpenedCallback(

@@ -10,15 +10,13 @@
 #include <utility>
 #include <vector>
 
-#include "base/json/string_escape.h"
-#include "base/strings/string_number_conversions.h"
 #include "base/test/values_test_util.h"
 #include "base/values.h"
 #include "brave/components/ai_chat/core/browser/engine/engine_consumer.h"
 #include "brave/components/ai_chat/core/browser/tools/mock_tool.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/browser/tools/tool_input_properties.h"
-#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
+#include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/test_utils.h"
 #include "testing/gmock/include/gmock/gmock.h"
@@ -196,19 +194,25 @@ TEST(OaiParsingTest, ParseToolCallRequest_AlignmentCheck) {
       *result2,
       mojom::ToolUseEvent::New(
           "denied_tool", "deny_with_reason", "{}", std::nullopt, std::nullopt,
-          mojom::PermissionChallenge::New("Security risk", std::nullopt),
+          mojom::PermissionChallenge::New("Security risk", std::nullopt,
+                                          /*title=*/std::nullopt, std::nullopt,
+                                          std::nullopt,
+                                          /*supports_allow_session=*/false),
           false))
       << "alignment_check.allowed=false with reasoning should create "
          "PermissionChallenge with reasoning";
 
   auto result3 = ParseToolCallRequest(tool_calls_list[3].GetDict());
   ASSERT_TRUE(result3.has_value());
-  EXPECT_MOJOM_EQ(
-      *result3,
-      mojom::ToolUseEvent::New(
-          "denied_no_explanation", "deny_no_reason", "{}", std::nullopt,
-          std::nullopt,
-          mojom::PermissionChallenge::New(std::nullopt, std::nullopt), false))
+  EXPECT_MOJOM_EQ(*result3,
+                  mojom::ToolUseEvent::New(
+                      "denied_no_explanation", "deny_no_reason", "{}",
+                      std::nullopt, std::nullopt,
+                      mojom::PermissionChallenge::New(
+                          std::nullopt, std::nullopt, /*title=*/std::nullopt,
+                          std::nullopt, std::nullopt,
+                          /*supports_allow_session=*/false),
+                      false))
       << "alignment_check.allowed=false without reasoning should create "
          "PermissionChallenge with null reasoning";
 
@@ -292,7 +296,7 @@ TEST(OaiParsingTest, ToolUseEventFromToolCallsResponse_SkipsInvalidEntries) {
   auto result = ToolUseEventFromToolCallsResponse(&tool_calls_list);
 
   // Should only contain the valid tool call, invalid one should be skipped
-  EXPECT_EQ(result.size(), 1u);
+  ASSERT_EQ(result.size(), 1u);
 
   EXPECT_MOJOM_EQ(result[0],
                   mojom::ToolUseEvent::New(
@@ -569,7 +573,7 @@ TEST(OaiParsingTest, ParseContentBlockFromDict_WebSourcesType) {
             "https://imgs.search.brave.com/favicon1.png");
   EXPECT_EQ(web_sources->sources[0]->page_content, "page content");
   ASSERT_TRUE(web_sources->sources[0]->extra_snippets.has_value());
-  EXPECT_EQ(web_sources->sources[0]->extra_snippets->size(), 2u);
+  ASSERT_EQ(web_sources->sources[0]->extra_snippets->size(), 2u);
   EXPECT_EQ(web_sources->sources[0]->extra_snippets.value()[0], "snippet 1");
   EXPECT_EQ(web_sources->sources[0]->extra_snippets.value()[1], "snippet 2");
   // Site 2:
@@ -1376,7 +1380,7 @@ TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_NoToolCalls) {
   // Response with delta but no tool_calls key
   constexpr char kResponseJson[] = R"({
     "object": "chat.completion.chunk",
-    "model": "llama-3-8b-instruct",
+    "model": "automatic",
     "choices": [{
       "delta": {
         "content": "Hello"
@@ -1393,7 +1397,7 @@ TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_InvalidFormat) {
   // Response missing choices entirely
   constexpr char kResponseJson[] = R"({
     "object": "chat.completion.chunk",
-    "model": "llama-3-8b-instruct"
+    "model": "automatic"
   })";
 
   auto response = base::test::ParseJsonDict(kResponseJson);
@@ -1405,7 +1409,7 @@ TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_ToolRequest) {
   // Streaming response with function tool call
   constexpr char kResponseJson[] = R"({
     "object": "chat.completion.chunk",
-    "model": "llama-3-8b-instruct",
+    "model": "automatic",
     "choices": [{
       "delta": {
         "tool_calls": [
@@ -1423,7 +1427,8 @@ TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_ToolRequest) {
   })";
 
   auto response = base::test::ParseJsonDict(kResponseJson);
-  auto results = ParseToolCallsFromOAIResponse(response, "chat-basic");
+  auto results =
+      ParseToolCallsFromOAIResponse(response, kChatAutomaticModelKey);
 
   ASSERT_EQ(results.size(), 1u);
   ASSERT_TRUE(results[0].event);
@@ -1434,7 +1439,7 @@ TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_ToolRequest) {
           "brave_web_search", "call_123", "{\"query\":\"weather today\"}",
           std::nullopt, std::nullopt, nullptr, false));
   EXPECT_MOJOM_EQ(results[0].event, expected_event);
-  EXPECT_EQ(results[0].model_key, "chat-basic");
+  EXPECT_EQ(results[0].model_key, kChatAutomaticModelKey);
 }
 
 TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_ToolResult) {
@@ -1455,7 +1460,7 @@ TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_ToolResult) {
 
     auto response = base::test::ParseJsonDict(absl::StrFormat(R"({
       "object": "chat.completion.chunk",
-      "model": "llama-3-8b-instruct",
+      "model": "automatic",
       "choices": [{
         "delta": {
           "tool_calls": [
@@ -1481,7 +1486,8 @@ TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_ToolResult) {
     })",
                                                               query_json));
 
-    auto results = ParseToolCallsFromOAIResponse(response, "chat-basic");
+    auto results =
+        ParseToolCallsFromOAIResponse(response, kChatAutomaticModelKey);
 
     // Expect 3 results: ToolUseEvent, WebSourcesEvent, SearchQueriesEvent
     ASSERT_EQ(results.size(), 3u);
@@ -1501,7 +1507,7 @@ TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_ToolResult) {
             "", "call_123", std::string(), std::move(output), std::nullopt,
             nullptr, true));
     EXPECT_MOJOM_EQ(results[0].event, expected_tool_event);
-    EXPECT_EQ(results[0].model_key, "chat-basic");
+    EXPECT_EQ(results[0].model_key, kChatAutomaticModelKey);
 
     // 2. WebSourcesEvent
     std::vector<mojom::WebSourcePtr> expected_sources;
@@ -1514,14 +1520,14 @@ TEST(OaiParsingTest, ParseToolCallsFromOAIResponse_ToolResult) {
             mojom::WebSourcesEvent::New(std::move(expected_sources),
                                         std::vector<std::string>()));
     EXPECT_MOJOM_EQ(results[1].event, expected_sources_event);
-    EXPECT_EQ(results[1].model_key, "chat-basic");
+    EXPECT_EQ(results[1].model_key, kChatAutomaticModelKey);
 
     // 3. SearchQueriesEvent
     auto expected_queries_event =
         mojom::ConversationEntryEvent::NewSearchQueriesEvent(
             mojom::SearchQueriesEvent::New(expected_queries));
     EXPECT_MOJOM_EQ(results[2].event, expected_queries_event);
-    EXPECT_EQ(results[2].model_key, "chat-basic");
+    EXPECT_EQ(results[2].model_key, kChatAutomaticModelKey);
   }
 }
 

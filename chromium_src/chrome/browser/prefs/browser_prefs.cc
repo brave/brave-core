@@ -4,9 +4,11 @@
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "base/check.h"
+#include "base/files/file_path.h"
 #include "brave/browser/brave_local_state_prefs.h"
 #include "brave/browser/brave_profile_prefs.h"
 #include "brave/browser/brave_stats/buildflags.h"
+#include "brave/browser/misc_metrics/fingerprint_frequency_metrics.h"
 #include "brave/browser/misc_metrics/uptime_monitor_impl.h"
 #include "brave/browser/translate/brave_translate_prefs_migration.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
@@ -15,8 +17,9 @@
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#include "brave/components/brave_search/browser/backup_results_metrics.h"
 #include "brave/components/brave_search_conversion/p3a.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_p3a.h"
 #include "brave/components/brave_sync/brave_sync_prefs.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
@@ -24,22 +27,20 @@
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/ipfs/ipfs_prefs.h"
 #include "brave/components/l10n/common/prefs.h"
+#include "brave/components/local_ai/buildflags/buildflags.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
 #include "brave/components/ntp_background_images/buildflags/buildflags.h"
 #include "brave/components/ntp_background_images/common/view_counter_pref_registry.h"
 #include "brave/components/omnibox/browser/brave_omnibox_prefs.h"
 #include "brave/components/p3a/metric_log_store.h"
 #include "brave/components/p3a/rotation_scheduler.h"
+#include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
-#include "chrome/browser/accessibility/page_colors_controller.h"
-#include "chrome/browser/profiles/profile.h"
-#include "chrome/common/channel_info.h"
 #include "chrome/common/pref_names.h"
 #include "components/gcm_driver/gcm_buildflags.h"
-#include "components/translate/core/browser/translate_prefs.h"
+#include "components/prefs/pref_service.h"
 #include "extensions/buildflags/buildflags.h"
-#include "third_party/widevine/cdm/buildflags.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_STATS_UPDATER)
 #include "brave/browser/brave_stats/brave_stats_updater.h"
@@ -64,9 +65,16 @@
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)
-#include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/bookmark/bookmark_helper.h"
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/new_tab_page_initializer.h"
-#include "brave/browser/ui/webui/welcome_page/brave_welcome_ui_prefs.h"
+#include "brave/browser/ui/webui/brave_welcome_page/brave_welcome_page_prefs.h"
+
+// Defined in //brave/browser/ui:brave_tab_prefs, linked through
+// //brave/browser:core.
+namespace brave_tabs {
+void MigrateBraveProfilePrefs(PrefService* prefs);
+void MaybeApplyVerticalTabMigrationTestingOverride(PrefService* prefs);
+}  // namespace brave_tabs
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
@@ -79,26 +87,15 @@
 #include "brave/components/decentralized_dns/core/utils.h"
 #endif
 
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+#include "brave/components/local_ai/core/pref_names.h"
+#endif
+
 #if BUILDFLAG(ENABLE_TOR)
 #include "brave/components/tor/pref_names.h"
+#include "brave/components/tor/tor_profile_service.h"
 #include "brave/components/tor/tor_utils.h"
 #endif
-
-#if BUILDFLAG(ENABLE_WIDEVINE)
-#include "brave/browser/widevine/widevine_utils.h"
-#endif
-
-#if !BUILDFLAG(ENABLE_EXTENSIONS)
-// CHROMIUM_SRC_NOLINT
-#define CHROME_BROWSER_WEB_APPLICATIONS_WEB_APP_PROVIDER_H_
-#endif  // !BUILDFLAG(ENABLE_EXTENSIONS)
-
-#define MigrateObsoleteProfilePrefs MigrateObsoleteProfilePrefs_ChromiumImpl
-#define MigrateObsoleteLocalStatePrefs \
-  MigrateObsoleteLocalStatePrefs_ChromiumImpl
-#include <chrome/browser/prefs/browser_prefs.cc>
-#undef MigrateObsoleteProfilePrefs
-#undef MigrateObsoleteLocalStatePrefs
 
 #if !BUILDFLAG(USE_GCM_FROM_PLATFORM)
 #include "brave/browser/gcm_driver/brave_gcm_utils.h"
@@ -116,27 +113,42 @@
 #include "brave/components/speedreader/speedreader_pref_migration.h"
 #endif
 
-// This method should be periodically pruned of year+ old migrations.
-void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
-                                 const base::FilePath& profile_path) {
+#if BUILDFLAG(ENABLE_PSST)
+#include "brave/components/psst/core/browser/pref_names.h"
+#endif
+
+#if !BUILDFLAG(ENABLE_EXTENSIONS)
+// CHROMIUM_SRC_NOLINT
+#define CHROME_BROWSER_WEB_APPLICATIONS_WEB_APP_PROVIDER_H_
+#endif  // !BUILDFLAG(ENABLE_EXTENSIONS)
+
+namespace {
+
+// Runs before the upstream body of MigrateObsoleteProfilePrefs().
+// BEGIN_MIGRATE_OBSOLETE_PROFILE_PREFS
+void MigrateObsoleteBraveProfilePrefsBeforeChromium(
+    PrefService* profile_prefs) {
   DCHECK(profile_prefs);
-  // BEGIN_MIGRATE_OBSOLETE_PROFILE_PREFS
+
 #if !BUILDFLAG(USE_GCM_FROM_PLATFORM)
   // Added 02/2020.
-  // Must be called before ChromiumImpl because it's migrating a Chromium pref
-  // to Brave pref.
+  // Must run before Chromium's migration: it moves a Chromium pref into a
+  // Brave one.
   gcm::MigrateGCMPrefs(profile_prefs);
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)
   // Added 06/2025.
-  // Must be called before ChromiumImpl because it's migrating a Chromium pref
-  // to Brave pref.
-  brave::welcome_ui::prefs::MigratePrefs(profile_prefs);
+  // Must run before Chromium's migration: it moves a Chromium pref into a
+  // Brave one.
+  brave_welcome_page::prefs::MigratePrefs(profile_prefs);
 #endif  // !BUILDFLAG(IS_ANDROID)
+}
 
-  MigrateObsoleteProfilePrefs_ChromiumImpl(profile_prefs, profile_path);
-
+// Runs after the upstream body of MigrateObsoleteProfilePrefs().
+void MigrateObsoleteBraveProfilePrefsAfterChromium(
+    PrefService* profile_prefs,
+    const base::FilePath& profile_path) {
   brave_sync::MigrateBraveSyncPrefs(profile_prefs);
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -196,6 +208,8 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
   // Added 03/2024
 #if BUILDFLAG(ENABLE_TOR)
   profile_prefs->ClearPref(tor::prefs::kAutoOnionRedirect);
+
+  tor::TorProfileService::MigrateObsoleteProfilePrefs(profile_prefs);
 #endif
 
 #if defined(TOOLKIT_VIEWS)
@@ -214,6 +228,8 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
 
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
   brave_news::p3a::prefs::MigrateObsoleteProfileNewsMetricsPrefs(profile_prefs);
+  // Added 2026-11
+  brave_news::prefs::MigrateProfilePrefs(profile_prefs);
 #endif
 
   // Added 2023-09
@@ -229,6 +245,8 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
 #if !BUILDFLAG(IS_ANDROID)
   // Added 2024-01
   brave_tabs::MigrateBraveProfilePrefs(profile_prefs);
+  // Dev/QA override for vertical tab migration testing
+  brave_tabs::MaybeApplyVerticalTabMigrationTestingOverride(profile_prefs);
 #endif  // !BUILDFLAG(IS_ANDROID)
 
   // Added 2024-04
@@ -275,14 +293,28 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
   // Added 2026-06
   brave_account::prefs::MigrateObsoleteProfilePrefs(profile_prefs);
 
+  // Added 2026-06
+  profile_prefs->ClearPref(kTabsSearchShow);
+
+  // Added 2026-09
+#if !BUILDFLAG(IS_ANDROID)
+  brave::MigrateBookmarkState(profile_prefs);
+#endif
+
+  // Added 2026-11
+#if BUILDFLAG(ENABLE_PSST)
+  profile_prefs->ClearPref(psst::prefs::kPsstInfobarShownCounter);
+  profile_prefs->ClearPref(psst::prefs::kPsstInfobarDeclineCounter);
+  profile_prefs->ClearPref(psst::prefs::kPsstInfobarEnabled);
+#endif
+
   // END_MIGRATE_OBSOLETE_PROFILE_PREFS
 }
 
-// This method should be periodically pruned of year+ old migrations.
-void MigrateObsoleteLocalStatePrefs(PrefService* local_state) {
-  // BEGIN_MIGRATE_OBSOLETE_LOCAL_STATE_PREFS
-  MigrateObsoleteLocalStatePrefs_ChromiumImpl(local_state);
-
+// Runs after the upstream body of MigrateObsoleteLocalStatePrefs().
+// BEGIN_MIGRATE_OBSOLETE_LOCAL_STATE_PREFS
+void MigrateObsoleteBraveLocalStatePrefsAfterChromium(
+    PrefService* local_state) {
 #if BUILDFLAG(ENABLE_TOR)
   // Added 4/2021.
   tor::MigrateLastUsedProfileFromLocalStatePrefs(local_state);
@@ -303,6 +335,9 @@ void MigrateObsoleteLocalStatePrefs(PrefService* local_state) {
 #endif
 
   misc_metrics::UptimeMonitorImpl::MigrateObsoletePrefs(local_state);
+  misc_metrics::FingerprintFrequencyMetrics::MigrateObsoletePrefs(local_state);
+  brave_search::BackupResultsMetrics::MigrateObsoleteLocalStatePrefs(
+      local_state);
   brave_search_conversion::p3a::MigrateObsoleteLocalStatePrefs(local_state);
   brave_shields::MigrateObsoletePrefsForAdBlockService(local_state);
 #if BUILDFLAG(ENABLE_BRAVE_STATS_UPDATER)
@@ -319,8 +354,16 @@ void MigrateObsoleteLocalStatePrefs(PrefService* local_state) {
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   brave_wallet::MigrateObsoleteLocalStatePrefs(local_state);
 #endif
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+  // Added 2026-11.
+  local_ai::prefs::MigrateObsoleteLocalStatePrefs(local_state);
+#endif
   // END_MIGRATE_OBSOLETE_LOCAL_STATE_PREFS
 }
+
+}  // namespace
+
+#include <chrome/browser/prefs/browser_prefs.cc>
 
 #if !BUILDFLAG(ENABLE_EXTENSIONS)
 #undef CHROME_BROWSER_WEB_APPLICATIONS_WEB_APP_PROVIDER_H_

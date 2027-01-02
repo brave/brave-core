@@ -35,6 +35,7 @@
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "components/grit/brave_components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "url/origin.h"
 
 namespace brave_wallet {
 
@@ -49,6 +50,62 @@ std::optional<uint256_t> IncreaseBy10Percent(uint256_t val) {
     return checked_val.ValueOrDie();
   }
   return std::nullopt;
+}
+
+// Some transactions authorize either a spender or an operator on the caller's
+// behalf. These operators still require restricted address scanning.
+bool TransactionNeedsOperatorScreen(mojom::TransactionType tx_type) {
+  switch (tx_type) {
+    case mojom::TransactionType::ERC20Approve:
+    case mojom::TransactionType::ERC721SetApprovalForAll:
+      return true;
+    case mojom::TransactionType::ERC20Transfer:
+    case mojom::TransactionType::ERC721TransferFrom:
+    case mojom::TransactionType::ERC721SafeTransferFrom:
+    case mojom::TransactionType::ERC1155SafeTransferFrom:
+    case mojom::TransactionType::ETHSend:
+    case mojom::TransactionType::ETHSwap:
+    case mojom::TransactionType::ETHFilForwarderTransfer:
+    case mojom::TransactionType::Other:
+    case mojom::TransactionType::SolanaSystemTransfer:
+    case mojom::TransactionType::SolanaSPLTokenTransfer:
+    case mojom::TransactionType::
+        SolanaSPLTokenTransferWithAssociatedTokenAccountCreation:
+    case mojom::TransactionType::SolanaDappSignAndSendTransaction:
+    case mojom::TransactionType::SolanaDappSignTransaction:
+    case mojom::TransactionType::SolanaSwap:
+    case mojom::TransactionType::SolanaCompressedNftTransfer:
+    case mojom::TransactionType::CardanoSendLovelace:
+    case mojom::TransactionType::CardanoSendToken:
+      return false;
+  }
+  NOTREACHED();
+}
+
+// Check if the transaction is being sent to a restricted address or if its
+// calldata has a restricted recipient. Also includes a check for ERC20
+// approvals, as an authorized spender can also be on the restricted list.
+bool HasRestrictedAddress(const std::string& chain_id,
+                          const std::string& to,
+                          mojom::TransactionType tx_type,
+                          const std::vector<std::string>& tx_args) {
+  auto* registry = BlockchainRegistry::GetInstance();
+
+  if (registry->IsRestrictedAddress(to)) {
+    return true;
+  }
+
+  if (auto recipient = GetFinalRecipient(chain_id, to, tx_type, tx_args);
+      recipient && registry->IsRestrictedAddress(*recipient)) {
+    return true;
+  }
+
+  if (TransactionNeedsOperatorScreen(tx_type) && !tx_args.empty() &&
+      registry->IsRestrictedAddress(tx_args.front())) {
+    return true;
+  }
+
+  return false;
 }
 
 }  // namespace
@@ -175,19 +232,19 @@ void EthTxManager::AddUnapprovedEvmDappTransaction(
 void EthTxManager::AddUnapprovedEvmTransaction(
     mojom::NewEvmTransactionParamsPtr params,
     AddUnapprovedEvmTransactionCallback callback) {
-  auto origin = url::Origin::Create(GURL("chrome://wallet"));
+  std::optional<url::Origin> dapp_origin = std::nullopt;
 
   auto tx_data = mojom::TxData::New(params->chain_id, "", "", params->gas_limit,
                                     params->to, params->value, params->data);
 
   if (!json_rpc_service_->network_manager()->IsEip1559Chain(params->chain_id)) {
     AddUnapprovedTransactionInternal(
-        std::move(tx_data), params->from, std::move(origin), false,
+        std::move(tx_data), params->from, dapp_origin, false,
         std::move(params->swap_info), std::move(callback));
   } else {
     auto tx_data_1559 = mojom::TxData1559::New(std::move(tx_data), "", "");
     AddUnapproved1559TransactionInternal(
-        std::move(tx_data_1559), params->from, std::move(origin), false,
+        std::move(tx_data_1559), params->from, dapp_origin, false,
         std::move(params->swap_info), std::move(callback));
   }
 }
@@ -195,7 +252,7 @@ void EthTxManager::AddUnapprovedEvmTransaction(
 void EthTxManager::AddUnapprovedTransactionInternal(
     mojom::TxDataPtr tx_data,
     const mojom::AccountIdPtr& from,
-    const url::Origin& origin,
+    const std::optional<url::Origin>& dapp_origin,
     bool sign_only,
     mojom::SwapInfoPtr swap_info,
     AddUnapprovedEvmTransactionCallback callback) {
@@ -224,26 +281,26 @@ void EthTxManager::AddUnapprovedTransactionInternal(
     json_rpc_service_->GetGasPrice(
         chain_id,
         base::BindOnce(&EthTxManager::OnGetGasPrice, weak_factory_.GetWeakPtr(),
-                       from.Clone(), origin, tx_data->to, tx_data->value, data,
-                       gas_limit, std::move(tx_ptr), std::move(callback),
+                       from.Clone(), dapp_origin, tx_data->to, tx_data->value,
+                       data, gas_limit, std::move(tx_ptr), std::move(callback),
                        sign_only, std::move(swap_info)));
   } else if (!tx_ptr->gas_limit()) {
     json_rpc_service_->GetEstimateGas(
         chain_id, from->address, tx_data->to, "" /* gas */, "" /* gas_price */,
         tx_data->value, data,
         base::BindOnce(&EthTxManager::ContinueAddUnapprovedTransaction,
-                       weak_factory_.GetWeakPtr(), from.Clone(), origin,
+                       weak_factory_.GetWeakPtr(), from.Clone(), dapp_origin,
                        std::move(tx_ptr), std::move(callback), sign_only,
                        std::move(swap_info)));
   } else {
     ContinueAddUnapprovedTransaction(
-        from, origin, std::move(tx_ptr), std::move(callback), sign_only,
+        from, dapp_origin, std::move(tx_ptr), std::move(callback), sign_only,
         std::move(swap_info), gas_limit, mojom::ProviderError::kSuccess, "");
   }
 }
 
 void EthTxManager::OnGetGasPrice(const mojom::AccountIdPtr& from,
-                                 const url::Origin& origin,
+                                 const std::optional<url::Origin>& dapp_origin,
                                  const std::string& to,
                                  const std::string& value,
                                  const std::string& data,
@@ -272,19 +329,19 @@ void EthTxManager::OnGetGasPrice(const mojom::AccountIdPtr& from,
         chain_id, from->address, to, "" /* gas */, "" /* gas_price */, value,
         data,
         base::BindOnce(&EthTxManager::ContinueAddUnapprovedTransaction,
-                       weak_factory_.GetWeakPtr(), from.Clone(), origin,
+                       weak_factory_.GetWeakPtr(), from.Clone(), dapp_origin,
                        std::move(tx), std::move(callback), sign_only,
                        std::move(swap_info)));
   } else {
     ContinueAddUnapprovedTransaction(
-        from, origin, std::move(tx), std::move(callback), sign_only,
+        from, dapp_origin, std::move(tx), std::move(callback), sign_only,
         std::move(swap_info), gas_limit, mojom::ProviderError::kSuccess, "");
   }
 }
 
 void EthTxManager::ContinueAddUnapprovedTransaction(
     const mojom::AccountIdPtr& from,
-    const std::optional<url::Origin>& origin,
+    const std::optional<url::Origin>& dapp_origin,
     std::unique_ptr<EthTransaction> tx,
     AddUnapprovedEvmTransactionCallback callback,
     bool sign_only,
@@ -292,52 +349,59 @@ void EthTxManager::ContinueAddUnapprovedTransaction(
     const std::string& result,
     mojom::ProviderError error,
     const std::string& error_message) {
+  const std::string chain_id = Uint256ValueToHex(tx->chain_id());
+  const std::string to = tx->GetToChecksumAddress();
+  mojom::TransactionType tx_type = mojom::TransactionType::Other;
+  std::vector<std::string> tx_args;
+  if (auto tx_info = GetTransactionInfoFromData(chain_id, to, tx->data())) {
+    tx_type = std::get<0>(*tx_info);
+    tx_args = std::move(std::get<2>(*tx_info));
+  }
+
+  // Every transaction creation path we have seems to route through this
+  // function, which makes it the perfect spot to scan the transaction
+  // (including its calldata) for restricted addresses.
+  if (HasRestrictedAddress(chain_id, to, tx_type, tx_args)) {
+    std::move(callback).Run(false, "", WalletInternalErrorMessage());
+    return;
+  }
+
   uint256_t gas_limit;
   if (error != mojom::ProviderError::kSuccess ||
       !HexValueToUint256(result, &gas_limit)) {
     gas_limit = 0;
-    auto tx_info = GetTransactionInfoFromData(tx->data());
-    if (tx_info) {
-      mojom::TransactionType tx_type = std::get<0>(*tx_info);
 
-      // Try to use reasonable values when we can't get an estimation.
-      // These are taken via looking through the different types of transactions
-      // on etherscan and taking the next rounded up value for the largest found
-      if (tx_type == mojom::TransactionType::ETHSend ||
-          tx_type == mojom::TransactionType::ETHFilForwarderTransfer) {
-        gas_limit = kDefaultSendEthGasLimit;
-      } else if (tx_type == mojom::TransactionType::ERC20Transfer) {
-        gas_limit = kDefaultERC20TransferGasLimit;
-      } else if (tx_type == mojom::TransactionType::ERC721TransferFrom ||
-                 tx_type == mojom::TransactionType::ERC721SafeTransferFrom) {
-        gas_limit = kDefaultERC721TransferGasLimit;
-      } else if (tx_type == mojom::TransactionType::ERC20Approve) {
-        gas_limit = kDefaultERC20ApproveGasLimit;
-      }
+    // Try to use reasonable values when we can't get an estimation.
+    // These are taken via looking through the different types of transactions
+    // on etherscan and taking the next rounded up value for the largest found
+    if (tx_type == mojom::TransactionType::ETHSend ||
+        tx_type == mojom::TransactionType::ETHFilForwarderTransfer) {
+      gas_limit = kDefaultSendEthGasLimit;
+    } else if (tx_type == mojom::TransactionType::ERC20Transfer) {
+      gas_limit = kDefaultERC20TransferGasLimit;
+    } else if (tx_type == mojom::TransactionType::ERC721TransferFrom ||
+               tx_type == mojom::TransactionType::ERC721SafeTransferFrom) {
+      gas_limit = kDefaultERC721TransferGasLimit;
+    } else if (tx_type == mojom::TransactionType::ERC20Approve) {
+      gas_limit = kDefaultERC20ApproveGasLimit;
     }
   }
   tx->set_gas_limit(gas_limit);
 
-  EthTxMeta meta(from, std::move(tx));
-  DCHECK(!meta.chain_id().empty());
-  meta.set_id(TxMeta::GenerateMetaID());
-  meta.set_origin(origin);
-  meta.set_created_time(base::Time::Now());
-  meta.set_status(mojom::TransactionStatus::Unapproved);
-  meta.set_sign_only(sign_only);
-  meta.set_swap_info(swap_info.Clone());
-  if (!tx_state_manager().AddOrUpdateTx(meta)) {
-    std::move(callback).Run(
-        false, "", l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+  auto meta = EthTxMeta::MakeUnapproved(from, std::move(tx), chain_id,
+                                        swap_info.Clone(), dapp_origin);
+  meta->set_sign_only(sign_only);
+  if (!tx_state_manager().AddOrUpdateTx(*meta)) {
+    std::move(callback).Run(false, "", WalletInternalErrorMessage());
     return;
   }
-  std::move(callback).Run(true, meta.id(), "");
+  std::move(callback).Run(true, meta->id(), "");
 }
 
 void EthTxManager::AddUnapproved1559TransactionInternal(
     mojom::TxData1559Ptr tx_data,
     const mojom::AccountIdPtr& from,
-    const url::Origin& origin,
+    const std::optional<url::Origin>& dapp_origin,
     bool sign_only,
     mojom::SwapInfoPtr swap_info,
     AddUnapprovedEvmTransactionCallback callback) {
@@ -367,7 +431,7 @@ void EthTxManager::AddUnapproved1559TransactionInternal(
     GetGasEstimation1559(
         chain_id,
         base::BindOnce(&EthTxManager::OnGetGasOracleForUnapprovedTransaction,
-                       weak_factory_.GetWeakPtr(), from.Clone(), origin,
+                       weak_factory_.GetWeakPtr(), from.Clone(), dapp_origin,
                        tx_data->base_data->to, tx_data->base_data->value, data,
                        gas_limit, std::move(tx_ptr), std::move(callback),
                        sign_only, std::move(swap_info)));
@@ -376,19 +440,19 @@ void EthTxManager::AddUnapproved1559TransactionInternal(
         chain_id, from->address, tx_data->base_data->to, "" /* gas */,
         "" /* gas_price */, tx_data->base_data->value, data,
         base::BindOnce(&EthTxManager::ContinueAddUnapprovedTransaction,
-                       weak_factory_.GetWeakPtr(), from.Clone(), origin,
+                       weak_factory_.GetWeakPtr(), from.Clone(), dapp_origin,
                        std::move(tx_ptr), std::move(callback), sign_only,
                        std::move(swap_info)));
   } else {
     ContinueAddUnapprovedTransaction(
-        from, origin, std::move(tx_ptr), std::move(callback), sign_only,
+        from, dapp_origin, std::move(tx_ptr), std::move(callback), sign_only,
         std::move(swap_info), gas_limit, mojom::ProviderError::kSuccess, "");
   }
 }
 
 void EthTxManager::OnGetGasOracleForUnapprovedTransaction(
     const mojom::AccountIdPtr& from,
-    const url::Origin& origin,
+    const std::optional<url::Origin>& dapp_origin,
     const std::string& to,
     const std::string& value,
     const std::string& data,
@@ -422,12 +486,12 @@ void EthTxManager::OnGetGasOracleForUnapprovedTransaction(
         chain_id, from->address, to, "" /* gas */, "" /* gas_price */, value,
         data,
         base::BindOnce(&EthTxManager::ContinueAddUnapprovedTransaction,
-                       weak_factory_.GetWeakPtr(), from.Clone(), origin,
+                       weak_factory_.GetWeakPtr(), from.Clone(), dapp_origin,
                        std::move(tx), std::move(callback), sign_only,
                        std::move(swap_info)));
   } else {
     ContinueAddUnapprovedTransaction(
-        from, origin, std::move(tx), std::move(callback), sign_only,
+        from, dapp_origin, std::move(tx), std::move(callback), sign_only,
         std::move(swap_info), gas_limit, mojom::ProviderError::kSuccess, "");
   }
 }
@@ -476,6 +540,11 @@ void EthTxManager::OnGetNextNonceForHardware(
     GetNonceForHardwareTransactionCallback callback,
     bool success,
     uint256_t nonce) {
+  if (!RevalidateTransactionForApproval(meta->id())) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+
   if (!success) {
     meta->set_status(mojom::TransactionStatus::Error);
     tx_state_manager().AddOrUpdateTx(*meta);
@@ -501,6 +570,15 @@ void EthTxManager::ProcessEthHardwareSignature(
         l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
     return;
   }
+  if (meta->status() != mojom::TransactionStatus::Unapproved) {
+    // Reject a stale hardware signature for a transaction that was already
+    // rejected/cancelled (or otherwise moved past Unapproved) by the user
+    // while the device signing was still in flight.
+    std::move(callback).Run(
+        false, mojom::ProviderError::kResourceNotFound,
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
   if (!meta->tx()->ProcessVRS(hw_signature->v_bytes, hw_signature->r_bytes,
                               hw_signature->s_bytes)) {
     meta->set_status(mojom::TransactionStatus::Error);
@@ -511,7 +589,12 @@ void EthTxManager::ProcessEthHardwareSignature(
             IDS_BRAVE_WALLET_HARDWARE_PROCESS_TRANSACTION_ERROR));
     return;
   }
-  meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false, mojom::ProviderError::kResourceNotFound,
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(
         false, mojom::ProviderError::kInternalError,
@@ -600,8 +683,16 @@ void EthTxManager::OnGetNextNonce(std::unique_ptr<EthTxMeta> meta,
     return;
   }
 
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewProviderError(
+            mojom::ProviderError::kResourceNotFound),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   keyring_service().SignTransactionByDefaultKeyring(meta->from(), meta->tx());
-  meta->set_status(mojom::TransactionStatus::Approved);
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(
         false,
@@ -1032,6 +1123,14 @@ void EthTxManager::SpeedupOrCancelTransaction(
     return;
   }
 
+  // A cancellation discards the dapp's call data for a zero-value self
+  // transfer, making it wallet-initiated rather than a dapp request. Dropping
+  // the origin keeps the user able to cancel a pending transaction after
+  // disconnecting the site. A speedup resubmits the dapp's original call, so it
+  // stays bound to the dapp's permission.
+  const std::optional<url::Origin> dapp_origin =
+      cancel ? std::nullopt : meta->dapp_origin();
+
   if (meta->tx()->type() == EthTransactionType::kEip1559) {
     auto tx = std::make_unique<Eip1559Transaction>(
         *static_cast<Eip1559Transaction*>(meta->tx()));
@@ -1050,8 +1149,7 @@ void EthTxManager::SpeedupOrCancelTransaction(
         meta->chain_id(),
         base::BindOnce(&EthTxManager::ContinueSpeedupOrCancel1559Transaction,
                        weak_factory_.GetWeakPtr(), meta->from().Clone(),
-                       meta->origin(),
-                       Uint256ValueToHex(meta->tx()->gas_limit()),
+                       dapp_origin, Uint256ValueToHex(meta->tx()->gas_limit()),
                        std::move(tx), std::move(callback)));
   } else {
     auto tx = std::make_unique<EthTransaction>(*meta->tx());
@@ -1066,7 +1164,8 @@ void EthTxManager::SpeedupOrCancelTransaction(
       tx->set_data(std::vector<uint8_t>());
     }
 
-    if (!GetTransactionInfoFromData(tx->data())) {
+    if (!GetTransactionInfoFromData(meta->chain_id(),
+                                    tx->GetToChecksumAddress(), tx->data())) {
       std::move(callback).Run(
           false, "",
           l10n_util::GetStringUTF8(
@@ -1078,8 +1177,7 @@ void EthTxManager::SpeedupOrCancelTransaction(
         meta->chain_id(),
         base::BindOnce(&EthTxManager::ContinueSpeedupOrCancelTransaction,
                        weak_factory_.GetWeakPtr(), meta->from().Clone(),
-                       meta->origin(),
-                       Uint256ValueToHex(meta->tx()->gas_limit()),
+                       dapp_origin, Uint256ValueToHex(meta->tx()->gas_limit()),
                        std::move(tx), std::move(callback)));
   }
 }
@@ -1194,10 +1292,10 @@ void EthTxManager::RetryTransaction(const std::string& tx_meta_id,
     tx = std::make_unique<EthTransaction>(*meta->tx());
   }
 
-  ContinueAddUnapprovedTransaction(meta->from(), meta->origin(), std::move(tx),
-                                   std::move(callback), false, nullptr,
-                                   Uint256ValueToHex(meta->tx()->gas_limit()),
-                                   mojom::ProviderError::kSuccess, "");
+  ContinueAddUnapprovedTransaction(
+      meta->from(), meta->dapp_origin(), std::move(tx), std::move(callback),
+      false, nullptr, Uint256ValueToHex(meta->tx()->gas_limit()),
+      mojom::ProviderError::kSuccess, "");
 }
 
 void EthTxManager::GetGasEstimation1559(const std::string& chain_id,

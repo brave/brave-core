@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Reading List</translation>
 <translation id="4590997608186539865">Playlist</translation>
 <translation id="8027460023387054992">Chat Summariser</translation>
-<translation id="8730621377337864115">Done</translation>
-<translation id="730042046912793465">This is a</translation>
-<translation id="2055363275850890030">Private Window</translation>
-<translation id="9133213713928851646">Brave doesn't remember what you do in a Private Window. Sites you visit won't show up in your history, and cookies vanish when you're done. Private Windows don't make you completely anonymous online, though.</translation>
-<translation id="5280085559200511517">Brave never remembers what you do in a Private Window. Sites you visit won't show up in your history. Cookies, form data, and site data vanish once you close all open private windows. Note that your activity could still be visible to your internet service provider, passive network observers, or your employer (if you're using a work machine or network).</translation>
-<translation id="2517912602053665378">For more privacy, open a private window with Tor.</translation>
-<translation id="8759753423332885148">Learn more.</translation>
-<translation id="8611976753572844841">Private window with Tor connectivity</translation>
-<translation id="1645589858096839236">Brave doesn't store browsing activity from private windows. With Tor connectivity, it becomes more difficult for sites to see your true IP address and for network observers to see what sites you visit. However, if your personal safety depends on remaining anonymous, use the Tor browser instead.</translation>
-<translation id="7919374705736538787">Search Privately with</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">With private search, Brave will use DuckDuckGo for searches in Private Windows. DuckDuckGo doesn't track your search history, so you can search privately.</translation>
-<translation id="1925197199485958903">In Private Windows with Tor, DuckDuckGo is the default search engine. Some of the other popular search engines are harder to use with Tor. DuckDuckGo doesn't track your search history; with Tor, they don't even know your IP address.</translation>
-<translation id="4371533307685765155">Search with DuckDuckGo</translation>
-<translation id="548478195417408221">Make Private Windows more private</translation>
-<translation id="3294503279952534143">This Private Window is more private</translation>
-<translation id="6126226144537295436">with Tor connectivity</translation>
-<translation id="8541421872680304667">Tor hides your IP address from the sites you visit, by routing your browsing through several Tor servers before it reaches your destination. Tor can slow down browsing and some sites might not work at all.</translation>
-<translation id="8897548669448660973">Using Private Windows only changes what Brave does on your device — it doesn't change anyone else's behavior. Tor hides your IP address from the sites you visit and makes it somewhat more difficult, but not impossible, for your ISP or employer to see what sites you are visiting. Open a Private Window with Tor from the menu, or with [[ key ]].</translation>
-<translation id="6975708438781948564">Learn more about Tor in Brave</translation>
-<translation id="4712050378540986986">Tor status</translation>
-<translation id="1939334281379458295">Tor connected successfully</translation>
+<translation id="1493864413507930903">Tor connection established</translation>
 <translation id="8030169304546394654">Disconnected</translation>
 <translation id="2701204441419443612">Still connecting ...</translation>
 <translation id="8813986611396294203">There's some slowness in the Tor network</translation>
 <translation id="2795840524629682765">Tor connection failed</translation>
-<translation id="9102894004288640876">Tor is connecting... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Having problems connecting? Try <ph name="BEGIN_LINK"/>turning off<ph name="END_LINK"/> Private Window with Tor and back on again in settings.</translation>
+<translation id="5156472750652749040">Initialising Tor service <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Open <ph name="BEGIN_LINK"/>Brave Settings<ph name="END_LINK"/>, disable Private Window with Tor, then re-enable.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Still having trouble?<ph name="END_BOLD"/> Try using <ph name="BEGIN_BRIDGES_LINK"/>bridges<ph name="END_BRIDGES_LINK"/> or <ph name="BEGIN_SUPPORT_LINK"/>contact support<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Contact support.</translation>
+<translation id="408336132633586393">Private window</translation>
+<translation id="3536812033901548623">Tor window</translation>
+<translation id="4005777494997050678">Hide info</translation>
+<translation id="6907033119777296762">Show info</translation>
+<translation id="944340256927461196">Leave no trace on your device</translation>
+<translation id="2063044449012253966">Sites you visit in private windows won't appear in your history. Cookies, form data, and site data vanish once all private windows are closed.</translation>
+<translation id="7395764193745523646">Browsing visibility</translation>
+<translation id="8435098045013317895">Note that—even in private windows—your browsing activity may still be visible to your ISP, network observers, or your employer (if you're using a work machine/network).</translation>
+<translation id="809108739754887762">Safety and anonymity</translation>
+<translation id="2517912602053665378">For more privacy, open a private window with Tor.</translation>
+<translation id="3084785415910541247">About Tor windows</translation>
+<translation id="3834838357000243521">With Tor connectivity, it becomes more difficult for sites to see your true IP address and for network observers to see what sites you visit.</translation>
+<translation id="198090922595821447">If your personal safety depends on remaining anonymous, use the Tor Browser.</translation>
 <translation id="4272382368346338917">Additional Filters</translation>
 <translation id="8949292968394988358">Warning: Turning on too many filters will degrade performance</translation>
 <translation id="8686201964111147748">Total ads and trackers blocked:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">This is an error page. It cannot be reported as a broken site.</translation>
 <translation id="6367576083705149078">If you provide contact info it will be stored for future reports.</translation>
 <translation id="6806248680442980382">Thank you for helping make Brave better for all. This report will only contain information necessary for us to fix this site.</translation>
+<translation id="8759753423332885148">Learn more.</translation>
 <translation id="8731661215617360873">Select one option</translation>
 <translation id="2805770823691782631">Additional details</translation>
 <translation id="8447940165862889275">(optional)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900">Pending until <ph name="DATE"/></translation>
 <translation id="7849926087559412554">Oops! Your browser cannot receive Brave Private Ads.</translation>
 <translation id="5177429570315095022">Your browser needs to be updated to continue seeing ads.</translation>
-<translation id="4593680147181354667">Diagnostic ID</translation>
-<translation id="3995471429906554168">Diagnostic info</translation>
 <translation id="752216563428219524">Ads not initialised, please refresh the page.</translation>
 <translation id="7422678632904904341">Amount:</translation>
 <translation id="6969783933307596818">Automatically refresh every 5 seconds</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">Rewards country:</translation>
 <translation id="2152423226436243241">Auto Contribute</translation>
 <translation id="7504352885209484360">Recurring contribution</translation>
-<translation id="916115051162298064">Ad diagnostics</translation>
 <translation id="7806880412350961625">Event logs</translation>
 <translation id="4309915981827077375">General info</translation>
 <translation id="3662406032239313663">Logs</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">Deposits</translation>
 <translation id="3866249974567520381">Description</translation>
 <translation id="8605272644314973683">Brave Rewards is</translation>
+<translation id="8730621377337864115">Done</translation>
 <translation id="298067735430872465">Earnings from Ads</translation>
 <translation id="1418534671788496616">View deposit history</translation>
 <translation id="3412655388715513818">Exclude this site</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">Downloading Component...</translation>
 <translation id="4894106830958548828">I understand</translation>
 <translation id="2729085694451916573">Test string for <ph name="PART_ONE"/>place holders<ph name="PART_ONE_END"/>. <ph name="PART_TWO"/>Learn more<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">Your searches and page contents are processed on this device. Nothing is sent to Brave or seen by human reviewers. This is an experimental feature and won't always get it right.</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="4492298165410552103">Enable support of Unstoppable Domains in Brave?</translation>
 <translation id="5015092481905019948">Brave will be using <ph name="PROVIDER_NAME"/> to resolve <ph name="DOMAIN_LIST"/> domain names that are on <ph name="DOMAIN_PROVIDER_NAME"/>. Brave hides your IP address. If you enable this, <ph name="PROVIDER_NAME"/> will see that someone is trying to visit these domains but nothing else. See <ph name="PROVIDER_NAME"/>'s <ph name="BEGIN_PROVIDER_TOU_LINK"/>terms of use<ph name="END_PROVIDER_TOU_LINK"/> and <ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>privacy policy<ph name="END_PROVIDER_PRIVACY_LINK"/>.</translation>
@@ -525,10 +513,9 @@
     }</translation>
 <translation id="3264975266761862670">Ready to start earning?</translation>
 <translation id="2784412028126205842">Connect a payout account</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-      =0 {You've seen <ph name="COUNT_BEGIN"/> # Ads<ph name="COUNT_END"/> this month}
-      =1 {You could be getting paid for the <ph name="COUNT_BEGIN"/> # Ad<ph name="COUNT_END"/> you've seen this month.}
-      other {You could be getting paid for the <ph name="COUNT_BEGIN"/> # Ads<ph name="COUNT_END"/> you've seen this month.}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+      =1 {You've seen <ph name="COUNT_BEGIN"/> # Ad<ph name="COUNT_END"/> this month}
+      other {You've seen <ph name="COUNT_BEGIN"/> # Ads<ph name="COUNT_END"/> this month}
     }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
       =0 {You've seen <ph name="COUNT_BEGIN"/> # Ads<ph name="COUNT_END"/> this month}
@@ -786,9 +773,7 @@
 <translation id="5486744676117070166">Failed to get next nonce value</translation>
 <translation id="6180576227145734714">Transaction data 'to' must be a valid address when specified</translation>
 <translation id="6688162556547723415">The requested method and/or account has not been authorised by the user.</translation>
-<translation id="8767749833522980474">Crypto</translation>
 <translation id="6122742277607781713">Portfolio</translation>
-<translation id="7020503656406658141">Prices</translation>
 <translation id="3586775666459823714">NFTs</translation>
 <translation id="1987317783729300807">Accounts</translation>
 <translation id="3567988240819868195">Market</translation>
@@ -815,8 +800,6 @@
 <translation id="223536150967420869">Buy</translation>
 <translation id="538450413584738399">Swap</translation>
 <translation id="6810855196544084176">Bridge</translation>
-<translation id="3488255243387417752">Sell</translation>
-<translation id="5223034545851554347">You don’t have enough <ph name="TOKEN_SYMBOL"/> in this account.</translation>
 <translation id="6585419509320235293">Choose asset to send</translation>
 <translation id="1018742998826182079">Choose asset to swap</translation>
 <translation id="2791691551852500015">Enter recipient address</translation>
@@ -874,6 +857,7 @@
 <translation id="1114725160772317155">Provider status</translation>
 <translation id="2351357639951873714">Confirm shield</translation>
 <translation id="7480044382160806610">Confirm unshield</translation>
+<translation id="6830542010524256586">Confirm migrate</translation>
 <translation id="8332923694292360653">Spend</translation>
 <translation id="3735740477244556633">Sort by</translation>
 <translation id="6484605214219822434">Review bridge</translation>
@@ -912,7 +896,7 @@
 <translation id="1939235910515558387">Get started with Brave Wallet in minutes.</translation>
 <translation id="5844138175312846408">Already have a wallet?</translation>
 <translation id="772643556080081594">I need a watch-only wallet</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave and the Brave logo are registered trademarks of Brave Software, Inc. Other product names and logos may be trademarks of their respective companies. All rights reserved.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave and the Brave logo are registered trademarks of Brave Software, Inc. Other product names and logos may be trademarks of their respective companies. All rights reserved.</translation>
 <translation id="7501957181231305652">or</translation>
 <translation id="375882617301124395">Back up your crypto wallet</translation>
 <translation id="5024543173656851695">I understand that if I lose my recovery words, I will not be able to access my crypto wallet.</translation>
@@ -955,6 +939,11 @@
 <translation id="4362717653795263052">Restore primary crypto accounts</translation>
 <translation id="3038077262567136741">Enter your recovery phrase to restore your Brave wallet crypto account.</translation>
 <translation id="955918646509748368">The recovery phrase entered is invalid.</translation>
+<translation id="7496330898672236908">This recovery phrase doesn't match your wallet. Check the phrase and try again.</translation>
+<translation id="3798792138617904098">Remove imported accounts?</translation>
+<translation id="2960631345291747230">Imported accounts are not backed up by your recovery phrase. They will be removed from Brave Wallet, and you may permanently lose access to their funds unless you have backed up their private keys.</translation>
+<translation id="8898583604592472741">Remove accounts</translation>
+<translation id="1577629163207045190">Type "<ph name="CONFIRMATION_PHRASE"/>" to confirm.</translation>
 <translation id="8107437138787377150">Paste recovery phrase from clipboard</translation>
 <translation id="4811736040444856406">Show recovery phrase</translation>
 <translation id="4359319875297001084">Import from legacy Brave crypto wallets?</translation>
@@ -1055,6 +1044,8 @@
 <translation id="42126664696688958">Export</translation>
 <translation id="1366855498335432549">Deposit</translation>
 <translation id="3852653589653889099">Hide account</translation>
+<translation id="7894551779794125350">Unhide account</translation>
+<translation id="4905092798795191201">Unhide</translation>
 <translation id="790104325876206743">Account settings</translation>
 <translation id="8856844353253421399">Last updated <ph name="TIME_AGO"/> ago</translation>
 <translation id="6322030314101903925">No available assets</translation>
@@ -1076,7 +1067,6 @@
 <translation id="1530109021798294736">Mainnet</translation>
 <translation id="1613627717923045622">Test network</translation>
 <translation id="6742767287935968736">Sepolia</translation>
-<translation id="6749024162985917640">Localhost</translation>
 <translation id="3792938779249970121">Select account</translation>
 <translation id="6797737193502014008">Search accounts</translation>
 <translation id="3505920073976671674">Select network</translation>
@@ -1093,13 +1083,6 @@
 <translation id="3586931643579894722">Hide details</translation>
 <translation id="7702907602086592255">Domain</translation>
 <translation id="3586752056660754651">Sign</translation>
-<translation id="4217653732094303705">Public encryption key</translation>
-<translation id="3484981968509595506">A DApp is requesting your public encryption key</translation>
-<translation id="2300240008330189182"><ph name="URL"/> is requesting your wallet's public encryption key. If you consent to providing this key, the site will be able to compose encrypted messages to you.</translation>
-<translation id="3340247553212049934">Provide</translation>
-<translation id="1619778919922494944">This dApp would like to read this message to complete your request</translation>
-<translation id="714506544401754321">Decrypt message</translation>
-<translation id="5039804452771397117">Allow</translation>
 <translation id="9032898664193335413">Allow this app to spend your <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">By granting this permission, you are allowing this app to withdraw your <ph name="VALUE"/> and automate transactions for you.</translation>
 <translation id="8786100550345425552">Edit permissions</translation>
@@ -1137,6 +1120,7 @@
 <translation id="793994607260936590">first</translation>
 <translation id="4709524402122994378">transactions</translation>
 <translation id="4591079278963448049">The associated token account does not exist yet. A small amount of SOL will be spent to create and fund it.</translation>
+<translation id="1468846486094099016">Estimated Signature Payload</translation>
 <translation id="3240773103344793224">Account ownership change requested</translation>
 <translation id="8041423758956015568">This transaction will reassign ownership of the account to a new program. This action is irreversible and may result in loss of funds.</translation>
 <translation id="1426320910664514906">Gas Limit</translation>
@@ -1145,8 +1129,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> accounts connected</translation>
 <translation id="4804818685124855865">Disconnect</translation>
 <translation id="4305817255990598646">Switch</translation>
-<translation id="3423275441470187644">Trust</translation>
-<translation id="2391762656119864333">Revoke</translation>
 <translation id="9218424917282368512">Change network</translation>
 <translation id="7526139040829362392">Change account</translation>
 <translation id="5565735124758917034">Active</translation>
@@ -1307,6 +1289,12 @@
 <translation id="4642769870132666012">Next transaction</translation>
 <translation id="6917555475950364314">Previous transaction</translation>
 <translation id="5305367377612487857">Reject <ph name="QUEUE_LENGTH"/> transactions</translation>
+<translation id="4710049353908799000">Set approval for all</translation>
+<translation id="2796975414977418832">This lets the spender below transfer every NFT you own in this collection. This includes any NFTs you receive later.</translation>
+<translation id="1056898198331236512">Warning</translation>
+<translation id="5152736799984934236">Give this site access to all your NFTs?</translation>
+<translation id="8574800409133185056">You're about to let <ph name="ADDRESS"/> transfer every NFT in this wallet, including any you receive later.</translation>
+<translation id="6303123556343351243">Confirm anyway</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Token standard</translation>
 <translation id="9033453977881595182">Token ID</translation>
@@ -1332,7 +1320,6 @@
 <translation id="4312994183947987913">Buy/deposit</translation>
 <translation id="5133421763709317473">No assets matching search or filter found</translation>
 <translation id="6423985584914773314">Not a valid FIL address</translation>
-<translation id="6153197326949684688">Sell with <ph name="OFFRAMP_PROVIDER"/></translation>
 <translation id="5795821518596541838">Transactions partner</translation>
 <translation id="1916136859742693273">Brave Wallet uses Meld.io to help aggregate and surface various crypto providers for your region. We will share information with Meld.io to complete the transaction, including your wallet address and country code. For more information please read Meld’s terms of use.</translation>
 <translation id="245827814248186739">I have read and agree to the <ph name="LINK_BEFORE"/>Meld's Terms of Use<ph name="LINK_AFTER"/></translation>
@@ -1412,8 +1399,10 @@
 <translation id="5503843345634715425">Refunded</translation>
 <translation id="1778601041100951971">Shielding <ph name="AMOUNT"/></translation>
 <translation id="6439110433198887239">Unshielding <ph name="AMOUNT"/></translation>
+<translation id="6022412719565214018">Migrating <ph name="AMOUNT"/></translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> has been shielded</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> has been unshielded</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> has been migrated</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {{PENDING_TRANSACTIONS} more transaction pending.}
       other {{PENDING_TRANSACTIONS} more transactions pending.}
@@ -1461,6 +1450,12 @@
 <translation id="3009178788565917040">Output</translation>
 <translation id="7953669802889559161">Inputs</translation>
 <translation id="4554024082642878647">Outputs</translation>
+<translation id="5371133472668945195">Mint</translation>
+<translation id="6298850625966818206">Withdrawals</translation>
+<translation id="797064699579611882">Script Data Hash</translation>
+<translation id="2317256716536338565">Collateral</translation>
+<translation id="4739988172452238850">Collateral Return</translation>
+<translation id="4695732358958704457">Total Collateral</translation>
 <translation id="1965889974717516497">Secondary networks</translation>
 <translation id="7691821949666755802">Test networks</translation>
 <translation id="2816106784624007524">Gas limit must be an integer greater than 0</translation>
@@ -1520,7 +1515,6 @@
 <translation id="4100192671552260674">Frozen account</translation>
 <translation id="1865659351831046902">Native token account</translation>
 <translation id="3430421677512658698">Token mint</translation>
-<translation id="5371133472668945195">Mint</translation>
 <translation id="3591768665664470087">Signers</translation>
 <translation id="2761935211528145049">Delegate</translation>
 <translation id="5048094297412542354">Owner/delegate</translation>
@@ -1606,6 +1600,13 @@
 <translation id="5333225216561354793">We require that you acknowledge the items below</translation>
 <translation id="4284971227128011550">I understand that this is a self-custody wallet, and that I am solely responsible for any associated funds, assets or accounts, and for taking any appropriate action to secure, protect and back up my wallet. I understand that Brave cannot access my wallet or reverse transactions on my behalf and that my recovery phrase is the ONLY way to regain access in the event of a lost password, stolen device or similar circumstance.</translation>
 <translation id="3604445540387095708">I have read and agree to the <ph name="LINK_BEFORE"/>Terms of use<ph name="LINK_AFTER"/>.</translation>
+<translation id="7298195798382681320">Recommended</translation>
+<translation id="5261730884092815272">12 words</translation>
+<translation id="4937679440025366600">24 words</translation>
+<translation id="7875799385764282380">Strong security and quicker to write down. Used by most wallets.</translation>
+<translation id="8157829085295816223">Maximum security margin. Good for use in other wallets (which might require a 24-word phrase).</translation>
+<translation id="4357180991717571915">Choose your recovery phrase length</translation>
+<translation id="8997001537838391693">Your recovery phrase restores wallet access if you forget your password or lose your device. You’ll save it in the next steps.</translation>
 <translation id="1422451606553326863">Buy crypto</translation>
 <translation id="3887541341068007345">Checking for wallet extensions...</translation>
 <translation id="8407091560429310499">Select an asset</translation>
@@ -1634,7 +1635,7 @@
 <translation id="6646456430109279404">Twenty-second</translation>
 <translation id="1961743941324393172">Twenty-third</translation>
 <translation id="9079035825546416393">Twenty-fourth</translation>
-<translation id="1558531209852594808">Non-ASCII characters detected!</translation>
+<translation id="6980520267116175375">Unexpected characters detected</translation>
 <translation id="442709594176931966">View original message</translation>
 <translation id="2239252396088484499">View message in ASCII encoding</translation>
 <translation id="2894654529758326923">Information</translation>
@@ -1723,6 +1724,9 @@
 <translation id="2077392865355605472">Token symbol is required</translation>
 <translation id="4636925020451566238">Token decimals of precision value is required</translation>
 <translation id="3797613444743816037">Mint address</translation>
+<translation id="6571966497164575098">Asset ID</translation>
+<translation id="2110442566771571217">Invalid or empty token asset ID</translation>
+<translation id="4170599358417498979">Custom assets aren't supported on this network</translation>
 <translation id="7951915459354237451">Fee limit is set lower than the base fee. Your transaction may take a long time or fail.</translation>
 <translation id="2227702748249086756">Unable to fetch fee estimates</translation>
 <translation id="3225624966527491351">Import NFT</translation>
@@ -1731,7 +1735,6 @@
 <translation id="9136462955850040542">Compatible with NFTs on Solana (SPL) and Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Collected</translation>
 <translation id="8849001918648564819">Hidden</translation>
-<translation id="4905092798795191201">Unhide</translation>
 <translation id="6167809958646114660">Don't show in wallet</translation>
 <translation id="6948667383954749033">Mark as not junk</translation>
 <translation id="5810047320613496595">Junk</translation>
@@ -1761,11 +1764,6 @@
 <translation id="5797060124625958778">Speed priority</translation>
 <translation id="6213230117190778270">Receive</translation>
 <translation id="6748108480210050150">From</translation>
-<translation id="4875290286426670462">Unlimited <ph name="ASSET_SYMBOL"/></translation>
-<translation id="6018568069962140636">This token is unverified</translation>
-<translation id="8549067157732633185">This token is verified</translation>
-<translation id="2130170065617939165">This token is verified on <ph name="NUMBER_OF_LISTS"/> lists</translation>
-<translation id="1554316484739382186">Spender: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291"><ph name="PROVIDER"/> account</translation>
@@ -1782,11 +1780,6 @@
 <translation id="1531836666020185856">Featured</translation>
 <translation id="3225021799163709119">Popular</translation>
 <translation id="6854651431635060919">Test network account</translation>
-<translation id="626850389704042219">Enable transaction simulation</translation>
-<translation id="7414944309396133072">Preview your estimated balance change</translation>
-<translation id="2761574758015819991">Identify potentially malicious transactions</translation>
-<translation id="168533464844528463">Help detect phishing attempts</translation>
-<translation id="2410455471299328417">This service is provided by <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> and is subject to their <ph name="TERMS_LINK_BEFORE"/>Terms of Service<ph name="TERMS_LINK_AFTER"/> and <ph name="PRIVACY_POLICY_LINK_BEFORE"/>Privacy Policy<ph name="PRIVACY_POLICY_LINK_AFTER"/></translation>
 <translation id="8688672835843460752">Available</translation>
 <translation id="5296640085393149413">Funds available for you to use.</translation>
 <translation id="2515906149804238711">A pending change in your wallet balance.</translation>
@@ -1814,15 +1807,8 @@
 <translation id="2454691116905703258">The token name for an NFT refers to the specific name given to a non-fungible token within a particular collection or project. This name distinguishes one NFT from another within the same collection.</translation>
 <translation id="3212749868469431851">The NFT symbol refers to the unique identifier used to distinguish the NFT collection or project.</translation>
 <translation id="8198838794018761504">Watch-only</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">No DApps found</translation>
-<translation id="4864082959618144988">Active wallets</translation>
-<translation id="5445224754926400848">Visit <ph name="VALUE"/></translation>
-<translation id="8355371587927005068">Filters</translation>
-<translation id="803703704549420287">Clear filters</translation>
-<translation id="1472675084647422956">Show more</translation>
 <translation id="4522570452068850558">Details</translation>
-<translation id="4583937519241190398">Verified by DappRadar</translation>
+<translation id="7417602392941345608">Brave is currently migrating to Zcash NU6.3. During this migration, Zcash functionality will be limited to unshielding and transparent-to-transparent sending.</translation>
 <translation id="8713438253026855351">Switch to a shielded account</translation>
 <translation id="3526789880090101085">Shield account</translation>
 <translation id="3155166394760577549">Enable shielding to enhance transaction privacy.</translation>
@@ -1848,6 +1834,8 @@
 <translation id="7716113567047550378">Please don’t close this window until sync finishes.</translation>
 <translation id="5123590959308755060">Continue using wallet in a new tab</translation>
 <translation id="4594014034647546191">Shielded account birthday block</translation>
+<translation id="2242190818083876475">Reset account birthday</translation>
+<translation id="5080237867196215050">Resetting your account birthday will require a full resync. Enter a new birthday block and click "Reset account birthday" to continue.</translation>
 <translation id="6666784075827260119">Account birthday must be greater than <ph name="BLOCK_NUMBER"/></translation>
 <translation id="3102477628835823956">Account birthday must be less than <ph name="BLOCK_NUMBER"/></translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> blocks behind</translation>
@@ -1855,50 +1843,19 @@
 <translation id="9086302186042011942">Syncing</translation>
 <translation id="99991973626409495">Review shield</translation>
 <translation id="6779429520470417361">Review unshield</translation>
+<translation id="7861093868637278059">Review migrate</translation>
 <translation id="3114681061018999547">Shielding</translation>
 <translation id="1564172583156967455">Unshielding</translation>
+<translation id="7040674372746105444">Migrating</translation>
 <translation id="8897189056319316783">Shield ZEC</translation>
 <translation id="508249542337194541">Unshield ZEC</translation>
+<translation id="3242332985109374549">Migrate ZEC</translation>
 <translation id="3382275793825152362">Shield funds</translation>
 <translation id="617149752238892649">Unshield funds</translation>
 <translation id="8631765320256788981">You are sending funds from your transparent account to your shielded account.</translation>
 <translation id="3860364671495430495">You are sending funds from your shielded account to your transparent account.</translation>
+<translation id="9664108035970394">You are sending funds from your shielded legacy account to your shielded account.</translation>
 <translation id="7144878232160441200">Retry</translation>
-<translation id="9094621390791852268">Transaction preview failed.</translation>
-<translation id="4982713341035600933">Estimated balance change</translation>
-<translation id="7197388583016272600">Approval details</translation>
-<translation id="3785613860627641047">Authority change</translation>
-<translation id="5135378583369915147">Scanning transaction</translation>
-<translation id="4744699166186440">Staker</translation>
-<translation id="6313747204807079184">Withdrawer</translation>
-<translation id="4312670848214406213">You’re giving someone else permission to transfer tokens on your behalf.</translation>
-<translation id="5465460394116463557">This requests permission to transfer many tokens, which is usually an attempt at theft.</translation>
-<translation id="7315935420455987651">This site may be fake.</translation>
-<translation id="7772576967285233002">This DApp will be able to move tokens from your account later on.</translation>
-<translation id="438039795179295571">This site is flagged as high risk and will likely attempt to steal your funds.</translation>
-<translation id="4852394547793286745">This domain hasn’t been verified yet. Continue only if you trust the site.</translation>
-<translation id="5832443872711287128">Double-check this address as it may be impersonating a previous contact of yours.</translation>
-<translation id="5317646355693663165">This transfers ownership of your token balance to someone else.</translation>
-<translation id="3459325260212799301">This site is flagged as unsafe and/or malicious. Continuing may result in losses.</translation>
-<translation id="5409388443146954820">This will approve over 200 actions. Unless planned, this may be malicious.</translation>
-<translation id="6187462466381633445">This requests over 200 approvals; which is usually an attempt to drain your balances.</translation>
-<translation id="3322526234603442338">You’re exchanging tokens for nothing in return. This is likely a mistake.</translation>
-<translation id="4773052969794445878">You’re sending funds to a token’s own address where they’ll be lost forever.</translation>
-<translation id="8144820760826901598">This transfers ownership of your account and balances to someone else.</translation>
-<translation id="6023771436430346631">Insufficient funds to cover the network gas fee.</translation>
-<translation id="4753738223346804632">Insufficient funds to complete the transaction.</translation>
-<translation id="8661124952575076441">Transaction is likely to fail and revert. Attempting will still incur gas costs.</translation>
-<translation id="7660840414862537846">Unexpected error with transaction preview. Approving may be unsafe.</translation>
-<translation id="4683335916231560287">No changes detected</translation>
-<translation id="6769279318856228158">Account ownership change</translation>
-<translation id="3200658657457611958">Simulate how a transaction will behave before authorising it</translation>
-<translation id="8311005737513179222">Transaction preview is not supported on this network.</translation>
-<translation id="4282496974850444428">You're seeing this message because you opted into the transaction preview service.</translation>
-<translation id="6094399032955582807">See available networks</translation>
-<translation id="6644973832009582039">EVM message scanning is not currently supported</translation>
-<translation id="5222675470118670784">What's EVM message scanning?</translation>
-<translation id="4085714860536252628">It ensures safety and accuracy by examining the messages sent from the Ethereum Virtual Machine that interact with your smart contract or any actions.</translation>
-<translation id="7800112661494546348">It's like double-checking a letter to make sure it's just right before signing it.</translation>
 <translation id="4750109510113597688">This transaction may include an account creation fee</translation>
 <translation id="6201709949885884577">Password is required to take this action.</translation>
 <translation id="3435015606307655951">Safe transfer</translation>
@@ -1915,6 +1872,55 @@
 <translation id="2737084171727561244">Go to Portfolio</translation>
 <translation id="3499452861061048987">Add token</translation>
 <translation id="5046066249040287308">Brave Wallet utility service</translation>
+<translation id="8767749833522980474">Crypto</translation>
+<translation id="4509084261025090951">Get your card</translation>
+<translation id="3624463584770657372">Verify your identity to see card numbers and start spending.</translation>
+<translation id="2508337767012636987">Tap to verify</translation>
+<translation id="703964541421486259">Hide balances</translation>
+<translation id="302114796458112924">Show balances</translation>
+<translation id="9083210401924577263">Brave Rewards Card</translation>
+<translation id="2433507940547922241">Appearance</translation>
+<translation id="3435738964857648380">Security</translation>
+<translation id="6700561332544287722">Require unlock next time</translation>
+<translation id="5605360570977617291">Hide <ph name="CARD_NAME"/> from home?</translation>
+<translation id="2721464457853369512">Your <ph name="CARD_NAME"/> balance is unchanged. This only hides the card from home. You can show it again anytime in Settings, under Wallet.</translation>
+<translation id="1543259266592091784">Add funds</translation>
+<translation id="6202621179510403111">New card</translation>
+<translation id="2366365638711338487">Earnings <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">Interest + <ph name="AMOUNT"/> BAT cashback</translation>
+<translation id="5124185664922725208">Spending</translation>
+<translation id="1591562245178063882">This month</translation>
+<translation id="2781977263564899470">Get physical card</translation>
+<translation id="3388543273143324626">Use in shops and ATMs</translation>
+<translation id="1985213995572254005">Verify card</translation>
+<translation id="2337014485668045971">Before you can see card numbers or spend with your Brave Rewards Card, Brave needs to confirm it's you. This takes about 2 minutes.</translation>
+<translation id="2132090614799678284">Required to issue the card</translation>
+<translation id="2354133342061642694">Same identity check as any debit card—so only you can spend from your Brave Rewards balance.</translation>
+<translation id="2340304584696196212">Photo ID and a selfie</translation>
+<translation id="7719863206024859058">Enter a few details, photograph your passport or licence, and take a selfie.</translation>
+<translation id="7244819353903542664">Continues in a new tab</translation>
+<translation id="3250021779826199434">Finish there, then reopen Brave Wallet. Approved verification unlocks card numbers on this card.</translation>
+<translation id="2605643000790781969">Your browser. Your wallet. Your money.</translation>
+<translation id="1926189282107219647">Brave Wallet keeps your cards, crypto, and Rewards together. Your Brave Rewards Card works anywhere Mastercard is accepted. A self-custody wallet supports Ethereum, EVM chains, Solana, Filecoin, Bitcoin and more.</translation>
+<translation id="983684149370309991">Get started with a new account</translation>
+<translation id="4607493634052853691">Set up Brave Wallet in minutes.</translation>
+<translation id="7030074826345647106">Import a recovery phrase from any wallet.</translation>
+<translation id="6049908226336744328">Meet your <ph name="TEXT_BEFORE"/>Brave Card<ph name="TEXT_AFTER"/></translation>
+<translation id="2657721429706157462">Add it now and your wallet starts earning from day one. You can skip and turn it on from your wallet whenever you want.</translation>
+<translation id="4392845893581178111">Your card, ready to activate</translation>
+<translation id="1343886829160211173">Earn 1–5% BAT back on purchases</translation>
+<translation id="137730856121789363">Earn from Brave Ads as you browse</translation>
+<translation id="9139933811754364594">Earn 4.5% APY on your balance</translation>
+<translation id="8955879524711835843">No monthly or annual fees</translation>
+<translation id="7366202283814391889">Add Brave Card</translation>
+<translation id="7852701490970071991">Your wallet is ready</translation>
+<translation id="6898163064315484203">You’re all set. Open the Wallet to start sending, receiving and paying with Brave.</translation>
+<translation id="8643021005896311803">Open wallet</translation>
+<translation id="9153261564927493725">Your cards, crypto and Rewards</translation>
+<translation id="7322924119179955724">Set up your wallet to unlock the Brave Rewards Card. Import saved cards and earn BAT.</translation>
+<translation id="4472575034687746823">Get started</translation>
+<translation id="5137902393144339192">Takes about a minute</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">General info</translation>
 <translation id="4045404575593562245">Tor control events</translation>
@@ -1925,10 +1931,9 @@
 <translation id="6024292492796847324">Tor initialization progress</translation>
 <translation id="8300751939969131609">Turn on Brave News and never miss a story</translation>
 <translation id="7758665172236842395">Follow your favourite sources, in a single feed. Just open a tab in Brave, scroll down, and … voila!</translation>
-<translation id="2376542729617592331">Brave News is ad-supported with private, anonymised ads. <ph name="LINK_START"/>Learn more.<ph name="LINK_END"/>.</translation>
 <translation id="1765217911817124376">Turn on Brave News</translation>
 <translation id="1772301834467143364">Brave News</translation>
-<translation id="6265592479622441247">Back to <ph name="BEGIN_BOLD"/>dashboard<ph name="END_BOLD"/></translation>
+<translation id="1717242776111689224">Enable Brave News</translation>
 <translation id="3169472444629675720">Discover</translation>
 <translation id="8981973962043893066">Search for site, topic or RSS feed</translation>
 <translation id="1498364270401875204">Channels</translation>
@@ -1963,8 +1968,10 @@
 <translation id="736592699917579616">Food</translation>
 <translation id="5104499318017527547">Fun</translation>
 <translation id="2228584369802328636">Gaming</translation>
+<translation id="1748819301509295490">Government</translation>
 <translation id="6941852195052765076">Health</translation>
 <translation id="2233040275795129413">Lifestyle</translation>
+<translation id="4102567721634170493">Local News</translation>
 <translation id="5178222043222938163">Music</translation>
 <translation id="1322083935398004629">Politics</translation>
 <translation id="8739620487574841501">Regional news</translation>
@@ -1993,6 +2000,10 @@
 <translation id="7948579849190819732">Current tab</translation>
 <translation id="7056969230130642253">You're all caught up</translation>
 <translation id="7292242212818928219">New content available. Reload?</translation>
+<translation id="6007028324976222777">Import from OPML</translation>
+<translation id="8871004282386501355">Export to OPML</translation>
+<translation id="481478016164478903">Added <ph name="PUBLISHER_COUNT"/> publishers, <ph name="FEED_COUNT"/> direct feeds and <ph name="CHANNEL_COUNT"/> channels. Skipped <ph name="SKIPPED_COUNT"/> already added.</translation>
+<translation id="5537748547202815718">Couldn't import that file. Make sure it's a valid OPML file.</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">Forward</translation>
 <translation id="1272079795634619415">Stop</translation>
@@ -2000,6 +2011,9 @@
 <translation id="7211681214230730336">Reload clearing cache</translation>
 <translation id="1779766957982586368">Close window</translation>
 <translation id="5210365745912300556">Close tab</translation>
+<translation id="8852436503814917529">Cycle to next tab</translation>
+<translation id="1543046737011894871">Cycle to previous tab</translation>
+<translation id="8577900867298864393">Close all duplicate tabs</translation>
 <translation id="2291643155573394834">Next tab</translation>
 <translation id="7748528009589593815">Previous tab</translation>
 <translation id="3738690686686515962">Select tab 0</translation>
@@ -2017,7 +2031,6 @@
 <translation id="4841735924729216702">Window menu</translation>
 <translation id="3649256019230929621">Minimise window</translation>
 <translation id="906458777597946297">Maximise window</translation>
-<translation id="2082612610620888017">Show all windows</translation>
 <translation id="1111843722790053332">Open in PWA window</translation>
 <translation id="907981618023904259">Web app settings</translation>
 <translation id="4138336125382947023">Web app info</translation>
@@ -2047,7 +2060,7 @@
 <translation id="418195046117003119">Sharing hub screenshot</translation>
 <translation id="4712056949543885424">Show password manager</translation>
 <translation id="8037472847879765671">Show payment methods</translation>
-<translation id="7269867954894010756">Show addresses</translation>
+<translation id="6262574309547773475">Show contact info</translation>
 <translation id="6799213269525079335">Find next</translation>
 <translation id="8666632926482119393">Find previous</translation>
 <translation id="3567467864281922039">Close find or stop</translation>
@@ -2076,7 +2089,6 @@
 <translation id="7012611213801651252">Show avatar menu</translation>
 <translation id="6263048902976129908">Dev tools toggle</translation>
 <translation id="1386786836007298307">Toggle fullscreen toolbar</translation>
-<translation id="461433814913785913">Customise touch bar</translation>
 <translation id="4722786500079380710">Toggle JavaScript Apple Events</translation>
 <translation id="5825969867518399495">Install PWA</translation>
 <translation id="7888244262238732644">Show management page</translation>
@@ -2116,19 +2128,24 @@
 <translation id="6332027154313182926">Toggle Brave VPN</translation>
 <translation id="6539014233195996894">Toggle tab mute</translation>
 <translation id="2682865834956428001">Toggle sidebar position</translation>
-<translation id="6105745639559695088">Toggle sidebar</translation>
+<translation id="7095235686444800565">Toggle current side panel</translation>
+<translation id="6330741325040551950">Toggle Bookmarks side panel</translation>
+<translation id="1973174482432326058">Toggle Reading List side panel</translation>
+<translation id="14910687022901840">Toggle Playlist side panel</translation>
+<translation id="3195191401552731345">Toggle Brave News side panel</translation>
 <translation id="3488252265135539275">Toggle vertical tabs</translation>
 <translation id="7134064542341959603">Toggle vertical tabs window title</translation>
 <translation id="3067105725259639716">Configure Brave News</translation>
 <translation id="6286510487460330478">Configure shortcuts</translation>
 <translation id="9214819486716388964">Show Brave Talk</translation>
-<translation id="5950760360751948276">Always show bookmark bar</translation>
-<translation id="2960757369920422313">Show bookmark bar on NTP</translation>
-<translation id="522953399371747698">Hide bookmark bar</translation>
 <translation id="9079813619990532635">Export all bookmarks</translation>
 <translation id="134184943774258988">Toggle all bookmarks button visibility</translation>
 <translation id="2158862020143233462">Toggle shields</translation>
 <translation id="3010280727642018218">Toggle JavaScript</translation>
+<translation id="8324318899000695659">Block elements</translation>
+<translation id="1431178128425877663">Screenshot selected area</translation>
+<translation id="1996136784280719078">Screenshot visible area</translation>
+<translation id="8628246278890401031">Screenshot full page</translation>
 <translation id="188822869499214197">Show playlist bubble</translation>
 <translation id="3202536111478033084">Group tabs on current origin</translation>
 <translation id="6002210667729577411">Move group to new window</translation>
@@ -2171,7 +2188,18 @@
 <translation id="2367972762794486313">Show apps</translation>
 <translation id="3142853026316054951">Toggle focus mode</translation>
 <translation id="3468387898712904997">New Email Alias</translation>
+<translation id="4711475997833555304">Create a random email that forwards to your inbox.</translation>
+<translation id="5663901348199429994">Your Email aliases</translation>
 <translation id="2796584247246518451">New temporary container</translation>
+<translation id="3245820442044726291">New tab in container 1</translation>
+<translation id="2334911887877544075">New tab in container 2</translation>
+<translation id="1602946385055480380">New tab in container 3</translation>
+<translation id="63388135083857943">New tab in container 4</translation>
+<translation id="3315024844132513863">New tab in container 5</translation>
+<translation id="7106865918745667398">New tab in container 6</translation>
+<translation id="1013900941967500002">New tab in container 7</translation>
+<translation id="6106988913692168608">New tab in container 8</translation>
+<translation id="6193379559520495580">New tab in container 9</translation>
 <translation id="8591883849678260674">View original</translation>
 <translation id="1969654232209826429">min. read</translation>
 <translation id="4101707289420716287">Turn off Speedreader</translation>
@@ -2230,28 +2258,28 @@
 <translation id="8743383817154663379">Something went wrong while processing your request. Please try again later.</translation>
 <translation id="2712650703044366764">This model has an invalid endpoint. Please check your configuration and try again.</translation>
 <translation id="7092656392206649236">Something went wrong while communicating with Leo. Please try again.</translation>
+<translation id="4539536233699928121">Something went wrong while communicating with NEAR. Please try again.</translation>
 <translation id="3552709750512842961">Status code: <ph name="STATUS_CODE"/>, error code: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">Status code: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">Status code: <ph name="STATUS_CODE"/>, inner status code: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">You've reached the premium rate limit. Please try again in a few hours.</translation>
+<translation id="6873128487002733717">You've reached the premium limit for this model. Select a different model or try again later.</translation>
+<translation id="2688661132468689309">You've reached the premium limit for this model. It resets in <ph name="RESET_DURATION"/> (at <ph name="RESET_TIME"/>). Select a different model or try again then.</translation>
 <translation id="3683964919745779766">You've reached the rate limit for this model or are out of credits. Please try again later.</translation>
 <translation id="7692501701960747469">The API key configured for this model is invalid. Please check your configuration and try again.</translation>
 <translation id="7905602379229309187">The endpoint is currently overloaded. Please try again later.</translation>
 <translation id="8151638057146502721">Configure</translation>
 <translation id="999273441077650169">Model changes dynamically to use the best one for the task.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Llama 3.1 8B, a model created by Meta to be performant and applicable to many use cases. Llama is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen VL 30B, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GLM-5, a model created by Zhipu AI to be performant and applicable to many use cases. GLM-5 is NEAR-hosted through their own verifiably private secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GLM-5.1, a model created by Zhipu AI to be performant and applicable to many use cases. GLM-5.1 is NEAR-hosted through their own verifiably private secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen 3.6 35B, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GLM-5.3 Flash, a model created by Zhipu AI to be performant and applicable to many use cases. GLM-5.3 Flash is NEAR-hosted through their own verifiably private secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Instant, a model created by Anthropic to power conversational and text processing tasks. Claude Instant is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Haiku, a model created by Anthropic to power conversational and text processing tasks. Claude Haiku is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Sonnet, a model created by Anthropic to power conversational and text processing tasks. Claude Sonnet is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Llama 4 Maverick, a model created by Meta to be performant and applicable to many use cases. Llama 4 Maverick is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GPT OSS 20B, a model created by OpenAI to be performant and applicable to many use cases. GPT OSS 20B is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GPT OSS 120B, a model created by OpenAI to be performant and applicable to many use cases. GPT OSS 120B is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Mistral Large, a model created by Mistral to be performant and applicable to many use cases. Mistral Large is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen 3 235B, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen 3 235B is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Deepseek V3.2, a model created by Deepseek to be performant and applicable to many use cases. Deepseek V3.2 is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen 3 Coder 480B, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen 3 Coder 480B is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Grok 4.7, xAI's frontier reasoning model on Amazon Bedrock. Grok 4.7 is served through Brave's secure AWS infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GPT Luna, OpenAI's fast, low-latency model on Amazon Bedrock. GPT Luna is served through Brave's secure AWS infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GPT 5.6 Terra, OpenAI's balanced production model on Amazon Bedrock Mantle. GPT 5.6 Terra is served through Brave's secure AWS infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Haiku, a model created by Anthropic to power conversational and text processing tasks. Claude Haiku is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen 3.8 Flash Next, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen 3.8 Flash Next is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GLM 5.3, a model created by Z.ai to be performant and applicable to many use cases. GLM 5.3 is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Opus, a model created by Anthropic to power conversational and text processing tasks. Claude Opus is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GLM-4-7-Flash, a model created by Zhipu AI to be performant and applicable to many use cases. GLM-4-7-Flash is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Kimi K2.5, a model created by Moonshot AI to be performant and applicable to many use cases. Kimi K2.5 is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
@@ -2262,7 +2290,6 @@
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">Recommended models</translation>
 <translation id="6568044140836233369">Show all models</translation>
-<translation id="6187065185557150870">Chat</translation>
 <translation id="4685048769603134644">Open full page</translation>
 <translation id="2961040541145689181">New chat</translation>
 <translation id="7557539689487606886">Go Premium</translation>
@@ -2274,20 +2301,15 @@
 <translation id="5543505256451301851">Try 7 days free</translation>
 <translation id="849535826888024304">Response rate limit reached</translation>
 <translation id="2252128900328632803">You've reached the rate limit for Leo. Unlock a higher response rate by subscribing to Premium, or try again soon.</translation>
-<translation id="4173478269537830374">Explore different AI models</translation>
-<translation id="3245401959451976966">Unlock your creativity</translation>
-<translation id="4165928407303989823">Stay on topic</translation>
-<translation id="2389665228467129817">Chat for longer</translation>
+<translation id="8746303650199962589">Access state-of-the-art LLMs from Anthropic, OpenAI, DeepSeek, &amp; more</translation>
+<translation id="4366237751405135351">Find task-specific models for coding, content generation, and beyond</translation>
+<translation id="7494418589245805538">Get higher rate limits for your conversations</translation>
 <translation id="8556044455877152001">USD $ <ph name="PRICE_VALUE"/> /month</translation>
 <translation id="9031958221569934724">USD $ <ph name="PRICE_VALUE"/> /year</translation>
-<translation id="1028627582482425924">One year</translation>
-<translation id="36366199652730057">Best value</translation>
+<translation id="4955814292505481804">Annual</translation>
+<translation id="7724435637185902140">Save ~17%</translation>
 <translation id="5151923271944811339">Switch to the free model</translation>
 <translation id="5474757891469990756">Unleash Leo's full powers with Premium:</translation>
-<translation id="3453542753968940696">Priority access to powerful models with different skills.</translation>
-<translation id="5031778211368112461">Access models better suited for creative tasks and content generation.</translation>
-<translation id="298783097210745222">Get more accurate answers for more nuanced conversations.</translation>
-<translation id="4314705522985583059">Get higher rate limits for longer conversations.</translation>
 <translation id="1068954060985569277">Your Brave account session has expired. Please visit your account page to refresh, then come back to use premium features.</translation>
 <translation id="94736968936709953">Feedback sent successfully</translation>
 <translation id="9109355817507033196">Answer disliked</translation>
@@ -2303,6 +2325,10 @@
 <translation id="3027575440738035995">Leo Premium provides access to an expanded set of language models for even greater answer nuance. <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">Delete</translation>
 <translation id="6574153208133461043">Are you sure you want to delete this conversation? This action cannot be undone.</translation>
+<translation id="1020105790073039189">Switch to a model that can read images?</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> can't read images, and your attachments need image processing. To send them, switch this conversation to <ph name="VISION_MODEL"/>. It will receive the whole conversation, including earlier messages. You can also cancel and choose another model that can read images. If you send without images, Leo can't see the attachments.</translation>
+<translation id="830353068401992697">Switch and send</translation>
+<translation id="369110003363071587">Send without images</translation>
 <translation id="7488762544858401571">Edited</translation>
 <translation id="5604254791550001355">Edit prompt</translation>
 <translation id="8115786586976830777">Copy prompt</translation>
@@ -2337,6 +2363,17 @@
 <translation id="8742658901413346500">This conversation is long and Leo may start forgetting things soon. You can get longer conversations by switching to a premium model, or you can clear the chat to reset it.</translation>
 <translation id="6495402307502950726">Clear conversation</translation>
 <translation id="903201991022343217">Start a new conversation</translation>
+<translation id="8742207701089910775">Share this conversation</translation>
+<translation id="4014016095804982975">Your conversation will be uploaded encrypted and can only be decrypted with the generated link. Brave will not be able to view your conversation. Only you and the people you share this link with can decrypt your shared conversation. All shared conversations will expire after 7 days.</translation>
+<translation id="2796028253343262770">You can <ph name="LINK_BEFORE"/>manage your shares<ph name="LINK_AFTER"/> to find or delete them at any time.</translation>
+<translation id="1390174375123434798">Generate link</translation>
+<translation id="8904787158537906492">Link copied to clipboard</translation>
+<translation id="8271640637943225289">Manage shared conversations</translation>
+<translation id="8560840376878438871">Anyone with the link can view these conversations until they expire. Delete a shared conversation to stop its link from working.</translation>
+<translation id="4502471087710059721">You haven't shared any conversations.</translation>
+<translation id="6181755214951367004">Delete shared conversation</translation>
+<translation id="3987993985790029246">Copy link</translation>
+<translation id="5621789433179102273">Couldn't delete the shared conversation. Check your connection and try again.</translation>
 <translation id="8171760814579050200">Rename conversation</translation>
 <translation id="402386227879573975">Copy entire conversation</translation>
 <translation id="5397794290049113714">You</translation>
@@ -2345,9 +2382,6 @@
 <translation id="4198859185714743678">Reasoning complete</translation>
 <translation id="6140948187512243695">Show details</translation>
 <translation id="4881695831933465202">Open</translation>
-<translation id="1625889395409731085">Open external link?</translation>
-<translation id="4211063437291114749">Leo AI wants to open a website in a new tab. Do you want to continue?</translation>
-<translation id="5526001300821542157">Open links without asking me again</translation>
 <translation id="1243966363662220847">Response Feedback</translation>
 <translation id="7417895556119762861">Liking or disliking an answer will send rating, conversation, model, language, version, and premium status to Brave in order to improve Leo. <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">Send message to Leo</translation>
@@ -2361,6 +2395,8 @@
 <translation id="4370698775470316661">This conversation is too long and cannot continue. There may be other models available with which Leo is capable of maintaining accuracy for longer conversations.</translation>
 <translation id="4744144453035015075">Searching the web</translation>
 <translation id="8548351747582087191">Searching the web for <ph name="SEARCH_TERMS"/>.</translation>
+<translation id="4395536726196773278">Searching your open tabs for "<ph name="QUERY"/>"…</translation>
+<translation id="4724926708866789382">No open tabs match "<ph name="QUERY"/>".</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/> more…</translation>
 <translation id="8103700533980268469">Close this notice</translation>
 <translation id="3417835166382867856">Search tabs</translation>
@@ -2380,13 +2416,13 @@
 <translation id="7821251979960635244">Your conversation history will appear here once you start a conversation.</translation>
 <translation id="887511360213807449">History is disabled</translation>
 <translation id="5380979378058584412">In order to view your previous conversations with Leo, you need to enable conversation history.</translation>
-<translation id="7348809809749151120">Fast • Search</translation>
 <translation id="3185367320601718531">Conversation and text generation</translation>
-<translation id="2793458212460902934">Fast • Search • Tools</translation>
 <translation id="8506027496671575183">Search • Vision • Tools</translation>
 <translation id="3184606955650139158">Fast • Search • Vision</translation>
 <translation id="7465032796278724624">Verifiably Private With NEAR AI TEE</translation>
 <translation id="8782867266498869301">Model changes dynamically to use the best one for the task</translation>
+<translation id="7348809809749151120">Fast • Search</translation>
+<translation id="7711013627639951065">Fast • Search • Vision • Tools</translation>
 <translation id="3213834013136637671">Search • Vision</translation>
 <translation id="5276681919620506371">Search • Tools</translation>
 <translation id="7434375176361995333">Summaries • Fast</translation>
@@ -2405,6 +2441,14 @@
 <translation id="9051226419897869406">Chat Privately with Brave Leo</translation>
 <translation id="2414904697165579184">Shape answers based on the tab(s) contents</translation>
 <translation id="8258324391302611485">This page's content will be sent to Leo along with your messages.</translation>
+<translation id="443008484043213881">Tools</translation>
+<translation id="4343623396828510727">These sites expose tools that Leo can use to send data to and from this site. Do not attach or approve these tools if this conversation contains data that you don't want this site to see.</translation>
+<translation id="5021823940147712387">Remove tools</translation>
+<translation id="8712279871321308580">Available website tools</translation>
+<translation id="3690996226559605619">Available tools (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">Allow for this session</translation>
+<translation id="6240821072888636753">Ask every time</translation>
+<translation id="4290920330097335010">Never allow</translation>
 <translation id="318819763888864209">All subscriptions are auto-renewed but can be cancelled at any time before renewal.</translation>
 <translation id="5091223967610958">Share the hostname of the page you are on (<ph name="HOST_NAME"/>) to help us make Leo better.</translation>
 <translation id="8732450785281947197">Leo AI tools</translation>
@@ -2436,10 +2480,16 @@
 <translation id="9088751620363630236">Take a picture...</translation>
 <translation id="4250229828105606438">Screenshot</translation>
 <translation id="7949596341600215809">Full page screenshot</translation>
+<translation id="3024277805447899099">Preview image</translation>
+<translation id="6671495933530132209">Copy image</translation>
+<translation id="6864459304226931083">Download image</translation>
+<translation id="6323406350879995440">Open in tab</translation>
+<translation id="7937103756031239024">Download all files</translation>
 <translation id="6332876390231524389">Current tab contents</translation>
 <translation id="6397861830483632092">Open tabs…</translation>
 <translation id="802080272588201037">Bookmarks…</translation>
 <translation id="2716127283451902393">History…</translation>
+<translation id="8888171900079152025">Workspace folder</translation>
 <translation id="49269513399674318">Use microphone</translation>
 <translation id="3895031624234442305">Custom models</translation>
 <translation id="4572010449071015143">Start new conversation</translation>
@@ -2447,6 +2497,13 @@
 <translation id="6287023598025162715">New conversation</translation>
 <translation id="7230502562132448519">Filter conversations</translation>
 <translation id="821070843380699990">Please try a different query</translation>
+<translation id="241415280196701326">Recent workspaces</translation>
+<translation id="5388053981690151266">New conversation in this workspace</translation>
+<translation id="8859000010726406494">Generating</translation>
+<translation id="9092594036947304891">Response ready</translation>
+<translation id="6099995078885859116">Waiting for your approval</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Your response is ready</translation>
 <translation id="7097822247923237815">Temporary chat</translation>
 <translation id="7481750859362986254">This chat won't be saved into your history or use any of Leo's customisation or memories.</translation>
 <translation id="4238305333951712482">Memory updated: <ph name="MEMORY_CONTENT"/></translation>
@@ -2471,10 +2528,16 @@
 <translation id="8266605059880650542">Noting down some information for later about the page</translation>
 <translation id="5103625298494362646">AI browsing mode works with models with tool support. Non-compatible models are hidden from this list.</translation>
 <translation id="3397808797783614750">Enabling AI to browse automatically for you may cause harmful, unintended consequences for your privacy, finances, and online communications. <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI browsing</translation>
 <translation id="4522025297473237294">Security warning</translation>
+<translation id="717245811623757038">Tool permission request</translation>
 <translation id="6077070599873946984">Brave AI needs your permission for: <ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI would like to execute **<ph name="TOOL_NAME"/>** on **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">The operation was detected as potentially misaligned with your request:</translation>
+<translation id="5137568953923142260">Allow once</translation>
 <translation id="3927932062596804919">Deny</translation>
+<translation id="4191349941249805855">Show tool arguments</translation>
+<translation id="7237059533128264835">Hide tool arguments</translation>
 <translation id="4569155249847375786">Verified</translation>
 <translation id="8200772114523450471">Resume</translation>
 <translation id="7607002721634913082">Paused</translation>
@@ -2483,10 +2546,16 @@
 <translation id="7918928051723770926">Task complete</translation>
 <translation id="2113810663179257944">Code Execution</translation>
 <translation id="4838375634693651776">Executing code in sandbox to help with your query</translation>
+<translation id="6990975553143971265">Searching your browser history for "<ph name="QUERY"/>"</translation>
+<translation id="8302511726757276645">Searching your browser history</translation>
+<translation id="6727762439034900202">Creating a workspace</translation>
+<translation id="261799307673205052">Workspace</translation>
+<translation id="8410699755320690690">Brave AI wants to search your browsing history. The search runs locally on your device, so your full history isn't sent anywhere. Only the matching pages' titles, URLs, and indexed text passages will be sent to Brave AI as part of this conversation.</translation>
 <translation id="4379566111233326721">Code:</translation>
 <translation id="3542130965673205258">Output:</translation>
 <translation id="6911817209337314910">Generating some options for you to choose from</translation>
 <translation id="5382076391290708074">Moving your tabs around</translation>
+<translation id="8717463977094156527">Allowing this will send the **URL** and **Title** of all your Tabs and Tab Groups to Brave AI, plus **short excerpts of the page text** in your Tabs where available from your Semantic History Search index, and allow Brave AI to move your Tabs around. This permission applies only to this conversation.</translation>
 <translation id="3862123464576147769">Allowing this will send the <ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/> and <ph name="TITLE_FORMAT_START"/>Title<ph name="TITLE_FORMAT_END"/> of all your Tabs and Tab Groups to Brave AI, and allow Brave AI to move them around. This permission applies only to this conversation.</translation>
 <translation id="396165714586708444">Deep Research</translation>
 <translation id="577747221882855891">Searching: "<ph name="QUERY"/>"</translation>
@@ -2511,10 +2580,10 @@
 <translation id="3486480638399578250">Keep your personal email address private</translation>
 <translation id="7765422154906712751">Create unique, random addresses that forward to your Brave account email and can be deleted at any time. Keep your actual email address from being disclosed or used by advertisers.</translation>
 <translation id="71316462802471551">Email Aliases</translation>
+<translation id="7901376755618482277">Show "New Alias" hint on email fields</translation>
 <translation id="6002159997868894136">Click to copy alias</translation>
 <translation id="8105770564756958406">Used by <ph name="DOMAINS"/></translation>
-<translation id="5006956315579221642">Create up to 5 free email aliases to protect your real email address.</translation>
-<translation id="5663901348199429994">Your Email aliases</translation>
+<translation id="6776324888261353420">Create up to <ph name="MAX_ALIASES"/> free email aliases to protect your real email address.</translation>
 <translation id="9046133327037621173">New email alias</translation>
 <translation id="3768606658230902536">Create a random email address that forwards to your inbox while keeping your personal email private.</translation>
 <translation id="4452721050684632493">Alias limit reached</translation>
@@ -2556,6 +2625,13 @@
 <translation id="367191282389216837">Invalid response from Email Aliases service</translation>
 <translation id="7203490731644771170">Email Aliases service error: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">Error: Alias not available</translation>
+<translation id="1706715315466634757">Email aliases</translation>
+<translation id="7087933122203937032">Create unique, random addresses that forward to your Brave account
+    email and can be deleted at any time. Keep your actual email address
+    from being disclosed or used by advertisers.</translation>
+<translation id="8057865981284642090">To use Email aliases, you need to be logged in to your Brave account. Get
+    started by clicking the button below.</translation>
+<translation id="3000160751117721864">What are sponsored sites?</translation>
 <translation id="8370801182970639038">Automatic (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Enabled search engines</translation>
 <translation id="8285901519864208412">Hide Rewards card</translation>
@@ -2571,20 +2647,26 @@
 <translation id="9173319813356700250">NEWS</translation>
 <translation id="6543799171249004861">Photo by <ph name="AUTHOR"/></translation>
 <translation id="2361906291514218784">Leo AI</translation>
+<translation id="7978582287767542276">Remove new tab page ads</translation>
 <translation id="466214682712474574">Log in to your <ph name="PROVIDER"/> account to see your balance</translation>
 <translation id="8332875111286275890">Log in to see your balance</translation>
 <translation id="5430001801813715388">REWARDS</translation>
 <translation id="988042349921505128">Search and AI</translation>
 <translation id="2430295257226173518">Ask anything, find anything…</translation>
-<translation id="167018310108390163">Customise New Tab Page</translation>
+<translation id="4391352555758073798">Show background images</translation>
 <translation id="3500134717967948757">Show Leo AI widget in new tabs</translation>
 <translation id="6851426306697017546">Show clock</translation>
 <translation id="4844370919312937270">Show search widget in new tabs</translation>
-<translation id="7328310113820087094">With <ph name="LINK_BEGIN"/>Brave Rewards<ph name="LINK_END"/>, you can earn for seeing new tab page ads.</translation>
-<translation id="4100520468072294616">Show new tab page ads</translation>
+<translation id="5088374130885640159">With <ph name="REWARDS_LINK_BEGIN"/>Brave Rewards<ph name="REWARDS_LINK_END"/>, you can earn for seeing new tab page ads. <ph name="LEARN_MORE_LINK_BEGIN"/>Learn more<ph name="LEARN_MORE_LINK_END"/>.</translation>
+<translation id="7020410251711260841">Show Sponsored Ads</translation>
+<translation id="4983925687993168579">Stats</translation>
 <translation id="5009354496127441090">Show top sites</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">New tab page ads help keep Brave free. If you use <ph name="SITE_NAME"/>, you're supporting Brave's mission. Disable them anytime. <ph name="LINK_BEGIN"/>Learn more<ph name="LINK_END"/>.</translation>
+<translation id="5810241219736298115">New tab page ads help keep Brave free. If you use them, you're supporting Brave's mission. <ph name="LINK_BEGIN"/>Learn more<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATS</translation>
+<translation id="1368293912421988271">Sponsored</translation>
+<translation id="149263073689134304">Help support Brave's mission to build an independent, user-first Web with Sponsored Ads. We measure ad performance privately, without identifying you. <ph name="LINK_BEGIN"/>Learn more/Opt-out choices<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Encrypted video calls with Brave Talk</translation>
 <translation id="2671474274417808910">Privacy-First Calls</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2601,6 +2683,7 @@
 <translation id="8814357473522731680">Powered by</translation>
 <translation id="7143207342074048698">Connecting ...</translation>
 <translation id="1202549130170287307">Disconnecting</translation>
+<translation id="4989542687859782284">Unavailable</translation>
 <translation id="8941703009412168350">BRAVE VPN</translation>
 <translation id="6303294677342628402">Shields</translation>
 <translation id="8458987127502506209">Enable Brave Shields</translation>
@@ -2634,9 +2717,9 @@
 <translation id="9204041448536398473">Global Shield settings</translation>
 <translation id="2108334320919763866">Global defaults</translation>
 <translation id="1896472873031845605">Global Settings</translation>
-<translation id="8324318899000695659">Block elements</translation>
 <translation id="7205939464631857223">Clear all blocked elements</translation>
 <translation id="3440043456924990296">Settings managed by organisation</translation>
+<translation id="5039804452771397117">Allow</translation>
 <translation id="7053983685419859001">Block</translation>
 <translation id="5716230673298034837">Allow all</translation>
 <translation id="5279600392753459966">Block all</translation>
@@ -2692,6 +2775,21 @@
 <translation id="7586067492365979844">Brave Shields has a new home and design. It now integrates with site information for a one-stop experience.</translation>
 <translation id="9114542678887529043">Brave Shields has a new home and design. Access it by clicking the site icon in the address bar.</translation>
 <translation id="4242533952199664413">Open settings</translation>
+<translation id="3616113530831147358">Audio</translation>
+<translation id="7972837668077967426">Canvas</translation>
+<translation id="2182250753201267390">Device Memory</translation>
+<translation id="1217374757325197995">Event Source Pool</translation>
+<translation id="1823768272150895732">Font</translation>
+<translation id="436315497893815819">Hardware Concurrency</translation>
+<translation id="7846634333498149051">Keyboard</translation>
+<translation id="5302048478445481009">Language</translation>
+<translation id="7986250835989845763">Media Devices</translation>
+<translation id="4267171000817377500">Plugins</translation>
+<translation id="3441653493275994384">Screen</translation>
+<translation id="1772612984983840854">Speech Synthesis</translation>
+<translation id="1167475333911019229">USB Device Serial Number</translation>
+<translation id="6897140037006041989">User Agent</translation>
+<translation id="6433005682384591812">Web Sockets Pool</translation>
 <translation id="6294662480095808915">Privacy. By default.</translation>
 <translation id="4366423156486478559">Get Brave protection on every link you click. Just set Brave as default and browse. Privately.</translation>
 <translation id="3830912418080848377">Import Settings</translation>
@@ -2720,38 +2818,87 @@
 <translation id="6764845498618413165">Learn more.</translation>
 <translation id="7818938154803162778">Sure, I'll help</translation>
 <translation id="7207456302801184289">Welcome to Brave</translation>
+<translation id="5341040774109629148">Get ready for the best browsing experience</translation>
+<translation id="6124979241984215095">Experience the web without being watched. Brave shields you from trackers, ads, and fingerprinting, all automatically.</translation>
+<translation id="8722651357687610395">Set Brave as default</translation>
+<translation id="6385063238068436833">Start from scratch</translation>
+<translation id="2601678491007820794">Import everything from your old browser and make the transition seamless.</translation>
+<translation id="5291297136536006359">You can also do this later in Brave's settings.</translation>
+<translation id="701087249209337256">Bring along your old browser content</translation>
+<translation id="142389341645668510">Customise Brave</translation>
+<translation id="112005628409144325">Personalise your browsing experience with the tab layout and colour modes you prefer.</translation>
+<translation id="4428982101636000516">Search with Brave or type a URL</translation>
+<translation id="7376367936988732808">Tab layout</translation>
+<translation id="4734965478015604180">Horizontal</translation>
+<translation id="490375751687810070">Vertical</translation>
+<translation id="6278428485366576908">Theme</translation>
+<translation id="6965978654500191972">Device</translation>
+<translation id="1807246157184219062">Light</translation>
+<translation id="2414886740292270097">Dark</translation>
+<translation id="1297301331745007533">Grey (Default)</translation>
+<translation id="7463724872882590240">Select your previous browser</translation>
+<translation id="6091623542030502746">What do you want to import?</translation>
+<translation id="4740018245743691625">Import results</translation>
+<translation id="5418312173593538711">Importing your content</translation>
+<translation id="6865313869410766144">Autofill form data</translation>
+<translation id="6786747875388722282">Extensions</translation>
+<translation id="5869522115854928033">Saved passwords</translation>
+<translation id="4692623383562244444">Search engines</translation>
+<translation id="4820229477869533192">Select the features you would like displayed by default in the main toolbar. You can always show or hide these later in Settings.</translation>
+<translation id="3723975047960999626">The smart AI assistant built right into your browser. Ask questions, summarise pages, create new content, and more.</translation>
+<translation id="108658397513441308">Web3 wallet</translation>
+<translation id="277626258870089521">The secure, built-in crypto wallet that supercharges your browser for Web3.</translation>
+<translation id="9019025288391074918">Support content creators and earn tokens for ads you see in Brave.</translation>
+<translation id="3163354572023395604">Hide your IP address, mask your location, and access your favourite content on the go.</translation>
+<translation id="5561552922279152819">Build a better web with us</translation>
+<translation id="2888496576732880897">Help Brave Search grow</translation>
+<translation id="3929158593488526786">Opt into the Web Discovery Project to help grow the index and improve search results.</translation>
+<translation id="3772776117136934611">Help us make the browser better</translation>
+<translation id="9171227192121024771">Share private and anonymous product insights about what features are being used by Brave's users</translation>
+<translation id="5298784657468199167">Send crash reports</translation>
+<translation id="6718362830686703942">Send diagnostic reports if you experience a crash or freeze.</translation>
+<translation id="8012286900922253352">Help Brave be better and create better products by enabling these private metrics.</translation>
+<translation id="6058364846991826201">You can change these choices at any time in Brave at <ph name="SETTINGS_LINK"/>. Read our full <ph name="PRIVACY_POLICY_LINK_BEGIN"/>Privacy Policy<ph name="PRIVACY_POLICY_LINK_END"/>.</translation>
+<translation id="6871397658902960384">Start browsing</translation>
 <translation id="4988030440045495002">Ultra dark theme</translation>
 <translation id="2422927186524098759">Sidebar</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">Toolbar</translation>
 <translation id="6225572914528673855">Address bar</translation>
 <translation id="6821966107067356137">Add RSS feed</translation>
 <translation id="2478076885740497414">Install app</translation>
 <translation id="8293206222192510085">Add bookmark</translation>
-<translation id="1010029336854254368">Share Menu</translation>
 <translation id="7758460733045216901">Bookmarks Panel</translation>
+<translation id="9124418807119853058">Vertical tabs toggle button</translation>
 <translation id="958268166261124668">Brave VPN: connected</translation>
 <translation id="6021669293402055982">Brave VPN: disconnected</translation>
 <translation id="3541307549916475335">Brave VPN Panel UI</translation>
 <translation id="2325196879156848326">Connection failed</translation>
+<translation id="6246488334766115273">Connection unavailable</translation>
 <translation id="745054660363064771">Can't connect to server</translation>
 <translation id="3936826714240735937">Choose another server</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> couldn't connect to the <ph name="REGION_NAME"/> server. Please try again or choose another country.</translation>
-<translation id="5753795690521538679">Start free 7-day trial</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> isn't available. If the problem persists, please reinstall Brave or reach out to our technical support team.</translation>
+<translation id="1776533911621317363">Start your 7 day free trial</translation>
 <translation id="3357036723290257445">Already purchased Brave VPN?</translation>
 <translation id="8652175077544655965">Close settings</translation>
 <translation id="5908163815855240493">Go to main</translation>
 <translation id="7805768142964895445">Status</translation>
 <translation id="5747552184818312860">Expires</translation>
 <translation id="8421945428836418371">Reconnect automatically</translation>
+<translation id="803155888130637182">Allow LAN traffic</translation>
+<translation id="312469806219696524">Lets you reach devices on your home or office network, such as printers or shared folders.</translation>
 <translation id="1775187768313123375">Smart proxy routing</translation>
 <translation id="1729266073247927443">Smart Proxy Routing available</translation>
 <translation id="8416695199565594645">Ensures traffic is routed through dedicated proxy servers to allow access to commonly restricted content/sites or third party services.</translation>
 <translation id="434523916398030617">Contact technical support</translation>
 <translation id="1116694919640316211">About</translation>
-<translation id="2044418816479192294">Hundreds of servers around the world</translation>
-<translation id="7410504850864021600">Lightning-fast connection speeds</translation>
-<translation id="2422309687188612485">Protect up to 10 devices with one plan</translation>
+<translation id="8998067240267949220">Access your favourite content without limits</translation>
+<translation id="8666111144393179185">Hundreds of servers worldwide</translation>
+<translation id="8881997962573369342">Easily hide your IP &amp; change your location</translation>
+<translation id="1513801084412881009">Lightning fast connection speeds</translation>
+<translation id="6434859410115379558">No logging, independently audited</translation>
+<translation id="4886431881864826294">One subscription covers 10 devices across desktop, Android, &amp; iOS</translation>
+<translation id="3649011006120934011">No commitment, cancel any time</translation>
 <translation id="1693568075761612600">Failed to create support ticket, check your connection.</translation>
 <translation id="1407707415819020643">Select your server</translation>
 <translation id="7406947191797765434"><ph name="CITY_COUNT"/> cities - <ph name="SERVER_COUNT"/> servers</translation>
@@ -2822,6 +2969,7 @@ Let's get you connected!</translation>
 <translation id="8048263175525832621">Brave VPN – disconnected</translation>
 <translation id="1498770726476841108">Manage account</translation>
 <translation id="6825718953004242472">Remove icon</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">Extra privacy &amp; security online.</translation>
 <translation id="3287942014983548982">Open here</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/>, currently open,
@@ -2831,6 +2979,7 @@ Let's get you connected!</translation>
 <translation id="451189393813405346">Ask Leo</translation>
 <translation id="1602850501393095406">Press ↑ to highlight</translation>
 <translation id="8367705492654390392">Ask anything</translation>
+<translation id="7244061187185055290">In a few words, describe what you're searching for</translation>
 <translation id="8525248723479742219">Play later</translation>
 <translation id="1751249301761991853">Personal</translation>
 <translation id="1122068467107743258">Work</translation>
@@ -2851,18 +3000,149 @@ Let's get you connected!</translation>
 <translation id="5816720995022674532">Origin is free to use on Linux devices, but still <ph name="BEGIN_LINK"/>available for purchase<ph name="END_LINK"/> if you'd like to support Brave as a business. Purchasing would also unlock the ability to use Origin on Android, iOS, macOS, and Windows devices.</translation>
 <translation id="3065220545261045367">Support Brave by purchasing Origin</translation>
 <translation id="2069499076031488636">Proceed with Origin for free on Linux</translation>
+<translation id="6820590295368504396">Unable to connect to SKU service</translation>
+<translation id="2525146368601152300">Purchase ID is empty</translation>
+<translation id="7858444547014304753">Invalid purchase ID</translation>
+<translation id="2016076837307423164">Failed to fetch credentials</translation>
+<translation id="3890481923176188801">Purchase not found</translation>
+<translation id="1597517810257794849">Brave Shields recap</translation>
+<translation id="6527203443168158308">Your Brave Shields recap is here!</translation>
+<translation id="7740269428140034641">Since <ph name="MONTH_YEAR"/>, Brave Shields has been keeping you safe by blocking third-party ads and trackers</translation>
+<translation id="4435992432129519269">That's <ph name="DAYS"/> of browsing with peace of mind!</translation>
+<translation id="2690057392846590355">Brave Shields keeps you safe by blocking third-party ads and trackers</translation>
+<translation id="4884981877882378842">About your recap data</translation>
+<translation id="5115525904151228340">ads &amp; trackers blocked</translation>
+<translation id="6324794422329272807">Each one wanted to watch, profile or interrupt you, and none of them got to</translation>
+<translation id="8907201353862732694">of waiting saved</translation>
+<translation id="7185713382620185902">Time spent on what you came for, not on what came for you</translation>
+<translation id="1751346303675532075">of data saved</translation>
+<translation id="2969277568375686523">Every ad costs data, and yours went to what you actually wanted</translation>
+<translation id="607361999174882709">Brave never sees your browsing. These rough counts stay on your device.</translation>
+<translation id="231099825924183065">Post on X</translation>
+<translation id="5917543368595659622">Post on Reddit</translation>
+<translation id="7593571244416615643">We'll copy your image so you can paste it into your post.</translation>
+<translation id="8539624905858785076">Couldn't copy the image. Download it instead.</translation>
+<translation id="6381093333392985514">Brave has blocked <ph name="BLOCKED"/> ads and trackers for me, saving <ph name="TIME_SAVED"/> and <ph name="DATA_SAVED"/> of data. <ph name="HASHTAG"/>. Try it:</translation>
+<translation id="6826437818303194402">Brave has blocked <ph name="BLOCKED"/> ads and trackers for me</translation>
+<translation id="3981082468100234281">My Brave recap</translation>
+<translation id="7469812725309524274">Since <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Get Brave at brave.com</translation>
+<translation id="2943400156390503548">Slides</translation>
+<translation id="6839011575209473747">Slide <ph name="NUMBER"/> of <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Nothing to recap yet</translation>
+<translation id="8906328741446243630">Brave hasn't blocked much yet. Browse for a while and come back to see what Shields has done for you.</translation>
+<translation id="9045581292218513357">That's more ads than keys on a piano</translation>
+<translation id="6974727000749313705">That's a full ream of paper, one ad per sheet</translation>
+<translation id="7846498484251570687">That's a thousand paper cranes, enough for a wish in Japan</translation>
+<translation id="2434726204808465716">That's more than every star you can see in the night sky</translation>
+<translation id="8677873140826691243">That's one for every day of a 68-year life</translation>
+<translation id="6227348687076790638">That's one for every hair on your head</translation>
+<translation id="3287289684488655844">That's almost every seat in the world's biggest stadium</translation>
+<translation id="1966147410421897923">That's about a week's worth of breaths</translation>
+<translation id="496758040773230218">That's one for every hour of the last 20 years</translation>
+<translation id="4337152537854285085">That's more than all of Finland's lakes (and Finland has a lot of lakes)</translation>
+<translation id="4963019914165114841">That's every grain of rice in a 5 kg bag</translation>
+<translation id="6348050699332696649">That's more than all of Sweden's islands (and Sweden has more islands than any country on Earth)</translation>
+<translation id="3071610868903345321">That's the whole crowd at the Indy 500, the biggest one-day sporting event in the world</translation>
+<translation id="3384736083564281908">That's one for every known plant species on Earth</translation>
+<translation id="7743656085003222066">That's a kilometre per ad (enough to get all the way to the Moon)</translation>
+<translation id="7530730584118445417">That's a kilo per ad, heavier than the International Space Station</translation>
+<translation id="3939410155694318482">That's almost one for every word of "War and Peace"</translation>
+<translation id="8358697632864452273">That's as many as the words in the Oxford English Dictionary</translation>
+<translation id="5571305807913904637">That's one for every heartbeat in a week</translation>
+<translation id="5579833340517085586">That's a kilometre per ad (enough to get to the Moon and back)</translation>
+<translation id="7501366198939721328">That's nearly one for every word Shakespeare ever wrote</translation>
+<translation id="1456594665581376412">That's almost one for every pixel on an HD screen</translation>
+<translation id="2525716261810784860">That's 11 straight days of counting, one ad per second</translation>
+<translation id="602559126470298108">That's more than every tile on the Sydney Opera House sails</translation>
+<translation id="3153639327269683085">That's every rivet in both Golden Gate Bridge towers</translation>
+<translation id="5932641238617513772">That's every word of "In Search of Lost Time", the longest novel ever written</translation>
+<translation id="4718975759821064361">That's every wildebeest in the Great Migration across the Serengeti</translation>
+<translation id="603654778693895576">That's one for every person living in Barcelona</translation>
+<translation id="5383502542328946675">That's nearly as many stones as were used in the Great Pyramid at Giza</translation>
+<translation id="5005362119544844580">That's exactly one TV advert you didn't have to sit through</translation>
+<translation id="1693337562644712684">That's enough to brush your teeth properly, for once</translation>
+<translation id="1763815414430408209">That's a cafetière of coffee, start to finish</translation>
+<translation id="2407596578797740219">That's a power nap, go and take it</translation>
+<translation id="8217725244629244987">That's a full Pomodoro of focus</translation>
+<translation id="6977838567113347038">That's an hour-long yoga class, namaste</translation>
+<translation id="4147038589415996449">That's a full 90-minute football match</translation>
+<translation id="158321874624558225">That's a whole film, credits included</translation>
+<translation id="3171377253733315701">That's a short-haul flight, gate to gate</translation>
+<translation id="2827741487657810958">That's a slow-cooked stew, start to finish</translation>
+<translation id="853295293393920685">That's bread from scratch, proving time included</translation>
+<translation id="1004485059175412945">That's a full 18 holes of golf</translation>
+<translation id="5719123152692630672">That's a marathon at an average pace</translation>
+<translation id="1969185263998355368">That's longer than the longest Wimbledon final ever</translation>
+<translation id="8684383984893273025">That's a climb to the summit of Mount Fuji</translation>
+<translation id="5924289301323663242">That's a flight from New York to London</translation>
+<translation id="220362675409106521">That's a full night's sleep</translation>
+<translation id="3159531662395695204">That's the entire Lord of the Rings film trilogy</translation>
+<translation id="5655594403778275903">That's a full 10-episode series, with no skipping the intros</translation>
+<translation id="3388806602672635803">That's a full 12-hour shift</translation>
+<translation id="7830782014513518501">That's an Ironman triathlon at an average pace</translation>
+<translation id="8112693810624718176">That's a cat's daily nap schedule</translation>
+<translation id="4668588238427629225">That's all four operas of Wagner's Ring Cycle</translation>
+<translation id="3704545821610725721">That's the world's longest non-stop flight</translation>
+<translation id="8505035986259394626">That's enough to learn the basics of a new skill</translation>
+<translation id="498694198994218935">That's how long a koala sleeps in a day</translation>
+<translation id="5856080379736729049">That's how long a radio signal takes to reach Voyager 1</translation>
+<translation id="5320160216816356177">That's a full day on Mars</translation>
+<translation id="1483489262539510329">That's enough to walk 100 km, breaks included</translation>
+<translation id="6484843907796703401">That's all of The Lord of the Rings, cover to cover</translation>
+<translation id="4339304541896324729">That's more memory than the computer that landed humans on the Moon</translation>
+<translation id="8865135238581070775">That's a full floppy disk (ask your parents)</translation>
+<translation id="1249722515253086408">That's a whole song</translation>
+<translation id="3514591532903666971">That's a full album, no skips</translation>
+<translation id="4623094615984680179">That's a full CD-ROM, remember burning those?</translation>
+<translation id="4907102046711959728">That's an hour of streaming video</translation>
+<translation id="3274662616564832703">That's enough to install Windows XP</translation>
+<translation id="3287527818550171426">That's a full day of Hubble Space Telescope data</translation>
+<translation id="4829397751264656861">That's an hour-long HD video call that could've been an email</translation>
+<translation id="6655577269887585812">That's your entire genome, spelled out letter by letter</translation>
+<translation id="7945925231628802939">That's about 1,000 phone photos, one very thorough holiday</translation>
+<translation id="1616594479194849858">That's an entire film, popcorn's on you</translation>
+<translation id="6802033850537993825">That's the whole first iPod: 1,000 songs in your pocket</translation>
+<translation id="620883899462257887">That's a whole Linux install image</translation>
+<translation id="7054727553411890670">That's an hour of 4K streaming</translation>
+<translation id="5879182366165117173">That's all the storage in the original iPhone</translation>
+<translation id="2282875203981150280">That's a full 10-episode series in SD</translation>
+<translation id="7954562209409372211">That's a week of music without a single repeat</translation>
+<translation id="4205997318004479166">That's a two-hour film in 4K</translation>
+<translation id="5280088023831496157">That's everything a free Google account can hold</translation>
+<translation id="5526068413468035748">That's a full Kindle: thousands of books</translation>
+<translation id="4237446067413104917">That's a month of mobile data for the average smartphone</translation>
+<translation id="3331754555276848252">That's roughly all of English Wikipedia's text</translation>
+<translation id="2433789487830518533">That's the entire Lord of the Rings film trilogy, streamed in HD</translation>
+<translation id="4252804940910585434">That's a single modern video game update, seriously</translation>
+<translation id="8345870985050303223">That's all the storage in the original Nintendo Switch</translation>
+<translation id="1301385220243628108">That's a 12-hour HD binge, weekend sorted</translation>
+<translation id="2887899798880693126">That's about 10,000 phone photos, years of camera roll</translation>
+<translation id="1390316644084257473">That's an hour of 4K footage straight off an action cam</translation>
+<translation id="6694790227880525876">That's almost a full day of data from the James Webb Space Telescope</translation>
 <translation id="5713644099811900409">Brave Account</translation>
 <translation id="2906576968270573525">Log in or create a Brave account</translation>
 <translation id="6972754398087986839">Get Started</translation>
 <translation id="5378207817582281342">Almost there!</translation>
 <translation id="3750210661641549834">In order to create your account, please verify your email address.</translation>
-<translation id="4129813507847680661">Enter registration code</translation>
+<translation id="4351175281479794167">Enter verification code</translation>
 <translation id="1672793037892810340">You should have received an email with a code that you'll need to input.</translation>
-<translation id="4821255729182569254">Resend confirmation email</translation>
 <translation id="5837679375142747484">Don't see the email? Check your spam folder or <ph name="BEGIN_LINK"/>resend<ph name="END_LINK"/> it.</translation>
-<translation id="1080588816740959885">Don't see the email? Check your spam folder or resend it.</translation>
 <translation id="1020730839570724178">Cancel registration</translation>
+<translation id="7155125570724238786">In order to reset your password, please verify your email address.</translation>
+<translation id="816074628631172140">Your email has been verified. Set a new password to complete your password reset.</translation>
+<translation id="7543374051303238869">Set new password</translation>
+<translation id="8378209932853841849">Cancel password reset</translation>
+<translation id="4405566535206792621">In order to change your password, please verify your email address.</translation>
+<translation id="3135333563420939059">Your email has been verified. Set a new password to complete your password change.</translation>
+<translation id="4227581348172626540">Cancel password change</translation>
+<translation id="7967687455715421528">Unable to change password</translation>
+<translation id="7413006094063730650">Delete account</translation>
 <translation id="4869737930995549965">Log out</translation>
+<translation id="4424262960694990728">Action required</translation>
+<translation id="847260521336960132">Account details</translation>
+<translation id="5399593843842221768">Personal information about your Brave account.</translation>
+<translation id="3423244189894451567">Get started - Account</translation>
 <translation id="5538654494923870167">Get started with your Brave account</translation>
 <translation id="1544145635547515689">Create a Brave account</translation>
 <translation id="3828644479849256404">Already have an account? Log in</translation>
@@ -2876,16 +3156,23 @@ Let's get you connected!</translation>
 <translation id="5486261815000869482">Confirm password</translation>
 <translation id="7345706641791090287">Confirm your password</translation>
 <translation id="7114054701490058191">Passwords don't match</translation>
+<translation id="4277028893293644418">Reset password</translation>
+<translation id="9033485352495162741">Confirmation successful. Now enter your desired new password:</translation>
+<translation id="808894953321890993">Change password</translation>
 <translation id="1293857704520741614">Log in to your account</translation>
 <translation id="118617366439356381">Forgot your password?</translation>
-<translation id="5183159033908953146">Confirm your Brave account email and you'll then receive a link to reset your password. The link will only be valid for 30 minutes.</translation>
-<translation id="3997368361371298873">Warning: since you are not logged in to this device, resetting your password will <ph name="BEGIN_BOLD"/>delete all of your data<ph name="END_BOLD"/> on the server. If you have another device where you are logged in, change your password from that device instead of resetting your password.</translation>
+<translation id="5636406393070713097">Confirm your Brave account email and you'll then receive a code to reset your password. The code will only be valid for 15 minutes.</translation>
 <translation id="3674472551471103443">Reset your password</translation>
 <translation id="2755539422340788311">Verify your email</translation>
 <translation id="6641436078676327508">You should have received an email with a short code. Please enter it here to continue.</translation>
 <translation id="7228810962389847249">Enter the code here</translation>
 <translation id="4683390091376980486">Confirm code</translation>
 <translation id="3970028678400797622">Resend email code</translation>
+<translation id="3653907916071208187">Delete your Brave account?</translation>
+<translation id="8216839865292766307">Deleting a Brave account will also delete its email aliases. You may lose access to online services where you used an alias to sign up. This action cannot be undone.</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">Type <ph name="KEYWORD"/> to enable account deletion</translation>
+<translation id="536306385881145656">Delete Brave account</translation>
 <translation id="2475982808118771221">An error occurred</translation>
 <translation id="5430795854491041407">error</translation>
 <translation id="2232323423357029857">The browser encountered an unexpected error<ph name="ERROR_CODE"/>. Please restart the browser and try again.</translation>
@@ -2896,10 +3183,13 @@ Let's get you connected!</translation>
 <translation id="7144067487084094749">An account already exists for this email address. Try logging in instead of creating an account.</translation>
 <translation id="5288951359968156008">The domain of this email address is not supported. Please use a different email address.</translation>
 <translation id="7625678607509255072">Email verification limit exceeded. Please wait 30 minutes before trying again.</translation>
-<translation id="4582421696414628320">Verification expired. Start the registration process again.</translation>
-<translation id="8439543211004394821">Too many incorrect codes were entered. Start the registration process again.</translation>
 <translation id="3229986152760633988">Wrong code, please try again.</translation>
 <translation id="818783632689113711">An account has already been requested for this email address. Please check your email or try again in 30 minutes.</translation>
+<translation id="4776810543245166572">No account found for this email address.</translation>
+<translation id="1542836798393843657">Too many verification attempts for this email address. Try again in 24 hours.</translation>
+<translation id="7572012011062736429">Internal error. Close the dialog, cancel the verification, and try again.</translation>
+<translation id="7502408214945538786">A Brave account lets you create and manage your email aliases.</translation>
+<translation id="237081360011331787">A Brave account lets you create and manage your email aliases. <ph name="BEGIN_LINK"/>Learn more<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">A Brave account will allow you to easily access Brave services.</translation>
 <translation id="4902897635127068510">Did you mean <ph name="SUGGESTION"/>?</translation>
 <translation id="8314772463905284467">Caps Lock is on</translation>
@@ -2908,9 +3198,17 @@ Let's get you connected!</translation>
 <translation id="2112559299194052697">Unable to resend</translation>
 <translation id="7932611814134267012">Too many verification emails have been sent already. Please check your spam folder.</translation>
 <translation id="1364223093800750401">Email already verified.</translation>
+<translation id="1054874027734589261">You entered too many incorrect codes. Cancel the verification and try again.</translation>
+<translation id="1353061468772282268">The verification code has expired. Cancel the verification and try again.</translation>
 <translation id="3353844160742960162">Privacy Settings Tuning</translation>
 <translation id="528205534230423181">This website offers privacy settings that Brave can automatically adjust for you. Here's what we recommend:</translation>
 <translation id="1063227610401477317">Apply Changes</translation>
 <translation id="5539769255716491933">Report Failed Steps</translation>
 <translation id="7562163394445060270">Task completion failed</translation>
+<translation id="691082536326552372">Report failed steps</translation>
+<translation id="2731141092023803480">Send a report of the failed steps to the Brave team. This report will contain the information needed for us to fix the issue. <ph name="LINK_BEFORE"/>Learn more.<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">Current URL</translation>
+<translation id="4739707522207259415">Failed step(s)</translation>
+<translation id="1767991048059195456">Send report</translation>
+<translation id="2168036794078614559">Report sent</translation>
 </translationbundle>

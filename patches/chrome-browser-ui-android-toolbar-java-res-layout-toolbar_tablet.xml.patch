@@ -1,13 +1,15 @@
 diff --git a/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_tablet.xml b/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_tablet.xml
-index 4e18c1dc7330c4e1dc788fa4fea5289b9899f291..3d08ae57aba5acc3c3823e5171ec219d2ffd2b10 100644
+index 48d5fca22fdf099d263f5d70c982a6dd7a93c442..35bb8a764c5fc6be92bbebb4616c9b82ed8e9f8c 100644
 --- a/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_tablet.xml
 +++ b/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_tablet.xml
-@@ -87,6 +87,8 @@ found in the LICENSE file.
-           />
+@@ -84,7 +84,9 @@ found in the LICENSE file.
+           android:background="@drawable/modern_toolbar_tablet_text_box_background"
+           android:paddingEnd="@dimen/location_bar_end_padding"
+           android:clipToPadding="false"
+-          />
++          >
++        <include layout="@layout/brave_toolbar" android:layout_height="@dimen/modern_toolbar_background_size" android:layout_width="wrap_content" />
++      </org.chromium.chrome.browser.omnibox.LocationBarTablet>
      </FrameLayout>
  
-+    <include layout="@layout/brave_toolbar" android:layout_height="@dimen/modern_toolbar_background_size" android:layout_width="wrap_content" android:layout_gravity="center_vertical" />
-+
      <!-- TODO(crbug.com/433976037): Reset horizontal margins when optional button expands to action chip. -->
-         <ViewStub
-             android:id="@+id/optional_button_stub"

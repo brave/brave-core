@@ -21,13 +21,13 @@ use resource_storage::*;
 mod ffi {
     extern "Rust" {
         type FilterSet;
-        fn new_filter_set() -> Box<FilterSet>;
-        fn add_filter_list(&mut self, rules: &CxxVector<u8>) -> FilterListMetadataResult;
+        fn new_filter_set(debug: bool) -> Box<FilterSet>;
+        fn add_filter_list(&mut self, rules: &CxxVector<u8>) -> AddFilterListResult;
         fn add_filter_list_with_permissions(
             &mut self,
             rules: &CxxVector<u8>,
             permission_mask: u8,
-        ) -> FilterListMetadataResult;
+        ) -> AddFilterListResult;
     }
     extern "Rust" {
         type BraveCoreResourceStorage;
@@ -47,6 +47,7 @@ mod ffi {
         /// Creates a new engine with no rules.
         fn new_engine() -> Box<Engine>;
         /// Creates a new engine with rules from a given filter list.
+        /// Deprecated: Use engine_from_filter_set instead.
         fn engine_with_rules(rules: &CxxVector<u8>) -> BoxEngineResult;
         /// Creates a new engine with rules from a given filter set.
         fn engine_from_filter_set(filter_set: Box<FilterSet>) -> BoxEngineResult;
@@ -66,9 +67,10 @@ mod ffi {
             &self,
             url: &CxxString,
             hostname: &CxxString,
-            source_hostname: &CxxString,
+            initiator_hostname: &CxxString,
             request_type: &CxxString,
             third_party_request: bool,
+            method: &CxxString,
             previously_matched_rule: bool,
             force_check_exceptions: bool,
         ) -> BlockerResult;
@@ -81,6 +83,7 @@ mod ffi {
             source_hostname: &CxxString,
             request_type: &CxxString,
             third_party_request: bool,
+            method: &CxxString,
         ) -> String;
         pub fn serialize(&self) -> Vec<u8>;
         /// Deserializes and loads a binary-serialized Engine.
@@ -103,7 +106,7 @@ mod ffi {
         /// Removes a regex entry by the id.
         fn discard_regex(&mut self, regex_id: u64);
         /// Sets a discard policy for the regex manager.
-        fn set_regex_discard_policy(&mut self, new_discard_policy: &RegexManagerDiscardPolicy);
+        fn set_regex_discard_policy(&mut self, new_discard_policy: &RegexDiscardPolicy);
 
         /// Converts a list in adblock syntax to its corresponding iOS
         /// content-blocking syntax. `truncated` will be set to indicate
@@ -128,13 +131,24 @@ mod ffi {
         end: u32,
     }
 
-    #[derive(Default)]
     struct BlockerResult {
         matched: bool,
         important: bool,
         has_exception: bool,
         redirect: OptionalString,
         rewritten_url: OptionalString,
+        filter: UniquePtr<FilterRuleInfo>,
+        exception: UniquePtr<FilterRuleInfo>,
+    }
+
+    // Represents `Option<adblock::sourcemap::FilterRuleDebugInfo>` since cxx
+    // does not support optional fields in shared structs.
+    #[derive(Default)]
+    struct FilterRuleInfo {
+        raw_line: String,
+        source_index: i32,  // -1 if not available
+        line_number: i32,   // -1 if not available
+        list_title: String, // empty if not available
     }
 
     struct RegexDebugEntry {
@@ -144,13 +158,23 @@ mod ffi {
         usage_count: usize,
     }
 
+    struct SourceInfo {
+        title: OptionalString,
+        homepage: OptionalString,
+        network_filter_count: usize,
+        cosmetic_filter_count: usize,
+        parse_error: usize,
+        invalid_lines: Vec<String>,
+    }
+
     struct DebugInfo {
         regex_data: Vec<RegexDebugEntry>,
         compiled_regex_count: usize,
         flatbuffer_size: usize,
+        source_info: Vec<SourceInfo>,
     }
 
-    struct RegexManagerDiscardPolicy {
+    struct RegexDiscardPolicy {
         cleanup_interval_secs: u64,
         discard_unused_secs: u64,
     }
@@ -160,6 +184,12 @@ mod ffi {
         homepage: OptionalString,
         title: OptionalString,
         expires_hours: OptionalU16,
+    }
+
+    #[derive(Default)]
+    struct AddedFiltersRecord {
+        source_index: usize,
+        metadata: FilterListMetadata,
     }
 
     #[derive(Default)]
@@ -198,8 +228,8 @@ mod ffi {
         error_message: String,
     }
 
-    struct FilterListMetadataResult {
-        value: FilterListMetadata,
+    struct AddFilterListResult {
+        value: AddedFiltersRecord,
         result_kind: ResultKind,
         error_message: String,
     }

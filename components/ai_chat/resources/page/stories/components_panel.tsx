@@ -8,15 +8,23 @@ import '../../common/strings'
 import * as React from 'react'
 import { useArgs } from '@storybook/preview-api'
 import { Meta, StoryObj } from '@storybook/react'
-import '@brave/leo/tokens/css/variables.css'
-import { getKeysForMojomEnum } from '$web-common/mojomUtils'
-import { Url } from 'gen/url/mojom/url.mojom.m.js'
-import { InferControlsFromArgs } from '../../../../../.storybook/utils'
+import '@brave/nala/tokens/css/variables.css'
+import { getKeysForMojomEnum, jsDateToMojoTime } from '$web-common/mojomUtils'
+import { InferControlsFromArgs } from '$storybook/utils'
+import {
+  ConversationDataJson,
+  parseConversationData,
+} from '../../common/conversation_serialization'
 import * as Mojom from '../../common/mojom'
 import FullPage from '../components/full_page'
 import Loading from '../components/loading'
 import Main from '../components/main'
 import ACTIONS_LIST from './story_utils/actions'
+import {
+  FAKE_DICTATION_OUTCOMES,
+  FakeDictationOutcome,
+  useFakeSpeechRecognition,
+} from './story_utils/fake_speech_recognition'
 import styles from './style.module.scss'
 import StorybookConversationEntries from './story_utils/ConversationEntries'
 import UntrustedMockContext from '../../untrusted_conversation_frame/mock_untrusted_conversation_context'
@@ -27,13 +35,24 @@ import {
   SelectedChatDetails,
 } from '../state/active_chat_context'
 
+const makeWorkspaceContent = (uuid: string): Mojom.AssociatedContent => ({
+  uuid,
+  contentType: Mojom.ContentType.Workspace,
+  title: 'Workspace',
+  contentId: 0,
+  url: { url: `workspace://${uuid}` },
+  contentUsedPercentage: 100,
+  conversationTurnUuid: 'turn-uuid',
+  toolsAttached: true,
+})
+
 const CONVERSATIONS: Mojom.Conversation[] = [
   {
     title: 'Star Trek Poem',
     uuid: '1',
     hasContent: true,
     updatedTime: { internalValue: BigInt('13278618001000000') },
-    associatedContent: [],
+    associatedContent: [makeWorkspaceContent('workspace-1')],
     modelKey: undefined,
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
@@ -45,7 +64,7 @@ const CONVERSATIONS: Mojom.Conversation[] = [
     uuid: '2',
     hasContent: true,
     updatedTime: { internalValue: BigInt('13278618001000001') },
-    associatedContent: [],
+    associatedContent: [makeWorkspaceContent('workspace-2')],
     modelKey: undefined,
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
@@ -72,7 +91,7 @@ const MODELS: Mojom.Model[] = [
     audioSupport: false,
     videoSupport: false,
     supportsTools: false,
-    supportedCapabilities: [Mojom.ConversationCapability.CHAT],
+    supportedCapabilities: [],
     isSuggestedModel: true,
     isNearModel: false,
     supportsPrivateInference: false,
@@ -96,10 +115,7 @@ const MODELS: Mojom.Model[] = [
     audioSupport: false,
     videoSupport: false,
     supportsTools: true,
-    supportedCapabilities: [
-      Mojom.ConversationCapability.CHAT,
-      Mojom.ConversationCapability.CONTENT_AGENT,
-    ],
+    supportedCapabilities: [Mojom.ConversationCapability.CONTENT_AGENT],
     isSuggestedModel: true,
     isNearModel: false,
     supportsPrivateInference: false,
@@ -123,7 +139,7 @@ const MODELS: Mojom.Model[] = [
     audioSupport: false,
     videoSupport: false,
     supportsTools: false,
-    supportedCapabilities: [Mojom.ConversationCapability.CHAT],
+    supportedCapabilities: [],
     isSuggestedModel: false,
     isNearModel: false,
     supportsPrivateInference: false,
@@ -147,7 +163,7 @@ const MODELS: Mojom.Model[] = [
     audioSupport: false,
     videoSupport: false,
     supportsTools: true,
-    supportedCapabilities: [Mojom.ConversationCapability.CHAT],
+    supportedCapabilities: [],
     isSuggestedModel: false,
     isNearModel: false,
     supportsPrivateInference: false,
@@ -204,12 +220,40 @@ const ASSOCIATED_CONTENT_WITH_TOOLS: Mojom.AssociatedContent = {
   toolsAttached: true,
 }
 
+// Shown in the dialog opened from the "Tools" pill. The first description is
+// long enough to be clamped, so expand/collapse is exercised.
+const SAMPLE_CONTENT_TOOLS: Mojom.ToolInfo[] = [
+  {
+    name: 'browse_invoices',
+    description:
+      'Browse OR navigate to invoices. Set navigate=true whenever the user'
+      + ' wants to be taken to an invoice page in the browser (triggers:'
+      + ' "browse to", "go to", "show me", "open", "take me to", "navigate to"'
+      + ' an invoice). With navigate=false (default), returns invoice data'
+      + ' without changing the page — use this only when the user is asking a'
+      + ' question about their invoices, not asking to view one.',
+    permission: Mojom.ToolPermission.kAsk,
+  },
+  {
+    name: 'create_invoice',
+    description: 'Create a new draft invoice for a given customer and amount.',
+    permission: Mojom.ToolPermission.kAllowSession,
+  },
+  {
+    name: 'send_invoice',
+    description:
+      'Email an existing draft invoice to its customer. Verifies the invoice'
+      + ' has a customer and at least one line item first.',
+    permission: Mojom.ToolPermission.kNeverAllow,
+  },
+]
+
 const SAMPLE_SKILLS: Mojom.Skill[] = [
   {
     id: 'translate-mode',
     shortcut: 'translate',
     prompt: 'Translate the following text to English',
-    model: 'claude-3-haiku',
+    model: 'automatic',
     createdTime: { internalValue: BigInt(Date.now() * 1000) },
     lastUsed: { internalValue: BigInt(Date.now() * 1000) },
   },
@@ -228,6 +272,21 @@ const SAMPLE_SKILLS: Mojom.Skill[] = [
     model: undefined,
     createdTime: { internalValue: BigInt(Date.now() * 1000) },
     lastUsed: { internalValue: BigInt((Date.now() - 3600000) * 1000) },
+  },
+]
+
+const SAMPLE_CONVERSATION_SHARES: Mojom.ConversationShare[] = [
+  {
+    shareId: 'a1b2c3d4e5f6',
+    conversationUuid: '1',
+    conversationTitle: 'What is the best way to make a cup of tea?',
+    createdTime: jsDateToMojoTime(new Date(Date.now() - 3600000)),
+  },
+  {
+    shareId: 'f6e5d4c3b2a1',
+    conversationUuid: '2',
+    conversationTitle: 'Summarize the latest news about space exploration',
+    createdTime: jsDateToMojoTime(new Date(Date.now() - 3 * 86400000)),
   },
 ]
 
@@ -293,6 +352,7 @@ const CONVERSATION_TYPES = [
   'CODE_EXECUTION',
   'MULTI_TOOL_MULTI_TURN',
   'MULTI_TOOL_MULTI_TURN_IN_PROGRESS',
+  'THREADS',
   'NONE',
 ] as const
 
@@ -302,10 +362,15 @@ type CustomArgs = {
   currentErrorState: keyof typeof Mojom.APIError
   toolUseTaskState: keyof typeof Mojom.TaskState
   capabilitiesEnabled: Array<keyof typeof Mojom.ConversationCapability>
+  isContentAgentUserSelectable: boolean
+  isContentAgentChosen: boolean
   model: string
   inputText: Content
   editingConversationId: string | null
   deletingConversationId: string | null
+  generatingConversationId: string | null
+  completedNotViewedConversationId: string | null
+  awaitingUserInputConversationId: string | null
   conversationListCount: number
   hasSuggestedQuestions: boolean
   hasAssociatedContent: boolean
@@ -321,6 +386,7 @@ type CustomArgs = {
   suggestionStatus: keyof typeof Mojom.SuggestionGenerationStatus
   isMobile: boolean
   isHistoryEnabled: boolean
+  isWorkspaceToolsEnabled: boolean
   isAIChatAgentProfileFeatureEnabled: boolean
   isAIChatAgentProfile: boolean
   isStandalone: boolean
@@ -335,14 +401,17 @@ type CustomArgs = {
   isUploadingFiles: boolean
   attachmentsDialog: 'tabs' | 'bookmarks' | 'history' | null
   isNewConversation: boolean
-  generatedUrlToBeOpened: Url | undefined
   ratingTurnUuid: { isLiked: boolean; turnUuid: string } | undefined
   isTemporaryChat: boolean
+  isWaitingForVisionModelSwitch: boolean
   isDragActive: boolean
   isDragOver: boolean
   skillDialog: Mojom.Skill | null
   selectedActionType: Mojom.ActionType | undefined
   selectedSkill: Mojom.Skill | undefined
+  // 'off' is no speech model, so the desktop mic does not show. The other
+  // values say what happens after the mic starts.
+  dictation: 'off' | FakeDictationOutcome
 }
 
 const args: CustomArgs = {
@@ -351,13 +420,18 @@ const args: CustomArgs = {
   inputText: [
     `Write a Star Trek poem about Data's life on board the Enterprise`,
   ],
-  capabilitiesEnabled: ['CHAT'],
+  capabilitiesEnabled: [],
+  isContentAgentUserSelectable: false,
+  isContentAgentChosen: false,
   conversationListCount: CONVERSATIONS.length,
   hasSuggestedQuestions: true,
   hasAssociatedContent: true,
   hasAttachedTools: false,
   editingConversationId: null,
   deletingConversationId: null,
+  generatingConversationId: null,
+  completedNotViewedConversationId: null,
+  awaitingUserInputConversationId: null,
   isFeedbackFormVisible: false,
   isStorageNoticeDismissed: false,
   canShowPremiumPrompt: false,
@@ -373,6 +447,7 @@ const args: CustomArgs = {
   model: MODELS[0].key,
   isMobile: false,
   isHistoryEnabled: true,
+  isWorkspaceToolsEnabled: true,
   isAIChatAgentProfileFeatureEnabled: false,
   isAIChatAgentProfile: false,
   isStandalone: false,
@@ -387,20 +462,26 @@ const args: CustomArgs = {
   isUploadingFiles: false,
   attachmentsDialog: null,
   isNewConversation: false,
-  generatedUrlToBeOpened: undefined,
   ratingTurnUuid: undefined,
   isTemporaryChat: false,
+  isWaitingForVisionModelSwitch: false,
   isDragActive: false,
   isDragOver: false,
   skillDialog: null,
   selectedActionType: undefined,
   selectedSkill: undefined,
+  dictation: 'off',
+}
+
+const CONVERSATION_ID_CONTROL = {
+  options: CONVERSATIONS.map((conversation) => conversation.uuid),
+  control: { type: 'select' as const },
 }
 
 const meta: Meta<CustomArgs> = {
   title: 'AI Chat/Conversation',
   parameters: {
-    layout: 'centered',
+    layout: 'fullscreen',
   },
   argTypes: {
     ...InferControlsFromArgs(args),
@@ -431,12 +512,12 @@ const meta: Meta<CustomArgs> = {
     conversationListCount: {
       control: { type: 'number' },
     },
-    deletingConversationId: {
-      options: CONVERSATIONS.map((conversation) => conversation.uuid),
-      control: { type: 'select' },
-    },
-    generatedUrlToBeOpened: {
-      options: [{ url: 'https://www.example.com' }],
+    deletingConversationId: CONVERSATION_ID_CONTROL,
+    generatingConversationId: CONVERSATION_ID_CONTROL,
+    completedNotViewedConversationId: CONVERSATION_ID_CONTROL,
+    awaitingUserInputConversationId: CONVERSATION_ID_CONTROL,
+    dictation: {
+      options: ['off', ...FAKE_DICTATION_OUTCOMES],
       control: { type: 'select' },
     },
     ratingTurnUuid: {
@@ -463,26 +544,79 @@ const meta: Meta<CustomArgs> = {
 async function getConversationContent(
   conversationType: (typeof CONVERSATION_TYPES)[number],
 ): Promise<Mojom.ConversationTurn[]> {
+  // When adding new varieties of conversation content, add it to one of these
+  // cases or create a new case for any sub-variations of the content's rendering.
+  // These files are created from real data by enabling the
+  // brave://flags/#brave-ai-chat-export-json feature flag and clicking the
+  // "Copy entire conversation" menu item with alt+meta keys pressed.
+  // Then get the content in devtools with `copy(JSON.parse(_your_pasted_content_.data))`
+  // and paste it as the ConversationDataJson literal of a new file in
+  // ./conversations, so that the type checker validates the shape.
+  let serializedContent: ConversationDataJson | undefined
   switch (conversationType) {
     case 'ALL':
-      return (await import('./conversations/all')).default
+      serializedContent = (await import('./conversations/all')).default
+      break
     case 'MEMORY':
-      return (await import('./conversations/memory')).default
+      serializedContent = (await import('./conversations/memory')).default
+      break
     case 'SEARCH':
-      return (await import('./conversations/search')).default
+      serializedContent = (await import('./conversations/search')).default
+      break
     case 'SEARCHING':
-      return (await import('./conversations/searching')).default
+      serializedContent = (await import('./conversations/searching')).default
+      break
     case 'WEATHER':
-      return (await import('./conversations/weather')).default
+      serializedContent = (await import('./conversations/weather')).default
+      break
     case 'CODE_EXECUTION':
-      return (await import('./conversations/code_execution')).default
+      serializedContent = (await import('./conversations/code_execution'))
+        .default
+      break
     case 'MULTI_TOOL_MULTI_TURN':
-      return (await import('./conversations/multi_tool_multi_turn')).default
+      serializedContent = (
+        await import('./conversations/multi_tool_multi_turn')
+      ).default
+      break
     case 'MULTI_TOOL_MULTI_TURN_IN_PROGRESS':
-      return (await import('./conversations/multi_tool_multi_turn')).InProgress
+      serializedContent = (
+        await import('./conversations/multi_tool_multi_turn_in_progress')
+      ).default
+      break
+    case 'THREADS':
+      serializedContent = (await import('./conversations/threads')).default
+      break
+  }
+
+  if (serializedContent) {
+    return parseConversationData(JSON.stringify(serializedContent)).messages
   }
 
   return []
+}
+
+function getGenerationStates(args: CustomArgs) {
+  const states: { [uuid: string]: Mojom.ConversationGenerationState } = {}
+  if (args.generatingConversationId) {
+    states[args.generatingConversationId] =
+      Mojom.ConversationGenerationState.kGenerating
+  }
+  if (args.completedNotViewedConversationId) {
+    states[args.completedNotViewedConversationId] =
+      Mojom.ConversationGenerationState.kCompletedNotViewed
+  }
+  if (args.awaitingUserInputConversationId) {
+    states[args.awaitingUserInputConversationId] =
+      Mojom.ConversationGenerationState.kAwaitingUserInput
+  }
+  return states
+}
+
+function getPluralStringForStory(key: string, count: number) {
+  if (key !== S.CHAT_UI_THREAD_REPLIES_LABEL) {
+    return ''
+  }
+  return count === 1 ? 'Thread (1 reply)' : `Thread (${count} replies)`
 }
 
 function StoryContext(
@@ -517,8 +651,10 @@ function StoryContext(
     selectedConversationId: CONVERSATIONS[0].uuid,
     updateSelectedConversationId: () => {},
     createNewConversation: () => {},
+    createNewConversationWithWorkspace: () => {},
     isMainConversation: argsRef.current.isDefaultConversation,
     openMainConversation: () => {},
+    openThread: () => {},
   }
 
   const currentError = Mojom.APIError[args.currentErrorState]
@@ -527,6 +663,32 @@ function StoryContext(
 
   const getConversationHistory = () =>
     getConversationContent(argsRef.current.conversation_content)
+
+  const getConversationThreads = async (): Promise<Mojom.Thread[]> => {
+    const history = await getConversationHistory()
+    return history
+      .flatMap((turn) =>
+        turn.childThreadUuids.map((threadUuid) => ({ turn, threadUuid })),
+      )
+      .map(({ turn, threadUuid }, index) => ({
+        uuid: threadUuid,
+        conversationUuid: CONVERSATIONS[1].uuid,
+        originConversationEntryUuid: turn.uuid ?? '',
+        totalTokens: BigInt(0),
+        trimmedTokens: BigInt(0),
+        // Vary the reply count so each indicator label variant is shown.
+        entryCount: [0, 1, 4][index % 3],
+      }))
+  }
+
+  const isFakeSpeechRecognitionInstalled = useFakeSpeechRecognition(() =>
+    argsRef.current.dictation === 'off' ? 'speech' : argsRef.current.dictation,
+  )
+
+  // The composer text, so that dictation can change it. The inputText arg
+  // sets it again.
+  const [inputText, setInputText] = React.useState(args.inputText)
+  React.useEffect(() => setInputText(args.inputText), [args.inputText])
 
   return (
     <MockContext
@@ -550,6 +712,8 @@ function StoryContext(
               : Mojom.PremiumStatus.Inactive,
             info: null,
           }),
+        getConversationShares: () =>
+          Promise.resolve({ shares: SAMPLE_CONVERSATION_SHARES }),
       }}
       bookmarksService={{
         getBookmarks: () => Promise.resolve({ bookmarks: SAMPLE_BOOKMARKS }),
@@ -562,15 +726,25 @@ function StoryContext(
               : [],
           }),
       }}
+      dictationHandler={{
+        getDictationLocales: () =>
+          Promise.resolve({
+            locales: argsRef.current.dictation === 'off' ? [] : ['en-US'],
+            selectedLocale: argsRef.current.dictation === 'off' ? '' : 'en-US',
+            canDownloadMoreLocales: false,
+          }),
+      }}
       initialState={React.useMemo(
         () => ({
           tabs: SAMPLE_TABS,
+          conversationGenerationState: getGenerationStates(args),
           isStandalone: args.isStandalone,
           serviceState: {
             hasAcceptedAgreement: args.hasAcceptedAgreement,
             isStoragePrefEnabled: args.isStoragePrefEnabled,
             isStorageNoticeDismissed: args.isStorageNoticeDismissed,
             canShowPremiumPrompt: args.canShowPremiumPrompt,
+            isContentAgentUserSelectable: args.isContentAgentUserSelectable,
           },
         }),
         [args],
@@ -586,15 +760,6 @@ function StoryContext(
               currentModelKey: currentModel.key,
               defaultModelKey: MODELS[0].key,
               allModels: MODELS,
-              suggestedQuestions: argsRef.current.hasSuggestedQuestions
-                ? SAMPLE_QUESTIONS
-                : argsRef.current.hasAssociatedContent
-                  ? [SAMPLE_QUESTIONS[0]]
-                  : [],
-              suggestionStatus:
-                Mojom.SuggestionGenerationStatus[
-                  argsRef.current.suggestionStatus
-                ],
               associatedContent: getAssociatedContent(),
               error: currentError,
               errorDetails: undefined,
@@ -604,12 +769,18 @@ function StoryContext(
               capabilitiesEnabled: argsRef.current.capabilitiesEnabled.map(
                 (value) => Mojom.ConversationCapability[value],
               ),
+              isContentAgentChosen: argsRef.current.isContentAgentChosen,
+              visionModelSwitchKey: argsRef.current
+                .isWaitingForVisionModelSwitch
+                ? MODELS.find((model) => model.visionSupport)?.key
+                : undefined,
             },
           })
         },
         getConversationHistory: async () => ({
           conversationHistory: await getConversationHistory(),
         }),
+        getContentTools: () => Promise.resolve({ tools: SAMPLE_CONTENT_TOOLS }),
       }}
       conversationProps={{
         selectedConversationId: activeChatContext.selectedConversationId,
@@ -628,18 +799,22 @@ function StoryContext(
         isAIChatAgentProfile: args.isAIChatAgentProfile,
         isMobile: args.isMobile,
         isHistoryFeatureEnabled: args.isHistoryEnabled,
+        isThreadsFeatureEnabled: true,
+        isWorkspaceToolsEnabled: args.isWorkspaceToolsEnabled,
+        isConversationShareEnabled: true,
+        isAIChatExportJSONEnabled: true,
         skillDialog: args.skillDialog,
       }}
       conversationOverrides={{
         isFeedbackFormVisible: args.isFeedbackFormVisible,
         ratingTurnUuid: args.ratingTurnUuid,
-        inputText: args.inputText,
+        inputText,
+        setInputText,
         selectedActionType: args.selectedActionType,
         selectedSkill: args.selectedSkill,
         attachmentsDialog: args.attachmentsDialog,
         isDragActive: args.isDragActive,
         isDragOver: args.isDragOver,
-        generatedUrlToBeOpened: args.generatedUrlToBeOpened,
         isUploadingFiles: args.isUploadingFiles,
       }}
       deps={[...Object.values(args)]}
@@ -647,11 +822,18 @@ function StoryContext(
       <ActiveChatContext.Provider value={activeChatContext}>
         <UntrustedMockContext
           conversationHandler={{
-            getConversationHistory: async () => ({
+            getConversationHistory: async (_threadUuid: string | null) => ({
               conversationHistory: await getConversationHistory(),
+            }),
+            getConversationThreads: async () => ({
+              threads: await getConversationThreads(),
             }),
           }}
           uiHandler={{
+            getPluralString: (key: string, count: number) =>
+              Promise.resolve({
+                pluralString: getPluralStringForStory(key, count),
+              }),
             hasMemory: (memory: string) => {
               // Return false for the "undone" example to show undone state
               if (memory === 'Likes cats') {
@@ -673,21 +855,39 @@ function StoryContext(
               totalTokens: BigInt(args.totalTokens),
               trimmedTokens: BigInt(args.trimmedTokens),
               canSubmitUserEntries: currentError === Mojom.APIError.None,
+              suggestedQuestions: argsRef.current.hasSuggestedQuestions
+                ? SAMPLE_QUESTIONS
+                : argsRef.current.hasAssociatedContent
+                  ? [SAMPLE_QUESTIONS[0]]
+                  : [],
+              suggestionStatus:
+                Mojom.SuggestionGenerationStatus[
+                  argsRef.current.suggestionStatus
+                ],
               allModels: MODELS,
               currentModelKey: currentModel?.key ?? '',
               conversationCapabilities: args.capabilitiesEnabled.map(
                 (value) => Mojom.ConversationCapability[value],
               ),
             },
+            serviceState: {
+              hasAcceptedAgreement: args.hasAcceptedAgreement,
+              isStoragePrefEnabled: args.isStoragePrefEnabled,
+              isStorageNoticeDismissed: args.isStorageNoticeDismissed,
+              canShowPremiumPrompt: args.canShowPremiumPrompt,
+              isContentAgentUserSelectable: args.isContentAgentUserSelectable,
+            },
           }}
           overrides={{
             isMobile: args.isMobile,
             isHistoryFeatureEnabled: args.isHistoryEnabled,
+            isThreadsFeatureEnabled: true,
             associatedContent: getAssociatedContent(),
           }}
           deps={[...Object.values(args)]}
         >
-          {props.children}
+          {/* The composer looks for the Web Speech API when it renders. */}
+          {isFakeSpeechRecognitionInstalled && props.children}
         </UntrustedMockContext>
       </ActiveChatContext.Provider>
     </MockContext>
@@ -720,6 +920,11 @@ export const _WithAttachedTools = GetPanelStory({
   hasAttachedTools: true,
 })
 
+export const _WithVisionModelSwitch = GetPanelStory({
+  conversation_content: 'ALL',
+  isWaitingForVisionModelSwitch: true,
+})
+
 export const _WithSearch = GetPanelStory({
   conversation_content: 'SEARCH',
 })
@@ -727,6 +932,13 @@ export const _WithSearch = GetPanelStory({
 export const _WithSearching = GetPanelStory({
   conversation_content: 'SEARCHING',
   isGenerating: true,
+})
+
+export const _WithDictation = GetPanelStory({
+  conversation_content: 'ALL',
+  // An API error disables the mic.
+  currentErrorState: 'None',
+  dictation: 'speech',
 })
 
 export const _WithMemory = GetPanelStory({
@@ -751,6 +963,10 @@ export const _WithWeather = GetPanelStory({
   conversation_content: 'WEATHER',
 })
 
+export const _WithThreads = GetPanelStory({
+  conversation_content: 'THREADS',
+})
+
 export const _FullPage = {
   args: {
     isStandalone: true,
@@ -762,6 +978,31 @@ export const _FullPage = {
         <FullPage />
       </div>
     )
+  },
+}
+
+export const _FullPageWithGenerationStatus = {
+  ..._FullPage,
+  args: {
+    ..._FullPage.args,
+    generatingConversationId: CONVERSATIONS[0].uuid,
+    completedNotViewedConversationId: CONVERSATIONS[2].uuid,
+    awaitingUserInputConversationId: CONVERSATIONS[1].uuid,
+  },
+}
+
+// Simulates the Android full page. The viewport is narrowed so that
+// `useIsSmall` (max-width: 1024px) is true alongside `isMobile`.
+export const _FullPageMobile = {
+  ..._FullPage,
+  args: {
+    ..._FullPage.args,
+    isMobile: true,
+  },
+  parameters: {
+    viewport: {
+      defaultViewport: 'mobile2',
+    },
   },
 }
 

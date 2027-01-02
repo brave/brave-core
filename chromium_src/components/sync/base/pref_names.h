@@ -10,6 +10,7 @@
 
 namespace syncer::prefs::internal {
 inline constexpr char kSyncAIChat[] = "sync.ai_chat";
+inline constexpr char kSyncBraveNews[] = "sync.brave_news";
 }  // namespace syncer::prefs::internal
 
 #endif  // BRAVE_CHROMIUM_SRC_COMPONENTS_SYNC_BASE_PREF_NAMES_H_

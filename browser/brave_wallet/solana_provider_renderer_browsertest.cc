@@ -4,6 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include <array>
+#include <memory>
 #include <optional>
 
 #include "base/containers/flat_map.h"
@@ -20,14 +21,16 @@
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
+#include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/common/encoding_utils.h"
+#include "brave/components/brave_wallet/renderer/js_solana_provider.h"
 #include "brave/components/brave_wallet/renderer/resource_helper.h"
+#include "brave/components/brave_wallet/renderer/v8_helper.h"
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
@@ -35,9 +38,11 @@
 #include "components/grit/brave_components_strings.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/common/content_client.h"
+#include "content/public/renderer/render_frame.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/render_view_test.h"
 #include "mojo/public/cpp/bindings/binder_map.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/remote.h"
@@ -45,7 +50,10 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/web/web_frame.h"
+#include "third_party/blink/public/web/web_local_frame.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 // IDR_BRAVE_WALLET_SOLANA_WEB3_JS_FOR_TEST is excluded from Android build to
 // save space. Ensure this test is not build on Android. If it will be required
@@ -287,7 +295,7 @@ std::string SignMessageScript(std::string_view args) {
       args, expected_result);
 }
 
-std ::string RequestScript(std::string_view args) {
+std::string RequestScript(std::string_view args) {
   const std::string expected_result = content::JsReplace(
       R"({ publicKey: $1, signature: $2})", kTestPublicKey, kTestSignature);
   return absl::StrFormat(
@@ -338,17 +346,6 @@ class TestSolanaProvider final : public brave_wallet::mojom::SolanaProvider {
     } else {
       events_listener_->AccountChangedEvent(kTestPublicKey);
     }
-  }
-  void IsConnected(IsConnectedCallback callback) override {
-    if (error_ == SolanaProviderError::kSuccess) {
-      std::move(callback).Run(true);
-    } else {
-      std::move(callback).Run(false);
-      ClearError();
-    }
-  }
-  void GetPublicKey(GetPublicKeyCallback callback) override {
-    std::move(callback).Run(kTestPublicKey);
   }
   void SignTransaction(brave_wallet::mojom::SolanaSignTransactionParamPtr param,
                        SignTransactionCallback callback) override {
@@ -547,8 +544,13 @@ class SolanaProviderRendererTest : public InProcessBrowserTest {
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
     brave_wallet::SetDefaultSolanaWallet(
-        browser()->profile()->GetPrefs(),
+        browser()->GetProfile()->GetPrefs(),
         brave_wallet::mojom::DefaultWallet::BraveWallet);
+    // The provider is only injected once a wallet exists, so create one before
+    // the navigations below.
+    ASSERT_TRUE(GetKeyringService()->RestoreWalletSync(
+        brave_wallet::kMnemonicScarePiece, brave_wallet::kTestWalletPassword,
+        false));
     content::SetBrowserClientForTesting(&test_content_browser_client_);
     base::FilePath test_data_dir;
     base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir);
@@ -574,18 +576,18 @@ class SolanaProviderRendererTest : public InProcessBrowserTest {
     }
   }
 
-  content::WebContents* web_contents(Browser* browser) const {
+  content::WebContents* web_contents(BrowserWindowInterface* browser) const {
     return browser->tab_strip_model()->GetActiveWebContents();
   }
 
-  void ReloadAndWaitForLoadStop(Browser* browser) {
-    chrome::Reload(browser, WindowOpenDisposition::CURRENT_TAB);
+  void ReloadAndWaitForLoadStop(BrowserWindowInterface* browser) {
+    chrome::Reload(browser, ui::mojom::WindowOpenDisposition::kCurrentTab);
     ASSERT_TRUE(content::WaitForLoadStop(web_contents(browser)));
   }
 
   brave_wallet::KeyringService* GetKeyringService() {
     return brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
-               browser()->profile())
+               browser()->GetProfile())
         ->keyring_service();
   }
 
@@ -599,7 +601,7 @@ class SolanaProviderRendererTest : public InProcessBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, Incognito) {
-  Browser* private_browser = CreateIncognitoBrowser(nullptr);
+  BrowserWindowInterface* private_browser = CreateIncognitoBrowser(nullptr);
   GURL url = embedded_test_server()->GetURL("/empty.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(private_browser, url));
 
@@ -613,7 +615,7 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, DefaultWallet) {
 
   EXPECT_EQ(base::Value(true), result);
   brave_wallet::SetDefaultSolanaWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::None);
   ReloadAndWaitForLoadStop(browser());
   auto result2 = EvalJs(web_contents(browser()), CheckSolanaProviderScript);
@@ -622,7 +624,7 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, DefaultWallet) {
 
 IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, ExtensionOverwrite) {
   brave_wallet::SetDefaultSolanaWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWallet);
   ReloadAndWaitForLoadStop(browser());
   // can't be overwritten
@@ -633,7 +635,7 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, ExtensionOverwrite) {
           .ExtractBool());
 
   brave_wallet::SetDefaultSolanaWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
   ReloadAndWaitForLoadStop(browser());
   // overwritten
@@ -643,26 +645,23 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, ExtensionOverwrite) {
 }
 
 IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest,
-                       AttachEvenIfNoWalletCreated) {
+                       DoNotAttachIfNoWalletCreated) {
   GetKeyringService()->Reset(false);
 
   brave_wallet::SetDefaultSolanaWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
   ReloadAndWaitForLoadStop(browser());
 
-  constexpr char kEvalIsBraveWallet[] = "window.solana.isBraveWallet";
-  EXPECT_TRUE(content::EvalJs(web_contents(browser())->GetPrimaryMainFrame(),
-                              kEvalIsBraveWallet)
-                  .ExtractBool());
+  EXPECT_EQ(base::Value(false),
+            content::EvalJs(web_contents(browser()),
+                            "!!window.solana || !!window.braveSolana"));
   EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
 }
 
 IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, AttachIfWalletCreated) {
-  GetKeyringService()->CreateWallet("password", base::DoNothing());
-
   brave_wallet::SetDefaultSolanaWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWalletPreferExtension);
   ReloadAndWaitForLoadStop(browser());
 
@@ -757,25 +756,43 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, OnConnect) {
 }
 
 IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, IsConnected) {
+  // The page is not connected until it calls connect().
   auto result =
       EvalJs(web_contents(browser()), "window.braveSolana.isConnected");
-  EXPECT_EQ(base::Value(true), result);
+  EXPECT_EQ(base::Value(false), result);
+
+  auto result2 = EvalJs(web_contents(browser()),
+                        R"(async function connect() {
+                  await window.braveSolana.connect();
+                  return window.braveSolana.isConnected;
+                }
+                connect();)");
+  EXPECT_EQ(base::Value(true), result2);
 
   TestSolanaProvider* provider = test_content_browser_client_.GetProvider(
       web_contents(browser())->GetPrimaryMainFrame());
   ASSERT_TRUE(provider);
+  // Disconnect emits an empty account, otherwise the mock would reconnect the
+  // page with kTestPublicKey.
+  provider->SetEmitEmptyAccountChanged(true);
 
-  // just make TestSolanaProvider::IsConnected to return false
-  provider->SetError(SolanaProviderError::kUserRejectedRequest, "");
-
-  auto result2 =
-      EvalJs(web_contents(browser()), "window.braveSolana.isConnected");
-  EXPECT_EQ(base::Value(false), result2);
+  auto result3 = EvalJs(web_contents(browser()),
+                        R"(async function disconnect() {
+                  await window.braveSolana.disconnect();
+                  return window.braveSolana.isConnected;
+                }
+                disconnect();)");
+  EXPECT_EQ(base::Value(false), result3);
 }
 
 IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, GetPublicKey) {
+  // publicKey is only set once the page is connected.
   auto result = EvalJs(web_contents(browser()),
-                       "window.braveSolana.publicKey.toString()");
+                       R"(async function getPublicKey() {
+                  await window.braveSolana.connect();
+                  return window.braveSolana.publicKey.toString();
+                }
+                getPublicKey();)");
   EXPECT_EQ(base::Value(kTestPublicKey), result);
 }
 
@@ -1017,7 +1034,7 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, Request) {
   const std::string request3 =
       base::StrCat({"(", GetRequestObject("signTransaction"), ", 123)"});
   auto result3 = EvalJs(web_contents(browser()), RequestScript(request3));
-  EXPECT_EQ(base::Value(true), result2);
+  EXPECT_EQ(base::Value(true), result3);
 
   // no arg
   auto result4 = EvalJs(web_contents(browser()), RequestScript("()"));
@@ -1061,7 +1078,7 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, OnAccountChanged) {
 
 IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, NonConfigurable) {
   brave_wallet::SetDefaultSolanaWallet(
-      browser()->profile()->GetPrefs(),
+      browser()->GetProfile()->GetPrefs(),
       brave_wallet::mojom::DefaultWallet::BraveWallet);
   GURL url = embedded_test_server()->GetURL("/empty.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
@@ -1092,110 +1109,42 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, Iframe3P) {
     GURL iframe_url;
   } solana_undefined_cases[] =
       {{// 3p iframe
-        "true", secure_top_url, iframe_url_3p},
-       {// 1st party iframe with allow="solana 'none'"
-        R"(
-        document.querySelector('iframe').setAttribute('allow', 'solana \'none\'');
-        true
-        )",
-        secure_top_url, iframe_url_1p},
+        "", secure_top_url, iframe_url_3p},
        {// 1st party iframe with sandbox="allow-scripts"
         R"(
-        document.querySelector('iframe').removeAttribute('allow');
         document.querySelector('iframe').setAttribute('sandbox', 'allow-scripts');
-        true
         )",
         secure_top_url, iframe_url_1p},
        {// 3p iframe with sandbox="allow-scripts allow-same-origin"
         R"(
-        document.querySelector('iframe').removeAttribute('allow');
         document.querySelector('iframe')
           .setAttribute('sandbox', 'allow-scripts allow-same-origin');
-        true
         )",
         secure_top_url, iframe_url_3p},
-       {// 3p iframe with allow="ethereum"
-        R"(
-        document.querySelector('iframe').removeAttribute('sandbox');
-        document.querySelector('iframe').setAttribute('allow', 'ethereum');
-        true
-        )",
-        secure_top_url, iframe_url_3p},
-
-       {// 3p iframe with allow="solana; ethereum" but insecure top level
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'solana; ethereum');
-      true
-      )",
-        insecure_top_url, iframe_url_3p},
-
-       {// 3p iframe with allow="solana; ethereum" but insecure top level (data
-        // URI)
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'solana; ethereum');
-      true
-      )",
-        data_top_url, iframe_url_3p},
-
-       {// 3p iframe with allow="solana; ethereum" but insecure iframe
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'solana; ethereum');
-      true
-      )",
-        secure_top_url, data_simple_url},
-       {// insecure top level and insecure iframe allow="solana; ethereum"
-        R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe')
-          .setAttribute('allow', 'solana; ethereum');
-      true
-      )",
-        data_top_url, data_simple_url}},
+       {// 3p iframe with insecure top level
+        "", insecure_top_url, iframe_url_3p},
+       {// 3p iframe with insecure top level (data URI)
+        "", data_top_url, iframe_url_3p},
+       {// insecure iframe
+        "", secure_top_url, data_simple_url},
+       {// insecure top level and insecure iframe
+        "", data_top_url, data_simple_url}},
     solana_defined_cases[] = {
         {// 1st party iframe
-         "true", secure_top_url, iframe_url_1p},
+         "", secure_top_url, iframe_url_1p},
         {// 1st party iframe sandbox="allow-scripts allow-same-origin"
          R"(
-      document.querySelector('iframe').removeAttribute('allow');
       document.querySelector('iframe')
           .setAttribute('sandbox', 'allow-scripts allow-same-origin');
-      true
       )",
-         secure_top_url, iframe_url_1p},
-        {// 3p iframe with allow="solana"
-         R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe').setAttribute('allow', 'solana');
-      true
-      )",
-         secure_top_url, iframe_url_3p},
-        {// 3p iframe with allow="ethereum; solana"
-         R"(
-      document.querySelector('iframe').removeAttribute('sandbox');
-      document.querySelector('iframe').setAttribute('allow', 'ethereum; solana');
-      true
-      )",
-         secure_top_url, iframe_url_3p},
-        {// 3rd party iframe with sandbox="allow-scripts" allow="solana"
-         R"(
-      document.querySelector('iframe').setAttribute('allow', 'solana');
-      document.querySelector('iframe').setAttribute('sandbox', 'allow-scripts');
-      true
-      )",
-         secure_top_url, iframe_url_3p}};
+         secure_top_url, iframe_url_1p}};
 
   for (auto& c : solana_undefined_cases) {
     SCOPED_TRACE(testing::Message() << c.script << c.iframe_url);
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), c.top_url));
     content::RenderFrameHost* main_frame =
         web_contents(browser())->GetPrimaryMainFrame();
-    EXPECT_TRUE(content::EvalJs(main_frame, c.script).ExtractBool());
+    EXPECT_TRUE(content::ExecJs(main_frame, c.script));
     EXPECT_TRUE(
         NavigateIframeToURL(web_contents(browser()), "test", c.iframe_url));
     EXPECT_TRUE(
@@ -1207,7 +1156,7 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, Iframe3P) {
     ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), c.top_url));
     content::RenderFrameHost* main_frame =
         web_contents(browser())->GetPrimaryMainFrame();
-    EXPECT_TRUE(content::EvalJs(main_frame, c.script).ExtractBool());
+    EXPECT_TRUE(content::ExecJs(main_frame, c.script));
     EXPECT_TRUE(
         NavigateIframeToURL(web_contents(browser()), "test", c.iframe_url));
     EXPECT_FALSE(
@@ -1249,4 +1198,89 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest,
   ASSERT_TRUE(ExecJs(web_contents(browser()), "Object.freeze = ()=>{}"));
   auto result = EvalJs(web_contents(browser()), ConnectScript(""));
   EXPECT_EQ(base::Value(kTestPublicKey), result);
+}
+
+// The installer is called directly, not from DidClearWindowObject(), so that a
+// frame removed by the test doesn't also reach Blink code that doesn't expect
+// it.
+class SolanaFrameRemovalTest : public content::RenderViewTest {
+ public:
+  void SetUp() override {
+    content::RenderViewTest::SetUp();
+    LoadHTMLWithUrlOverride(
+        R"(<html><body><iframe id="child"></iframe></body></html>)",
+        "https://example.test");
+    blink::WebFrame* child = GetMainFrame()->FirstChild();
+    ASSERT_TRUE(child);
+    lifetime_observer_ =
+        std::make_unique<brave_wallet::RenderFrameLifetimeObserver>(
+            content::RenderFrame::FromWebFrame(child->ToWebLocalFrame()));
+  }
+
+  void TearDown() override {
+    lifetime_observer_.reset();
+    content::RenderViewTest::TearDown();
+  }
+
+ protected:
+  std::unique_ptr<brave_wallet::RenderFrameLifetimeObserver> lifetime_observer_;
+};
+
+// An installer that runs after another one that removed the frame is called
+// with a frame that is already gone.
+TEST_F(SolanaFrameRemovalTest, SkipsAFrameThatIsAlreadyGone) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+  ExecuteJavaScriptForTests("document.getElementById('child').remove()");
+  ASSERT_EQ(nullptr, frame.get());
+
+  brave_wallet::JSSolanaProvider::Install(
+      /*allow_overwrite_window_solana=*/true, frame);
+}
+
+// A page's accessor on window.braveSolana must not run: it could remove the
+// frame.
+TEST_F(SolanaFrameRemovalTest, DoesNotRunPageGetter) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.accessorRuns = 0;
+    Object.defineProperty(f.contentWindow, 'braveSolana', {
+      get() { ++window.accessorRuns; f.remove(); }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  brave_wallet::JSSolanaProvider::Install(
+      /*allow_overwrite_window_solana=*/true, frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(
+      ExecuteJavaScriptAndReturnIntValue(u"window.accessorRuns", &runs));
+  EXPECT_EQ(0, runs);
+}
+
+// A page's setter on window.solana must not run when the installer overwrites
+// it: it could remove the frame.
+TEST_F(SolanaFrameRemovalTest, DoesNotRunPageSetter) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.accessorRuns = 0;
+    Object.defineProperty(f.contentWindow, 'solana', {
+      get() {},
+      set(value) { ++window.accessorRuns; f.remove(); }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  brave_wallet::JSSolanaProvider::Install(
+      /*allow_overwrite_window_solana=*/true, frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(
+      ExecuteJavaScriptAndReturnIntValue(u"window.accessorRuns", &runs));
+  EXPECT_EQ(0, runs);
 }

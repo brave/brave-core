@@ -5,10 +5,8 @@
 
 #include "chrome/browser/ui/color/chrome_color_mixers.h"
 
+#include "build/build_config.h"
 #include "chrome/browser/ui/color/material_chrome_color_mixer.h"
-#include "chrome/browser/ui/color/material_omnibox_color_mixer.h"
-#include "chrome/browser/ui/color/material_side_panel_color_mixer.h"
-#include "chrome/browser/ui/color/material_tab_strip_color_mixer.h"
 
 namespace {
 
@@ -20,16 +18,15 @@ namespace {
 void EmptyColorMixer(ui::ColorProvider* provider,
                      const ui::ColorProviderKey& key) {}
 
+// On desktop AddMaterialChromeColorMixer() runs from
+// AddBravifiedChromeThemeColorMixer() instead; Android doesn't use that path.
+void MaybeAddMaterialChromeColorMixer(ui::ColorProvider* provider,
+                                      const ui::ColorProviderKey& key) {
+#if BUILDFLAG(IS_ANDROID)
+  AddMaterialChromeColorMixer(provider, key);
+#endif
+}
+
 }  // namespace
 
-#define AddMaterialChromeColorMixer EmptyColorMixer
-#define AddMaterialOmniboxColorMixer EmptyColorMixer
-#define AddMaterialSidePanelColorMixer EmptyColorMixer
-#define AddMaterialTabStripColorMixer EmptyColorMixer
-
 #include <chrome/browser/ui/color/chrome_color_mixers.cc>
-
-#undef AddMaterialTabStripColorMixer
-#undef AddMaterialSidePanelColorMixer
-#undef AddMaterialOmniboxColorMixer
-#undef AddMaterialChromeColorMixer

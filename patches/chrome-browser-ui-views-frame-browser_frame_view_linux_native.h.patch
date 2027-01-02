@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
+index 08ebf82338857e8e931cbe2375432ebbe6d7fc7b..9dcbd8a597812c516c8de04dbc2b5e669d759d1c 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
++++ b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
+@@ -47,6 +47,7 @@ class BrowserFrameViewLinuxNative : public BrowserFrameViewLinux {
+   void PaintRestoredFrameBorder(gfx::Canvas* canvas) const override;
+ 
+  private:
++  friend class BraveBrowserFrameViewLinuxNative;
+   // Redraws the image resources associated with the minimize, maximize,
+   // restore, and close buttons.
+   virtual void MaybeUpdateCachedFrameButtonImages();

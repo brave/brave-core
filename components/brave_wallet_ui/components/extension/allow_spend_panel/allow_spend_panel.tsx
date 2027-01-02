@@ -4,12 +4,9 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
-import Tooltip from '@brave/leo/react/tooltip'
-import Icon from '@brave/leo/react/icon'
-
-// Queries
-import { useGetActiveOriginQuery } from '../../../common/slices/api.slice'
+import Button from '@brave/nala/react/button'
+import Tooltip from '@brave/nala/react/tooltip'
+import Icon from '@brave/nala/react/icon'
 
 // Hooks
 import { useExplorer } from '../../../common/hooks/explorer'
@@ -66,10 +63,6 @@ import {
 } from '../shared-panel-styles'
 
 export const AllowSpendPanel = () => {
-  // Queries
-  const { data: activeOrigin = { eTldPlusOne: '', originSpec: '' } } =
-    useGetActiveOriginQuery()
-
   // State
   const [showEditSpendLimit, setShowEditSpendLimit] = React.useState(false)
   const [showEditNetworkFee, setShowEditNetworkFee] =
@@ -107,7 +100,6 @@ export const AllowSpendPanel = () => {
 
   // Computed
   const isApprovalUnlimited = transactionDetails?.isApprovalUnlimited ?? false
-  const originInfo = selectedPendingTransaction?.originInfo ?? activeOrigin
 
   if (!selectedPendingTransaction || !transactionDetails) {
     return <LoadingPanel />
@@ -122,11 +114,12 @@ export const AllowSpendPanel = () => {
       >
         {/* Header */}
         <ConfirmationHeader
-          title={getLocale('braveWalletSpendLimit')}
+          title={getLocale(S.BRAVE_WALLET_SPEND_LIMIT)}
           transactionsQueueLength={transactionsQueueLength}
           queueNextTransaction={queueNextTransaction}
           queuePreviousTransaction={queuePreviousTransaction}
           rejectAllTransactions={rejectAllTransactions}
+          close={onReject}
         />
         <VerticalDivider />
 
@@ -143,7 +136,11 @@ export const AllowSpendPanel = () => {
             height='100%'
             justifyContent='space-between'
           >
-            {originInfo && <OriginInfoCard origin={originInfo} />}
+            {selectedPendingTransaction.dappOriginInfo && (
+              <OriginInfoCard
+                origin={selectedPendingTransaction.dappOriginInfo}
+              />
+            )}
             <ScrollableColumn
               width='100%'
               height='100%'
@@ -156,7 +153,7 @@ export const AllowSpendPanel = () => {
                 justifyContent='flex-start'
               >
                 <Title>
-                  {formatLocale('braveWalletAllowSpendTitle', {
+                  {formatLocale(S.BRAVE_WALLET_ALLOW_SPEND_TITLE, {
                     $1: (
                       <Row
                         width='unset'
@@ -179,7 +176,7 @@ export const AllowSpendPanel = () => {
                   })}
                 </Title>
                 <Description textColor='tertiary'>
-                  {getLocale('braveWalletAllowSpendDescription').replace(
+                  {getLocale(S.BRAVE_WALLET_ALLOW_SPEND_DESCRIPTION).replace(
                     '$1',
                     erc20ApproveTokenInfo?.symbol ?? '',
                   )}
@@ -190,7 +187,7 @@ export const AllowSpendPanel = () => {
                     size='small'
                     onClick={() => setShowEditSpendLimit(true)}
                   >
-                    {getLocale('braveWalletEditPermissionsTitle')}
+                    {getLocale(S.BRAVE_WALLET_EDIT_PERMISSIONS_TITLE)}
                   </Button>
                 </Row>
 
@@ -237,7 +234,7 @@ export const AllowSpendPanel = () => {
                       textColor='primary'
                       textAlign='left'
                     >
-                      {getLocale('braveWalletApprovalTarget')}
+                      {getLocale(S.BRAVE_WALLET_APPROVAL_TARGET)}
                     </ConfirmationInfoLabel>
                     <Row
                       width='unset'
@@ -263,7 +260,7 @@ export const AllowSpendPanel = () => {
                       textColor='primary'
                       textAlign='left'
                     >
-                      {getLocale('braveWalletCurrentApprovalLimit')}
+                      {getLocale(S.BRAVE_WALLET_CURRENT_APPROVAL_LIMIT)}
                     </ConfirmationInfoLabel>
                     {currentTokenAllowance && (
                       <AmountText
@@ -271,7 +268,9 @@ export const AllowSpendPanel = () => {
                         textAlign='right'
                       >
                         {isCurrentAllowanceUnlimited
-                          ? getLocale('braveWalletTransactionApproveUnlimited')
+                          ? getLocale(
+                              S.BRAVE_WALLET_TRANSACTION_APPROVE_UNLIMITED,
+                            )
                             + ' '
                             + (erc20ApproveTokenInfo?.symbol || '')
                           : new Amount(currentTokenAllowance).formatAsAsset(
@@ -288,14 +287,16 @@ export const AllowSpendPanel = () => {
                       textColor='primary'
                       textAlign='left'
                     >
-                      {getLocale('braveWalletProposedApprovalLimit')}
+                      {getLocale(S.BRAVE_WALLET_PROPOSED_APPROVAL_LIMIT)}
                     </ConfirmationInfoLabel>
                     <AmountText
                       textColor={isApprovalUnlimited ? 'error' : 'primary'}
                       textAlign='right'
                     >
                       {isApprovalUnlimited
-                        ? getLocale('braveWalletTransactionApproveUnlimited')
+                        ? getLocale(
+                            S.BRAVE_WALLET_TRANSACTION_APPROVE_UNLIMITED,
+                          )
                           + ' '
                           + (erc20ApproveTokenInfo?.symbol || '')
                         : new Amount(
@@ -323,6 +324,7 @@ export const AllowSpendPanel = () => {
               onConfirm={onConfirm}
               onReject={onReject}
               isConfirmButtonDisabled={isConfirmButtonDisabled}
+              confirmationId={selectedPendingTransaction.id}
             />
           </Card>
         </ContentWrapper>
@@ -331,7 +333,7 @@ export const AllowSpendPanel = () => {
       {/* Edit spend limit */}
       <BottomSheet
         isOpen={showEditSpendLimit}
-        title={getLocale('braveWalletEditPermissionsTitle')}
+        title={getLocale(S.BRAVE_WALLET_EDIT_PERMISSIONS_TITLE)}
         onClose={() => setShowEditSpendLimit(false)}
       >
         <EditSpendLimit
@@ -347,7 +349,7 @@ export const AllowSpendPanel = () => {
       {/* Transaction details */}
       <BottomSheet
         isOpen={showTransactionDetails}
-        title={getLocale('braveWalletDetails')}
+        title={getLocale(S.BRAVE_WALLET_DETAILS)}
         onClose={() => setShowTransactionDetails(false)}
       >
         <PendingTransactionDetails
@@ -359,7 +361,7 @@ export const AllowSpendPanel = () => {
       {/* Advanced transaction settings */}
       <BottomSheet
         isOpen={showAdvancedTransactionSettings}
-        title={getLocale('braveWalletAdvancedTransactionSettings')}
+        title={getLocale(S.BRAVE_WALLET_ADVANCED_TRANSACTION_SETTINGS)}
         onClose={() => setShowAdvancedTransactionSettings(false)}
       >
         <AdvancedTransactionSettings

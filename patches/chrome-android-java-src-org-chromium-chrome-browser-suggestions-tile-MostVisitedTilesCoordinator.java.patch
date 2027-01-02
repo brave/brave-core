@@ -1,0 +1,13 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/MostVisitedTilesCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/MostVisitedTilesCoordinator.java
+index 1c2d87ac554e20b3219cb30e7852928f41590008..969e58f36aed9153c85c505aa37710c1719c1eb1 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/MostVisitedTilesCoordinator.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/MostVisitedTilesCoordinator.java
+@@ -152,7 +152,7 @@ public class MostVisitedTilesCoordinator implements ConfigurationChangedObserver
+         mUserEducationHelper = new UserEducationHelper(mActivity, profile, handler);
+ 
+         mContextMenuManager =
+-                new ContextMenuManager(
++                new org.chromium.chrome.browser.native_page.BraveContextMenuManager(
+                         suggestionsUiDelegate.getNavigationDelegate(),
+                         touchEnabledDelegate,
+                         mActivity::closeContextMenu,

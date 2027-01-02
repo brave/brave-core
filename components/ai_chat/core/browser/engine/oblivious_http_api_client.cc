@@ -7,10 +7,8 @@
 
 #include <utility>
 
-#include "base/containers/flat_map.h"
 #include "base/functional/bind.h"
 #include "base/json/json_writer.h"
-#include "base/strings/string_util.h"
 #include "base/task/thread_pool.h"
 #include "base/types/expected.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_parsing.h"
@@ -23,7 +21,6 @@
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "net/base/net_errors.h"
 #include "net/http/http_request_headers.h"
-#include "net/http/http_status_code.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "services/network/public/mojom/network_context.mojom.h"
@@ -126,19 +123,21 @@ void ObliviousHttpAPIClient::InnerClient::OnCompleted(
           response->get_inner_response()->response_code;
       const std::string& body = response->get_inner_response()->response_body;
       if (!body.empty()) {
-        on_completed_called_ = true;
-        is_non_streaming_body_decoding_ = true;
+        // Parsed on the SSE parser's sequenced runner, so the body is set
+        // before the completion below runs.
         api_request_helper::ParseJsonInWorkerTaskRunner(
             body, sequenced_task_runner_.get(),
             base::BindOnce(&InnerClient::OnNonStreamingBodyParsed,
                            weak_ptr_factory_.GetWeakPtr()));
-        return;
       }
       break;
     }
   }
   on_completed_called_ = true;
-  MaybeCompleteRequest();
+  // Completes once the body and the streamed events still being parsed are
+  // delivered.
+  sse_parser_.RunAfterPendingEvents(base::BindOnce(
+      &InnerClient::CompleteRequest, weak_ptr_factory_.GetWeakPtr()));
 }
 
 void ObliviousHttpAPIClient::InnerClient::OnBodyChunk(
@@ -151,7 +150,6 @@ void ObliviousHttpAPIClient::InnerClient::OnSSEEvent(
   if (!chunk_callback_.is_null() && result.has_value()) {
     chunk_callback_.Run(std::move(result.value()));
   }
-  MaybeCompleteRequest();
 }
 
 void ObliviousHttpAPIClient::InnerClient::OnNonStreamingBodyParsed(
@@ -159,15 +157,9 @@ void ObliviousHttpAPIClient::InnerClient::OnNonStreamingBodyParsed(
   if (value.has_value()) {
     pending_parsed_body_ = std::move(*value);
   }
-  is_non_streaming_body_decoding_ = false;
-  MaybeCompleteRequest();
 }
 
-void ObliviousHttpAPIClient::InnerClient::MaybeCompleteRequest() {
-  if (!on_completed_called_ || sse_parser_.IsDecoding() ||
-      is_non_streaming_body_decoding_) {
-    return;
-  }
+void ObliviousHttpAPIClient::InnerClient::CompleteRequest() {
   std::move(completion_callback_)
       .Run(pending_outer_response_code_, pending_inner_response_code_,
            std::move(pending_parsed_body_));
@@ -228,7 +220,7 @@ void ObliviousHttpAPIClient::PerformRequest(
 
   const bool is_streaming_enabled = IsStreamingEnabled(data_received_callback);
 
-  if (features::kNEARModelsEncryptionSearch.Get() && is_streaming_enabled) {
+  if (is_streaming_enabled) {
     if (!oai_tool_definitions.has_value()) {
       oai_tool_definitions = base::ListValue();
     }
@@ -363,11 +355,6 @@ void ObliviousHttpAPIClient::OnInnerResponse(
   // Erase the InnerClient from the ownership list now that the request is done.
   inner_clients_.erase(request.it);
 
-  // 401 outer response indicates an invalid credential; do not cache it.
-  if (outer_response_code != net::HTTP_UNAUTHORIZED && credential.has_value()) {
-    credential_manager_->PutCredentialInCache(std::move(*credential));
-  }
-
   bool is_outer_response_code_bad =
       outer_response_code < 200 || outer_response_code >= 300;
 
@@ -377,21 +364,27 @@ void ObliviousHttpAPIClient::OnInnerResponse(
     config_manager_->ClearKeyConfig(request.model_name);
   }
 
-  const bool success = inner_response_code >= 200 && inner_response_code < 300;
-  const int response_code =
-      is_outer_response_code_bad ? outer_response_code : inner_response_code;
-
-  if (response_code == net::HTTP_UNAUTHORIZED) {
-    // Do this to avoid showing the BYOM API key error in the UI
+  if (inner_response_code < 200 || inner_response_code >= 300) {
+    mojom::APIError error = MapResponseCodeToError(
+        is_outer_response_code_bad ? outer_response_code : inner_response_code);
+    // Override the API key error with a connection issue to avoid showing the
+    // BYOM API key error in the UI.
+    if (error == mojom::APIError::InvalidAPIKey) {
+      error = mojom::APIError::ConnectionIssue;
+    }
     std::move(request.completed_callback)
-        .Run(base::unexpected(mojom::APIError::ConnectionIssue));
+        .Run(base::unexpected(EngineConsumer::Error(
+            error, mojom::APIErrorDetails::New(
+                       outer_response_code,
+                       /*error_type=*/"", inner_response_code,
+                       /*rate_limit_expires_at=*/std::nullopt))));
     return;
   }
 
-  OAIAPIClient::HandleCompletion(
-      std::move(request.completed_callback), success, response_code,
-      /*model_key=*/GetModelKey(request.model_name),
-      /*is_near_verified=*/true, std::move(parsed_body));
+  OAIAPIClient::HandleCompletion(std::move(request.completed_callback),
+                                 /*model_key=*/GetModelKey(request.model_name),
+                                 /*is_near_verified=*/true,
+                                 std::move(parsed_body));
 }
 
 // static

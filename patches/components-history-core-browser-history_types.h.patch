@@ -1,5 +1,5 @@
 diff --git a/components/history/core/browser/history_types.h b/components/history/core/browser/history_types.h
-index b8ef1a5a8200d422e4cd8997b42f8a5bc5b2cfac..abaaa2e558632f8eacd67a436f86985098d4c3cf 100644
+index b549f86993e32d869ab9c5e8d57acd7fa23e646b..1d517073483a40a66d1cf13e78c531a0691d646f 100644
 --- a/components/history/core/browser/history_types.h
 +++ b/components/history/core/browser/history_types.h
 @@ -56,6 +56,8 @@ enum VisitSource {
@@ -10,4 +10,4 @@ index b8ef1a5a8200d422e4cd8997b42f8a5bc5b2cfac..abaaa2e558632f8eacd67a436f869850
 +  SOURCE_BRAVE_IMPORTED = 9,
  };
  
- // Corresponds to the "id" column of the "visits" SQL table.
+ // Corresponds to the "id" column of the "visited_links" SQL table.

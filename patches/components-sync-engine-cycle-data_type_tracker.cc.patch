@@ -1,20 +1,22 @@
 diff --git a/components/sync/engine/cycle/data_type_tracker.cc b/components/sync/engine/cycle/data_type_tracker.cc
-index cbc83ad686882226a33b238a62f4ab00ac1b12fb..6da22b68e7751127c5d9b78e40952fd20dfafe0f 100644
+index c539038144c5ff6b245afa32f2be5130ae7f9b7f..72b3831ebf987c05f88a6c08f75616dd0b1f57c8 100644
 --- a/components/sync/engine/cycle/data_type_tracker.cc
 +++ b/components/sync/engine/cycle/data_type_tracker.cc
-@@ -119,6 +119,7 @@ base::TimeDelta GetDefaultLocalChangeNudgeDelay(DataType data_type) {
-     case SKILL:
-     case GEMINI_THREAD:
-     case THEMES_ANDROID:
+@@ -120,6 +120,8 @@ base::TimeDelta GetDefaultLocalChangeNudgeDelay(DataType data_type) {
+     case NOTEBOOK:
+     case JOURNEY:
+     case AUTOFILL_ENTITY_SUPPRESSION:
 +    case AI_CHAT_CONVERSATION:
++    case BRAVE_NEWS:
        return kMediumLocalChangeNudgeDelay;
      case UNSPECIFIED:
        NOTREACHED();
-@@ -197,6 +198,7 @@ bool CanGetCommitsFromExtensions(DataType data_type) {
-     case SKILL:
-     case GEMINI_THREAD:
-     case THEMES_ANDROID:
+@@ -199,6 +201,8 @@ bool CanGetCommitsFromExtensions(DataType data_type) {
+     case NOTEBOOK:
+     case JOURNEY:
+     case AUTOFILL_ENTITY_SUPPRESSION:
 +    case AI_CHAT_CONVERSATION:
++    case BRAVE_NEWS:
        return false;
      case UNSPECIFIED:
        NOTREACHED();

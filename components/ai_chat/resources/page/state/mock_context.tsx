@@ -12,6 +12,7 @@ import {
   createMockService,
   createMockUIHandler,
   createMockBookmarksService,
+  createMockDictationHandler,
   createMockHistoryService,
   createMockMetrics,
   defaultConversationState,
@@ -33,7 +34,12 @@ export interface MockContextProps {
   bookmarksService?: Partial<Mojom.BookmarksPageHandlerInterface>
   historyService?: Partial<Mojom.HistoryUIHandlerInterface>
   metrics?: Partial<Mojom.MetricsInterface>
+  dictationHandler?: Partial<Mojom.DictationHandlerInterface>
   conversationHandler?: Partial<Mojom.ConversationHandlerInterface>
+
+  // Receives the observer the browser pushes conversation events to, so tests
+  // can simulate them.
+  conversationUIObserverRef?: { current?: Mojom.ConversationUIInterface }
 
   // Initial state for state-type endpoints
   initialState?: {
@@ -41,6 +47,9 @@ export interface MockContextProps {
     isStandalone?: boolean
     serviceState?: Partial<Mojom.ServiceState>
     conversationState?: Partial<Mojom.ConversationState>
+    conversationGenerationState?: {
+      [uuid: string]: Mojom.ConversationGenerationState
+    }
   }
 
   // Context-level overrides (for things computed in the provider hooks)
@@ -116,9 +125,11 @@ export function MockContext(props: MockContextProps) {
     bookmarksService,
     historyService,
     metrics,
+    dictationHandler,
     initialState = {},
     aiChatOverrides,
     conversationHandler,
+    conversationUIObserverRef,
     conversationOverrides,
     conversationProps = {},
     deps = [],
@@ -135,6 +146,7 @@ export function MockContext(props: MockContextProps) {
     const mockBookmarksService = createMockBookmarksService(bookmarksService)
     const mockHistoryService = createMockHistoryService(historyService)
     const mockMetrics = createMockMetrics(metrics)
+    const mockDictationHandler = createMockDictationHandler(dictationHandler)
 
     const api = createAIChatApi(
       mockService,
@@ -142,6 +154,7 @@ export function MockContext(props: MockContextProps) {
       mockBookmarksService,
       mockHistoryService,
       mockMetrics,
+      mockDictationHandler,
     )
 
     return api
@@ -154,6 +167,10 @@ export function MockContext(props: MockContextProps) {
     )
 
     const conversation = createConversationApi(mockHandler)
+
+    if (conversationUIObserverRef) {
+      conversationUIObserverRef.current = conversation.conversationUIObserver
+    }
 
     return conversation
   })
@@ -181,6 +198,12 @@ export function MockContext(props: MockContextProps) {
       aiChatApi.api.tabs.update(initialState.tabs)
     }
 
+    if (initialState.conversationGenerationState) {
+      aiChatApi.api.emitEvent('onConversationGenerationStateChanged', [
+        initialState.conversationGenerationState,
+      ])
+    }
+
     if (initialState.conversationState) {
       conversationApi.api.getState.update({
         ...defaultConversationState,
@@ -193,6 +216,7 @@ export function MockContext(props: MockContextProps) {
     initialState.serviceState,
     initialState.isStandalone,
     initialState.tabs,
+    initialState.conversationGenerationState,
     initialState.conversationState,
     aiChatApi.api,
     conversationApi.api,
@@ -218,7 +242,10 @@ export function MockContext(props: MockContextProps) {
         updateSelectedConversationId={() => {}}
         openMainConversation={() => {}}
         createNewConversation={() => {}}
+        createNewConversationWithWorkspace={() => {}}
         isMainConversation={false}
+        openThread={() => {}}
+        threadUuid={null}
         {...conversationProps}
         overrides={conversationOverrides}
       >

@@ -1,11 +1,12 @@
 diff --git a/buildtools/checkdeps/checkdeps.py b/buildtools/checkdeps/checkdeps.py
-index 201f0a5436709d18d6974caf94f219b01332b56e..befbf77df880690506fb08c45fb1e17584af14ee 100755
+index aa8537337be072e21e2e60d91b90c998a7b47168..6e4661ed166fa861d3434de8f90e27ba2b2a04f1 100755
 --- a/buildtools/checkdeps/checkdeps.py
 +++ b/buildtools/checkdeps/checkdeps.py
-@@ -299,5 +299,6 @@ def main():
+@@ -355,5 +355,7 @@ def main():
    return deps_checker.Report()
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if '__main__' == __name__:
    sys.exit(main())

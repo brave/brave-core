@@ -1,5 +1,5 @@
 {
-  "originHash" : "0759595b0a629230e15af28a034785bdc421f1babec4bbe36d2d6b941bf7b075",
+  "originHash" : "3ac6ae5b2791508ce8cdb0dd37e5a0aacf7f637ccf2bf649ddccc11ea94fffe9",
   "pins" : [
     {
       "identity" : "feedkit",
@@ -35,14 +35,6 @@
       "state" : {
         "revision" : "04f2fd18cc9404a0a0917265a449002674f24ec9",
         "version" : "4.5.2"
-      }
-    },
-    {
-      "identity" : "panmodal",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/brave/PanModal",
-      "state" : {
-        "revision" : "e67e9eff53c05f19b41bbb2ca7d27ff5859a586c"
       }
     },
     {
@@ -121,8 +113,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/siteline/SwiftUI-Introspect",
       "state" : {
-        "revision" : "121c146fe591b1320238d054ae35c81ffa45f45a",
-        "version" : "0.12.0"
+        "revision" : "dd0888ef99d2809863b04e46cad52d1dfd8fc840",
+        "version" : "26.0.2"
       }
     },
     {
@@ -139,8 +131,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jitsi/webrtc",
       "state" : {
-        "branch" : "M124",
-        "revision" : "e7fccf32f8833bbe66b9ffdb73e5990af0809840"
+        "revision" : "623fcfe044d5037b3ecd92001c2ef80ca1d932d5",
+        "version" : "155.0.1"
       }
     },
     {

@@ -8,6 +8,7 @@ import BraveShared
 import Data
 import Favicon
 import Foundation
+import Playlist
 import Shared
 import Web
 import WebKit
@@ -134,11 +135,6 @@ class HistoryClearable: Clearable {
 
 // Clear all stored passwords. This will clear the system shared credential storage.
 class PasswordsClearable: Clearable {
-  let profile: LegacyBrowserProfile
-  init(profile: LegacyBrowserProfile) {
-    self.profile = profile
-  }
-
   var label: String {
     return Strings.savedLogins
   }
@@ -212,6 +208,28 @@ class BraveNewsClearable: Clearable {
 
   func clear() async throws {
     await feedDataSource.clearCachedFiles()
+  }
+}
+
+class PlayListCacheClearable: Clearable {
+
+  init() {}
+
+  var label: String {
+    return Strings.PlayList.playlistOfflineDataToggleOption
+  }
+
+  func clear() async throws {
+    await PlaylistManager.shared.deleteAllItems(cacheOnly: true)
+
+    // Backup in case there is folder corruption, so we delete the cache anyway
+    if let playlistDirectory = await PlaylistDownloadManager.playlistDirectory {
+      do {
+        try await AsyncFileManager.default.removeItem(at: playlistDirectory)
+      } catch {
+        Logger.module.error("Error Deleting Playlist directory: \(error.localizedDescription)")
+      }
+    }
   }
 }
 

@@ -5,12 +5,6 @@
 export const MAX_UINT256 =
   '0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'
 
-/**
- * Blowfish's value for "Unlimited" is lower than our known max (MAX_UINT256)
- */
-export const BLOWFISH_UNLIMITED_VALUE =
-  '0xffffffffffffffffffffffffffffffffffffffffffffffffe43e9298b137ffff'
-
 // Placeholder contract address used for native asset (ETH, BNB, XDAI) by 0x,
 // CoW protocol, etc.
 export const NATIVE_EVM_ASSET_CONTRACT_ADDRESS =
@@ -38,3 +32,10 @@ export const SKIP_PRICE_LOOKUP_COINGECKO_ID = 'skip-coingecko-price'
  * This may turn into a pref in the future.
  */
 export const HIDE_SMALL_BALANCES_FIAT_THRESHOLD = 1
+
+/**
+ * How long the panel has to be uncovered before the user can continue after
+ * another window covered it, so a press made while it was still covered
+ * cannot count.
+ */
+export const OCCLUSION_GRACE_PERIOD_MS = 1000

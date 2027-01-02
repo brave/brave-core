@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/script/html_parser_script_runner.cc b/third_party/blink/renderer/core/script/html_parser_script_runner.cc
-index b3d713311dfd02668c3a589ddd9c5dd7159edb4e..fc4fe3bfde697789c1c5e2edf5403f59e2818446 100644
+index 9f59849265c8a45de747d9d9a0cb38113e8589ad..496a503948f6306b951223669ae18f99c2949085 100644
 --- a/third_party/blink/renderer/core/script/html_parser_script_runner.cc
 +++ b/third_party/blink/renderer/core/script/html_parser_script_runner.cc
-@@ -270,6 +270,12 @@ void HTMLParserScriptRunner::PendingScriptFinished(
+@@ -274,6 +274,12 @@ void HTMLParserScriptRunner::PendingScriptFinished(
      return;
    }
  

@@ -16,7 +16,7 @@
 #include "brave/components/brave_ads/core/internal/settings/test/settings_test_util.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
 
@@ -67,6 +67,37 @@ TEST_F(BraveAdsConfirmationUserDataBuilderTest, BuildConfirmationUserData) {
             "rotatingHash": "I6KM54gXOrWqRHyrD518LmhePLHpIk4KSgCKOl0e3sc=",
             "segment": "untargeted",
             "studies": [],
+            "versionNumber": "1.2.0.0"
+          })JSON");
+
+  EXPECT_EQ(expected_user_data, user_data);
+}
+
+TEST_F(BraveAdsConfirmationUserDataBuilderTest,
+       BuildConfirmationUserDataForConversionWithRewardsUser) {
+  // Arrange
+  const TransactionInfo transaction = test::BuildTransaction(
+      /*value=*/0.01, mojom::AdType::kNotificationAd,
+      mojom::ConfirmationType::kConversion, /*reconciled_at=*/test::Now(),
+      /*use_random_uuids=*/false);
+
+  // Act
+  const UserDataInfo user_data = BuildConfirmationUserData(
+      transaction,
+      /*user_data=*/base::DictValue().Set("foo", "bar"));
+
+  // Assert
+
+  // Matches a genuine non-Rewards user's shape; see
+  // `BuildConfirmationUserDataForNonRewardsUser`.
+  UserDataInfo expected_user_data;
+  expected_user_data.fixed = base::test::ParseJsonDict(
+      R"JSON(
+          {
+            "buildChannel": "release",
+            "countryCode": "US",
+            "foo": "bar",
+            "platform": "windows",
             "versionNumber": "1.2.0.0"
           })JSON");
 

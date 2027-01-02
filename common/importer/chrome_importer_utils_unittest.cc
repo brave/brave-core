@@ -14,6 +14,7 @@
 #include "base/test/values_test_util.h"
 #include "brave/common/importer/importer_constants.h"
 #include "brave/components/constants/brave_paths.h"
+#include "build/build_config.h"
 #include "components/user_data_importer/common/importer_data_types.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -22,7 +23,7 @@ class BraveChromeImporterUtilsTest : public testing::Test {
   BraveChromeImporterUtilsTest() {}
 
   void SetUp() override {
-    EXPECT_TRUE(brave_profile_dir_.CreateUniqueTempDir());
+    ASSERT_TRUE(brave_profile_dir_.CreateUniqueTempDir());
     base::CreateDirectory(GetTestProfilePath());
   }
   base::FilePath GetTestProfilePath() {
@@ -48,7 +49,7 @@ TEST_F(BraveChromeImporterUtilsTest, GetChromeExtensionsListPreferences) {
   CopyTestFileToProfile(kChromePreferencesFile, kChromePreferencesFile);
   auto extensions_list =
       GetImportableChromeExtensionsList(GetTestProfilePath());
-  EXPECT_TRUE(extensions_list);
+  ASSERT_TRUE(extensions_list.has_value());
   EXPECT_EQ(extensions_list->size(), 2u);
   EXPECT_EQ(extensions_list.value(),
             std::vector<std::string>({"jldhpllghnbhlbpcmnajkpdmadaolakh",
@@ -60,7 +61,7 @@ TEST_F(BraveChromeImporterUtilsTest, GetChromeExtensionsListSecurePreferences) {
                         kChromeSecurePreferencesFile);
   auto extensions_list =
       GetImportableChromeExtensionsList(GetTestProfilePath());
-  EXPECT_TRUE(extensions_list);
+  ASSERT_TRUE(extensions_list.has_value());
   EXPECT_EQ(extensions_list->size(), 1u);
   EXPECT_EQ(extensions_list.value(),
             std::vector<std::string>({"aeblfdkhhhdcdjpifhhbdiojplfjncoa"}));
@@ -72,7 +73,7 @@ TEST_F(BraveChromeImporterUtilsTest, ExtensionImportTest) {
   CopyTestFileToProfile("Preferences", "Preferences");
   auto extensions_list =
       GetImportableChromeExtensionsList(GetTestProfilePath());
-  EXPECT_TRUE(extensions_list);
+  ASSERT_TRUE(extensions_list.has_value());
   // Only 3 extension installed from webstore is importing target extension.
   // We don't import theme, pre-installed extensions, disabled extensions and
   // installed by default (1 from Secure Preferences, 1 from Preferences)
@@ -151,11 +152,21 @@ TEST_F(BraveChromeImporterUtilsTest, BraveImporterCanImportPasswords) {
   base::WriteFile(GetTestProfilePath().AppendASCII("Login Data"), "dummy");
   uint16_t services_supported = user_data_importer::NONE;
 
-  // TYPE_BRAVE should support password import.
+  // TYPE_BRAVE supports password import on macOS and Linux, where both
+  // installations share the same OS keychain entry. On Windows each install
+  // has its own key, so password import is not offered and (with only Login
+  // Data present) ChromeImporterCanImport returns false.
+#if BUILDFLAG(IS_WIN)
+  EXPECT_FALSE(ChromeImporterCanImport(GetTestProfilePath(),
+                                       user_data_importer::TYPE_BRAVE,
+                                       &services_supported));
+  EXPECT_FALSE(services_supported & user_data_importer::PASSWORDS);
+#else
   EXPECT_TRUE(ChromeImporterCanImport(GetTestProfilePath(),
                                       user_data_importer::TYPE_BRAVE,
                                       &services_supported));
   EXPECT_TRUE(services_supported & user_data_importer::PASSWORDS);
+#endif
 
   // TYPE_CHROME should NOT support password import (app-bound encryption).
   // With only Login Data present and no other importable data,
@@ -181,7 +192,12 @@ TEST_F(BraveChromeImporterUtilsTest, BraveImporterCanImportAllDataTypes) {
                                       &services_supported));
   EXPECT_TRUE(services_supported & user_data_importer::FAVORITES);
   EXPECT_TRUE(services_supported & user_data_importer::HISTORY);
+#if BUILDFLAG(IS_WIN)
+  // Password import from Brave is not offered on Windows (per-install keys).
+  EXPECT_FALSE(services_supported & user_data_importer::PASSWORDS);
+#else
   EXPECT_TRUE(services_supported & user_data_importer::PASSWORDS);
+#endif
   EXPECT_TRUE(services_supported & user_data_importer::EXTENSIONS);
 }
 

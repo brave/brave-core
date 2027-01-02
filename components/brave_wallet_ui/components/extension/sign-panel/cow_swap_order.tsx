@@ -5,7 +5,7 @@
 
 import * as React from 'react'
 import styled from 'styled-components'
-import * as leo from '@brave/leo/tokens/css/variables'
+import * as leo from '@brave/nala/tokens/css/variables'
 
 // Types / constants
 import { BraveWallet } from '../../../constants/types'
@@ -13,7 +13,7 @@ import { UNKNOWN_TOKEN_COINGECKO_ID } from '../../../common/constants/magics'
 
 // Utils
 import { getLocale } from '../../../../common/locale'
-import { findTokenByContractAddress } from '../../../utils/asset-utils'
+import { findTokenByChainAndContractAddress } from '../../../utils/asset-utils'
 import { getAccountLabel, getAddressLabel } from '../../../utils/account-utils'
 
 // Styled components
@@ -57,7 +57,7 @@ const makeUnknownToken = (
   name: '',
   coingeckoId: UNKNOWN_TOKEN_COINGECKO_ID,
   decimals: 0,
-  isShielded: false,
+  zcashTokenType: BraveWallet.ZCashTokenType.kNone,
 })
 
 interface Props {
@@ -65,6 +65,7 @@ interface Props {
   queueLength: number
   queueNumber: number
   isDisabled: boolean
+  isSignDelayed?: boolean
   onQueueNextSignMessage: () => void
   onSignIn: () => void
   onCancel: () => void
@@ -76,6 +77,7 @@ export function SignCowSwapOrder(props: Props) {
     queueLength,
     queueNumber,
     isDisabled,
+    isSignDelayed,
     onQueueNextSignMessage,
     onSignIn,
     onCancel,
@@ -90,10 +92,20 @@ export function SignCowSwapOrder(props: Props) {
   const cowSwapOrder = data.signData.ethSignTypedData?.meta?.cowSwapOrder
 
   const buyToken = cowSwapOrder?.buyToken
-    ? findTokenByContractAddress(cowSwapOrder.buyToken, combinedTokensList)
+    ? findTokenByChainAndContractAddress(
+        cowSwapOrder.buyToken,
+        data.chainId,
+        data.coin,
+        combinedTokensList,
+      )
     : undefined
   const sellToken = cowSwapOrder?.sellToken
-    ? findTokenByContractAddress(cowSwapOrder.sellToken, combinedTokensList)
+    ? findTokenByChainAndContractAddress(
+        cowSwapOrder.sellToken,
+        data.chainId,
+        data.coin,
+        combinedTokensList,
+      )
     : undefined
 
   const { data: network } = useGetNetworkQuery({
@@ -123,9 +135,9 @@ export function SignCowSwapOrder(props: Props) {
         />
       </TopRow>
 
-      <HeaderTitle>{getLocale('braveWalletSwapReviewHeader')}</HeaderTitle>
+      <HeaderTitle>{getLocale(S.BRAVE_WALLET_SWAP_REVIEW_HEADER)}</HeaderTitle>
 
-      <Origin originInfo={data.originInfo} />
+      <Origin originInfo={data.dappOriginInfo} />
 
       {!showDetails && (
         <SwapBase
@@ -166,35 +178,42 @@ export function SignCowSwapOrder(props: Props) {
       <NetworkFeeAndDetailsContainer>
         <NetworkFeeContainer>
           <NetworkFeeTitle>
-            {getLocale('braveWalletNetworkFees')}
+            {getLocale(S.BRAVE_WALLET_NETWORK_FEES)}
           </NetworkFeeTitle>
           <NetworkFeeValue>
             <CreateNetworkIcon
               network={network}
               marginRight={0}
             />
-            {getLocale('braveSwapFree')}
+            {getLocale(S.BRAVE_SWAP_FREE)}
           </NetworkFeeValue>
         </NetworkFeeContainer>
         <TextButton onClick={() => setShowDetails(!showDetails)}>
           {showDetails
-            ? getLocale('braveWalletSignTransactionEIP712MessageHideDetails')
-            : getLocale('braveWalletDetails')}
+            ? getLocale(
+                S.BRAVE_WALLET_SIGN_TRANSACTION_EIP712_MESSAGE_HIDE_DETAILS,
+              )
+            : getLocale(S.BRAVE_WALLET_DETAILS)}
         </TextButton>
       </NetworkFeeAndDetailsContainer>
 
       <SignPanelButtonRow>
         <NavButton
           buttonType='secondary'
-          text={getLocale('braveWalletButtonCancel')}
+          text={getLocale(S.BRAVE_WALLET_BUTTON_CANCEL)}
           onSubmit={onCancel}
           disabled={isDisabled}
         />
         <NavButton
           buttonType='sign'
-          text={getLocale('braveWalletSignTransactionButton')}
-          onSubmit={onSignIn}
-          disabled={isDisabled}
+          text={getLocale(S.BRAVE_WALLET_SIGN_TRANSACTION_BUTTON)}
+          onSubmit={() => {
+            if (isSignDelayed) {
+              return
+            }
+            onSignIn()
+          }}
+          disabled={isDisabled || isSignDelayed}
         />
       </SignPanelButtonRow>
     </StyledWrapper>

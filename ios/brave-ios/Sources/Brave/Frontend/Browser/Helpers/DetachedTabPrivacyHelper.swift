@@ -23,26 +23,23 @@ extension TabDataValues {
 class DetachedTabPrivacyHelper: TabPolicyDecider {
   weak var tab: (any TabState)?
 
-  private let deAmpPrefs: DeAmpPrefs
-
-  convenience init?(tab: some TabState, profileController: BraveProfileController) {
+  convenience init?(tab: some TabState, shieldStats: BraveGlobalShieldStats) {
     guard
       let shieldSettings = BraveShieldsSettingsServiceFactory.get(profile: tab.profile)
     else { return nil }
     self.init(
       tab: tab,
       shieldsSettings: shieldSettings,
-      deAmpPrefs: profileController.deAmpPrefs
+      shieldStats: shieldStats
     )
   }
 
   init(
     tab: some TabState,
     shieldsSettings: any BraveShieldsSettings,
-    deAmpPrefs: DeAmpPrefs
+    shieldStats: BraveGlobalShieldStats
   ) {
     self.tab = tab
-    self.deAmpPrefs = deAmpPrefs
 
     tab.addPolicyDecider(self)
 
@@ -51,9 +48,10 @@ class DetachedTabPrivacyHelper: TabPolicyDecider {
       tab.browserData = TabBrowserData(tab: tab)
     }
     var privacyRelatedScripts: [TabContentScript] = [
-      RequestBlockingContentScriptHandler(),
+      RequestBlockingContentScriptHandler(shieldStats: shieldStats),
       SiteStateListenerScriptHandler(),
       CosmeticFiltersScriptHandler(),
+      URLPartinessScriptHandler(),
     ]
     if let contentBlocker = tab.browserData?.contentBlocker {
       privacyRelatedScripts.append(contentBlocker)
@@ -68,10 +66,12 @@ class DetachedTabPrivacyHelper: TabPolicyDecider {
     let shieldsHelper = BraveShieldsTabHelper(tab: tab, braveShieldsSettings: shieldsSettings)
     tab.braveShieldsHelper = shieldsHelper
     tab.addPolicyDecider(shieldsHelper)
+    tab.cosmeticFilteringTabHelper = .init(tab: tab)
   }
 
   // MARK: - TabPolicyDecider
 
+  @MainActor
   func tab(
     _ tab: some TabState,
     shouldAllowRequest request: URLRequest,
@@ -79,10 +79,14 @@ class DetachedTabPrivacyHelper: TabPolicyDecider {
   ) async -> WebPolicyDecision {
     guard let mainDocumentURL = request.mainDocumentURL else { return .allow }
 
-    let pageData = PageData(mainFrameURL: mainDocumentURL)
-    if mainDocumentURL != tab.currentPageData?.mainFrameURL {
-      tab.currentPageData = pageData
+    if requestInfo.isMainFrame || tab.currentPageData == nil,
+      mainDocumentURL != tab.currentPageData?.mainFrameURL
+    {
+      tab.currentPageData = PageData(mainFrameURL: mainDocumentURL)
     }
+    // A subframe of another page, such as the previous page while a main-frame navigation is
+    // pending, must not replace the page scripts prepared for the current page.
+    guard mainDocumentURL == tab.currentPageData?.mainFrameURL else { return .allow }
 
     let isAdBlockEnabled =
       tab.braveShieldsHelper?.shieldLevel(
@@ -100,7 +104,7 @@ class DetachedTabPrivacyHelper: TabPolicyDecider {
       tab.browserData?.setScripts(scripts: [
         // Add de-amp script
         // The user script manager will take care to not reload scripts if this value doesn't change
-        .deAmp: deAmpPrefs.isDeAmpEnabled,
+        .deAmp: tab.profile.prefs.boolean(forPath: kDeAmpEnabled),
 
         // Add request blocking script
         // This script will block certian `xhr` and `window.fetch()` requests
@@ -116,7 +120,8 @@ class DetachedTabPrivacyHelper: TabPolicyDecider {
 
     let scriptTypes =
       await tab.currentPageData?.makeUserScriptTypes(
-        isDeAmpEnabled: deAmpPrefs.isDeAmpEnabled,
+        isPrivateBrowsing: tab.isPrivate,
+        isDeAmpEnabled: tab.profile.prefs.boolean(forPath: kDeAmpEnabled),
         isAdBlockEnabled: isAdBlockEnabled,
         isBlockFingerprintingEnabled: isBlockFingerprintingEnabled,
         isGPCEnabled: tab.profile.prefs.boolean(forPath: kGlobalPrivacyControlEnabled)
@@ -131,7 +136,8 @@ class DetachedTabPrivacyHelper: TabPolicyDecider {
       )
       let scriptTypes =
         await tab.currentPageData?.makeUserScriptTypes(
-          isDeAmpEnabled: deAmpPrefs.isDeAmpEnabled,
+          isPrivateBrowsing: tab.isPrivate,
+          isDeAmpEnabled: tab.profile.prefs.boolean(forPath: kDeAmpEnabled),
           isAdBlockEnabled: isAdBlockEnabled,
           isBlockFingerprintingEnabled: isBlockFingerprintingEnabled,
           isGPCEnabled: tab.profile.prefs.boolean(
@@ -144,6 +150,7 @@ class DetachedTabPrivacyHelper: TabPolicyDecider {
     return .allow
   }
 
+  @MainActor
   func tab(
     _ tab: some TabState,
     shouldAllowResponse response: URLResponse,
@@ -159,7 +166,8 @@ class DetachedTabPrivacyHelper: TabPolicyDecider {
     {
       let scriptTypes =
         await tab.currentPageData?.makeUserScriptTypes(
-          isDeAmpEnabled: deAmpPrefs.isDeAmpEnabled,
+          isPrivateBrowsing: tab.isPrivate,
+          isDeAmpEnabled: tab.profile.prefs.boolean(forPath: kDeAmpEnabled),
           isAdBlockEnabled: tab.braveShieldsHelper?.shieldLevel(
             for: pageData.mainFrameURL,
             considerAllShieldsOption: true

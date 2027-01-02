@@ -1,28 +1,17 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-index f939e8dcb0afef70271722d52db312015937d558..66d2508b1bbc949e6638f88cc2fc92c92c271f81 100644
+index c4ad3b169af8f37ce08220d4427775ee75b0281b..a8b46430f6bd50e8094edfa2f5c3687d1ec3d59f 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -351,6 +351,7 @@ ImageData* BaseRenderingContext2D::getImageData(
- perfetto::EventContext GetEventContext();
- 
- ImageData* BaseRenderingContext2D::getImageDataInternal(
-+    BRAVE_GET_IMAGE_DATA_PARAMS
-     int sx,
-     int sy,
-     int sw,
-@@ -512,6 +513,7 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
-       DCHECK(!bounds.intersect(SkIRect::MakeXYWH(sx, sy, sw, sh)));
-     }
-   }
-+  BRAVE_GET_IMAGE_DATA
- 
-   return image_data;
- }
-@@ -1137,6 +1139,7 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
-       return MakeGarbageCollected<TextMetrics>();
+@@ -2476,6 +2476,12 @@ ShapedText* BaseRenderingContext2D::shapeText(const String& text) {
+       return MakeGarbageCollected<ShapedText>();
      }
  
-+    BRAVE_BASE_RENDERING_CONTEXT_2D_MEASURE_TEXT
++    if (brave::IsStrictFingerprintingEnabled(
++            GetTopExecutionContext(),
++            ContentSettingsType::BRAVE_WEBCOMPAT_LANGUAGE)) {
++      return MakeGarbageCollected<ShapedText>();
++    }
++
      canvas->GetDocument().UpdateStyleAndLayoutTreeForElement(
          canvas, DocumentUpdateReason::kCanvas);
    }

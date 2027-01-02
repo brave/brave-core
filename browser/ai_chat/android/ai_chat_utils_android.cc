@@ -16,7 +16,9 @@
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "chrome/android/chrome_jni_headers/BraveLeoUtils_jni.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 namespace ai_chat {
 
@@ -36,8 +38,8 @@ static void JNI_BraveLeoUtils_OpenLeoQuery(
   // or a conversation based on the provided WebContents.
   ConversationHandler* conversation;
   if (conversation_uuid_str.empty()) {
-    AIChatTabHelper* chat_tab_helper =
-        AIChatTabHelper::FromWebContents(web_contents);
+    AIChatTabHelper* chat_tab_helper = AIChatTabHelper::From(
+        tabs::TabInterface::MaybeGetFromContents(web_contents));
     DCHECK(chat_tab_helper);
     conversation = ai_chat_service->GetOrCreateConversationHandlerForContent(
         chat_tab_helper->web_contents_content().content_id(),
@@ -51,17 +53,20 @@ static void JNI_BraveLeoUtils_OpenLeoQuery(
   // Send the query
   conversation->MaybeUnlinkAssociatedContent();
   mojom::ConversationTurnPtr turn = mojom::ConversationTurn::New(
-      std::nullopt, mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
+      std::nullopt /* uuid */, std::nullopt /* thread_uuid */,
+      mojom::CharacterType::HUMAN, mojom::ActionType::QUERY,
       base::android::ConvertJavaStringToUTF8(query), std::nullopt /* prompt */,
       std::nullopt /* selected_text */, std::nullopt /* events */,
-      base::Time::Now(), std::nullopt, std::nullopt /* uploaded images */,
-      nullptr /* skill */, false, std::nullopt /* model_key */,
-      nullptr /* near_verification_status */);
+      base::Time::Now(), std::nullopt /* edits */,
+      std::nullopt /* uploaded_files */, nullptr /* skill */,
+      false /* from_brave_search_SERP */, std::nullopt /* model_key */,
+      nullptr /* near_verification_status */,
+      std::vector<std::string>{} /* child_thread_uuids */);
   conversation->SubmitHumanConversationEntry(std::move(turn));
 
   content::OpenURLParams params(
       ConversationUrl(conversation->get_conversation_uuid()),
-      content::Referrer(), WindowOpenDisposition::CURRENT_TAB,
+      content::Referrer(), ui::mojom::WindowOpenDisposition::kCurrentTab,
       ui::PAGE_TRANSITION_FROM_API, false);
   web_contents->OpenURL(params, {});
 }
@@ -74,8 +79,8 @@ static void JNI_BraveLeoUtils_OpenLeoUrlForTab(
   AIChatService* ai_chat_service = AIChatServiceFactory::GetForBrowserContext(
       web_contents->GetBrowserContext());
   DCHECK(ai_chat_service);
-  AIChatTabHelper* chat_tab_helper =
-      AIChatTabHelper::FromWebContents(web_contents);
+  AIChatTabHelper* chat_tab_helper = AIChatTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(web_contents));
   DCHECK(chat_tab_helper);
   ConversationHandler* conversation =
       ai_chat_service->GetOrCreateConversationHandlerForContent(
@@ -84,7 +89,7 @@ static void JNI_BraveLeoUtils_OpenLeoUrlForTab(
 
   content::OpenURLParams params(
       ConversationUrl(conversation->get_conversation_uuid()),
-      content::Referrer(), WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      content::Referrer(), ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui::PAGE_TRANSITION_FROM_API, false);
   web_contents->OpenURL(params, {});
 }

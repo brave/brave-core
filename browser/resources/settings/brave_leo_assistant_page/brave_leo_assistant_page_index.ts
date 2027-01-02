@@ -4,7 +4,6 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
-import '/shared/settings/prefs/prefs.js';
 import '../settings_shared.css.js';
 
 import type {CrViewManagerElement} from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
@@ -20,6 +19,7 @@ import {getTemplate} from './brave_leo_assistant_page_index.html.js';
 
 // Subpages
 import './brave_leo_assistant_page.js';
+import './model_config_subpage.js';
 
 
 export interface BraveLeoAssistantPageIndexElement {
@@ -41,14 +41,6 @@ export class BraveLeoAssistantPageIndexElement extends
     return getTemplate();
   }
 
-  static get properties() {
-    return {
-      prefs: Object,
-    };
-  }
-
-  declare prefs: Record<string, unknown>;
-
   private showDefaultViews_() {
     this.$.viewManager.switchViews(
         ['assistant', 'personalization', 'model-list'], 'no-animation', 'no-animation');
@@ -67,6 +59,10 @@ export class BraveLeoAssistantPageIndexElement extends
         case routes.BRAVE_LEO_CUSTOMIZATION:
           this.$.viewManager.switchView(
               'customization', 'no-animation', 'no-animation');
+          break;
+        case routes.BRAVE_LEO_ADD_MODEL:
+          this.$.viewManager.switchView(
+              'add-model', 'no-animation', 'no-animation');
           break;
         case routes.BASIC:
           // Switch back to the default view in case they are part of search

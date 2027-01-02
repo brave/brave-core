@@ -8,33 +8,36 @@
 #include "brave/browser/ui/brave_browser_actions.h"
 #include "brave/browser/ui/brave_browser_command_controller.h"
 #include "brave/browser/ui/brave_browser_content_setting_bubble_model_delegate.h"
+#include "brave/browser/ui/brave_browser_web_contents_delegate.h"
+#include "brave/browser/ui/focus_mode/focus_mode_controller.h"
+#include "brave/browser/ui/focus_mode/focus_mode_utils.h"
+#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/toolbar/brave_location_bar_model_delegate.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_coordinator.h"
-#include "chrome/browser/contextual_tasks/contextual_tasks_side_panel_coordinator.h"
-#include "chrome/browser/sessions/session_service_factory.h"
-#include "chrome/browser/ui/browser_content_setting_bubble_model_delegate.h"
-#include "chrome/browser/ui/views/side_panel/bookmarks/bookmarks_side_panel_coordinator.h"
-#include "chrome/browser/ui/views/side_panel/history_clusters/history_clusters_side_panel_coordinator.h"
+#include "chrome/browser/profiles/profile.h"
 
-#if BUILDFLAG(ENABLE_EXTENSIONS)
-#include "chrome/browser/extensions/extension_browser_window_helper.h"
-#endif
+namespace {
 
-#define BrowserContentSettingBubbleModelDelegate \
-  BraveBrowserContentSettingBubbleModelDelegate
-#define BrowserWindowFeatures BrowserWindowFeatures_ChromiumImpl
-#define SidePanelCoordinator BraveSidePanelCoordinator
-#define BrowserActions BraveBrowserActions
-#define BrowserCommandController BraveBrowserCommandController
+std::unique_ptr<FocusModeController> CreateBraveFocusModeController(
+    ui::UserDataFactoryWithOwner<BrowserWindowInterface>& factory,
+    BrowserWindowInterface* browser) {
+  if (!BrowserSupportsFocusMode(browser)) {
+    return nullptr;
+  }
+  return factory.CreateInstance<FocusModeController>(
+      *browser, browser->GetUnownedUserDataHost(),
+      *browser->GetProfile()->GetPrefs());
+}
+
+std::unique_ptr<VerticalTabController> CreateBraveVerticalTabController(
+    ui::UserDataFactoryWithOwner<BrowserWindowInterface>& factory,
+    BrowserWindowInterface* browser,
+    FocusModeController* focus_mode_controller) {
+  return factory.CreateInstance<VerticalTabController>(
+      *browser, browser->GetUnownedUserDataHost(), browser->GetType(),
+      browser->GetProfile()->GetPrefs(), focus_mode_controller);
+}
+
+}  // namespace
 
 #include <chrome/browser/ui/browser_window/internal/browser_window_features.cc>
-
-#undef BrowserCommandController
-#undef BrowserActions
-#undef SidePanelCoordinator
-#undef BrowserWindowFeatures
-#undef BrowserContentSettingBubbleModelDelegate
-
-const SidePanelUI* BrowserWindowFeatures_ChromiumImpl::side_panel_ui() const {
-  return const_cast<BrowserWindowFeatures_ChromiumImpl*>(this)->side_panel_ui();
-}

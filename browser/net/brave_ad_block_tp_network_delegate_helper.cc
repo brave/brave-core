@@ -16,6 +16,8 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/memory/self_deleting.h"
+#include "base/memory/weak_ptr.h"
 #include "base/metrics/histogram_macros.h"
 #include "base/notreached.h"
 #include "base/strings/string_util.h"
@@ -24,9 +26,10 @@
 #include "brave/browser/brave_shields/ad_block_pref_service_factory.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
 #include "brave/browser/net/url_context.h"
-#include "brave/components/brave_shields/content/browser/ad_block_engine_wrapper.h"
 #include "brave/components/brave_shields/content/browser/ad_block_pref_service.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
+#include "brave/components/brave_shields/content/browser/ad_block_request_type_util.h"
+#include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/common/brave_shield_constants.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/url_constants.h"
@@ -36,9 +39,7 @@
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/browser_thread.h"
-#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/storage_partition.h"
-#include "content/public/browser/web_contents.h"
 #include "content/public/common/url_constants.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "net/dns/public/dns_query_type.h"
@@ -48,6 +49,20 @@
 namespace brave {
 
 namespace {
+
+std::optional<content::devtools_instrumentation::AdblockFilterRuleInfo>
+ToAdblockFilterRuleInfo(const adblock::FilterRuleInfo* info) {
+  if (!info) {
+    return std::nullopt;
+  }
+  content::devtools_instrumentation::AdblockFilterRuleInfo result;
+  result.raw_line = std::string(info->raw_line);
+  result.source_index = info->source_index;
+  result.line_number = info->line_number;
+  result.source_title = std::string(info->list_title);
+
+  return result;
+}
 
 const std::string& GetCanonicalName(
     const std::vector<std::string>& dns_aliases) {
@@ -63,7 +78,7 @@ struct EngineFlags {
 };
 
 struct ShouldBlockRequestParams {
-  GURL initiator_url;
+  url::Origin request_initiator;
   GURL request_url;
   blink::mojom::ResourceType resource_type =
       BraveRequestInfo::kInvalidResourceType;
@@ -96,7 +111,8 @@ void UseCnameResult(const ResponseCallback& next_callback,
                     std::optional<std::string> cname);
 
 template <template <typename> class T>
-class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient {
+class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient,
+                                      public base::SelfDeleting {
  private:
   mojo::Receiver<network::mojom::ResolveHostClient> receiver_{this};
   base::OnceCallback<void(std::optional<std::string>)> cb_;
@@ -106,7 +122,10 @@ class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient {
   AdblockCnameResolveHostClient(
       const ResponseCallback& next_callback,
       T<BraveRequestInfo> ctx,
-      EngineFlags previous_result) {
+      base::WeakPtr<content::BrowserContext> browser_context,
+      EngineFlags previous_result,
+      base::SelfDeletingPassKey key)
+      : SelfDeleting(key) {
     DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
     cb_ = base::BindOnce(&UseCnameResult<T>, std::move(next_callback), ctx,
                          previous_result);
@@ -137,9 +156,7 @@ class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient {
           network_anonymization_key, std::move(optional_parameters),
           receiver_.BindNewPipeAndPassRemote());
     } else {
-      auto* web_contents = content::WebContents::FromRenderFrameHost(
-          content::RenderFrameHost::FromFrameToken(ctx->render_frame_token()));
-      if (!web_contents) {
+      if (!browser_context || browser_context->ShutdownStarted()) {
         elapsed_timer_ = {};
         this->OnComplete(net::ERR_FAILED, net::ResolveErrorInfo(),
                          net::AddressList(),
@@ -148,9 +165,7 @@ class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient {
       }
 
       network::mojom::NetworkContext* network_context =
-          web_contents->GetBrowserContext()
-              ->GetDefaultStoragePartition()
-              ->GetNetworkContext();
+          browser_context->GetDefaultStoragePartition()->GetNetworkContext();
 
       network_context->ResolveHost(
           network::mojom::HostResolverHost::NewHostPortPair(
@@ -192,6 +207,9 @@ class AdblockCnameResolveHostClient : public network::mojom::ResolveHostClient {
   void OnHostnameResults(const std::vector<net::HostPortPair>& hosts) override {
     NOTREACHED();
   }
+
+ private:
+  ~AdblockCnameResolveHostClient() override = default;
 };
 
 // If `canonical_url` is specified, this will only check if the CNAME-uncloaked
@@ -205,11 +223,6 @@ ShouldBlockRequestResult ShouldBlockRequestOnTaskRunner(
   ShouldBlockRequestResult result;
   result.engine_flags = previous_result;
 
-  if (!input.initiator_url.is_valid()) {
-    return result;
-  }
-  const std::string source_host = std::string(input.initiator_url.host());
-
   GURL url_to_check;
   if (canonical_url.has_value()) {
     url_to_check = *canonical_url;
@@ -218,13 +231,14 @@ ShouldBlockRequestResult ShouldBlockRequestOnTaskRunner(
   }
 
   bool force_aggressive = SameDomainOrHost(
-      input.initiator_url,
+      input.request_initiator,
       url::Origin::CreateFromNormalizedTuple("https", "youtube.com", 443),
       net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
 
   SCOPED_UMA_HISTOGRAM_TIMER("Brave.Adblock.ShouldBlockRequest");
   auto adblock_result = engine_wrapper->ShouldStartRequest(
-      url_to_check, input.resource_type, source_host,
+      url_to_check, brave_shields::ToAdBlockRequestType(input.resource_type),
+      input.request_initiator, input.method,
       input.aggressive_blocking || force_aggressive,
       previous_result.did_match_rule, previous_result.did_match_exception,
       previous_result.did_match_important);
@@ -258,6 +272,9 @@ ShouldBlockRequestResult ShouldBlockRequestOnTaskRunner(
       (result.blocked_by == kAdBlocked || previous_result.did_match_exception);
 
   if (should_report_to_devtools) {
+    // Can be empty if the request initiator is opaque.
+    const std::string source_host = std::string(input.request_initiator.host());
+
     content::devtools_instrumentation::AdblockInfo info;
     info.request_url = input.request_url;
     info.checked_url = url_to_check;
@@ -272,6 +289,8 @@ ShouldBlockRequestResult ShouldBlockRequestOnTaskRunner(
     if (has_valid_rewritten_url) {
       info.rewritten_url = result.new_url_spec;
     }
+    info.filter = ToAdblockFilterRuleInfo(adblock_result.filter.get());
+    info.exception = ToAdblockFilterRuleInfo(adblock_result.exception.get());
 
     content::devtools_instrumentation::SendAdblockInfo(
         input.render_frame_token, input.devtools_request_id.value(), info);
@@ -281,10 +300,12 @@ ShouldBlockRequestResult ShouldBlockRequestOnTaskRunner(
 }
 
 template <template <typename> class T>
-void OnShouldBlockRequestResult(bool then_check_uncloaked,
-                                const ResponseCallback& next_callback,
-                                T<BraveRequestInfo> ctx,
-                                ShouldBlockRequestResult result) {
+void OnShouldBlockRequestResult(
+    bool then_check_uncloaked,
+    const ResponseCallback& next_callback,
+    T<BraveRequestInfo> ctx,
+    base::WeakPtr<content::BrowserContext> browser_context,
+    ShouldBlockRequestResult result) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   if (!ctx) {
     next_callback.Run();
@@ -301,8 +322,9 @@ void OnShouldBlockRequestResult(bool then_check_uncloaked,
         ctx->request_url(), ctx->render_frame_token(), brave_shields::kAds);
   } else if (then_check_uncloaked) {
     // This will be deleted by `AdblockCnameResolveHostClient::OnComplete`.
-    new AdblockCnameResolveHostClient<T>(std::move(next_callback), ctx,
-                                         result.engine_flags);
+    base::MakeSelfDeleting<AdblockCnameResolveHostClient<T>>(
+        std::move(next_callback), ctx, std::move(browser_context),
+        result.engine_flags);
     return;
   }
   next_callback.Run();
@@ -315,7 +337,7 @@ void UseCnameResult(const ResponseCallback& next_callback,
                     std::optional<std::string> cname) {
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
 
-  if (!ctx) {
+  if (!ctx || !ctx->request_initiator()) {
     next_callback.Run();
     return;
   }
@@ -327,7 +349,7 @@ void UseCnameResult(const ResponseCallback& next_callback,
     const GURL canonical_url =
         ctx->request_url().ReplaceComponents(replacements);
 
-    ShouldBlockRequestParams input{ctx->initiator_url(),
+    ShouldBlockRequestParams input{*ctx->request_initiator(),
                                    ctx->request_url(),
                                    ctx->resource_type(),
                                    ctx->aggressive_blocking(),
@@ -339,7 +361,7 @@ void UseCnameResult(const ResponseCallback& next_callback,
         base::BindOnce(&ShouldBlockRequestOnTaskRunner, std::move(input),
                        previous_result, std::move(canonical_url)),
         base::BindOnce(&OnShouldBlockRequestResult<T>, false, next_callback,
-                       ctx));
+                       ctx, base::WeakPtr<content::BrowserContext>()));
   } else {
     next_callback.Run();
   }
@@ -400,7 +422,7 @@ void OnBeforeURLRequestAdBlockTP(const ResponseCallback& next_callback,
   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
   DCHECK_NE(ctx->request_identifier(), 0UL);
   DCHECK(!ctx->request_url().is_empty());
-  DCHECK(!ctx->initiator_url().is_empty());
+  CHECK(ctx->request_initiator());
 
   // DNS queries won't be routed through Tor or proxies, so we need to
   // skip requests in those contexts.
@@ -418,15 +440,18 @@ void OnBeforeURLRequestAdBlockTP(const ResponseCallback& next_callback,
           brave_shields::features::kBraveAdblockDefault1pBlocking) &&
       should_check_uncloaked && !ctx->aggressive_blocking() &&
       SameDomainOrHost(
-          ctx->request_url(),
-          url::Origin::CreateFromNormalizedTuple(
-              "https", std::string(ctx->initiator_url().host()), 80),
+          ctx->request_url(), *ctx->request_initiator(),
           net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES)) {
     should_check_uncloaked = false;
   }
 
+  // Taken before the hop to the ad-block thread, since `ctx` may outlive the
+  // browser context.
+  base::WeakPtr<content::BrowserContext> browser_context =
+      should_check_uncloaked ? ctx->browser_context()->GetWeakPtr() : nullptr;
+
   ShouldBlockRequestParams input{
-      ctx->initiator_url(),       ctx->request_url(), ctx->resource_type(),
+      *ctx->request_initiator(),  ctx->request_url(), ctx->resource_type(),
       ctx->aggressive_blocking(), ctx->method(),      ctx->render_frame_token(),
       ctx->devtools_request_id()};
   auto* ad_block_service = g_brave_browser_process->ad_block_service();
@@ -434,7 +459,7 @@ void OnBeforeURLRequestAdBlockTP(const ResponseCallback& next_callback,
       base::BindOnce(&ShouldBlockRequestOnTaskRunner, std::move(input),
                      EngineFlags(), std::nullopt),
       base::BindOnce(&OnShouldBlockRequestResult<T>, should_check_uncloaked,
-                     next_callback, ctx));
+                     next_callback, ctx, std::move(browser_context)));
 }
 
 template <template <typename> class T>
@@ -442,9 +467,8 @@ int OnBeforeURLRequest_AdBlockTPPreWork(const ResponseCallback& next_callback,
                                         T<BraveRequestInfo> ctx) {
   // If the following info isn't available, then proper content settings can't
   // be looked up, so do nothing.
-  if (ctx->request_url().is_empty() || ctx->initiator_url().is_empty() ||
-      !ctx->initiator_url().has_host() || !ctx->allow_brave_shields() ||
-      ctx->allow_ads() ||
+  if (ctx->request_url().is_empty() || !ctx->request_initiator() ||
+      !ctx->allow_brave_shields() || ctx->allow_ads() ||
       ctx->resource_type() == BraveRequestInfo::kInvalidResourceType) {
     return net::OK;
   }
@@ -458,7 +482,7 @@ int OnBeforeURLRequest_AdBlockTPPreWork(const ResponseCallback& next_callback,
 
   // Also, until a better solution is available, we explicitly allow any
   // request from an extension.
-  if (ctx->initiator_url().SchemeIs(kChromeExtensionScheme) &&
+  if (ctx->request_initiator()->scheme() == kChromeExtensionScheme &&
       !base::FeatureList::IsEnabled(
           ::brave_shields::features::kBraveExtensionNetworkBlocking)) {
     return net::OK;

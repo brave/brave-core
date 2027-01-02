@@ -5,13 +5,11 @@
 
 import { EntityId } from '@reduxjs/toolkit'
 
-import { TimeDelta } from 'gen/mojo/public/mojom/base/time.mojom.m.js'
-import * as BraveWallet from 'gen/brave/components/brave_wallet/common/brave_wallet.mojom.m.js'
+import * as BraveWallet from './brave_wallet'
 import {
   ExternalWallet,
   ExternalWalletProvider,
 } from '../../brave_rewards/resources/shared/lib/external_wallet'
-import * as MeldTypes from 'gen/brave/components/brave_wallet/common/meld_integration.mojom.m.js'
 
 import Amount from '../utils/amount'
 
@@ -21,12 +19,12 @@ export { BraveWallet }
 export { Url } from 'gen/url/mojom/url.mojom.m.js'
 export {
   MeldFiatCurrency,
-  MeldFilter,
   MeldCountry,
   MeldCryptoQuote,
   MeldServiceProvider,
   MeldPaymentMethod,
   MeldCryptoWidget,
+  MeldCryptoCurrency,
   CryptoBuySessionData,
   CryptoWidgetCustomerData,
 } from 'gen/brave/components/brave_wallet/common/meld_integration.mojom.m.js'
@@ -35,17 +33,15 @@ export type NftDropdownOptionId = 'collected' | 'hidden'
 export type DAppConnectionOptionsType = 'networks' | 'accounts' | 'main'
 
 export { Origin } from 'gen/url/mojom/origin.mojom.m.js'
-export { TimeDelta }
 
 export type HardwareWalletResponseCodeType =
   | 'deviceNotConnected'
   | 'deviceBusy'
   | 'openLedgerApp'
   | 'transactionRejected'
-  | 'unauthorized'
 
 export type TokenPriceHistory = {
-  date: SerializableTimeDelta
+  date: number
   close: number
 }
 
@@ -96,7 +92,6 @@ export type PanelTypes =
   | 'assets'
   | 'buy'
   | 'connectHardwareWallet'
-  | 'connectWithSite'
   | 'createAccount'
   | 'expanded'
   | 'main'
@@ -150,12 +145,20 @@ export interface UIState {
   selectedPendingTransactionId?: string | undefined
   transactionProviderErrorRegistry: TransactionProviderErrorRegistry
   isPanel: boolean
+  isSidePanel: boolean
   isMobile: boolean
   isIOS: boolean
+  selectedTransactionId?: TransactionInfoLookup
+  /**
+   * Set while a transaction is being submitted (e.g. ZCash); keeps confirm UI
+   * visible until status is shown.
+   */
+  submittingTransaction?: SerializableTransactionInfo
 }
 
 export interface WalletState {
   hasInitialized: boolean
+  isFilecoinLedgerEnabled: boolean
   isBitcoinEnabled: boolean
   isBitcoinImportEnabled: boolean
   isBitcoinLedgerEnabled: boolean
@@ -169,23 +172,55 @@ export interface WalletState {
   isAnkrBalancesFeatureEnabled: boolean
   isRefreshingNetworksAndTokens: boolean
   isZCashShieldedTransactionsEnabled: boolean
+  isZCashIronwoodEnabled: boolean
   isCardanoEnabled: boolean
   isCardanoDappSupportEnabled: boolean
   isPolkadotEnabled: boolean
+  isPolkadotDappSupportEnabled: boolean
+  isCardStackUiEnabled: boolean
 }
+
+/**
+ * The one operation that opened the hardware panel. Device retries may
+ * re-submit only this operation, never another pending queue entry.
+ */
+export type HardwareWalletOperation =
+  | {
+      type: 'signMessage'
+      id: number
+      accountUniqueKey: string
+    }
+  | {
+      type: 'signSolTransactions'
+      id: number
+      accountUniqueKey: string
+    }
+  | {
+      type: 'transaction'
+      id: string
+      accountUniqueKey: string
+    }
 
 export interface PanelState {
   hasInitialized: boolean
-  connectToSiteOrigin: BraveWallet.OriginInfo
   selectedPanel: PanelTypes
-  connectingAccounts: string[]
   hardwareWalletCode?: HardwareWalletResponseCodeType
-  selectedTransactionId?: TransactionInfoLookup
+  hardwareWalletOperation?: HardwareWalletOperation
   /**
-   * Set while a transaction is being submitted (e.g. ZCash); keeps panel on
-   * pending view until status is shown.
+   * Whether another window covers the panel right now. `undefined` until the
+   * browser has answered, which must be treated as "do not show requests".
    */
-  submittingTransaction?: SerializableTransactionInfo
+  occluded?: boolean
+  /**
+   * Whether another window covered the panel at some point, and the user has
+   * not continued since. Set by the first time it is covered.
+   */
+  occlusionDetected?: boolean
+  /**
+   * When the panel was last uncovered, as a `performance.now()` time. Unset
+   * while it is covered, or if it has not been since the panel was shown.
+   */
+  occlusionUncoveredAt?: number
 }
 
 export interface PageState {
@@ -281,7 +316,7 @@ export interface SendBtcTransactionParams extends BaseTransactionParams {
 }
 
 export interface SendZecTransactionParams extends BaseTransactionParams {
-  useShieldedPool: boolean
+  zcashTokenType: BraveWallet.ZCashTokenType
   sendingMaxAmount: boolean
   memo: number[] | undefined
 }
@@ -293,13 +328,8 @@ export interface SendCardanoTransactionParams extends BaseTransactionParams {
 
 export interface SendPolkadotTransactionParams extends BaseTransactionParams {
   sendingMaxAmount: boolean
+  assetId: number | undefined
 }
-
-/**
- * Used to properly store BraveWallet.TransactionInfo in redux store,
- * since bigints are not serializable by default
- */
-export type SerializableTimeDelta = Record<keyof TimeDelta, number>
 
 export type Defined<T> = Exclude<T, undefined>
 
@@ -343,11 +373,8 @@ export type SerializableTxDataUnion = {
  */
 export type SerializableTransactionInfo = Omit<
   BraveWallet.TransactionInfo,
-  'confirmedTime' | 'createdTime' | 'submittedTime' | 'txDataUnion'
+  'txDataUnion'
 > & {
-  confirmedTime: SerializableTimeDelta
-  createdTime: SerializableTimeDelta
-  submittedTime: SerializableTimeDelta
   txDataUnion: SerializableTxDataUnion
 }
 
@@ -360,19 +387,6 @@ export type OrderTypes = 'market' | 'limit'
 export interface SlippagePresetObjectType {
   id: number
   slippage: number
-}
-
-export interface ExpirationPresetObjectType {
-  id: number
-  name: string
-  expiration: number
-}
-
-export type AmountPresetTypes = 0 | 0.25 | 0.5 | 0.75 | 1
-
-export interface AmountPresetObjectType {
-  name: string
-  value: AmountPresetTypes
 }
 
 export type TransactionDataType = {
@@ -393,7 +407,6 @@ export type AllowSpendReturnPayload = {
 
 export const BuySupportedChains = [
   BraveWallet.MAINNET_CHAIN_ID,
-  BraveWallet.LOCALHOST_CHAIN_ID,
   BraveWallet.POLYGON_MAINNET_CHAIN_ID,
   BraveWallet.BNB_SMART_CHAIN_MAINNET_CHAIN_ID,
   BraveWallet.AVALANCHE_MAINNET_CHAIN_ID,
@@ -416,6 +429,9 @@ export type TransactionPanelPayload = {
 
 export enum WalletRoutes {
   // index
+  Cards = '/cards',
+
+  // crypto index
   CryptoPage = '/crypto/:category/:id?',
 
   // onboarding
@@ -426,6 +442,7 @@ export enum WalletRoutes {
   OnboardingNewWalletStart = '/crypto/onboarding/new',
   OnboardingNewWalletTerms = '/crypto/onboarding/new/terms',
   OnboardingNewWalletNetworkSelection = '/crypto/onboarding/new/networks',
+  OnboardingNewWalletSelectRecoveryPhraseLength = '/crypto/onboarding/new/select-recovery-phrase-length',
   OnboardingNewWalletCreatePassword = '/crypto/onboarding/new/create-password',
   OnboardingBackupWallet = '/crypto/onboarding/new/backup-wallet',
   OnboardingExplainRecoveryPhrase = '/crypto/onboarding/new'
@@ -466,13 +483,15 @@ export enum WalletRoutes {
   // onboarding complete
   OnboardingComplete = '/crypto/onboarding/complete',
 
-  // fund wallet page
-  FundWalletPageStart = '/crypto/fund-wallet',
+  // buy
+  BuyPageStart = '/crypto/buy',
+  BuyPageDeprecated = '/crypto/fund-wallet',
 
-  // deposit funds
-  DepositFundsPageStart = '/crypto/deposit-funds',
-  DepositFundsPage = '/crypto/deposit-funds/:assetId?',
-  DepositFundsAccountPage = '/crypto/deposit-funds/:assetId/account',
+  // deposit
+  DepositPageStart = '/crypto/deposit',
+  DepositPage = '/crypto/deposit/:assetId?',
+  DepositAccountPage = '/crypto/deposit/:assetId/account',
+  DepositPageDeprecated = '/crypto/deposit-funds',
 
   // explore
   Explore = '/crypto/explore',
@@ -480,9 +499,6 @@ export enum WalletRoutes {
   // market
   Market = '/crypto/explore/market',
   MarketSub = '/crypto/explore/market/:coingeckoId?',
-
-  // Web3
-  Web3 = '/crypto/explore/web3',
 
   // accounts
   Accounts = '/crypto/accounts',
@@ -500,7 +516,9 @@ export enum WalletRoutes {
   // hardware wallet import modals
   AddHardwareAccountModalStart = '/crypto/accounts/add-account/hardware',
   AddHardwareAccountModal = '/crypto/accounts/add-account/hardware/:accountTypeName?',
-  RestoreAccountsModal = '/crypto/accounts/add-account/restore',
+
+  // unhide account modal
+  UnhideAccountsModal = '/crypto/accounts/add-account/unhide',
 
   // wallet backup
   Backup = '/crypto/backup-wallet',
@@ -526,12 +544,16 @@ export enum WalletRoutes {
   AddAssetModal = '/crypto/portfolio/add-asset',
 
   // swap
-  Swap = '/swap',
+  Swap = '/crypto/swap',
+  SwapDeprecated = '/swap',
 
   // send
-  Send = '/send',
+  Send = '/crypto/send',
+  SendDeprecated = '/send',
 
-  Bridge = '/bridge',
+  // bridge
+  Bridge = '/crypto/bridge',
+  BridgeDeprecated = '/bridge',
 
   // dev bitcoin screen
   DevBitcoin = '/dev-bitcoin',
@@ -631,22 +653,8 @@ export interface TransactionProviderErrorRegistry {
   [transactionId: string]: TransactionProviderError
 }
 
-export const SupportedOffRampNetworks = [
-  BraveWallet.SOLANA_MAINNET,
-  BraveWallet.MAINNET_CHAIN_ID, // ETH
-  BraveWallet.POLYGON_MAINNET_CHAIN_ID,
-  BraveWallet.BNB_SMART_CHAIN_MAINNET_CHAIN_ID,
-  BraveWallet.AVALANCHE_MAINNET_CHAIN_ID,
-  BraveWallet.FANTOM_MAINNET_CHAIN_ID,
-  BraveWallet.CELO_MAINNET_CHAIN_ID,
-  BraveWallet.OPTIMISM_MAINNET_CHAIN_ID,
-  BraveWallet.ARBITRUM_MAINNET_CHAIN_ID,
-  BraveWallet.BITCOIN_MAINNET,
-]
-
 export const SupportedTestNetworks = [
   BraveWallet.SEPOLIA_CHAIN_ID,
-  BraveWallet.LOCALHOST_CHAIN_ID,
   BraveWallet.SOLANA_DEVNET,
   BraveWallet.SOLANA_TESTNET,
   BraveWallet.FILECOIN_TESTNET,
@@ -660,11 +668,6 @@ export const SupportedTestNetworks = [
 ]
 
 export const SupportedTestNetworkEntityIds: EntityId[] = [
-  `${BraveWallet.LOCALHOST_CHAIN_ID}-${BraveWallet.CoinType.BTC}`,
-  `${BraveWallet.LOCALHOST_CHAIN_ID}-${BraveWallet.CoinType.ETH}`,
-  `${BraveWallet.LOCALHOST_CHAIN_ID}-${BraveWallet.CoinType.FIL}`,
-  `${BraveWallet.LOCALHOST_CHAIN_ID}-${BraveWallet.CoinType.SOL}`,
-  `${BraveWallet.LOCALHOST_CHAIN_ID}-${BraveWallet.CoinType.ZEC}`,
   BraveWallet.SEPOLIA_CHAIN_ID,
   BraveWallet.SOLANA_DEVNET,
   BraveWallet.SOLANA_TESTNET,
@@ -682,11 +685,27 @@ export const DAppSupportedCoinTypes = [
   BraveWallet.CoinType.SOL,
   BraveWallet.CoinType.ETH,
   BraveWallet.CoinType.ADA,
+  BraveWallet.CoinType.DOT,
 ]
 
 export const CustomAssetSupportedCoinTypes = [
   BraveWallet.CoinType.SOL,
   BraveWallet.CoinType.ETH,
+  BraveWallet.CoinType.DOT,
+]
+
+// NFTs aren't supported on every chain that supports custom fungible assets.
+export const CustomNftSupportedCoinTypes = [
+  BraveWallet.CoinType.SOL,
+  BraveWallet.CoinType.ETH,
+]
+
+// Only Asset Hub parachains run `pallet_assets`. The relay chains have no
+// custom assets, so an asset added there could never be sent.
+export const PolkadotAssetHubChainIds = [
+  BraveWallet.POLKADOT_MAINNET_ASSET_HUB,
+  BraveWallet.POLKADOT_TESTNET_ASSET_HUB,
+  BraveWallet.POLKADOT_PASEO_ASSET_HUB,
 ]
 
 export const DAppSupportedPrimaryChains = [
@@ -858,7 +877,6 @@ export type NavIDTypes =
   | 'available_assets'
   | 'bridge'
   | 'explore'
-  | 'web3'
   | 'connections'
 
 export type AccountPageTabs =
@@ -906,6 +924,7 @@ export enum AddressMessageInfoIds {
   zcashInvalidUnifiedAddressMissingOrchardPartError = 13,
   zcashInvalidAddressNetworkMismatchError = 14,
   polkadotInvalidPrefixError = 15,
+  zcashInvalidRecipientTypeError = 16,
 }
 
 export type AddressMessageInfo = {
@@ -968,11 +987,6 @@ export const ZCashNetworkLocaleMapping = {
   [BraveWallet.Z_CASH_TESTNET]: 'ZCash Testnet',
 }
 
-export type GasFeeOption = {
-  id: string
-  name: string
-}
-
 export type GasEstimate = {
   gasFee: string
   gasFeeGwei?: string
@@ -1001,6 +1015,7 @@ export type WalletImportMode = 'seed' | 'metamask' | 'legacy'
 
 export interface BraveRewardsInfo {
   isRewardsEnabled: boolean
+  isRewardsCardVerified: boolean
   balance: number | undefined
   rewardsToken: BraveWallet.BlockchainToken | undefined
   provider: ExternalWalletProvider | undefined
@@ -1095,10 +1110,6 @@ export type zcashAddressOptionType = {
   label: string
 }
 
-export type MeldCryptoCurrency = MeldTypes.MeldCryptoCurrency & {
-  coingeckoId?: string
-}
-
 export type MaxPriorityFeeTypes = 'slow' | 'average' | 'fast'
 
 export type MaxPriorityFeeOptionType = {
@@ -1128,3 +1139,17 @@ export const SupportedBridgeCoinTypes = [
   BraveWallet.CoinType.ZEC,
   BraveWallet.CoinType.ADA,
 ]
+
+/**
+ * Supported recovery phrase word counts during new wallet onboarding.
+ * Used when selecting phrase length and creating a wallet.
+ */
+export type RecoveryPhraseLengths = '12' | '24'
+
+export type WalletCardIds = 'crypto' | 'brave-rewards' | 'brave-rewards-card'
+
+export type WalletCardOption = {
+  id: WalletCardIds
+  label: string
+  icon: string
+}

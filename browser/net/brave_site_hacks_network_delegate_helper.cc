@@ -56,11 +56,6 @@ bool IsTrackingQueryParametersFilteringEnabled(T<BraveRequestInfo> ctx) {
 
   Profile* profile = Profile::FromBrowserContext(ctx->browser_context());
   CHECK(profile);
-  // Default to enabled unless controlled by policy.
-  if (!profile->GetPrefs()->IsManagedPreference(
-          query_filter::kTrackingQueryParametersFilteringEnabled)) {
-    return true;
-  }
 
   // Return the policy-controlled value.
   return profile->GetPrefs()->GetBoolean(
@@ -77,7 +72,7 @@ int OnBeforeURLRequest_SiteHacksWork(const ResponseCallback& next_callback,
   if (ctx->allow_brave_shields() &&
       IsTrackingQueryParametersFilteringEnabled(ctx)) {
     auto filtered_url = query_filter::MaybeApplyQueryStringFilter(
-        ctx->initiator_url(), ctx->redirect_source(), ctx->request_url(),
+        ctx->request_initiator(), ctx->redirect_source(), ctx->request_url(),
         ctx->method(), ctx->internal_redirect());
 
     if (filtered_url.has_value()) {

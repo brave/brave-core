@@ -1,8 +1,8 @@
 diff --git a/ios/web/web_state/ui/crw_web_controller.mm b/ios/web/web_state/ui/crw_web_controller.mm
-index 8a01791abfa024064970a882d4d8b92e06fc4a7d..20bd5b6338e83b577ff1334396797768a11c5e5a 100644
+index b39adc6e6cfe5d79665227dae6e07714e2dd1234..35b5124c05c664a6db61525b97ca09d630b007cc 100644
 --- a/ios/web/web_state/ui/crw_web_controller.mm
 +++ b/ios/web/web_state/ui/crw_web_controller.mm
-@@ -311,11 +311,11 @@ BOOL ExtractInteractionState(NSData* data, NSData** interactionState) {
+@@ -348,11 +348,11 @@ JavaScriptCompletionBlock WrapCompletionBlock(
        web::AnnotationsTextManager::CreateForWebState(_webStateImpl);
      }
  

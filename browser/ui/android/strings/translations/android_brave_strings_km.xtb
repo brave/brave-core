@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">វាយតម្លៃ Brave</translation>
 <translation id="4104400246019119780">សូមអរគុណ!</translation>
 <translation id="5202255382948179481">បន្ថែមការណែនាំរបស់អ្នក</translation>
-<translation id="7759809451544302770">ស្រេចចិត្ត</translation>
 <translation id="4748689412569009273">ជ្រើសរើសរូបអារម្មណ៍មួយដើម្បីប្រាប់ពីបទពិសោធន៍របស់អ្នកជាមួយ Brave។</translation>
 <translation id="7335142069363686805">វាយតម្លៃឥឡូវនេះ</translation>
 <translation id="6681362094306959654">ចូលចិត្ត Brave មែនទេ?</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">មានទុក្ខសោក</translation>
 <translation id="5488843227043643519">ផ្តល់ការវាយតម្លៃនៅលើ Play Store មែនទេ?</translation>
 <translation id="5867854497245948308">អរគុណសម្រាប់មតិយោបល់របស់អ្នក!</translation>
-<translation id="4935400164159327304">ប្រាប់ពួកយើង​ថាអ្នកគិតថាពួកយើងអាចកែលម្អ Brave ប្រក់ក្បាលបានយ៉ាងដូចម្តេច។</translation>
+<translation id="5578122562331038807">ប្រាប់ពួកយើងថាពួកយើងអាចកែលម្អ Brave បានយ៉ាងដូចម្តេច</translation>
+<translation id="1483493594462132177">ផ្ញើ</translation>
+<translation id="3889034478061064651">បន្ថែមការណែនាំរបស់អ្នក (ស្រេចចិត្ត)</translation>
+<translation id="1769154760586570836">បានផ្ញើមតិកែលម្អ។ សូមអរគុណ!</translation>
+<translation id="4450893287417543264">កុំបង្ហាញម្តងទៀត</translation>
 <translation id="8966035543003363155">ការជូនដំណឹង Brave ធ្វើឱ្យមានភាពងាយស្រួល</translation>
 <translation id="7662771815233894695">គ្រប់គ្រងការទាញយក ហានរោយ ផ្ញើរ ឬឃើញស្ថិតិការប្រើប្រាស់ប្រចាំសប្ដាហ៍ និងច្រើនទៀត។</translation>
 <translation id="4265429476391459783">អ្នកមិនទទួលបានរង្វាន់ ឬទទួលបានរបាយការណ៍ឯកជនភាពទេ</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">ពេល​ដែងទៅ​ទំព័រ URL ដើម (មិនមែន AMP) របស់ Google</translation>
 <translation id="920638232916443453">បញ្ជូនបន្តតំណតាមដានដោយស្វ័យប្រវត្តិ</translation>
 <translation id="1118970888826017401">បើកដំណើរការជំនួយសម្រាប់ការរំលងតំណតាមដានការបញ្ជូនបន្តកម្រិតកំពូល។</translation>
-<translation id="94154759592465111">រារាំងស្គ្រីប</translation>
+<translation id="4824468494729001999">ទប់ស្កាត់ស្គ្រីប</translation>
 <translation id="7714773920987474116">រារាំង JavaScript (អាច​បង្ក​ប្រមោទ​រុករក)</translation>
 <translation id="2233004324252915283">ទប់ស្កាត់មាតិកាដែលបានណែនាំរបស់ YouTube</translation>
 <translation id="1005372663692637999">ទប់ស្កាត់ធាតុកាតបន្ទាប់ និងចុងនៅលើ youtube.com។</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">បង្ហាញ​ណែនាំ​របាយការណ៍គេហទំព័រ​ដោយដាក់ចូល​ក្នុង​បញ្ជី​ទាំងចាស់ និង​ Browsing History</translation>
 <translation id="924029461438529367">បង្ហាញការណែនាំក្នុងការស្វែងរក</translation>
 <translation id="9148058034647219655">ចាកចេញ</translation>
+<translation id="2139186145475833000">បន្ថែមទៅអេក្រង់ដើម</translation>
 <translation id="7534079972563542000">Domainយ៉ាងអាចលោតបាន</translation>
 <translation id="6486983549008741930">តម្រងមាតិកា</translation>
 <translation id="2398817776566547893">បើក​ការបើក​ការ​តំរង​ប្ដូរ​លើ​ការតាមដាន</translation>
@@ -107,9 +111,9 @@
 <translation id="4176463684765177261">បានបិទដំណើរការ</translation>
 <translation id="59174027418879706">បានបើកដំណើរការ</translation>
 <translation id="6920492760024499150">រឿងរ៉ាវកំពូលៗថ្ងៃនេះនៅក្នុងមតិព័ត៌មានឯកជន សម្រាប់តែអ្នកប៉ុណ្ណោះ។</translation>
-<translation id="8300751939969131609">បើក Brave News ហើយកុំខកខានរឿង</translation>
+<translation id="3803728444598576153">បើក Brave News ហើយកុំខកខានរឿង</translation>
 <translation id="7627131190984957214">ព័ត៌មាន Brave ត្រូវបានគាំទ្រដោយការផ្សាយពាណិជ្ជកម្មជាមួយនឹងការផ្សាយពាណិជ្ជកម្មឯកជន និងអនាមិកដែលត្រូវគ្នានៅលើឧបករណ៍របស់អ្នក។</translation>
-<translation id="7699565323725789472">បន្ថែម​អ្នក​ជំរុញ​បន្ទាប​នៅក្នុងការ​បញ្ញីរ</translation>
+<translation id="7897050360583141319">តាមដានប្រភពដែលអ្នកចូលចិត្តក្នុងព័ត៌មានតែមួយ។ គ្រាន់តែបើកផ្ទាំងក្នុង Brave រំកិលចុះក្រោម ហើយ… voila!</translation>
 <translation id="1765217911817124376">បើក Brave ព័ត៌មាន</translation>
 <translation id="8981973962043893066">ស្វែងរកគេហទំព័រ ថាទីក៍ ឬ អាដាប់ធ័រ RSS</translation>
 <translation id="3225021799163709119">ពេញនិយម</translation>
@@ -151,7 +155,39 @@
 <translation id="6975864539539353406">ជម្រះខូគីស៍ និងទិន្នន័យគេហទំព័រផ្សេងទៀតនៅពេលអ្នកបិទគេហទំព័រ</translation>
 <translation id="7740929262043547697">អនុញ្ញាតការទប់ស្កាត់ធាតុក្នុងផ្ទាំងឯកជន</translation>
 <translation id="1260864846935682371">បើកមុខងារ 'ខែលការពារ​ទប់ស្កាត់ធាតុ' នៅក្នុងផ្ទាំង​ឯកជន។ សូមចំណាំថា​ធាតុ​ដែល​ត្រូវ​បានទប់ស្កាត់​នាពេល នៅផ្ទាំងឯកជន ក៏នឹងត្រូវបានទប់ស្កាត់នៅផ្ទាំង​ឥតឯកជនផងដែរ។</translation>
+<translation id="4021136205151368133">ចំណាំ៖ វាអាចបន្ថយការពារភាពឯកជនរបស់ Brave។</translation>
+<translation id="2876155735620608356">ខែលការពារ ឡើង សម្រាប់គេហទំព័រនេះ</translation>
+<translation id="8605306630462821888">ខែលការពារ ចុះ សម្រាប់គេហទំព័រនេះ</translation>
+<translation id="1574700443447059851">អ្នកតាមដាន ការផ្សាយពាណិជ្ជកម្ម និងលក្ខណៈផ្សេងទៀតត្រូវបានទប់ស្កាត់។</translation>
+<translation id="4039014515785210563">ជ្រើសរើសរបៀបគ្រប់គ្រង tracker និងការផ្សាយពាណិជ្ជកម្ម</translation>
+<translation id="8423733350479881051">ជ្រើសរើសរបៀបគ្រប់គ្រង cookie</translation>
+<translation id="9064628362799094520">បំផ្លាញទិន្នន័យគេហទំព័រ</translation>
+<translation id="2862348905922940916">កំណត់គេហទំព័រនេះឡើងវិញទៅតម្លៃលំនាំដើមរបស់ ខែលការពារ</translation>
+<translation id="269939061709857874">គេហទំព័របានកំណត់ឡើងវិញទៅតម្លៃលំនាំដើមរបស់ ខែលការពារ</translation>
+<translation id="3623708006387030755">ការកំណត់សកលរបស់ ខែលការពារ</translation>
+<translation id="2387532482048804818">ប្រាប់យើងប្រសិនបើគេហទំព័រមិនដំណើរការត្រឹមត្រូវជាមួយ Shields លើ។</translation>
+<translation id="5412004902081180614">របាយការណ៍</translation>
+<translation id="1209739344687072997">រាយការណ៍ពីគេហទំព័រដែលមិនដំណើរការ</translation>
+<translation id="2606165159306988240">សូមឲ្យក្រុមអភិវឌ្ឍន៍ Brave ដឹងថា គេហទំព័រនេះមិនដំណើរការល្អជាមួយគេហទំព័រនេះ។</translation>
+<translation id="6806248680442980382">សូមអរគុណសម្រាប់សហការធ្វើឱ្យ Brave ធ្វើដំណើរការល្អសម្រាប់អ្នករាល់គ្នា។ របាយការណ៍នេះនឹងមានតែព័ត៌មានដែលចាំបាច់សម្រាប់ពួកយើង ដើម្បីជួសជុលស្ដីតនៅលើគេហទំព័រនេះ។</translation>
+<translation id="7549123865054511884">អ្វីខ្លះដែលមិនដំណើរការនៅលើគេហទំព័រនេះ?</translation>
+<translation id="9094461910562981998">ទំនាក់ទំនងខ្ញុំតាម (មិនប្រកាន់)</translation>
+<translation id="7645128170699559106">អ៊ីមែល ឈ្មោះអ្នកប្រើ X និងច្រើនទៀត</translation>
+<translation id="446579367766109694">ប្រសិនបើអ្នកផ្ដល់ព័ត៌មានទំនាក់ទំនង នោះវានឹងត្រូវបានរក្សាទុកសម្រាប់ការរាយការណ៍អនាគត</translation>
+<translation id="2653659639078652383">ដាក់ស្នើ</translation>
+<translation id="8459191579769999214">មើលរូបភាពអេក្រង់</translation>
+<translation id="4530541918195747729">បានដាក់ស្នើរបាយការណ៍។ សូមអរគុណ!</translation>
+<translation id="5528772406060281700">បំផ្លាញទិន្នន័យគេហទំព័រ</translation>
+<translation id="6795622376590884449">បំផ្លាញដោយស្វយ័ប្រវត្តិ</translation>
+<translation id="3520341243738311408">នៅពេលផ្ទាំងគេហទំព័រត្រូវបានបិទ</translation>
+<translation id="3559735673608367395">នៅពេលកម្មវិធីចាកចេញ</translation>
+<translation id="9140049656798805345">បំផ្លាញទិន្នន័យគេហទំព័របច្ចុប្បន្ន</translation>
 <translation id="1680858055899097121">មិនរក្សាទុកផ្ទាំងរវាងសម័យការរុករក</translation>
+<translation id="3640032588085310280">ការចាក់សោកម្មវិធីរុករក</translation>
+<translation id="6801669043381499140">ផ្ទាំងអនាមិកត្រូវបានចាក់សោ</translation>
+<translation id="3923670775625289769">ដោះសោផ្ទាំងអនាមិក</translation>
+<translation id="1898641817963032998">បើកផ្ទាំងធម្មតា</translation>
+<translation id="7948624720465979899">ចាក់សោផ្ទាំងអនាមិក ឬកម្មវិធី Brave ទាំងមូលដោយប្រើការចាក់សោអេក្រង់របស់ឧបករណ៍អ្នក</translation>
 <translation id="7142548388914389999">អនុញ្ញាតវិភាគផលិតផល​ការពារ​ភាពឯកជន (P3A)</translation>
 <translation id="5254037869598726291">ព័ត៌មាន P3A ដែលបានយកអនាមិកជួយ Brave ប៉ាន់ស្មានការប្រើប្រាស់សរុប និងធានាថា យើងកំពុងធ្វើឱ្យលក្ខណៈពិសេសសំខាន់ៗកាន់តែប្រសើរ។</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -160,9 +196,9 @@
 <translation id="5987838417172370108">ជួយកែលម្អស្ថិរភាពផលិតផលរបស់ Brave ដោយផ្ញើរបាយការណ៍វិភាគដោយស្វ័យប្រវត្តិ នៅពេលដែលកម្មវិធីរុករក Brave គាំង ឬបង្កក។</translation>
 <translation id="7977176350719484850">ប៉ាន់ស្មាន ទិន្នន័យ\nបានរក្សាទុក</translation>
 <translation id="9008534313521214777">ប៉ាន់ស្មាន រយះពេល\nបានរក្សាទុក</translation>
-<translation id="8347743943525229984">អនុញ្ញាតឱ្យមានការស្ទង់មតិ Brave</translation>
-<translation id="6022939994702081659">អនុញ្ញាតឱ្យ Brave បង្ហាញតំណទៅកាន់ការស្ទង់មតិឯកជននៅក្នុងទំព័រផ្ទាំងថ្មី។ ការស្ទង់មតិជួយយើងបង្កើតមុខងារកាន់តែប្រសើរ និងវាស់ស្ទង់ប្រសិទ្ធភាពនៃយុទ្ធនាការផ្សាយពាណិជ្ជកម្មផ្អែកលើកម្មវិធីរុករក។</translation>
-<translation id="7746496306508543965">ស្វែងយល់បន្ថែមអំពីការស្ទង់មតិ Brave</translation>
+<translation id="5668852698659986622">បើកការផ្សាយពាណិជ្ជកម្មដែលបានឧបត្ថម្ភ</translation>
+<translation id="431194936581466649">ជួយគាំទ្របេសកកម្មរបស់ Brave ក្នុងការកសាងបណ្ដាញឯករាជ្យដែលផ្ដល់អាទិភាពដល់អ្នកប្រើ ជាមួយការផ្សាយពាណិជ្ជកម្មដែលបានឧបត្ថម្ភ។ យើងវាស់ស្ទង់ដំណើរការនៃការផ្សាយពាណិជ្ជកម្មដោយឯកជន ដោយមិនកំណត់អត្តសញ្ញាណអ្នក។</translation>
+<translation id="1939813747486101115">ស្វែងយល់បន្ថែមអំពី Sponsored Ads</translation>
 <translation id="410351446219883937">ចាក់ស្វ័យប្រវត្តិ</translation>
 <translation id="7445411102860286510">អនុញ្ញាតឱ្យគេហទំព័រចាក់វីដេអូដែលបានបិទសម្លេងដោយស្វ័យប្រវត្តិ (បានណែនាំ)</translation>
 <translation id="7837721118676387834">អនុញ្ញាតឱ្យចាក់ស្វ័យប្រវត្តិនៃវីដេអូដែលបានបិទសម្លេងសម្រាប់គេហទំព័រជាក់លាក់។</translation>
@@ -175,6 +211,7 @@
 <translation id="8026334261755873520">ជម្រះទិន្នន័យរុករក</translation>
 <translation id="1690924763769415936">ការចាក់ផ្ទៃខាងក្រោយ</translation>
 <translation id="6332924730165919598">ការបិទផ្ទាំងទាំងអស់ក្រោយពេលបិទ Brave</translation>
+<translation id="2557725907027944082">ក្រុម</translation>
 <translation id="8308305244351876417">អនុញ្ញាតឱ្យសំឡេងលេងនៅពេលអ្នកប្តូរទៅផ្ទាំងផ្សេងទៀតនៅក្នុង Brave ឬកម្មវិធីផ្សេងទៀត ឬអេក្រង់ឧបករណ៍របស់អ្នកបិទ។</translation>
 <translation id="49147335255967913">បើកតំណភ្ជាប់ YouTube ក្នុង Brave</translation>
 <translation id="4150201353443180367">ការបង្ហាញ</translation>
@@ -185,9 +222,12 @@
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>ស្វែង​យល់​បន្ថែម​អំពី Widevine<ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">អនុញ្ញាត (បើកដំណើរការឡើងវិញឥឡូវនេះ)</translation>
 <translation id="2433507940547922241">លក្ខណៈខាងក្រៅ</translation>
+<translation id="316542773973815724">ការរុករក</translation>
 <translation id="9040069796107003510">រូបតំណាងរង្វាន់ Brave</translation>
 <translation id="6333347122924254968">បង្ហាញរូបតំណាងរង្វាន់ Brave នៅក្នុងរបារព្រួញ</translation>
-<translation id="1215433243238902715">បើករបារខាងក្រោម</translation>
+<translation id="4393974575368329991">របារឧបករណ៍រុករកខាងក្រោម</translation>
+<translation id="1834226716203076292">បង្ហាញរបារខាងក្រោមសម្រាប់ការចូលប្រើយ៉ាងរហ័សទៅកាន់គេហទំព័រ ចំណាំ និងស្វែងរក</translation>
+<translation id="4710427589850912983">របារឧបករណ៍ខាងក្រោម</translation>
 <translation id="1422686363939271829">ការកំណត់នេះត្រូវបានផ្ដាច់ នៅពេលដែលបានជ្រើសរើសទីតាំងរបារអាសយដ្ឋានខាងក្រោម</translation>
 <translation id="6587448235155023666">ការផ្លាស់ប្តូររបស់អ្នកនឹងមានប្រសិទ្ធភាពនៅពេលដែលបើកដំណើរការ Brave ឡើងវិញពេលក្រោយ។</translation>
 <translation id="8701563696941209024">បើកដំណើរការឡើងវិញឥឡូវនេះ</translation>
@@ -197,42 +237,37 @@
 <translation id="2888496576732880897">ជួយកែប្រើ Brave ស្វែងរក</translation>
 <translation id="7198716519700700181">ទប់ស្កាត់ការរំខានពេលអ្នក stream</translation>
 <translation id="4847979153841887006">និមិត្តសញ្ញា Brave</translation>
-<translation id="4767173360729868049">ឧបករណ៍ប្រើប្រាស់សម្រាប់ជួយ Brave ស្វែងរក</translation>
-<translation id="8241918461631453498">ឧបករណ៍ប្រើប្រាស់សម្រាប់ទប់ស្កាត់ការរំខាន</translation>
-<translation id="8213310572767907663">ឧបករណ៍ប្រើប្រាស់សម្រាប់ធ្វើឱ្យ Brave កាន់តែប្រសើរ</translation>
 <translation id="2427917529469438577">ទប់ស្កាត់ការរំខានដ៏烦 annoying នៅលើគេហទំព័រ stream 즐즐 ដែលអ្នកចូលចិត្ត។</translation>
+<translation id="4449306641116952869">ធ្វើឱ្យ Brave ជារបស់អ្នក</translation>
+<translation id="6277590914988156928">ប្ដូរកម្មវិធីរុករកតាមចំណូលចិត្តរបស់អ្នក៖ ស្បែក ទីតាំងរបារអាសយដ្ឋាន ផ្លូវកាត់ និងអ្វីៗជាច្រើនទៀត។</translation>
+<translation id="7180865173735832675">កែសម្រួល</translation>
+<translation id="4485415417734000333">ប្រើលំនាំដើម</translation>
+<translation id="142389341645668510">ប្ដូរ Brave តាមបំណង</translation>
+<translation id="157768355422369573">បន្ទាប់៖ ផ្លូវកាត់របារឧបករណ៍</translation>
+<translation id="3267408532523306551">បន្ទាប់៖ ប្ដូរតំរូវតាមបំណងម៉ឺនុយ</translation>
+<translation id="7192842096576108479">បន្ទាប់៖ ស្បែក</translation>
+<translation id="2453860139492968684">បញ្ចប់</translation>
+<translation id="4869146460927742717">ទីតាំងរបារអាសយដ្ឋាន</translation>
+<translation id="8595331512840078460">បង្ហាញរបារឧបករណ៍ខាងក្រោម</translation>
 <translation id="7818938154803162778">ប្រាកដណាស់ ខ្ញុំនឹងជួយ</translation>
 <translation id="5298784657468199167">ផ្ញើរបាយការណ៍គាំង</translation>
 <translation id="6188781052835527980">ផ្ញើរបាយការណ៍វិភាគ ប្រសិនបើអ្នកជួបប្រទះការគាំង ឬបង្កក។</translation>
 <translation id="4780647518983772446">ចែករំលែកការយល់ដឹងអំពីផលិតផលឯកជន និងអនាមិកអំពីមុខងារ Brave ដែលកំពុងត្រូវបានប្រើប្រាស់។</translation>
 <translation id="5109496672133133896">ការយល់ដឹងផលិតផលឯកជន</translation>
-<translation id="3545804467215833536">ចុចដើម្បីមើលខែលការពារ Brave</translation>
-<translation id="1724327820822194498">មើលរាល់រឿងអាក្រក់ដែល Brave បានរារាំងក្នុងគេហទំព័រទាំងអស់ជាមួយនឹងខែលការពារ។</translation>
-<translation id="5386259141409498372"><ph name="BIG_TECH"/> និង <ph name="TRACKER"/> ការផ្សាយពាណិជ្ជកម្ម &amp; ឧបករណ៍តាមដានផ្សេងទៀតត្រូវបានរារាំង</translation>
-<translation id="7256200875155794202"><ph name="BIG_TECH"/> និង ការផ្សាយពាណិជ្ជកម្ម &amp; ឧបករណ៍តាមដានផ្សេងទៀតត្រូវបានរារាំង</translation>
+<translation id="4340039903315468568">មើលរាល់រឿងអាក្រក់ដែល Brave បានរារាំងក្នុងគ្រប់ទំព័រជាមួយនឹងខែលការពារ។ ចុចដើម្បីមើល</translation>
 <translation id="3092683655478890840"><ph name="TRACKER_COUNT"/> ការផ្សាយពាណិជ្ជកម្ម &amp; amp; ឧបករណ៍តាមដានត្រូវបានរារាំង</translation>
 <translation id="8281886186245836920">រំលង</translation>
-<translation id="986879628471635371">ការដោះស្រាយបញ្ហាតែដំណើរការ</translation>
 <translation id="5806601733251372221">ខែលការពារ Brave</translation>
-<translation id="8537217141725709400">រក <ph name="TOKEN"/></translation>
-<translation id="3333887201479867589">កម្មវិធី Brave Rewards</translation>
-<translation id="5870330605209713397">ដោយការមើលការផ្សាយពាណិជ្ជកម្មដែលគោរពឯកជនភាព និងគាំទ្រគេហទំព័រដែលអ្នកចូលចិត្ត និងអ្នកបង្កើតតាមលំនាំដើម។</translation>
-<translation id="5302488867897327287">ដោយការប៉ះ ចាប់ផ្តើមប្រើប្រាស់ Brave Rewards អ្នកបានយល់ព្រមនឹង</translation>
 <translation id="4281844954008187215">លក្ខខណ្ឌនៃសេវាកម្ម</translation>
 <translation id="6871397658902960384">ចាប់ផ្ដើមធ្វើការរុករក</translation>
-<translation id="454386012157232640">ខ្ញុំមិនបានឃើញការផ្សាយពាណិជ្ជកម្មទេ។</translation>
-<translation id="1448877943847791441">Barve នឹងបង្ហាញពាណិជ្ជកម្មដំបូងរបស់អ្នកនៅក្នុង</translation>
-<translation id="4410793187232041318">ឥឡូវនេះ អ្នកនឹងទទួលបាន Token ពី Brave Ads ។</translation>
 <translation id="6511854390690723657">នេះជាការផ្សាយពាណិជ្ជកម្ម Brave ដំបូងរបស់អ្នក។  ចុចដើម្បីស្វែងយល់បន្ថែម។</translation>
-<translation id="2070991379950719711">ចាប់ផ្តើមប្រើ Brave Rewards</translation>
-<translation id="48520986898237073">បន្តទៅកាបូប</translation>
 <translation id="6213254277250932867">ខ្ញុំមានមន្តសម្ងាត់ពាក្យ១០២</translation>
 <translation id="4225265925807365011">ខ្ញុំមានមន្តសម្ងាត់ពាក្យ២៤២</translation>
 <translation id="3570367516044491911">កំណត់ជាកម្មវិធីរុករកតាមលំនាំដើម</translation>
-<translation id="6800338374677644736">កំណត់ជាកម្មវិធីរុករកតាមលំនាំដើម</translation>
 <translation id="1545749641540134597">ស្កេន QR Code</translation>
 <translation id="5317781812114905957">សេចក្ដីណែនាំ</translation>
 <translation id="8515319483805157233">ដើម្បីស្វែងរកដោយ QR Code សូមស្កេនលេខ QR Code នៅកណ្តាលនៃគ្រាប់ចុច។</translation>
+<translation id="3333887201479867589">កម្មវិធី Brave Rewards</translation>
 <translation id="7658239707568436148">បដិសេធ</translation>
 <translation id="1201402288615127009">បន្ទាប់</translation>
 <translation id="8481779960444041069">ដើម្បីកែលម្អភាពឯកជនភាពរបស់អ្នក កំណត់ Brave ជាកម្មវិធីរុករកតាមលំនៅដើម</translation>
@@ -260,8 +295,6 @@
 <translation id="5582839680698949063">ម៉ឺនុយ​មេ</translation>
 <translation id="7002271985859760052">សកម្មភាព​ទំព័រ</translation>
 <translation id="7104487676473617844">ធាតុ​ខាងក្រោម​នឹង​មើលឃើញ​នៅ​ក្នុងម៉ឺនុយ ប្រសិន​បើ​គេហទំព័រ​បច្ចុប្បន្ន​គាំទ្រ។</translation>
-<translation id="4159764849281393303">កម្មវិធីវែប</translation>
-<translation id="8428213095426709021">ការកំណត់</translation>
 <translation id="8038539967102225446">ការផ្សាយពាណិជ្ជកម្ម Brave មកដល់ហើយ!</translation>
 <translation id="222883304157347087">( ឧបករណ៍នេះ )</translation>
 <translation id="4157741509680155021">ឧបករណ៍ការការពារ Brave សមប់</translation>
@@ -270,7 +303,7 @@
 <translation id="2569646144216067185">ការរាប់ពាក្យ: <ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">លេខកូដសមកាលកម្មខុស</translation>
 <translation id="8284063834901328650">QR Code សមកាលកម្មខុស</translation>
-<translation id="859506441384380749">លេខកូដនេះត្រូវបានផលិតដោយកំណែដែលចោរសសនាមនេះ, សូមធ្វើអត្ថបតបានោកុំព្យូទ័ររបស់អ្នក</translation>
+<translation id="4002014583969312635">វាហាក់ដូចជាកូដនេះត្រូវបានបង្កើតនៅលើឧបករណ៍ដែលដំណើរការជំនាន់ចាស់របស់ Brave។ សូមធ្វើបច្ចុប្បន្នភាពទៅជំនាន់ថ្មីបំផុតនៃ Brave នៅលើឧបករណ៍ផ្សេងទៀតរបស់អ្នក ហើយបន្ទាប់មកបង្កើតកូដធ្វើសមកាលកម្មថ្មី។</translation>
 <translation id="3132642509209154999">លេខកូដនេះបានផុតកំណត់ហើយ។ សូមផលិតថ្មីលើកុំព្យូទ័ររបស់អ្នកនិងសាកល្បងម្ដងទៀត</translation>
 <translation id="2859229680945501779">លេខកូដនេះមិនត្រឹមត្រូវទេ។ សូមពិនិត្យមើលពេលវេលានិងលំនាំសោះនៅលើឧបករណ៍របស់អ្នកថាត្រូវតាមលំនាំបញ្ជាក់នៃការត្រឹមត្រូវ</translation>
 <translation id="3149880132460839085">Brave សមកាលកម្ម</translation>
@@ -323,8 +356,6 @@
 <translation id="8185825081026121627">ទទួល ថូខិនគ្រីបតូជារង្វាន់ ដោយការមើលការផ្សាយពាណិជ្ជកម្មដែលថែរក្សាឯកជនភាព ជាមួយរង្វាន់ Brave</translation>
 <translation id="5321518976657560663">កំហុសក្នុងការកំណត់រង្វាន់ផ្សង Brave</translation>
 <translation id="4114170343590425996">មានកំហុសក្នុងការកំណត់រង្វាន់ Brave។ សូមបើកដំណើរការឡើងវិញ និងព្យាយាមម្ដងទៀត។</translation>
-<translation id="6417420737057016607">Brave Ads</translation>
-<translation id="5611966874859284786">បង្ហាញការផ្សាយពាណិជ្ជកម្មនៅពេលដែល Brave មិនបានប្រើ</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>កំណត់ទិន្នន័យរង្វាន់ Brave ផ្សង…<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>ជម្រះទិន្នន័យការផ្សាយពាណិជ្ជកម្ម Brave…<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">បន្ថែម ចំណាំ</translation>
@@ -345,10 +376,11 @@
 <translation id="2803313416453193357">បើកថត</translation>
 <translation id="8985635554450124959">Brave សមកាលកម្មមិនអាចតំឡើងពុម្ភបាន</translation>
 <translation id="7173114856073700355">បើកការកំណត់</translation>
-<translation id="496896260395129787">គណនី Sync របស់អ្នកត្រូវបានលុបពីឧបករណ៍ផ្សេង។ ប្រសិនបើអ្នកមិនមានបំណងបិទ Sync, <ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/>បង្កើតគណនីម្តងទៀត</translation>
+<translation id="674078455841038219">គណនី Brave សមកាលកម្ម នេះត្រូវបានលុបពីឧបករណ៍ផ្សេង។ ប្រសិនបើអ្នកមិនមានបំណងបិទ សមកាលកម្ម សូមបង្កើតគណនីឡើងវិញ។</translation>
+<translation id="8913415701676265311">បង្កើតឡើងវិញ</translation>
 <translation id="4094590686212463338">មិនអាចចូលរួមនៅក្នុងស៊ែរនេះទេ។ ស៊ែរត្រូវបានលុប</translation>
 <translation id="4908081302669157000">លេខទូរស័ព្ទ អ៊ីមែល និងអាសយដ្ឋាន</translation>
+<translation id="1571419474754278280">ការសន្ទនា Leo AI</translation>
 <translation id="1056898198331236512">ការព្រមាន</translation>
 <translation id="1426410128494586442">បាទ/ចាស</translation>
 <translation id="7811264919113243207">អំពីនឹងចែករំលែកទិន្នន័យ Brave របស់អ្នក រួមមានបាចាំបាតពាក្យសម្ងាត់ទៅអករណ៍នាកើ QR code ដែលបានប្រកាសនេះ។
@@ -372,10 +404,9 @@
 <translation id="1413177583895309156">Brave VPN អ៊ិនគ្រីប និងការពារអ្វីដែលអ្នកធ្វើនៅលើអ៊ីនធឺណិត សូម្បីតែនៅខាងក្រៅកម្មវិធីរុករក Brave ក៏ដោយ។</translation>
 <translation id="3974348661685061050">សាកល្បងដោយឥតគិតថ្លៃរយៈពេល 7 ថ្ងៃ</translation>
 <translation id="5789441016350810005">កំណាពាក្យរវើគណនាបាកម្នាវាបៀណ</translation>
-<translation id="1486343603936278248">តោកខឹន</translation>
 <translation id="7781069478569868053">ទំព័រផ្ទាំងថ្មី</translation>
-<translation id="5927196110206824867">រូបភាពផ្ទៃខាងក្រោយដែលបានព្រមានគាំទ្រគោលដៅរបស់ Brave ដើម្បីតស៊ូឱ្យមាន Web ដែលមានភាពឯករាជ្យ និងប្រើប្រាស់អ្នកប្រើប្រាស់ជាដំបូង ហើយខុសពី Big Tech យើងវាស់បញ្ចាំងផ្សាយពាណិជ្ជកម្មដោយមិនដឹងខ្លួនដើម្បីរក្សាភាពឯកជនរបស់អ្នក។</translation>
-<translation id="8748471354357836070">ស្វែងយល់បន្ថែម / ជម្រើសឈប់លេង</translation>
+<translation id="1368293912421988271">បានឧបត្ថម្ភ</translation>
+<translation id="4087245663782762873">ជួយគាំទ្របេសកកម្មរបស់ Brave ក្នុងការកសាងបណ្ដាញឯករាជ្យដែលផ្ដល់អាទិភាពដល់អ្នកប្រើ ជាមួយការផ្សាយពាណិជ្ជកម្មដែលបានឧបត្ថម្ភ។ យើងវាស់ស្ទង់ដំណើរការនៃការផ្សាយពាណិជ្ជកម្មដោយឯកជន ដោយមិនកំណត់អត្តសញ្ញាណអ្នក។ <ph name="BEGIN_LINK"/>ស្វែងយល់បន្ថែម/ជម្រើសដើម្បីបដិសេធ<ph name="END_LINK"/>។</translation>
 <translation id="3171669670217312786">រូបភាពផ្ទៃខាងក្រោយ</translation>
 <translation id="8522669544471808198">បង្ហាញរូបភាពផ្ទៃក្រោយ</translation>
 <translation id="6258554626602400736">បង្ហាញការផ្សាយពាណិជ្ជកម្មទំព័រថ្មី</translation>
@@ -383,6 +414,14 @@
 <translation id="8793108040181436796">វិចិត្រេអាវក្នុងនាងួមាន</translation>
 <translation id="8643377320501056697">បង្ហាញតំបន់ចំបាច់</translation>
 <translation id="7275773481201277457">បង្ហាញស្ថិតិ Brave</translation>
+<translation id="8516804522688861636">បង្ហាញតំបន់ដែលបានទស្សនាញឹកញាប់</translation>
+<translation id="4546260624932151782">បង្ហាញសំណព្វចិត្ត</translation>
+<translation id="5313967007315987356">បន្ថែមគេហទំព័រ</translation>
+<translation id="1773147648972887693">បង្ហាញតំបន់ដែលបានទស្សនាញឹកញាប់</translation>
+<translation id="7241895942170201367">ចុចឱ្យយូរលើរូបតំណាងមួយ ដើម្បីប្ដូររវាងគេហទំព័រដែលអ្នកចូលចិត្ត និងគេហទំព័រដែលអ្នកចូលមើលញឹកញាប់</translation>
+<translation id="7134741506051403308">លាក់វិចិត្រទៀត</translation>
+<translation id="1247759249260562308">កែសម្រួលសំណព្វចិត្ត</translation>
+<translation id="7461924472993315131">ភ្ជាប់</translation>
 <translation id="7462178177755090262">អេក្រង់បើក</translation>
 <translation id="5365434987337264071">ផ្ទាំងបើកចុងក្រោយ</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -406,7 +445,7 @@
 <translation id="7151914815476509258">ទប់ស្កាត់អ្នកតាមដាន &amp; ការផ្សាយពាណិជ្ជកម្ម (ស្តង់ដារ)</translation>
 <translation id="7384778069178817075">អនុញ្ញាតអ្នកតាមដាននិងការផ្សាយពាណិជ្ជកម្មទាំងអស់</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>ជម្រើស "ទប់ទងខូគីថ្នាក់ទី" ត្រូវបានចោល។ ដើម្បីស្វែង​យល់​បន្ថែម​ថា​របៀប​រំលាត​ចូល​នេះ ​​សូមរបិនផ្ជាប់<ph name="END_LINK_0"/> <ph name="BEGIN_LINK_1"/>នៅនៅផ្នែកជំនួយរបស់យើង<ph name="END_LINK_1"/></translation>
-<translation id="3763681089644577874">ទប់ស្កាត់ខូគីស៍</translation>
+<translation id="8823559166155093873">ទប់ស្កាត់ខូឃីស៍</translation>
 <translation id="614747795780742163">បង្ហាញពីការទទួលស្គាល់អំពីការទស្សនាមុនៗរបស់អ្នក</translation>
 <translation id="6883611015375728278">បិទខូគីទាំងអស់</translation>
 <translation id="6196640612572343990">រារាំង​ខូគី​ភាគី​ទីបី</translation>
@@ -417,7 +456,7 @@
 <translation id="1876882294512858963">តែងតែផ្លាស់ប្តូរ Off-The-Record</translation>
 <translation id="554464532999080267">សួរមុនពេលផ្លាស់ប្តូរ Off-The-Record (ស្តង់ដារ)</translation>
 <translation id="926857659063503456">មិនព្រមទុក Off-The-Record</translation>
-<translation id="3895527457258986253">ទប់ស្កាត់ការស្កេនស្នាមម្រាមដៃ</translation>
+<translation id="6531019308847917584">ទប់ស្កាត់ការស្កេនស្នាមម្រាមដៃ</translation>
 <translation id="7854108565842971747">នេះគឺជាការកំណត់ខែលការពារ Brave សម្រាប់តំបន់ថ្មី ។ ការផ្លាស់ប្តូរនេះមិនប៉ះពាល់ដល់ការកំណត់តំបន់តែមួយទេ។</translation>
 <translation id="218587021686734263">បង្ការ fingerprinting តាមរយៈការកំណត់ភាសា</translation>
 <translation id="1706099589708266367">កាត់បន្ថយការមើលពីតំបន់តាមការកំណត់ភាសារបស់កម្មវិធីរុករករបស់អ្នក។</translation>
@@ -427,45 +466,22 @@
 <translation id="7445306466605902444">បិទការចាប់ប្រភេទឆ្វែល (strict, អាចធ្វើឱ្យគេហទំព័រវិលចង់នឹងមិនដំណើរការ)</translation>
 <translation id="5582686930349810484">បិទការចាប់ប្រភេទឆ្វែល (standart)</translation>
 <translation id="769702552748212954">អនុញ្ញាតគ្រប់ផ្នែកចាប់ប្រភេទ</translation>
-<translation id="876424292214881779">ការផ្សាយពាណិជ្ជកម្ម និងអ្វីដែលគួរឱ្យខ្លាចផ្សេងៗទៀតត្រូវបានទប់ស្កាត់</translation>
-<translation id="6849027612978668678">តំបន់បណ្តាញជាច្រើនរួមបញ្ចូលខូឃី និង script ដែលព្យាយាមសម្គាល់អ្នក និងឧបករណ៍របស់អ្នក។ ពួកគេទាមទារធ្វើការត្រួតពិនិត្យអ្នក និងតាមដានអ្នកនៅលើអ៊ីនធឺណិត ភ្ជាប់នឹងអ្វីដែលអ្នកធ្វើនៅក្នុងគេហទំព័រ។
-
-Brave រារាំងអ្វីៗទាំងនេះដើម្បីឱ្យអ្នកអាចរុករកដោយគ្មានអ្នកតាម។</translation>
-<translation id="8553998445606452168">អំពីខែលការពារ Brave</translation>
-<translation id="8912304686498704084">បើក</translation>
-<translation id="4963218453264888510">បិទ</translation>
-<translation id="7474113515179313724">អ្នកកំពុងរុករកគេហទំព័រនេះដោយគ្មានការការពារឯកជនភាពរបស់ Brave។ តើវាដំណើរការមិនប្រក្រតីនៅពេលបើកខែលការពារឬ?</translation>
 <translation id="4226543734057230801">បណ្តាញ Ethereum</translation>
 <translation id="3504157706952484145">បណ្តាញ Filecoin</translation>
 <translation id="1561541094377237745">បណ្តាញ Solana</translation>
 <translation id="7141438739990875547">បណ្តាញ Bitcoin</translation>
 <translation id="9055546041146396417">ប្រសិនបើគេហទំព័រនេះហាក់ដូចជាមិនដំណើរការ សាកល្បងបិទខែលការពារ។</translation>
 <translation id="7898672232170410330">បិទធាតុ</translation>
-<translation id="9064628362799094520">បំផ្លាញទិន្នន័យគេហទំព័រ</translation>
-<translation id="8949611615512336262">បំផ្លាញដោយស្វయ័ប្រវត្តិ: <ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">បំផ្លាញទិន្នន័យគេហទំព័របច្ចុប្បន្ន</translation>
-<translation id="6795622376590884449">បំផ្លាញដោយស្វយ័ប្រវត្តិ</translation>
+<translation id="7205939464631857223">សំអាតធាតុដែលបានបិទទាំងអស់</translation>
 <translation id="7961015016161918242">មិនដែល</translation>
 <translation id="1991004083507807299">ផ្ទាំងគេហទំព័របានបិទ</translation>
 <translation id="5827277414420724690">ក្មsprogram ដោះស្រាយ</translation>
 <translation id="4279349293084858577">បំផ្លាញ</translation>
-<translation id="1209739344687072997">រាយការណ៍ពីគេហទំព័រដែលមិនដំណើរការ</translation>
-<translation id="8510478288840333677">សូមឲ្យក្រុមអភិវឌ្ឍន៍ Brave ដឹងថា គេហទំព័រនេះមិនដំណើរការល្អជាមួយ Shields:</translation>
-<translation id="1653405824851871276">សូមអរគុណចំពោះការជួយធ្វើឱ្យ Brave មានកាន់តែប្រសើរឡើងសម្រាប់គ្រប់គ្នា។ របាយការណ៍នេះគ្រាន់តែរួមបញ្ចូលព័ត៌មានចាំបាច់សម្រាប់យើងដើម្បីជួសជុលគេហទំព័រនេះតែប៉ុណ្ណោះ។ <ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">ស្វែងយល់​បន្ថែម.</translation>
-<translation id="8740275226259417070">នេះជាទំព័រកំហុស។ វាមិនអាចរាយការណ៍ជាគេហទំព័រដែលខូចបានទេ។</translation>
 <translation id="721949491455392748">រួមបញ្ចូលរូបភាពអេក្រង់នៃទំព័របច្ចុប្បន្ន</translation>
-<translation id="8459191579769999214">មើលរូបភាពអេក្រង់</translation>
 <translation id="6476216365964140603">លម្អិតបន្ថែម (មិនប្រកាន់)</translation>
-<translation id="6145852496180774737">ទំនាក់ទំនងខ្ញុំតាម: (មិនប្រកាន់)</translation>
-<translation id="6367576083705149078">ប្រសិនបើអ្នកផ្ដល់ព័ត៌មានទំនាក់ទំនង នោះវានឹងត្រូវបានរក្សាទុកសម្រាប់ការរាយការណ៍អនាគត។</translation>
-<translation id="7616645803364270729">អ៊ីមែល, Twitter, មួយទៀត</translation>
-<translation id="5299848999918506028">អរគុណអ្នក!</translation>
-<translation id="76550953340008122">សូមអរគុណដែលបានជូនដំណឹងដល់ក្រុមអភិវឌ្ឍន៍របស់ Brave អំពីបញ្ហាមួយនោះនៅលើគេហទំព័រនេះ។ យើងនឹងព្យាយាមល្អបំផុតដើម្បីជួសជុលវា!</translation>
 <translation id="3037432377946455872">បញ្ហាចម្បangen្ឆាបធំជាងគេដែលអ្នកកំពុងតែប្រទះទាំងអស់?</translation>
 <translation id="8731661215617360873">ជ្រើសរើសមួយជម្រើស</translation>
 <translation id="650318023204990401">ការគ្រប់គ្រងកម្រិតខ្ពស់</translation>
-<translation id="7205939464631857223">សំអាតធាតុដែលបានបិទទាំងអស់</translation>
 <translation id="5370478469168390143">រក្សាទិន្នន័យនៅលើអ៊ីនធឺណិត</translation>
 <translation id="1118508688433541158">រុករកលឿនជាង និងរារាំងការផ្សាយពាណិជ្ជកម្មជាមួយ Brave</translation>
 <translation id="7427391215172269363">រាល់ថ្ងៃ ខ្ញុំសន្សំទិន្នន័យដោយការរុករក Web ជាមួយ Brave។</translation>
@@ -482,7 +498,6 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="8903462729414407077">ទទួលបានព័ត៌មានថ្មីៗប្រចាំសប្តាហ៍</translation>
 <translation id="7450323860390658083">ទទួលបានព័ត៌មានអំពីគេហទំព័រណាដែលអ្នកចូលមើលដែលបំពានឯកជនភាពបំផុត។\n\nមានតែអ្នកប៉ុណ្ណោះដែលអាចមើលស្ថិតិឯកជនភាពទាំងនេះបាន។ ជាមួយកម្មវិធីរុករក Brave ទិន្នន័យផ្ទាល់ខ្លួន ឬប្រវត្តិរុកររបស់អ្នកត្រូវបានរក្សាទុក និងការពារនៅលើឧបករណ៍របស់អ្នកជានិច្ច។</translation>
 <translation id="6170159749517116894">បើកការរាយការណ៍ឯកជនភាព</translation>
-<translation id="1669047024429367828">ភាព​ទំនើប</translation>
 <translation id="5966707198760109579">សប្តាហ៍</translation>
 <translation id="8987927404178983737">ខែ</translation>
 <translation id="4302754476737420523">៣ ខែ</translation>
@@ -515,19 +530,29 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="3980704343258720102">ជម្រះទិន្នន័យ​រុករកទាំងអស់​</translation>
 <translation id="8089997572759938512">កំណត់របាយការណ៍​ឯកជន​របស់អ្នកទៅជាសូន្យ​</translation>
 <translation id="2718046830255553131">ទិន្នន័យរបាយការណ៍​ឯកជន​ត្រូវបានជម្រះ​</translation>
-<translation id="8376263745431603066">បើក "របៀបយប់" (ល្បីល្បាញ)​</translation>
+<translation id="3623948252408240879">របៀបពេលយប់</translation>
+<translation id="1257950165130031194">បង្ខំរបៀបងងឹតសម្រាប់មាតិកាគេហទំព័រ</translation>
+<translation id="8710601165725654801">ពណ៌ថាមវន្ត</translation>
+<translation id="7865194971711852999">រូបរាងកម្មវិធីត្រូវនឹងពណ៌ផ្ទាំងរូបភាព</translation>
 <translation id="1383876407941801731">ស្វែងរក</translation>
 <translation id="6165508094623778733">ស្វែងយល់​បន្ថែម</translation>
 <translation id="13296465911709339">អត្ថបទរបស់អ្នកត្រូវបានចម្លងទៅក្ដារតម្បៀត។</translation>
 <translation id="2735834606413553397">អាសយដ្ឋានសាធារណៈ ត្រូវបានចម្លងទៅក្ដារតម្រៀប។</translation>
 <translation id="2977461003134694205">ស្ថិតិឯកជនភាព</translation>
+<translation id="5596627076506792578">ជម្រើសច្រើនទៀត</translation>
+<translation id="3679710115586761518">ការរាយការណ៍ឯកជនភាព</translation>
+<translation id="1339885674700561397">បើកសេចក្ដីសង្ខេបរបស់ Brave</translation>
+<translation id="8967142489858814610">លាក់ស្ថិតិឯកជនភាព</translation>
+<translation id="2600529277811550000">សេចក្ដីសង្ខេបខែលការពាររបស់អ្នករួចរាល់ហើយ</translation>
+<translation id="8429031532928230614">Brave បានរវល់ទប់ស្កាត់របស់អាក្រក់ៗជួយអ្នក! <ph name="BEGIN_LINK"/>មើលសេចក្ដីសង្ខេបរបស់អ្នក<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">គោលនយោបាយឯកជនភាព</translation>
 <translation id="5705882733397021510">ទៅក្រោយវិញ</translation>
+<translation id="8450375131309292971">ទាញដើម្បីផ្ទុកឡើងវិញ</translation>
+<translation id="880475987868032564">បើកកាយវិការទាញដើម្បីផ្ទុកឡើងវិញ។ ការអូសចុះក្រោមពីលើគេនៃទំព័រនឹងផ្ទុកទំព័រឡើងវិញ។</translation>
 <translation id="7889432931837317731">បើកដោយស្វ័យប្រវត្តិនៅពេលអាចធ្វើបាន​</translation>
 <translation id="1029304566263314007">បង្ហាញការជូនដំណឹងវឌ្ឃនភាពទាញយក</translation>
 <translation id="2977501775944575564">ការផ្ទុកផ្សេងគ្នា</translation>
 <translation id="6224180438946945617">បើកការផ្ទុកផ្ទុកសម្រាប់រហ័សល្បឿនទាញយក</translation>
-<translation id="8967385052772844086">មើលរបាយការណ៍​ឯកជនពេញលេញ​</translation>
 <translation id="3479552764303398839">មិនមែនឥឡូវនេះទេ</translation>
 <translation id="7138272885617540195">អនុញ្ញាតតំណភ្ជាប់កម្មវិធីឲ្យបើកនៅក្នុងកម្មវិធីខាងក្រៅ Brave</translation>
 <translation id="4954512758656527938">កាបូប Ethereum ដើម</translation>
@@ -539,7 +564,6 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="1822560017823072927">ចំណុចប្រទាក់សាធារណៈនិងឯកជនដើម</translation>
 <translation id="5825943197137337319">ចំណុចប្រទាក់សាធារណៈដើមតែប៉ុណ្ណោះ</translation>
 <translation id="1689062823386843231">បិទ UDP ពីរឿងផ្សេង</translation>
-<translation id="1483493594462132177">ផ្ញើ</translation>
 <translation id="538450413584738399">ប្តូរ</translation>
 <translation id="4556086616242530072">កម្មវិធីរុករកតាមអ៊ីនធឺណេតមាន​ដៃគូ​សុខភាព
 គ្រប់គ្រង​ភ្ញាក់ផ្អើល។
@@ -617,7 +641,6 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="569068482611873351">នាំចូល...</translation>
 <translation id="4522570452068850558">ព័ត៌មានលំអិត</translation>
 <translation id="3114681061018999547">ការពារ</translation>
-<translation id="3784455785234192852">ចាក់សោ</translation>
 <translation id="4412698727486357573">មជ្ឈមណ្ឌលជំនួយ</translation>
 <translation id="8239147115686034860">ចាក់សោ Brave Wallet ដោយស្វ័យប្រវត្តិ</translation>
 <translation id="414639769490080648">ចំនួននាទីដែលត្រូវរង់ចាំរហូតដល់ Brave Wallet ចាក់សោដោយស្វ័យប្រវត្តិ</translation>
@@ -733,6 +756,8 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="1634828734222219955">សរុប</translation>
 <translation id="7995708795274219641">ចំនួន + ថ្លៃឧស្ម័ន</translation>
 <translation id="2186011161688824046">ចំនួនទឹកប្រាក់ + កម្រៃ</translation>
+<translation id="1118876217803190221">សមតុល្យមិនគ្រប់គ្រាន់</translation>
+<translation id="275990379543116961">ទុនមិនគ្រប់គ្រាន់សម្រាប់ហ្គាស</translation>
 <translation id="1950052789869821983">ប្រតិបត្តិការ</translation>
 <translation id="2304783958703511257">ការកំណត់កម្រិតខ្ពស់</translation>
 <translation id="4220062530885628403">កំណត់លេខតែប</translation>
@@ -741,7 +766,7 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="4979796155378508955">ប្រតិបត្តិការអាចមិនត្រូវបានបញ្ចូនទៅបណ្តាញថោករឺថៃ្ងផ្សេងៗមានកំហុស។</translation>
 <translation id="750843150060816463">ថ្លៃឧស្ម័ន (Gwei)</translation>
 <translation id="1426320910664514906">ដែនកំណត់ហ្គាស</translation>
-<translation id="6389441740143786465">ទប់ស្កាត់ការចែករំលែក</translation>
+<translation id="1784950057929740513">មជ្ឈមណ្ឌលចែករំលែក</translation>
 <translation id="473775607612524610">ធ្វើបច្ចុប្បន្នភាព</translation>
 <translation id="479795390141144417">ការផ្លាស់ប្តូរក្នុងគណនីបានបរាជ័យ។</translation>
 <translation id="8084782383392198011">ឈ្មោះគណនីមិនអាចទទេ។</translation>
@@ -797,13 +822,9 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="2156993118928861787">អាសយដ្ឋានមិនត្រឹមត្រូវ</translation>
 <translation id="7791543448312431591">បន្ថែម</translation>
 <translation id="6889920539620318793">កំណត់ជាសកម្ម</translation>
-<translation id="2653659639078652383">ដាក់ស្នើ</translation>
 <translation id="4945690646623486292">ជ្រើសរើសបណ្តាញ</translation>
 <translation id="8006088103295786154">ចូលប្រើកាបូប Brave</translation>
 <translation id="5308380583665731573">ភ្ជាប់</translation>
-<translation id="8030169304546394654">បានផ្ដាច់</translation>
-<translation id="3423275441470187644">ជឿជាក់</translation>
-<translation id="2391762656119864333">ដកកំហិត</translation>
 <translation id="3432029672560911238">គណនីអ្នកប្រើប្រាស់</translation>
 <translation id="5753378322046059140">ប្ដូគណនី</translation>
 <translation id="3897092660631435901">ម៉ឺនុយ</translation>
@@ -817,10 +838,19 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="1060221736464994328">អនុញ្ញាតគេហទំព័រនេះដើម្បីប្ដូរតំបន់បណ្ដាញ?</translation>
 <translation id="2478788592457735063">វានឹងប្ដូរតំបន់បណ្ដាញទៅនឹងតំបន់បណ្ដាញដែលបានបន្ថែមមុននេះ។</translation>
 <translation id="8756686998207163764">ប្ដូរតំបន់បណ្តាញ</translation>
+<translation id="8905793906896555159">បើកក្រុមផ្ទាំង</translation>
+<translation id="6735749683447943955">បិទក្រុមផ្ទាំង?</translation>
+<translation id="4616687974503500682">ក្រុមដែលមានស្រាប់ណាមួយនឹងត្រូវលុប ហើយផ្ទាំងនៅក្នុងក្រុមទាំងនោះនឹងក្លាយជាផ្ទាំងបើកចំហ ដែលមិនបានដាក់ជាក្រុមនៅក្នុងបង្អួចកម្មវិធីរុករករបស់អ្នក។ តើអ្នកប្រាកដថាចង់បន្តទេ?</translation>
+<translation id="4394049700291259645">បិទដំណើរការ</translation>
+<translation id="3859027502409073633">បង្ហាញក្រុមផ្ទាំងដែលបានធ្វើសមកាលកម្ម</translation>
+<translation id="7632160823264702523">របារក្រុមផ្ទាំង</translation>
+<translation id="2477807195394450274">បង្ហាញរបារខាងក្រោមសម្រាប់ការចូលប្រើផ្ទាំងយ៉ាងរហ័សនៅក្នុងក្រុមផ្ទាំងដែលបើកបច្ចុប្បន្ន</translation>
+<translation id="8374720587111523381">បើកតំណនៅក្នុងក្រុមផ្ទាំងបច្ចុប្បន្ន</translation>
 <translation id="5324095733417835490">បើកតំណនៅក្នុងក្រុមផ្ទាំងបច្ចុប្បន្នតែមួយគត់</translation>
-<translation id="2620277345862119868">បើកគ្រប់តំណដោយស្វ័យប្រវត្តិនៅក្នុងក្រុមផ្ទាំងបច្ចុប្បន្ន</translation>
+<translation id="1227658541937938697">បើកគ្រប់តំណដោយស្វ័យប្រវត្តិនៅក្នុងក្រុមផ្ទាំងបច្ចុប្បន្ន</translation>
 <translation id="5242300593039211344">ចាក់សោកាបូប</translation>
 <translation id="1108298724135935307">បានភ្ជាប់គេហទំព័រ</translation>
+<translation id="8428213095426709021">ការកំណត់</translation>
 <translation id="4255623233927788178">មើលលើអ្នកស្វែងរកប្លុក</translation>
 <translation id="8274201358637112807">ទំព័រនេះចង់ឱ្យកាបូប Brave មានប្រតិបត្តិការជាមួយវិបសាយ</translation>
 <translation id="3355936511340229503">កំហុសសន្ទាន</translation>
@@ -838,9 +868,6 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="4305817255990598646">ប្ដូរ</translation>
 <translation id="4804818685124855865">ផ្ដាច់</translation>
 <translation id="8009571545960303544">ហត្ថលេខារបស់អ្នកកំពុងត្រូវបានស្នើ</translation>
-<translation id="3484981968509595506">DApp កំពុងស្នើសុំកូនសោហ្ស៊ីមាផ្ទាល់របស់អ្នក</translation>
-<translation id="2300240008330189182"><ph name="URL"/> កំពុង​ស្នើ​សុំ​គ្រាប់ចុច​សម្ងាត់​របស់អ្នក។ ប្រសិន​បើ​អ្នក​នឹងផ្តល់​លេខសម្ងាត់នេះ គេហទំព័រ​នឹង អាច​ដកស្រង់​សារ​ដែល​បាន​ចុចទៅអ្នក។</translation>
-<translation id="3340247553212049934">ផ្ដល់</translation>
 <translation id="1982257600591932657">ឈ្មោះបណ្តាញ</translation>
 <translation id="5052727830821470769">URL បណ្តាញ</translation>
 <translation id="4822132585477111396">លេខសម្គាល់ច្រក</translation>
@@ -848,9 +875,6 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="7982789257301363584">បណ្តាញ</translation>
 <translation id="6936860995365507185">នេះនឹងអនុញ្ញាតបណ្ដាញនេះដើម្បីប្រើនៅក្នុងកាបូប Brave។ <ph name="CLICK_START"/>ស្វែង​យល់បន្ថែម<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">អនុញ្ញាតគេហទំព័រនេះដើម្បីបន្ថែមបណ្តាញ?</translation>
-<translation id="4857321293515555666">DApp នេះចង់អានសារនេះដើម្បីបំពេញសំណើរបស់អ្នក។</translation>
-<translation id="714506544401754321">បកស្រាយសារដែលបានអុបទិក</translation>
-<translation id="5039804452771397117">អនុញ្ញាត</translation>
 <translation id="3378339846292573874">បន្ថែមម៉ាញ័ធនាគិតថលដែលបានណែនាំ</translation>
 <translation id="2322227405137827074">តើអ្នកចង់នាំចូលម៉ាញ័​ធ្នុង?</translation>
 <translation id="1324417023773393937">Brave Browser</translation>
@@ -862,7 +886,6 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="6458565248779152483">បិទ Brave VPN</translation>
 <translation id="9080536793704001825">ផ្អាករយៈពេល 15 នាទី</translation>
 <translation id="803706420145725977">ផ្អាករយៈពេល 1 ម៉ោង</translation>
-<translation id="4394049700291259645">បិទដំណើរការ</translation>
 <translation id="7733890291091968191">បង្ហាញការជូនដំណឹង Web3</translation>
 <translation id="1371627247679035769">#### Brave មិនតាមដានអ្នកឬដឹងថាអ្នកប្រើកម្មវិធីរបស់យើងយ៉ាងណាទេ ដូច្នេះយើងមិនដឹងថាអ្នកបានកំណត់ VPN យ៉ាងណាទេ។ សូមចែករំលែកទិន្នន័យអំពីបញ្ហាដែលអ្នកកំពុងជួបប្រទះ និងយើងនឹងអស់កំលាំងលើយើងដើម្បីដោះស្រាយវាបណ្តើៗតាមដែលអាចធ្វើបាន។ ####</translation>
 <translation id="3367162038532116157">VPN Hostname
@@ -929,6 +952,7 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="616021855350068202">ដាក់បង្កើតជាម្ចាស់អេម។</translation>
 <translation id="4377316227435786423">ចាប់ផ្តើមគណនី</translation>
 <translation id="7474306790151660826">ចាប់ផ្តើម multisig</translation>
+<translation id="2391762656119864333">ដក</translation>
 <translation id="363258595406850968">កំណត់អំណាច</translation>
 <translation id="2091563464450586155">ចុះហត្ថលេខាទៅ</translation>
 <translation id="1252941298291625577">បំផ្លាញ</translation>
@@ -961,7 +985,7 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="7751715172931488388">បន្ថែមវិចិត្រទៀត</translation>
 <translation id="7285167584112910782">ស្វែងរកសកម្មភាពរហ័សរបស់ Brave</translation>
 <translation id="2326703104633309781">ប្រើ Brave បកប្រែ</translation>
-<translation id="5802752138057422257">មានតួអក្សរមិនមែន ASCII!'</translation>
+<translation id="6980520267116175375">រកឃើញតួអក្សរដែលមិនរំពឹងទុក</translation>
 <translation id="442709594176931966">មើលសារដើម</translation>
 <translation id="2239252396088484499">មើលសារឱ្យនៅក្នុងការអាំងកូដខ្លះ ASCII</translation>
 <translation id="4530494379350999373">ប្រភពដើម</translation>
@@ -979,6 +1003,7 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="6365389672683343144">ការជាវ VPN Brave របស់អ្នកអាចការពារសរុបទៅដល់ ៥ ឧបករណ៍ ទាំងក្នុង Android, iOS, និងកុំព្យូទ័រ។ គ្រាន់តែភ្ជាប់ការជាវ Google Play របស់អ្នកទៅគណនី Brave របស់អ្នក។</translation>
 <translation id="6610899852831463073">មិនអាចបើកការស្វែងរកនាំឱ្យសុវត្ថិភាព</translation>
 <translation id="7954263306665462056">ការស្វែងរកនាំឱ្យសុវត្ថិភាពត្រូវបានបិទនៅលើឧបករណ៍របស់អ្នក។ ដើម្បីបើកវា ស្បត់ពួកគេ​ធានាថា Google Play Services ត្រូវបានតំឡើង និងឥឡូវនេះគឺគ្រប់យ៉ាងនៅតែតាមបច្ចុប្បន្នភាព។</translation>
+<translation id="6417420737057016607">Brave Ads</translation>
 <translation id="7748944510530490017">ប្រព័ន្ធបណ្ដាញមូលដ្ឋាន</translation>
 <translation id="2781668117338732220">ប្រព័ន្ធបណ្ដាញក្រោម</translation>
 <translation id="282560918037172384">ប្រព័ន្ធបណ្ដាញសាកល្បង</translation>
@@ -1005,6 +1030,13 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="7530313002494358590">ការបើក ឬបិទមុខងារ Brave តម្រូវឱ្យចាប់ផ្តើម browser ឡើងវិញ ដើម្បីអនុវត្តការផ្លាស់ប្តូរ។ សូមចុច <ph name="BEGIN_BOLD"/>ចាប់ផ្តើមឡើងវិញឥឡូវនេះ<ph name="END_BOLD"/> នៅពេល Brave Origin បានបញ្ចប់ការធ្វើបច្ចុប្បន្នភាព។</translation>
 <translation id="1028940738207645746">តើអ្នកប្រាកដថាចង់កំណត់ឡើងវិញការកំណត់ទាំងអស់ដែលលម្អិត មែនទេ?</translation>
 <translation id="5939518447894949180">កំណត់ឡើងវិញ</translation>
+<translation id="3222790865318305905">បានដល់ដែនកំណត់ការធ្វើឲ្យសកម្ម</translation>
+<translation id="3787857711016546034">ដើម្បីការពារការក្លែងបន្លំ ការធ្វើឲ្យ Origin សកម្មត្រូវបានកំណត់អត្រា។ ប៉ុន្តែអ្នកតែងតែអាចស្នើសុំការធ្វើឲ្យសកម្មបន្ថែម ដើម្បីប្រើប័ណ្ណ Origin របស់អ្នកនៅលើឧបករណ៍កាន់តែច្រើន។ គ្រាន់តែចុចជម្រើស ស្នើសុំការធ្វើឲ្យសកម្មបន្ថែម ឬ <ph name="CONTACT_SUPPORT"/> សម្រាប់ជំនួយ។</translation>
+<translation id="6760819753412779585">ទាក់ទងជំនួយ</translation>
+<translation id="571697836019670200">ស្នើសុំការធ្វើឲ្យសកម្មបន្ថែម</translation>
+<translation id="9019545131475425538">កំពុងដំណើរការ…</translation>
+<translation id="7242700630179071243">រួចរាល់សម្រាប់ធ្វើឲ្យសកម្ម</translation>
+<translation id="5463918917265356202">Brave Origin ឥឡូវនេះសកម្មនៅលើឧបករណ៍នេះ។ ដើម្បីចាប់ផ្តើមប្រើមុខងារនេះ អ្នកត្រូវចាប់ផ្តើម browser ឡើងវិញ។ តើអ្នកចង់ចាប់ផ្តើមឡើងវិញឥឡូវនេះទេ?</translation>
 <translation id="8554205386170195281">ទិញ</translation>
 <translation id="8613144770663526433">ចុះឈ្មោះជាមួយ Brave Wallet</translation>
 <translation id="3696514931437952995">អ្នកកំពុងចុះឈ្មោះទៅ <ph name="ORIGIN"/>។ កាបូប Brave នឹងចែករំលែកអាសយដ្ឋានកាបូបរបស់អ្នកជាមួយ <ph name="ORIGIN"/>។</translation>
@@ -1101,7 +1133,7 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="6393423486818299209">ប្រើក្រុមហ៊ុនផ្គត់ផ្គង់សេវាបច្ចុប្បន្នរបស់អ្នកឬ Wikimedia DNS</translation>
 <translation id="3401384982562827787">ប្រើក្រុមហ៊ុនផ្គត់ផ្គង់សេវាបច្ចុប្បន្នរបស់អ្នកឬ Cloudflare</translation>
 <translation id="8812367543786936496">ប្រសិនបើក្រុមហ៊ុនផ្គត់ផ្គង់សេវាបច្ចុប្បន្នរបស់អ្នកគ្មានសុវត្ថិភាព Brave គឺប្រើ DNS ផ្សេងទៀតដែលមានសុវត្ថិភាពជំនួស</translation>
-<translation id="1381108437654541567">​​បើក​ច្រើន​បង្អួច</translation>
+<translation id="750538469281113679">ច្រើនបង្អួច</translation>
 <translation id="6167344249617630304">បើកបង្អួចបានរហូតដល់ 5 នៅពេលមួយ និងផ្លាស់ផ្ទាំងពីបង្អួចមួយទៅបង្អួចមួយវិញ</translation>
 <translation id="1063948063403254568">បានរកឃើញបង្អួចច្រើន</translation>
 <translation id="4661882208707630158">សូមបញ្ចូលផ្ទាំងទៅក្នុងបង្អួច Brave ជាន្វាយ ដោយបិទបង្អួច Brave ផ្សេងទៀត មុនពេលបិទមុខងារច្រើនបង្អួច។</translation>
@@ -1122,12 +1154,18 @@ Brave រារាំងអ្វីៗទាំងនេះដើម្បី�
 <translation id="1336494649091412226">តើ​អ្នក​ប្រាកដ​ថា​ចង់​ចាក​ចេញ​ពី Brave ទេ?</translation>
 <translation id="6061635824229591714">បំផ្លាញទិន្នន័យគេហទំព័រ?</translation>
 <translation id="1265051174491933207">ការបំផ្លាញនេះ នឹងលុបទិន្នន័យគេហទំព័រ ហើយបិទផ្ទាំង '<ph name="SITE_NAME"/>' ទាំងអស់។ វាមិនអាចត្រូវបានធ្វើវិញឡើងវិញបានទេ។</translation>
-<translation id="5528772406060281700">បំផ្លាញទិន្នន័យគេហទំព័រ</translation>
+<translation id="6723018374385654082">កម្មវិធីបន្ថែមមិនអាចប្រើបាននៅលើទំព័រខាងក្នុងទេ</translation>
+<translation id="7139930474949607640">កម្មវិធីបន្ថែមដែលបានដំឡើង</translation>
+<translation id="5734827796031203983">ការកំណត់កម្មវិធីបន្ថែម</translation>
+<translation id="4477067049793511066">ការកំណត់កម្មវិធីបន្ថែម</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> មិនអាចដំណើរការនៅលើទំព័រនេះបានទេ</translation>
+<translation id="2695943520968279338">ស្វែងរកកម្មវិធីបន្ថែម</translation>
+<translation id="5600670687554041027">ការគាំទ្រកម្មវិធីបន្ថែមនៅតែស្ថិតក្នុងដំណាក់កាលពិសោធន៍។ កម្មវិធីបន្ថែមមួយចំនួនមិនត្រូវបានបង្កើតសម្រាប់ទូរសព្ទចល័តទេ ដូច្នេះវាអាចមិនដំណើរការដូចការរំពឹងទុក។</translation>
+<translation id="8429928917752180743">ជម្រើសច្រើនទៀតសម្រាប់ <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">បានខ្ទាស់</translation>
 <translation id="4426990318287827331">បំផ្លាញទិន្នន័យ</translation>
 <translation id="7942415993090181327">ប្រវត្តិការជជែក</translation>
 <translation id="6859935199732075666">បង្ហាញកំហុសការសមន្ត្រីទំងែសកម្មភាព</translation>
-<translation id="2735247450315842119">អនុញ្ញាតការបរិច្ឆេទក្នុងផ្ទាំងបែបកម្មឯកជន</translation>
-<translation id="8420414929552321089">ប្រសិនបើបានអនុញ្ញាត ផ្ទាំងឯកជនក៏នឹងមើលឃើញបានដែរ នៅពេលកម្មវិធីជាច្រើនបានបើក។</translation>
 <translation id="7956713633345437162">កត់ចំណាំចល័ត</translation>
 <translation id="7984508421152399880">ទិញឥឡូវនេះ</translation>
 <translation id="6261139507111008244">គាំទ្របេសកម្ម និងការងារបើកប្រភពរបស់យើង</translation>

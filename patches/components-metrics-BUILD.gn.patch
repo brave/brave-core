@@ -1,12 +1,20 @@
 diff --git a/components/metrics/BUILD.gn b/components/metrics/BUILD.gn
-index a4cd7d66a0b7c474b68aaa8a70cf2be595e32fc3..4212017ea35635f3adea3fc89da25a076f1c7c2d 100644
+index 7e5fa773947518cd5ece701f649933da3b89e0ff..4da90eb9fc7f3b1b2a02b4fe499580a1d3b2b211 100644
 --- a/components/metrics/BUILD.gn
 +++ b/components/metrics/BUILD.gn
-@@ -366,6 +366,7 @@ if (!is_cronet_build || is_ios) {
-         "motherboard_metrics_provider.h",
-       ]
-     }
-+    import("//brave/components/metrics/sources.gni") deps += brave_components_metrics_deps
-   }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
-   static_library("test_support") {
++import("//brave/components/metrics/sources.gni")
+ import("//build/config/cronet/config.gni")
+ import("//build/config/features.gni")
+ import("//testing/test.gni")
+@@ -315,6 +316,7 @@ if (!is_cronet_build || is_ios) {
+       "//ui/base",
+       "//url",
+     ]
++    deps += brave_components_metrics_deps
+ 
+     if (is_android) {
+       sources += [

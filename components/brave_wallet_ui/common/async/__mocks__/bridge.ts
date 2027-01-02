@@ -9,12 +9,7 @@ import { assert } from 'chrome://resources/js/assert.js'
 import type { AnyAction } from 'redux'
 
 // types
-import {
-  BraveWallet,
-  MeldCryptoCurrency,
-  MeldFiatCurrency,
-  MeldFilter,
-} from '../../../constants/types'
+import { BraveWallet } from '../../../constants/types'
 import { WalletActions } from '../../actions'
 import type WalletApiProxy from '../../wallet_api_proxy'
 
@@ -33,7 +28,7 @@ import {
   mockEthAccount,
   mockFilecoinAccount,
   mockFilecoinMainnetNetwork,
-  mockOnRampCurrencies,
+  mockPolkadotAccount,
   mockSolanaAccount,
   mockSolanaMainnetNetwork,
 } from '../../constants/mocks'
@@ -55,6 +50,7 @@ import {
 } from '../../../stories/mock-data/mock-asset-options'
 import {
   mockETHSwapTransaction,
+  mockETHTokenSwapWithNativeValueTransaction,
   mockETHNativeTokenSendTransaction,
   mockFilSendTransaction,
   mockTransactionInfo,
@@ -69,13 +65,10 @@ import { mockUniswapOriginInfo } from '../../../stories/mock-data/mock-origin-in
 import { WalletApiDataOverrides } from '../../../constants/testing_types'
 import {
   mockAddChainRequest,
-  mockDecryptRequest,
-  mockGetEncryptionPublicKeyRequest,
   mockSignMessageError,
   mockSignMessageRequest,
   mockSwitchChainRequest,
 } from '../../../stories/mock-data/mock-eth-requests'
-import { mockDappsListMap } from '../../../mocks/mock-dapps-list'
 import { TokenBalancesRegistry } from '../../slices/entities/token-balance.entity'
 import {
   createEmptyTokenBalancesRegistry,
@@ -83,6 +76,7 @@ import {
   getBalanceFromRegistry,
 } from '../../../utils/balance-utils'
 import { unbiasedRandom } from '../../../utils/random-utils'
+import { bigIntToUint128 } from '../../../utils/polkadot-utils'
 
 export class MockedWalletApiProxy {
   /** used for simulating fired observers */
@@ -126,13 +120,7 @@ export class MockedWalletApiProxy {
   ]
 
   userAssets: BraveWallet.BlockchainToken[] = mockAccountAssetOptions
-
-  evmSimulationResponse: BraveWallet.EVMSimulationResponse | null = null
-
-  svmSimulationResponse: BraveWallet.SolanaSimulationResponse | null = null
-
-  txSimulationOptInStatus: BraveWallet.BlowfishOptInStatus =
-    BraveWallet.BlowfishOptInStatus.kAllowed
+  isWalletCreated: boolean = true
 
   /**
    * balance = [accountAddress][chainId]
@@ -203,6 +191,7 @@ export class MockedWalletApiProxy {
     deserializeTransaction(mockedErc20ApprovalTransaction),
     deserializeTransaction(mockETHNativeTokenSendTransaction),
     mockETHSwapTransaction,
+    mockETHTokenSwapWithNativeValueTransaction,
   ]
 
   // name service lookups
@@ -213,19 +202,23 @@ export class MockedWalletApiProxy {
     mockSwitchChainRequest,
   ]
 
-  private pendingDecryptRequests: BraveWallet.DecryptRequest[] = [
-    mockDecryptRequest,
-  ]
-
-  private pendingEncryptionPublicKeyRequests = [
-    mockGetEncryptionPublicKeyRequest,
-  ]
-
   private signSolTransactionsRequests =
     [] as BraveWallet.SignSolTransactionsRequest[]
 
+  signMessageRequests: BraveWallet.SignMessageRequest[] = [
+    mockSignMessageRequest,
+  ]
+
   private signCardanoTransactionRequests =
     [] as BraveWallet.SignCardanoTransactionRequest[]
+
+  private signPolkadotTransactionRequests =
+    [] as BraveWallet.SignPolkadotTransactionRequest[]
+
+  private polkadotSignRequestDetails: Record<
+    number,
+    BraveWallet.PolkadotSignRequestDetails | null
+  > = {}
 
   constructor(overrides?: WalletApiDataOverrides | undefined) {
     this.applyOverrides(overrides)
@@ -250,17 +243,19 @@ export class MockedWalletApiProxy {
       overrides.nativeBalanceRegistry ?? this.nativeBalanceRegistry
     this.tokenBalancesRegistry =
       overrides.tokenBalanceRegistry ?? this.tokenBalancesRegistry
-    this.evmSimulationResponse =
-      overrides.evmSimulationResponse ?? this.evmSimulationResponse
-    this.svmSimulationResponse =
-      overrides.svmSimulationResponse ?? this.svmSimulationResponse
-    this.txSimulationOptInStatus =
-      overrides.simulationOptInStatus ?? this.txSimulationOptInStatus
     this.signSolTransactionsRequests =
       overrides.signSolTransactionsRequests ?? this.signSolTransactionsRequests
     this.signCardanoTransactionRequests =
       overrides.signCardanoTransactionRequests
       ?? this.signCardanoTransactionRequests
+    this.signPolkadotTransactionRequests =
+      overrides.signPolkadotTransactionRequests
+      ?? this.signPolkadotTransactionRequests
+    this.polkadotSignRequestDetails =
+      overrides.polkadotSignRequestDetails ?? this.polkadotSignRequestDetails
+    this.signMessageRequests =
+      overrides.signMessageRequests ?? this.signMessageRequests
+    this.isWalletCreated = overrides.isWalletCreated ?? this.isWalletCreated
   }
 
   blockchainRegistry: Partial<
@@ -271,40 +266,6 @@ export class MockedWalletApiProxy {
         tokens: this.blockchainTokens.filter(
           (t) => t.chainId === chainId && t.coin === coin,
         ),
-      }
-    },
-
-    getBuyTokens: async (provider, chainId) => {
-      return {
-        tokens: this.blockchainTokens.filter((t) => t.chainId === chainId),
-      }
-    },
-
-    getOnRampCurrencies: async () => {
-      return {
-        currencies: mockOnRampCurrencies,
-      }
-    },
-
-    getTopDapps: async (chainId, coin) => {
-      switch (chainId) {
-        // supporting only ethereum mainnet and solana in this mock
-        case BraveWallet.MAINNET_CHAIN_ID: {
-          const parser = createDappParserForRange(
-            mockDappsListMap.ethereum.range,
-          )
-          return {
-            dapps: mockDappsListMap.ethereum.results.map(parser),
-          }
-        }
-        case BraveWallet.SOLANA_MAINNET: {
-          const parser = createDappParserForRange(mockDappsListMap.solana.range)
-          return {
-            dapps: mockDappsListMap.solana.results.map(parser),
-          }
-        }
-        default:
-          return { dapps: [] }
       }
     },
 
@@ -341,15 +302,7 @@ export class MockedWalletApiProxy {
     setDefaultBaseCurrency: async (currency: string) => {
       this.defaultBaseCurrency = currency
     },
-    getActiveOrigin: async () => {
-      return {
-        originInfo: {
-          originSpec: 'https://brave.com',
-          eTldPlusOne: 'brave.com',
-        },
-      }
-    },
-    getNetworkForSelectedAccountOnActiveOrigin: async () => {
+    getNetworkForSelectedAccountOnActiveOrigin: async (activeOriginSpec) => {
       return { network: this.selectedNetwork }
     },
     isBase58EncodedSolanaPubkey: async (key) => {
@@ -376,7 +329,10 @@ export class MockedWalletApiProxy {
                 ?.accountId ?? null),
       }
     },
-    setNetworkForSelectedAccountOnActiveOrigin: async (chainId) => {
+    setNetworkForSelectedAccountOnActiveOrigin: async (
+      activeOriginSpec,
+      chainId,
+    ) => {
       if (this.selectedNetwork.chainId === chainId) {
         return {
           success: true,
@@ -396,7 +352,10 @@ export class MockedWalletApiProxy {
     getPendingAddSuggestTokenRequests: async () => {
       return {
         requests: [
-          { origin: mockUniswapOriginInfo, token: mockBasicAttentionToken },
+          {
+            dappOriginInfo: mockUniswapOriginInfo,
+            token: mockBasicAttentionToken,
+          },
         ],
       }
     },
@@ -422,27 +381,6 @@ export class MockedWalletApiProxy {
       )
       return { success: true }
     },
-    getPendingDecryptRequests: async () => {
-      return {
-        requests: this.pendingDecryptRequests,
-      }
-    },
-    notifyDecryptRequestProcessed: (requestId, approved) => {
-      this.pendingDecryptRequests = this.pendingDecryptRequests.filter(
-        (req) => req.requestId !== requestId,
-      )
-    },
-    getPendingGetEncryptionPublicKeyRequests: async () => {
-      return {
-        requests: this.pendingEncryptionPublicKeyRequests,
-      }
-    },
-    notifyGetPublicKeyRequestProcessed: (requestId, approved) => {
-      this.pendingEncryptionPublicKeyRequests =
-        this.pendingEncryptionPublicKeyRequests.filter(
-          (req) => req.requestId !== requestId,
-        )
-    },
     getPendingSignSolTransactionsRequests: async () => {
       return {
         requests: this.signSolTransactionsRequests,
@@ -464,7 +402,7 @@ export class MockedWalletApiProxy {
     },
     getPendingSignMessageRequests: async () => {
       return {
-        requests: [mockSignMessageRequest],
+        requests: this.signMessageRequests,
       }
     },
     getPendingSignMessageErrors: async () => {
@@ -472,32 +410,8 @@ export class MockedWalletApiProxy {
         errors: [mockSignMessageError],
       }
     },
-    getTransactionSimulationOptInStatus: async () => {
-      return {
-        status: this.txSimulationOptInStatus,
-      }
-    },
-    getAnkrSupportedChainIds: async () => {
-      return {
-        chainIds: [
-          BraveWallet.ARBITRUM_MAINNET_CHAIN_ID,
-          BraveWallet.AVALANCHE_MAINNET_CHAIN_ID,
-          BraveWallet.BASE_MAINNET_CHAIN_ID,
-          BraveWallet.BNB_SMART_CHAIN_MAINNET_CHAIN_ID,
-          BraveWallet.MAINNET_CHAIN_ID,
-          BraveWallet.FANTOM_MAINNET_CHAIN_ID,
-          BraveWallet.FLARE_MAINNET_CHAIN_ID,
-          BraveWallet.GNOSIS_CHAIN_ID,
-          BraveWallet.OPTIMISM_MAINNET_CHAIN_ID,
-          BraveWallet.POLYGON_MAINNET_CHAIN_ID,
-          BraveWallet.POLYGON_ZKEVM_CHAIN_ID,
-          BraveWallet.ROLLUX_MAINNET_CHAIN_ID,
-          BraveWallet.SYSCOIN_MAINNET_CHAIN_ID,
-          BraveWallet.ZK_SYNC_ERA_CHAIN_ID,
-        ],
-      }
-    },
     getNetworkForAccountOnActiveOrigin: async (
+      activeOriginSpec: string,
       account: BraveWallet.AccountId,
     ) => {
       if (account.coin === BraveWallet.CoinType.SOL) {
@@ -576,12 +490,7 @@ export class MockedWalletApiProxy {
   meldIntegrationService: Partial<
     InstanceType<typeof BraveWallet.MeldIntegrationServiceInterface>
   > = {
-    getFiatCurrencies: async (
-      filter: MeldFilter,
-    ): Promise<{
-      fiatCurrencies: MeldFiatCurrency[] | null
-      error: string[] | null
-    }> => ({
+    getFiatCurrencies: async () => ({
       fiatCurrencies: [
         {
           currencyCode: 'usd',
@@ -591,13 +500,8 @@ export class MockedWalletApiProxy {
       ],
       error: null,
     }),
-    getCryptoCurrencies: async (
-      filter: MeldFilter,
-    ): Promise<{
-      fiatCurrencies: MeldCryptoCurrency[] | null
-      error: string[] | null
-    }> => ({
-      fiatCurrencies: [],
+    getCryptoCurrencies: async () => ({
+      cryptoCurrencies: [],
       error: null,
     }),
   }
@@ -619,6 +523,7 @@ export class MockedWalletApiProxy {
         ethDappSelectedAccount: selectedAccount,
         solDappSelectedAccount: mockSolanaAccount,
         adaDappSelectedAccount: mockCardanoAccount,
+        dotDappSelectedAccount: mockPolkadotAccount,
       }
       return { allAccounts }
     },
@@ -629,6 +534,12 @@ export class MockedWalletApiProxy {
     },
     validatePassword: async (password: string) => ({
       result: password === 'password',
+    }),
+    verifyMnemonicForRecovery: async () => ({
+      result: BraveWallet.RecoverWalletResult.kSuccess,
+    }),
+    recoverWallet: async () => ({
+      result: BraveWallet.RecoverWalletResult.kSuccess,
     }),
     lock: () => {
       this.store?.dispatch(WalletActions.locked())
@@ -736,6 +647,25 @@ export class MockedWalletApiProxy {
     unlock: async (password) => {
       return { success: password === 'password' }
     },
+    generateMnemonic: async (wordCount: number) => {
+      if (wordCount !== 12 && wordCount !== 24) {
+        return { mnemonic: null }
+      }
+      const words = mockedMnemonic.split(' ')
+      return {
+        mnemonic:
+          wordCount === 24 ? [...words, ...words].join(' ') : mockedMnemonic,
+      }
+    },
+    createWalletWithMnemonic: async (mnemonic: string) => {
+      return { mnemonic }
+    },
+    createWallet: async () => {
+      return { mnemonic: mockedMnemonic }
+    },
+    createDefaultAccountsForSelectedNetworks: async () => {
+      return { accountInfos: this.accountInfos }
+    },
   }
 
   ethTxManagerProxy: Partial<
@@ -762,16 +692,39 @@ export class MockedWalletApiProxy {
     getPrice: async (requests, vsCurrency) => {
       return {
         success: true,
-        values: requests.map((request) => ({
-          percentageChange24h: '1',
-          coin: request.coin,
-          chainId: request.chainId,
-          address: request.address || '',
-          vsCurrency: vsCurrency,
-          cacheStatus: BraveWallet.Gate3CacheStatus.kHit,
-          source: BraveWallet.AssetPriceSource.kCoingecko,
-          price: '3873.78',
-        })),
+        values: requests.map((request) => {
+          const isBat =
+            (request.address || '').toLowerCase()
+            === mockBasicAttentionToken.contractAddress.toLowerCase()
+          return {
+            percentageChange24h: '1',
+            coin: request.coin,
+            chainId: request.chainId,
+            address: request.address || '',
+            vsCurrency,
+            cacheStatus: BraveWallet.Gate3CacheStatus.kHit,
+            source: BraveWallet.AssetPriceSource.kCoingecko,
+            price: isBat ? '0.10' : '3873.78',
+          }
+        }),
+      }
+    },
+    getPriceHistory: async (_asset, _vsAsset, _timeframe) => {
+      const isBat =
+        (_asset || '').toLowerCase()
+        === mockBasicAttentionToken.contractAddress.toLowerCase()
+      return {
+        success: true,
+        values: [
+          {
+            date: { msec: 0 },
+            price: isBat ? '0.09' : '3500',
+          },
+          {
+            date: { msec: 1 },
+            price: isBat ? '0.10' : '3873.78',
+          },
+        ],
       }
     },
     getCoinMarkets: async (vsAsset: string, limit: number) => {
@@ -785,11 +738,22 @@ export class MockedWalletApiProxy {
   jsonRpcService: Partial<
     InstanceType<typeof BraveWallet.JsonRpcServiceInterface>
   > = {
-    getAllNetworks: async () => {
-      return { networks: this.networks }
+    addHiddenNetwork: async (coin, chainId) => {
+      return { success: true }
     },
-    getHiddenNetworks: async () => {
-      return { chainIds: [] }
+    removeHiddenNetwork: async (coin, chainId) => {
+      return { success: true }
+    },
+    getAllNetworks: async () => {
+      return {
+        allNetworks: {
+          networks: this.networks,
+          customChainIds: [],
+          hiddenChainIds: [],
+          ankrChainIds: [],
+          swapChainIds: [],
+        },
+      }
     },
     getDefaultChainId: async (coin) => {
       return { chainId: this.chainIdsForCoins[coin] }
@@ -842,6 +806,7 @@ export class MockedWalletApiProxy {
             (req) => req.requestId !== requestId,
           )
         this.braveWalletService.setNetworkForSelectedAccountOnActiveOrigin?.(
+          request.dappOriginInfo.originSpec,
           request.chainId,
         )
       }
@@ -880,7 +845,7 @@ export class MockedWalletApiProxy {
           registry: this.tokenBalancesRegistry,
           tokenId: '',
           coin: BraveWallet.CoinType.ETH,
-          isShielded: false,
+          zcashTokenType: BraveWallet.ZCashTokenType.kNone,
         }),
         error: 0,
         errorMessage: '',
@@ -908,7 +873,7 @@ export class MockedWalletApiProxy {
           registry: this.tokenBalancesRegistry,
           tokenId,
           coin: BraveWallet.CoinType.ETH,
-          isShielded: false,
+          zcashTokenType: BraveWallet.ZCashTokenType.kNone,
         }),
         error: 0,
         errorMessage: '',
@@ -936,7 +901,7 @@ export class MockedWalletApiProxy {
           registry: this.tokenBalancesRegistry,
           tokenId,
           coin: BraveWallet.CoinType.ETH,
-          isShielded: false,
+          zcashTokenType: BraveWallet.ZCashTokenType.kNone,
         }),
         error: 0,
         errorMessage: '',
@@ -972,7 +937,7 @@ export class MockedWalletApiProxy {
         registry: this.tokenBalancesRegistry,
         tokenId: '',
         coin: BraveWallet.CoinType.SOL,
-        isShielded: false,
+        zcashTokenType: BraveWallet.ZCashTokenType.kNone,
       })
 
       return {
@@ -1017,7 +982,7 @@ export class MockedWalletApiProxy {
           contractAddress: token.contractAddress,
           registry: this.tokenBalancesRegistry,
           tokenId: '',
-          isShielded: false,
+          zcashTokenType: BraveWallet.ZCashTokenType.kNone,
         })
 
         return {
@@ -1054,7 +1019,7 @@ export class MockedWalletApiProxy {
           coin: account.accountId.coin,
           chainId,
           tokenId: '', // ERC20,
-          isShielded: false,
+          zcashTokenType: BraveWallet.ZCashTokenType.kNone,
         })
 
         if (!balancesByAssetId[assetId]) {
@@ -1090,7 +1055,7 @@ export class MockedWalletApiProxy {
                 ...id,
                 chainId: t.chainId,
                 coin: account.accountId.coin,
-                isShielded: false,
+                zcashTokenType: BraveWallet.ZCashTokenType.kNone,
               }),
           )
           || this.userAssets.find(
@@ -1100,7 +1065,7 @@ export class MockedWalletApiProxy {
                 ...id,
                 chainId: t.chainId,
                 coin: account.accountId.coin,
-                isShielded: false,
+                zcashTokenType: BraveWallet.ZCashTokenType.kNone,
               }),
           )
 
@@ -1115,7 +1080,7 @@ export class MockedWalletApiProxy {
           registry: this.tokenBalancesRegistry,
           tokenId: id.tokenId,
           coin: id.chainId.coin,
-          isShielded: false,
+          zcashTokenType: BraveWallet.ZCashTokenType.kNone,
         })
 
         return BigInt(amount)
@@ -1247,7 +1212,7 @@ export class MockedWalletApiProxy {
           logo: '',
           isSpam: false,
           visible: false,
-          isShielded: false,
+          zcashTokenType: BraveWallet.ZCashTokenType.kNone,
         },
         error: 0,
         errorMessage: '',
@@ -1289,7 +1254,7 @@ export class MockedWalletApiProxy {
           registry: this.tokenBalancesRegistry,
           tokenId: token.tokenId,
           coin: token.coin,
-          isShielded: token.isShielded,
+          zcashTokenType: token.zcashTokenType,
         })
         const priceUsd = unbiasedRandom(0.00000001, 100_000)
         return {
@@ -1340,6 +1305,7 @@ export class MockedWalletApiProxy {
     }> => {
       return {
         walletInfo: {
+          isFilecoinLedgerEnabled: true,
           isBitcoinEnabled: true,
           isBitcoinImportEnabled: true,
           isBitcoinLedgerEnabled: true,
@@ -1347,11 +1313,12 @@ export class MockedWalletApiProxy {
           isCardanoEnabled: true,
           isPolkadotEnabled: true,
           isWalletBackedUp: true,
-          isWalletCreated: true,
+          isWalletCreated: this.isWalletCreated,
           isWalletLocked: false,
           isAnkrBalancesFeatureEnabled: false,
           isTransactionSimulationsFeatureEnabled: true,
           isZCashShieldedTransactionsEnabled: false,
+          isZCashIronwoodEnabled: false,
           enabledCoins: [
             BraveWallet.CoinType.BTC,
             BraveWallet.CoinType.ZEC,
@@ -1362,7 +1329,26 @@ export class MockedWalletApiProxy {
             BraveWallet.CoinType.DOT,
           ],
           isCardanoDappSupportEnabled: false,
+          isPolkadotDappSupportEnabled: false,
+          isCardStackUiEnabled: false,
         },
+      }
+    },
+  }
+
+  // Only bound when the UI is running as the panel, so the endpoints that read
+  // it are expected to handle it being absent. It is stubbed here anyway, since
+  // the panel stories render the panel.
+  panelHandler: Partial<
+    InstanceType<typeof BraveWallet.PanelHandlerInterface>
+  > = {
+    showUI: () => {},
+    closeUI: () => {},
+    closeSidePanel: () => {},
+    focus: () => {},
+    getPolkadotSignRequestDetails: async (requestId: number) => {
+      return {
+        details: this.polkadotSignRequestDetails[requestId] ?? null,
       }
     },
   }
@@ -1412,34 +1398,6 @@ export class MockedWalletApiProxy {
     },
   }
 
-  simulationService: InstanceType<
-    typeof BraveWallet.SimulationServiceInterface
-  > = {
-    hasMessageScanSupport: async (chainId) => ({ result: false }),
-    hasTransactionScanSupport: async () => ({ result: true }),
-    scanEVMTransaction: async (txInfo, language) => {
-      return {
-        errorResponse: '',
-        errorString: '',
-        response: this.evmSimulationResponse,
-      }
-    },
-    scanSolanaTransaction: async (request, language) => {
-      return {
-        errorResponse: '',
-        errorString: '',
-        response: this.svmSimulationResponse,
-      }
-    },
-    scanSignSolTransactionsRequest: async (request, language) => {
-      return {
-        errorResponse: '',
-        errorString: '',
-        response: this.svmSimulationResponse,
-      }
-    },
-  }
-
   braveWalletIpfsService: Partial<
     InstanceType<typeof BraveWallet.IpfsServiceInterface>
   > = {
@@ -1453,6 +1411,15 @@ export class MockedWalletApiProxy {
   polkadotWalletService: Partial<
     InstanceType<typeof BraveWallet.PolkadotWalletServiceInterface>
   > = {
+    getPendingSignPolkadotTransactionRequests: async () => {
+      return {
+        requests: this.signPolkadotTransactionRequests,
+      }
+    },
+    notifySignPolkadotTransactionRequestProcessed: (approved, id, error) => {
+      this.signPolkadotTransactionRequests =
+        this.signPolkadotTransactionRequests.filter((req) => req.id !== id)
+    },
     getCompatibleNetworks: async (accountId) => {
       const account = this.accountInfos.find(
         (item) => item.accountId.uniqueKey === accountId.uniqueKey,
@@ -1509,6 +1476,70 @@ export class MockedWalletApiProxy {
 
       return { address: account.address, errorMessage: null }
     },
+    getAccountBalance: async (accountId, chainId) => {
+      const account = this.accountInfos.find(
+        (item) => item.accountId.uniqueKey === accountId.uniqueKey,
+      )
+      if (!account || account.accountId.coin !== BraveWallet.CoinType.DOT) {
+        return { account: null, errorMessage: 'invalid account' }
+      }
+
+      const free = bigIntToUint128(
+        BigInt(
+          getBalanceFromRegistry({
+            accountUniqueId: accountId.uniqueKey,
+            chainId,
+            contractAddress: '',
+            registry: this.tokenBalancesRegistry,
+            tokenId: '',
+            coin: BraveWallet.CoinType.DOT,
+            zcashTokenType: BraveWallet.ZCashTokenType.kNone,
+          }),
+        ),
+      )
+
+      const zero = bigIntToUint128(BigInt(0))
+
+      return {
+        account: {
+          nonce: 0,
+          consumers: 0,
+          providers: 1,
+          sufficients: 0,
+          data: { free, reserved: zero, frozen: zero, flags: zero },
+        },
+        errorMessage: null,
+      }
+    },
+    // Returns one balance per requested asset id, in the requested order.
+    getAssetAccountBalances: async (accountId, assetIds, chainId) => {
+      const account = this.accountInfos.find(
+        (item) => item.accountId.uniqueKey === accountId.uniqueKey,
+      )
+      if (!account || account.accountId.coin !== BraveWallet.CoinType.DOT) {
+        return { assetAccounts: [], errorMessage: 'invalid account' }
+      }
+
+      return {
+        assetAccounts: assetIds.map((assetId) => ({
+          balance: bigIntToUint128(
+            BigInt(
+              getBalanceFromRegistry({
+                accountUniqueId: accountId.uniqueKey,
+                chainId,
+                // DOT asset tokens are keyed by their (decimal) asset id.
+                contractAddress: String(assetId),
+                registry: this.tokenBalancesRegistry,
+                tokenId: '',
+                coin: BraveWallet.CoinType.DOT,
+                zcashTokenType: BraveWallet.ZCashTokenType.kNone,
+              }),
+            ),
+          ),
+        })),
+        errorMessage: null,
+      }
+    },
   }
 
   zcashWalletService: Partial<
@@ -1523,6 +1554,70 @@ export class MockedWalletApiProxy {
         errorMessage: null,
       }
     },
+    getZCashAccountInfo: async (_accountId) => {
+      return {
+        accountInfo: {
+          nextTransparentReceiveAddress: {
+            addressString: 't1mockedtransparentreceiveaddress',
+            keyId: {
+              account: 0,
+              change: 0,
+              index: 0,
+            },
+          },
+          nextTransparentChangeAddress: {
+            addressString: 't1mockedtransparentchangeaddress',
+            keyId: {
+              account: 0,
+              change: 1,
+              index: 0,
+            },
+          },
+          accountShieldBirthday: undefined,
+          unifiedAddress: undefined,
+          orchardAddress: undefined,
+          orchardInternalAddress: undefined,
+        },
+      }
+    },
+    getBalance: async (_accountId) => {
+      return {
+        balance: null,
+        errorMessage: null,
+      }
+    },
+    makeAccountShielded: async (_accountId, _accountBirthdayBlock) => {
+      return {
+        errorMessage: null,
+      }
+    },
+    resetSyncState: async (_accountId) => {
+      return {
+        errorMessage: null,
+      }
+    },
+    resetSyncStateToIronwoodActivation: async (_accountId) => {
+      return {
+        errorMessage: null,
+      }
+    },
+  }
+
+  // Rewards card freeze state. No core API yet. A missing id is not frozen.
+  frozenRewardsCardIds = new Set<string>()
+
+  getIsRewardsCardFrozen = async (cardId: string) => {
+    return this.frozenRewardsCardIds.has(cardId)
+  }
+
+  freezeRewardsCard = async (cardId: string) => {
+    this.frozenRewardsCardIds.add(cardId)
+    return true
+  }
+
+  unfreezeRewardsCard = async (cardId: string) => {
+    this.frozenRewardsCardIds.delete(cardId)
+    return true
   }
 
   setMockedQuote(newQuote: typeof this.mockZeroExQuote) {
@@ -1539,28 +1634,6 @@ export class MockedWalletApiProxy {
 }
 
 let apiProxy: Partial<WalletApiProxy> | undefined
-
-type DappListResult =
-  (typeof mockDappsListMap)[keyof typeof mockDappsListMap]['results'][number]
-
-function createDappParserForRange(
-  range: string,
-): (value: DappListResult) => BraveWallet.Dapp {
-  return (d) => ({
-    balance: d.metrics.balance ?? 0,
-    categories: d.categories,
-    chains: d.chains,
-    description: d.description,
-    id: d.dappId,
-    logo: d.logo,
-    name: d.name,
-    range: range,
-    transactions: d.metrics.transactions,
-    uaw: d.metrics.uaw,
-    volume: d.metrics.volume,
-    website: d.website,
-  })
-}
 
 export function getAPIProxy(): Partial<WalletApiProxy> {
   if (!apiProxy) {

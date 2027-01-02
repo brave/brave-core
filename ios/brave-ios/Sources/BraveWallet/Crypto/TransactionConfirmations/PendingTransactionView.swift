@@ -35,8 +35,23 @@ struct PendingTransactionView: View {
 
   @State private var viewMode: ViewMode = .transaction
 
+  /// The transaction whose confirm button has been visible long enough to
+  /// accept a tap. Nil until the delay elapses, and stale as soon as a new
+  /// transaction becomes active, so a tap aimed elsewhere cannot approve a
+  /// confirmation that was just drawn.
+  @State private var confirmEnabledTxId: BraveWallet.TransactionInfo.ID?
+
+  private var isConfirmDelayed: Bool {
+    confirmEnabledTxId != confirmationStore.activeTransactionId
+  }
+
   private var transactionType: String {
     if confirmationStore.activeParsedTransaction.transaction.txType == .erc20Approve {
+      return Strings.Wallet.transactionTypeApprove
+    }
+    if confirmationStore.activeParsedTransaction.transaction
+      .isGrantingERC721SetApprovalForAll
+    {
       return Strings.Wallet.transactionTypeApprove
     }
     switch confirmationStore.activeParsedTransaction.transaction.txType {
@@ -98,38 +113,36 @@ struct PendingTransactionView: View {
 
   @ViewBuilder private var faviconAndOrigin: some View {
     VStack(spacing: 8) {
-      if let originInfo = confirmationStore.originInfo {
-        Group {
-          if originInfo.isBraveWalletOrigin {
-            Image("wallet-brave-icon", bundle: .module)
-              .resizable()
-              .aspectRatio(contentMode: .fit)
-              .padding(4)
-              .frame(maxWidth: .infinity, maxHeight: .infinity)
-              .background(Color(braveSystemName: .neutral20))
-          } else {
-            if let url = URL(string: originInfo.originSpec) {
-              FaviconReader(url: url) { image in
-                if let image = image {
-                  Image(uiImage: image)
-                    .resizable()
-                } else {
-                  globeFavicon
-                }
+      Group {
+        if let dappOriginInfo = confirmationStore.dappOriginInfo {
+          if let url = URL(string: dappOriginInfo.originSpec) {
+            FaviconReader(url: url) { image in
+              if let image = image {
+                Image(uiImage: image)
+                  .resizable()
+              } else {
+                globeFavicon
               }
-            } else {
-              globeFavicon
             }
+          } else {
+            globeFavicon
           }
+        } else {
+          Image("wallet-brave-icon", bundle: .module)
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .padding(4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(braveSystemName: .neutral20))
         }
-        .frame(width: min(faviconSize, maxFaviconSize), height: min(faviconSize, maxFaviconSize))
-        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-
-        Text(originInfo: originInfo)
-          .font(.subheadline)
-          .foregroundColor(Color(braveSystemName: .textPrimary))
-          .multilineTextAlignment(.center)
       }
+      .frame(width: min(faviconSize, maxFaviconSize), height: min(faviconSize, maxFaviconSize))
+      .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+
+      Text(dappOriginInfo: confirmationStore.dappOriginInfo)
+        .font(.subheadline)
+        .foregroundColor(Color(braveSystemName: .textPrimary))
+        .multilineTextAlignment(.center)
     }
     .accessibilityElement(children: .combine)
   }
@@ -188,6 +201,81 @@ struct PendingTransactionView: View {
     .padding(.bottom)
   }
 
+  /// The header displayed for an `erc721SetApprovalForAll` txType transaction
+  @ViewBuilder private var erc721SetApprovalForAllHeader: some View {
+    VStack(spacing: 8) {
+      faviconAndOrigin
+      VStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 16) {
+          Image(braveSystemName: "leo.warning.circle-filled")
+            .foregroundColor(Color(braveSystemName: .systemfeedbackErrorText))
+            .font(.headline)
+          VStack(alignment: .leading) {
+            Text(Strings.Wallet.erc721SetApprovalForAllWarningTitle)
+              .foregroundColor(Color(braveSystemName: .systemfeedbackErrorText))
+              .font(.headline.weight(.semibold))
+            Text(Strings.Wallet.erc721SetApprovalForAllWarningDescription)
+              .foregroundColor(Color(braveSystemName: .systemfeedbackErrorText))
+              .font(.subheadline)
+          }
+        }
+        .padding(16)
+        .background(
+          Color(braveSystemName: .systemfeedbackErrorBackground),
+          in: UnevenRoundedRectangle(
+            topLeadingRadius: 16,
+            bottomLeadingRadius: 0,
+            bottomTrailingRadius: 0,
+            topTrailingRadius: 16
+          )
+        )
+        HStack {
+          Image(braveSystemName: "leo.arrow.right")
+            .foregroundColor(Color(braveSystemName: .iconDefault))
+            .padding(12)
+            .background(Color(braveSystemName: .pageBackground), in: Circle())
+          VStack(alignment: .leading) {
+            Text(Strings.Wallet.txStatusTo.capitalizeFirstLetter)
+              .foregroundColor(Color(braveSystemName: .textSecondary))
+              .font(.footnote.weight(.semibold))
+            AddressView(address: confirmationStore.activeParsedTransaction.toAddress) {
+              HStack {
+                Text("\(confirmationStore.activeParsedTransaction.toAddress.truncatedAddress)")
+                Button {
+                  if let explorerURL = confirmationStore.activeParsedTransaction.network
+                    .contractAddressURL(confirmationStore.activeParsedTransaction.toAddress)
+                  {
+                    openWalletURL(explorerURL)
+                  }
+                } label: {
+                  Label(
+                    Strings.Wallet.viewOnBlockExplorer,
+                    braveSystemImage: "leo.launch"
+                  )
+                  .labelStyle(.iconOnly)
+                }
+              }
+              .foregroundColor(Color(braveSystemName: .textPrimary))
+              .font(.body.weight(.semibold))
+            }
+          }
+          Spacer()
+        }
+        .padding(16)
+        .background(
+          Color(braveSystemName: .containerBackground),
+          in: UnevenRoundedRectangle(
+            topLeadingRadius: 0,
+            bottomLeadingRadius: 16,
+            bottomTrailingRadius: 16,
+            topTrailingRadius: 0
+          )
+        )
+      }
+    }
+    .padding(.bottom, 4)
+  }
+
   @ViewBuilder private var editGasFeeButton: some View {
     let titleView = Text(Strings.Wallet.editButtonTitle)
       .fontWeight(.semibold)
@@ -242,15 +330,18 @@ struct PendingTransactionView: View {
     VStack {
       if confirmationStore.activeParsedTransaction.transaction.txType == .erc20Approve {
         erc20ApproveHeader
+      } else if confirmationStore.activeParsedTransaction.transaction
+        .isGrantingERC721SetApprovalForAll
+      {
+        erc721SetApprovalForAllHeader
       } else {
         TransactionHeader(
           txCoinType: confirmationStore.activeParsedTransaction.transaction.coin,
           fromAccountInfo: confirmationStore.activeParsedTransaction.fromAccountInfo,
-          fromAccountName: confirmationStore.activeParsedTransaction.namedFromAddress,
           toAccountAddress: confirmationStore.activeParsedTransaction.toAddress,
           toAccountName: confirmationStore.activeParsedTransaction.namedToAddress,
           isContractAddress: confirmationStore.isContractAddress,
-          originInfo: confirmationStore.originInfo,
+          dappOriginInfo: confirmationStore.dappOriginInfo,
           transactionType: transactionType,
           value: "\(confirmationStore.value) \(confirmationStore.symbol)",
           fiat: confirmationStore.fiat,
@@ -423,9 +514,19 @@ struct PendingTransactionView: View {
                     )
                     .font(.footnote)
                     .foregroundColor(Color(braveSystemName: .textSecondary))
-                    Text(
-                      "\(confirmationStore.value) \(confirmationStore.symbol) + \(confirmationStore.gasValue) \(confirmationStore.gasSymbol)"
-                    )
+                    Group {
+                      if confirmationStore.activeParsedTransaction.transaction
+                        .isGrantingERC721SetApprovalForAll
+                      {
+                        Text(
+                          "\(confirmationStore.gasValue) \(confirmationStore.gasSymbol)"
+                        )
+                      } else {
+                        Text(
+                          "\(confirmationStore.value) \(confirmationStore.symbol) + \(confirmationStore.gasValue) \(confirmationStore.gasSymbol)"
+                        )
+                      }
+                    }
                     .foregroundColor(Color(braveSystemName: .textPrimary))
                     .multilineTextAlignment(.trailing)
                     HStack(spacing: 4) {
@@ -504,6 +605,7 @@ struct PendingTransactionView: View {
       isLoading: isTxSubmitting
     ) {
       Task {
+        guard !isConfirmDelayed else { return }
         await confirmationStore.confirm(
           transaction: confirmationStore.activeParsedTransaction.transaction
         )
@@ -515,6 +617,7 @@ struct PendingTransactionView: View {
     .controlSize(.large)
     .disabled(
       !confirmationStore.isBalanceSufficient || confirmationStore.activeTxStatus == .approved
+        || isConfirmDelayed
     )
     .transaction { transaction in
       transaction.animation = nil
@@ -608,6 +711,12 @@ struct PendingTransactionView: View {
       },
       alignment: .bottom
     )
+    .task(id: confirmationStore.activeTransactionId) {
+      let txId = confirmationStore.activeTransactionId
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      confirmEnabledTxId = txId
+    }
   }
 }
 

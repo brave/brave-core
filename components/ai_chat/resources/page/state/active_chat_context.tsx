@@ -5,6 +5,7 @@
 
 import * as React from 'react'
 import { useRoute } from '$web-common/useRoute'
+import { Url } from 'gen/url/mojom/url.mojom.m.js'
 import * as BindConversation from '../api/bind_conversation'
 import useHasConversationStarted from '../hooks/useHasConversationStarted'
 import { useAIChat } from './ai_chat_context'
@@ -18,8 +19,10 @@ export interface SelectedChatDetails
   selectedConversationId: string | undefined
   updateSelectedConversationId: (conversationId: string | undefined) => void
   createNewConversation: () => void
+  createNewConversationWithWorkspace: (workspaceUrl: Url) => void
   isMainConversation: boolean
   openMainConversation: () => void
+  openThread: (threadUuid: string) => void
 }
 
 /**
@@ -33,8 +36,10 @@ export const ActiveChatContext = React.createContext<SelectedChatDetails>({
   selectedConversationId: undefined,
   updateSelectedConversationId: () => {},
   createNewConversation: () => {},
+  createNewConversationWithWorkspace: () => {},
   isMainConversation: false,
   openMainConversation: () => {},
+  openThread: () => {},
   // It's ok to stub undefined for now because we don't render children unless
   // we have a value. For convenience we don't need to have this as an optional
   // value.
@@ -108,22 +113,32 @@ export function ActiveChatProvider({
         }
       },
       createNewConversation: () => {
-        // Special case mainConversation - manually bind a new conversation as we might
-        // not be able to change the URL.
-        if (isMainConversation) {
-          setConversationAPI(BindConversation.newConversation(aiChat.api))
+        // Bind here rather than relying on navigation to "/": the main
+        // conversation might not be able to change the URL, and "/" keeps a
+        // conversation that was new when bound once it's gone from the list,
+        // as a deleted one is.
+        setConversationAPI(BindConversation.newConversation(aiChat.api))
 
-          // Note: On tab-associated conversations, we shouldn't navigate to "/" because then we wouldn't be looking at
-          // the tab-associated conversation!
-          if (selectedConversationId === tabAssociatedChatId) {
-            return
-          }
+        // Note: On tab-associated conversations, we shouldn't navigate to "/" because then we wouldn't be looking at
+        // the tab-associated conversation!
+        if (selectedConversationId === tabAssociatedChatId) {
+          return
         }
 
-        // Otherwise, navigate to "/"
         updateSelectedConversation('')
       },
+      createNewConversationWithWorkspace: (workspaceUrl: Url) => {
+        setConversationAPI(
+          BindConversation.newConversation(aiChat.api, workspaceUrl),
+        )
+        if (selectedConversationId !== tabAssociatedChatId) {
+          updateSelectedConversation('')
+        }
+      },
       isMainConversation,
+      openThread: (threadUuid: string) => {
+        // TODO(https://github.com/brave/brave-browser/issues/57705): Needs implementation
+      },
     }),
     [
       selectedConversationId,
@@ -138,6 +153,14 @@ export function ActiveChatProvider({
     details.createNewConversation()
   }, [aiChat.api])
 
+  // Handle child frame requests to open a thread in the side panel
+  aiChat.api.useOpenThread(
+    (threadUuid) => {
+      // TODO(https://github.com/brave/brave-browser/issues/57705): Needs implementation
+    },
+    [aiChat.api],
+  )
+
   // Only rebind the conversation when a new default is signalled in normal
   // sidebar mode. In global panel mode the conversation persists across tab
   // switches; the conversation_context effects handle content updates instead.
@@ -149,11 +172,35 @@ export function ActiveChatProvider({
     }
   }, [selectedConversationId, aiChat.api])
 
+  // A deleted conversation can't be used any more, so start a new one. The
+  // non-existent chat check below skips the main conversation, which isn't
+  // selected by its id.
+  React.useEffect(
+    () =>
+      conversationAPI?.api.subscribeToOnConversationDeleted(() =>
+        details.createNewConversation(),
+      ),
+    [conversationAPI, details],
+  )
+
+  const conversations = aiChat.api.useGetConversations().data
+
   // If the conversation ID changes explicitly to an ID or to blank,
   // we need to re-bind.
   React.useEffect(() => {
     // Handle creating a new conversation
     if (!selectedConversationId) {
+      // Keep a new conversation that's already bound, e.g. with a workspace.
+      if (
+        conversationAPI?.isNew
+        && !conversations.some(
+          (c) =>
+            c.uuid === conversationAPI.api.getState.current().conversationUuid
+            && c.hasContent,
+        )
+      ) {
+        return
+      }
       setConversationAPI(BindConversation.newConversation(aiChat.api))
       return
     }
@@ -187,8 +234,6 @@ export function ActiveChatProvider({
       conversationAPI?.close()
     }
   }, [conversationAPI])
-
-  const conversations = aiChat.api.useGetConversations().data
 
   // Handle the case where a non-existent chat has been selected:
   React.useEffect(() => {

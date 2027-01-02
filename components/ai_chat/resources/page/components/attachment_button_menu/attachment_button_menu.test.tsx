@@ -28,8 +28,8 @@ const defaultProps = {
   focusInput: jest.fn(),
 }
 
-// Mirrors the accept constant in the component — must match its preprocessor block exactly.
-const expectedAccept: string | undefined =
+// Must match cameraAccept in the component.
+const expectedCameraAccept: string | undefined =
   // <if expr="is_android">
   'image/*,application/pdf'
 // <else>
@@ -41,7 +41,7 @@ describe('attachment button menu', () => {
     mockPickFiles.mockResolvedValue([])
   })
 
-  it('upload menu item passes correct accept to pickFiles', async () => {
+  it('upload menu item accepts all file types', async () => {
     const { container } = render(<AttachmentButtonMenu {...defaultProps} />)
 
     const menuItems = container.querySelectorAll<HTMLElement>('leo-menu-item')
@@ -51,7 +51,6 @@ describe('attachment button menu', () => {
 
     expect(mockPickFiles).toHaveBeenCalledWith({
       multiple: true,
-      accept: expectedAccept,
     })
   })
 
@@ -72,7 +71,7 @@ describe('attachment button menu', () => {
 
     expect(mockPickFiles).toHaveBeenCalledWith({
       capture: 'environment',
-      accept: expectedAccept,
+      accept: expectedCameraAccept,
     })
   })
 })

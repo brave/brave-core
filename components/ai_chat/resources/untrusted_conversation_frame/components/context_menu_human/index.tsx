@@ -5,10 +5,10 @@
 
 import * as React from 'react'
 // import * as ReactDOM from 'react-dom'
-// import { showAlert } from '@brave/leo/react/alertCenter'
-import Button from '@brave/leo/react/button'
-import ButtonMenu from '@brave/leo/react/buttonMenu'
-import Icon from '@brave/leo/react/icon'
+// import { showAlert } from '@brave/nala/react/alertCenter'
+import Button from '@brave/nala/react/button'
+import ButtonMenu from '@brave/nala/react/buttonMenu'
+import Icon from '@brave/nala/react/icon'
 import { getLocale } from '$web-common/locale'
 import classnames from '$web-common/classnames'
 import { useUntrustedConversationContext } from '../../untrusted_conversation_context'
@@ -53,7 +53,8 @@ export default function ContextMenuHuman(props: ContextMenuHumanProps) {
         >
           <Icon name='more-vertical' />
         </Button>
-        {conversationContext.canSubmitUserEntries
+        {!conversationContext.isReadOnly
+          && conversationContext.canSubmitUserEntries
           && props.onEditQuestionClicked && (
             <leo-menu-item
               data-testid='edit-question-button'
@@ -69,7 +70,7 @@ export default function ContextMenuHuman(props: ContextMenuHumanProps) {
             <span>{getLocale(S.CHAT_UI_COPY_PROMPT_BUTTON_LABEL)}</span>
           </leo-menu-item>
         )}
-        {props.onSaveAsSkillClicked && (
+        {!conversationContext.isReadOnly && props.onSaveAsSkillClicked && (
           <leo-menu-item onClick={props.onSaveAsSkillClicked}>
             <Icon name='slash' />
             <span>{getLocale(S.CHAT_UI_SAVE_AS_SKILL_BUTTON_LABEL)}</span>

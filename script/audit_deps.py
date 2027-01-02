@@ -11,13 +11,17 @@ repo."""
 import argparse
 import json
 import os
+import re
 import subprocess
+import shutil
 import sys
+import tempfile
+import urllib.error
 import urllib.request
 
 
 def get_remote_audit_config(
-    url="https://raw.githubusercontent.com/brave/audit-config/main/config.json"
+    url="https://raw.githubusercontent.com/brave/audit-config/main/config.json",
 ):
     return json.loads(urllib.request.urlopen(url).read().decode("utf-8"))
 
@@ -34,34 +38,71 @@ IGNORED_NPM_ADVISORIES = [
 NPM_EXCLUDE_PATHS = [
     'build',
     os.path.join('node_modules'),
-    os.path.join('tools', 'crates')
+    os.path.join('tools', 'crates'),
 ]
+
+# Matches `github:owner/repo#revision` and
+# `git+https://github.com/owner/repo.git#revision` dependency specifiers.
+GIT_DEP_PATTERN = re.compile(
+    r'^(?:github:|git\+https://github\.com/)'
+    r'([^/]+)/([^#/]+?)(?:\.git)?#(.+)$'
+)
+
+ALL_DEP_SECTIONS = (
+    'dependencies',
+    'devDependencies',
+    'optionalDependencies',
+)
+INSTALLED_DEP_SECTIONS = ('dependencies', 'optionalDependencies')
+
+# Scripts whose presence makes a package manager install a git dependency's dev
+# dependencies before packing it. pnpm builds on `prepare`, or on one of the
+# others when the manifest's `main` file is absent from the clone; npm also
+# builds on `preinstall`/`install`/`postinstall`/`build`. The union is used so
+# the check stays conservative under either package manager.
+GIT_DEP_BUILD_SCRIPTS = (
+    'prepare',
+    'prepublish',
+    'prepack',
+    'publish',
+    'preinstall',
+    'install',
+    'postinstall',
+    'build',
+)
 
 # Only check Cargo.lock for these paths.
 CARGO_INCLUDE_PATHS = [
     os.path.join('third_party', 'rust', 'chromium_crates_io'),
+    os.path.join('third_party', 'wasm'),
     os.path.join('tools', 'crates'),
-    os.path.join('components', 'skus', 'browser', 'rs', 'wasm')
 ]
+
 
 def main():
     """Audit a specified path, or the whole project."""
 
     if len(IGNORED_NPM_ADVISORIES) > 0:
-        print(f"Ignoring NPM advisories "
-              f"{', '.join(map(str, IGNORED_NPM_ADVISORIES))}")
+        print(
+            f"Ignoring NPM advisories "
+            f"{', '.join(map(str, IGNORED_NPM_ADVISORIES))}"
+        )
     if len(IGNORED_CARGO_ADVISORIES) > 0:
-        print(f"Ignoring Cargo advisories "
-              f"{', '.join(map(str, IGNORED_CARGO_ADVISORIES))}")
+        print(
+            f"Ignoring Cargo advisories "
+            f"{', '.join(map(str, IGNORED_CARGO_ADVISORIES))}"
+        )
 
     args = parse_args()
+    args.source_root = os.path.abspath(args.source_root)
     errors = 0
 
     if args.input_dir:
         return audit_path(os.path.abspath(args.input_dir), args)
 
     for path in [
-            os.path.dirname(os.path.dirname(args.source_root)), args.source_root
+        os.path.dirname(os.path.dirname(args.source_root)),
+        args.source_root,
     ]:
         errors += audit_path(path, args)
 
@@ -70,12 +111,14 @@ def main():
             full_path = os.path.join(dir_path, dir_name)
             errors += audit_path(full_path, args)
 
+    errors += audit_git_dependencies(args)
+
     for p in CARGO_INCLUDE_PATHS:
         print(f'Auditing (cargo) {p}')
         errors += cargo_audit_deps(os.path.join(args.source_root, p), args)
 
     if args.output:
-        with open(args.output, 'w') as f:
+        with open(args.output, 'w', encoding='utf-8') as f:
             json.dump(errors, f)
 
     return errors > 0
@@ -83,16 +126,138 @@ def main():
 
 def audit_path(path, args):
     """Audit the specified path (relative, or absolute)."""
+    errors = 0
 
     full_path = os.path.join(os.path.abspath(path), "")
-    if os.path.isfile(os.path.join(path, 'package.json')) and \
-       os.path.isfile(os.path.join(path, 'package-lock.json')) and \
-       not any(full_path.startswith(os.path.join(args.source_root, p, ""))
-               for p in NPM_EXCLUDE_PATHS):
+    if (
+        os.path.isfile(os.path.join(path, 'package.json'))
+        and os.path.isfile(os.path.join(path, 'package-lock.json'))
+        and not any(
+            full_path.startswith(os.path.join(args.source_root, p, ""))
+            for p in NPM_EXCLUDE_PATHS
+        )
+    ):
         print(f'Auditing (npm) {path}')
-        return npm_audit_deps(path, args)
+        errors += npm_audit_deps(path, args)
 
-    return 0
+    if (
+        os.path.isfile(os.path.join(path, 'package.json'))
+        and os.path.isfile(os.path.join(path, 'pnpm-lock.yaml'))
+        and not any(
+            full_path.startswith(os.path.join(args.source_root, p, ""))
+            for p in NPM_EXCLUDE_PATHS
+        )
+    ):
+        print(f'Auditing (pnpm) {path}')
+        errors += pnpm_audit_deps(path, args)
+
+    return errors
+
+
+def audit_git_dependencies(args):
+    """Audit git-hosted dependencies that build against their own lockfile.
+
+    A git dependency that runs a build script has its dev dependencies
+    installed by the package manager before packing, and they appear in neither
+    brave-core's lockfile nor the packed copy under node_modules, so no other
+    pass in this script can see them. Its regular dependencies do reach
+    brave-core's lockfile, so a dependency that does not build has nothing left
+    to audit here. The whole graph is still walked, because a nested git
+    dependency may build when its parent does not.
+    """
+    errors = 0
+    manifest_path = os.path.join(args.source_root, 'package.json')
+    with open(manifest_path, encoding='utf-8') as f:
+        manifest = json.load(f)
+
+    visited = set()
+    queue = git_dependencies(manifest, ALL_DEP_SECTIONS)
+    while queue:
+        name, owner, repo, revision = queue.pop(0)
+        if (owner, repo, revision) in visited:
+            continue
+        visited.add((owner, repo, revision))
+        dep_errors, nested = audit_git_dependency(
+            name, owner, repo, revision, args
+        )
+        errors += dep_errors
+        queue += nested
+
+    return errors
+
+
+def git_dependencies(manifest, sections):
+    """List the (name, owner, repo, revision) git deps a manifest declares."""
+
+    deps = {}
+    for section in sections:
+        deps.update(manifest.get(section) or {})
+
+    found = []
+    for name, specifier in sorted(deps.items()):
+        match = GIT_DEP_PATTERN.match(specifier)
+        if match:
+            found.append((name, *match.groups()))
+    return found
+
+
+def audit_git_dependency(name, owner, repo, revision, args):
+    """Audit a single git-hosted dependency at its pinned revision.
+
+    Returns the error count and the git dependencies of its manifest.
+    """
+
+    base_url = f'https://raw.githubusercontent.com/{owner}/{repo}/{revision}'
+    manifest = fetch_file(f'{base_url}/package.json')
+    if manifest is None:
+        print(f'Result: {name} has no package.json at {revision}')
+        return 1, []
+
+    # Let corepack use the ambient package manager rather than downloading the
+    # one the dependency pins; only the lockfile is being read.
+    manifest = json.loads(manifest)
+    manifest.pop('packageManager', None)
+
+    scripts = manifest.get('scripts') or {}
+    if not any(scripts.get(s) for s in GIT_DEP_BUILD_SCRIPTS):
+        # Nothing installs this dependency's dev dependencies, so they are
+        # never on disk; its other dependencies are in brave-core's lockfile
+        # already. Its dev dependencies' git deps are never fetched either.
+        print(f'Skipping {name}: does not build at {revision}')
+        return 0, git_dependencies(manifest, INSTALLED_DEP_SECTIONS)
+
+    nested = git_dependencies(manifest, ALL_DEP_SECTIONS)
+
+    for lockfile, audit in (
+        ('pnpm-lock.yaml', pnpm_audit_deps),
+        ('package-lock.json', npm_audit_deps),
+    ):
+        lock = fetch_file(f'{base_url}/{lockfile}')
+        if lock is None:
+            continue
+        with tempfile.TemporaryDirectory() as path:
+            with open(
+                os.path.join(path, 'package.json'), 'w', encoding='utf-8'
+            ) as f:
+                json.dump(manifest, f)
+            with open(os.path.join(path, lockfile), 'wb') as f:
+                f.write(lock)
+            print(f'Auditing (git) {name} at {revision}')
+            return audit(path, args), nested
+
+    print(f'Result: {name} has no supported lockfile at {revision}')
+    return 1, nested
+
+
+def fetch_file(url):
+    """Fetch a URL, returning None if it does not exist."""
+
+    try:
+        return urllib.request.urlopen(url).read()
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
 
 
 def npm_audit_deps(path, args):
@@ -107,8 +272,10 @@ def npm_audit_deps(path, args):
         # Don't support npm audit --production until dev dependencies are
         # correctly identified in package.json
         print('npm audit --production not supported; auditing dev dependencies')
-    audit_process = subprocess.Popen(npm_args, stdout=subprocess.PIPE, cwd=path)
-    output, _ = audit_process.communicate()
+    with subprocess.Popen(
+        npm_args, stdout=subprocess.PIPE, cwd=path
+    ) as audit_process:
+        output, _ = audit_process.communicate()
 
     try:
         # results from audit
@@ -117,6 +284,44 @@ def npm_audit_deps(path, args):
         assert 'vulnerabilities' in result or 'advisories' in result
     except (ValueError, AssertionError):
         # This can happen in the case of an NPM network error
+        print('Audit failed to return valid json')
+        return 1
+
+    resolutions = extract_resolutions(result)
+
+    if len(resolutions) > 0:
+        print('Result: Audit failed due to vulnerabilities')
+        print(json.dumps(resolutions, indent=2))
+        return 1
+
+    print('Result: Audit finished, no vulnerabilities found')
+    return 0
+
+
+def pnpm_audit_deps(path, args):
+    """Run `pnpm audit' in the specified path."""
+
+    pnpm_path = shutil.which('pnpm')
+    if not pnpm_path:
+        print('pnpm not found')
+        return 1
+
+    pnpm_args = [pnpm_path, 'audit', '--json']
+    if not args.audit_dev_deps:
+        # Don't support pnpm audit --prod until dev dependencies are
+        # correctly identified in package.json
+        print('pnpm audit --prod not supported; auditing dev dependencies')
+    with subprocess.Popen(
+        pnpm_args, stdout=subprocess.PIPE, cwd=path
+    ) as audit_process:
+        output, _ = audit_process.communicate()
+
+    try:
+        # results from audit
+        result = json.loads(output.decode('UTF-8'))
+        assert 'vulnerabilities' in result or 'advisories' in result
+    except (ValueError, AssertionError):
+        # This can happen in the case of a network error
         print('Audit failed to return valid json')
         return 1
 
@@ -157,8 +362,10 @@ def extract_resolutions(result):
         for _, v in advisories.items():
             via = v['via']
             for item in via:
-                if isinstance(item, dict) and \
-                   item['url'] not in IGNORED_NPM_ADVISORIES:
+                if (
+                    isinstance(item, dict)
+                    and item['url'] not in IGNORED_NPM_ADVISORIES
+                ):
                     resolutions.append(item['url'])
     # npm 6 and earlier
     if 'advisories' in result:
@@ -177,13 +384,15 @@ def parse_args():
 
     parser = argparse.ArgumentParser(description='Audit brave-core npm deps')
     parser.add_argument('input_dir', nargs='?', help='Directory to check')
-    parser.add_argument('--source_root',
-                        required=True,
-                        help='Full path of the src/brave directory')
+    parser.add_argument(
+        '--source_root',
+        required=True,
+        help='Full path of the src/brave directory',
+    )
     parser.add_argument('--cargo_audit_exe', required=True)
-    parser.add_argument('--audit_dev_deps',
-                        action='store_true',
-                        help='Audit dev dependencies')
+    parser.add_argument(
+        '--audit_dev_deps', action='store_true', help='Audit dev dependencies'
+    )
     parser.add_argument('--output', help='Output file')
     return parser.parse_args()
 

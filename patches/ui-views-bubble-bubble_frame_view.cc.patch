@@ -1,0 +1,14 @@
+diff --git a/ui/views/bubble/bubble_frame_view.cc b/ui/views/bubble/bubble_frame_view.cc
+index 7e5893ca72c3360a4330f88f8d9b2958751d015d..9fd4e4a7111173a41d848b1a470e5395f594e19f 100644
+--- a/ui/views/bubble/bubble_frame_view.cc
++++ b/ui/views/bubble/bubble_frame_view.cc
+@@ -1253,7 +1253,8 @@ int BubbleFrameView::GetFrameWidthForClientWidth(int client_width) const {
+       GetWidget()->widget_delegate()->AsDialogDelegate();
+   bool snapping =
+       dialog_delegate && dialog_delegate->buttons() !=
+-                             static_cast<int>(ui::mojom::DialogButton::kNone);
++                             static_cast<int>(ui::mojom::DialogButton::kNone) &&
++                             !dialog_delegate->should_ignore_snapping();
+   return snapping ? LayoutProvider::Get()->GetSnappedDialogWidth(frame_width)
+                   : frame_width;
+ }

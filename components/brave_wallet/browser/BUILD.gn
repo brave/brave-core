@@ -109,6 +109,8 @@ static_library("browser") {
     "cardano/cardano_tx_state_manager.h",
     "cardano/cardano_wallet_service.cc",
     "cardano/cardano_wallet_service.h",
+    "ens_address_utils.cc",
+    "ens_address_utils.h",
     "ens_resolver_task.cc",
     "ens_resolver_task.h",
     "eth_abi_decoder.cc",
@@ -178,6 +180,8 @@ static_library("browser") {
     "nonce_tracker.h",
     "password_encryptor.cc",
     "password_encryptor.h",
+    "polkadot/polkadot_api_impl.cc",
+    "polkadot/polkadot_api_impl.h",
     "polkadot/polkadot_block_header.cc",
     "polkadot/polkadot_block_header.h",
     "polkadot/polkadot_block_tracker.cc",
@@ -186,10 +190,14 @@ static_library("browser") {
     "polkadot/polkadot_chain_metadata.h",
     "polkadot/polkadot_chain_metadata_prefs.cc",
     "polkadot/polkadot_chain_metadata_prefs.h",
+    "polkadot/polkadot_dapp_utils.cc",
+    "polkadot/polkadot_dapp_utils.h",
     "polkadot/polkadot_extrinsic.cc",
     "polkadot/polkadot_extrinsic.h",
     "polkadot/polkadot_metadata_provider.cc",
     "polkadot/polkadot_metadata_provider.h",
+    "polkadot/polkadot_provider_impl.cc",
+    "polkadot/polkadot_provider_impl.h",
     "polkadot/polkadot_signed_transfer_task.cc",
     "polkadot/polkadot_signed_transfer_task.h",
     "polkadot/polkadot_substrate_rpc.cc",
@@ -278,12 +286,18 @@ static_library("browser") {
     "wallet_data_files_installer.cc",
     "wallet_data_files_installer.h",
     "wallet_data_files_installer_delegate.h",
+    "zcash/v5_zcash_serializer.cc",
+    "zcash/v5_zcash_serializer.h",
+    "zcash/v6_zcash_serializer.cc",
+    "zcash/v6_zcash_serializer.h",
     "zcash/zcash_action_context.cc",
     "zcash/zcash_action_context.h",
     "zcash/zcash_block_tracker.cc",
     "zcash/zcash_block_tracker.h",
-    "zcash/zcash_complete_transaction_task.cc",
-    "zcash/zcash_complete_transaction_task.h",
+    "zcash/zcash_complete_transaction_task_v5.cc",
+    "zcash/zcash_complete_transaction_task_v5.h",
+    "zcash/zcash_complete_transaction_task_v6.cc",
+    "zcash/zcash_complete_transaction_task_v6.h",
     "zcash/zcash_create_transparent_transaction_task.cc",
     "zcash/zcash_create_transparent_transaction_task.h",
     "zcash/zcash_discover_next_unused_zcash_address_task.cc",
@@ -300,6 +314,8 @@ static_library("browser") {
     "zcash/zcash_rpc.h",
     "zcash/zcash_serializer.cc",
     "zcash/zcash_serializer.h",
+    "zcash/zcash_serializer_utils.cc",
+    "zcash/zcash_serializer_utils.h",
     "zcash/zcash_transaction.cc",
     "zcash/zcash_transaction.h",
     "zcash/zcash_transaction_utils.cc",
@@ -331,7 +347,6 @@ static_library("browser") {
     "//brave/components/brave_wallet/browser/cardano:generated_cardano_rpc_blockfrost_api",
     "//brave/components/brave_wallet/browser/internal:cardano_tx_decoder_rs",
     "//brave/components/brave_wallet/browser/internal:hd_key_common",
-    "//brave/components/brave_wallet/browser/internal:polkadot_extrinsic_rs",
     "//brave/components/brave_wallet/browser/polkadot:generated_polkadot_substrate_rpc_responses",
     "//brave/components/brave_wallet/common:common_constants",
     "//brave/components/brave_wallet/common/buildflags",
@@ -345,6 +360,7 @@ static_library("browser") {
     "//brave/components/services/brave_wallet/public/mojom",
     "//brave/components/services/brave_wallet/public/proto:zcash_proto",
     "//brave/net/base:utils",
+    "//build:blink_buildflags",
     "//components/cbor",
     "//components/component_updater",
     "//components/content_settings/core/browser",
@@ -366,9 +382,12 @@ static_library("browser") {
     "//url",
   ]
 
+  deps += [ ":permission_utils" ]
+
   public_deps = [
     ":utils",
     "//brave/components/api_request_helper",
+    "//brave/components/brave_wallet/browser/internal:polkadot_extrinsic_bindings",
     "//brave/components/brave_wallet/common",
     "//brave/components/brave_wallet/common:mojom",
   ]
@@ -378,12 +397,16 @@ static_library("browser") {
     "zcash/zcash_auto_sync_manager.h",
     "zcash/zcash_blocks_batch_scan_task.cc",
     "zcash/zcash_blocks_batch_scan_task.h",
-    "zcash/zcash_create_orchard_to_orchard_transaction_task.cc",
-    "zcash/zcash_create_orchard_to_orchard_transaction_task.h",
+    "zcash/zcash_create_ironwood_to_ironwood_transaction_task.cc",
+    "zcash/zcash_create_ironwood_to_ironwood_transaction_task.h",
+    "zcash/zcash_create_ironwood_to_transparent_transaction_task.cc",
+    "zcash/zcash_create_ironwood_to_transparent_transaction_task.h",
+    "zcash/zcash_create_orchard_to_ironwood_transaction_task.cc",
+    "zcash/zcash_create_orchard_to_ironwood_transaction_task.h",
     "zcash/zcash_create_orchard_to_transparent_transaction_task.cc",
     "zcash/zcash_create_orchard_to_transparent_transaction_task.h",
-    "zcash/zcash_create_transparent_to_orchard_transaction_task.cc",
-    "zcash/zcash_create_transparent_to_orchard_transaction_task.h",
+    "zcash/zcash_create_transparent_to_ironwood_transaction_task.cc",
+    "zcash/zcash_create_transparent_to_ironwood_transaction_task.h",
     "zcash/zcash_get_zcash_chain_tip_status_task.cc",
     "zcash/zcash_get_zcash_chain_tip_status_task.h",
     "zcash/zcash_scan_blocks_task.cc",
@@ -399,28 +422,43 @@ static_library("browser") {
     "//brave/components/brave_wallet/browser/internal/orchard_storage",
     "//sql",
   ]
+
+  if (enable_zcash_wasm_core) {
+    sources += [
+      "zcash/zcash_core_client.cc",
+      "zcash/zcash_core_client.h",
+      "zcash/zcash_core_launcher.h",
+    ]
+  }
+
+  if (enable_snap) {
+    sources += [
+      "snap_service.cc",
+      "snap_service.h",
+    ]
+
+    deps +=
+        [ "//brave/components/brave_wallet/browser/snap/execution_environment" ]
+  }
 }
 
 # TODO(https://github.com/brave/brave-browser/issues/47669) this should be
 # in content/browser subfolder of a layered brave_wallet component.
-if (use_blink) {
-  static_library("permission_utils") {
-    sources = [
-      "permission_utils.cc",
-      "permission_utils.h",
-    ]
+static_library("permission_utils") {
+  sources = [
+    "permission_utils.cc",
+    "permission_utils.h",
+  ]
 
-    deps = [
-      ":utils",
-      "//base",
-      "//brave/components/brave_wallet/common:mojom",
-      "//brave/components/brave_wallet/common/buildflags",
-      "//components/permissions:permissions_common",
-      "//third_party/blink/public/common",
-      "//third_party/re2",
-      "//url",
-    ]
-  }
+  deps = [
+    ":utils",
+    "//base",
+    "//brave/components/brave_wallet/common:mojom",
+    "//brave/components/brave_wallet/common/buildflags",
+    "//components/content_settings/core/common",
+    "//third_party/re2",
+    "//url",
+  ]
 }
 
 source_set("constants") {
@@ -437,7 +475,7 @@ source_set("constants") {
   ]
 
   public_deps = [
-    "//brave/brave_domains:urls",
+    "//brave/components/brave_domains:urls",
     "//brave/components/brave_wallet/common",
   ]
 }
@@ -620,7 +658,7 @@ source_set("wallet_handler") {
 }
 
 generated_types("generated_blockchain_list_schemas") {
-  sources = [ "blockchain_list_schemas.idl" ]
+  sources = [ "blockchain_list_schemas.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -630,7 +668,7 @@ generated_types("generated_blockchain_list_schemas") {
 }
 
 generated_types("generated_json_rpc_responses") {
-  sources = [ "json_rpc_responses.idl" ]
+  sources = [ "json_rpc_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -640,7 +678,7 @@ generated_types("generated_json_rpc_responses") {
 }
 
 generated_types("generated_simulation_responses") {
-  sources = [ "simulation_responses.idl" ]
+  sources = [ "simulation_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -650,7 +688,7 @@ generated_types("generated_simulation_responses") {
 }
 
 generated_types("generated_swap_responses") {
-  sources = [ "swap_responses.idl" ]
+  sources = [ "swap_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -660,7 +698,7 @@ generated_types("generated_swap_responses") {
 }
 
 generated_types("meld_integration_responses") {
-  sources = [ "meld_integration_responses.idl" ]
+  sources = [ "meld_integration_responses.webidl" ]
   root_namespace = "brave_wallet::%(namespace)s"
   deps = [ "//base" ]
   visibility = [
@@ -714,6 +752,7 @@ source_set("unit_tests") {
     "cardano/cardano_block_tracker_unittest.cc",
     "cardano/cardano_cip30_serializer_unittest.cc",
     "cardano/cardano_create_transaction_task_unittest.cc",
+    "cardano/cardano_dapp_utils_unittest.cc",
     "cardano/cardano_get_utxos_task_unittest.cc",
     "cardano/cardano_hd_keyring_unittest.cc",
     "cardano/cardano_knapsack_solver_unittest.cc",
@@ -729,11 +768,13 @@ source_set("unit_tests") {
     "cardano/cardano_wallet_service_unittest.cc",
     "eip1559_transaction_unittest.cc",
     "eip2930_transaction_unittest.cc",
+    "ens_address_utils_unittest.cc",
     "eth_abi_decoder_unittest.cc",
     "eth_data_builder_unittest.cc",
     "eth_data_parser_unittest.cc",
     "eth_gas_utils_unittest.cc",
     "eth_nonce_tracker_unittest.cc",
+    "eth_pending_tx_tracker_unittest.cc",
     "eth_requests_unittest.cc",
     "eth_response_parser_unittest.cc",
     "eth_transaction_unittest.cc",
@@ -815,12 +856,15 @@ source_set("unit_tests") {
     "tx_storage_unittest.cc",
     "unstoppable_domains_dns_resolve_unittest.cc",
     "unstoppable_domains_multichain_calls_unittest.cc",
+    "zcash/v5_zcash_serializer_unittest.cc",
+    "zcash/v6_zcash_serializer_unittest.cc",
     "zcash/zcash_grpc_utils_unittest.cc",
     "zcash/zcash_keyring_unittest.cc",
     "zcash/zcash_resolve_transaction_status_task_unittest.cc",
-    "zcash/zcash_serializer_unittest.cc",
+    "zcash/zcash_serializer_utils_unittest.cc",
     "zcash/zcash_transaction_unittest.cc",
     "zcash/zcash_transaction_utils_unittest.cc",
+    "zcash/zcash_tx_manager_unittest.cc",
     "zcash/zcash_tx_meta_unittest.cc",
     "zcash/zcash_wallet_service_unittest.cc",
   ]
@@ -828,19 +872,26 @@ source_set("unit_tests") {
   if (!is_ios) {
     # TODO(https://github.com/brave/brave-browser/issues/50734) Investigate why these tests fail on ios
     sources += [
+      "asset_discovery_manager_unittest.cc",
+      "asset_discovery_task_unittest.cc",
       "asset_ratio_response_parser_unittest.cc",
       "asset_ratio_service_unittest.cc",
       "bitcoin/bitcoin_hardware_keyring_unittest.cc",
       "blockchain_registry_unittest.cc",
+      "brave_wallet_service_unittest.cc",
       "brave_wallet_utils_unittest.cc",
       "cardano/cardano_api_impl_unittest.cc",
       "cardano/cardano_provider_impl_unittest.cc",
       "cardano/cardano_rpc_unittest.cc",
+      "eth_allowance_manager_unittest.cc",
       "eth_block_tracker_unittest.cc",
       "eth_tx_manager_unittest.cc",
       "ethereum_keyring_unittest.cc",
       "internal/hd_key_unittest.cc",
       "keyring_service_unittest.cc",
+      "polkadot/polkadot_api_impl_unittest.cc",
+      "polkadot/polkadot_dapp_utils_unittest.cc",
+      "polkadot/polkadot_provider_impl_unittest.cc",
       "wallet_data_files_installer_unittest.cc",
       "zcash/zcash_create_transparent_transaction_task_unittest.cc",
     ]
@@ -862,7 +913,7 @@ source_set("unit_tests") {
     "//brave/components/brave_wallet/browser/cardano:generated_cardano_rpc_blockfrost_api",
     "//brave/components/brave_wallet/browser/internal:cardano_tx_decoder_rs",
     "//brave/components/brave_wallet/browser/internal:hd_key",
-    "//brave/components/brave_wallet/browser/internal:polkadot_extrinsic_rs",
+    "//brave/components/brave_wallet/browser/internal:polkadot_extrinsic_bindings",
     "//brave/components/brave_wallet/browser/polkadot:generated_polkadot_substrate_rpc_responses",
     "//brave/components/brave_wallet/common",
     "//brave/components/brave_wallet/common:common_constants",
@@ -878,11 +929,13 @@ source_set("unit_tests") {
     "//brave/components/services/brave_wallet/public/cpp/utils",
     "//brave/components/services/brave_wallet/public/mojom",
     "//components/component_updater:test_support",
+    "//components/content_settings/core/browser",
     "//components/prefs",
     "//components/prefs:test_support",
     "//components/sync_preferences:test_support",
     "//components/update_client",
     "//net:test_support",
+    "//net/traffic_annotation:test_support",
     "//services/data_decoder/public/cpp:test_support",
     "//services/network:test_support",
     "//testing/gtest",
@@ -898,9 +951,12 @@ source_set("unit_tests") {
     "internal/orchard_sync_state_unittest.cc",
     "zcash/zcash_auto_sync_manager_unittest.cc",
     "zcash/zcash_blocks_batch_scan_task_unittest.cc",
-    "zcash/zcash_create_orchard_to_orchard_transaction_task_unittest.cc",
+    "zcash/zcash_complete_transaction_task_v6_unittest.cc",
+    "zcash/zcash_create_ironwood_to_ironwood_transaction_task_unittest.cc",
+    "zcash/zcash_create_ironwood_to_transparent_transaction_task_unittest.cc",
+    "zcash/zcash_create_orchard_to_ironwood_transaction_task_unittest.cc",
     "zcash/zcash_create_orchard_to_transparent_transaction_task_unittest.cc",
-    "zcash/zcash_create_transparent_to_orchard_transaction_task_unittest.cc",
+    "zcash/zcash_create_transparent_to_ironwood_transaction_task_unittest.cc",
     "zcash/zcash_get_chaintip_status_task_unittest.cc",
     "zcash/zcash_scan_blocks_task_unittest.cc",
     "zcash/zcash_shield_sync_service_unittest.cc",
@@ -910,14 +966,26 @@ source_set("unit_tests") {
     "//brave/components/brave_wallet/browser/internal:orchard_bundle",
     "//brave/components/brave_wallet/browser/internal:test_support",
     "//brave/components/brave_wallet/browser/internal/orchard_storage",
+    "//sql",
   ]
+
+  if (enable_zcash_wasm_core) {
+    sources += [ "zcash/zcash_core_client_unittest.cc" ]
+  }
 
   if (use_blink) {
     sources += [ "permission_utils_unittest.cc" ]
     deps += [
       ":permission_utils",
       "//components/permissions",
-      "//third_party/blink/public/common",
+    ]
+  }
+
+  if (enable_snap) {
+    sources += [ "snap/execution_environment/wallet_page_snap_host_bridge_controller_unittest.cc" ]
+    deps += [
+      "//brave/components/brave_wallet/browser/snap/execution_environment",
+      "//brave/components/brave_wallet/browser/snap/execution_environment:test_support",
     ]
   }
 

@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/tabs/tab_group_views.h b/chrome/browser/ui/views/tabs/tab_group_views.h
+index a735877507a90c2400dd4c6edb226d91b6ecc93b..315e301f4e8fe4fed9944498163a5588891e83fb 100644
+--- a/chrome/browser/ui/views/tabs/tab_group_views.h
++++ b/chrome/browser/ui/views/tabs/tab_group_views.h
+@@ -65,6 +65,8 @@ class TabGroupViews {
+   std::tuple<const views::View*, const views::View*>
+   GetLeadingTrailingGroupViews() const;
+ 
++  const BrowserWindowInterface* GetBrowserWindowInterface() const;
++
+  private:
+   const raw_ref<TabSlotController> tab_slot_controller_;
+   const tab_groups::TabGroupId group_;

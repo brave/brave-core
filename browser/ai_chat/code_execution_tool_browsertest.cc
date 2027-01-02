@@ -12,17 +12,15 @@
 #include <vector>
 
 #include "base/json/json_writer.h"
-#include "base/run_loop.h"
 #include "base/strings/strcat.h"
-#include "base/test/bind.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/values.h"
 #include "brave/components/ai_chat/core/browser/tools/code_plugin.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "content/public/test/browser_test.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
@@ -30,6 +28,7 @@
 #include "testing/gtest/include/gtest/gtest.h"
 
 using testing::HasSubstr;
+using testing::Not;
 
 namespace ai_chat {
 
@@ -83,7 +82,7 @@ class AIChatCodeExecutionToolBrowserTest : public InProcessBrowserTest {
         &AIChatCodeExecutionToolBrowserTest::HandleTestRequest,
         base::Unretained(this)));
     ASSERT_TRUE(http_server_.Start());
-    tool_ = std::make_unique<CodeExecutionTool>(browser()->profile());
+    tool_ = std::make_unique<CodeExecutionTool>(browser()->GetProfile());
     tool_->SetExecutionTimeLimitForTesting(base::Seconds(30));
   }
 
@@ -100,23 +99,18 @@ class AIChatCodeExecutionToolBrowserTest : public InProcessBrowserTest {
       const std::string& input_json,
       std::string* output,
       std::vector<mojom::ToolArtifactPtr>* artifacts = nullptr) {
-    base::RunLoop run_loop;
-    tool_->UseTool(
-        input_json,
-        base::BindLambdaForTesting(
-            [&run_loop, output, artifacts](
-                std::vector<mojom::ContentBlockPtr> result,
-                std::vector<mojom::ToolArtifactPtr> result_artifacts) {
-              ASSERT_FALSE(result.empty());
-              ASSERT_TRUE(result[0]->is_text_content_block());
-              *output = result[0]->get_text_content_block()->text;
+    base::test::TestFuture<std::vector<mojom::ContentBlockPtr>,
+                           std::vector<mojom::ToolArtifactPtr>>
+        future;
+    tool_->UseTool(input_json, future.GetCallback());
+    auto [result, result_artifacts] = future.Take();
+    ASSERT_FALSE(result.empty());
+    ASSERT_TRUE(result[0]->is_text_content_block());
+    *output = result[0]->get_text_content_block()->text;
 
-              if (artifacts) {
-                *artifacts = std::move(result_artifacts);
-              }
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    if (artifacts) {
+      *artifacts = std::move(result_artifacts);
+    }
   }
 
   void ExecuteCode(const std::string& script,
@@ -136,14 +130,13 @@ class AIChatCodeExecutionToolBrowserTest : public InProcessBrowserTest {
   base::test::ScopedFeatureList scoped_feature_list_;
   std::unique_ptr<net::test_server::HttpResponse> HandleTestRequest(
       const net::test_server::HttpRequest& request) {
-    if (request.relative_url == "/test") {
-      ADD_FAILURE() << "Request should have been blocked";
-      auto response = std::make_unique<net::test_server::BasicHttpResponse>();
-      response->set_code(net::HTTP_OK);
-      response->set_content("test response");
-      return response;
-    }
-    return nullptr;
+    // The sandbox must block every request, so none should reach this server.
+    ADD_FAILURE() << "Request should have been blocked: "
+                  << request.relative_url << " body: " << request.content;
+    auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+    response->set_code(net::HTTP_OK);
+    response->set_content("test response");
+    return response;
   }
 
   net::EmbeddedTestServer http_server_;
@@ -200,6 +193,30 @@ IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest,
   EXPECT_THAT(output, HasSubstr("Failed to fetch"));
 }
 
+// WebRTC is blocked by two independent layers: the sandbox setup scripts
+// remove the RTC* globals (see WebRTCInterfaceRemoved), and Blink refuses to
+// construct an RTCPeerConnection inside the code sandbox's frame tree. Clear
+// the plugins so the browser-side guard is exercised on its own, rather than
+// being masked by the JS interface removal.
+IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest, WebRTCBlocked) {
+  tool_->ClearCodePluginsForTesting();
+
+  std::string script = R"(
+    try {
+      new RTCPeerConnection();
+      console.log('RTCPeerConnection was not blocked');
+    } catch (e) {
+      console.log(e.name + ': ' + e.message);
+    }
+  )";
+
+  std::string output;
+  ExecuteCode(script, &output);
+  // Blink prefixes the DOMException message with the construction context.
+  EXPECT_THAT(output, HasSubstr("NotAllowedError: "));
+  EXPECT_THAT(output, HasSubstr("RTCPeerConnection is not allowed"));
+}
+
 IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest, ExecutionTimeout) {
   tool_->SetExecutionTimeLimitForTesting(base::Seconds(2));
 
@@ -211,6 +228,83 @@ IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest, ExecutionTimeout) {
   std::string output;
   ExecuteCode(script, &output);
   EXPECT_EQ(output, "Error: Time limit exceeded");
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest,
+                       WebRTCInterfaceRemoved) {
+  std::string script = "console.log(typeof RTCPeerConnection)";
+  std::string output;
+  ExecuteCode(script, &output);
+  EXPECT_EQ(output, "undefined");
+}
+
+// A script which breaks out of the wrapping closure should not regain access to
+// interfaces which were removed by the setup scripts.
+IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest,
+                       WebRTCInterfaceRemovedOutsideClosure) {
+  // Terminates the try block and the wrapping async closure, runs code in the
+  // top-level scope, then re-opens an equivalent closure so that the trailing
+  // wrapper code remains syntactically valid.
+  std::string script = R"(
+    } catch (e) {} return codeExecArtifacts; })();
+    console.log('escaped: ' + typeof RTCPeerConnection);
+    (async function() { let codeExecArtifacts = []; try {
+  )";
+
+  std::string output;
+  ExecuteCode(script, &output);
+  EXPECT_EQ(output, "escaped: undefined");
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest,
+                       SetAndReadInnerHTML) {
+  std::string script = R"(
+    document.body.innerHTML = '<p id="greeting">hello dom</p>';
+    console.log(document.body.innerHTML);
+    console.log(document.getElementById('greeting') === null);
+  )";
+
+  std::string output;
+  ExecuteCode(script, &output);
+  // The sandbox enforces Trusted Types, so raw string assignment to
+  // innerHTML is blocked: the attempted HTML is not present in the output.
+  EXPECT_THAT(output, HasSubstr("TrustedHTML"));
+  EXPECT_THAT(output, Not(HasSubstr("hello dom")));
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest, CreateElement) {
+  std::string script = R"(
+    const el = document.createElement('p');
+    el.id = 'greeting';
+    el.textContent = 'hello dom';
+    document.body.appendChild(el);
+    console.log(document.body.innerHTML);
+    console.log(document.getElementById('greeting') === null);
+  )";
+
+  std::string output;
+  ExecuteCode(script, &output);
+  // The sandbox removes DOM construction APIs, so createElement is unavailable.
+  EXPECT_THAT(output, HasSubstr("document.createElement is not a function"));
+  EXPECT_THAT(output, Not(HasSubstr("hello dom")));
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest,
+                       CreateElementViaPrototype) {
+  std::string script = R"(
+    const createElement = window.Document.prototype.createElement.bind(document);
+    const el = createElement('p');
+    el.id = 'greeting';
+    el.textContent = 'hello dom';
+    document.body.appendChild(el);
+    console.log(document.body.innerHTML);
+    console.log(document.getElementById('greeting') === null);
+  )";
+
+  std::string output;
+  ExecuteCode(script, &output);
+  EXPECT_THAT(output, HasSubstr("Cannot read properties of undefined"));
+  EXPECT_THAT(output, Not(HasSubstr("hello dom")));
 }
 
 IN_PROC_BROWSER_TEST_F(AIChatCodeExecutionToolBrowserTest, SyntaxError) {

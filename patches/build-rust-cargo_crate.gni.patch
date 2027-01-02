@@ -1,20 +1,12 @@
 diff --git a/build/rust/cargo_crate.gni b/build/rust/cargo_crate.gni
-index 4b07ea1312ebc49b6cd8b148e385f14aaacbd5f8..52df663100fa0dae976d5015a9bd671442586109 100644
+index 4244d2673ace0e2ed8eae42a00f2b9dbc99484da..ba19acd4ee60dc7e1f0b997c47e548f6f89aebee 100644
 --- a/build/rust/cargo_crate.gni
 +++ b/build/rust/cargo_crate.gni
-@@ -188,6 +188,7 @@ template("cargo_crate") {
-     manifest_dir = rebase_path(build_gn_dir + "/crate", root_build_dir)
-   }
-   _rustenv += [ "CARGO_MANIFEST_DIR=${manifest_dir}" ]
-+  _rustenv -= [ "CARGO_MANIFEST_DIR=${manifest_dir}" ]
- 
-   # cargo_crate() should set library_configs, executable_configs,
-   # proc_macro_configs. Not configs.
-@@ -280,6 +281,7 @@ template("cargo_crate") {
+@@ -283,6 +283,7 @@ template("cargo_crate") {
        testonly = _testonly
        if (defined(invoker.visibility)) {
          visibility = invoker.visibility
-+      visibility += [ "//brave/third_party/*", "//brave/components/*",  ]
++        visibility += [ "//brave/components/*", "//brave/third_party/*" ]
        }
-       crate_name = _crate_name
- 
+       if (_target_type == "rust_executable") {
+         # `rust_executable` uses `crate_name` because executables cannot be

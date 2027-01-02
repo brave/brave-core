@@ -1,0 +1,29 @@
+diff --git a/chrome/browser/web_applications/os_integration/mac/app_shim_launch.mm b/chrome/browser/web_applications/os_integration/mac/app_shim_launch.mm
+index 9dad5c9befafd5f1a6b4b137687cde4f0fd1d0c2..d771c833df2524c65ecbf662cc21f35ae5bb04f2 100644
+--- a/chrome/browser/web_applications/os_integration/mac/app_shim_launch.mm
++++ b/chrome/browser/web_applications/os_integration/mac/app_shim_launch.mm
+@@ -159,6 +159,11 @@ void LaunchTheFirstShimThatWorksOnFileThread(
+   variations::VariationsCommandLine::GetForCurrentProcess().ApplyToCommandLine(
+       command_line);
+ 
++  if (BraveLaunchTheFirstShimThatWorksOnFileThread(
++          shim_path, command_line, &shim_paths, launched_after_rebuild,
++          launch_mode, bundle_id, &launched_callback, &terminated_callback)) {
++    return;
++  }
+   base::mac::LaunchApplication(
+       shim_path, command_line, /*url_specs=*/{},
+       {.activate = launch_mode != ShimLaunchMode::kBackground,
+@@ -280,6 +285,12 @@ void LaunchShimForTesting(const base::FilePath& shim_path,  // IN-TEST
+                           ShimLaunchedCallback launched_callback,
+                           ShimTerminatedCallback terminated_callback,
+                           const base::FilePath& chromium_path) {
++  BraveLaunchShimForTesting(shim_path,
++                            urls,
++                            std::move(launched_callback),
++                            std::move(terminated_callback),
++                            chromium_path);
++  return;
+   base::CommandLine command_line = BuildCommandLineForShimLaunch();
+   command_line.AppendSwitch(app_mode::kLaunchedForTest);
+   command_line.AppendSwitch(app_mode::kIsNormalLaunch);

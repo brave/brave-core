@@ -10,11 +10,6 @@
 #include <vector>
 
 #include "base/containers/fixed_flat_set.h"
-#include "base/containers/flat_set.h"
-#include "base/strings/strcat.h"
-#include "brave/components/brave_news/browser/feed_fetcher.h"
-#include "brave/components/brave_news/browser/publishers_controller.h"
-#include "brave/components/brave_news/browser/signal_calculator.h"
 #include "brave/components/brave_news/common/brave_news.mojom.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -38,27 +33,6 @@ TEST(BraveNewsFeedSampling, CanPickRandomItem) {
   }
 }
 
-TEST(BraveNewsFeedSampling, CanSampleContentGroupEmpty) {
-  std::vector<ContentGroup> groups;
-  const auto [id, is_channel] = SampleContentGroup(groups);
-  EXPECT_TRUE(id.is_null());
-  EXPECT_FALSE(is_channel);
-}
-
-TEST(BraveNewsFeedSampling, CanSampleContentGroup) {
-  constexpr int iterations = 100;
-  const auto groups = base::flat_set<ContentGroup>({{NameId(1), true},
-                                                    {NameId(2), true},
-                                                    {NameId(3), false},
-                                                    {NameId(4), false},
-                                                    {NameId(5), false}});
-
-  for (auto i = 0; i < iterations; ++i) {
-    const auto sample = SampleContentGroup(groups);
-    EXPECT_TRUE(groups.contains(sample));
-  }
-}
-
 TEST(BraveNewsFeedSampling, GetNormalIsClampedBetweenZeroAndOne) {
   constexpr int iterations = 1000;
   for (auto i = 0; i < iterations; ++i) {
@@ -74,13 +48,13 @@ TEST(BraveNewsFeedSampling, PickFirstIndexPicksFirstUnlessArticlesAreEmpty) {
 
   infos.push_back({mojom::FeedItemMetadata::New(), ArticleMetadata()});
 
-  EXPECT_EQ(0u, PickFirstIndex(infos).value());
+  EXPECT_EQ(0u, PickFirstIndex(infos));
 
   infos.push_back({mojom::FeedItemMetadata::New(), ArticleMetadata()});
   infos.push_back({mojom::FeedItemMetadata::New(), ArticleMetadata()});
   infos.push_back({mojom::FeedItemMetadata::New(), ArticleMetadata()});
 
-  EXPECT_EQ(0u, PickFirstIndex(infos).value());
+  EXPECT_EQ(0u, PickFirstIndex(infos));
 }
 
 TEST(BraveNewsFeedSampling, PickRouletteDoesntBreakOnEmptyList) {

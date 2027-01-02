@@ -3,41 +3,48 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include <algorithm>
 #include <memory>
-#include <vector>
+#include <string>
 
-#include "base/check_deref.h"
-#include "base/functional/callback_helpers.h"
+#include "base/json/json_writer.h"
 #include "base/path_service.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
+#include "base/test/test_future.h"
 #include "base/time/time.h"
+#include "base/values.h"
 #include "brave/browser/brave_account/brave_account_service_factory.h"
 #include "brave/browser/email_aliases/email_aliases_service_factory.h"
 #include "brave/browser/ui/email_aliases/email_aliases_controller.h"
 #include "brave/browser/ui/webui/brave_settings_ui.h"
+#include "brave/components/brave_account/brave_account_encryption.h"
+#include "brave/components/brave_account/brave_account_service.h"
+#include "brave/components/brave_account/endpoints/auth_validate.h"
+#include "brave/components/brave_account/endpoints/login_finalize.h"
+#include "brave/components/brave_account/endpoints/login_init.h"
+#include "brave/components/brave_account/endpoints/service_token.h"
 #include "brave/components/brave_account/features.h"
-#include "brave/components/brave_account/mock_brave_account_authentication.h"
+#include "brave/components/brave_account/mojom/brave_account.mojom.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/email_aliases/email_aliases_api.h"
 #include "brave/components/email_aliases/email_aliases_service.h"
 #include "brave/components/email_aliases/features.h"
 #include "brave/components/email_aliases/pref_names.h"
-#include "brave/components/email_aliases/test_utils.h"
+#include "brave/components/endpoint_client/test_support.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_browsertest_util.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/views/bubble/webui_bubble_manager.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/grit/brave_components_strings.h"
+#include "components/keyed_service/core/keyed_service.h"
+#include "components/os_crypt/async/browser/test_utils.h"
 #include "components/prefs/pref_service.h"
 #include "components/user_prefs/user_prefs.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_view_host.h"
 #include "content/public/browser/render_widget_host.h"
@@ -47,14 +54,53 @@
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "mojo/public/cpp/bindings/remote.h"
+#include "net/http/http_status_code.h"
 #include "services/network/public/cpp/network_switches.h"
+#include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
+#include "services/network/test/test_url_loader_factory.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 namespace email_aliases {
 
 namespace {
 constexpr char kSuccessEmail[] = "success@domain.com";
+
+void MockLoginResponses(
+    network::TestURLLoaderFactory& test_url_loader_factory) {
+  using brave_account::endpoints::AuthValidate;
+  using brave_account::endpoints::LoginFinalize;
+  using brave_account::endpoints::LoginInit;
+  using brave_account::endpoints::ServiceToken;
+
+  endpoint_client::MockResponseFor<LoginInit>(
+      test_url_loader_factory,
+      {.net_error = net::OK, .status_code = net::HTTP_OK, .body = [] {
+         LoginInit::Response::SuccessBody body;
+         body.login_token = "login_token";
+         body.serialized_ke2 = "serialized_ke2";
+         return body;
+       }()});
+
+  endpoint_client::MockResponseFor<LoginFinalize>(
+      test_url_loader_factory,
+      {.net_error = net::OK, .status_code = net::HTTP_OK, .body = [] {
+         LoginFinalize::Response::SuccessBody body;
+         body.auth_token = "authentication_token";
+         body.email = kSuccessEmail;
+         return body;
+       }()});
+
+  endpoint_client::MockResponseFor<ServiceToken>(
+      test_url_loader_factory,
+      {.net_error = net::OK, .status_code = net::HTTP_OK, .body = [] {
+         ServiceToken::Response::SuccessBody body;
+         body.auth_token = "cached_service_token";
+         return body;
+       }()});
+}
 
 std::unique_ptr<net::test_server::HttpResponse> ManageHandler(
     const net::test_server::HttpRequest& request) {
@@ -105,25 +151,28 @@ class EmailAliasesBrowserTestBase : public InProcessBrowserTest {
  public:
   EmailAliasesBrowserTestBase() {
     BraveSettingsUI::ShouldExposeElementsForTesting() = true;
+    os_crypt_async_ = os_crypt_async::GetTestOSCryptAsyncForTesting(true);
   }
 
   ~EmailAliasesBrowserTestBase() override {
     BraveSettingsUI::ShouldExposeElementsForTesting() = false;
+    EmailAliasesController::DisableAutoCloseBubbleForTesting(false);
   }
 
   void SetUpBrowserContextKeyedServices(
       content::BrowserContext* context) override {
-    if (features::IsEmailAliasesEnabled()) {
-      EmailAliasesServiceFactory::GetInstance()->SetTestingFactory(
-          context,
-          base::BindLambdaForTesting([&](content::BrowserContext* context)
-                                         -> std::unique_ptr<KeyedService> {
-            return std::make_unique<EmailAliasesService>(
-                brave_account_auth_.BindAndGetRemote(),
-                context->GetDefaultStoragePartition()
-                    ->GetURLLoaderFactoryForBrowserProcess(),
-                CHECK_DEREF(user_prefs::UserPrefs::Get(context)));
-          }));
+    if (base::FeatureList::IsEnabled(
+            brave_account::features::BraveAccountFeatureForTesting())) {
+      brave_account::BraveAccountServiceFactory::GetInstance()
+          ->SetTestingFactory(
+              context,
+              base::BindLambdaForTesting([this](content::BrowserContext* ctx)
+                                             -> std::unique_ptr<KeyedService> {
+                return std::make_unique<brave_account::BraveAccountService>(
+                    Profile::FromBrowserContext(ctx)->GetPrefs(),
+                    test_url_loader_factory_.GetSafeWeakWrapper(),
+                    os_crypt_async_.get());
+              }));
     }
   }
 
@@ -138,18 +187,43 @@ class EmailAliasesBrowserTestBase : public InProcessBrowserTest {
     if (features::IsEmailAliasesEnabled()) {
       // Skip the promo as it is tested in
       // BraveBrowserCommandControllerWithEmailAliasesTest.
-      user_prefs::UserPrefs::Get(browser()->profile())
+      user_prefs::UserPrefs::Get(browser()->GetProfile())
           ->SetBoolean(prefs::kPromoShown, true);
-    }
 
-    ON_CALL(GetBraveAccountAuth(),
-            GetServiceToken(brave_account::mojom::Service::kEmailAliases,
-                            testing::_))
-        .WillByDefault([](auto service, auto callback) {
-          auto token = brave_account::mojom::GetServiceTokenResult::New();
-          token->serviceToken = "email-aliases-token";
-          std::move(callback).Run(base::ok(std::move(token)));
-        });
+      brave_account::BraveAccountServiceFactory::GetFor(browser()->GetProfile())
+          ->BindInterface(authentication_.BindNewPipeAndPassReceiver());
+    }
+  }
+
+  void SetBraveAccountLoggedIn() {
+    MockLoginResponses(test_url_loader_factory_);
+
+    base::test::TestFuture<
+        base::expected<brave_account::mojom::LoginStep1ResultPtr,
+                       brave_account::mojom::LoginErrorPtr>>
+        login_step1_future;
+    authentication_->LoginStep1(kSuccessEmail, "serialized_ke1",
+                                login_step1_future.GetCallback());
+    const auto login_step1_result = login_step1_future.Take();
+    ASSERT_TRUE(login_step1_result.has_value());
+
+    base::test::TestFuture<
+        base::expected<brave_account::mojom::LoginStep2ResultPtr,
+                       brave_account::mojom::LoginErrorPtr>>
+        login_step2_future;
+    authentication_->LoginStep2(login_step1_result.value()->encryptedLoginToken,
+                                "client_mac", login_step2_future.GetCallback());
+    ASSERT_TRUE(login_step2_future.Get().has_value());
+
+    ASSERT_TRUE(base::test::RunUntil(
+        [this]() { return email_aliases_service()->IsAuthenticated(); }));
+  }
+
+  void SetBraveAccountLoggedOut() {
+    authentication_->LogOut();
+
+    ASSERT_TRUE(base::test::RunUntil(
+        [this]() { return !email_aliases_service()->IsAuthenticated(); }));
   }
 
   void SetUp() override {
@@ -181,7 +255,7 @@ class EmailAliasesBrowserTestBase : public InProcessBrowserTest {
 
   content::WebContents* Navigate(const GURL& url) {
     ui_test_utils::NavigateToURLWithDisposition(
-        browser(), url, WindowOpenDisposition::CURRENT_TAB,
+        browser(), url, ui::mojom::WindowOpenDisposition::kCurrentTab,
         ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
     return ActiveWebContents();
   }
@@ -305,7 +379,7 @@ class EmailAliasesBrowserTestBase : public InProcessBrowserTest {
 
   EmailAliasesService* email_aliases_service() {
     return EmailAliasesServiceFactory::GetServiceForProfile(
-        browser()->profile());
+        browser()->GetProfile());
   }
 
   void RunContextMenuOn(const std::string& element_id) {
@@ -330,16 +404,12 @@ class EmailAliasesBrowserTestBase : public InProcessBrowserTest {
                                  ui::mojom::MenuSourceType::kMouse);
   }
 
-  testing::NiceMock<brave_account::MockBraveAccountAuthentication>&
-  GetBraveAccountAuth() {
-    return brave_account_auth_;
-  }
-
  private:
   content::ContentMockCertVerifier mock_cert_verifier_;
   net::EmbeddedTestServer https_server_{net::EmbeddedTestServer::TYPE_HTTPS};
-  testing::NiceMock<brave_account::MockBraveAccountAuthentication>
-      brave_account_auth_;
+  network::TestURLLoaderFactory test_url_loader_factory_;
+  mojo::Remote<brave_account::mojom::Authentication> authentication_;
+  std::unique_ptr<os_crypt_async::OSCryptAsync> os_crypt_async_;
 };
 
 class EmailAliasesBrowserTest : public EmailAliasesBrowserTestBase {
@@ -405,17 +475,12 @@ IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuNotAuthorized) {
 }
 
 IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorized) {
-  auto* service = email_aliases_service();
-  {
-    auto initilized = test::AuthStateObserver::Setup(service, true);
-  }
-  service->GetAuth()->SetAuthEmailForTesting(kSuccessEmail);
+  SetBraveAccountLoggedIn();
   Navigate(GURL("https://a.test/email_aliases/inputs.html"));
   InjectHelpers(ActiveWebContents());
 
   EmailAliasesController::DisableAutoCloseBubbleForTesting(true);
-  auto* email_aliases_controller =
-      browser()->GetFeatures().email_aliases_controller();
+  auto* email_aliases_controller = EmailAliasesController::From(browser());
 
   EXPECT_EQ("", GetText("#type-email"));
 
@@ -439,7 +504,7 @@ IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorized) {
 }
 
 IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorizedManage) {
-  email_aliases_service()->GetAuth()->SetAuthEmailForTesting(kSuccessEmail);
+  SetBraveAccountLoggedIn();
 
   const GURL settings_page("chrome://settings/email-aliases");
 
@@ -449,8 +514,7 @@ IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorizedManage) {
   waiter.StartWatchingNewWebContents();
 
   EmailAliasesController::DisableAutoCloseBubbleForTesting(true);
-  auto* email_aliases_controller =
-      browser()->GetFeatures().email_aliases_controller();
+  auto* email_aliases_controller = EmailAliasesController::From(browser());
 
   ContextMenuWaiter menu_waiter(IDC_NEW_EMAIL_ALIAS);
   RunContextMenuOn("type-email");
@@ -470,14 +534,13 @@ IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorizedManage) {
 }
 
 IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorizedCancel) {
-  email_aliases_service()->GetAuth()->SetAuthEmailForTesting(kSuccessEmail);
+  SetBraveAccountLoggedIn();
 
   Navigate(GURL("https://a.test/email_aliases/inputs.html"));
   InjectHelpers(ActiveWebContents());
 
   EmailAliasesController::DisableAutoCloseBubbleForTesting(true);
-  auto* email_aliases_controller =
-      browser()->GetFeatures().email_aliases_controller();
+  auto* email_aliases_controller = EmailAliasesController::From(browser());
 
   ContextMenuWaiter menu_waiter(IDC_NEW_EMAIL_ALIAS);
   RunContextMenuOn("type-email");
@@ -498,20 +561,28 @@ IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorizedCancel) {
   EXPECT_TRUE(AwaitText("#type-email", ""));  // text not changed
 }
 IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, LogInLogOut) {
-  // Prepare auth token
-  email_aliases_service()->GetAuth()->SetAuthEmailForTesting(kSuccessEmail);
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kPromoShown, false);
+
+  SetBraveAccountLoggedIn();
+
+  // Login stops promo showing.
+  EXPECT_TRUE(
+      browser()->GetProfile()->GetPrefs()->GetBoolean(prefs::kPromoShown));
 
   // Settings in logged-in state
   Navigate(GURL("chrome://settings/email-aliases"));
   InjectHelpers(ActiveWebContents());
   Wait("#create-new-item-button");
+  Wait("settings-toggle-button[icon='email-shield']");
 
-  // Reset token
-  email_aliases_service()->GetAuth()->SetAuthEmailForTesting("");
+  SetBraveAccountLoggedOut();
   WaitDisappear("#create-new-item-button");  // Settings in sing-in state.
+  // Still showing the toggle.
+  Wait("settings-toggle-button[icon='email-shield']");
+  EXPECT_TRUE(
+      browser()->GetProfile()->GetPrefs()->GetBoolean(prefs::kPromoShown));
 
-  // Logged-in again
-  email_aliases_service()->GetAuth()->SetAuthEmailForTesting(kSuccessEmail);
+  SetBraveAccountLoggedIn();
   Wait("#create-new-item-button");  // Logged-in state.
 }
 

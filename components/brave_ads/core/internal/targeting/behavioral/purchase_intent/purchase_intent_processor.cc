@@ -10,6 +10,7 @@
 #include "base/check.h"
 #include "base/types/optional_ref.h"
 #include "brave/components/brave_ads/core/internal/common/logging_util.h"
+#include "brave/components/brave_ads/core/internal/common/resources/resource_load_state_types.h"
 #include "brave/components/brave_ads/core/internal/common/search_engine/search_engine_results_page_util.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_info.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager.h"
@@ -19,7 +20,6 @@
 #include "brave/components/brave_ads/core/internal/targeting/behavioral/purchase_intent/resource/purchase_intent_funnel_info.h"
 #include "brave/components/brave_ads/core/internal/targeting/behavioral/purchase_intent/resource/purchase_intent_resource.h"
 #include "brave/components/brave_ads/core/internal/targeting/behavioral/purchase_intent/resource/purchase_intent_resource_info.h"
-#include "brave/components/brave_ads/core/public/common/url/url_util.h"
 #include "url/gurl.h"
 
 namespace brave_ads {
@@ -37,7 +37,7 @@ PurchaseIntentProcessor::PurchaseIntentProcessor(
 PurchaseIntentProcessor::~PurchaseIntentProcessor() = default;
 
 void PurchaseIntentProcessor::Process(const GURL& url) {
-  if (!resource_->IsLoaded()) {
+  if (resource_->GetLoadState() != ResourceLoadStateType::kLoaded) {
     return;
   }
 
@@ -118,7 +118,7 @@ std::optional<SegmentList>
 PurchaseIntentProcessor::MaybeGetSegmentsForSearchQuery(
     const KeywordList& search_query_keywords) const {
   base::optional_ref<const PurchaseIntentResourceInfo> purchase_intent =
-      resource_->get();
+      resource_->GetPurchaseIntent();
   if (!purchase_intent) {
     return std::nullopt;
   }
@@ -140,7 +140,7 @@ PurchaseIntentProcessor::MaybeGetSegmentsForSearchQuery(
 int PurchaseIntentProcessor::ComputeFunnelKeyphraseWeightForSearchQuery(
     const KeywordList& search_query_keywords) const {
   base::optional_ref<const PurchaseIntentResourceInfo> purchase_intent =
-      resource_->get();
+      resource_->GetPurchaseIntent();
   if (!purchase_intent) {
     return kDefaultFunnelKeyphraseWeightForSearchQuery;
   }
@@ -176,7 +176,7 @@ PurchaseIntentProcessor::MaybeExtractSignalForUrl(const GURL& url) const {
 std::optional<PurchaseIntentFunnelInfo>
 PurchaseIntentProcessor::MaybeGetFunnelForUrl(const GURL& url) const {
   base::optional_ref<const PurchaseIntentResourceInfo> purchase_intent =
-      resource_->get();
+      resource_->GetPurchaseIntent();
   if (!purchase_intent) {
     return std::nullopt;
   }

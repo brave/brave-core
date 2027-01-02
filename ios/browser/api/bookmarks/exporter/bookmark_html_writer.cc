@@ -26,6 +26,7 @@
 #include "base/logging.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/ref_counted.h"
+#include "base/memory/self_deleting.h"
 #include "base/notreached.h"
 #include "base/strings/escape.h"
 #include "base/strings/string_number_conversions.h"
@@ -429,15 +430,18 @@ class Writer : public base::RefCountedThreadSafe<Writer> {
 };
 
 // A class that allows to export a set of bookmarks encoded as a `base::Value`
-class BookmarkWriter {
+class BookmarkWriter : public base::SelfDeleting {
  public:
   BookmarkWriter(base::DictValue bookmarks,
                  const base::FilePath& path,
-                 BookmarksExportObserver* observer);
+                 BookmarksExportObserver* observer,
+                 base::SelfDeletingPassKey key);
 
   void ExportBookmarks();
 
  private:
+  ~BookmarkWriter() = default;
+
   void ExecuteWriter();
 
   base::DictValue bookmarks_;
@@ -544,8 +548,12 @@ void BookmarkFaviconFetcher::OnFaviconDataAvailable(
 
 BookmarkWriter::BookmarkWriter(base::DictValue bookmarks,
                                const base::FilePath& path,
-                               BookmarksExportObserver* observer)
-    : bookmarks_(std::move(bookmarks)), path_(path), observer_(observer) {
+                               BookmarksExportObserver* observer,
+                               base::SelfDeletingPassKey key)
+    : SelfDeleting(key),
+      bookmarks_(std::move(bookmarks)),
+      path_(path),
+      observer_(observer) {
   favicons_map_.reset(new BookmarkFaviconFetcher::URLFaviconMap());
 }
 
@@ -584,8 +592,8 @@ void WriteBookmarks(base::DictValue encoded_bookmarks,
                     const base::FilePath& path,
                     BookmarksExportObserver* observer) {
   // Deleted in |ios::BookmarkWriter::ExecuteWriter|
-  BookmarkWriter* fetcher =
-      new BookmarkWriter(std::move(encoded_bookmarks), path, observer);
+  BookmarkWriter* fetcher = base::MakeSelfDeleting<BookmarkWriter>(
+      std::move(encoded_bookmarks), path, observer);
   fetcher->ExportBookmarks();
 }
 

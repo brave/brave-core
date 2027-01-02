@@ -3,11 +3,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/extensions/brave_extension_management.h"
+#include "extensions/buildflags/buildflags.h"
 
-#define BRAVE_EXTENSION_MANAGEMENT_FACTORY_BUILD_SERVICE_INSTANCE_FOR \
-  return std::make_unique<BraveExtensionManagement>(                  \
-      Profile::FromBrowserContext(context));
+// Android uses its own BraveExtensionManagement implementation; include the
+// matching header to avoid an ODR violation.
+#if BUILDFLAG(ENABLE_EXTENSIONS)
+#include "brave/browser/extensions/brave_extension_management.h"
+#elif BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#include "brave/browser/extensions/android/brave_extension_management.h"
+#endif
 
 #include <chrome/browser/extensions/extension_management.cc>
-#undef BRAVE_EXTENSION_MANAGEMENT_FACTORY_BUILD_SERVICE_INSTANCE_FOR

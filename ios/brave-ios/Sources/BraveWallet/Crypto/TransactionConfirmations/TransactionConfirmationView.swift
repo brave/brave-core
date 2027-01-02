@@ -25,6 +25,11 @@ struct TransactionConfirmationView: View {
     if confirmationStore.activeParsedTransaction.transaction.txType == .erc20Approve {
       return Strings.Wallet.transactionTypeApprove
     }
+    if confirmationStore.activeParsedTransaction.transaction
+      .isGrantingERC721SetApprovalForAll
+    {
+      return Strings.Wallet.transactionTypeApprove
+    }
     switch confirmationStore.activeParsedTransaction.transaction.txType {
     case .erc20Approve:
       return Strings.Wallet.transactionTypeApprove
@@ -37,6 +42,9 @@ struct TransactionConfirmationView: View {
   }
 
   private var navigationTitle: String {
+    if confirmationStore.isShowingSetApprovalForAllConfirmation {
+      return Strings.Wallet.erc721SetApprovalForAllNavTitle
+    }
     if confirmationStore.isTxSubmitting || confirmationStore.activeTxStatus == .signed
       || confirmationStore.activeTxStatus == .submitted
       || confirmationStore.activeTxStatus == .confirmed
@@ -95,7 +103,13 @@ struct TransactionConfirmationView: View {
 
   var body: some View {
     ZStack {
-      containerView
+      if confirmationStore.isShowingSetApprovalForAllConfirmation {
+        SetApprovalForAllConfirmationView(
+          confirmationStore: confirmationStore
+        )
+      } else {
+        containerView
+      }
     }
     .navigationBarTitle(navigationTitle)
     .navigationBarTitleDisplayMode(.inline)
@@ -114,47 +128,38 @@ struct TransactionConfirmationView: View {
         await confirmationStore.prepare()
       }
     }
-    .background(
-      NavigationLink(
-        isActive: $isShowingGas,
-        destination: {
-          Group {
-            if let gasEstimation = confirmationStore.eip1559GasEstimation {
-              EditPriorityFeeView(
-                transaction: confirmationStore.activeParsedTransaction.transaction,
-                gasEstimation: gasEstimation,
-                confirmationStore: confirmationStore
-              )
-            } else {
-              EditGasFeeView(
-                transaction: confirmationStore.activeParsedTransaction.transaction,
-                confirmationStore: confirmationStore
-              )
-            }
+    .navigationDestination(
+      isPresented: $isShowingGas,
+      destination: {
+        Group {
+          if let gasEstimation = confirmationStore.eip1559GasEstimation {
+            EditPriorityFeeView(
+              transaction: confirmationStore.activeParsedTransaction.transaction,
+              gasEstimation: gasEstimation,
+              confirmationStore: confirmationStore
+            )
+          } else {
+            EditGasFeeView(
+              transaction: confirmationStore.activeParsedTransaction.transaction,
+              confirmationStore: confirmationStore
+            )
           }
-        },
-        label: { EmptyView() }
-      )
+        }
+      }
     )
-    .background(
-      NavigationLink(
-        isActive: $isShowingAdvancedSettings,
-        destination: {
-          EditNonceView(
-            confirmationStore: confirmationStore,
-            transaction: confirmationStore.activeParsedTransaction.transaction
-          )
-        },
-        label: { EmptyView() }
-      )
+    .navigationDestination(
+      isPresented: $isShowingAdvancedSettings,
+      destination: {
+        EditNonceView(
+          confirmationStore: confirmationStore,
+          transaction: confirmationStore.activeParsedTransaction.transaction
+        )
+      }
     )
     .background(
       Color.clear
         .sheet(
-          isPresented: Binding(
-            get: { confirmationStore.activeTxStatusStore != nil },
-            set: { if !$0 { confirmationStore.closeTxStatusStore() } }
-          )
+          isPresented: $confirmationStore.isShowingTxStatus
         ) {
           if let txStatusStore = confirmationStore.activeTxStatusStore {
             TransactionStatusView(

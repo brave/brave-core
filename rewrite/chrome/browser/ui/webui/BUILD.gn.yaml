@@ -5,10 +5,34 @@
 
 substitutions:
   - description: Brave additions to `source_set("configs")`.
-    re_pattern: '(source_set\("configs"\).*?)\n\}'
-    re_flags: [DOTALL]
-    replace: |-
-      \1
-        import("//brave/browser/ui/webui/sources.gni")
-        deps += brave_browser_ui_webui_configs_deps
-      }
+    regex:
+      re_pattern: '(source_set\("configs"\).*?)\n\}'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          import("//brave/browser/ui/webui/sources.gni")
+          deps += brave_browser_ui_webui_configs_deps
+        }
+  - description: |
+      Define `favicon_source` on regular Android too.
+
+      Upstream only builds FaviconSource where it was previously compiled into
+      //chrome/browser/ui:ui, which excludes regular Android. Brave's WebUIs
+      (wallet, AI chat, rewards, etc.) need FaviconSource on Android; the
+      chromium_src override of favicon_source.cc maps the default favicon
+      resources so the source compiles there.
+    regex:
+      re_pattern: 'if \(([^)]+)\) \{\n  source_set\("favicon_source"\)'
+      replace: |-
+        if (\1 || is_android) {
+          source_set("favicon_source")
+
+  - description: |-
+      Brave addition to
+      `source_set("policy_indicator_localized_strings_provider")` deps
+
+    insert_into_list:
+      target: policy_indicator_localized_strings_provider
+      list_name: deps
+      values:
+        - //brave/app:brave_generated_resources_grit

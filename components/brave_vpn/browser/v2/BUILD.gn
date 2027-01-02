@@ -11,6 +11,16 @@ static_library("browser") {
   sources = [
     "brave_vpn_service_impl.cc",
     "brave_vpn_service_impl.h",
+    "credential_store.cc",
+    "credential_store.h",
+    "credential_summary.cc",
+    "credential_summary.h",
+    "metrics_reporter.cc",
+    "metrics_reporter.h",
+    "purchased_state_manager.cc",
+    "purchased_state_manager.h",
+    "skus_service_client.cc",
+    "skus_service_client.h",
   ]
 
   if (is_android) {
@@ -19,15 +29,109 @@ static_library("browser") {
     sources += [ "brave_vpn_service_impl_desktop.cc" ]
   }
 
+  if (enable_brave_vpn_v2_apps) {
+    sources += [
+      "region_conversions.cc",
+      "region_conversions.h",
+    ]
+  }
+
   public_deps = [
     "//brave/components/brave_vpn/browser",
+    "//brave/components/brave_vpn/common/buildflags",
+    "//brave/components/brave_vpn/common/mojom",
+    "//brave/components/brave_vpn/common/mojom:agent",
     "//brave/components/skus/browser",
     "//brave/components/skus/common:mojom",
+    "//brave/components/time_period_storage",
+    "//components/prefs",
+    "//mojo/public/cpp/bindings",
   ]
 
+  if (enable_brave_vpn_v2_apps) {
+    public_deps += [ "agent" ]
+  }
+
   deps = [
+    "api",
     "//base",
     "//brave/components/brave_vpn/common",
-    "//components/prefs",
+    "//brave/components/misc_metrics",
+    "//brave/components/p3a_utils",
+    "//brave/components/resources:strings",
+    "//brave/components/version_info",
+    "//components/version_info",
+    "//net",
+    "//services/network/public/cpp",
+    "//third_party/icu",
+    "//ui/base",
+    "//url",
   ]
+}
+
+source_set("test_support") {
+  testonly = true
+
+  sources = [
+    "test/fake_uptime_monitor.cc",
+    "test/fake_uptime_monitor.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/components/misc_metrics",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [
+    "brave_vpn_service_impl_unittest.cc",
+    "credential_store_test_util.cc",
+    "credential_store_test_util.h",
+    "credential_store_unittest.cc",
+    "credential_summary_unittest.cc",
+    "metrics_reporter_unittest.cc",
+    "purchased_state_manager_unittest.cc",
+    "skus_service_client_unittest.cc",
+  ]
+
+  if (enable_brave_vpn_v2_apps) {
+    sources += [ "region_conversions_unittest.cc" ]
+  }
+
+  deps = [
+    ":browser",
+    ":test_support",
+    "api",
+    "//base",
+    "//base:i18n",
+    "//base/test:test_support",
+    "//brave/components/brave_vpn/common",
+    "//brave/components/brave_vpn/common/mojom",
+    "//brave/components/brave_vpn/common/mojom:agent",
+    "//brave/components/endpoint_client:test_support",
+    "//brave/components/resources:strings",
+    "//brave/components/skus/browser",
+    "//brave/components/skus/browser:test_support",
+    "//brave/components/skus/common",
+    "//brave/components/time_period_storage",
+    "//brave/components/time_period_storage:test_support",
+    "//brave/components/version_info",
+    "//components/prefs:test_support",
+    "//components/sync_preferences:test_support",
+    "//components/version_info",
+    "//mojo/public/cpp/bindings",
+    "//net",
+    "//services/network:test_support",
+    "//services/network/public/cpp",
+    "//testing/gtest",
+    "//ui/base",
+    "//url",
+  ]
+
+  if (enable_brave_vpn_v2_apps) {
+    deps += [ "agent:test_support" ]
+  }
 }

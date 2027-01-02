@@ -70,28 +70,31 @@ class MockContainersSettingsObserver : public mojom::ContainersSettingsUI {
     containers_changed_count_++;
   }
 
-  void OnContainersEnabledChanged(bool enabled) override {
-    last_containers_enabled_ = enabled;
-    containers_enabled_changed_count_++;
-  }
-
   const std::vector<mojom::ContainerPtr>& last_containers() const {
     return last_containers_;
   }
 
   int containers_changed_count() const { return containers_changed_count_; }
 
-  bool last_containers_enabled() const { return last_containers_enabled_; }
-  int containers_enabled_changed_count() const {
-    return containers_enabled_changed_count_;
+  void OnNewTabTargetChanged(mojom::NewTabTargetPtr target) override {
+    last_new_tab_target_ = std::move(target);
+    new_tab_target_changed_count_++;
+  }
+
+  const mojom::NewTabTargetPtr& last_new_tab_target() const {
+    return last_new_tab_target_;
+  }
+
+  int new_tab_target_changed_count() const {
+    return new_tab_target_changed_count_;
   }
 
  private:
   mojo::Receiver<mojom::ContainersSettingsUI> receiver_{this};
   std::vector<mojom::ContainerPtr> last_containers_;
   int containers_changed_count_ = 0;
-  bool last_containers_enabled_ = false;
-  int containers_enabled_changed_count_ = 0;
+  mojom::NewTabTargetPtr last_new_tab_target_;
+  int new_tab_target_changed_count_ = 0;
 };
 
 }  // namespace
@@ -366,6 +369,48 @@ TEST_F(ContainersSettingsHandlerTest, RemoveInvalidContainer) {
   EXPECT_EQ(mojom::ContainerOperationError::kNotFound, error_future.Take());
 }
 
+TEST_F(ContainersSettingsHandlerTest, ReorderContainers) {
+  base::test::TestFuture<std::optional<mojom::ContainerOperationError>>
+      error_future;
+  for (const char* name : {"First", "Second", "Third"}) {
+    handler_->AddContainer(
+        mojom::Container::New("", name, mojom::Icon::kPersonal, SK_ColorWHITE),
+        error_future.GetCallback());
+    EXPECT_EQ(std::nullopt, error_future.Take());
+  }
+
+  base::test::TestFuture<std::vector<mojom::ContainerPtr>> future;
+  handler_->GetContainers(future.GetCallback());
+  std::vector<mojom::ContainerPtr> containers = future.Take();
+  ASSERT_EQ(3u, containers.size());
+  std::vector<std::string> ids = {containers[0]->id, containers[1]->id,
+                                  containers[2]->id};
+
+  // Move the last container to the front.
+  handler_->ReorderContainers({ids[2], ids[0], ids[1]},
+                              error_future.GetCallback());
+  EXPECT_EQ(std::nullopt, error_future.Take());
+
+  handler_->GetContainers(future.GetCallback());
+  containers = future.Take();
+  ASSERT_EQ(3u, containers.size());
+  EXPECT_EQ(ids[2], containers[0]->id);
+  EXPECT_EQ(ids[0], containers[1]->id);
+  EXPECT_EQ(ids[1], containers[2]->id);
+
+  // Mismatched set of ids is rejected.
+  handler_->ReorderContainers({ids[0], ids[1]}, error_future.GetCallback());
+  EXPECT_EQ(mojom::ContainerOperationError::kNotFound, error_future.Take());
+
+  handler_->ReorderContainers({ids[0], ids[1], "non-existing-id"},
+                              error_future.GetCallback());
+  EXPECT_EQ(mojom::ContainerOperationError::kNotFound, error_future.Take());
+
+  handler_->ReorderContainers({ids[0], ids[0], ids[1]},
+                              error_future.GetCallback());
+  EXPECT_EQ(mojom::ContainerOperationError::kNotFound, error_future.Take());
+}
+
 TEST_F(ContainersSettingsHandlerTest, ExternalContainerChanges) {
   // Simulate external change to container list
   std::vector<mojom::ContainerPtr> containers;
@@ -379,25 +424,71 @@ TEST_F(ContainersSettingsHandlerTest, ExternalContainerChanges) {
   EXPECT_EQ("Test Container", mock_observer_->last_containers()[0]->name);
 }
 
-TEST_F(ContainersSettingsHandlerTest, ContainersEnabledGetSetAndObserver) {
-  base::test::TestFuture<bool> enabled_future;
-  handler_->GetContainersEnabled(enabled_future.GetCallback());
-  EXPECT_TRUE(enabled_future.Take());
-  EXPECT_EQ(0, mock_observer_->containers_enabled_changed_count());
+TEST_F(ContainersSettingsHandlerTest, GetNewTabTarget_DefaultsToNoContainer) {
+  base::test::TestFuture<mojom::NewTabTargetPtr> future;
+  handler_->GetNewTabTarget(future.GetCallback());
+  EXPECT_FALSE(future.Get());
+}
 
-  handler_->SetContainersEnabled(false);
-  mock_observer_->FlushForTesting();
-  EXPECT_EQ(1, mock_observer_->containers_enabled_changed_count());
-  EXPECT_FALSE(mock_observer_->last_containers_enabled());
+TEST_F(ContainersSettingsHandlerTest, SetNewTabTarget_PersistsAndNotifies) {
+  std::vector<mojom::ContainerPtr> containers;
+  containers.push_back(
+      mojom::Container::New("id-1", "Work", mojom::Icon::kWork, SK_ColorRED));
+  SetContainersToPrefs(containers, prefs_);
 
-  base::test::TestFuture<bool> enabled_future2;
-  handler_->GetContainersEnabled(enabled_future2.GetCallback());
-  EXPECT_FALSE(enabled_future2.Take());
+  base::test::TestFuture<std::optional<mojom::ContainerOperationError>> future;
+  handler_->SetNewTabTarget(mojom::NewTabTarget::NewContainerId("id-1"),
+                            future.GetCallback());
+  EXPECT_EQ(future.Get(), std::nullopt);
+  auto stored_target = GetNewTabTargetFromPrefs(prefs_);
+  ASSERT_TRUE(stored_target);
+  ASSERT_TRUE(stored_target->is_container_id());
+  EXPECT_EQ(stored_target->get_container_id(), "id-1");
+  EXPECT_EQ(mock_observer_->new_tab_target_changed_count(), 1);
+  const auto& notified_target = mock_observer_->last_new_tab_target();
+  ASSERT_TRUE(notified_target);
+  ASSERT_TRUE(notified_target->is_container_id());
+  EXPECT_EQ(notified_target->get_container_id(), "id-1");
 
-  prefs_.SetBoolean(prefs::kContainersEnabled, true);
-  mock_observer_->FlushForTesting();
-  EXPECT_EQ(2, mock_observer_->containers_enabled_changed_count());
-  EXPECT_TRUE(mock_observer_->last_containers_enabled());
+  // Switching to a temporary container is a second notification.
+  base::test::TestFuture<std::optional<mojom::ContainerOperationError>>
+      temporary_future;
+  handler_->SetNewTabTarget(mojom::NewTabTarget::NewTemporaryContainer(true),
+                            temporary_future.GetCallback());
+  EXPECT_EQ(temporary_future.Get(), std::nullopt);
+  auto temporary_target = GetNewTabTargetFromPrefs(prefs_);
+  ASSERT_TRUE(temporary_target);
+  EXPECT_TRUE(temporary_target->is_temporary_container());
+  EXPECT_EQ(mock_observer_->new_tab_target_changed_count(), 2);
+
+  // Null resets to no container.
+  base::test::TestFuture<std::optional<mojom::ContainerOperationError>>
+      reset_future;
+  handler_->SetNewTabTarget(nullptr, reset_future.GetCallback());
+  EXPECT_EQ(reset_future.Get(), std::nullopt);
+  EXPECT_FALSE(GetNewTabTargetFromPrefs(prefs_));
+  EXPECT_EQ(mock_observer_->new_tab_target_changed_count(), 3);
+  EXPECT_FALSE(mock_observer_->last_new_tab_target());
+}
+
+TEST_F(ContainersSettingsHandlerTest, SetNewTabTarget_RejectsUnknownContainer) {
+  base::test::TestFuture<std::optional<mojom::ContainerOperationError>> future;
+  handler_->SetNewTabTarget(mojom::NewTabTarget::NewContainerId("missing"),
+                            future.GetCallback());
+  EXPECT_THAT(future.Get(),
+              testing::Optional(mojom::ContainerOperationError::kNotFound));
+  EXPECT_FALSE(GetNewTabTargetFromPrefs(prefs_));
+  EXPECT_EQ(mock_observer_->new_tab_target_changed_count(), 0);
+}
+
+TEST_F(ContainersSettingsHandlerTest, SetNewTabTarget_AskEachTime) {
+  base::test::TestFuture<std::optional<mojom::ContainerOperationError>> future;
+  handler_->SetNewTabTarget(mojom::NewTabTarget::NewAskEachTime(true),
+                            future.GetCallback());
+  EXPECT_EQ(future.Get(), std::nullopt);
+  auto target = GetNewTabTargetFromPrefs(prefs_);
+  ASSERT_TRUE(target);
+  EXPECT_TRUE(target->is_ask_each_time());
 }
 
 }  // namespace containers

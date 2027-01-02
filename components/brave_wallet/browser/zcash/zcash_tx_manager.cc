@@ -19,6 +19,7 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_tx_state_manager.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
+#include "brave/components/brave_wallet/common/zcash_utils.h"
 #include "components/grit/brave_components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
 
@@ -51,20 +52,18 @@ void ZCashTxManager::AddUnapprovedZCashTransaction(
     mojom::NewZCashTransactionParamsPtr params,
     AddUnapprovedZCashTransactionCallback callback) {
   auto from = params->from.Clone();
-  auto chain_id = params->chain_id;
+  auto meta = ZCashTxMeta::MakeUnapproved(
+      from, std::make_unique<ZCashTransaction>(),
+      GetNetworkForZCashAccount(from), std::move(params->swap_info));
+
   auto tx_result = zcash_wallet_service_->GetTransactionType(
-      from, params->use_shielded_pool, params->to);
+      from, params->zcash_token_type, params->to);
   if (!tx_result.has_value()) {
     std::move(callback).Run(false, "", "");
     return;
   }
-
   uint64_t amount =
       params->sending_max_amount ? kZCashFullAmount : params->amount;
-
-  // We don't support ZCash dApps so far, so all transactions come from
-  // wallet origin.
-  std::optional<url::Origin> origin = std::nullopt;
 
   if (IsZCashShieldedTransactionsEnabled()) {
     std::optional<OrchardMemo> memo = ToOrchardMemo(params->memo);
@@ -72,37 +71,62 @@ void ZCashTxManager::AddUnapprovedZCashTransaction(
       std::move(callback).Run(false, "", "");
       return;
     }
-    if (tx_result.value() == mojom::ZCashTxType::kOrchardToOrchard) {
-      zcash_wallet_service_->CreateOrchardToOrchardTransaction(
-          from->Clone(), params->to, amount, memo,
-          base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
-                         weak_factory_.GetWeakPtr(), from.Clone(), origin,
-                         std::move(params->swap_info), std::move(callback)));
-      return;
-    } else if (tx_result.value() == mojom::ZCashTxType::kTransparentToOrchard ||
-               tx_result.value() == mojom::ZCashTxType::kShielding) {
-      zcash_wallet_service_->CreateTransparentToOrchardTransaction(
-          from->Clone(), params->to, amount, memo,
-          base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
-                         weak_factory_.GetWeakPtr(), from.Clone(), origin,
-                         std::move(params->swap_info), std::move(callback)));
-      return;
-    } else if (tx_result.value() == mojom::ZCashTxType::kOrchardToTransparent ||
-               tx_result.value() == mojom::ZCashTxType::kUnshielding) {
-      zcash_wallet_service_->CreateOrchardToTransparentTransaction(
-          from->Clone(), params->to, amount,
-          base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
-                         weak_factory_.GetWeakPtr(), from.Clone(), origin,
-                         std::move(params->swap_info), std::move(callback)));
-      return;
+    switch (tx_result.value()) {
+      case mojom::ZCashTxType::kShieldingIronwood:
+        zcash_wallet_service_->CreateTransparentToIronwoodTransaction(
+            from->Clone(), params->to, amount, memo,
+            base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
+                           weak_factory_.GetWeakPtr(), std::move(meta),
+                           std::move(callback)));
+        return;
+      case mojom::ZCashTxType::kTransparentToIronwood:
+        zcash_wallet_service_->CreateTransparentToIronwoodTransaction(
+            from->Clone(), params->to, amount, memo,
+            base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
+                           weak_factory_.GetWeakPtr(), std::move(meta),
+                           std::move(callback)));
+        return;
+      case mojom::ZCashTxType::kOrchardToIronwood:
+      case mojom::ZCashTxType::kMigratingIronwood:
+        zcash_wallet_service_->CreateOrchardToIronwoodTransaction(
+            from->Clone(), params->to, amount, memo,
+            base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
+                           weak_factory_.GetWeakPtr(), std::move(meta),
+                           std::move(callback)));
+        return;
+      case mojom::ZCashTxType::kIronwoodToIronwood:
+        zcash_wallet_service_->CreateIronwoodToIronwoodTransaction(
+            from->Clone(), params->to, amount, memo,
+            base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
+                           weak_factory_.GetWeakPtr(), std::move(meta),
+                           std::move(callback)));
+        return;
+      case mojom::ZCashTxType::kOrchardToTransparent:
+      case mojom::ZCashTxType::kUnshieldingOrchard:
+        zcash_wallet_service_->CreateOrchardToTransparentTransaction(
+            from->Clone(), params->to, amount,
+            base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
+                           weak_factory_.GetWeakPtr(), std::move(meta),
+                           std::move(callback)));
+        return;
+      case mojom::ZCashTxType::kIronwoodToTransparent:
+      case mojom::ZCashTxType::kUnshieldingIronwood:
+        zcash_wallet_service_->CreateIronwoodToTransparentTransaction(
+            from->Clone(), params->to, amount,
+            base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
+                           weak_factory_.GetWeakPtr(), std::move(meta),
+                           std::move(callback)));
+        return;
+      default:
+        break;
     }
   }
   if (tx_result.value() == mojom::ZCashTxType::kTransparentToTransparent) {
     zcash_wallet_service_->CreateFullyTransparentTransaction(
         from->Clone(), params->to, amount,
         base::BindOnce(&ZCashTxManager::ContinueAddUnapprovedTransaction,
-                       weak_factory_.GetWeakPtr(), from.Clone(), origin,
-                       std::move(params->swap_info), std::move(callback)));
+                       weak_factory_.GetWeakPtr(), std::move(meta),
+                       std::move(callback)));
     return;
   }
 
@@ -110,9 +134,7 @@ void ZCashTxManager::AddUnapprovedZCashTransaction(
 }
 
 void ZCashTxManager::ContinueAddUnapprovedTransaction(
-    const mojom::AccountIdPtr& from,
-    const std::optional<url::Origin>& origin,
-    mojom::SwapInfoPtr swap_info,
+    std::unique_ptr<ZCashTxMeta> meta,
     AddUnapprovedZCashTransactionCallback callback,
     base::expected<ZCashTransaction, std::string> zcash_transaction) {
   if (!zcash_transaction.has_value()) {
@@ -120,21 +142,14 @@ void ZCashTxManager::ContinueAddUnapprovedTransaction(
     return;
   }
 
-  ZCashTxMeta meta(from, std::make_unique<ZCashTransaction>(
-                             std::move(zcash_transaction.value())));
-  meta.set_id(TxMeta::GenerateMetaID());
-  meta.set_origin(
-      origin.value_or(url::Origin::Create(GURL("chrome://wallet"))));
-  meta.set_created_time(base::Time::Now());
-  meta.set_status(mojom::TransactionStatus::Unapproved);
-  meta.set_chain_id(GetNetworkForZCashAccount(from));
-  meta.set_swap_info(std::move(swap_info));
-  if (!tx_state_manager().AddOrUpdateTx(meta)) {
+  meta->set_tx(
+      std::make_unique<ZCashTransaction>(std::move(zcash_transaction.value())));
+  if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(
         false, "", l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
     return;
   }
-  std::move(callback).Run(true, meta.id(), "");
+  std::move(callback).Run(true, meta->id(), "");
 }
 
 void ZCashTxManager::ApproveTransaction(const std::string& tx_meta_id,
@@ -168,7 +183,15 @@ void ZCashTxManager::ApproveTransaction(const std::string& tx_meta_id,
     return;
   }
 
-  meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewZcashProviderError(
+            mojom::ZCashProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(
         false,

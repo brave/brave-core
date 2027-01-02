@@ -6,7 +6,9 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ADS_CORE_PUBLIC_ADS_H_
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_PUBLIC_ADS_H_
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/values.h"
@@ -16,6 +18,8 @@
 #include "brave/components/brave_ads/core/public/ads_observer.h"
 
 static_assert(BUILDFLAG(ENABLE_BRAVE_ADS));
+
+class GURL;
 
 namespace base {
 class Time;
@@ -65,9 +69,22 @@ class Ads {
   // `base::ListValue` containing info of the obtained internals.
   virtual void GetInternals(GetInternalsCallback callback) = 0;
 
-  // Called to get diagnostics to help identify issues. The callback takes one
-  // argument - `base::ListValue` containing info of the obtained diagnostics.
+  // Called to get diagnostics to help identify issues, keyed by
+  // `brave://ads-internals` tab. The callback takes one argument:
+  // `base::DictValue` containing the obtained diagnostics.
   virtual void GetDiagnostics(GetDiagnosticsCallback callback) = 0;
+
+  // Called to test whether `condition` matches the current value at
+  // `pref_path`, for debugging condition matchers on brave://ads-internals.
+  // If `test_value` is set, it's matched against instead of the real
+  // value resolved from `pref_path`. The callback takes two arguments: the
+  // resolved current value (or "Unknown" if `pref_path` could not be
+  // resolved), and whether it matches ("Yes", "No", or "Invalid").
+  virtual void EvaluateConditionMatcher(
+      const std::string& pref_path,
+      const std::string& condition,
+      std::optional<std::string> test_value,
+      EvaluateConditionMatcherCallback callback) = 0;
 
   // Called to get the statement of accounts. The callback takes one argument -
   // `mojom::StatementInfo` containing info of the obtained statement of
@@ -136,6 +153,18 @@ class Ads {
       mojom::SearchResultAdEventType mojom_ad_event_type,
       ResultCallback callback) = 0;
 
+  // Called when a checkout or thank you page is eligible for order
+  // extraction, passing the page's detected source language, if known. The
+  // callback takes one argument - `mojom::OrderExtractionPatternsInfoPtr`.
+  // Its `id`/`value` patterns are empty unless the matching
+  // `should_extract_id`/`should_extract_value` is `true`. `url` must be
+  // valid.
+  virtual void MaybeGetOrderPatterns(
+      int32_t tab_id,
+      const GURL& url,
+      std::optional<std::string> detected_language,
+      MaybeGetOrderPatternsCallback callback) = 0;
+
   // Called to purge orphaned served ad events for the specified `mojom_ad_type`
   // before calling `MaybeServe*Ad`. The callback takes one argument - `bool` is
   // set to `true` if successful otherwise `false`.
@@ -143,8 +172,8 @@ class Ads {
                                             ResultCallback callback) = 0;
 
   // Called to get ad history for the given date range in descending order. The
-  // callback takes one argument - `base::ListValue` containing info of the
-  // obtained ad history.
+  // callback takes one argument - a vector of `mojom::AdHistoryItemInfo`
+  // containing the obtained ad history enriched with reaction state.
   virtual void GetAdHistory(base::Time from_time,
                             base::Time to_time,
                             GetAdHistoryForUICallback callback) = 0;

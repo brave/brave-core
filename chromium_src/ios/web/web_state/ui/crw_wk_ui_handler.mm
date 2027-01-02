@@ -18,13 +18,7 @@
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wnullability-completeness"
 
-#define IsAppSpecificURL(URL) \
-  IsAppSpecificURL(URL) &&    \
-      self.mojoFacade->IsWebUIMessageAllowedForFrame(origin_url, prompt)
-
 #include <ios/web/web_state/ui/crw_wk_ui_handler.mm>
-
-#undef IsAppSpecificURL
 
 @implementation BraveCRWWKUIHandler {
   std::unique_ptr<web::PromptFacade> _promptFacade;
@@ -72,6 +66,24 @@
                            initiatedByFrame:frame
                           completionHandler:completionHandler];
 }
+
+- (WKWebView*)webView:(WKWebView*)webView
+    createWebViewWithConfiguration:(WKWebViewConfiguration*)configuration
+               forNavigationAction:(WKNavigationAction*)action
+                    windowFeatures:(WKWindowFeatures*)windowFeatures {
+  if (!web::GetWebClient()->UseProfileWebViewConfigurationEnabled()) {
+    // When we're not using the shared profile configuration, assign a new
+    // content controller here so the new tab's JavaScript & content blockers
+    // are not shared with the opener
+    configuration.userContentController =
+        [[WKUserContentController alloc] init];
+  }
+  return [super webView:webView
+      createWebViewWithConfiguration:configuration
+                 forNavigationAction:action
+                      windowFeatures:windowFeatures];
+}
+
 @end
 
 #pragma clang diagnostic pop

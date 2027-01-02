@@ -10,13 +10,13 @@ import org.chromium.build.annotations.NullMarked;
 @NullMarked
 public final class BraveConstants {
     // used in BraveRewardsPanel
-    public static final int SITE_BANNER_REQUEST_CODE = 33;
-    public static final int VERIFY_WALLET_ACTIVITY_REQUEST_CODE = 34;
-    public static final int USER_WALLET_ACTIVITY_REQUEST_CODE = 35;
     public static final int MONTHLY_CONTRIBUTION_REQUEST_CODE = 36;
 
     // used in BravseSetDefaultBrowserUtils
     public static final int DEFAULT_BROWSER_ROLE_REQUEST_CODE = 37;
+
+    // used in BraveActivity, for the DApps panels
+    public static final int DAPPS_PANEL_REQUEST_CODE = 38;
 
     public static final String BRAVE_PRODUCTION_PACKAGE_NAME = "com.brave.browser";
     public static final String BRAVE_BETA_PACKAGE_NAME = "com.brave.browser_beta";

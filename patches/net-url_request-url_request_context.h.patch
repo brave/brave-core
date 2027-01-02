@@ -1,0 +1,27 @@
+diff --git a/net/url_request/url_request_context.h b/net/url_request/url_request_context.h
+index fed62b338f27a0de43e820b9159eec175e938ba3..d70a64315eaa50690a18230d8a98de3af04ed32f 100644
+--- a/net/url_request/url_request_context.h
++++ b/net/url_request/url_request_context.h
+@@ -270,6 +270,22 @@ class NET_EXPORT URLRequestContext final {
+     job_factory_ = job_factory;
+   }
+ 
++  // How the context treats Tor and .onion hostnames. Builds without Tor
++  // ignore it and never block .onion.
++  enum class TorMode {
++    // The context belongs to a Tor profile. .onion requests go through
++    // the Tor proxy, so the host resolver does not block them.
++    kEnabled,
++    // The context is not Tor. .onion lookups fail before they reach the
++    // system resolver or DoH.
++    kDisabled,
++  };
++  void set_tor_mode(TorMode tor_mode) { tor_mode_ = tor_mode; }
++  TorMode tor_mode() const { return tor_mode_; }
++
++ protected:
++  TorMode tor_mode_ = TorMode::kDisabled;
++
+  private:
+   friend class URLRequestContextBuilder;
+ 

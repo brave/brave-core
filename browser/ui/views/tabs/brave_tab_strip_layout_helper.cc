@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <limits>
 #include <optional>
+#include <ranges>
 
 #include "base/check.h"
 #include "base/check_op.h"
@@ -18,14 +19,58 @@
 #include "chrome/browser/ui/tabs/tab_style.h"
 #include "chrome/browser/ui/tabs/tab_types.h"
 #include "chrome/browser/ui/views/tabs/tab_container.h"
+#include "chrome/browser/ui/views/tabs/tab_layout_state.h"
 #include "chrome/browser/ui/views/tabs/tab_strip_controller.h"
 #include "chrome/browser/ui/views/tabs/tab_strip_layout.h"
 #include "chrome/browser/ui/views/tabs/tab_width_constraints.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/views/view.h"
+#include "ui/views/view_utils.h"
 
 namespace tabs {
 
 namespace {
+
+// Tabs in the same split have no spacing between them. Each of them takes half
+// of the spacing between tabs, so that the outer edges of the split stay the
+// same.
+constexpr int kSplitTabsSpacingPerTab = kVerticalTabsSpacing / 2;
+static_assert(kVerticalTabsSpacing % 2 == 0);
+
+bool AreAdjacentSplitTabs(const TabLayoutState& state,
+                          const TabLayoutState& next_state) {
+  return state.split().has_value() && state.split() == next_state.split() &&
+         state.open() == TabOpen::kOpen && next_state.open() == TabOpen::kOpen;
+}
+
+// Computes the horizontal offset to apply to a tab at |level| within a tree
+// whose height is |tree_height|, given |available_width_for_tab| and
+// |tab_minimum_width|. Shared between the static vertical layout and the
+// dragged-views layout so indentation looks the same in both states.
+int CalculateNestingOffset(int available_width_for_tab,
+                           int tab_minimum_width,
+                           int level,
+                           int tree_height) {
+  const int available_width_for_tree =
+      available_width_for_tab - tab_minimum_width;
+  const int clamped_available_width_for_tree =
+      std::max(0, available_width_for_tree);
+  const int tree_levels = std::max(1, tree_height + 1);
+  const int even_offset_per_level =
+      clamped_available_width_for_tree / tree_levels;
+
+  // Fallback should be based on tree-wide capacity, not the current node's
+  // level, to avoid threshold jumps at specific depths.
+  const bool should_use_narrow_offset =
+      even_offset_per_level < kBaseOffsetPerLevel;
+  const int offset_per_level = should_use_narrow_offset
+                                   ? std::max(1, even_offset_per_level)
+                                   : kBaseOffsetPerLevel;
+
+  int offset = offset_per_level * level;
+  // This ensures that the tab is always at least the minimum width.
+  return std::clamp(offset, 0, clamped_available_width_for_tree);
+}
 
 void CalculateVerticalLayout(const std::vector<TabWidthConstraints>& tabs,
                              std::optional<int> width,
@@ -55,9 +100,10 @@ void CalculateVerticalLayout(const std::vector<TabWidthConstraints>& tabs,
              kPinnedUnpinnedSeparatorHeight;
   }
 
+  const size_t first_index = result->size();
   gfx::Rect rect;
   rect.set_y(start);
-  for (auto iter = tabs.begin() + result->size(); iter != tabs.end(); iter++) {
+  for (auto iter = tabs.begin() + first_index; iter != tabs.end(); iter++) {
     auto& tab = *iter;
 
     if (consider_separator_bounds &&
@@ -69,34 +115,21 @@ void CalculateVerticalLayout(const std::vector<TabWidthConstraints>& tabs,
       consider_separator_bounds = false;
     }
 
+    // Tabs in a group are indented from the left, but still extend to the same
+    // right edge as tabs outside of a group.
     rect.set_x(
         kMarginForVerticalTabContainers +
         (tab.is_tab_in_group() ? BraveTabGroupHeader::kPaddingForGroup : 0));
-    rect.set_width(width.value_or(tab.GetPreferredWidth()) - rect.x() * 2);
+    rect.set_width(width.value_or(tab.GetPreferredWidth()) - rect.x() -
+                   kMarginForVerticalTabContainers);
 
     if (int level = iter->state().nesting_info().level) {
       // In case of a tab has nesting level, we need to adjust the x position
       // and width of the tab to fit the nesting level.
       const int tab_minimum_width = tab.size_info().min_inactive_width;
       const int tree_height = tab.state().nesting_info().tree_height;
-      const int available_width_for_tree = rect.width() - tab_minimum_width;
-      const int clamped_available_width_for_tree =
-          std::max(0, available_width_for_tree);
-      const int tree_levels = std::max(1, tree_height + 1);
-      const int even_offset_per_level =
-          clamped_available_width_for_tree / tree_levels;
-
-      // Fallback should be based on tree-wide capacity, not the current node's
-      // level, to avoid threshold jumps at specific depths.
-      const bool should_use_narrow_offset =
-          even_offset_per_level < kBaseOffsetPerLevel;
-      const int offset_per_level = should_use_narrow_offset
-                                       ? std::max(1, even_offset_per_level)
-                                       : kBaseOffsetPerLevel;
-
-      int offset = offset_per_level * level;
-      // This ensures that the tab is always at least the minimum width.
-      offset = std::clamp(offset, 0, clamped_available_width_for_tree);
+      const int offset = CalculateNestingOffset(rect.width(), tab_minimum_width,
+                                                level, tree_height);
 
       rect.set_x(offset + rect.x());
       rect.set_width(rect.width() - offset);
@@ -111,16 +144,34 @@ void CalculateVerticalLayout(const std::vector<TabWidthConstraints>& tabs,
       rect.set_y(rect.bottom() + kVerticalTabsSpacing);
     }
   }
+
+  // Tabs in the same split are stacked without spacing. They grow toward each
+  // other to keep the outer edges of the split.
+  for (size_t index = first_index; index + 1 < result->size(); ++index) {
+    if (!AreAdjacentSplitTabs(tabs[index].state(), tabs[index + 1].state())) {
+      continue;
+    }
+
+    gfx::Rect& first = (*result)[index];
+    gfx::Rect& second = (*result)[index + 1];
+    first.set_height(first.height() + kSplitTabsSpacingPerTab);
+    second.set_y(second.y() - kSplitTabsSpacingPerTab);
+    second.set_height(second.height() + kSplitTabsSpacingPerTab);
+  }
 }
 
 }  // namespace
 
 int GetTabCornerRadius(const Tab& tab) {
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return tab.data().pinned ? 8 : 4;
-  }
-
   return tabs::kTabBorderRadius;
+}
+
+int GetSplitViewTabCornerRadius(const Tab& tab) {
+  return GetTabCornerRadius(tab);
+}
+
+int GetSplitViewTileCornerRadius(const Tab& tab, bool is_vertical_tab) {
+  return GetSplitViewTabCornerRadius(tab) + kSplitViewTilePadding;
 }
 
 void CalculatePinnedTabsBoundsInGrid(
@@ -129,6 +180,7 @@ void CalculatePinnedTabsBoundsInGrid(
     std::vector<gfx::Rect>* result) {
   DCHECK(tabs.size());
   DCHECK(result);
+  DCHECK(result->empty());
 
   const int pinned_tab_count =
       std::ranges::count_if(tabs, [](const TabWidthConstraints& tab) {
@@ -197,14 +249,39 @@ void CalculatePinnedTabsBoundsInGrid(
     rect.set_width(tab_width);
 
     // Update rect for the next pinned tabs. If overflowed, break into new line.
-    if (rect.right() + kVerticalTabMinWidth + kVerticalTabsSpacing +
+    // Use the bounds of the tab that was just added. |rect|'s width has already
+    // been updated for the next tab, so |rect.right()| would be off when the
+    // widths differ.
+    const int previous_right = result->back().right();
+    if (previous_right + kVerticalTabMinWidth + kVerticalTabsSpacing +
             kMarginForVerticalTabContainers <
         width.value_or(tab_style->GetStandardWidth(/*is_split*/ true))) {
-      rect.set_x(rect.right() + kVerticalTabsSpacing);
+      rect.set_x(previous_right + kVerticalTabsSpacing);
     } else {
       // New line
       rect.set_x(kMarginForVerticalTabContainers);
       rect.set_y(result->back().bottom() + kVerticalTabsSpacing);
+    }
+  }
+
+  // Split tabs next to each other, in the same row or stacked in a single
+  // column, have no spacing between them. They grow toward each other to keep
+  // the outer edges of the split.
+  for (size_t index = 0; index + 1 < result->size(); ++index) {
+    if (!AreAdjacentSplitTabs(tabs[index].state(), tabs[index + 1].state())) {
+      continue;
+    }
+
+    gfx::Rect& first = (*result)[index];
+    gfx::Rect& second = (*result)[index + 1];
+    if (first.y() == second.y()) {
+      first.set_width(first.width() + kSplitTabsSpacingPerTab);
+      second.set_x(second.x() - kSplitTabsSpacingPerTab);
+      second.set_width(second.width() + kSplitTabsSpacingPerTab);
+    } else if (first.x() == second.x()) {
+      first.set_height(first.height() + kSplitTabsSpacingPerTab);
+      second.set_y(second.y() - kSplitTabsSpacingPerTab);
+      second.set_height(second.height() + kSplitTabsSpacingPerTab);
     }
   }
 }
@@ -231,18 +308,27 @@ std::pair<std::vector<gfx::Rect>, LayoutDomain> CalculateVerticalTabBounds(
 }
 
 std::vector<gfx::Rect> CalculateBoundsForVerticalDraggedViews(
-    const std::vector<TabSlotView*>& views,
-    TabStrip* tab_strip) {
-  const bool is_vertical_tabs_floating =
-      static_cast<BraveTabStrip*>(tab_strip)->IsVerticalTabsFloating();
+    const std::vector<views::View*>& dragged_views,
+    int drag_area_width,
+    bool is_vertical_tabs_floating) {
+  // Fan-out offset between successively stacked pinned tabs.
+  constexpr int kStackedOffset = 4;
+
+  std::vector<const TabSlotView*> views;
+  views.reserve(dragged_views.size());
+  for (const views::View* dragged_view : dragged_views) {
+    const TabSlotView* slot_view =
+        views::AsViewClass<TabSlotView>(dragged_view);
+    CHECK(slot_view);
+    views.push_back(slot_view);
+  }
 
   std::vector<gfx::Rect> bounds;
   int x = 0;
   int y = 0;
-  for (const TabSlotView* view : views) {
-    auto width = tab_strip->GetDragContext()
-                     ->GetPositioningDelegate()
-                     ->GetTabDragAreaWidth();
+  for (size_t i = 0; i < views.size(); ++i) {
+    const TabSlotView* view = views[i];
+    int width = drag_area_width;
     const int height = view->height();
     const bool is_slot_tab =
         view->GetTabSlotViewType() == TabSlotView::ViewType::kTab;
@@ -251,23 +337,68 @@ std::vector<gfx::Rect> CalculateBoundsForVerticalDraggedViews(
           static_cast<const Tab*>(view)->data().pinned) {
         // In case it's a pinned tab, lay out them horizontally
         bounds.emplace_back(x, y, tabs::kVerticalTabMinWidth, height);
-        constexpr int kStackedOffset = 4;
         x += kStackedOffset;
         continue;
       }
 
       if (view->group().has_value()) {
-        // In case it's a tab in a group, set left padding
+        // In case it's a tab in a group, set left padding only, matching the
+        // static vertical layout.
         x = BraveTabGroupHeader::kPaddingForGroup;
-        width -= x * 2;
+        width -= x;
       }
     }
-    bounds.emplace_back(x, y, width, height);
 
-    // unpinned dragged tabs are laid out vertically.
-    y += height + kVerticalTabsSpacing;
+    int tab_x = x;
+    const auto nesting_info = view->GetTabNestingInfo();
+    if (nesting_info.level) {
+      // Indent nested (tree) tabs the same way the static vertical layout
+      // does, so the dragged pile still communicates the tab hierarchy.
+      const int offset =
+          CalculateNestingOffset(width, tabs::kVerticalTabMinWidth,
+                                 nesting_info.level, nesting_info.tree_height);
+      tab_x += offset;
+      width -= offset;
+    }
+
+    bounds.emplace_back(tab_x, y, width, height);
+
+    // Unpinned dragged tabs are laid out vertically. If the next tab is a
+    // tree-tab child, stack it tightly under this one (partial overlap) to
+    // keep the dragged subtree compact; otherwise use normal spacing.
+    const bool next_is_nested_child =
+        i + 1 < views.size() && views[i + 1]->GetTabNestingInfo().level > 0;
+    y += next_is_nested_child ? kNestedTabStackedOffset
+                              : height + kVerticalTabsSpacing;
   }
+
   return bounds;
+}
+
+std::vector<gfx::Rect> CalculateBoundsForVerticalDraggedViews(
+    const std::vector<views::View*>& views,
+    TabStrip* tab_strip) {
+  const bool is_vertical_tabs_floating =
+      views::AsViewClass<BraveTabStrip>(tab_strip)->IsVerticalTabsFloating();
+  const int drag_area_width = tab_strip->GetDragContext()
+                                  ->GetPositioningDelegate()
+                                  ->GetTabDragAreaWidth();
+  return CalculateBoundsForVerticalDraggedViews(views, drag_area_width,
+                                                is_vertical_tabs_floating);
+}
+
+void ReorderDraggedViewsForStacking(views::View* parent,
+                                    const std::vector<views::View*>& views) {
+  for (views::View* view : std::views::reverse(views)) {
+    const Tab* tab = views::AsViewClass<Tab>(view);
+    if (tab && tab->data().pinned) {
+      // As can't drag pinned tabs and unpinned tabs together, we don't need to
+      // continue.
+      return;
+    }
+
+    parent->ReorderChildView(view, parent->children().size() - 1);
+  }
 }
 
 void UpdateInsertionIndexForVerticalTabs(

@@ -21,13 +21,15 @@ PolkadotSignedTransferTask::PolkadotSignedTransferTask(
     bool use_dummy_signature,
     std::variant<uint128_t, TransferAll> transfer_amount,
     base::span<const uint8_t, kPolkadotSubstrateAccountIdSize> sender,
-    base::span<const uint8_t, kPolkadotSubstrateAccountIdSize> recipient)
+    base::span<const uint8_t, kPolkadotSubstrateAccountIdSize> recipient,
+    std::optional<uint32_t> asset_id)
     : polkadot_wallet_service_(polkadot_wallet_service),
       keyring_service_(keyring_service),
       sender_account_id_(std::move(sender_account_id)),
       chain_id_(std::move(chain_id)),
       use_dummy_signature_{use_dummy_signature},
-      transfer_amount_(std::move(transfer_amount)) {
+      transfer_amount_(std::move(transfer_amount)),
+      asset_id_(asset_id) {
   base::span(sender_).copy_from_nonoverlapping(sender);
   base::span(recipient_).copy_from_nonoverlapping(recipient);
 }
@@ -99,11 +101,10 @@ void PolkadotSignedTransferTask::OnGetMetadataForSigning(
 void PolkadotSignedTransferTask::OnGetAccountNonce(
     mojom::PolkadotAccountInfoPtr account_info,
     const std::optional<std::string>& error_string) {
-  if (error_string) {
-    return StopWithError(*error_string);
+  if (error_string || !account_info) {
+    return StopWithError(error_string.value_or(WalletInternalErrorMessage()));
   }
 
-  CHECK(account_info);
   account_info_ = std::move(account_info);
 
   MaybeFinalizeSignTransaction();
@@ -112,15 +113,14 @@ void PolkadotSignedTransferTask::OnGetAccountNonce(
 void PolkadotSignedTransferTask::OnGetChainHeader(
     std::optional<PolkadotBlockHeader> header,
     std::optional<std::string> error_string) {
-  if (error_string) {
-    return StopWithError(*error_string);
-  }
-
   // Current behavior of the RPC layer seems to be returning an error when
   // there's no parent hash, so we always fetch it in our case vs polkadot-js
   // which seems to assume very young chains where the parent hash doesn't
   // necessarily exist.
-  CHECK(header);
+  if (error_string || !header.has_value()) {
+    return StopWithError(error_string.value_or(WalletInternalErrorMessage()));
+  }
+
   GetPolkadotRpc()->GetBlockHeader(
       chain_id_, header->parent_hash,
       base::BindOnce(&PolkadotSignedTransferTask::OnGetParentHeader,
@@ -130,11 +130,10 @@ void PolkadotSignedTransferTask::OnGetChainHeader(
 void PolkadotSignedTransferTask::OnGetParentHeader(
     std::optional<PolkadotBlockHeader> header,
     std::optional<std::string> error_string) {
-  if (error_string) {
-    return StopWithError(*error_string);
+  if (error_string || !header.has_value()) {
+    return StopWithError(error_string.value_or(WalletInternalErrorMessage()));
   }
 
-  CHECK(header);
   chain_header_ = std::move(header);
   UpdateSigningHeader();
 }
@@ -142,11 +141,10 @@ void PolkadotSignedTransferTask::OnGetParentHeader(
 void PolkadotSignedTransferTask::OnGetFinalizedHead(
     std::optional<std::array<uint8_t, kPolkadotBlockHashSize>> finalized_hash,
     std::optional<std::string> error_string) {
-  if (error_string) {
-    return StopWithError(*error_string);
+  if (error_string || !finalized_hash.has_value()) {
+    return StopWithError(error_string.value_or(WalletInternalErrorMessage()));
   }
 
-  CHECK(finalized_hash);
   GetPolkadotRpc()->GetBlockHeader(
       chain_id_, *finalized_hash,
       base::BindOnce(&PolkadotSignedTransferTask::OnGetFinalizedBlockHeader,
@@ -156,11 +154,10 @@ void PolkadotSignedTransferTask::OnGetFinalizedHead(
 void PolkadotSignedTransferTask::OnGetFinalizedBlockHeader(
     std::optional<PolkadotBlockHeader> header,
     std::optional<std::string> error_string) {
-  if (error_string) {
-    return StopWithError(*error_string);
+  if (error_string || !header.has_value()) {
+    return StopWithError(error_string.value_or(WalletInternalErrorMessage()));
   }
 
-  CHECK(header);
   finalized_header_ = std::move(header);
   UpdateSigningHeader();
 }
@@ -207,11 +204,10 @@ void PolkadotSignedTransferTask::UpdateSigningHeader() {
 void PolkadotSignedTransferTask::OnGetGenesisHash(
     std::optional<std::array<uint8_t, kPolkadotBlockHashSize>> genesis_hash,
     std::optional<std::string> error_string) {
-  if (error_string) {
-    return StopWithError(*error_string);
+  if (error_string || !genesis_hash.has_value()) {
+    return StopWithError(error_string.value_or(WalletInternalErrorMessage()));
   }
 
-  CHECK(genesis_hash);
   genesis_hash_ = genesis_hash;
   MaybeFinalizeSignTransaction();
 }
@@ -219,11 +215,9 @@ void PolkadotSignedTransferTask::OnGetGenesisHash(
 void PolkadotSignedTransferTask::OnGetRuntimeVersion(
     std::optional<PolkadotRuntimeVersion> runtime_version,
     std::optional<std::string> error_string) {
-  if (error_string) {
-    return StopWithError(*error_string);
+  if (error_string || !runtime_version.has_value()) {
+    return StopWithError(error_string.value_or(WalletInternalErrorMessage()));
   }
-
-  CHECK(runtime_version);
 
   runtime_version_ = runtime_version;
   MaybeFinalizeSignTransaction();
@@ -243,19 +237,35 @@ void PolkadotSignedTransferTask::MaybeFinalizeSignTransaction() {
     transfer_all = true;
   }
 
-  auto signature_payload = generate_extrinsic_signature_payload(
-      *chain_metadata_.value(), account_info_->nonce, send_amount_bytes,
-      transfer_all, recipient_, runtime_version_->spec_version,
-      runtime_version_->transaction_version, signing_header_->block_number,
-      *genesis_hash_, *signing_block_hash_);
+  auto signature_payload_result =
+      asset_id_.has_value()
+          ? generate_assets_extrinsic_signature_payload(
+                *chain_metadata_.value(), account_info_->nonce,
+                send_amount_bytes, transfer_all, recipient_, *asset_id_,
+                runtime_version_->spec_version,
+                runtime_version_->transaction_version,
+                signing_header_->block_number, *genesis_hash_,
+                *signing_block_hash_)
+          : generate_extrinsic_signature_payload(
+                *chain_metadata_.value(), account_info_->nonce,
+                send_amount_bytes, transfer_all, recipient_,
+                runtime_version_->spec_version,
+                runtime_version_->transaction_version,
+                signing_header_->block_number, *genesis_hash_,
+                *signing_block_hash_);
+
+  if (!signature_payload_result.has_value()) {
+    return StopWithError(WalletInternalErrorMessage());
+  }
+
+  signature_payload_ = base::ToVector(*signature_payload_result);
 
   std::array<uint8_t, kSr25519SignatureSize> signature = {};
-
   if (use_dummy_signature_) {
     signature.fill(uint8_t{0x01});
   } else {
     auto sig = keyring_service_->SignMessageByPolkadotKeyring(
-        sender_account_id_, signature_payload);
+        sender_account_id_, signature_payload_);
     if (!sig) {
       return StopWithError(WalletInternalErrorMessage());
     }
@@ -267,10 +277,21 @@ void PolkadotSignedTransferTask::MaybeFinalizeSignTransaction() {
     return StopWithError(WalletInternalErrorMessage());
   }
 
-  extrinsic_ = base::ToVector(make_signed_extrinsic(
-      *chain_metadata_.value(), *sender_pubkey, recipient_, send_amount_bytes,
-      transfer_all, signature, signing_header_->block_number,
-      account_info_->nonce));
+  auto extrinsic_result =
+      asset_id_.has_value()
+          ? make_signed_asset_transfer_extrinsic(
+                *chain_metadata_.value(), *sender_pubkey, recipient_,
+                send_amount_bytes, transfer_all, signature,
+                signing_header_->block_number, account_info_->nonce, *asset_id_)
+          : make_signed_extrinsic(*chain_metadata_.value(), *sender_pubkey,
+                                  recipient_, send_amount_bytes, transfer_all,
+                                  signature, signing_header_->block_number,
+                                  account_info_->nonce);
+
+  if (!extrinsic_result.has_value()) {
+    return StopWithError(WalletInternalErrorMessage());
+  }
+  extrinsic_ = base::ToVector(*extrinsic_result);
 
   std::move(callback_).Run(base::ok(GetMetadata()));
 }
@@ -281,6 +302,7 @@ PolkadotExtrinsicMetadata PolkadotSignedTransferTask::GetMetadata() const {
   PolkadotExtrinsicMetadata metadata;
 
   metadata.set_extrinsic(extrinsic_);
+  metadata.set_signature_payload(signature_payload_);
   metadata.set_block_hash(signing_block_hash_.value());
   metadata.set_block_num(signing_header_->block_number);
   metadata.set_mortality_period(64);

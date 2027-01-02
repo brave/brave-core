@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">閱讀清單</translation>
 <translation id="4590997608186539865">播放清單</translation>
 <translation id="8027460023387054992">聊天摘要工具</translation>
-<translation id="8730621377337864115">完成</translation>
-<translation id="730042046912793465">這是一個</translation>
-<translation id="2055363275850890030">隱私視窗</translation>
-<translation id="9133213713928851646">Brave 不會記得您在隱私視窗做了哪些事情。您造訪的網站將不會顯示在您的歷史紀錄中，而當您結束瀏覽後，cookies 就會消失。不過，隱私視窗仍無法讓您完全匿名上網。</translation>
-<translation id="5280085559200511517">Brave 絕不會記錄您在隱私視窗中的操作。您造訪的網站不會出現在瀏覽紀錄中。當您關閉所有開啟的隱私視窗時，Cookie、表單資料及網站資料將立即消失。請注意，您的網路服務供應商、被動網路監控者或雇主（若您使用工作電腦或網路）仍可能看見您的活動紀錄。</translation>
-<translation id="2517912602053665378">如需更多隱私，請使用 Tor 開啟隱私視窗。</translation>
-<translation id="8759753423332885148">深入瞭解。</translation>
-<translation id="8611976753572844841">用 Tor 連線的私密視窗</translation>
-<translation id="1645589858096839236">Brave 不會紀錄私密視窗之瀏覽內容。使用 Tor 連線時，您的真實 IP 位址也不會被造訪之網站看見；網路觀察者也不會看到您造訪之網站。但如果匿名性攸關您的人身安全，請改用 Tor 瀏覽器。</translation>
-<translation id="7919374705736538787">隱密搜尋使用</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">使用隱密搜尋，Brave 將會在隱私視窗中使用 DuckDuckGo 進行搜尋。DuckDuckGo 不會追蹤您的搜尋歷史，這樣您就可以隱密地搜尋。</translation>
-<translation id="1925197199485958903">在使用 Tor 的隱私視窗中，DuckDuckGo 是預設的搜尋引擎。其他流行的搜尋引擎難以與 Tor 一起使用。DuckDuckGo 不會追蹤您的搜尋歷史；使用 Tor，他們甚至根本連您的 IP 都不知道。</translation>
-<translation id="4371533307685765155">使用 DuckDuckGo 進行搜尋</translation>
-<translation id="548478195417408221">讓私密視窗更私密</translation>
-<translation id="3294503279952534143">此私密視窗更加私密</translation>
-<translation id="6126226144537295436">with Tor connectivity</translation>
-<translation id="8541421872680304667">當造訪網站時，Tor 會先讓瀏覽路徑經過多個 Tor 伺服器，藉此隱藏您的 IP 位址。Tor 可能會降低瀏覽速度，且不適用於某些網站。</translation>
-<translation id="8897548669448660973">使用無痕視窗僅會改變 Brave 在您裝置上的動作，不會改變其他人的行為。Tor 會對造訪網站隱藏您的 IP 位址，讓網路服務供應商或雇主更難（但不是無法）看到您正在造訪的網站。您可以從選單中開啟 Tor 的無痕視窗，或使用 [[ key ]]。</translation>
-<translation id="6975708438781948564">更多關於 Brave 中的 Tor 的資訊</translation>
-<translation id="4712050378540986986">Tor 狀態</translation>
-<translation id="1939334281379458295">Tor 連線成功</translation>
+<translation id="1493864413507930903">Tor 連線已建立</translation>
 <translation id="8030169304546394654">已取消連結</translation>
 <translation id="2701204441419443612">仍在連線中...</translation>
 <translation id="8813986611396294203">Tor 網路的速度有點慢</translation>
 <translation id="2795840524629682765">Tor 連線失敗</translation>
-<translation id="9102894004288640876">Tor 正在連線中... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">無法連線嗎？請嘗試在設定中<ph name="BEGIN_LINK"/>關閉<ph name="END_LINK"/>使用 Tor 的隱私視窗，然後重新開啟。</translation>
+<translation id="5156472750652749040">正在初始化 Tor 服務 <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">請開啟 <ph name="BEGIN_LINK"/>Brave 設定<ph name="END_LINK"/>，停用 Tor 私密視窗，然後重新啟用。</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>仍有問題？<ph name="END_BOLD"/>嘗試使用<ph name="BEGIN_BRIDGES_LINK"/>橋接器<ph name="END_BRIDGES_LINK"/> 或<ph name="BEGIN_SUPPORT_LINK"/>聯繫支援團隊<ph name="END_SUPPORT_LINK"/>。</translation>
-<translation id="8388043004918289671">聯絡支援團隊。</translation>
+<translation id="408336132633586393">隱私視窗</translation>
+<translation id="3536812033901548623">Tor 視窗</translation>
+<translation id="4005777494997050678">隱藏資訊</translation>
+<translation id="6907033119777296762">顯示資訊</translation>
+<translation id="944340256927461196">不在裝置上留下任何痕跡</translation>
+<translation id="2063044449012253966">您在隱私視窗中瀏覽的網站不會出現在您的歷史紀錄中。一旦關閉所有隱私視窗，Cookie、表單資料和網站資料就會消失。</translation>
+<translation id="7395764193745523646">瀏覽可見度</translation>
+<translation id="8435098045013317895">請注意，即使在隱私視窗中，您的瀏覽活動仍可能會被 ISP、網路觀察員或您的雇主 (如果您使用工作裝置/網路) 看到。</translation>
+<translation id="809108739754887762">安全與匿名</translation>
+<translation id="2517912602053665378">如需更多隱私，請使用 Tor 開啟隱私視窗。</translation>
+<translation id="3084785415910541247">關於 Tor 視窗</translation>
+<translation id="3834838357000243521">透過 Tor 連線，網站更難看到您的真實 IP 位址，網路觀察者也更難得知您造訪了哪些網站。</translation>
+<translation id="198090922595821447">如果您的人身安全取決於保持匿名，請使用 Tor 瀏覽器。</translation>
 <translation id="4272382368346338917">額外的過濾器</translation>
 <translation id="8949292968394988358">警告：開啟太多過濾器可能會導致效能降低</translation>
 <translation id="8686201964111147748">總廣告與追蹤器封鎖數量：</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">此頁面為錯誤頁面，無法將其回報為損壞的網站。</translation>
 <translation id="6367576083705149078">如果您提供聯絡資訊，該資訊將被儲存，以備日後的報告使用.</translation>
 <translation id="6806248680442980382">感謝您協助 Brave 改善服務。此報告只會包含我們修復此網站所需的資訊。</translation>
+<translation id="8759753423332885148">深入瞭解。</translation>
 <translation id="8731661215617360873">選擇一個選項</translation>
 <translation id="2805770823691782631">其他詳細資訊</translation>
 <translation id="8447940165862889275">(選填)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900">暫緩至 <ph name="DATE"/></translation>
 <translation id="7849926087559412554">糟糕！您的瀏覽器無法接收 Brave 私密廣告。</translation>
 <translation id="5177429570315095022">您的瀏覽器需要更新，才能繼續看到廣告。</translation>
-<translation id="4593680147181354667">診斷 Id</translation>
-<translation id="3995471429906554168">診斷資訊</translation>
 <translation id="752216563428219524">廣告未初始化，請重新整理頁面。</translation>
 <translation id="7422678632904904341">金額：</translation>
 <translation id="6969783933307596818">每 5 秒自動重新整理</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">獎勵國家：</translation>
 <translation id="2152423226436243241">自動贊助</translation>
 <translation id="7504352885209484360">定期贊助</translation>
-<translation id="916115051162298064">廣告診斷</translation>
 <translation id="7806880412350961625">事件記錄</translation>
 <translation id="4309915981827077375">一般資訊</translation>
 <translation id="3662406032239313663">紀錄檔</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">存款</translation>
 <translation id="3866249974567520381">描述</translation>
 <translation id="8605272644314973683">「Brave 報酬」是</translation>
+<translation id="8730621377337864115">完成</translation>
 <translation id="298067735430872465">自廣告而來的收益</translation>
 <translation id="1418534671788496616">檢視存款歷史</translation>
 <translation id="3412655388715513818">排除此網站</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">正在下載元件……</translation>
 <translation id="4894106830958548828">我了解</translation>
 <translation id="2729085694451916573"><ph name="PART_ONE"/>預留位置<ph name="PART_ONE_END"/>的測試字串。 <ph name="PART_TWO"/>深入瞭解<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">您的搜尋和頁面內容會在此裝置上處理。不會傳送至 Brave 或被人工審查員看到。這是一項實驗性功能，不一定總是正確。</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="4492298165410552103">在 Brave 中啟用支援 Unstoppable Domains？</translation>
 <translation id="5015092481905019948">Brave 會使用 <ph name="PROVIDER_NAME"/> 來解析 <ph name="DOMAIN_PROVIDER_NAME"/> 上的 <ph name="DOMAIN_LIST"/> 網域名稱。Brave 會隱藏您的 IP 位址。如果您啟用這項功能，<ph name="PROVIDER_NAME"/> 只會看到有人正在嘗試造訪這些網域，不會看到其他資料。請參閱 <ph name="PROVIDER_NAME"/> 的<ph name="BEGIN_PROVIDER_TOU_LINK"/>使用條款<ph name="END_PROVIDER_TOU_LINK"/>和<ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>隱私權政策<ph name="END_PROVIDER_PRIVACY_LINK"/>。</translation>
@@ -525,10 +513,9 @@
     }</translation>
 <translation id="3264975266761862670">準備好開始賺取收益了嗎？</translation>
 <translation id="2784412028126205842">連結支付帳戶</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-      =0 {您本月看過 <ph name="COUNT_BEGIN"/> # 則廣告<ph name="COUNT_END"/>}
-      =1 {您可獲得本月看過 <ph name="COUNT_BEGIN"/> # 則廣告<ph name="COUNT_END"/>的報酬。}
-      other {您可獲得本月看過 <ph name="COUNT_BEGIN"/> # 則廣告<ph name="COUNT_END"/>的報酬。}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+      =1 {您本月看過 <ph name="COUNT_BEGIN"/> # 則廣告<ph name="COUNT_END"/>}
+      other {您本月看過 <ph name="COUNT_BEGIN"/> # 則廣告<ph name="COUNT_END"/>}
     }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
       =0 {您本月看過 <ph name="COUNT_BEGIN"/> # 則廣告<ph name="COUNT_END"/>}
@@ -786,9 +773,7 @@
 <translation id="5486744676117070166">無法取得下一個 nonce 值</translation>
 <translation id="6180576227145734714">交易資料 'to' 在指定時必須為有效的位址</translation>
 <translation id="6688162556547723415">使用者尚未針對所要求的方法和/或帳戶給予授權。</translation>
-<translation id="8767749833522980474">加密</translation>
 <translation id="6122742277607781713">投資組合</translation>
-<translation id="7020503656406658141">價格</translation>
 <translation id="3586775666459823714">NFT</translation>
 <translation id="1987317783729300807">帳戶</translation>
 <translation id="3567988240819868195">市場</translation>
@@ -815,8 +800,6 @@
 <translation id="223536150967420869">購買</translation>
 <translation id="538450413584738399">交換貨幣</translation>
 <translation id="6810855196544084176">橋接</translation>
-<translation id="3488255243387417752">賣出</translation>
-<translation id="5223034545851554347">您在本帳戶中沒有足夠的 <ph name="TOKEN_SYMBOL"/>。</translation>
 <translation id="6585419509320235293">選擇要傳送的資產</translation>
 <translation id="1018742998826182079">選擇要兌換的資產</translation>
 <translation id="2791691551852500015">輸入收款人位址</translation>
@@ -874,6 +857,7 @@
 <translation id="1114725160772317155">提供商狀態</translation>
 <translation id="2351357639951873714">確認盾牌功能</translation>
 <translation id="7480044382160806610">確認取消盾牌</translation>
+<translation id="6830542010524256586">確認遷移</translation>
 <translation id="8332923694292360653">支出</translation>
 <translation id="3735740477244556633">排序依據</translation>
 <translation id="6484605214219822434">審查橋接</translation>
@@ -912,7 +896,7 @@
 <translation id="1939235910515558387">只要幾分鐘即可開始使用 Brave 錢包。</translation>
 <translation id="5844138175312846408">已有錢包？</translation>
 <translation id="772643556080081594">我需要一個僅供檢視的錢包</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave 和 Brave 標誌是 Brave Software, Inc. 的註冊商標。其他產品名稱和標誌為各自公司的商標。保留一切權利。</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave 和 Brave 標誌是 Brave Software, Inc. 的註冊商標。其他產品名稱和標誌為各自公司的商標。保留一切權利。</translation>
 <translation id="7501957181231305652">或</translation>
 <translation id="375882617301124395">備份您的加密錢包</translation>
 <translation id="5024543173656851695">我明白，如果我遺失了我的備援單字，我將無法存取我的加密錢包。</translation>
@@ -955,6 +939,11 @@
 <translation id="4362717653795263052">還原主要加密貨幣帳戶</translation>
 <translation id="3038077262567136741">輸入還原片語來復原您的 Brave 錢包加密貨幣帳戶。</translation>
 <translation id="955918646509748368">輸入的還原片語無效。</translation>
+<translation id="7496330898672236908">此復原詞與您的錢包不符。請檢查復原詞後再試一次。</translation>
+<translation id="3798792138617904098">要移除匯入的帳戶嗎？</translation>
+<translation id="2960631345291747230">匯入的帳戶不在您的復原詞備份範圍內。這些帳戶將從 Brave 錢包中移除，除非您已備份其私密金鑰，否則可能會永久無法存取其中的資金。</translation>
+<translation id="8898583604592472741">移除帳戶</translation>
+<translation id="1577629163207045190">輸入「<ph name="CONFIRMATION_PHRASE"/>」以確認。</translation>
 <translation id="8107437138787377150">從剪貼簿貼上還原片語</translation>
 <translation id="4811736040444856406">顯示備援短語</translation>
 <translation id="4359319875297001084">從舊 Brave 加密幣錢包匯入？</translation>
@@ -1055,6 +1044,8 @@
 <translation id="42126664696688958">匯出</translation>
 <translation id="1366855498335432549">存款</translation>
 <translation id="3852653589653889099">隱藏帳戶</translation>
+<translation id="7894551779794125350">取消隱藏帳戶</translation>
+<translation id="4905092798795191201">取消隱藏</translation>
 <translation id="790104325876206743">帳戶設定</translation>
 <translation id="8856844353253421399">上次更新時間：<ph name="TIME_AGO"/> 前</translation>
 <translation id="6322030314101903925">無可用的資產</translation>
@@ -1076,7 +1067,6 @@
 <translation id="1530109021798294736">主網</translation>
 <translation id="1613627717923045622">測試網路</translation>
 <translation id="6742767287935968736">Sepolia</translation>
-<translation id="6749024162985917640">本地主機</translation>
 <translation id="3792938779249970121">選擇帳戶</translation>
 <translation id="6797737193502014008">搜尋帳戶</translation>
 <translation id="3505920073976671674">選擇網路</translation>
@@ -1093,13 +1083,6 @@
 <translation id="3586931643579894722">隱藏詳細資訊</translation>
 <translation id="7702907602086592255">網域</translation>
 <translation id="3586752056660754651">簽署</translation>
-<translation id="4217653732094303705">公共加密金鑰</translation>
-<translation id="3484981968509595506">DApp 要求取得您的公共加密金鑰</translation>
-<translation id="2300240008330189182"><ph name="URL"/> 要求取得您錢包的公共加密金鑰。如果您同意提供此金鑰，網站就能編寫加密訊息給您。</translation>
-<translation id="3340247553212049934">提供</translation>
-<translation id="1619778919922494944">此 DApp 想讀取此訊息，以完成您的要求</translation>
-<translation id="714506544401754321">解密郵件</translation>
-<translation id="5039804452771397117">允許</translation>
 <translation id="9032898664193335413">允許此應用程式花費您的 <ph name="TOKEN_SYMBOL"/>？</translation>
 <translation id="854606191596163710">授予此權限即表示您允許此 app 提取您的 <ph name="VALUE"/> 並自動為您完成交易。</translation>
 <translation id="8786100550345425552">編輯權限</translation>
@@ -1137,6 +1120,7 @@
 <translation id="793994607260936590">第一</translation>
 <translation id="4709524402122994378">交易紀錄</translation>
 <translation id="4591079278963448049">尚未與任何代幣帳戶建立關聯。您需使用小額 SOL 建立帳戶及存入資金。</translation>
+<translation id="1468846486094099016">預估的簽章負載</translation>
 <translation id="3240773103344793224">已要求帳戶所有權變更</translation>
 <translation id="8041423758956015568">此交易將把帳戶的所有權重新指派給新程式。此操作無法逆轉，並可能導致資金損失。</translation>
 <translation id="1426320910664514906">Gas 上限</translation>
@@ -1145,8 +1129,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> 個帳戶已連線</translation>
 <translation id="4804818685124855865">解除連線</translation>
 <translation id="4305817255990598646">切換</translation>
-<translation id="3423275441470187644">信任</translation>
-<translation id="2391762656119864333">撤銷</translation>
 <translation id="9218424917282368512">變更網路</translation>
 <translation id="7526139040829362392">變更帳戶</translation>
 <translation id="5565735124758917034">管理中</translation>
@@ -1307,6 +1289,12 @@
 <translation id="4642769870132666012">下一筆交易</translation>
 <translation id="6917555475950364314">之前的交易記錄</translation>
 <translation id="5305367377612487857">拒絕 <ph name="QUEUE_LENGTH"/> 交易</translation>
+<translation id="4710049353908799000">設定全部核准</translation>
+<translation id="2796975414977418832">這會讓下方的花費方轉移您在此收藏集中擁有的每一個 NFT，包括您日後收到的任何 NFT。</translation>
+<translation id="1056898198331236512">警告</translation>
+<translation id="5152736799984934236">要讓此網站存取您所有的 NFT 嗎？</translation>
+<translation id="8574800409133185056">您即將允許 <ph name="ADDRESS"/> 轉移此錢包中的每一個 NFT，包括您日後收到的任何 NFT。</translation>
+<translation id="6303123556343351243">仍要確認</translation>
 <translation id="4378475168089649292">區塊鏈</translation>
 <translation id="1904295039023858291">代幣標準</translation>
 <translation id="9033453977881595182">代幣 ID</translation>
@@ -1332,7 +1320,6 @@
 <translation id="4312994183947987913">購買/存入</translation>
 <translation id="5133421763709317473">找不到與搜尋字詞或篩選條件相符的資產</translation>
 <translation id="6423985584914773314">此 FIL 地址無效</translation>
-<translation id="6153197326949684688">透過 <ph name="OFFRAMP_PROVIDER"/> 銷售</translation>
 <translation id="5795821518596541838">交易合作夥伴</translation>
 <translation id="1916136859742693273">Brave 錢包使用 Meld.io 來幫助彙集和顯示您所在區域的各種加密貨幣供應商。我們將與 Meld.io 分享資訊以完成交易，包括您的錢包地址和國家或地區代碼。如需更多資訊，請閱讀 Meld 的使用條款。</translation>
 <translation id="245827814248186739">我已閱讀並同意 <ph name="LINK_BEFORE"/> Meld 的使用條款 <ph name="LINK_AFTER"/></translation>
@@ -1412,8 +1399,10 @@
 <translation id="5503843345634715425">已退款</translation>
 <translation id="1778601041100951971">正在保護 <ph name="AMOUNT"/></translation>
 <translation id="6439110433198887239">正在取消盾牌 <ph name="AMOUNT"/></translation>
+<translation id="6022412719565214018">正在遷移 <ph name="AMOUNT"/></translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> 已被保護</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> 已被取消盾牌</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> 已被遷移</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {{PENDING_TRANSACTIONS} 個待處理的交易。}
       other {{PENDING_TRANSACTIONS} 個待處理的交易。}
@@ -1461,6 +1450,12 @@
 <translation id="3009178788565917040">輸出</translation>
 <translation id="7953669802889559161">輸入</translation>
 <translation id="4554024082642878647">輸出</translation>
+<translation id="5371133472668945195">鑄造</translation>
+<translation id="6298850625966818206">提領</translation>
+<translation id="797064699579611882">腳本資料雜湊</translation>
+<translation id="2317256716536338565">抵押品</translation>
+<translation id="4739988172452238850">抵押品返還</translation>
+<translation id="4695732358958704457">總抵押品</translation>
 <translation id="1965889974717516497">次要網路</translation>
 <translation id="7691821949666755802">測試網路</translation>
 <translation id="2816106784624007524">Gas 上限必須為大於 0 的整數</translation>
@@ -1520,7 +1515,6 @@
 <translation id="4100192671552260674">凍結帳戶</translation>
 <translation id="1865659351831046902">原生代幣帳戶</translation>
 <translation id="3430421677512658698">代幣鑄造</translation>
-<translation id="5371133472668945195">鑄造</translation>
 <translation id="3591768665664470087">簽名者</translation>
 <translation id="2761935211528145049">授權</translation>
 <translation id="5048094297412542354">所有者/授權</translation>
@@ -1606,6 +1600,13 @@
 <translation id="5333225216561354793">請務必瞭解下列事項</translation>
 <translation id="4284971227128011550">我瞭解這是應自行保管的錢包，我必須獨自負責任何相關的資金、資產或帳戶，並負責採取任何適當的行動來保障、保護和備份我的錢包。我瞭解 Brave 不能代表我存取我的錢包或逆轉交易，並且如果密碼遺失、裝置遭竊或發生類似情況，我的復原詞句是重新取得存取權限的「唯一」方法。</translation>
 <translation id="3604445540387095708">我已閱讀並同意<ph name="LINK_BEFORE"/>使用條款<ph name="LINK_AFTER"/>。</translation>
+<translation id="7298195798382681320">推薦</translation>
+<translation id="5261730884092815272">12 字</translation>
+<translation id="4937679440025366600">24 字</translation>
+<translation id="7875799385764282380">安全性強且能更快寫下。大多數錢包使用。</translation>
+<translation id="8157829085295816223">最大安全邊際。適合在其他錢包中使用（可能需要 24 字詞句）。</translation>
+<translation id="4357180991717571915">選擇您的復原詞句長度</translation>
+<translation id="8997001537838391693">當您忘記密碼或遺失裝置時，您的復原詞句可以還原錢包存取權。您將在接下來的步驟中儲存它。</translation>
 <translation id="1422451606553326863">購買加密貨幣</translation>
 <translation id="3887541341068007345">正在檢查錢包外掛程式……</translation>
 <translation id="8407091560429310499">選擇資產</translation>
@@ -1634,7 +1635,7 @@
 <translation id="6646456430109279404">第二十二</translation>
 <translation id="1961743941324393172">第二十三</translation>
 <translation id="9079035825546416393">第二十四</translation>
-<translation id="1558531209852594808">偵測到非 ASCII 字元！</translation>
+<translation id="6980520267116175375">偵測到非預期字元</translation>
 <translation id="442709594176931966">檢視原始訊息</translation>
 <translation id="2239252396088484499">在 ASCII 編碼中檢視訊息</translation>
 <translation id="2894654529758326923">資訊</translation>
@@ -1723,6 +1724,9 @@
 <translation id="2077392865355605472">必須有代幣符號</translation>
 <translation id="4636925020451566238">必須有精確的代幣小數位數</translation>
 <translation id="3797613444743816037">Mint 地址</translation>
+<translation id="6571966497164575098">資產 ID</translation>
+<translation id="2110442566771571217">無效或空的代幣資產 ID</translation>
+<translation id="4170599358417498979">此網路不支援自訂資產</translation>
 <translation id="7951915459354237451">費用限制設定為低於基本費用。您的交易可能需要處理很久的時間或失敗。</translation>
 <translation id="2227702748249086756">無法擷取預估費用</translation>
 <translation id="3225624966527491351">匯入 NFT</translation>
@@ -1731,7 +1735,6 @@
 <translation id="9136462955850040542">與 Solana (SPL) 和以太坊 (ERC-721) 的 NFT 相容。</translation>
 <translation id="137671950541962857">已收集</translation>
 <translation id="8849001918648564819">已隱藏</translation>
-<translation id="4905092798795191201">取消隱藏</translation>
 <translation id="6167809958646114660">不要顯示在錢包中</translation>
 <translation id="6948667383954749033">標示為非垃圾項目</translation>
 <translation id="5810047320613496595">垃圾項目</translation>
@@ -1761,11 +1764,6 @@
 <translation id="5797060124625958778">速度優先順序</translation>
 <translation id="6213230117190778270">接收</translation>
 <translation id="6748108480210050150">來源帳戶</translation>
-<translation id="4875290286426670462"><ph name="ASSET_SYMBOL"/> 額度無上限</translation>
-<translation id="6018568069962140636">此代幣未通過驗證</translation>
-<translation id="8549067157732633185">此代幣已完成驗證</translation>
-<translation id="2130170065617939165">此代幣已通過 <ph name="NUMBER_OF_LISTS"/> 清單驗證</translation>
-<translation id="1554316484739382186">支出位址：<ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291"><ph name="PROVIDER"/> 帳戶</translation>
@@ -1782,11 +1780,6 @@
 <translation id="1531836666020185856">精選</translation>
 <translation id="3225021799163709119">熱門內容</translation>
 <translation id="6854651431635060919">測試網路帳戶</translation>
-<translation id="626850389704042219">啟用交易模擬</translation>
-<translation id="7414944309396133072">預覽預估餘額變化</translation>
-<translation id="2761574758015819991">識別潛在惡意交易</translation>
-<translation id="168533464844528463">協助偵測網路釣魚意圖</translation>
-<translation id="2410455471299328417">此服務由 <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> 提供，須遵守其《<ph name="TERMS_LINK_BEFORE"/>服務條款<ph name="TERMS_LINK_AFTER"/>》和《<ph name="PRIVACY_POLICY_LINK_BEFORE"/>隱私權政策<ph name="PRIVACY_POLICY_LINK_AFTER"/>》</translation>
 <translation id="8688672835843460752">可用</translation>
 <translation id="5296640085393149413">可供您使用的資金。</translation>
 <translation id="2515906149804238711">錢包餘額尚待更新。</translation>
@@ -1814,15 +1807,8 @@
 <translation id="2454691116905703258">NFT 的代幣名稱是指特定系列或專案中非同質化代幣的特定名稱。這個名稱會區別同一系列中的 NFT。</translation>
 <translation id="3212749868469431851">NFT 符號是指用來區別 NFT 系列或專案的專屬識別碼。</translation>
 <translation id="8198838794018761504">僅供觀看</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">找不到 DApp</translation>
-<translation id="4864082959618144988">可用錢包</translation>
-<translation id="5445224754926400848">前往 <ph name="VALUE"/></translation>
-<translation id="8355371587927005068">篩選條件</translation>
-<translation id="803703704549420287">清除篩選條件</translation>
-<translation id="1472675084647422956">顯示較多</translation>
 <translation id="4522570452068850558">詳情</translation>
-<translation id="4583937519241190398">經 DappRadar 驗證</translation>
+<translation id="7417602392941345608">Brave 目前正在遷移至 Zcash NU6.3。在遷移期間，Zcash 功能將僅限於解除遮蔽以及透明對透明的傳送。</translation>
 <translation id="8713438253026855351">切換至盾牌帳戶</translation>
 <translation id="3526789880090101085">盾牌帳戶</translation>
 <translation id="3155166394760577549">啟用盾牌防護以提高交易隱私。</translation>
@@ -1848,6 +1834,8 @@
 <translation id="7716113567047550378">在同步完成之前，請不要關閉此視窗。</translation>
 <translation id="5123590959308755060">在新標籤頁中繼續使用錢包</translation>
 <translation id="4594014034647546191">已屏蔽的帳戶生日區塊</translation>
+<translation id="2242190818083876475">重設帳戶生日</translation>
+<translation id="5080237867196215050">重設您的帳戶生日將需要完整重新同步。輸入新的生日區塊並點選「重設帳戶生日」以繼續。</translation>
 <translation id="6666784075827260119">帳戶生日必須大於 <ph name="BLOCK_NUMBER"/></translation>
 <translation id="3102477628835823956">帳戶生日必須小於 <ph name="BLOCK_NUMBER"/></translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> 區塊在後</translation>
@@ -1855,50 +1843,19 @@
 <translation id="9086302186042011942">同步中</translation>
 <translation id="99991973626409495">檢視屏蔽</translation>
 <translation id="6779429520470417361">檢視取消盾牌</translation>
+<translation id="7861093868637278059">檢閱遷移</translation>
 <translation id="3114681061018999547">屏蔽中</translation>
 <translation id="1564172583156967455">取消盾牌中</translation>
+<translation id="7040674372746105444">正在遷移</translation>
 <translation id="8897189056319316783">屏蔽 ZEC</translation>
 <translation id="508249542337194541">取消盾牌 ZEC</translation>
+<translation id="3242332985109374549">遷移 ZEC</translation>
 <translation id="3382275793825152362">以盾牌保護資金</translation>
 <translation id="617149752238892649">解除盾牌保護資金</translation>
 <translation id="8631765320256788981">您正在將資金從您的透明帳戶傳送到您的盾牌防護帳戶。</translation>
 <translation id="3860364671495430495">您正在將資金從您的盾牌帳戶傳送至您的透明帳戶。</translation>
+<translation id="9664108035970394">您正在將資金從您的盾牌防護舊版帳戶傳送到您的盾牌防護帳戶。</translation>
 <translation id="7144878232160441200">重試</translation>
-<translation id="9094621390791852268">交易預覽失敗。</translation>
-<translation id="4982713341035600933">預估餘額變化</translation>
-<translation id="7197388583016272600">核准詳情</translation>
-<translation id="3785613860627641047">授權方變更</translation>
-<translation id="5135378583369915147">交易掃描中</translation>
-<translation id="4744699166186440">抵押方</translation>
-<translation id="6313747204807079184">提領方</translation>
-<translation id="4312670848214406213">您正授權他人以您的名義操作代幣轉帳。</translation>
-<translation id="5465460394116463557">此操作要求取得鉅額轉帳授權，這通常表示對方企圖竊取代幣。</translation>
-<translation id="7315935420455987651">這可能是假網站。</translation>
-<translation id="7772576967285233002">此 DApp 稍後將能從您的帳戶移動代幣。</translation>
-<translation id="438039795179295571">此網站已標示為高風險網站，可能試圖竊取您的資金。</translation>
-<translation id="4852394547793286745">此網域尚未完成驗證。除非您信任該網站，否則請停止操作。</translation>
-<translation id="5832443872711287128">請再次確認此位址，此位址可能冒充您之前的聯絡人。</translation>
-<translation id="5317646355693663165">這會將您代幣餘額的所有權移轉給他人。</translation>
-<translation id="3459325260212799301">此網站已標示為不安全和/或惡意網站，繼續操作可能導致損失。</translation>
-<translation id="5409388443146954820">這會核准超過 200 項操作。除非經過審慎規劃，否則這可能是惡意行為。</translation>
-<translation id="6187462466381633445">此操作要求核准超過 200 筆交易，這通常表示對方試圖竊取您的所有餘額。</translation>
-<translation id="3322526234603442338">您兌換的代幣無法取得等值回報，這可能是錯誤操作。</translation>
-<translation id="4773052969794445878">您正在將資金傳送到代幣本身的位址，代幣會永遠消失。</translation>
-<translation id="8144820760826901598">這會將您帳戶和餘額的所有權移轉給他人。</translation>
-<translation id="6023771436430346631">資金不足，無法支付網路礦工費。</translation>
-<translation id="4753738223346804632">資金不足，無法完成交易。</translation>
-<translation id="8661124952575076441">交易可能失敗並且還原。儘管未成功交易，您依然須支付礦工費。</translation>
-<translation id="7660840414862537846">預覽交易時發生意外錯誤，核准交易可能不安全。</translation>
-<translation id="4683335916231560287">未偵測到任何變更</translation>
-<translation id="6769279318856228158">帳戶所有權變更</translation>
-<translation id="3200658657457611958">授權前先模擬交易情形</translation>
-<translation id="8311005737513179222">此網路不支援預覽交易。</translation>
-<translation id="4282496974850444428">您會看見此訊息，是因為您已選擇使用交易預覽服務。</translation>
-<translation id="6094399032955582807">查看支援此功能的網路</translation>
-<translation id="6644973832009582039">目前不支援 EVM 訊息掃描</translation>
-<translation id="5222675470118670784">什麼是 EVM 訊息掃描？</translation>
-<translation id="4085714860536252628">這能鎖定與您的智慧合約互動的 Ethereum Virtual Machine，檢查其傳送的訊息或執行的任何動作，以確保交易安全準確。</translation>
-<translation id="7800112661494546348">原理就像在簽名前再次檢查信件內容是否正確。</translation>
 <translation id="4750109510113597688">此交易可能須支付帳戶建立費用</translation>
 <translation id="6201709949885884577">執行此動作必須輸入密碼。</translation>
 <translation id="3435015606307655951">安全轉帳</translation>
@@ -1915,6 +1872,55 @@
 <translation id="2737084171727561244">前往投資組合</translation>
 <translation id="3499452861061048987">加入代幣</translation>
 <translation id="5046066249040287308">Brave 錢包公用程式服務</translation>
+<translation id="8767749833522980474">加密</translation>
+<translation id="4509084261025090951">取得您的卡片</translation>
+<translation id="3624463584770657372">驗證您的身分以查看卡號並開始消費。</translation>
+<translation id="2508337767012636987">輕觸以驗證</translation>
+<translation id="703964541421486259">隱藏餘額</translation>
+<translation id="302114796458112924">顯示餘額</translation>
+<translation id="9083210401924577263">Brave 獎勵卡</translation>
+<translation id="2433507940547922241">外觀</translation>
+<translation id="3435738964857648380">安全</translation>
+<translation id="6700561332544287722">下次需要解鎖</translation>
+<translation id="5605360570977617291">要從首頁隱藏 <ph name="CARD_NAME"/> 嗎？</translation>
+<translation id="2721464457853369512">您的 <ph name="CARD_NAME"/> 餘額不會改變。這只會從首頁隱藏卡片。您可以隨時在「設定」的「錢包」中再次顯示它。</translation>
+<translation id="1543259266592091784">新增資金</translation>
+<translation id="6202621179510403111">新建卡片</translation>
+<translation id="2366365638711338487">收益 <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">利息 + <ph name="AMOUNT"/> BAT 回饋</translation>
+<translation id="5124185664922725208">支出</translation>
+<translation id="1591562245178063882">本月</translation>
+<translation id="2781977263564899470">取得實體卡片</translation>
+<translation id="3388543273143324626">在商店和 ATM 中使用</translation>
+<translation id="1985213995572254005">驗證卡片</translation>
+<translation id="2337014485668045971">在您查看卡號或使用 Brave 獎勵卡消費之前，Brave 需要確認是您本人。這大約需要 2 分鐘。</translation>
+<translation id="2132090614799678284">核發卡片所需</translation>
+<translation id="2354133342061642694">與一般簽帳金融卡相同的身分驗證，確保只有您本人能動用 Brave 獎勵餘額。</translation>
+<translation id="2340304584696196212">身分證件照片與自拍照</translation>
+<translation id="7719863206024859058">輸入一些基本資料、拍攝護照或駕照，並拍一張自拍照。</translation>
+<translation id="7244819353903542664">將在新分頁中繼續</translation>
+<translation id="3250021779826199434">請在該處完成驗證，然後重新開啟 Brave 錢包。驗證通過後即可解鎖此卡片的卡號。</translation>
+<translation id="2605643000790781969">您的瀏覽器。您的錢包。您的資金。</translation>
+<translation id="1926189282107219647">Brave 錢包將您的卡片、加密資產與獎勵集中在一起。您的 Brave 獎勵卡可在任何接受 Mastercard 的地方使用。自我託管錢包支援 Ethereum、EVM 鏈、Solana、Filecoin、Bitcoin 等。</translation>
+<translation id="983684149370309991">以新帳戶開始使用</translation>
+<translation id="4607493634052853691">只要幾分鐘即可設定 Brave 錢包。</translation>
+<translation id="7030074826345647106">從任何錢包匯入復原助記詞。</translation>
+<translation id="6049908226336744328">認識您的 <ph name="TEXT_BEFORE"/>Brave 卡<ph name="TEXT_AFTER"/></translation>
+<translation id="2657721429706157462">立即新增，您的錢包從第一天起就能開始賺取收益。您也可以先略過，之後隨時從錢包中開啟。</translation>
+<translation id="4392845893581178111">您的卡片已準備好啟用</translation>
+<translation id="1343886829160211173">消費可獲 1–5% BAT 回饋</translation>
+<translation id="137730856121789363">瀏覽時即可從 Brave 廣告賺取收益</translation>
+<translation id="9139933811754364594">帳戶餘額可賺取 4.5% 年收益率 (APY)</translation>
+<translation id="8955879524711835843">無月費或年費</translation>
+<translation id="7366202283814391889">新增 Brave 卡</translation>
+<translation id="7852701490970071991">您的錢包已準備就緒</translation>
+<translation id="6898163064315484203">一切就緒。開啟錢包，即可開始使用 Brave 傳送、接收和付款。</translation>
+<translation id="8643021005896311803">開啟錢包</translation>
+<translation id="9153261564927493725">您的卡片、加密貨幣和獎勵</translation>
+<translation id="7322924119179955724">設定錢包即可解鎖 Brave 獎勵卡。匯入已儲存的卡片並賺取 BAT。</translation>
+<translation id="4472575034687746823">開始使用</translation>
+<translation id="5137902393144339192">約需一分鐘</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor 啟動程式</translation>
 <translation id="3745016858329272300">一般資訊</translation>
 <translation id="4045404575593562245">Tor 控制事件</translation>
@@ -1925,10 +1931,9 @@
 <translation id="6024292492796847324">Tor 初始化進度</translation>
 <translation id="8300751939969131609">開啟 Brave 新聞，絕不錯過每一條消息</translation>
 <translation id="7758665172236842395">透過單一摘要關注您喜愛的來源。只要在 Brave 中開啟分頁、向下捲動，一切搞定！</translation>
-<translation id="2376542729617592331">Brave News 可支援匿名投放私人廣告。<ph name="LINK_START"/>深入瞭解<ph name="LINK_END"/></translation>
 <translation id="1765217911817124376">開啟 Brave 新聞</translation>
 <translation id="1772301834467143364">Brave 新聞</translation>
-<translation id="6265592479622441247">傳回 <ph name="BEGIN_BOLD"/>儀錶板<ph name="END_BOLD"/></translation>
+<translation id="1717242776111689224">啟用 Brave 新聞</translation>
 <translation id="3169472444629675720">發現</translation>
 <translation id="8981973962043893066">搜尋網站、主題或 RSS 摘要</translation>
 <translation id="1498364270401875204">頻道</translation>
@@ -1963,8 +1968,10 @@
 <translation id="736592699917579616">美食</translation>
 <translation id="5104499318017527547">趣聞</translation>
 <translation id="2228584369802328636">遊戲</translation>
+<translation id="1748819301509295490">政府</translation>
 <translation id="6941852195052765076">保健養生</translation>
 <translation id="2233040275795129413">生活風格</translation>
+<translation id="4102567721634170493">地方新聞</translation>
 <translation id="5178222043222938163">音樂</translation>
 <translation id="1322083935398004629">政治</translation>
 <translation id="8739620487574841501">地區新聞</translation>
@@ -1993,6 +2000,10 @@
 <translation id="7948579849190819732">目前分頁</translation>
 <translation id="7056969230130642253">您已全部更新</translation>
 <translation id="7292242212818928219">有新的內容，要重新載入嗎？</translation>
+<translation id="6007028324976222777">從 OPML 匯入</translation>
+<translation id="8871004282386501355">匯出至 OPML</translation>
+<translation id="481478016164478903">已新增 <ph name="PUBLISHER_COUNT"/> 個媒體、<ph name="FEED_COUNT"/> 個直接摘要及 <ph name="CHANNEL_COUNT"/> 個頻道。已略過 <ph name="SKIPPED_COUNT"/> 個已新增的項目。</translation>
+<translation id="5537748547202815718">無法匯入該檔案。請確認它是有效的 OPML 檔案。</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">往前</translation>
 <translation id="1272079795634619415">停止</translation>
@@ -2000,6 +2011,9 @@
 <translation id="7211681214230730336">重新載入清除快取</translation>
 <translation id="1779766957982586368">關閉視窗</translation>
 <translation id="5210365745912300556">關閉分頁</translation>
+<translation id="8852436503814917529">循環至下一個分頁</translation>
+<translation id="1543046737011894871">循環至上一個分頁</translation>
+<translation id="8577900867298864393">關閉所有重複的分頁</translation>
 <translation id="2291643155573394834">下一個分頁</translation>
 <translation id="7748528009589593815">上一個分頁</translation>
 <translation id="3738690686686515962">選取分頁 0</translation>
@@ -2017,7 +2031,6 @@
 <translation id="4841735924729216702">視窗選單</translation>
 <translation id="3649256019230929621">最小化視窗</translation>
 <translation id="906458777597946297">最大化視窗</translation>
-<translation id="2082612610620888017">顯示所有視窗</translation>
 <translation id="1111843722790053332">在 PWA 視窗中開啟</translation>
 <translation id="907981618023904259">Web 應用程式設定</translation>
 <translation id="4138336125382947023">Web 應用程式資訊</translation>
@@ -2047,7 +2060,7 @@
 <translation id="418195046117003119">共享中心螢幕擷取畫面</translation>
 <translation id="4712056949543885424">顯示密碼管理員</translation>
 <translation id="8037472847879765671">顯示付款方式</translation>
-<translation id="7269867954894010756">顯示地址</translation>
+<translation id="6262574309547773475">顯示聯絡資訊</translation>
 <translation id="6799213269525079335">尋找下一個</translation>
 <translation id="8666632926482119393">尋找上一個</translation>
 <translation id="3567467864281922039">關閉尋找或停止</translation>
@@ -2076,7 +2089,6 @@
 <translation id="7012611213801651252">顯示化身選單</translation>
 <translation id="6263048902976129908">開發工具切換</translation>
 <translation id="1386786836007298307">切換全螢幕工具列</translation>
-<translation id="461433814913785913">自訂觸控列</translation>
 <translation id="4722786500079380710">切換 JavaScript Apple Event</translation>
 <translation id="5825969867518399495">安裝 PWA</translation>
 <translation id="7888244262238732644">顯示管理頁面</translation>
@@ -2116,19 +2128,24 @@
 <translation id="6332027154313182926">切換 Brave VPN</translation>
 <translation id="6539014233195996894">切換分頁靜音</translation>
 <translation id="2682865834956428001">切換側邊欄位置</translation>
-<translation id="6105745639559695088">切換側邊欄</translation>
+<translation id="7095235686444800565">切換目前的側邊面板</translation>
+<translation id="6330741325040551950">切換書籤側邊面板</translation>
+<translation id="1973174482432326058">切換閱讀清單側邊面板</translation>
+<translation id="14910687022901840">切換播放清單側邊面板</translation>
+<translation id="3195191401552731345">切換 Brave 新聞側邊面板</translation>
 <translation id="3488252265135539275">切換垂直分頁</translation>
 <translation id="7134064542341959603">切換垂直分頁視窗標題</translation>
 <translation id="3067105725259639716">設定 Brave 新聞</translation>
 <translation id="6286510487460330478">設定快速鍵</translation>
 <translation id="9214819486716388964">顯示 Brave Talk</translation>
-<translation id="5950760360751948276">一律顯示書籤列</translation>
-<translation id="2960757369920422313">在 NTP 上顯示書籤列</translation>
-<translation id="522953399371747698">隱藏書籤列</translation>
 <translation id="9079813619990532635">匯出所有書籤</translation>
 <translation id="134184943774258988">切換所有書籤按鈕的顯示方式</translation>
 <translation id="2158862020143233462">切換防護</translation>
 <translation id="3010280727642018218">切換 JavaScript</translation>
+<translation id="8324318899000695659">封鎖元素</translation>
+<translation id="1431178128425877663">擷取選取區域畫面</translation>
+<translation id="1996136784280719078">擷取可見區域畫面</translation>
+<translation id="8628246278890401031">擷取整個頁面畫面</translation>
 <translation id="188822869499214197">顯示播放清單泡泡</translation>
 <translation id="3202536111478033084">依目前網域將標籤分組</translation>
 <translation id="6002210667729577411">將群組移到新視窗</translation>
@@ -2171,7 +2188,18 @@
 <translation id="2367972762794486313">顯示應用程式</translation>
 <translation id="3142853026316054951">切換焦點模式</translation>
 <translation id="3468387898712904997">新的電子郵件別名</translation>
+<translation id="4711475997833555304">建立一個會轉寄到您收件匣的隨機電子郵件。</translation>
+<translation id="5663901348199429994">您的電子郵件別名</translation>
 <translation id="2796584247246518451">新增臨時容器</translation>
+<translation id="3245820442044726291">在容器 1 中開啟新分頁</translation>
+<translation id="2334911887877544075">在容器 2 中開啟新分頁</translation>
+<translation id="1602946385055480380">在容器 3 中開啟新分頁</translation>
+<translation id="63388135083857943">在容器 4 中開啟新分頁</translation>
+<translation id="3315024844132513863">在容器 5 中開啟新分頁</translation>
+<translation id="7106865918745667398">在容器 6 中開啟新分頁</translation>
+<translation id="1013900941967500002">在容器 7 中開啟新分頁</translation>
+<translation id="6106988913692168608">在容器 8 中開啟新分頁</translation>
+<translation id="6193379559520495580">在容器 9 中開啟新分頁</translation>
 <translation id="8591883849678260674">查看原始頁面</translation>
 <translation id="1969654232209826429">分鐘的閱讀時間</translation>
 <translation id="4101707289420716287">關閉 Speedreader</translation>
@@ -2230,28 +2258,28 @@
 <translation id="8743383817154663379">處理您的請求時發生錯誤。請稍後再試。</translation>
 <translation id="2712650703044366764">此模型的端點無效。請檢查您的設定並重試。</translation>
 <translation id="7092656392206649236">與 Leo 通訊時出了點問題。請再試一次。</translation>
+<translation id="4539536233699928121">與 NEAR 通訊時出了點問題。請再試一次。</translation>
 <translation id="3552709750512842961">狀態碼：<ph name="STATUS_CODE"/>，錯誤代碼：<ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">狀態碼：<ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">狀態碼：<ph name="STATUS_CODE"/>，內部狀態碼：<ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">您已達到  premium 速率限制。請在幾小時候重試。</translation>
+<translation id="6873128487002733717">您已達到此模型的高級版上限。請選擇其他模型或稍後再試。</translation>
+<translation id="2688661132468689309">您已達到此模型的高級版上限。將於 <ph name="RESET_DURATION"/>（在 <ph name="RESET_TIME"/>）後重設。請選擇其他模型或屆時再試。</translation>
 <translation id="3683964919745779766">您已到達此模型的費率上限，或點數已用完。請稍後再試。</translation>
 <translation id="7692501701960747469">為此模型設定的 API 金鑰無效。請檢查您的設定並重試。</translation>
 <translation id="7905602379229309187">端點目前已超載。請稍後再試。</translation>
 <translation id="8151638057146502721">設定</translation>
 <translation id="999273441077650169">模型動態更改以選擇最適合的任務。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Meta 建立的模型 Llama 3.1 8B 提供技術支援，效能強大，可適用於許多使用案例。Llama 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Alibaba Cloud 建立的模型 Qwen VL 30B 提供技術支援，效能強大，可適用於許多使用案例。Qwen 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Zhipu AI 建立的模型 GLM-5 提供技術支援，效能強大，可適用於許多使用案例。GLM-5 通過其自主可驗證的私有安全基礎架構由 NEAR 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">嗨，我是 Leo。我是 Brave 的 AI 助理。由 Zhipu AI 建立的模型 GLM-5.1 提供技術支援，效能強大，可適用於許多使用案例。GLM-5.1 通過其自主可驗證的私有安全基礎架構由 NEAR 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Alibaba Cloud 建立的模型 Qwen 3.6 35B 提供技術支援，效能強大，可適用於許多使用案例。Qwen 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">嗨，我是 Leo。我是 Brave 的 AI 助理。由 Zhipu AI 建立的模型 GLM-5.3 Flash 提供技術支援，效能強大，可適用於許多使用案例。GLM-5.3 Flash 通過其自主可驗證的私有安全基礎架構由 NEAR 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">嗨，我是 Leo，是由 Brave 提供的 AI 助理。我由 Claude Instant 提供支援，這是一個由 Anthropic 所創建的模型，用於進行對話與文字處理工作。Claude Instant 透過 Brave 自有的安全基礎設施託管。<ph name="LINK_BEFORE"/>深入了解<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Claude Haiku 提供技術支援，Claude Haiku 是 Anthropic 建立的模型，用來執行會話與文字處理工作。Claude Haiku 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Claude Sonnet 提供技術支援，Claude Sonnet 是 Anthropic 建立的模型，用來執行會話與文字處理工作。Claude Sonnet 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Meta 建立的模型 Llama 4 Maverick 提供技術支援，效能強大，可適用於許多使用案例。Llama 4 Maverick 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 OpenAI 建立的模型 GPT OSS 20B 提供技術支援，效能強大，可適用於許多使用案例。GPT OSS 20B 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 OpenAI 建立的模型 GPT OSS 120B 提供技術支援，效能強大，可適用於許多使用案例。GPT OSS 120B 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Mistral 建立的模型 Mistral Large 提供技術支援，效能強大，可適用於許多使用案例。Mistral Large 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Alibaba Cloud 建立的模型 Qwen 3 235B 提供技術支援，效能強大，可適用於許多使用案例。Qwen 3 235B 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Deepseek 建立的模型 Deepseek V3.2 提供技術支援，效能強大，可適用於許多使用案例。Deepseek V3.2 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>暸解更多<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Alibaba Cloud 建立的模型 Qwen 3 Coder 480B 提供技術支援，效能強大，可適用於許多使用案例。Qwen 3 Coder 480B 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">嗨，我是 Leo。我是 Brave 的 AI 助理。由 Amazon Bedrock 上 xAI 的前沿推理模型 Grok 4.7 提供技術支援。Grok 4.7 透過 Brave 的安全 AWS 基礎架構提供服務。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">嗨，我是 Leo。我是 Brave 的 AI 助理。由 Amazon Bedrock 上 OpenAI 的快速、低延遲模型 GPT Luna 提供技術支援。GPT Luna 透過 Brave 的安全 AWS 基礎架構提供服務。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">嗨，我是 Leo。我是 Brave 的 AI 助理。由 Amazon Bedrock Mantle 上 OpenAI 的平衡型生產模型 GPT 5.6 Terra 提供技術支援。GPT 5.6 Terra 透過 Brave 的安全 AWS 基礎架構提供服務。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Claude Haiku 提供技術支援，Claude Haiku 是 Anthropic 建立的模型，用來執行會話與文字處理工作。Claude Haiku 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">嗨，我是 Leo。我是 Brave 的 AI 助理。由 Alibaba Cloud 建立的模型 Qwen 3.8 Flash Next 提供技術支援，效能強大，可適用於許多使用案例。Qwen 3.8 Flash Next 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">嗨，我是 Leo。我是 Brave 的 AI 助理。由 Z.ai 建立的模型 GLM 5.3 提供技術支援，效能強大，可適用於許多使用案例。GLM 5.3 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Anthropic 建立的模型 Claude Opus 提供技術支援，Claude Opus 用來執行會話與文字處理工作。Claude Opus 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Zhipu AI 建立的模型 GLM-4-7-Flash 提供技術支援，效能強大，可適用於許多使用案例。GLM-4-7-Flash 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">嗨，我是 Leo。我是完全託管於 Brave 的 AI 助理。由 Moonshot AI 建立的模型 Kimi K2.5 提供技術支援，效能強大，可適用於許多使用案例。Kimi K2.5 透過我們自己的安全基礎架構由 Brave 託管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
@@ -2262,7 +2290,6 @@
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">推薦模型</translation>
 <translation id="6568044140836233369">顯示所有模型</translation>
-<translation id="6187065185557150870">聊天</translation>
 <translation id="4685048769603134644">開啟完整頁面</translation>
 <translation id="2961040541145689181">新聊天</translation>
 <translation id="7557539689487606886">訂閱 Premium</translation>
@@ -2274,20 +2301,15 @@
 <translation id="5543505256451301851">免費試用 7 天</translation>
 <translation id="849535826888024304">已達到回應率上限</translation>
 <translation id="2252128900328632803">您已達到 Leo 的速率限制。訂閱 Premium 以解鎖更高的回應率，或稍後重試。</translation>
-<translation id="4173478269537830374">探索不同 AI 模型</translation>
-<translation id="3245401959451976966">盡情揮灑創意</translation>
-<translation id="4165928407303989823">避免離題</translation>
-<translation id="2389665228467129817">延長聊天時間</translation>
+<translation id="8746303650199962589">存取來自 Anthropic、OpenAI、DeepSeek 等的最先進 LLM</translation>
+<translation id="4366237751405135351">尋找適用於程式設計、內容生成以及其他用途的特定任務模型</translation>
+<translation id="7494418589245805538">提高您對話的回應率上限</translation>
 <translation id="8556044455877152001">美金 $ <ph name="PRICE_VALUE"/> /月</translation>
 <translation id="9031958221569934724">美金 $ <ph name="PRICE_VALUE"/> /年</translation>
-<translation id="1028627582482425924">1 年</translation>
-<translation id="36366199652730057">最佳價值</translation>
+<translation id="4955814292505481804">年度</translation>
+<translation id="7724435637185902140">節省約 17%</translation>
 <translation id="5151923271944811339">切換至免費模型</translation>
 <translation id="5474757891469990756">透過 Premium 徹底釋放 Leo 強大效能：</translation>
-<translation id="3453542753968940696">搶先使用具備不同技能的強大模型。</translation>
-<translation id="5031778211368112461">使用更適合執行創意工作和生產內容的模型。</translation>
-<translation id="298783097210745222">獲得更準確的答案，展開更細膩的對話。</translation>
-<translation id="4314705522985583059">提高回應率上限，拉長對話。</translation>
 <translation id="1068954060985569277">您的 Brave 帳戶工作階段已過期。請前往您的帳戶頁面，重新整理頁面，再回來使用進階功能。</translation>
 <translation id="94736968936709953">已成功傳送意見反應</translation>
 <translation id="9109355817507033196">已不喜歡回答</translation>
@@ -2303,6 +2325,10 @@
 <translation id="3027575440738035995">Leo Premium 提供了擴充的語言模型，以提供更具深度的答案。<ph name="LINK_BEFORE"/>深入瞭解<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">刪除</translation>
 <translation id="6574153208133461043">您確定要刪除此對話嗎？此動作無法撤銷。</translation>
+<translation id="1020105790073039189">切換到可讀取圖片的模型？</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> 無法讀取圖片，而您的附件需要圖片處理。若要傳送附件，請將此對話切換至 <ph name="VISION_MODEL"/>。它將接收整個對話，包括先前的訊息。您也可以取消並選擇其他可讀取圖片的模型。如果您在不含圖片的情況下傳送，Leo 將無法看到這些附件。</translation>
+<translation id="830353068401992697">切換並傳送</translation>
+<translation id="369110003363071587">不含圖片傳送</translation>
 <translation id="7488762544858401571">已編輯</translation>
 <translation id="5604254791550001355">編輯提示</translation>
 <translation id="8115786586976830777">複製提示</translation>
@@ -2337,6 +2363,17 @@
 <translation id="8742658901413346500">此對話很長，Leo 可能很快就會開始忘記事情。您可以透過切換到進階模式以進行更長的對話，或清除聊天歷史以重設對話。</translation>
 <translation id="6495402307502950726">清除對話</translation>
 <translation id="903201991022343217">開啟新對話</translation>
+<translation id="8742207701089910775">分享此對話</translation>
+<translation id="4014016095804982975">您的對話將以加密方式上傳，且只能使用產生的連結解密。Brave 將無法檢視您的對話。只有您以及您與其分享此連結的人可以解密您分享的對話。所有分享的對話將在 7 天後過期。</translation>
+<translation id="2796028253343262770">您可以隨時<ph name="LINK_BEFORE"/>管理您的分享<ph name="LINK_AFTER"/>以查詢或刪除它們。</translation>
+<translation id="1390174375123434798">產生連結</translation>
+<translation id="8904787158537906492">連結已複製到剪貼簿</translation>
+<translation id="8271640637943225289">管理已分享的對話</translation>
+<translation id="8560840376878438871">任何擁有連結的人都可以檢視這些對話，直到它們到期為止。刪除已分享的對話可停止其連結運作。</translation>
+<translation id="4502471087710059721">您尚未分享任何對話。</translation>
+<translation id="6181755214951367004">刪除已分享的對話</translation>
+<translation id="3987993985790029246">複製連結</translation>
+<translation id="5621789433179102273">無法刪除已分享的對話。請檢查您的連線後再試一次。</translation>
 <translation id="8171760814579050200">重新命名對話</translation>
 <translation id="402386227879573975">複製整個對話</translation>
 <translation id="5397794290049113714">你</translation>
@@ -2345,9 +2382,6 @@
 <translation id="4198859185714743678">推算完成</translation>
 <translation id="6140948187512243695">顯示詳細資訊</translation>
 <translation id="4881695831933465202">公開</translation>
-<translation id="1625889395409731085">開啟外部連結？</translation>
-<translation id="4211063437291114749">Leo AI 希望在新標籤頁中打開一個網站。您要繼續嗎？</translation>
-<translation id="5526001300821542157">開啟連結時不需要再次詢問我</translation>
 <translation id="1243966363662220847">回應意見回饋</translation>
 <translation id="7417895556119762861">喜歡或不喜歡某個答案會將評分、對話、型號、語言、版本和等級狀態傳送至 Brave，以改善 Leo。 <ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">傳送訊息給 Leo</translation>
@@ -2361,6 +2395,8 @@
 <translation id="4370698775470316661">此對話太長，無法繼續。 Leo 可能還可以使用其他模型，以維持更長時間對話的準確性。</translation>
 <translation id="4744144453035015075">正在搜尋網頁</translation>
 <translation id="8548351747582087191">正在搜尋網頁以尋找 <ph name="SEARCH_TERMS"/>。</translation>
+<translation id="4395536726196773278">正在搜尋您開啟的標籤頁，尋找「<ph name="QUERY"/>」…</translation>
+<translation id="4724926708866789382">沒有開啟的標籤頁符合「<ph name="QUERY"/>」。</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/> 更多…</translation>
 <translation id="8103700533980268469">關閉本通知</translation>
 <translation id="3417835166382867856">搜尋分頁</translation>
@@ -2380,13 +2416,13 @@
 <translation id="7821251979960635244">開始對話後，您的對話紀錄就會出現在這裡。</translation>
 <translation id="887511360213807449">紀錄已停用</translation>
 <translation id="5380979378058584412">若要檢視您之前與 Leo 的對話，您需要啟用對話紀錄。</translation>
-<translation id="7348809809749151120">快速 • 搜尋</translation>
 <translation id="3185367320601718531">對話和文字生成</translation>
-<translation id="2793458212460902934">快速 • 搜尋 • 工具</translation>
 <translation id="8506027496671575183">搜尋 • 顯示 • 工具</translation>
 <translation id="3184606955650139158">快速 • 搜尋 • 視覺</translation>
 <translation id="7465032796278724624">以 NEAR AI TEE 驗證隱私</translation>
 <translation id="8782867266498869301">模型動態更改以選擇最適合的任務</translation>
+<translation id="7348809809749151120">快速 • 搜尋</translation>
+<translation id="7711013627639951065">快速 • 搜尋 • 視覺 • 工具</translation>
 <translation id="3213834013136637671">搜尋 • 顯示</translation>
 <translation id="5276681919620506371">搜尋 • 工具</translation>
 <translation id="7434375176361995333">摘要 • 快速</translation>
@@ -2405,6 +2441,14 @@
 <translation id="9051226419897869406">與 Brave Leo 對話時保障隱私</translation>
 <translation id="2414904697165579184">根據頁面内容產生回答</translation>
 <translation id="8258324391302611485">此頁面的內容會和您的訊息一起傳送給Leo。</translation>
+<translation id="443008484043213881">工具</translation>
+<translation id="4343623396828510727">這些網站提供 Leo 可用來與此網站間傳送資料的工具。如果此對話包含您不想讓此網站看到的資料，請勿附加或核准這些工具。</translation>
+<translation id="5021823940147712387">移除工具</translation>
+<translation id="8712279871321308580">可用的網站工具</translation>
+<translation id="3690996226559605619">可用的工具 (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">允許此工作階段</translation>
+<translation id="6240821072888636753">每次都詢問</translation>
+<translation id="4290920330097335010">永不允許</translation>
 <translation id="318819763888864209">所有訂閱方案都會自動續訂，不過您可以在續訂前隨時取消訂閱。</translation>
 <translation id="5091223967610958">請分享您所在頁面 (<ph name="HOST_NAME"/>) 的主機名稱，協助我們改善 Leo。</translation>
 <translation id="8732450785281947197">Leo AI 工具</translation>
@@ -2436,10 +2480,16 @@
 <translation id="9088751620363630236">拍攝照片...</translation>
 <translation id="4250229828105606438">螢幕截圖</translation>
 <translation id="7949596341600215809">完整頁面截圖</translation>
+<translation id="3024277805447899099">預覽圖片</translation>
+<translation id="6671495933530132209">複製圖片</translation>
+<translation id="6864459304226931083">下載圖片</translation>
+<translation id="6323406350879995440">在分頁中開啟</translation>
+<translation id="7937103756031239024">下載所有檔案</translation>
 <translation id="6332876390231524389">目前的標籤頁內容</translation>
 <translation id="6397861830483632092">開啟標籤…</translation>
 <translation id="802080272588201037">書籤…</translation>
 <translation id="2716127283451902393">歷史…</translation>
+<translation id="8888171900079152025">工作區資料夾</translation>
 <translation id="49269513399674318">使用麥克風</translation>
 <translation id="3895031624234442305">自訂模型</translation>
 <translation id="4572010449071015143">開啟新對話</translation>
@@ -2447,6 +2497,13 @@
 <translation id="6287023598025162715">新對話</translation>
 <translation id="7230502562132448519">篩選對話</translation>
 <translation id="821070843380699990">請嘗試其他搜尋</translation>
+<translation id="241415280196701326">最近使用的工作區</translation>
+<translation id="5388053981690151266">在此工作區中開始新對話</translation>
+<translation id="8859000010726406494">產生中</translation>
+<translation id="9092594036947304891">回應已就緒</translation>
+<translation id="6099995078885859116">正在等待您的核准</translation>
+<translation id="408134486121818409">Leo 人工智慧 - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">您的回應已就緒</translation>
 <translation id="7097822247923237815">臨時聊天</translation>
 <translation id="7481750859362986254">這次聊天不會儲存到您的歷史記錄中，也不會使用任何 Leo 的自訂或記憶。</translation>
 <translation id="4238305333951712482">記憶體更新： <ph name="MEMORY_CONTENT"/></translation>
@@ -2471,10 +2528,16 @@
 <translation id="8266605059880650542">記下一些頁面的資訊，以備日後參考</translation>
 <translation id="5103625298494362646">AI 瀏覽模式僅適用於支援工具的模型；不相容的模型將從此列表中隱藏。</translation>
 <translation id="3397808797783614750">啟用 AI 自動為你瀏覽網站，可能會對你的隱私、財務與線上通訊造成有害且非預期的結果。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI 瀏覽</translation>
 <translation id="4522025297473237294">安全性警告</translation>
+<translation id="717245811623757038">工具權限要求</translation>
 <translation id="6077070599873946984">Brave AI 需要你的許可：<ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI 想要在 **<ph name="SITE_ORIGIN"/>** 上執行 **<ph name="TOOL_NAME"/>**</translation>
 <translation id="4163837693685963037">此操作與你的請求可能存在不一致：</translation>
+<translation id="5137568953923142260">允許一次</translation>
 <translation id="3927932062596804919">拒絕</translation>
+<translation id="4191349941249805855">顯示工具引數</translation>
+<translation id="7237059533128264835">隱藏工具引數</translation>
 <translation id="4569155249847375786">已驗證</translation>
 <translation id="8200772114523450471">繼續</translation>
 <translation id="7607002721634913082">暫停</translation>
@@ -2483,10 +2546,16 @@
 <translation id="7918928051723770926">任務完成</translation>
 <translation id="2113810663179257944">程式碼執行</translation>
 <translation id="4838375634693651776">正在沙箱中執行程式碼以幫助您查詢</translation>
+<translation id="6990975553143971265">正在搜尋您的瀏覽器記錄，尋找「<ph name="QUERY"/>」</translation>
+<translation id="8302511726757276645">正在搜尋您的瀏覽器記錄</translation>
+<translation id="6727762439034900202">正在建立工作區</translation>
+<translation id="261799307673205052">工作區</translation>
+<translation id="8410699755320690690">Brave AI 想要搜尋您的瀏覽記錄。搜尋會在您的裝置本機執行，因此不會將您的完整記錄傳送到任何地方。只有相符頁面的標題、URL 及索引的文字段落會作為此對話的一部分傳送給 Brave AI。</translation>
 <translation id="4379566111233326721">程式碼：</translation>
 <translation id="3542130965673205258">輸出:</translation>
 <translation id="6911817209337314910">正在為您產生選項供您選擇</translation>
 <translation id="5382076391290708074">移動你的標籤頁</translation>
+<translation id="8717463977094156527">允許此操作將把您所有分頁和分頁群組的 **網址** 和 **標題** 傳送給 Brave AI，以及（若可從您的語意歷史搜尋索引中取得）您分頁中的 **頁面文字簡短摘錄**，並允許 Brave AI 移動您的分頁。此權限僅適用於此對話。</translation>
 <translation id="3862123464576147769">允許此操作將傳送所有標籤頁和標籤群組的<ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/>和<ph name="TITLE_FORMAT_START"/>標題<ph name="TITLE_FORMAT_END"/>至 Brave AI，並允許 Brave AI 移動它們。此權限僅適用於此對話。</translation>
 <translation id="396165714586708444">深度研究</translation>
 <translation id="577747221882855891">搜尋："<ph name="QUERY"/>"</translation>
@@ -2511,10 +2580,10 @@
 <translation id="3486480638399578250">保持您的個人電子郵件地址私密</translation>
 <translation id="7765422154906712751">建立唯一且隨機的地址，這些地址會轉發到您的 Brave 帳戶電子郵件，並可以隨時刪除。防止實際電子郵件地址被揭露或被廣告商使用。</translation>
 <translation id="71316462802471551">電子郵件別名</translation>
+<translation id="7901376755618482277">在電子郵件欄位上顯示「新別名」提示</translation>
 <translation id="6002159997868894136">點擊以複製別名</translation>
 <translation id="8105770564756958406">被 <ph name="DOMAINS"/> 使用</translation>
-<translation id="5006956315579221642">建立最多 5 個免費的電子郵件別名來保護您的真實電子郵件地址。</translation>
-<translation id="5663901348199429994">您的電子郵件別名</translation>
+<translation id="6776324888261353420">建立最多 <ph name="MAX_ALIASES"/> 個免費的電子郵件別名來保護您的真實電子郵件地址。</translation>
 <translation id="9046133327037621173">新的電子郵件別名</translation>
 <translation id="3768606658230902536">建立一個隨機的電子郵件地址，該地址將轉發到您的收件匣，同時保持您的個人電子郵件隱私。</translation>
 <translation id="4452721050684632493">已達別名數上限</translation>
@@ -2556,6 +2625,10 @@
 <translation id="367191282389216837">來自電子郵件別名服務的無效回應</translation>
 <translation id="7203490731644771170">電子郵件別名服務錯誤： <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">錯誤：別名不可用</translation>
+<translation id="1706715315466634757">電子郵件別名</translation>
+<translation id="7087933122203937032">建立唯一且隨機的地址，這些地址會轉發到您的 Brave 帳戶電子郵件，並可以隨時刪除。防止實際電子郵件地址被揭露或被廣告商使用。</translation>
+<translation id="8057865981284642090">若要使用電子郵件別名，您需要登入您的 Brave 帳戶。點選下方按鈕即可開始。</translation>
+<translation id="3000160751117721864">什麼是贊助網站？</translation>
 <translation id="8370801182970639038">自動 (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">啟用搜尋引擎</translation>
 <translation id="8285901519864208412">隱藏獎勵卡</translation>
@@ -2571,20 +2644,26 @@
 <translation id="9173319813356700250">新聞</translation>
 <translation id="6543799171249004861">攝影者：<ph name="AUTHOR"/></translation>
 <translation id="2361906291514218784">Leo AI</translation>
+<translation id="7978582287767542276">移除新標籤頁廣告</translation>
 <translation id="466214682712474574">登入您的 <ph name="PROVIDER"/> 帳戶查看您的餘額</translation>
 <translation id="8332875111286275890">登入查看您的餘額</translation>
 <translation id="5430001801813715388">獎勵</translation>
 <translation id="988042349921505128">搜尋和 AI</translation>
 <translation id="2430295257226173518">無所不問，無所不答…</translation>
-<translation id="167018310108390163">自定義新標籤頁面</translation>
+<translation id="4391352555758073798">顯示背景圖片</translation>
 <translation id="3500134717967948757">在新標籤頁中顯示 Leo AI 小工具</translation>
 <translation id="6851426306697017546">顯示時鐘</translation>
 <translation id="4844370919312937270">在新標籤頁中顯示搜尋小工具</translation>
-<translation id="7328310113820087094">有了 <ph name="LINK_BEGIN"/>Brave 獎勵<ph name="LINK_END"/>，您可以透過查看新標籤頁廣告來賺取獎勵。</translation>
-<translation id="4100520468072294616">顯示新標籤頁廣告</translation>
+<translation id="5088374130885640159">有了 <ph name="REWARDS_LINK_BEGIN"/>Brave 獎勵<ph name="REWARDS_LINK_END"/>，您可以透過查看新標籤頁廣告來賺取獎勵。<ph name="LEARN_MORE_LINK_BEGIN"/>深入了解<ph name="LEARN_MORE_LINK_END"/>。</translation>
+<translation id="7020410251711260841">顯示贊助廣告</translation>
+<translation id="4983925687993168579">統計資料</translation>
 <translation id="5009354496127441090">顯示熱門網站</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">新標籤頁廣告有助於維持 Brave 免費使用。如果您使用 <ph name="SITE_NAME"/>，您就是在支持 Brave 的使命。您可隨時停用它們。<ph name="LINK_BEGIN"/>深入了解<ph name="LINK_END"/>。</translation>
+<translation id="5810241219736298115">新標籤頁廣告有助於維持 Brave 免費使用。如果您使用它們，您就是在支持 Brave 的使命。<ph name="LINK_BEGIN"/>深入了解<ph name="LINK_END"/>。</translation>
 <translation id="4784802981241664605">統計</translation>
+<translation id="1368293912421988271">贊助</translation>
+<translation id="149263073689134304">以贊助廣告支持 Brave 打造獨立、以使用者為先的網路使命。我們以隱私方式衡量廣告成效，不會識別您的身分。<ph name="LINK_BEGIN"/>深入瞭解/選擇退出<ph name="LINK_END"/>。</translation>
 <translation id="5236080651083907980">使用 Brave Talk 進行加密視訊通話</translation>
 <translation id="2671474274417808910">隱私優先的通話</translation>
 <translation id="2100665198270190500">通話</translation>
@@ -2601,6 +2680,7 @@
 <translation id="8814357473522731680">技術來自</translation>
 <translation id="7143207342074048698">連線中</translation>
 <translation id="1202549130170287307">正在中斷連線</translation>
+<translation id="4989542687859782284">無法使用</translation>
 <translation id="8941703009412168350">Brave VPN</translation>
 <translation id="6303294677342628402">屏蔽</translation>
 <translation id="8458987127502506209">啟用 Brave 防護</translation>
@@ -2634,9 +2714,9 @@
 <translation id="9204041448536398473">全域防護設定</translation>
 <translation id="2108334320919763866">全域預設值</translation>
 <translation id="1896472873031845605">全域設定</translation>
-<translation id="8324318899000695659">封鎖元素</translation>
 <translation id="7205939464631857223">清除所有攔截元件</translation>
 <translation id="3440043456924990296">由組織管理的設定</translation>
+<translation id="5039804452771397117">允許</translation>
 <translation id="7053983685419859001">封鎖</translation>
 <translation id="5716230673298034837">全部允許</translation>
 <translation id="5279600392753459966">全部封鎖</translation>
@@ -2692,6 +2772,21 @@
 <translation id="7586067492365979844">Brave 盾牌有新的位置和設計。它現在與網站資訊整合以提供一站式體驗。</translation>
 <translation id="9114542678887529043">Brave 盾牌有新的位置和設計。透過按一下網址列中的網站圖示來存取。</translation>
 <translation id="4242533952199664413">開啟設定</translation>
+<translation id="3616113530831147358">音訊</translation>
+<translation id="7972837668077967426">畫布</translation>
+<translation id="2182250753201267390">裝置記憶體</translation>
+<translation id="1217374757325197995">事件來源集區</translation>
+<translation id="1823768272150895732">字型</translation>
+<translation id="436315497893815819">硬體並行</translation>
+<translation id="7846634333498149051">鍵盤</translation>
+<translation id="5302048478445481009">語言</translation>
+<translation id="7986250835989845763">媒體裝置</translation>
+<translation id="4267171000817377500">外掛程式</translation>
+<translation id="3441653493275994384">螢幕</translation>
+<translation id="1772612984983840854">語音合成</translation>
+<translation id="1167475333911019229">USB 裝置序號</translation>
+<translation id="6897140037006041989">使用者代理程式</translation>
+<translation id="6433005682384591812">Web Sockets 集區</translation>
 <translation id="6294662480095808915">讓隱私成為標配。</translation>
 <translation id="4366423156486478559">您的每次點選都能獲得 Brave 充分保護。只要將 Brave 設為預設瀏覽器，就能以私密方式瀏覽網路內容。</translation>
 <translation id="3830912418080848377">匯入設定</translation>
@@ -2720,38 +2815,87 @@
 <translation id="6764845498618413165">深入瞭解。</translation>
 <translation id="7818938154803162778">沒問題，我願意協助</translation>
 <translation id="7207456302801184289">歡迎使用 Brave</translation>
+<translation id="5341040774109629148">準備好享受最佳瀏覽體驗</translation>
+<translation id="6124979241984215095">體驗不受監視的網路。Brave 自動保護您免受追蹤器、廣告和指紋辨識的侵擾。</translation>
+<translation id="8722651357687610395">將 Brave 設為預設值</translation>
+<translation id="6385063238068436833">從頭開始</translation>
+<translation id="2601678491007820794">從您的舊瀏覽器匯入所有內容，讓轉換過程順暢無縫。</translation>
+<translation id="5291297136536006359">您也可以稍後在 Brave 的設定中執行此操作。</translation>
+<translation id="701087249209337256">帶上您的舊瀏覽器內容</translation>
+<translation id="142389341645668510">自訂 Brave</translation>
+<translation id="112005628409144325">以您偏好的分頁配置與色彩模式，個人化您的瀏覽體驗。</translation>
+<translation id="4428982101636000516">使用 Brave 搜尋或輸入 URL</translation>
+<translation id="7376367936988732808">分頁配置</translation>
+<translation id="4734965478015604180">水平</translation>
+<translation id="490375751687810070">垂直</translation>
+<translation id="6278428485366576908">主題</translation>
+<translation id="6965978654500191972">裝置</translation>
+<translation id="1807246157184219062">亮</translation>
+<translation id="2414886740292270097">暗</translation>
+<translation id="1297301331745007533">灰色（預設）</translation>
+<translation id="7463724872882590240">選擇您先前的瀏覽器</translation>
+<translation id="6091623542030502746">您想匯入什麼？</translation>
+<translation id="4740018245743691625">匯入結果</translation>
+<translation id="5418312173593538711">正在匯入您的內容</translation>
+<translation id="6865313869410766144">自動填入表單資料</translation>
+<translation id="6786747875388722282">擴充功能</translation>
+<translation id="5869522115854928033">已儲存的密碼</translation>
+<translation id="4692623383562244444">搜尋引擎</translation>
+<translation id="4820229477869533192">選擇您希望預設顯示在主工具列中的功能。您隨時可以稍後在設定中顯示或隱藏這些功能。</translation>
+<translation id="3723975047960999626">內建於瀏覽器中的智慧型 AI 助理。提出問題、摘要頁面、建立新內容等等。</translation>
+<translation id="108658397513441308">Web3 錢包</translation>
+<translation id="277626258870089521">安全、內建的加密錢包，為您的瀏覽器強化 Web3 功能。</translation>
+<translation id="9019025288391074918">支持內容創作者，並透過您在 Brave 中看到的廣告賺取代幣。</translation>
+<translation id="3163354572023395604">隱藏您的 IP 位址、遮蔽您的位置，並隨時隨地存取您最愛的內容。</translation>
+<translation id="5561552922279152819">與我們共同打造更好的網路</translation>
+<translation id="2888496576732880897">幫助 Brave 搜尋成長</translation>
+<translation id="3929158593488526786">加入 Web Discovery Project，協助擴充索引並改善搜尋結果。</translation>
+<translation id="3772776117136934611">協助我們讓瀏覽器變得更好</translation>
+<translation id="9171227192121024771">分享不公開的匿名產品深入分析，指出 Brave 使用者正在使用哪些功能</translation>
+<translation id="5298784657468199167">傳送當機報告</translation>
+<translation id="6718362830686703942">系統當機或停止回應時傳送診斷報告。</translation>
+<translation id="8012286900922253352">啟用這些不公開的指標，協助 Brave 變得更好並打造更優質的產品。</translation>
+<translation id="6058364846991826201">您可隨時在 Brave 於 <ph name="SETTINGS_LINK"/> 變更這些選擇。請閱讀我們完整的<ph name="PRIVACY_POLICY_LINK_BEGIN"/>隱私政策<ph name="PRIVACY_POLICY_LINK_END"/>。</translation>
+<translation id="6871397658902960384">開始瀏覽</translation>
 <translation id="4988030440045495002">超深色主題</translation>
 <translation id="2422927186524098759">側邊欄</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">工具列</translation>
 <translation id="6225572914528673855">地址欄</translation>
 <translation id="6821966107067356137">新增 RSS 訂閱</translation>
 <translation id="2478076885740497414">安裝應用程式</translation>
 <translation id="8293206222192510085">新增書籤</translation>
-<translation id="1010029336854254368">分享功能表</translation>
 <translation id="7758460733045216901">書籤面板</translation>
+<translation id="9124418807119853058">垂直分頁切換按鈕</translation>
 <translation id="958268166261124668">Brave VPN：已連線</translation>
 <translation id="6021669293402055982">Brave VPN：已中斷連線</translation>
 <translation id="3541307549916475335">Brave VPN 面板 UI</translation>
 <translation id="2325196879156848326">連線失敗</translation>
+<translation id="6246488334766115273">連線無法使用</translation>
 <translation id="745054660363064771">無法連線至伺服器</translation>
 <translation id="3936826714240735937">選擇另一個伺服器</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> 無法連線至 <ph name="REGION_NAME"/> 伺服器，請再試一次或選擇其他國家/地區。</translation>
-<translation id="5753795690521538679">開始 7 天免費試用</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> 無法使用。如果問題持續發生，請重新安裝 Brave 或聯絡我們的技術支援團隊。</translation>
+<translation id="1776533911621317363">開始您的 7 天免費試用</translation>
 <translation id="3357036723290257445">已購買 Brave VPN？</translation>
 <translation id="8652175077544655965">關閉設定</translation>
 <translation id="5908163815855240493">前往主頁面</translation>
 <translation id="7805768142964895445">狀態</translation>
 <translation id="5747552184818312860">有效期限</translation>
 <translation id="8421945428836418371">自動重新連線</translation>
+<translation id="803155888130637182">允許區域網路流量</translation>
+<translation id="312469806219696524">讓您能夠連線至家中或辦公室網路上的裝置，例如印表機或共用資料夾。</translation>
 <translation id="1775187768313123375">智慧型代理路由</translation>
 <translation id="1729266073247927443">提供智慧型代理路由</translation>
 <translation id="8416695199565594645">確保流量經由專用代理伺服器進行路由，以允許存取一般受限制的內容/網站或第三方服務。</translation>
 <translation id="434523916398030617">聯絡技術支援</translation>
 <translation id="1116694919640316211">關於</translation>
-<translation id="2044418816479192294">數百部伺服器遍及全球</translation>
-<translation id="7410504850864021600">連線快速流暢</translation>
-<translation id="2422309687188612485">單一方案最多可保護 10 部裝置</translation>
+<translation id="8998067240267949220">無限制存取您喜愛的內容</translation>
+<translation id="8666111144393179185">數百部伺服器遍及全球</translation>
+<translation id="8881997962573369342">輕鬆隱藏 IP 並變更位置</translation>
+<translation id="1513801084412881009">連線快速流暢</translation>
+<translation id="6434859410115379558">不記錄，經過獨立審計</translation>
+<translation id="4886431881864826294">一份訂閱涵蓋桌上型電腦、Android 和 iOS 上的 10 部裝置</translation>
+<translation id="3649011006120934011">無需承諾，隨時取消</translation>
 <translation id="1693568075761612600">無法建立支援工單，請檢查您的連線。</translation>
 <translation id="1407707415819020643">選擇伺服器</translation>
 <translation id="7406947191797765434"><ph name="CITY_COUNT"/> 個城市 - <ph name="SERVER_COUNT"/> 個伺服器</translation>
@@ -2822,6 +2966,7 @@ Brave 的協助程式服務可過濾對您 VPN 連線執行 DNS 查詢的方式�
 <translation id="8048263175525832621">Brave VPN - 已中斷連線</translation>
 <translation id="1498770726476841108">管理帳戶</translation>
 <translation id="6825718953004242472">移除圖示</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">額外的線上隱私 &amp; 安全性。</translation>
 <translation id="3287942014983548982">在此開啟</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/>，目前開啟，
@@ -2831,6 +2976,7 @@ Brave 的協助程式服務可過濾對您 VPN 連線執行 DNS 查詢的方式�
 <translation id="451189393813405346">詢問 Leo</translation>
 <translation id="1602850501393095406">按 ↑ 來反白</translation>
 <translation id="8367705492654390392">隨便問我吧</translation>
+<translation id="7244061187185055290">請用幾個字描述您要搜尋的內容</translation>
 <translation id="8525248723479742219">稍後播放</translation>
 <translation id="1751249301761991853">個人</translation>
 <translation id="1122068467107743258">工作</translation>
@@ -2851,18 +2997,149 @@ Brave 的協助程式服務可過濾對您 VPN 連線執行 DNS 查詢的方式�
 <translation id="5816720995022674532">在 Linux 裝置上可免費使用 Origin，但如果您想支持 Brave 作為一項業務，仍可<ph name="BEGIN_LINK"/>購買<ph name="END_LINK"/>。購買還可以解鎖在 Android、iOS、macOS 和 Windows 裝置上使用 Origin 的功能。</translation>
 <translation id="3065220545261045367">透過購買 Origin 來支持 Brave</translation>
 <translation id="2069499076031488636">在 Linux 上免費繼續使用 Origin</translation>
+<translation id="6820590295368504396">無法連線至 SKU 服務</translation>
+<translation id="2525146368601152300">購買 ID 為空</translation>
+<translation id="7858444547014304753">無效的購買 ID</translation>
+<translation id="2016076837307423164">無法擷取憑證</translation>
+<translation id="3890481923176188801">找不到購買記錄</translation>
+<translation id="1597517810257794849">Brave 盾牌回顧</translation>
+<translation id="6527203443168158308">您的 Brave 盾牌回顧來囉！</translation>
+<translation id="7740269428140034641">自 <ph name="MONTH_YEAR"/> 起，Brave 盾牌就透過封鎖第三方廣告和追蹤器來保護您的安全</translation>
+<translation id="4435992432129519269">這代表您已安心瀏覽 <ph name="DAYS"/>！</translation>
+<translation id="2690057392846590355">Brave 盾牌透過封鎖第三方廣告和追蹤器來保護您的安全</translation>
+<translation id="4884981877882378842">關於您的回顧資料</translation>
+<translation id="5115525904151228340">廣告 &amp; 追蹤器已封鎖</translation>
+<translation id="6324794422329272807">它們每一個都想監看、分析或打擾您，但沒有一個得逞</translation>
+<translation id="8907201353862732694">的等待時間已節省</translation>
+<translation id="7185713382620185902">把時間花在您真正想做的事，而不是被打擾上</translation>
+<translation id="1751346303675532075">的資料用量已節省</translation>
+<translation id="2969277568375686523">每則廣告都會消耗資料用量，而您的資料用量都用在您真正想看的內容上</translation>
+<translation id="607361999174882709">Brave 絕不會看到您的瀏覽內容。這些概略統計數據只會儲存在您的裝置上。</translation>
+<translation id="231099825924183065">在 X 上發文</translation>
+<translation id="5917543368595659622">在 Reddit 上發文</translation>
+<translation id="7593571244416615643">我們會複製您的圖片，方便您貼到貼文中。</translation>
+<translation id="8539624905858785076">無法複製圖片，請改為下載。</translation>
+<translation id="6381093333392985514">Brave 已為我封鎖 <ph name="BLOCKED"/> 個廣告和追蹤器，節省了 <ph name="TIME_SAVED"/> 的時間和 <ph name="DATA_SAVED"/> 的資料用量。<ph name="HASHTAG"/>。立即試用：</translation>
+<translation id="6826437818303194402">Brave 已為我封鎖 <ph name="BLOCKED"/> 個廣告和追蹤器</translation>
+<translation id="3981082468100234281">我的 Brave 回顧</translation>
+<translation id="7469812725309524274">自 <ph name="MONTH_YEAR"/> 起</translation>
+<translation id="1005486315445940267">前往 brave.com 下載 Brave</translation>
+<translation id="2943400156390503548">投影片</translation>
+<translation id="6839011575209473747">第 <ph name="NUMBER"/> 張，共 <ph name="COUNT"/> 張投影片</translation>
+<translation id="1293859590569326814">目前還沒有可回顧的內容</translation>
+<translation id="8906328741446243630">Brave 目前還沒有封鎖太多內容。先瀏覽一陣子，再回來看看盾牌為您做了什麼。</translation>
+<translation id="9045581292218513357">這些廣告比一架鋼琴的琴鍵還要多</translation>
+<translation id="6974727000749313705">這相當於一整令紙，每張紙一則廣告</translation>
+<translation id="7846498484251570687">這相當於一千隻紙鶴，在日本足以許下一個願望</translation>
+<translation id="2434726204808465716">這比夜空中肉眼可見的所有星星還要多</translation>
+<translation id="8677873140826691243">這相當於 68 年人生中的每一天各一個</translation>
+<translation id="6227348687076790638">這相當於您頭上的每一根頭髮各一個</translation>
+<translation id="3287289684488655844">這幾乎坐滿了世界上最大體育場的每一個座位</translation>
+<translation id="1966147410421897923">這大約是一週內呼吸的次數</translation>
+<translation id="496758040773230218">這相當於過去 20 年間每個小時各一個</translation>
+<translation id="4337152537854285085">這比芬蘭所有的湖泊還要多（而芬蘭的湖泊可不少）</translation>
+<translation id="4963019914165114841">這相當於一袋 5 公斤米中的每一粒米</translation>
+<translation id="6348050699332696649">這比瑞典所有的島嶼還要多（而瑞典的島嶼數量冠絕全球）</translation>
+<translation id="3071610868903345321">這相當於印第安納波利斯 500 英里大賽的全場觀眾，那可是全球規模最大的單日體育盛事</translation>
+<translation id="3384736083564281908">這相當於地球上每一種已知植物各一個</translation>
+<translation id="7743656085003222066">這相當於每個廣告一公里的距離（足以一路抵達月球）</translation>
+<translation id="7530730584118445417">平均每則廣告重達一公斤，比國際太空站還重</translation>
+<translation id="3939410155694318482">幾乎等於《戰爭與和平》的每一個字</translation>
+<translation id="8358697632864452273">數量相當於《牛津英語詞典》收錄的字詞總數</translation>
+<translation id="5571305807913904637">相當於一週內每一次心跳</translation>
+<translation id="5579833340517085586">平均每則廣告長達一公里，足以往返月球</translation>
+<translation id="7501366198939721328">幾乎等於莎士比亞寫下的每一個字</translation>
+<translation id="1456594665581376412">幾乎等於一個高畫質螢幕上的每一個像素</translation>
+<translation id="2525716261810784860">如果每秒數一則廣告，要連續數上 11 天</translation>
+<translation id="602559126470298108">比雪梨歌劇院屋頂的瓷磚還要多</translation>
+<translation id="3153639327269683085">相當於金門大橋兩座橋塔上的每一顆鉚釘</translation>
+<translation id="5932641238617513772">相當於史上最長的小說《追憶似水年華》的每一個字</translation>
+<translation id="4718975759821064361">相當於塞倫蓋蒂大遷徙中的每一隻角馬</translation>
+<translation id="603654778693895576">相當於巴塞隆納的每一位居民</translation>
+<translation id="5383502542328946675">幾乎和吉薩大金字塔所用的石塊一樣多</translation>
+<translation id="5005362119544844580">剛好省下一支不用看完的電視廣告</translation>
+<translation id="1693337562644712684">足夠讓你難得好好刷一次牙</translation>
+<translation id="1763815414430408209">剛好可以完整沖一壺法式濾壓壺咖啡</translation>
+<translation id="2407596578797740219">剛好可以小睡片刻，快去睡吧</translation>
+<translation id="8217725244629244987">剛好是一個完整的番茄鐘專注時間</translation>
+<translation id="6977838567113347038">剛好是一堂一小時的瑜伽課，合十致意</translation>
+<translation id="4147038589415996449">剛好是一場完整的 90 分鐘足球賽</translation>
+<translation id="158321874624558225">足以看完一部電影，連片尾字幕都不漏</translation>
+<translation id="3171377253733315701">相當於一趟短程航班，從登機門到登機門</translation>
+<translation id="2827741487657810958">足以慢燉一鍋濃湯，從備料到起鍋</translation>
+<translation id="853295293393920685">足以從頭做出一條麵包，連發酵時間都算進去</translation>
+<translation id="1004485059175412945">相當於打完整整 18 洞高爾夫球</translation>
+<translation id="5719123152692630672">相當於以平均配速跑完一場馬拉松</translation>
+<translation id="1969185263998355368">比史上最長的溫布頓決賽還要久</translation>
+<translation id="8684383984893273025">相當於攀登富士山登頂一趟</translation>
+<translation id="5924289301323663242">相當於從紐約飛到倫敦的航程</translation>
+<translation id="220362675409106521">相當於一整晚的睡眠</translation>
+<translation id="3159531662395695204">相當於看完整部《魔戒》電影三部曲</translation>
+<translation id="5655594403778275903">相當於追完一整季 10 集的影集，還不跳過片頭</translation>
+<translation id="3388806602672635803">相當於整整 12 小時的輪班</translation>
+<translation id="7830782014513518501">相當於以平均速度完成一場鐵人三項</translation>
+<translation id="8112693810624718176">相當於一隻貓一天的小睡時間</translation>
+<translation id="4668588238427629225">相當於聽完華格納《尼伯龍根的指環》全部四部歌劇</translation>
+<translation id="3704545821610725721">相當於全球最長的不停留直飛航班</translation>
+<translation id="8505035986259394626">足夠學會一項新技能的基礎</translation>
+<translation id="498694198994218935">相當於無尾熊一天的睡眠時間</translation>
+<translation id="5856080379736729049">相當於無線電訊號抵達航海家 1 號所需的時間</translation>
+<translation id="5320160216816356177">相當於火星上的一整天</translation>
+<translation id="1483489262539510329">足夠步行 100 公里，還包含休息時間</translation>
+<translation id="6484843907796703401">相當於從頭到尾讀完整部《魔戒》</translation>
+<translation id="4339304541896324729">比把人類送上月球的電腦記憶體還要多</translation>
+<translation id="8865135238581070775">相當於一整張軟碟（問問你爸媽吧）</translation>
+<translation id="1249722515253086408">相當於一首完整的歌曲</translation>
+<translation id="3514591532903666971">相當於一整張專輯，完全不跳歌</translation>
+<translation id="4623094615984680179">相當於一整張 CD-ROM，還記得燒錄光碟的年代嗎？</translation>
+<translation id="4907102046711959728">相當於一小時的串流影片</translation>
+<translation id="3274662616564832703">這些容量足以安裝 Windows XP</translation>
+<translation id="3287527818550171426">這相當於哈伯太空望遠鏡一整天的資料量</translation>
+<translation id="4829397751264656861">這相當於一場長達一小時的高畫質視訊通話，其實一封電子郵件就能搞定</translation>
+<translation id="6655577269887585812">這相當於你完整的基因體，一個字母一個字母地拼寫出來</translation>
+<translation id="7945925231628802939">這大約是 1,000 張手機照片，一趟拍得超級徹底的旅行</translation>
+<translation id="1616594479194849858">這相當於一整部電影，爆米花你請客</translation>
+<translation id="6802033850537993825">這相當於第一代 iPod 的全部容量：1,000 首歌放進口袋</translation>
+<translation id="620883899462257887">這相當於一個完整的 Linux 安裝映像檔</translation>
+<translation id="7054727553411890670">相當於一小時的 4K 串流影片</translation>
+<translation id="5879182366165117173">相當於初代 iPhone 的全部儲存空間</translation>
+<translation id="2282875203981150280">相當於一整季 10 集的標準畫質影集</translation>
+<translation id="7954562209409372211">相當於連續一週不重複的音樂</translation>
+<translation id="4205997318004479166">相當於一部兩小時的 4K 電影</translation>
+<translation id="5280088023831496157">相當於免費 Google 帳戶能容納的全部內容</translation>
+<translation id="5526068413468035748">相當於裝滿一台 Kindle：數千本書籍</translation>
+<translation id="4237446067413104917">相當於一般智慧型手機一個月的行動數據用量</translation>
+<translation id="3331754555276848252">大約等於整個英文維基百科的文字內容</translation>
+<translation id="2433789487830518533">相當於以高畫質串流整部《魔戒》電影三部曲</translation>
+<translation id="4252804940910585434">說真的，這只是一次現代電玩遊戲更新的大小</translation>
+<translation id="8345870985050303223">相當於初代 Nintendo Switch 的全部儲存空間</translation>
+<translation id="1301385220243628108">相當於 12 小時的高畫質追劇馬拉松，週末就這麼安排好了</translation>
+<translation id="2887899798880693126">大約等於 1 萬張手機照片，好幾年的相簿容量</translation>
+<translation id="1390316644084257473">相當於一小時直接從運動攝影機拍下的 4K 影片</translation>
+<translation id="6694790227880525876">幾乎等於詹姆斯·韋伯太空望遠鏡一整天傳回的資料量</translation>
 <translation id="5713644099811900409">Brave 帳戶</translation>
 <translation id="2906576968270573525">登入或建立 Brave 帳戶</translation>
 <translation id="6972754398087986839">開始使用</translation>
 <translation id="5378207817582281342">快要完成了！</translation>
 <translation id="3750210661641549834">為了建立您的帳戶，請驗證您的電子郵件地址。</translation>
-<translation id="4129813507847680661">輸入註冊代碼</translation>
+<translation id="4351175281479794167">輸入驗證碼</translation>
 <translation id="1672793037892810340">您應該已收到一封包含代碼的電子郵件，您需要輸入該代碼。</translation>
-<translation id="4821255729182569254">重新發送確認電郵</translation>
 <translation id="5837679375142747484">看不到郵件？請檢查您的垃圾郵件文件夾或<ph name="BEGIN_LINK"/>重新發送<ph name="END_LINK"/>。</translation>
-<translation id="1080588816740959885">看不到郵件？請檢查您的垃圾郵件文件夾或重新發送。</translation>
 <translation id="1020730839570724178">取消註冊</translation>
+<translation id="7155125570724238786">為了重設您的密碼，請驗證您的電子郵件地址。</translation>
+<translation id="816074628631172140">您的電子郵件已驗證。請設定新密碼以完成密碼重設。</translation>
+<translation id="7543374051303238869">設定新密碼</translation>
+<translation id="8378209932853841849">取消密碼重設</translation>
+<translation id="4405566535206792621">為了變更您的密碼，請驗證您的電子郵件地址。</translation>
+<translation id="3135333563420939059">您的電子郵件已驗證。請設定新密碼以完成密碼變更。</translation>
+<translation id="4227581348172626540">取消密碼變更</translation>
+<translation id="7967687455715421528">無法變更密碼</translation>
+<translation id="7413006094063730650">刪除帳戶</translation>
 <translation id="4869737930995549965">登出</translation>
+<translation id="4424262960694990728">需要採取動作</translation>
+<translation id="847260521336960132">帳戶詳細資訊</translation>
+<translation id="5399593843842221768">有關您 Brave 帳戶的個人資訊。</translation>
+<translation id="3423244189894451567">開始使用 - 帳戶</translation>
 <translation id="5538654494923870167">開始使用您的 Brave 帳戶</translation>
 <translation id="1544145635547515689">建立 Brave 帳戶</translation>
 <translation id="3828644479849256404">已經有帳戶？登入</translation>
@@ -2876,16 +3153,23 @@ Brave 的協助程式服務可過濾對您 VPN 連線執行 DNS 查詢的方式�
 <translation id="5486261815000869482">確認密碼</translation>
 <translation id="7345706641791090287">確認您的密碼</translation>
 <translation id="7114054701490058191">密碼不符</translation>
+<translation id="4277028893293644418">重設密碼</translation>
+<translation id="9033485352495162741">確認成功。現在請輸入您想要的新密碼：</translation>
+<translation id="808894953321890993">變更密碼</translation>
 <translation id="1293857704520741614">登入您的帳戶</translation>
 <translation id="118617366439356381">忘記您的密碼？</translation>
-<translation id="5183159033908953146">確認您的 Brave 帳戶電子郵件，您將會收到重設密碼的連結。該連結僅在 30 分鐘內有效。</translation>
-<translation id="3997368361371298873">警告：因為您未登入此裝置，重設密碼將會<ph name="BEGIN_BOLD"/>刪除您在伺服器上的所有資料<ph name="END_BOLD"/>。如果您有其他已登入的裝置，請從該裝置變更您的密碼，而不是重設密碼。</translation>
+<translation id="5636406393070713097">確認您的 Brave 帳戶電子郵件，您將會收到重設密碼的驗證碼。該驗證碼僅在 15 分鐘內有效。</translation>
 <translation id="3674472551471103443">重設您的密碼</translation>
 <translation id="2755539422340788311">驗證您的電子郵件</translation>
 <translation id="6641436078676327508">您應該已收到一封包含短代碼的電子郵件。請在此輸入以繼續。</translation>
 <translation id="7228810962389847249">在此輸入代碼</translation>
 <translation id="4683390091376980486">確認代碼</translation>
 <translation id="3970028678400797622">重新發送電子郵件代碼</translation>
+<translation id="3653907916071208187">刪除您的 Brave 帳戶?</translation>
+<translation id="8216839865292766307">刪除 Brave 帳戶時，也會一併刪除其電子郵件別名。您可能會失去使用別名註冊的線上服務的存取權限。此操作無法復原。</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">輸入 <ph name="KEYWORD"/> 以啟用帳戶刪除</translation>
+<translation id="536306385881145656">刪除 Brave 帳戶</translation>
 <translation id="2475982808118771221">發生錯誤</translation>
 <translation id="5430795854491041407">錯誤</translation>
 <translation id="2232323423357029857">瀏覽器遇到非預期的錯誤<ph name="ERROR_CODE"/>。請重新啟動瀏覽器並再試一次。</translation>
@@ -2896,10 +3180,13 @@ Brave 的協助程式服務可過濾對您 VPN 連線執行 DNS 查詢的方式�
 <translation id="7144067487084094749">此電子郵件地址已有帳戶存在。請嘗試登入，而不是建立帳戶。</translation>
 <translation id="5288951359968156008">不支援此電子郵件地址的網域。請使用不同的電子郵件地址。</translation>
 <translation id="7625678607509255072">已超過電子郵件驗證限制。請等待 30 分鐘後再試一次。</translation>
-<translation id="4582421696414628320">驗證已過期。請重新開始註冊流程。</translation>
-<translation id="8439543211004394821">輸入錯誤代碼次數過多。請重新開始註冊流程。</translation>
 <translation id="3229986152760633988">代碼錯誤，請再試一次。</translation>
 <translation id="818783632689113711">此電子郵件地址已申請帳戶。請檢查您的電子郵件，或在 30 分鐘後重試。</translation>
+<translation id="4776810543245166572">找不到此電子郵件地址的帳戶。</translation>
+<translation id="1542836798393843657">此電子郵件地址的驗證嘗試次數過多。請於 24 小時後再試。</translation>
+<translation id="7572012011062736429">內部錯誤。請關閉對話方塊，取消驗證，然後再試一次。</translation>
+<translation id="7502408214945538786">Brave 帳戶可讓您建立及管理您的電子郵件別名。</translation>
+<translation id="237081360011331787">Brave 帳戶可讓您建立及管理您的電子郵件別名。<ph name="BEGIN_LINK"/>了解更多<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">Brave 帳戶將讓您輕鬆存取 Brave 服務。</translation>
 <translation id="4902897635127068510">您是指 <ph name="SUGGESTION"/> 嗎？</translation>
 <translation id="8314772463905284467">大寫鎖定已開啟</translation>
@@ -2908,9 +3195,17 @@ Brave 的協助程式服務可過濾對您 VPN 連線執行 DNS 查詢的方式�
 <translation id="2112559299194052697">無法重新發送</translation>
 <translation id="7932611814134267012">已發送過多的驗證電子郵件。請檢查您的垃圾郵件文件夾。</translation>
 <translation id="1364223093800750401">電子郵件已驗證。</translation>
+<translation id="1054874027734589261">您輸入了太多錯誤的驗證碼。請取消驗證並再試一次。</translation>
+<translation id="1353061468772282268">驗證碼已過期。請取消驗證並再試一次。</translation>
 <translation id="3353844160742960162">隱私設定調整</translation>
 <translation id="528205534230423181">此網站提供 Brave 可為您自動調整的隱私設定。以下是我們的建議：</translation>
 <translation id="1063227610401477317">套用變更</translation>
 <translation id="5539769255716491933">回報失敗的步驟</translation>
 <translation id="7562163394445060270">任務完成失敗</translation>
+<translation id="691082536326552372">回報失敗的步驟</translation>
+<translation id="2731141092023803480">將失敗步驟的報告傳送給 Brave 團隊。此報告將包含我們修正問題所需的資訊。<ph name="LINK_BEFORE"/>了解更多。<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">目前的 URL</translation>
+<translation id="4739707522207259415">失敗的步驟</translation>
+<translation id="1767991048059195456">傳送報告</translation>
+<translation id="2168036794078614559">報告已傳送</translation>
 </translationbundle>

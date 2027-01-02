@@ -13,7 +13,6 @@
 #include "brave/components/brave_rewards/content/rewards_service.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "brave/components/brave_rewards/core/rewards_util.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -66,7 +65,7 @@ class BraveRewardsPolicyTest : public InProcessBrowserTest,
     return web_contents()->GetBrowserContext();
   }
 
-  Profile* profile() { return browser()->profile(); }
+  Profile* profile() { return browser()->GetProfile(); }
 
   PrefService* prefs() { return user_prefs::UserPrefs::Get(browser_context()); }
 
@@ -94,21 +93,21 @@ IN_PROC_BROWSER_TEST_P(BraveRewardsPolicyTest, IsBraveRewardsDisabled) {
 // profiles regardless of the Rewards policy.
 IN_PROC_BROWSER_TEST_P(BraveRewardsPolicyTest, GetRewardsAndAdsServices) {
   if (IsBraveRewardsDisabledTest()) {
-    EXPECT_EQ(brave_rewards::RewardsServiceFactory::GetForProfile(profile()),
+    EXPECT_EQ(brave_rewards::RewardsServiceFactory::GetForProfile(GetProfile()),
               nullptr);
   } else {
-    EXPECT_NE(brave_rewards::RewardsServiceFactory::GetForProfile(profile()),
+    EXPECT_NE(brave_rewards::RewardsServiceFactory::GetForProfile(GetProfile()),
               nullptr);
   }
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
-  EXPECT_NE(brave_ads::AdsServiceFactory::GetForProfile(profile()), nullptr);
+  EXPECT_NE(brave_ads::AdsServiceFactory::GetForProfile(GetProfile()), nullptr);
 #endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 }
 
 // Verify that Rewards menu item isn't enabled in the app menu when Brave
 // Rewards are disabled by policy.
 IN_PROC_BROWSER_TEST_P(BraveRewardsPolicyTest, AppMenuItemDisabled) {
-  auto* command_controller = browser()->command_controller();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
   if (IsBraveRewardsDisabledTest()) {
     EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
   } else {
@@ -123,7 +122,7 @@ IN_PROC_BROWSER_TEST_P(BraveRewardsPolicyTest, RewardsPagesAccess) {
        {GURL("chrome://rewards"), GURL("chrome://rewards-internals")}) {
     SCOPED_TRACE(testing::Message() << "url=" << url);
     auto* rfh = ui_test_utils::NavigateToURL(browser(), url);
-    EXPECT_TRUE(rfh);
+    ASSERT_TRUE(rfh);
     EXPECT_EQ(IsBraveRewardsDisabledTest(), rfh->IsErrorDocument());
   }
 }
@@ -134,7 +133,7 @@ IN_PROC_BROWSER_TEST_P(BraveRewardsPolicyTest, RewardsPagesAccess) {
 IN_PROC_BROWSER_TEST_P(BraveRewardsPolicyTest, AdsInternalsPageAccess) {
   auto* rfh =
       ui_test_utils::NavigateToURL(browser(), GURL("chrome://ads-internals"));
-  EXPECT_TRUE(rfh);
+  ASSERT_TRUE(rfh);
   EXPECT_EQ(IsBraveRewardsDisabledTest(), rfh->IsErrorDocument());
 }
 #endif  // BUILDFLAG(ENABLE_BRAVE_ADS)

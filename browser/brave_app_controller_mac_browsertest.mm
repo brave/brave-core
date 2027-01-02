@@ -16,18 +16,21 @@
 #include "base/apple/foundation_util.h"
 #include "base/apple/scoped_objc_class_swizzler.h"
 #include "base/check.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/brave_browser_process.h"
+#include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/browser_process.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/cocoa/bookmarks/bookmark_menu_bridge.h"
@@ -90,13 +93,13 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerCleanLinkFeatureDisabledBrowserTest,
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   EXPECT_EQ(1u, GlobalBrowserCollection::GetInstance()->GetSize());
 
-  BraveBrowserView* browser_view = static_cast<BraveBrowserView*>(
-      BraveBrowserView::GetBrowserViewForBrowser(browser()));
+  BraveBrowserView* browser_view =
+      BraveBrowserView::GetBrowserViewForBrowser(browser());
   OmniboxView* omnibox_view = browser_view->GetLocationBar()->GetOmniboxView();
   omnibox_view->SetFocus(true);
   omnibox_view->SelectAll(false);
   EXPECT_TRUE(omnibox_view->IsSelectAll());
-  EXPECT_TRUE(BraveBrowserWindow::From(browser()->window())->HasSelectedURL());
+  EXPECT_TRUE(brave::HasSelectedURL(browser()));
 
   BraveAppController* ac = base::apple::ObjCCastStrict<BraveAppController>(
       [[NSApplication sharedApplication] delegate]);
@@ -107,7 +110,6 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerCleanLinkFeatureDisabledBrowserTest,
       [edit_submenu itemWithTag:IDC_COPY_CLEAN_LINK];
 
   [ac menuNeedsUpdate:[clean_link_menu_item menu]];
-  base::RunLoop().RunUntilIdle();
   EXPECT_FALSE([clean_link_menu_item isHidden]);
 
   EXPECT_TRUE([[clean_link_menu_item keyEquivalent] isEqualToString:@""]);
@@ -122,13 +124,13 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest, CopyLinkItemVisible) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   EXPECT_EQ(1u, GlobalBrowserCollection::GetInstance()->GetSize());
 
-  BraveBrowserView* browser_view = static_cast<BraveBrowserView*>(
-      BraveBrowserView::GetBrowserViewForBrowser(browser()));
+  BraveBrowserView* browser_view =
+      BraveBrowserView::GetBrowserViewForBrowser(browser());
   OmniboxView* omnibox_view = browser_view->GetLocationBar()->GetOmniboxView();
   omnibox_view->SetFocus(true);
   omnibox_view->SelectAll(false);
   EXPECT_TRUE(omnibox_view->IsSelectAll());
-  EXPECT_TRUE(BraveBrowserWindow::From(browser()->window())->HasSelectedURL());
+  EXPECT_TRUE(brave::HasSelectedURL(browser()));
 
   BraveAppController* ac = base::apple::ObjCCastStrict<BraveAppController>(
       [[NSApplication sharedApplication] delegate]);
@@ -140,7 +142,6 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest, CopyLinkItemVisible) {
       [edit_submenu itemWithTag:IDC_COPY_CLEAN_LINK];
 
   [ac menuNeedsUpdate:[clean_link_menu_item menu]];
-  base::RunLoop().RunUntilIdle();
   EXPECT_FALSE([clean_link_menu_item isHidden]);
 
   EXPECT_TRUE([[clean_link_menu_item keyEquivalent] isEqualToString:@"c"]);
@@ -154,7 +155,7 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest, CopyLinkItemVisible) {
 IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest, CopyLinkItemNotVisible) {
   EXPECT_EQ(1u, GlobalBrowserCollection::GetInstance()->GetSize());
   OmniboxView* omnibox_view =
-      browser()->window()->GetLocationBar()->GetOmniboxView();
+      BrowserWindow::FromBrowser(browser())->GetLocationBar()->GetOmniboxView();
   omnibox_view->SetUserText(u"any text");
   omnibox_view->SelectAll(false);
   EXPECT_TRUE(omnibox_view->IsSelectAll());
@@ -185,11 +186,11 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   EXPECT_EQ(1u, GlobalBrowserCollection::GetInstance()->GetSize());
 
-  BraveBrowserView* browser_view = static_cast<BraveBrowserView*>(
-      BraveBrowserView::GetBrowserViewForBrowser(browser()));
+  BraveBrowserView* browser_view =
+      BraveBrowserView::GetBrowserViewForBrowser(browser());
   OmniboxView* omnibox_view = browser_view->GetLocationBar()->GetOmniboxView();
   EXPECT_FALSE(omnibox_view->IsSelectAll());
-  EXPECT_FALSE(BraveBrowserWindow::From(browser()->window())->HasSelectedURL());
+  EXPECT_FALSE(brave::HasSelectedURL(browser()));
 
   BraveAppController* ac = base::apple::ObjCCastStrict<BraveAppController>(
       [[NSApplication sharedApplication] delegate]);
@@ -200,7 +201,6 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
       [edit_submenu itemWithTag:IDC_COPY_CLEAN_LINK];
 
   [ac menuNeedsUpdate:[clean_link_menu_item menu]];
-  base::RunLoop().RunUntilIdle();
   EXPECT_TRUE([clean_link_menu_item isHidden]);
 }
 
@@ -209,12 +209,12 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
   AppController* ac =
       base::apple::ObjCCastStrict<AppController>([NSApp delegate]);
   [ac mainMenuCreated];
-  [ac setLastProfile:browser()->profile()];
+  [ac setLastProfile:browser()->GetProfile()];
 
   // Add one bookmark item.
   constexpr char kPersistBookmarkURL[] = "http://www.cnn.com/";
   constexpr char16_t kPersistBookmarkTitle[] = u"CNN";
-  BookmarkModel* bookmark_model = WaitForBookmarkModel(browser()->profile());
+  BookmarkModel* bookmark_model = WaitForBookmarkModel(browser()->GetProfile());
   bookmarks::AddIfNotBookmarked(bookmark_model, GURL(kPersistBookmarkURL),
                                 kPersistBookmarkTitle);
 
@@ -231,8 +231,8 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
       base::SysNSStringToUTF16([[normal_window_submenu itemAtIndex:4] title]));
 
   // Create private browser and check bookmark menubar has same items.
-  auto* private_browser = CreateIncognitoBrowser(browser()->profile());
-  [ac setLastProfile:private_browser->profile()];
+  auto* private_browser = CreateIncognitoBrowser(browser()->GetProfile());
+  [ac setLastProfile:private_browser->GetProfile()];
   NSMenu* private_browser_submenu = [ac bookmarkMenuBridge]->BookmarkMenu();
   [[private_browser_submenu delegate] menuNeedsUpdate:private_browser_submenu];
   EXPECT_EQ(5, [private_browser_submenu numberOfItems]);
@@ -245,7 +245,7 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
   chrome::CloseWindow(private_browser);
   observer.Wait();
 
-  [ac setLastProfile:browser()->profile()];
+  [ac setLastProfile:browser()->GetProfile()];
   [[normal_window_submenu delegate] menuNeedsUpdate:normal_window_submenu];
   EXPECT_EQ(5, [normal_window_submenu numberOfItems]);
   EXPECT_EQ(
@@ -262,7 +262,8 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest, TorItemEnabled) {
 
   NSMenu* dockMenu = [ac applicationDockMenu:app];
   ASSERT_TRUE(dockMenu);
-  ASSERT_FALSE(TorProfileServiceFactory::IsTorDisabled(browser()->profile()));
+  ASSERT_FALSE(
+      TorProfileServiceFactory::IsTorDisabled(browser()->GetProfile()));
 
   // Tor item should exist and be enabled
   NSMenuItem* tor_menu = [dockMenu itemWithTag:IDC_NEW_OFFTHERECORD_WINDOW_TOR];
@@ -273,12 +274,16 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest, TorItemEnabled) {
   EXPECT_FALSE(tor_menu.isHidden);
 
   // Executing the item should create a new incognito window with Tor
-  [ac executeCommand:tor_menu withProfile:browser()->profile()];
-  base::RunLoop().RunUntilIdle();
+  [ac executeCommand:tor_menu withProfile:browser()->GetProfile()];
+  ASSERT_TRUE(base::test::RunUntil([]() {
+    BrowserWindowInterface* last_active =
+        GetLastActiveBrowserWindowInterfaceWithAnyProfile();
+    return last_active && last_active->GetProfile()->IsTor();
+  }));
 
   BrowserWindowInterface* tor_window =
       GetLastActiveBrowserWindowInterfaceWithAnyProfile();
-  EXPECT_TRUE(tor_window);
+  ASSERT_TRUE(tor_window);
   EXPECT_TRUE(tor_window->GetProfile()->IsTor());
 }
 
@@ -291,18 +296,19 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
 
   NSMenu* dockMenu = [ac applicationDockMenu:app];
   ASSERT_TRUE(dockMenu);
-  ASSERT_FALSE(TorProfileServiceFactory::IsTorDisabled(browser()->profile()));
+  ASSERT_FALSE(
+      TorProfileServiceFactory::IsTorDisabled(browser()->GetProfile()));
   NSMenuItem* tor_menu = [dockMenu itemWithTag:IDC_NEW_OFFTHERECORD_WINDOW_TOR];
   EXPECT_TRUE(tor_menu);
   EXPECT_TRUE(tor_menu.enabled);
   EXPECT_FALSE(tor_menu.isHidden);
 
   // When policy disabled incognito mode, the tor itme should be hidden
-  PrefService* pref_service = browser()->profile()->GetPrefs();
+  PrefService* pref_service = browser()->GetProfile()->GetPrefs();
   pref_service->SetInteger(
       policy::policy_prefs::kIncognitoModeAvailability,
       static_cast<int>(policy::IncognitoModeAvailability::kDisabled));
-  ASSERT_TRUE(TorProfileServiceFactory::IsTorDisabled(browser()->profile()));
+  ASSERT_TRUE(TorProfileServiceFactory::IsTorDisabled(browser()->GetProfile()));
 
   // Tor item should exist and be enabled
   EXPECT_FALSE([ac validateUserInterfaceItem:tor_menu]);
@@ -325,7 +331,8 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
 
   NSMenu* dockMenu = [ac applicationDockMenu:app];
   ASSERT_TRUE(dockMenu);
-  ASSERT_FALSE(TorProfileServiceFactory::IsTorDisabled(browser()->profile()));
+  ASSERT_FALSE(
+      TorProfileServiceFactory::IsTorDisabled(browser()->GetProfile()));
   NSMenuItem* tor_menu = [dockMenu itemWithTag:IDC_NEW_OFFTHERECORD_WINDOW_TOR];
   EXPECT_TRUE(tor_menu);
   EXPECT_TRUE(tor_menu.enabled);
@@ -345,7 +352,7 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest, TorMenuItemExists) {
       base::apple::ObjCCastStrict<BraveAppController>([app delegate]);
   ASSERT_TRUE(controller);
 
-  [controller setLastProfile:browser()->profile()];
+  [controller setLastProfile:browser()->GetProfile()];
   [controller mainMenuCreated];
 
   NSMenu* fileMenu = [[[NSApp mainMenu] itemWithTag:IDC_FILE_MENU] submenu];
@@ -365,10 +372,11 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
   ASSERT_TRUE(controller);
 
   // Ensure Tor is enabled
-  browser()->profile()->GetPrefs()->ClearPref(
+  browser()->GetProfile()->GetPrefs()->ClearPref(
       policy::policy_prefs::kIncognitoModeAvailability);
   g_browser_process->local_state()->ClearPref(tor::prefs::kTorDisabled);
-  ASSERT_FALSE(TorProfileServiceFactory::IsTorDisabled(browser()->profile()));
+  ASSERT_FALSE(
+      TorProfileServiceFactory::IsTorDisabled(browser()->GetProfile()));
 
   [controller mainMenuCreated];
 
@@ -383,7 +391,7 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
   [[torMenuItem menu] setDelegate:controller];
 
   // Trigger menu update
-  [controller setLastProfile:browser()->profile()];
+  [controller setLastProfile:browser()->GetProfile()];
   [controller menuNeedsUpdate:[torMenuItem menu]];
 
   EXPECT_TRUE([torMenuItem isEnabled]);
@@ -399,11 +407,11 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
   ASSERT_TRUE(controller);
 
   // Ensure Tor is disabled
-  browser()->profile()->GetPrefs()->SetInteger(
+  browser()->GetProfile()->GetPrefs()->SetInteger(
       policy::policy_prefs::kIncognitoModeAvailability,
       static_cast<int>(policy::IncognitoModeAvailability::kDisabled));
   g_browser_process->local_state()->SetBoolean(tor::prefs::kTorDisabled, true);
-  ASSERT_TRUE(TorProfileServiceFactory::IsTorDisabled(browser()->profile()));
+  ASSERT_TRUE(TorProfileServiceFactory::IsTorDisabled(browser()->GetProfile()));
 
   [controller mainMenuCreated];
 
@@ -418,7 +426,7 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest,
   [[torMenuItem menu] setDelegate:controller];
 
   // Trigger menu update
-  [controller setLastProfile:browser()->profile()];
+  [controller setLastProfile:browser()->GetProfile()];
   [controller menuNeedsUpdate:[torMenuItem menu]];
 
   EXPECT_FALSE([torMenuItem isEnabled]);

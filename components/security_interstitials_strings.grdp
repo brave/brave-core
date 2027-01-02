@@ -529,6 +529,9 @@
   <message name="IDS_HTTPS_ONLY_MODE_FOR_INCOGNITO_PRIMARY_PARAGRAPH" desc="Main paragrpah of the HTTPS-Only Mode warning. This warning is shown when the browser tries to upgrade a navigation to a site to HTTPS but the site does not support HTTPS. The user is seeing this warning because they are browsing in Private mode.">
     You are seeing this warning because this site does not support HTTPS and you are in Private mode. <ph name="BEGIN_LEARN_MORE_LINK">&lt;a href="#" id="learn-more-link"&gt;</ph>Learn more about this warning<ph name="END_LEARN_MORE_LINK">&lt;/a&gt;</ph>
   </message>
+  <message name="IDS_HTTPS_ONLY_MODE_FOR_ISOLATED_MODE_PRIMARY_PARAGRAPH" desc="Main paragraph of the HTTPS-Only Mode warning. This warning is shown when the browser tries to upgrade a navigation to a site to HTTPS but the site does not support HTTPS. The user is seeing this warning because they are browsing in Isolated Mode, an enterprise browsing mode that replaces Private mode.">
+    You are seeing this warning because this site does not support HTTPS and you are in Isolated Mode. <ph name="BEGIN_LEARN_MORE_LINK">&lt;a href="#" id="learn-more-link"&gt;</ph>Learn more about this warning<ph name="END_LEARN_MORE_LINK">&lt;/a&gt;</ph>
+  </message>
 
   <message name="IDS_HTTPS_ONLY_MODE_BACK_BUTTON" desc="Text for the button in the HTTPS-only mode warning that takes the user back to the previous page">
     Go back
@@ -562,9 +565,19 @@
   <message name="IDS_ABH_PROMPT_INCOGNITO_PRIMARY_PARAGRAPH" desc="Main paragrpah of the Ask-before-HTTP warning dialog. This warning is shown when the browser tries to upgrade a navigation to a site to HTTPS but the site does not support HTTPS. The user is seeing this warning because they are browsing in Private mode.">
     You are seeing this warning because this site does not support HTTPS and you are in Private mode. <ph name="LEARN_MORE">$1<ex>Learn more about this warning</ex></ph>
   </message>
-  <message name="IDS_ABH_PROMPT_ADVANCED_PROTECTION_PRIMARY_PARAGRAPH" desc="Main paragraph of the Ask-before-HTTP warning dialog. This warning is shown when the browser tries to upgrade a navigation to a site to HTTPS but the site does not support HTTPS. The user also has Advanced Protection enabled.">
-    This site will remain blocked because you are under Brave’s Advanced Protection Program. <ph name="LEARN_MORE">$1<ex>Learn more about this warning</ex></ph>
+  <message name="IDS_ABH_PROMPT_ISOLATED_MODE_PRIMARY_PARAGRAPH" desc="Main paragraph of the Ask-before-HTTP warning dialog. This warning is shown when the browser tries to upgrade a navigation to a site to HTTPS but the site does not support HTTPS. The user is seeing this warning because they are browsing in Isolated Mode, an enterprise browsing mode that replaces Private mode.">
+    You are seeing this warning because this site does not support HTTPS and you are in Isolated Mode. <ph name="LEARN_MORE">$1<ex>Learn more about this warning</ex></ph>
   </message>
+  <if expr="not is_android">
+    <message name="IDS_ABH_PROMPT_ADVANCED_PROTECTION_PRIMARY_PARAGRAPH" desc="Main paragraph of the Ask-before-HTTP warning dialog. This warning is shown when the browser tries to upgrade a navigation to a site to HTTPS but the site does not support HTTPS. The user also has Advanced Protection enabled.">
+      You are seeing this warning because this site does not support HTTPS and you are under Brave’s Advanced Protection Program. <ph name="LEARN_MORE">$1<ex>Learn more about this warning</ex></ph>
+    </message>
+  </if>
+  <if expr="is_android">
+    <message name="IDS_ABH_PROMPT_ADVANCED_PROTECTION_PRIMARY_PARAGRAPH_ANDROID" desc="Main paragraph of the Ask-before-HTTP warning dialog. This warning is shown when the browser tries to upgrade a navigation to a site to HTTPS but the site does not support HTTPS. The user also has Advanced Protection enabled.">
+      You are seeing this warning because this site does not support HTTPS and you have Advanced Protection turned on in Android settings. <ph name="LEARN_MORE">$1<ex>Learn more about this warning</ex></ph>
+    </message>
+  </if>
 
   <!-- WebView Content Restriction Interstitial -->
   <message name="IDS_WEBVIEW_CONTENT_RESTRICTION_BLOCKED_MESSAGE" desc="Message to inform the user that the content is blocked by admin policy">
@@ -576,4 +589,28 @@
   <message name="IDS_WEBVIEW_CONTENT_RESTRICTION_GO_BACK" desc="The text for the button that takes the user back to previous page.">
     Back
   </message>
+  <!-- Suspicious Site warning -->
+  <message name="IDS_SUSPICIOUS_SITE_TITLE" desc="Title of the suspicious site warning dialog">
+    This site doesn't seem right
+  </message>
+  <if expr="is_ios">
+    <message name="IDS_SUSPICIOUS_SITE_MESSAGE" desc="The body text of the suspicious site warning alert on iOS">
+      This site seems similar to other sites associated with phishing, malware, and scams.
+    </message>
+  </if>
+  <if expr="not is_ios">
+    <message name="IDS_SUSPICIOUS_SITE_MESSAGE" desc="The body text of the suspicious site warning dialog">
+      This site seems similar to other sites associated with phishing, malware, and scams. <ph name="BEGIN_LEARN_MORE_LINK">&lt;link&gt;</ph>Learn more<ph name="END_LEARN_MORE_LINK">&lt;/link&gt;</ph>
+    </message>
+  </if>
+  <message name="IDS_SUSPICIOUS_SITE_BACK_TO_SAFETY" desc="The text for the primary button that takes the user back to safety">
+    Back to safety
+  </message>
+  <message name="IDS_SUSPICIOUS_SITE_PROCEED_BUTTON" desc="The text for the secondary button that proceeds to the site">
+    Mark as safe
+  </message>
+  <message name="IDS_SAFE_BROWSING_HATS_CUSTOM_INVITATION" desc="The custom invitation string shown in the Happiness Tracking Survey (HaTS) prompt banner for Safe Browsing warnings (such as red warning interstitials or suspicious site warnings) on Android">
+    Brave just flagged a website you were trying to visit. Help us improve these warnings by taking a 1-minute survey.
+  </message>
+
 </grit-part>

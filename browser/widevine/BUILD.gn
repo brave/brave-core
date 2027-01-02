@@ -7,6 +7,7 @@ import("//third_party/widevine/cdm/widevine.gni")
 
 if (is_win) {
   import("//brave/build/win/sign.gni")
+  import("//brave/tools/widevine/brave_widevine_sign_file.gni")
 }
 
 assert(enable_widevine)
@@ -21,16 +22,18 @@ source_set("widevine") {
     "//brave/components/constants",
     "//brave/components/widevine:constants",
     "//chrome/browser:browser_process",
-    "//chrome/browser:browser_public_dependencies",
     "//chrome/browser/component_updater",
     "//chrome/browser/lifetime",
     "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
     "//chrome/common",
     "//components/component_updater",
     "//components/content_settings/core/common",
     "//components/pref_registry",
     "//components/prefs",
     "//components/subresource_filter/content/browser",
+    "//components/tabs:public",
+    "//components/update_client",
     "//components/vector_icons",
     "//content/public/browser",
     "//content/public/common",
@@ -39,12 +42,23 @@ source_set("widevine") {
     "//ui/base",
   ]
 
+  if (!is_android) {
+    deps += [ "//chrome/browser/ui/tabs:tab_strip" ]
+  }
+
   public_deps = [
+    "//brave/components/brave_drm",
+    "//chrome/browser/ui/tabs:tabs_public",
+    "//components/component_updater",
     "//components/permissions",
+    "//content/public/browser",
+    "//ui/base/unowned_user_data",
     "//url",
   ]
 
   sources = [
+    "brave_drm_tab_helper.cc",
+    "brave_drm_tab_helper.h",
     "widevine_permission_request.cc",
     "widevine_permission_request.h",
     "widevine_utils.cc",
@@ -57,14 +71,21 @@ source_set("widevine_cdm_component_installer_unittest") {
 
   sources = [ "widevine_cdm_component_installer_unittest.cc" ]
   deps = [
+    ":widevine",
     "//base",
+    "//base/test:test_support",
     "//brave/common",
+    "//brave/components/widevine:constants",
+    "//chrome/browser/component_updater",
     "//chrome/browser/profiles:profile",
     "//chrome/common",
+    "//components/component_updater",
+    "//components/component_updater:test_support",
     "//components/permissions",
     "//components/pref_registry",
     "//components/prefs",
     "//content/public/browser",
+    "//content/test:test_support",
     "//testing/gmock",
     "//testing/gtest",
     "//third_party/widevine/cdm:buildflags",
@@ -78,13 +99,18 @@ source_set("widevine_permission_android_unittest") {
   deps = [
     ":widevine",
     "//base",
+    "//base/test:test_support",
     "//brave/common",
     "//chrome/browser",
     "//chrome/browser/profiles:profile",
     "//chrome/test:test_support",
+    "//chrome/test/base:chrome_render_view_host_test_harness",
+    "//chrome/test/base:testing_browser_process",
     "//components/permissions",
+    "//components/permissions:test_support",
     "//components/pref_registry",
     "//components/prefs",
+    "//components/tabs:test_support",
     "//content/public/browser",
     "//content/test:test_support",
     "//testing/gmock",
@@ -117,17 +143,27 @@ source_set("browser_tests") {
   if (toolkit_views) {
     sources += [ "widevine_permission_request_browsertest.cc" ]
     deps += [
+      "//brave/app:brave_generated_resources_grit",
+      "//brave/browser/ui",
+      "//brave/browser/ui:browser_commands",
       "//brave/browser/widevine",
+      "//brave/components/tor/buildflags",
       "//brave/components/widevine:constants",
       "//chrome/browser",
       "//chrome/browser/profiles:profile",
-      "//chrome/browser/ui",
+      "//chrome/browser/ssl:cert_verifier_test_support",
+      "//chrome/browser/ui:browser_commands",
       "//chrome/common:constants",
-      "//chrome/test:test_support_ui",
+      "//chrome/test/base:in_process_browser_test",
+      "//chrome/test/base:ui_test_utils",
+      "//chrome/test/permissions",
       "//components/component_updater",
       "//components/permissions",
       "//components/prefs",
       "//components/update_client",
+      "//content/test:test_support",
+      "//net:test_support",
+      "//ui/base",
       "//ui/views",
       "//url",
     ]
@@ -135,13 +171,14 @@ source_set("browser_tests") {
 }
 
 if (is_win && !skip_signing) {
-  widevine_sign_file("brave_exe_sig") {
+  brave_widevine_sign_file("brave_exe_sig") {
     file = "$root_out_dir/presigned_binaries/brave.exe"
     signature_file = "$root_out_dir/brave.exe.sig"
     flags = "1"
     deps = [ "//brave:signed_brave_exe" ]
   }
-  widevine_sign_file("chrome_dll_sig") {
+
+  brave_widevine_sign_file("chrome_dll_sig") {
     file = "$root_out_dir/presigned_binaries/chrome.dll"
     signature_file = "$root_out_dir/chrome.dll.sig"
     flags = "0"

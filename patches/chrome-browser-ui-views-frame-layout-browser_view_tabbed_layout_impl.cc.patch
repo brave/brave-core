@@ -1,13 +1,41 @@
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 9d8905577913459b0b1abfc9f24bc2ace2c6d8e9..cf0e0120e036c60b2ff2c512b841f2cca526fef7 100644
+index 9a3cbaabc1fc2dc165101dd58b86b833459377e5..1761add165099970957c49a73855d4e8026596df 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -678,7 +678,7 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -841,7 +841,7 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
    }
  
    BrowserLayoutParams params = layout_data_->revised_params;
 -  bool needs_exclusion = true;
 +  bool needs_exclusion = !delegate().ShouldShowVerticalTabs();
-   const bool adjust_for_cracking = AvoidCrackingForFractionalDisplay();
    const HorizontalLayout& horizontal_layout = layout_data_->horizontal_layout;
  
+   const int target_organizer_width =
+@@ -971,14 +971,16 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+ 
+       const int inset_amount = horizontal_layout.vertical_tab_strip_width -
+                                GetVerticalTabStripContentOverlap();
+-      params.InsetHorizontal(inset_amount, /*leading=*/true);
++      params.InsetHorizontal(
++          inset_amount,
++          views().vertical_tab_strip_region_view->IsVerticalTabStripLeading());
+ 
+       // Let the vertical tab strip animate out over the content.
+       if (vertical_tab_strip_animation.current_motion) {
+         clip_content_for_animation =
+             vertical_tab_strip_animation.is_expanding_or_collapsing();
+         unclipped_contents_region.Inset(
+-            gfx::Insets::TLBR(0, tabs::kVerticalTabStripCollapsedWidth, 0, 0));
++            gfx::Insets::TLBR(0, views().vertical_tab_strip_region_view->GetCollapsedWidth(), 0, 0));
+       } else {
+         unclipped_contents_region.Inset(gfx::Insets::TLBR(
+             0, horizontal_layout.vertical_tab_strip_width, 0, 0));
+@@ -986,7 +988,7 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+     }
+     layout.AddChild(views().vertical_tab_strip_region_view,
+                     vertical_tab_strip_bounds,
+-                    layout_data_->tab_strip_type == TabStripType::kVertical);
++                    layout_data_->tab_strip_type == TabStripType::kVertical && !vertical_tab_strip_bounds.IsEmpty());;
+   }
+ 
+   if (IsParentedTo(views().vertical_tab_strip_background_blur_backdrop,

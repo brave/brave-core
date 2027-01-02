@@ -110,9 +110,14 @@ ConfirmationInfo RebuildConfirmationDynamicUserData(
     const ConfirmationInfo& confirmation) {
   CHECK(IsValid(confirmation));
 
+  // Conversions are always redeemed as non-reward.
+  CHECK(confirmation.type != mojom::ConfirmationType::kConversion ||
+        !confirmation.reward);
+
   ConfirmationInfo mutable_confirmation(confirmation);
 
-  mutable_confirmation.user_data.dynamic = BuildDynamicUserData();
+  mutable_confirmation.user_data.dynamic =
+      BuildDynamicUserData(confirmation.type);
 
   if (mutable_confirmation.reward) {
     std::optional<std::string> reward_credential_base64url =

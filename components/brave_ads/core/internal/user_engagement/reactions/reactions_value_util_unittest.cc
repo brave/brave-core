@@ -14,7 +14,7 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
 
@@ -90,6 +90,16 @@ TEST(BraveAdsReactionsValueUtilTest, ReactionSetFromList) {
   // Act & Assert
   const ReactionSet expected_reactions = {test::kCreativeInstanceId,
                                           test::kCreativeSetId};
+  EXPECT_EQ(expected_reactions, ReactionSetFromList(list));
+}
+
+TEST(BraveAdsReactionsValueUtilTest, ReactionSetFromListSkipsNonStringEntries) {
+  // Arrange
+  const base::ListValue list =
+      base::test::ParseJsonList(R"JSON(["id", 1])JSON");
+
+  // Act & Assert
+  const ReactionSet expected_reactions = {"id"};
   EXPECT_EQ(expected_reactions, ReactionSetFromList(list));
 }
 

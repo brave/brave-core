@@ -10,18 +10,19 @@
 
 #include "base/memory/raw_ptr.h"
 #include "chrome/browser/ui/tab_modal_confirm_dialog_delegate.h"
+#include "ui/base/mojom/window_open_disposition.mojom-forward.h"
 
 namespace content {
 class WebContents;
 }  // namespace content
 
-class Browser;
+class BrowserWindowInterface;
 
 class FullDiskAccessConfirmDialogDelegate
     : public TabModalConfirmDialogDelegate {
  public:
   FullDiskAccessConfirmDialogDelegate(content::WebContents* web_contents,
-                                      Browser* browser);
+                                      BrowserWindowInterface* browser);
   ~FullDiskAccessConfirmDialogDelegate() override;
 
   FullDiskAccessConfirmDialogDelegate(
@@ -36,9 +37,9 @@ class FullDiskAccessConfirmDialogDelegate
   std::u16string GetLinkText() const override;
   std::u16string GetAcceptButtonTitle() override;
   void OnAccepted() override;
-  void OnLinkClicked(WindowOpenDisposition disposition) override;
+  void OnLinkClicked(ui::mojom::WindowOpenDisposition disposition) override;
 
-  raw_ptr<Browser> browser_;
+  raw_ptr<BrowserWindowInterface> browser_;
 };
 
 #endif  // BRAVE_BROWSER_UI_WEBUI_SETTINGS_BRAVE_FULL_DISK_ACCESS_CONFIRM_DIALOG_DELEGATE_H_

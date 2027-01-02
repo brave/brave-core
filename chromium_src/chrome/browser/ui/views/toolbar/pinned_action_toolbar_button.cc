@@ -5,22 +5,35 @@
 
 #include "chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.h"
 
-#include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
-#include "chrome/browser/ui/views/toolbar/toolbar_button.h"
-#include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+#include <optional>
 
-#define UpdateIcon UpdateIcon_ChromiumImpl
+#include "components/vector_icons/vector_icons.h"
+#include "third_party/skia/include/core/SkColor.h"
+#include "ui/actions/actions.h"
+#include "ui/base/models/image_model.h"
+
+namespace {
+
+// Our insecure download icon is the action item's image. Taking its color from
+// there, ahead of the icon update, gives a button the right icon and color as
+// soon as it is created.
+void BraveUpdateInsecureIconColor(PinnedActionToolbarButton* button,
+                                  actions::ActionItem* action_item) {
+  const ui::ImageModel image = action_item->GetImage();
+  const bool insecure =
+      image.IsVectorIcon() && image.GetVectorIcon().vector_icon() ==
+                                  &vector_icons::kNotSecureWarningOldIcon;
+  button->SetIconEnabledColorsOverride(
+      insecure ? std::optional<SkColor>(
+                     image.GetVectorIcon().color().ResolveToSkColor(
+                         button->GetColorProvider()))
+               : std::nullopt);
+}
+
+}  // namespace
+
 #include <chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc>
-#undef UpdateIcon
 
 bool PinnedActionToolbarButton::ShouldShowMenu() {
   return false;
-}
-
-void PinnedActionToolbarButton::UpdateIcon() {
-  if (HasIconEnabledColorsOverride() && action_engaged_) {
-    ToolbarButton::UpdateIcon();
-    return;
-  }
-  UpdateIcon_ChromiumImpl();
 }

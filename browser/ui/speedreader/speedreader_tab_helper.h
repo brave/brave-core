@@ -6,7 +6,9 @@
 #ifndef BRAVE_BROWSER_UI_SPEEDREADER_SPEEDREADER_TAB_HELPER_H_
 #define BRAVE_BROWSER_UI_SPEEDREADER_SPEEDREADER_TAB_HELPER_H_
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/memory/weak_ptr.h"
@@ -18,10 +20,11 @@
 #include "brave/components/speedreader/speedreader_service.h"
 #include "brave/components/speedreader/speedreader_util.h"
 #include "brave/components/speedreader/tts_player.h"
-#include "components/dom_distiller/content/browser/distillable_page_utils.h"
-#include "content/public/browser/web_contents_observer.h"
-#include "content/public/browser/web_contents_user_data.h"
+#include "chrome/browser/ui/tabs/contents_observing_tab_feature.h"
+#include "components/web_distiller/content/browser/distillable_page_utils.h"
 #include "mojo/public/cpp/bindings/associated_receiver.h"
+#include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
+#include "url/gurl.h"
 
 namespace content {
 class NavigationHandle;
@@ -29,6 +32,10 @@ class WebContents;
 }  // namespace content
 
 #if BUILDFLAG(IS_ANDROID)
+namespace tabs {
+class TabInterface;
+}  // namespace tabs
+
 namespace ui {
 class ViewAndroid;
 }
@@ -44,23 +51,37 @@ enum class SpeedreaderBubbleLocation : int {
 };
 
 // Determines if speedreader should be active for a given top-level navigation.
-class SpeedreaderTabHelper
-    : public content::WebContentsObserver,
-      public content::WebContentsUserData<SpeedreaderTabHelper>,
-      public PageDistiller,
-      public SpeedreaderDelegate,
-      public mojom::SpeedreaderHost,
-      public SpeedreaderService::Observer,
-      public dom_distiller::DistillabilityObserver,
-      public speedreader::TtsPlayer::Observer {
+// Distills the page shown in a tab. Owned by BraveTabFeatures.
+class SpeedreaderTabHelper : public tabs::ContentsObservingTabFeature,
+                             public PageDistiller,
+                             public SpeedreaderDelegate,
+                             public mojom::SpeedreaderHost,
+                             public SpeedreaderService::Observer,
+                             public web_distiller::DistillabilityObserver,
+                             public speedreader::TtsPlayer::Observer {
  public:
   struct Observer : public base::CheckedObserver {
     ~Observer() override = default;
 
     virtual void OnTuneBubbleClosed() {}
     virtual void OnContentsReady() {}
+
+    // Called whenever the tab's distill state may have changed, so observers
+    // can refresh anything derived from `PageDistillState()`.
+    virtual void OnDistillStateUpdated() {}
   };
 
+  DECLARE_USER_DATA(SpeedreaderTabHelper);
+
+  static SpeedreaderTabHelper* From(tabs::TabInterface* tab);
+
+  // Returns nullptr when Speedreader is disabled or unavailable.
+  static std::unique_ptr<SpeedreaderTabHelper> MaybeCreate(
+      tabs::TabInterface& tab);
+
+  SpeedreaderTabHelper(tabs::TabInterface& tab,
+                       SpeedreaderService& speedreader_service,
+                       SpeedreaderRewriterService* rewriter_service);
   ~SpeedreaderTabHelper() override;
 
   SpeedreaderTabHelper(const SpeedreaderTabHelper&) = delete;
@@ -72,8 +93,6 @@ class SpeedreaderTabHelper
       mojo::PendingAssociatedReceiver<mojom::SpeedreaderHost> receiver,
       content::RenderFrameHost* rfh);
 
-  static void MaybeCreateForWebContents(content::WebContents* contents);
-
   static PageDistiller* GetPageDistiller(content::WebContents* contents);
 
   base::WeakPtr<SpeedreaderTabHelper> GetWeakPtr();
@@ -82,6 +101,15 @@ class SpeedreaderTabHelper
   void ProcessIconClick();
 
   DistillState PageDistillState() const { return distill_state_; }
+
+  // Sets the distill state directly, bypassing the state machine that
+  // Transit() normally enforces (e.g. ViewOriginal -> Distilling ->
+  // Distilled), navigation, and the real distillation pipeline. For unit
+  // tests only.
+  void SetDistillStateForTesting(const DistillState& state) {
+    distill_state_ = state;
+    UpdateUI();
+  }
 
   // returns nullptr if no bubble currently shown
   SpeedreaderBubbleView* speedreader_bubble_view() const;
@@ -105,10 +133,8 @@ class SpeedreaderTabHelper
   void OnToolbarStateChanged(mojom::MainButtonType button);
 
  private:
-  friend class content::WebContentsUserData<SpeedreaderTabHelper>;
-  explicit SpeedreaderTabHelper(content::WebContents* web_contents,
-                                SpeedreaderService& speedreader_service,
-                                SpeedreaderRewriterService* rewriter_service);
+  // Stops observing the services and the contents, and hides the bubble.
+  void StopObserving();
 
   void BindReceiver(
       mojo::PendingAssociatedReceiver<mojom::SpeedreaderHost> receiver);
@@ -137,11 +163,15 @@ class SpeedreaderTabHelper
   void DidStopLoading() override;
   void DOMContentLoaded(content::RenderFrameHost* render_frame_host) override;
   void OnVisibilityChanged(content::Visibility visibility) override;
-  void WebContentsDestroyed() override;
+
+  // tabs::ContentsObservingTabFeature:
+  void OnDiscardContents(tabs::TabInterface* tab,
+                         content::WebContents* old_contents,
+                         content::WebContents* new_contents) override;
 
   // SpeedreaderDelegate:
   bool IsPageDistillationAllowed() override;
-  bool IsPageContentPresent() override;
+  bool IsPageContentFor(int64_t navigation_id, const GURL& url) override;
   std::string TakePageContent() override;
   void OnDistillComplete(DistillationResult result) override;
   void OnDistilledDocumentSent() override;
@@ -161,13 +191,15 @@ class SpeedreaderTabHelper
   void OnAppearanceSettingsChanged(
       const mojom::AppearanceSettings& view_settings) override;
 
-  // dom_distiller::DistillabilityObserver:
-  void OnResult(const dom_distiller::DistillabilityResult& result) override;
+  // web_distiller::DistillabilityObserver:
+  void OnResult(const web_distiller::DistillabilityResult& result) override;
 
   void SetDocumentAttribute(const std::string& attribute,
                             const std::string& value);
 
   void OnGetDocumentSource(bool success, std::string html);
+
+  void DropSingleShowContent();
 
   void TransitStateTo(const DistillState& desired_state,
                       bool no_reload = false);
@@ -183,8 +215,14 @@ class SpeedreaderTabHelper
   bool is_visible_ = false;
 
   std::string single_show_content_;
+  GURL single_show_content_url_;
+  // Set when Speedreader has requested the reload which shows the content and
+  // the reload hasn't started yet.
+  bool single_show_content_reload_pending_ = false;
+  // The reload the content is bound to, once it has started.
+  std::optional<int64_t> single_show_content_navigation_id_;
 
-  DistillState distill_state_{DistillStates::ViewOriginal()};
+  DistillState distill_state_{ViewOriginal()};
 
   raw_ref<SpeedreaderService> speedreader_service_;
 
@@ -204,9 +242,9 @@ class SpeedreaderTabHelper
 
   base::ObserverList<Observer> observers_;
 
-  base::WeakPtrFactory<SpeedreaderTabHelper> weak_factory_{this};
+  ui::ScopedUnownedUserData<SpeedreaderTabHelper> scoped_unowned_user_data_;
 
-  WEB_CONTENTS_USER_DATA_KEY_DECL();
+  base::WeakPtrFactory<SpeedreaderTabHelper> weak_factory_{this};
 };
 
 }  // namespace speedreader

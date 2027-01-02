@@ -1,24 +1,30 @@
 diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
-index d9287b9ed52962981ec5a009a58c8f809d36e06b..039043346fa92ddad9f6da700097db797835baee 100644
+index 85352d10bf7034a2dcce5fa5b1a596ae9a800a0c..4e3bcc092f85af68eef33bbe646f19d36c9dd46f 100644
 --- a/chrome/browser/ui/views/tabs/tab.cc
 +++ b/chrome/browser/ui/views/tabs/tab.cc
-@@ -404,6 +404,7 @@ void Tab::Layout(PassKey) {
+@@ -518,6 +518,8 @@ void Tab::Layout(PassKey) {
    // indicator, but visually it will be smaller at kFaviconSize wide.
    gfx::Rect favicon_bounds(start, contents_rect.y(), 0, 0);
    if (showing_icon_) {
-+    BRAVE_UI_VIEWS_TABS_TAB_LAYOUT_ADJUST_ICON_POSITION
++    favicon_bounds.set_y(contents_rect.y() +
++                     Center(contents_rect.height(), gfx::kFaviconSize));
      if (center_icon_) {
        // When centering the favicon, the favicon is allowed to escape the normal
        // contents rect.
-@@ -508,6 +509,7 @@ void Tab::Layout(PassKey) {
+@@ -618,6 +620,12 @@ void Tab::Layout(PassKey) {
      int title_right = contents_rect.right();
      if (showing_alert_indicator_) {
        title_right = alert_indicator_button_->x() - after_title_padding;
-+      BRAVE_UI_VIEWS_TABS_TAB_ALERT_INDICATOR_POSITION
++      alert_indicator_button_->SetX(title_left - after_title_padding);
++      title_right = close_x - after_title_padding;
++      if (showing_close_button_)
++        title_right = close_x - after_title_padding;
++      title_left = alert_indicator_button_->x() +
++                   alert_indicator_button_->width() + after_title_padding;
      } else if (showing_close_button_) {
        // Allow the title to overlay the close button's empty border padding.
        title_right = close_x - after_title_padding;
-@@ -655,7 +657,7 @@ void Tab::OnMouseReleased(const ui::MouseEvent& event) {
+@@ -797,7 +805,7 @@ void Tab::OnMouseReleased(const ui::MouseEvent& event) {
    // Close tab on middle click, but only if the button is released over the tab
    // (normal windows behavior is to discard presses of a UI element where the
    // releases happen off the element).
@@ -27,3 +33,21 @@ index d9287b9ed52962981ec5a009a58c8f809d36e06b..039043346fa92ddad9f6da700097db79
      if (HitTestPoint(event.location())) {
        controller_->CloseTab(this, CloseTabSource::kFromMouse);
      } else if (closing_) {
+@@ -906,7 +914,7 @@ void Tab::OnGestureEvent(ui::GestureEvent* event) {
+ gfx::Size Tab::CalculatePreferredSize(
+     const views::SizeBounds& available_size) const {
+   return gfx::Size(GetTabSizeInfo().standard_width,
+-                   GetLayoutConstant(LayoutConstant::kTabHeight));
++                   GetTabHeight());
+ }
+ 
+ void Tab::PaintChildren(const views::PaintInfo& info) {
+@@ -1307,7 +1315,7 @@ void Tab::UpdateIconVisibility() {
+   showing_icon_ = showing_alert_indicator_ = false;
+   extra_alert_indicator_padding_ = false;
+ 
+-  if (height() < GetLayoutConstant(LayoutConstant::kTabHeight)) {
++  if (height() < GetTabHeight()) {
+     return;
+   }
+ 

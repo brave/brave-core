@@ -10,9 +10,9 @@
 #include <vector>
 
 #include "base/files/scoped_temp_dir.h"
-#include "base/test/bind.h"
-#include "base/test/mock_callback.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
+#include "base/types/expected.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_sync_state.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_test_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_rpc.h"
@@ -35,6 +35,11 @@ namespace {
 constexpr uint32_t kLatestScannedBlock = kNu5BlockUpdate + 10000u;
 constexpr char kLatestScannedBlockHash[] = "0x00bbaa";
 
+using VerifyChainStateFuture =
+    base::test::TestFuture<base::expected<bool, ZCashShieldSyncService::Error>>;
+using StorageResultFuture = base::test::TestFuture<
+    base::expected<OrchardStorage::Result, OrchardStorage::Error>>;
+
 class MockZCashRPC : public ZCashRpc {
  public:
   MockZCashRPC() : ZCashRpc(nullptr, nullptr) {}
@@ -55,8 +60,9 @@ class MockOrchardSyncState : public OrchardSyncState {
   using OrchardSyncState::OrchardSyncState;
   ~MockOrchardSyncState() override {}
 
-  MOCK_METHOD1(GetMinCheckpointId,
+  MOCK_METHOD2(GetMinCheckpointId,
                base::expected<std::optional<uint32_t>, OrchardStorage::Error>(
+                   OrchardPool pool,
                    const mojom::AccountIdPtr& account_id));
 
   MOCK_METHOD3(Rewind,
@@ -85,28 +91,26 @@ class ZCashVerifyChainStateTaskTest : public testing::Test {
     sync_state_ = OrchardSyncState::SequenceBound(
         OrchardSyncState::CreateSyncStateSequence(),
         std::move(mocked_sync_state));
-    InitSyncState();
+    ASSERT_NO_FATAL_FAILURE(InitSyncState());
   }
 
   void InitSyncState() {
-    auto lambda = base::BindLambdaForTesting(
-        [&](base::expected<OrchardStorage::Result, OrchardStorage::Error>
-                result) {
-          EXPECT_EQ(OrchardStorage::Result::kSuccess, result.value());
-        });
+    StorageResultFuture register_future;
     sync_state_.AsyncCall(&OrchardSyncState::RegisterAccount)
         .WithArgs(account_id_.Clone(), kNu5BlockUpdate + 1)
-        .Then(std::move(lambda));
+        .Then(register_future.GetCallback());
 
     OrchardBlockScanner::Result result = CreateResultForTesting(
         OrchardTreeState(), std::vector<OrchardCommitment>(),
         kLatestScannedBlock, kLatestScannedBlockHash);
+    StorageResultFuture apply_future;
     sync_state_.AsyncCall(&OrchardSyncState::ApplyScanResults)
         .WithArgs(account_id_.Clone(), std::move(result))
-        .Then(base::BindLambdaForTesting(
-            [&](base::expected<OrchardStorage::Result, OrchardStorage::Error>
-                    r) { EXPECT_TRUE(r.has_value()); }));
-    task_environment().RunUntilIdle();
+        .Then(apply_future.GetCallback());
+
+    ASSERT_TRUE(register_future.Get().has_value());
+    EXPECT_EQ(OrchardStorage::Result::kSuccess, register_future.Get().value());
+    EXPECT_TRUE(apply_future.Get().has_value());
   }
 
   ZCashActionContext CreateContext() {
@@ -132,8 +136,9 @@ class ZCashVerifyChainStateTaskTest : public testing::Test {
 };
 
 TEST_F(ZCashVerifyChainStateTaskTest, NoReorg) {
-  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_))
-      .WillByDefault([](const mojom::AccountIdPtr& account_id) {
+  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_, _))
+      .WillByDefault([](OrchardPool pool,
+                        const mojom::AccountIdPtr& account_id) {
         return base::ok(std::optional<uint32_t>(kLatestScannedBlock - 100u));
       });
 
@@ -150,39 +155,32 @@ TEST_F(ZCashVerifyChainStateTaskTest, NoReorg) {
                         ZCashRpc::GetTreeStateCallback callback) {
         if (block->height == kLatestScannedBlock) {
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb00", 0, "", "");
+              chain_id, block->height, "aabb00", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
         // Valid tree state
         auto tree_state = zcash::mojom::TreeState::New(chain_id, block->height,
-                                                       "aabb", 0, "", "");
+                                                       "aabb", 0, "", "", "");
         std::move(callback).Run(std::move(tree_state));
       });
 
   ZCashActionContext context = CreateContext();
 
-  base::MockCallback<
-      ZCashVerifyChainStateTask::ZCashVerifyChainStateTaskCallback>
-      callback;
-  EXPECT_CALL(callback, Run(testing::_))
-      .Times(1)
-      .WillRepeatedly(
-          [&](base::expected<bool, ZCashShieldSyncService::Error> result) {
-            EXPECT_TRUE(result.has_value());
-          });
+  VerifyChainStateFuture future;
 
   EXPECT_CALL(mocked_sync_state(), Rewind(_, _, _)).Times(0);
 
-  auto task = ZCashVerifyChainStateTask(context, callback.Get());
+  auto task = ZCashVerifyChainStateTask(context, future.GetCallback());
   task.Start();
 
-  task_environment().RunUntilIdle();
+  EXPECT_TRUE(future.Get().has_value());
 }
 
 TEST_F(ZCashVerifyChainStateTaskTest, Reorg_ChainTipBeforeLatestScannedBlock) {
-  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_))
-      .WillByDefault([](const mojom::AccountIdPtr& account_id) {
+  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_, _))
+      .WillByDefault([](OrchardPool pool,
+                        const mojom::AccountIdPtr& account_id) {
         return base::ok(std::optional<uint32_t>(kLatestScannedBlock - 100u));
       });
 
@@ -199,36 +197,28 @@ TEST_F(ZCashVerifyChainStateTaskTest, Reorg_ChainTipBeforeLatestScannedBlock) {
                         ZCashRpc::GetTreeStateCallback callback) {
         if (block->height == kLatestScannedBlock - 100) {
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb0022", 0, "", "");
+              chain_id, block->height, "aabb0022", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
         if (block->height == kLatestScannedBlock) {
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb00", 0, "", "");
+              chain_id, block->height, "aabb00", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
 
         // Valid tree state
         auto tree_state = zcash::mojom::TreeState::New(chain_id, block->height,
-                                                       "aabb", 0, "", "");
+                                                       "aabb", 0, "", "", "");
         std::move(callback).Run(std::move(tree_state));
       });
 
   ZCashActionContext context = CreateContext();
 
-  base::MockCallback<
-      ZCashVerifyChainStateTask::ZCashVerifyChainStateTaskCallback>
-      callback;
-  EXPECT_CALL(callback, Run(testing::_))
-      .Times(1)
-      .WillRepeatedly(
-          [&](base::expected<bool, ZCashShieldSyncService::Error> result) {
-            EXPECT_TRUE(result.has_value());
-          });
+  VerifyChainStateFuture future;
 
-  auto task = ZCashVerifyChainStateTask(context, callback.Get());
+  auto task = ZCashVerifyChainStateTask(context, future.GetCallback());
   task.Start();
 
   EXPECT_CALL(mocked_sync_state(),
@@ -236,12 +226,13 @@ TEST_F(ZCashVerifyChainStateTaskTest, Reorg_ChainTipBeforeLatestScannedBlock) {
                      Eq("0x2200bbaa")))
       .Times(1);
 
-  task_environment().RunUntilIdle();
+  EXPECT_TRUE(future.Get().has_value());
 }
 
 TEST_F(ZCashVerifyChainStateTaskTest, Reorg_ChainTipAfterLatestScannedBlock) {
-  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_))
-      .WillByDefault([](const mojom::AccountIdPtr& account_id) {
+  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_, _))
+      .WillByDefault([](OrchardPool pool,
+                        const mojom::AccountIdPtr& account_id) {
         return base::ok(std::optional<uint32_t>(kLatestScannedBlock - 100u));
       });
 
@@ -259,7 +250,7 @@ TEST_F(ZCashVerifyChainStateTaskTest, Reorg_ChainTipAfterLatestScannedBlock) {
         if (block->height == kLatestScannedBlock) {
           // Hash differs from the latest scanned block hash
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb0011", 0, "", "");
+              chain_id, block->height, "aabb0011", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
@@ -267,29 +258,21 @@ TEST_F(ZCashVerifyChainStateTaskTest, Reorg_ChainTipAfterLatestScannedBlock) {
         if (block->height == kLatestScannedBlock - 100) {
           // Hash differs from the latest scanned block hash
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb0022", 0, "", "");
+              chain_id, block->height, "aabb0022", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
         // Valid tree state
         auto tree_state = zcash::mojom::TreeState::New(chain_id, block->height,
-                                                       "aabb", 0, "", "");
+                                                       "aabb", 0, "", "", "");
         std::move(callback).Run(std::move(tree_state));
       });
 
   ZCashActionContext context = CreateContext();
 
-  base::MockCallback<
-      ZCashVerifyChainStateTask::ZCashVerifyChainStateTaskCallback>
-      callback;
-  EXPECT_CALL(callback, Run(testing::_))
-      .Times(1)
-      .WillRepeatedly(
-          [&](base::expected<bool, ZCashShieldSyncService::Error> result) {
-            EXPECT_TRUE(result.has_value());
-          });
+  VerifyChainStateFuture future;
 
-  auto task = ZCashVerifyChainStateTask(context, callback.Get());
+  auto task = ZCashVerifyChainStateTask(context, future.GetCallback());
   task.Start();
 
   EXPECT_CALL(mocked_sync_state(),
@@ -297,12 +280,13 @@ TEST_F(ZCashVerifyChainStateTaskTest, Reorg_ChainTipAfterLatestScannedBlock) {
                      Eq("0x2200bbaa")))
       .Times(1);
 
-  task_environment().RunUntilIdle();
+  EXPECT_TRUE(future.Get().has_value());
 }
 
 TEST_F(ZCashVerifyChainStateTaskTest, Reorg_LatestBlockHashChanged) {
-  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_))
-      .WillByDefault([](const mojom::AccountIdPtr& account_id) {
+  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_, _))
+      .WillByDefault([](OrchardPool pool,
+                        const mojom::AccountIdPtr& account_id) {
         return base::ok(std::optional<uint32_t>(kLatestScannedBlock - 100u));
       });
 
@@ -319,35 +303,27 @@ TEST_F(ZCashVerifyChainStateTaskTest, Reorg_LatestBlockHashChanged) {
                         ZCashRpc::GetTreeStateCallback callback) {
         if (block->height == kLatestScannedBlock - 100) {
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "1122", 0, "", "");
+              chain_id, block->height, "1122", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
         if (block->height == kLatestScannedBlock) {
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb33", 0, "", "");
+              chain_id, block->height, "aabb33", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
         // Valid tree state
         auto tree_state = zcash::mojom::TreeState::New(chain_id, block->height,
-                                                       "aabb", 0, "", "");
+                                                       "aabb", 0, "", "", "");
         std::move(callback).Run(std::move(tree_state));
       });
 
   ZCashActionContext context = CreateContext();
 
-  base::MockCallback<
-      ZCashVerifyChainStateTask::ZCashVerifyChainStateTaskCallback>
-      callback;
-  EXPECT_CALL(callback, Run(testing::_))
-      .Times(1)
-      .WillRepeatedly(
-          [&](base::expected<bool, ZCashShieldSyncService::Error> result) {
-            EXPECT_TRUE(result.has_value());
-          });
+  VerifyChainStateFuture future;
 
-  auto task = ZCashVerifyChainStateTask(context, callback.Get());
+  auto task = ZCashVerifyChainStateTask(context, future.GetCallback());
   task.Start();
 
   EXPECT_CALL(mocked_sync_state(),
@@ -355,14 +331,15 @@ TEST_F(ZCashVerifyChainStateTaskTest, Reorg_LatestBlockHashChanged) {
                      Eq("0x2211")))
       .Times(1);
 
-  task_environment().RunUntilIdle();
+  EXPECT_TRUE(future.Get().has_value());
 }
 
 TEST_F(ZCashVerifyChainStateTaskTest, Error_CheckpointIdFailed) {
-  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_))
-      .WillByDefault([](const mojom::AccountIdPtr& account_id) {
-        return base::unexpected(OrchardStorage::Error());
-      });
+  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_, _))
+      .WillByDefault(
+          [](OrchardPool pool, const mojom::AccountIdPtr& account_id) {
+            return base::unexpected(OrchardStorage::Error());
+          });
 
   ON_CALL(zcash_rpc(), GetLatestBlock(_, _))
       .WillByDefault([](const std::string& chain_id,
@@ -377,41 +354,34 @@ TEST_F(ZCashVerifyChainStateTaskTest, Error_CheckpointIdFailed) {
                         ZCashRpc::GetTreeStateCallback callback) {
         if (block->height == kLatestScannedBlock) {
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb33", 0, "", "");
+              chain_id, block->height, "aabb33", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
         // Valid tree state
         auto tree_state = zcash::mojom::TreeState::New(chain_id, block->height,
-                                                       "aabb", 0, "", "");
+                                                       "aabb", 0, "", "", "");
         std::move(callback).Run(std::move(tree_state));
       });
 
   ZCashActionContext context = CreateContext();
 
-  base::MockCallback<
-      ZCashVerifyChainStateTask::ZCashVerifyChainStateTaskCallback>
-      callback;
-  EXPECT_CALL(callback, Run(testing::_))
-      .Times(1)
-      .WillRepeatedly(
-          [&](base::expected<bool, ZCashShieldSyncService::Error> result) {
-            EXPECT_FALSE(result.has_value());
-          });
+  VerifyChainStateFuture future;
 
-  auto task = ZCashVerifyChainStateTask(context, callback.Get());
+  auto task = ZCashVerifyChainStateTask(context, future.GetCallback());
   task.Start();
 
   EXPECT_CALL(mocked_sync_state(), Rewind(_, _, _)).Times(0);
 
-  task_environment().RunUntilIdle();
+  EXPECT_FALSE(future.Get().has_value());
 }
 
 TEST_F(ZCashVerifyChainStateTaskTest, Error_NoCheckpointId) {
-  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_))
-      .WillByDefault([](const mojom::AccountIdPtr& account_id) {
-        return base::ok(std::nullopt);
-      });
+  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_, _))
+      .WillByDefault(
+          [](OrchardPool pool, const mojom::AccountIdPtr& account_id) {
+            return base::ok(std::nullopt);
+          });
 
   ON_CALL(zcash_rpc(), GetLatestBlock(_, _))
       .WillByDefault([](const std::string& chain_id,
@@ -426,39 +396,32 @@ TEST_F(ZCashVerifyChainStateTaskTest, Error_NoCheckpointId) {
                         ZCashRpc::GetTreeStateCallback callback) {
         if (block->height == kLatestScannedBlock) {
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb33", 0, "", "");
+              chain_id, block->height, "aabb33", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
         // Valid tree state
         auto tree_state = zcash::mojom::TreeState::New(chain_id, block->height,
-                                                       "aabb", 0, "", "");
+                                                       "aabb", 0, "", "", "");
         std::move(callback).Run(std::move(tree_state));
       });
 
   ZCashActionContext context = CreateContext();
 
-  base::MockCallback<
-      ZCashVerifyChainStateTask::ZCashVerifyChainStateTaskCallback>
-      callback;
-  EXPECT_CALL(callback, Run(testing::_))
-      .Times(1)
-      .WillRepeatedly(
-          [&](base::expected<bool, ZCashShieldSyncService::Error> result) {
-            EXPECT_FALSE(result.has_value());
-          });
+  VerifyChainStateFuture future;
 
-  auto task = ZCashVerifyChainStateTask(context, callback.Get());
+  auto task = ZCashVerifyChainStateTask(context, future.GetCallback());
   task.Start();
 
   EXPECT_CALL(mocked_sync_state(), Rewind(_, _, _)).Times(0);
 
-  task_environment().RunUntilIdle();
+  EXPECT_FALSE(future.Get().has_value());
 }
 
 TEST_F(ZCashVerifyChainStateTaskTest, Error_LatestBlockFailed) {
-  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_))
-      .WillByDefault([](const mojom::AccountIdPtr& account_id) {
+  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_, _))
+      .WillByDefault([](OrchardPool pool,
+                        const mojom::AccountIdPtr& account_id) {
         return base::ok(std::optional<uint32_t>(kLatestScannedBlock - 100u));
       });
 
@@ -475,45 +438,38 @@ TEST_F(ZCashVerifyChainStateTaskTest, Error_LatestBlockFailed) {
                         ZCashRpc::GetTreeStateCallback callback) {
         if (block->height == kLatestScannedBlock - 100) {
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "1122", 0, "", "");
+              chain_id, block->height, "1122", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
         if (block->height == kLatestScannedBlock) {
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb00", 0, "", "");
+              chain_id, block->height, "aabb00", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
           return;
         }
         // Valid tree state
         auto tree_state = zcash::mojom::TreeState::New(chain_id, block->height,
-                                                       "aabb", 0, "", "");
+                                                       "aabb", 0, "", "", "");
         std::move(callback).Run(std::move(tree_state));
       });
 
   ZCashActionContext context = CreateContext();
 
-  base::MockCallback<
-      ZCashVerifyChainStateTask::ZCashVerifyChainStateTaskCallback>
-      callback;
-  EXPECT_CALL(callback, Run(testing::_))
-      .Times(1)
-      .WillRepeatedly(
-          [&](base::expected<bool, ZCashShieldSyncService::Error> result) {
-            EXPECT_FALSE(result.has_value());
-          });
+  VerifyChainStateFuture future;
 
-  auto task = ZCashVerifyChainStateTask(context, callback.Get());
+  auto task = ZCashVerifyChainStateTask(context, future.GetCallback());
   task.Start();
 
   EXPECT_CALL(mocked_sync_state(), Rewind(_, _, _)).Times(0);
 
-  task_environment().RunUntilIdle();
+  EXPECT_FALSE(future.Get().has_value());
 }
 
 TEST_F(ZCashVerifyChainStateTaskTest, Error_TreeStateFailed) {
-  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_))
-      .WillByDefault([](const mojom::AccountIdPtr& account_id) {
+  ON_CALL(mocked_sync_state(), GetMinCheckpointId(_, _))
+      .WillByDefault([](OrchardPool pool,
+                        const mojom::AccountIdPtr& account_id) {
         return base::ok(std::optional<uint32_t>(kLatestScannedBlock - 100u));
       });
 
@@ -534,22 +490,14 @@ TEST_F(ZCashVerifyChainStateTaskTest, Error_TreeStateFailed) {
 
   ZCashActionContext context = CreateContext();
 
-  base::MockCallback<
-      ZCashVerifyChainStateTask::ZCashVerifyChainStateTaskCallback>
-      callback;
-  EXPECT_CALL(callback, Run(testing::_))
-      .Times(1)
-      .WillRepeatedly(
-          [&](base::expected<bool, ZCashShieldSyncService::Error> result) {
-            EXPECT_FALSE(result.has_value());
-          });
+  VerifyChainStateFuture future;
 
-  auto task = ZCashVerifyChainStateTask(context, callback.Get());
+  auto task = ZCashVerifyChainStateTask(context, future.GetCallback());
   task.Start();
 
   EXPECT_CALL(mocked_sync_state(), Rewind(_, _, _)).Times(0);
 
-  task_environment().RunUntilIdle();
+  EXPECT_FALSE(future.Get().has_value());
 }
 
 }  // namespace brave_wallet

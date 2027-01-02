@@ -5,8 +5,8 @@
 
 import * as React from 'react'
 import { skipToken } from '@reduxjs/toolkit/query/react'
-import Button from '@brave/leo/react/button'
-import Icon from '@brave/leo/react/icon'
+import Button from '@brave/nala/react/button'
+import Icon from '@brave/nala/react/icon'
 
 // Slices
 import {
@@ -18,34 +18,34 @@ import {
   useGetTokenSpotPricesQuery,
   useRetryTransactionMutation,
   useSpeedupTransactionMutation,
-} from '../../../../common/slices/api.slice'
+} from '$wallet/common/slices/api.slice'
 import {
   useGetCombinedTokensListQuery,
   useAccountQuery,
-} from '../../../../common/slices/api.slice.extra'
+} from '$wallet/common/slices/api.slice.extra'
 import {
   accountInfoEntityAdaptorInitialState, //
-} from '../../../../common/slices/entities/account-info.entity'
+} from '$wallet/common/slices/entities/account-info.entity'
 
 // Hooks
-import { useExplorer } from '../../../../common/hooks/explorer'
-import { useSwapTransactionParser } from '../../../../common/hooks/use-swap-tx-parser'
+import { useExplorer } from '$wallet/common/hooks/explorer'
+import { useSwapTransactionParser } from '$wallet/common/hooks/use-swap-tx-parser'
 import {
   usePolkadotTransactionAddresses, //
-} from '../../../../common/hooks/use_polkadot_transaction_addresses'
-import { useOnClickOutside } from '../../../../common/hooks/useOnClickOutside'
+} from '$wallet/common/hooks/use_polkadot_transaction_addresses'
+import { useOnClickOutside } from '$wallet/common/hooks/useOnClickOutside'
 import {
   useGate3SwapStatus, //
-} from '../../../../page/screens/swap/hooks/useGate3SwapStatus'
+} from '$wallet/page/screens/swap/hooks/useGate3SwapStatus'
 
 // Types
 import {
   BraveWallet,
   SerializableTransactionInfo,
-} from '../../../../constants/types'
+} from '$wallet/constants/types'
 
 // Utils
-import { getLocale } from '../../../../../common/locale'
+import { getLocale } from '$web-common/locale'
 import {
   getTransactionGasFee,
   getTransactionStatusString,
@@ -60,32 +60,28 @@ import {
   findTransactionToken,
   isBridgeTransaction,
   getTransactionMemo,
-} from '../../../../utils/tx-utils'
-import { serializedTimeDeltaToJSDate } from '../../../../utils/datetime-utils'
-import { getCoinFromTxDataUnion } from '../../../../utils/network-utils'
-import { copyToClipboard } from '../../../../utils/copy-to-clipboard'
+} from '$wallet/utils/tx-utils'
+import { getCoinFromTxDataUnion } from '$wallet/utils/network-utils'
+import { copyToClipboard } from '$wallet/utils/copy-to-clipboard'
 import {
   computeFiatAmount,
   getPriceRequestsForTokens,
-} from '../../../../utils/pricing-utils'
-import Amount from '../../../../utils/amount'
-import {
-  getAddressLabel,
-  getAccountLabel,
-} from '../../../../utils/account-utils'
-import { makeNetworkAsset } from '../../../../options/asset-options'
-import { openTab } from '../../../../utils/routes-utils'
+} from '$wallet/utils/pricing-utils'
+import Amount from '$wallet/utils/amount'
+import { getAddressLabel, getAccountLabel } from '$wallet/utils/account-utils'
+import { makeNetworkAsset } from '$wallet/options/asset-options'
+import { openCrossSiteUrl } from '$wallet/utils/block-explorer-utils'
 import {
   errorTxTypes,
   getGate3EffectiveStatus,
-} from '../../../../utils/gate3-status-utils'
+} from '$wallet/utils/gate3-status-utils'
 
 // Components
-import { PopupModal } from '../../popup-modals/index'
-import { withPlaceholderIcon } from '../../../shared/create-placeholder-icon'
-import { NftIcon } from '../../../shared/nft-icon/nft-icon'
-import { CreateNetworkIcon } from '../../../shared/create-network-icon'
-import { LoadingSkeleton } from '../../../shared/loading-skeleton'
+import { PopupModal } from '$wallet/components/desktop/popup-modals/index'
+import { withPlaceholderIcon } from '$wallet/components/shared/create-placeholder-icon'
+import { NftIcon } from '$wallet/components/shared/nft-icon/nft-icon'
+import { CreateNetworkIcon } from '$wallet/components/shared/create-network-icon'
+import { LoadingSkeleton } from '$wallet/components/shared/loading-skeleton'
 
 // Styled Components
 import {
@@ -126,14 +122,14 @@ import {
   SellIconPlaceholder,
   BuyIconPlaceholder,
   SwapPlaceholderIcon,
-} from '../../portfolio_transaction_item/portfolio_transaction_item.style'
+} from '$wallet/page/components/virtualized_transaction_list/portfolio_transaction_item/portfolio_transaction_item.style'
 import {
   Column,
   HorizontalSpace,
   Row,
   VerticalDivider,
   VerticalSpace,
-} from '../../../shared/style'
+} from '$wallet/components/shared/style'
 
 const ICON_ASSET_CONFIG = {
   size: 'big',
@@ -340,18 +336,18 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
   const formattedSendFiatValue =
     transaction.txType === BraveWallet.TransactionType.ERC20Approve
       ? isTxApprovalUnlimited
-        ? getLocale('braveWalletTransactionApproveUnlimited')
+        ? getLocale(S.BRAVE_WALLET_TRANSACTION_APPROVE_UNLIMITED)
         : computedSendFiatAmount
       : computedSendFiatAmount
 
   const txTypeLocale =
     transaction.txType === BraveWallet.TransactionType.ERC20Approve
-      ? 'braveWalletApprovalTransactionIntent'
+      ? S.BRAVE_WALLET_APPROVAL_TRANSACTION_INTENT
       : isBridgeTx
-        ? 'braveWalletBridge'
+        ? S.BRAVE_WALLET_BRIDGE
         : isSwapTx
-          ? 'braveWalletSwap'
-          : 'braveWalletTransactionSent'
+          ? S.BRAVE_WALLET_SWAP
+          : S.BRAVE_WALLET_TRANSACTION_SENT
 
   const formattedSourceAmount = sourceToken
     ? sourceAmount
@@ -393,7 +389,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
   const txCurrencyTotal =
     transaction.txType === BraveWallet.TransactionType.ERC20Approve
       ? getIsTxApprovalUnlimited(transaction)
-        ? `${getLocale('braveWalletTransactionApproveUnlimited')} ${
+        ? `${getLocale(S.BRAVE_WALLET_TRANSACTION_APPROVE_UNLIMITED)} ${
             //
             sendToken?.symbol ?? ''
           }`
@@ -482,7 +478,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                   textAlign='left'
                 >
                   {isSolanaSwap
-                    ? getLocale('braveWalletSolanaSwap')
+                    ? getLocale(S.BRAVE_WALLET_SOLANA_SWAP)
                     : getLocale(txTypeLocale)}
                 </TransactionTypeText>
                 {isBridgeOrSwap && (
@@ -528,7 +524,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                               isBold={true}
                               textAlign='left'
                             >
-                              {getLocale('braveWalletOnNetwork').replace(
+                              {getLocale(S.BRAVE_WALLET_ON_NETWORK).replace(
                                 '$1',
                                 destinationNetwork?.chainName ?? '',
                               )}
@@ -615,9 +611,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                 textSize='12px'
                 textAlign='right'
               >
-                {serializedTimeDeltaToJSDate(
-                  transaction.createdTime,
-                ).toUTCString()}
+                {new Date(transaction.createdTime.msec).toUTCString()}
               </DateText>
               <NetworkNameText
                 textSize='12px'
@@ -636,7 +630,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                 textAlign='left'
                 textSize='14px'
               >
-                {getLocale('braveWalletMemo')}
+                {getLocale(S.BRAVE_WALLET_MEMO)}
               </SectionLabel>
               <SectionInfoText
                 textAlign='left'
@@ -656,7 +650,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                 textAlign='left'
                 textSize='14px'
               >
-                {getLocale('braveWalletTransactionDetailHash')}
+                {getLocale(S.BRAVE_WALLET_TRANSACTION_DETAIL_HASH)}
               </SectionLabel>
               <Row justifyContent='space-between'>
                 <SectionInfoText
@@ -679,7 +673,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                   <Button
                     onClick={
                       swapStatus?.explorerUrl
-                        ? () => openTab(swapStatus.explorerUrl)
+                        ? () => openCrossSiteUrl(swapStatus.explorerUrl)
                         : onClickViewOnBlockExplorer(
                             transaction.swapInfo?.provider
                               === BraveWallet.SwapProvider.kLiFi
@@ -706,7 +700,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
             textAlign='left'
             textSize='14px'
           >
-            {getLocale('braveWalletFrom')}
+            {getLocale(S.BRAVE_WALLET_FROM)}
           </SectionLabel>
           <Row justifyContent='space-between'>
             <Column alignItems='flex-start'>
@@ -749,7 +743,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                 textAlign='left'
                 textSize='14px'
               >
-                {getLocale('braveWalletSwapTo')}
+                {getLocale(S.BRAVE_WALLET_SWAP_TO)}
               </SectionLabel>
               <Row justifyContent='space-between'>
                 <Column alignItems='flex-start'>
@@ -795,7 +789,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
             textAlign='left'
             textSize='14px'
           >
-            {getLocale('braveWalletConfirmTransactionTransactionFee')}
+            {getLocale(S.BRAVE_WALLET_CONFIRM_TRANSACTION_TRANSACTION_FEE)}
           </SectionLabel>
           <Row width='unset'>
             <SectionInfoText
@@ -824,7 +818,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                 textAlign='left'
                 textSize='14px'
               >
-                {getLocale('braveWalletSwapProviderStatus')}
+                {getLocale(S.BRAVE_WALLET_SWAP_PROVIDER_STATUS)}
               </SectionLabel>
               {swapStatus?.internalStatus ? (
                 <InternalStatusText>
@@ -847,7 +841,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
                 onClick={onClickCancelTransaction}
                 kind='outline'
               >
-                {getLocale('braveWalletTransactionCancel')}
+                {getLocale(S.BRAVE_WALLET_TRANSACTION_CANCEL)}
               </Button>
             </Row>
             <HorizontalSpace space='16px' />
@@ -855,7 +849,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
               <Button onClick={onClickSpeedupTransaction}>
                 <Row>
                   <SpeedupIcon />
-                  {getLocale('braveWalletTransactionSpeedup')}
+                  {getLocale(S.BRAVE_WALLET_TRANSACTION_SPEEDUP)}
                 </Row>
               </Button>
             </Row>
@@ -870,7 +864,7 @@ export const TransactionDetailsModal = ({ onClose, transaction }: Props) => {
             >
               <Row>
                 <RetryIcon />
-                {getLocale('braveWalletTransactionRetry')}
+                {getLocale(S.BRAVE_WALLET_TRANSACTION_RETRY)}
               </Row>
             </Button>
           </Row>

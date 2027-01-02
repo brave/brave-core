@@ -34,6 +34,15 @@
   <message name="IDS_IDC_CLOSE_TAB">
     Close tab
   </message>
+  <message name="IDS_IDC_CYCLE_TO_NEXT_TAB">
+    Cycle to next tab
+  </message>
+  <message name="IDS_IDC_CYCLE_TO_PREV_TAB">
+    Cycle to previous tab
+  </message>
+  <message name="IDS_IDC_CLOSE_ALL_DUPLICATE_TABS">
+    Close all duplicate tabs
+  </message>
   <message name="IDS_IDC_SELECT_NEXT_TAB">
     Next tab
   </message>
@@ -87,9 +96,6 @@
   </message>
   <message name="IDS_IDC_MAXIMIZE_WINDOW">
     Maximize window
-  </message>
-  <message name="IDS_IDC_ALL_WINDOWS_FRONT">
-    Show all windows
   </message>
   <message name="IDS_IDC_OPEN_IN_PWA_WINDOW">
     Open in PWA window
@@ -178,8 +184,8 @@
   <message name="IDS_IDC_SHOW_PAYMENT_METHODS">
     Show payment methods
   </message>
-  <message name="IDS_IDC_SHOW_ADDRESSES">
-    Show addresses
+  <message name="IDS_IDC_SHOW_CONTACT_INFO">
+    Show contact info
   </message>
   <message name="IDS_IDC_FIND_NEXT">
     Find next
@@ -264,9 +270,6 @@
   </message>
   <message name="IDS_IDC_TOGGLE_FULLSCREEN_TOOLBAR">
     Toggle fullscreen toolbar
-  </message>
-  <message name="IDS_IDC_CUSTOMIZE_TOUCH_BAR">
-    Customize touch bar
   </message>
   <message name="IDS_IDC_TOGGLE_JAVASCRIPT_APPLE_EVENTS">
     Toggle JavaScript Apple Events
@@ -386,7 +389,19 @@
     Toggle sidebar position
   </message>
   <message name="IDS_IDC_TOGGLE_SIDEBAR">
-    Toggle sidebar
+    Toggle current side panel
+  </message>
+  <message name="IDS_IDC_TOGGLE_BOOKMARKS_SIDE_PANEL">
+    Toggle Bookmarks side panel
+  </message>
+  <message name="IDS_IDC_TOGGLE_READING_LIST_SIDE_PANEL">
+    Toggle Reading List side panel
+  </message>
+  <message name="IDS_IDC_TOGGLE_PLAYLIST_SIDE_PANEL">
+    Toggle Playlist side panel
+  </message>
+  <message name="IDS_IDC_TOGGLE_BRAVE_NEWS_SIDE_PANEL">
+    Toggle Brave News side panel
   </message>
   <message name="IDS_IDC_TOGGLE_VERTICAL_TABS">
     Toggle vertical tabs
@@ -403,15 +418,6 @@
   <message name="IDS_IDC_SHOW_BRAVE_TALK">
     Show Brave Talk
   </message>
-  <message name="IDS_IDC_BRAVE_BOOKMARK_BAR_ALWAYS">
-    Always show bookmark bar
-  </message>
-  <message name="IDS_IDC_BRAVE_BOOKMARK_BAR_NTP">
-    Show bookmark bar on NTP
-  </message>
-  <message name="IDS_IDC_BRAVE_BOOKMARK_BAR_NEVER">
-    Hide bookmark bar
-  </message>
   <message name="IDS_IDC_EXPORT_ALL_BOOKMARKS">
     Export all bookmarks
   </message>
@@ -423,6 +429,18 @@
   </message>
   <message name="IDS_IDC_TOGGLE_JAVASCRIPT">
     Toggle JavaScript
+  </message>
+  <message name="IDS_IDC_BLOCK_ELEMENTS" desc="Name of the command/shortcut that launches the element picker to block page elements">
+    Block elements
+  </message>
+  <message name="IDS_IDC_SCREENSHOT_SELECTED_AREA" desc="Name of the command shown in the shortcuts page and command palette that captures an area of the page selected by the user">
+    Screenshot selected area
+  </message>
+  <message name="IDS_IDC_SCREENSHOT_VISIBLE_AREA" desc="Name of the command shown in the shortcuts page and command palette that captures the visible area of the page">
+    Screenshot visible area
+  </message>
+  <message name="IDS_IDC_SCREENSHOT_FULL_PAGE" desc="Name of the command shown in the shortcuts page and command palette that captures the full page">
+    Screenshot full page
   </message>
   <message name="IDS_IDC_SHOW_PLAYLIST_BUBBLE">
     Show playlist bubble
@@ -579,8 +597,47 @@
   <message name="IDS_IDC_NEW_EMAIL_ALIAS_DESC" desc="Desc label for Email Aliases autofill suggestsion">
     Create a random email that forwards to your inbox.
   </message>
+  <message name="IDS_IDC_YOUR_EMAIL_ALIASES" desc="Label for Your Email Aliases menu item">
+    Your Email aliases
+  </message>
 
   <message name="IDS_IDC_NEW_TEMPORARY_CONTAINER" desc="Label for the command that opens the current URL in a new local-only temporary container.">
     New temporary container
+  </message>
+
+  <message name="IDS_IDC_NEW_TAB_IN_CONTAINER_1" desc="Label for the command that opens a new tab in container 1.">
+    New tab in container 1
+  </message>
+
+  <message name="IDS_IDC_NEW_TAB_IN_CONTAINER_2" desc="Label for the command that opens a new tab in container 2.">
+    New tab in container 2
+  </message>
+
+  <message name="IDS_IDC_NEW_TAB_IN_CONTAINER_3" desc="Label for the command that opens a new tab in container 3.">
+    New tab in container 3
+  </message>
+
+  <message name="IDS_IDC_NEW_TAB_IN_CONTAINER_4" desc="Label for the command that opens a new tab in container 4.">
+    New tab in container 4
+  </message>
+
+  <message name="IDS_IDC_NEW_TAB_IN_CONTAINER_5" desc="Label for the command that opens a new tab in container 5.">
+    New tab in container 5
+  </message>
+
+  <message name="IDS_IDC_NEW_TAB_IN_CONTAINER_6" desc="Label for the command that opens a new tab in container 6.">
+    New tab in container 6
+  </message>
+
+  <message name="IDS_IDC_NEW_TAB_IN_CONTAINER_7" desc="Label for the command that opens a new tab in container 7.">
+    New tab in container 7
+  </message>
+
+  <message name="IDS_IDC_NEW_TAB_IN_CONTAINER_8" desc="Label for the command that opens a new tab in container 8.">
+    New tab in container 8
+  </message>
+
+  <message name="IDS_IDC_NEW_TAB_IN_CONTAINER_9" desc="Label for the command that opens a new tab in container 9.">
+    New tab in container 9
   </message>
 </grit-part>

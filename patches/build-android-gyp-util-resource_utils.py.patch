@@ -1,12 +1,12 @@
 diff --git a/build/android/gyp/util/resource_utils.py b/build/android/gyp/util/resource_utils.py
-index 79df90b8aeb4e56844f1a493ffa74c9eba06b743..82f696ef4380ff548dff84694aaedb0d790016f6 100644
+index e88736619e324635431c8de485b4a2d18a3be77c..fc733f684d5eca3c96093fd14fdb128472b7f45e 100644
 --- a/build/android/gyp/util/resource_utils.py
 +++ b/build/android/gyp/util/resource_utils.py
-@@ -256,6 +256,7 @@ class ResourceInfoFile:
-       return
-     source_path = os.path.normpath(source_path)
-     new_value = self._entries.setdefault(archive_path, source_path)
-+    return
-     if new_value != source_path:
-       raise Exception('Duplicate AddMapping for "{}". old={} new={}'.format(
-           archive_path, new_value, source_path))
+@@ -330,6 +330,7 @@ class ResourceInfoFile:
+             return
+         source_path = os.path.normpath(source_path)
+         new_value = self._entries.setdefault(archive_path, source_path)
++        return
+         if new_value != source_path:
+             raise Exception(
+                 'Duplicate AddMapping for "{}". old={} new={}'.format(

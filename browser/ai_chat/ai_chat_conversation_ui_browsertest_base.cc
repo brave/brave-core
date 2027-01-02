@@ -20,12 +20,12 @@
 #include "brave/components/ai_chat/core/browser/types.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
-#include "ui/base/window_open_disposition.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 using ::testing::_;
 using ::testing::NiceMock;
@@ -46,8 +46,9 @@ MockGenerateCallbacks& MockGenerateCallbacks::operator=(
 void AIChatConversationUIBrowserTestBase::SetUpOnMainThread() {
   InProcessBrowserTest::SetUpOnMainThread();
   // Opt-in to AI Chat
-  SetUserOptedIn(browser()->profile()->GetPrefs(), true);
-  service_ = AIChatServiceFactory::GetForBrowserContext(browser()->profile());
+  SetUserOptedIn(browser()->GetProfile()->GetPrefs(), true);
+  service_ =
+      AIChatServiceFactory::GetForBrowserContext(browser()->GetProfile());
   ASSERT_TRUE(service_);
 }
 
@@ -61,7 +62,7 @@ void AIChatConversationUIBrowserTestBase::TearDownOnMainThread() {
 
 void AIChatConversationUIBrowserTestBase::NavigateToConversationUI(
     const std::string& conversation_uuid,
-    Browser* target_browser) {
+    BrowserWindowInterface* target_browser) {
   if (!target_browser) {
     target_browser = browser();
   }
@@ -70,7 +71,7 @@ void AIChatConversationUIBrowserTestBase::NavigateToConversationUI(
   conversation_rfh_ = nullptr;
   GURL url(base::StrCat({"chrome://leo-ai/", conversation_uuid}));
   conversation_rfh_ = ui_test_utils::NavigateToURLWithDisposition(
-      target_browser, url, WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      target_browser, url, ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
   // Wait for child frame to exist
   VerifyElementState("conversation-entries-iframe");
@@ -161,7 +162,12 @@ bool AIChatConversationUIBrowserTestBase::VerifyElementState(
           resolve(expectsNotExist)
         }
       })
-      observer.observe(observeTarget, { childList: true, subtree: true })
+      observer.observe(observeTarget, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-testid']
+      })
 
       // Fallback timeout in case no mutations happen
       setTimeout(() => {
@@ -173,7 +179,16 @@ bool AIChatConversationUIBrowserTestBase::VerifyElementState(
 
   auto result = content::EvalJs(
       frame,
-      content::JsReplace(kWaitForAIChatRenderScript, test_id, !expect_exist));
+      content::JsReplace(kWaitForAIChatRenderScript, test_id, !expect_exist),
+      eval_js_options_);
+  // Surface a script failure (e.g. the frame's document was replaced while the
+  // promise was still pending) as a test failure: `ExtractBool` would `CHECK`
+  // and take the browser test process down, losing the error along with the
+  // rest of the test's output.
+  if (!result.is_ok()) {
+    ADD_FAILURE() << result.ExtractError();
+    return false;
+  }
   return result.ExtractBool();
 }
 
@@ -251,8 +266,83 @@ bool AIChatConversationUIBrowserTestBase::VerifyElementText(
   )";
 
   auto result = content::EvalJs(
-      frame, content::JsReplace(kWaitForTextScript, test_id, expected_text));
-  return result.ExtractBool();
+      frame, content::JsReplace(kWaitForTextScript, test_id, expected_text),
+      eval_js_options_);
+  if (!result.is_ok()) {
+    ADD_FAILURE() << result.ExtractError();
+    return false;
+  }
+  if (!result.ExtractBool()) {
+    // Report what the element actually said; a bare `false` here gives whoever
+    // hits it nothing to go on.
+    auto actual = content::EvalJs(
+        frame,
+        content::JsReplace("(document.querySelector(`[data-testid=$1]`)"
+                           "?.textContent ?? '<no such element>').trim()",
+                           test_id),
+        eval_js_options_);
+    ADD_FAILURE() << "'" << test_id << "' text is '"
+                  << (actual.is_ok() ? actual.ExtractString()
+                                     : actual.ExtractError())
+                  << "', expected '" << expected_text << "'";
+    return false;
+  }
+  return true;
+}
+
+bool AIChatConversationUIBrowserTestBase::
+    VerifyConversationFrameElementBackground(const std::string& test_id,
+                                             const std::string& color_variable,
+                                             base::Location location) {
+  SCOPED_TRACE(testing::Message()
+               << "VerifyConversationFrameElementBackground: '" << test_id
+               << "' expecting " << color_variable << " called from "
+               << location.file_name() << ":" << location.line_number());
+  // Resolves to an empty string once the colours match, or else to what the
+  // element's background was.
+  constexpr char kWaitForBackgroundScript[] = R"(
+    new Promise((resolve) => {
+      const probe = document.createElement('div')
+      probe.style.backgroundColor = 'var(' + $2 + ')'
+      document.body.append(probe)
+      const expected = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      if (expected === 'rgba(0, 0, 0, 0)') {
+        resolve($2 + ' is not a colour in this frame')
+        return
+      }
+
+      const start = Date.now()
+      const check = () => {
+        const el = document.querySelector(`[data-testid=$1]`)
+        const actual = el ? getComputedStyle(el).backgroundColor : null
+        if (actual === expected) {
+          resolve('')
+        } else if (Date.now() - start > 10000) {
+          resolve('background is ' + (actual ?? '<no such element>') +
+                  ', expected ' + expected)
+        } else {
+          setTimeout(check, 100)
+        }
+      }
+      check()
+    })
+  )";
+
+  auto result = content::EvalJs(
+      GetConversationEntriesFrame(),
+      content::JsReplace(kWaitForBackgroundScript, test_id, color_variable),
+      eval_js_options_);
+  if (!result.is_ok()) {
+    ADD_FAILURE() << result.ExtractError();
+    return false;
+  }
+  const std::string mismatch = result.ExtractString();
+  if (!mismatch.empty()) {
+    ADD_FAILURE() << "'" << test_id << "' " << mismatch;
+    return false;
+  }
+  return true;
 }
 
 bool AIChatConversationUIBrowserTestBase::ClickElement(
@@ -272,7 +362,8 @@ bool AIChatConversationUIBrowserTestBase::ClickElement(
     })()
   )";
   return content::EvalJs(frame,
-                         content::JsReplace(kClickElementScript, test_id))
+                         content::JsReplace(kClickElementScript, test_id),
+                         eval_js_options_)
       .ExtractBool();
 }
 
@@ -297,7 +388,8 @@ bool AIChatConversationUIBrowserTestBase::HoverElement(
     })()
   )";
   return content::EvalJs(frame,
-                         content::JsReplace(kHoverElementScript, test_id))
+                         content::JsReplace(kHoverElementScript, test_id),
+                         eval_js_options_)
       .ExtractBool();
 }
 
@@ -334,7 +426,7 @@ AIChatConversationUIBrowserTestBase::SetupMockGenerateAssistantResponse(
   }
   expectation.WillOnce(
       [future_ptr](PageContentsMap page_contents,
-                   const EngineConsumer::ConversationHistory& history,
+                   const EngineConsumer::ConversationHistoryView& history,
                    bool is_temporary,
                    const std::vector<base::WeakPtr<Tool>>& provided_tools,
                    std::optional<std::string_view> preferred_tool_name,

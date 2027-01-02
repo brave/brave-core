@@ -8,12 +8,13 @@ import braveComponentsStrings from 'gen/components/grit/brave_components_webui_m
 const boolValues: Record<string, boolean> = {
   isMobile: false,
   isHistoryEnabled: false,
+  // Matches the default state of `kAIChatMathRendering`.
+  isMathRenderingEnabled: true,
+  // Matches the default state of `kAIChatThreads`.
+  isThreadsEnabled: false,
   isAIChatAgentProfileFeatureEnabled: false,
   isAIChatAgentProfile: false,
 }
-
-const stringKeys = Object.keys(braveComponentsStrings)
-console.log('Setting up loadTimeData mock with keys:', stringKeys)
 
 const global: any = window
 global.loadTimeData = {
@@ -26,6 +27,8 @@ global.loadTimeData = {
     switch (key) {
       case 'richSearchWidgetsOrigin':
         return 'https://prod.browser-ai-includes.s.brave.app'
+      case 'maxThreadsPerOriginEntry':
+        return '1'
       default:
         console.warn(`No loadTimeData.getString for key: ${key}`)
         return key

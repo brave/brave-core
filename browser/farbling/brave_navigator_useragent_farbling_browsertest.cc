@@ -10,9 +10,11 @@
 #include "base/path_service.h"
 #include "base/strings/strcat.h"
 #include "base/test/thread_test_helper.h"
+#include "base/token.h"
 #include "base/version.h"
 #include "brave/browser/extensions/brave_base_local_data_files_browsertest.h"
 #include "brave/components/brave_component_updater/browser/local_data_files_service.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/brave_paths.h"
@@ -20,7 +22,6 @@
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/extensions/extension_browsertest.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/embedder_support/user_agent_utils.h"
@@ -209,7 +210,8 @@ class BraveNavigatorUserAgentFarblingBrowserTest : public InProcessBrowserTest {
   }
 
   HostContentSettingsMap* content_settings() {
-    return HostContentSettingsMapFactory::GetForProfile(browser()->profile());
+    return HostContentSettingsMapFactory::GetForProfile(
+        browser()->GetProfile());
   }
 
   void AllowFingerprinting(std::string domain) {
@@ -263,13 +265,14 @@ class BraveNavigatorUserAgentFarblingBrowserTest : public InProcessBrowserTest {
     }
 
     extensions::ChromeTestExtensionLoader extension_loader(
-        browser()->profile());
+        browser()->GetProfile());
     scoped_refptr<const extensions::Extension> extension =
         extension_loader.LoadExtension(test_extension_dir.UnpackedPath());
-    WakeUpServiceWorker(*extension, *browser()->profile());
-    ProgrammaticallyCreateOffscreenDocument(*extension, *browser()->profile());
+    WakeUpServiceWorker(*extension, *browser()->GetProfile());
+    ProgrammaticallyCreateOffscreenDocument(*extension,
+                                            *browser()->GetProfile());
     extensions::OffscreenDocumentHost* offscreen_document =
-        extensions::OffscreenDocumentManager::Get(browser()->profile())
+        extensions::OffscreenDocumentManager::Get(browser()->GetProfile())
             ->GetOffscreenDocumentForExtension(*extension);
     ASSERT_TRUE(offscreen_document) << "Offscreen document not created.";
     content::WaitForLoadStop(offscreen_document->host_contents());
@@ -280,6 +283,8 @@ class BraveNavigatorUserAgentFarblingBrowserTest : public InProcessBrowserTest {
 #endif
 
  private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
   content::ContentMockCertVerifier mock_cert_verifier_;
   std::unique_ptr<net::EmbeddedTestServer> https_server_;
   std::vector<std::string> user_agents_;

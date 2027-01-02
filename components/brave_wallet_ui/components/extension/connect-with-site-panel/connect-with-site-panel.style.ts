@@ -3,13 +3,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import * as leo from '@brave/leo/tokens/css/variables'
-import Icon from '@brave/leo/react/icon'
-import Button from '@brave/leo/react/button'
+import * as leo from '@brave/nala/tokens/css/variables'
+import Icon from '@brave/nala/react/icon'
+import Button from '@brave/nala/react/button'
 import styled from 'styled-components'
 
 // Shared Styles
-import { Row, Column, Text } from '../../shared/style'
+import { Row, Column, Text } from '$wallet/components/shared/style'
 
 export const StyledWrapper = styled.div`
   display: flex;
@@ -142,7 +142,7 @@ export const AddAccountText = styled(Text)`
   color: ${leo.color.text.interactive};
 `
 
-export const AddAcountIcon = styled(Icon)`
+export const AddAccountIcon = styled(Icon)`
   --leo-icon-size: 24px;
   color: ${leo.color.text.interactive};
 `

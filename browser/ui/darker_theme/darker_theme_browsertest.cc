@@ -12,7 +12,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/themes/theme_service.h"
 #include "chrome/browser/themes/theme_service_factory.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/prefs/pref_service.h"
@@ -40,14 +40,15 @@ class DarkerThemeBrowserTest : public InProcessBrowserTest {
 
 IN_PROC_BROWSER_TEST_F(DarkerThemeBrowserTest, EnableDarkerMode) {
   // By default, the darker theme should be off.
-  ASSERT_FALSE(browser()->profile()->GetPrefs()->GetBoolean(
+  ASSERT_FALSE(browser()->GetProfile()->GetPrefs()->GetBoolean(
       darker_theme::prefs::kBraveDarkerMode));
 
-  auto* browser_view = static_cast<BrowserView*>(browser()->window());
+  auto* browser_view =
+      static_cast<BrowserView*>(BrowserWindow::FromBrowser(browser()));
   auto* browser_widget =
       static_cast<BraveBrowserWidget*>(browser_view->browser_widget());
   auto* theme_service =
-      ThemeServiceFactory::GetForProfile(browser()->profile());
+      ThemeServiceFactory::GetForProfile(browser()->GetProfile());
   ASSERT_TRUE(theme_service);
   theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
 
@@ -56,11 +57,11 @@ IN_PROC_BROWSER_TEST_F(DarkerThemeBrowserTest, EnableDarkerMode) {
   ASSERT_EQ(color_provider_key.color_mode,
             ui::ColorProviderKey::ColorMode::kDark);
 
-  auto* prefs = browser()->profile()->GetPrefs();
+  auto* prefs = browser()->GetProfile()->GetPrefs();
   // Enable the darker theme.
   prefs->SetBoolean(darker_theme::prefs::kBraveDarkerMode, true);
   color_provider_key = browser_widget->GetColorProviderKey();
-  EXPECT_TRUE(color_provider_key.scheme_variant.has_value());
+  ASSERT_TRUE(color_provider_key.scheme_variant.has_value());
   EXPECT_EQ(*color_provider_key.scheme_variant,
             ui::ColorProviderKey::SchemeVariant::kDarker);
 
@@ -104,7 +105,7 @@ IN_PROC_BROWSER_TEST_F(DarkerThemeFeatureToggleOffBrowserTest,
 
   // In this PRE_ test, we turns on Darker theme preference and then turns off
   // the feature flag.
-  auto* prefs = browser()->profile()->GetPrefs();
+  auto* prefs = browser()->GetProfile()->GetPrefs();
   prefs->SetBoolean(darker_theme::prefs::kBraveDarkerMode, true);
 }
 
@@ -115,16 +116,17 @@ IN_PROC_BROWSER_TEST_F(DarkerThemeFeatureToggleOffBrowserTest,
       << "Feature flag should be disabled from PRE_FeatureDisabledByUsers.";
 
   // After the feature flag is turned off, the preference should be removed.
-  auto* prefs = browser()->profile()->GetPrefs();
+  auto* prefs = browser()->GetProfile()->GetPrefs();
   EXPECT_FALSE(prefs->FindPreference(darker_theme::prefs::kBraveDarkerMode));
 
   // Even if the preference was previously set to true, the darker theme
   // should not be applied when the feature flag is off.
-  auto* browser_view = static_cast<BrowserView*>(browser()->window());
+  auto* browser_view =
+      static_cast<BrowserView*>(BrowserWindow::FromBrowser(browser()));
   auto* browser_widget =
       static_cast<BraveBrowserWidget*>(browser_view->browser_widget());
   auto* theme_service =
-      ThemeServiceFactory::GetForProfile(browser()->profile());
+      ThemeServiceFactory::GetForProfile(browser()->GetProfile());
   ASSERT_TRUE(theme_service);
   theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
 

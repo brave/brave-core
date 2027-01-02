@@ -4,6 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 #include <stddef.h>
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <utility>
@@ -11,10 +12,12 @@
 #include "base/command_line.h"
 #include "base/containers/fixed_flat_set.h"
 #include "base/files/scoped_temp_dir.h"
+#include "base/memory/raw_ptr_exclusion.h"
 #include "base/stl_util.h"
 #include "base/test/task_environment.h"
 #include "base/values.h"
 #include "brave/components/search_engines/brave_prepopulated_engines.h"
+#include "components/country_codes/country_codes.h"
 #include "components/google/core/common/google_switches.h"
 #include "components/prefs/testing_pref_service.h"
 #include "components/regional_capabilities/regional_capabilities_switches.h"
@@ -31,6 +34,7 @@
 #include "components/search_engines/testing_search_terms_data.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/search_engines_data/resources/definitions/prepopulated_engines.h"
 
 namespace {
 
@@ -44,9 +48,37 @@ using namespace TemplateURLPrepopulateData;  // NOLINT
 
 constexpr PrepopulatedEngine* const kBraveAddedEngines[] = {};
 
+// Only engines whose upstream definitions we remove from
+// `prepopulated_engines.json` belong here. Engines we merely derive from
+// upstream ones (Startpage, Yandex) keep their upstream definition in
+// `kAllEngines`, and upstream may use the same display name for it.
 constexpr auto kOverriddenEnginesNames =
-    base::MakeFixedFlatSet<std::u16string_view>(
-        {u"DuckDuckGo", u"Qwant", u"Startpage"});
+    base::MakeFixedFlatSet<std::u16string_view>({u"DuckDuckGo", u"Qwant"});
+
+// Every engine we derive from an upstream one with `ModifyEngineParams()` in
+// `brave_prepopulated_engines.cc`, paired with the upstream definition it is
+// derived from and with a country whose list has it. Add an entry when adding
+// such an engine: upstream keeps their definitions in `kAllEngines`, so
+// `OverriddenEngines` above can't tell whether the lists we build serve theirs
+// or ours.
+struct ModifiedUpstreamEngine {
+  country_codes::CountryId country_id;
+  // RAW_PTR_EXCLUSION: #global-scope, and `raw_ptr` is not `constexpr`.
+  RAW_PTR_EXCLUSION const PrepopulatedEngine* brave_engine;
+  RAW_PTR_EXCLUSION const PrepopulatedEngine* upstream_engine;
+};
+
+constexpr ModifiedUpstreamEngine kModifiedUpstreamEngines[] = {
+    // `TemplateURLPrepopulateData::google` is qualified because `google` also
+    // names a namespace pulled in by this test's includes.
+    {country_codes::CountryId("US"), &brave_google,
+     &TemplateURLPrepopulateData::google},
+    {country_codes::CountryId("US"), &brave_bing, &bing},
+    {country_codes::CountryId("US"), &brave_startpage, &startpage},
+    {country_codes::CountryId("US"), &brave_ecosia, &ecosia},
+    {country_codes::CountryId("JP"), &brave_yahoo_jp, &yahoo_jp},
+    {country_codes::CountryId("RU"), &brave_yandex, &yandex_com},
+};
 
 }  // namespace
 
@@ -85,6 +117,27 @@ class BraveTemplateURLPrepopulateDataTest : public testing::Test {
     EXPECT_EQ(fallback_t_url_data->prepopulate_id, prepopulate_id);
   }
 
+  // Checks the engines from `kModifiedUpstreamEngines` that `country_id`'s list
+  // is expected to have.
+  void CheckModifiedUpstreamEnginesForCountry(
+      country_codes::CountryId country_id) {
+    search_engines_test_environment_.pref_service().SetInteger(
+        kCountryIDAtInstall, country_id.Serialize());
+    const auto engines =
+        search_engines_test_environment_.regional_capabilities_service()
+            .GetRegionalPrepopulatedEngines();
+
+    for (const auto& [engine_country_id, brave_engine, upstream_engine] :
+         kModifiedUpstreamEngines) {
+      if (engine_country_id != country_id) {
+        continue;
+      }
+      SCOPED_TRACE(testing::Message() << "engine id " << brave_engine->id);
+      EXPECT_TRUE(std::ranges::contains(engines, brave_engine));
+      EXPECT_FALSE(std::ranges::contains(engines, upstream_engine));
+    }
+  }
+
   const base::span<const PrepopulatedEngine* const>
   GetAllPrepopulatedEngines() {
     return brave_prepopulated_engines_;
@@ -93,7 +146,10 @@ class BraveTemplateURLPrepopulateDataTest : public testing::Test {
  protected:
   base::test::SingleThreadTaskEnvironment task_environment_;
   search_engines::SearchEnginesTestEnvironment search_engines_test_environment_;
-  std::vector<const PrepopulatedEngine*> brave_prepopulated_engines_;
+  // Points at static engine data, and is exposed as a
+  // `base::span<const PrepopulatedEngine* const>`.
+  RAW_PTR_EXCLUSION std::vector<const PrepopulatedEngine*>
+      brave_prepopulated_engines_;
 };
 
 // Verifies that the set of all prepopulate data doesn't contain entries with
@@ -121,16 +177,30 @@ TEST_F(BraveTemplateURLPrepopulateDataTest, UniqueKeywords) {
   }
 }
 
-// Verifies that kPrepopulatedEnginesMigration is not enabled. When the flag
-// becomes enabled we will need to update our engines to reflect the migrations
-// (Yahoo JP, for example).
+// Verifies that kPrepopulatedEnginesMigration and
+// kPrepopulatedEnginesShadowVariants are not enabled. Both trigger
+// `ApplyPrepopulatedEnginesMigration()`, which resolves `migrate_to_id` via
+// `regional_capabilities::GetAllPrepopulatedEngines()` -- the upstream engine
+// list, not our overrides. If either flag becomes enabled, any engine we
+// override in brave/components/search_engines/brave_prepopulated_engines.h/cc
+// with a non-zero `migrate_to_id` (Yahoo JP, for example) would silently be
+// replaced by its plain upstream counterpart instead of a Brave-specified one.
 TEST_F(BraveTemplateURLPrepopulateDataTest,
        PrepopulatedEnginesMigrationIsDisabled) {
   EXPECT_FALSE(
       base::FeatureList::IsEnabled(switches::kPrepopulatedEnginesMigration))
       << "Upstream enabled switches::kPrepopulatedEnginesMigration. This means "
          "we need to check upstream's prepopulated engines' migrate_to_id "
-         "values and see if any of search engines we override in "
+         "values and see if any of the search engines we override in "
+         "brave/components/search_engines/brave_prepopulated_engines.h/cc need "
+         "to be migrated to new IDs as well.";
+  EXPECT_FALSE(base::FeatureList::IsEnabled(
+      switches::kPrepopulatedEnginesShadowVariants))
+      << "Upstream enabled switches::kPrepopulatedEnginesShadowVariants. This "
+         "triggers the same engine migration as "
+         "switches::kPrepopulatedEnginesMigration, so we need to check "
+         "upstream's prepopulated engines' migrate_to_id values and see if "
+         "any of the search engines we override in "
          "brave/components/search_engines/brave_prepopulated_engines.h/cc need "
          "to be migrated to new IDs as well.";
 }
@@ -148,6 +218,22 @@ TEST_F(BraveTemplateURLPrepopulateDataTest, OverriddenEngines) {
   }
 }
 
+// Verifies that the engines we derive from upstream ones are the ones served,
+// and that the upstream definitions they are derived from are not. One test per
+// country, because the country is resolved once per service instance.
+TEST_F(BraveTemplateURLPrepopulateDataTest, ModifiedUpstreamEnginesForUSA) {
+  CheckModifiedUpstreamEnginesForCountry(country_codes::CountryId("US"));
+}
+
+TEST_F(BraveTemplateURLPrepopulateDataTest, ModifiedUpstreamEnginesForJapan) {
+  CheckModifiedUpstreamEnginesForCountry(country_codes::CountryId("JP"));
+}
+
+TEST_F(BraveTemplateURLPrepopulateDataTest,
+       ModifiedUpstreamEnginesForRussianFederation) {
+  CheckModifiedUpstreamEnginesForCountry(country_codes::CountryId("RU"));
+}
+
 // Verifies that the set of prepopulate data for each locale
 // doesn't contain entries with duplicate ids.
 TEST_F(BraveTemplateURLPrepopulateDataTest, UniqueIDs) {
@@ -160,38 +246,37 @@ TEST_F(BraveTemplateURLPrepopulateDataTest, UniqueIDs) {
   for (country_codes::CountryId country_id : kCountryIds) {
     search_engines_test_environment_.pref_service().SetInteger(
         kCountryIDAtInstall, country_id.Serialize());
-    std::vector<std::unique_ptr<TemplateURLData>> urls = GetPrepopulatedEngines(
-        search_engines_test_environment_.pref_service(),
+    std::vector<raw_ptr<const PrepopulatedEngine>> engines =
         search_engines_test_environment_.regional_capabilities_service()
-            .GetRegionalPrepopulatedEngines());
+            .GetRegionalPrepopulatedEngines();
     std::set<int> unique_ids;
-    for (auto& url : urls) {
-      ASSERT_TRUE(unique_ids.find(url->prepopulate_id) == unique_ids.end());
-      unique_ids.insert(url->prepopulate_id);
+    for (const PrepopulatedEngine* engine : engines) {
+      ASSERT_TRUE(unique_ids.find(engine->id) == unique_ids.end());
+      unique_ids.insert(engine->id);
     }
   }
 }
 
 // Verifies that each prepopulate data entry has required fields
 TEST_F(BraveTemplateURLPrepopulateDataTest, ProvidersFromPrepopulated) {
-  std::vector<std::unique_ptr<TemplateURLData>> t_urls =
-      TemplateURLPrepopulateData::GetPrepopulatedEngines(
-          search_engines_test_environment_.pref_service(),
-          search_engines_test_environment_.regional_capabilities_service()
-              .GetRegionalPrepopulatedEngines());
+  std::vector<raw_ptr<const PrepopulatedEngine>> engines =
+      search_engines_test_environment_.regional_capabilities_service()
+          .GetRegionalPrepopulatedEngines();
 
   // Ensure all the URLs have the required fields populated.
-  ASSERT_FALSE(t_urls.empty());
-  for (size_t i = 0; i < t_urls.size(); ++i) {
-    ASSERT_FALSE(t_urls[i]->short_name().empty());
-    ASSERT_FALSE(t_urls[i]->keyword().empty());
-    ASSERT_FALSE(t_urls[i]->favicon_url.host().empty());
-    ASSERT_FALSE(GetHostFromTemplateURLData(*t_urls[i]).empty());
-    ASSERT_FALSE(t_urls[i]->input_encodings.empty());
-    EXPECT_GT(t_urls[i]->prepopulate_id, 0);
-    EXPECT_TRUE(t_urls[0]->safe_for_autoreplace);
-    EXPECT_TRUE(t_urls[0]->date_created.is_null());
-    EXPECT_TRUE(t_urls[0]->last_modified.is_null());
+  ASSERT_FALSE(engines.empty());
+  for (const PrepopulatedEngine* engine : engines) {
+    std::unique_ptr<TemplateURLData> t_url =
+        TemplateURLDataFromPrepopulatedEngine(*engine);
+    ASSERT_FALSE(t_url->short_name().empty());
+    ASSERT_FALSE(t_url->keyword().empty());
+    ASSERT_FALSE(t_url->favicon_url.host().empty());
+    ASSERT_FALSE(GetHostFromTemplateURLData(*t_url).empty());
+    ASSERT_FALSE(t_url->input_encodings.empty());
+    EXPECT_GT(t_url->prepopulate_id, 0);
+    EXPECT_TRUE(t_url->safe_for_autoreplace);
+    EXPECT_TRUE(t_url->date_created.is_null());
+    EXPECT_TRUE(t_url->last_modified.is_null());
   }
 }
 

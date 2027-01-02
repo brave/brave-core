@@ -16,7 +16,7 @@
 #include "base/test/bind.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/ui/webui/brave_wallet/wallet_page/wallet_page_ui.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_wallet/browser/asset_ratio_service.h"
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
@@ -40,6 +40,7 @@
 #include "content/public/common/url_constants.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/scoped_web_ui_controller_factory_registration.h"
 #include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
 #include "services/network/test/test_url_loader_factory.h"
 
@@ -164,7 +165,7 @@ class TestWebUIControllerFactory : public content::WebUIControllerFactory {
   content::WebUI::TypeID GetWebUIType(content::BrowserContext* browser_context,
                                       const GURL& url) override {
     if (url.SchemeIs(content::kChromeUIScheme) &&
-        url.host() == kWalletPageHost && url.path() == "/swap") {
+        url.host() == kWalletPageHost && url.path() == "/crypto/swap") {
       return reinterpret_cast<content::WebUI::TypeID>(1);
     }
 
@@ -184,7 +185,7 @@ class AndroidPageAppearingBrowserTest : public PlatformBrowserTest {
  public:
   AndroidPageAppearingBrowserTest() {
     factory_ = std::make_unique<TestWebUIControllerFactory>(kWalletPageHost);
-    content::WebUIControllerFactory::RegisterFactory(factory_.get());
+    factory_registration_.emplace(factory_.get());
   }
 
   void SetUpOnMainThread() override {
@@ -200,7 +201,13 @@ class AndroidPageAppearingBrowserTest : public PlatformBrowserTest {
   Profile* GetProfile() { return chrome_test_utils::GetProfile(this); }
 
   PrefService* GetPrefs() {
-    return TabModelList::models()[0]->GetProfile()->GetPrefs();
+    Profile* profile = nullptr;
+    TabModelList::ForEachAll([&](TabModel* model) {
+      profile = model->GetProfile();
+      return false;
+    });
+    CHECK(profile);
+    return profile->GetPrefs();
   }
 
   base::FilePath get_temp_path() const { return temp_dir_.GetPath(); }
@@ -343,6 +350,9 @@ class AndroidPageAppearingBrowserTest : public PlatformBrowserTest {
   std::optional<std::string> file_digest_;
 
   std::unique_ptr<TestWebUIControllerFactory> factory_;
+  // Declared after `factory_` so it unregisters before the factory is freed.
+  std::optional<content::ScopedWebUIControllerFactoryRegistration>
+      factory_registration_;
   raw_ptr<brave_wallet::BraveWalletService> wallet_service_;
   network::TestURLLoaderFactory url_loader_factory_;
 };
@@ -363,9 +373,9 @@ IN_PROC_BROWSER_TEST_F(AndroidPageAppearingBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(AndroidPageAppearingBrowserTest,
                        DISABLED_TestSwapPageAppearing) {
-  const GURL expected_url = GURL("chrome://wallet/swap");
+  const GURL expected_url = GURL("chrome://wallet/crypto/swap");
   for (auto scheme : GetWebUISchemes()) {
-    GURL url = GURL(base::StrCat({scheme, "wallet/swap"}));
+    GURL url = GURL(base::StrCat({scheme, "wallet/crypto/swap"}));
     const std::vector<std::string> ignore_patterns = {
         "TypeError: Cannot read properties of undefined (reading 'forEach')",
         "Error calling jsonRpcService.getERC20TokenBalances",
@@ -378,9 +388,9 @@ IN_PROC_BROWSER_TEST_F(AndroidPageAppearingBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(AndroidPageAppearingBrowserTest, TestSendPageAppearing) {
-  const GURL expected_url = GURL("chrome://wallet/send");
+  const GURL expected_url = GURL("chrome://wallet/crypto/send");
   for (auto scheme : GetWebUISchemes()) {
-    GURL url = GURL(base::StrCat({scheme, "wallet/send"}));
+    GURL url = GURL(base::StrCat({scheme, "wallet/crypto/send"}));
     const std::vector<std::string> ignore_patterns = {
         "TypeError: Cannot read properties of undefined (reading 'forEach')",
         "ReactDOM.render is no longer supported in React 18"};
@@ -390,9 +400,9 @@ IN_PROC_BROWSER_TEST_F(AndroidPageAppearingBrowserTest, TestSendPageAppearing) {
 
 IN_PROC_BROWSER_TEST_F(AndroidPageAppearingBrowserTest,
                        TestDepositPageAppearing) {
-  const GURL expected_url = GURL("chrome://wallet/crypto/deposit-funds");
+  const GURL expected_url = GURL("chrome://wallet/crypto/deposit");
   for (auto scheme : GetWebUISchemes()) {
-    GURL url = GURL(base::StrCat({scheme, "wallet/crypto/deposit-funds"}));
+    GURL url = GURL(base::StrCat({scheme, "wallet/crypto/deposit"}));
     const std::vector<std::string> ignore_patterns = {
         "TypeError: Cannot read properties of undefined (reading 'forEach')",
         "ReactDOM.render is no longer supported in React 18"};
@@ -401,9 +411,9 @@ IN_PROC_BROWSER_TEST_F(AndroidPageAppearingBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(AndroidPageAppearingBrowserTest, TestMeldPageAppearing) {
-  const GURL expected_url = GURL("chrome://wallet/crypto/fund-wallet");
+  const GURL expected_url = GURL("chrome://wallet/crypto/buy");
   for (auto scheme : GetWebUISchemes()) {
-    GURL url = GURL(base::StrCat({scheme, "wallet/crypto/fund-wallet"}));
+    GURL url = GURL(base::StrCat({scheme, "wallet/crypto/buy"}));
     const std::vector<std::string> ignore_patterns = {
         "An internal error has occurred",
         "TypeError: Cannot read properties of undefined (reading 'forEach')",

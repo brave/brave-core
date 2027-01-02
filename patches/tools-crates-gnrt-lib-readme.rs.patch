@@ -1,22 +1,25 @@
 diff --git a/tools/crates/gnrt/lib/readme.rs b/tools/crates/gnrt/lib/readme.rs
-index 33f8517b271fcafe44d96666b2f88d30a04e5590..3e323ecc496136c0efcb35c9182683ddebbaf66c 100644
+index d8c24875fe1e2fb86a2da99d8ed5b043766e104e..106cde3cda4164df261a013b62669dff9e5487a0 100644
 --- a/tools/crates/gnrt/lib/readme.rs
 +++ b/tools/crates/gnrt/lib/readme.rs
-@@ -118,7 +118,8 @@ fn readme_file_from_package<'a>(
-         &crate_vendor_dir,
-         config_license_files,
-         package.license(),
--    )?;
-+    )
-+    .unwrap_or_default();
+@@ -76,7 +76,12 @@ fn readme_file_from_package<'a>(
+     find_shipped: &mut dyn FnMut(&'a PackageId) -> Option<bool>,
+ ) -> Result<(PathBuf, ReadmeFile)> {
+     let crate_build_dir = get_build_dir_for_package(paths, package.name(), package.version());
+-    let crate_vendor_dir = get_vendor_dir_for_package(paths, package.name(), package.version());
++    let crate_vendor_dir = if package.source().is_local() {
++        let manifest_dir = package.manifest_path().parent().context("No crate dir")?;
++        manifest_dir.canonicalize()?.strip_prefix(paths.root.canonicalize()?)?.to_path_buf()
++    } else {
++        get_vendor_dir_for_package(paths, package.name(), package.version())
++    };
  
-     let revision = {
-         if let Ok(file) = std::fs::File::open(
-@@ -280,6 +281,12 @@ enum LicenseKind {
-     /// https://spdx.org/licenses/IJG.html
-     #[strum(serialize = "IJG")]
-     IJG,
-+
+     let crate_config = extra_config.get_crate_config(package.name(), package.version());
+     let group = find_group(package.id());
+@@ -284,6 +289,11 @@ enum LicenseKind {
+     /// https://spdx.org/licenses/CC0-1.0.html
+     #[strum(serialize = "CC0-1.0")]
+     CC0_1,
 +    #[strum(serialize = "Unicode-DFS-2016")]
 +    UnicodeDfs2016,
 +

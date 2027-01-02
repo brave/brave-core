@@ -1,12 +1,20 @@
 diff --git a/third_party/blink/public/mojom/BUILD.gn b/third_party/blink/public/mojom/BUILD.gn
-index d045fffd7825d67b19c251c41ee0d04298870121..3bcbc008b841d38a05f57b14751f4bf23e002e6e 100644
+index 76cab22f958d08ecaa568ffdb14011ba47df705d..e84acb51931fccc3ee73a35c65ab9b4b2e69c298 100644
 --- a/third_party/blink/public/mojom/BUILD.gn
 +++ b/third_party/blink/public/mojom/BUILD.gn
-@@ -1182,6 +1182,7 @@ mojom("mojom_platform") {
-   ]
-   cpp_typemaps += shared_cpp_typemaps
-   blink_cpp_typemaps += shared_cpp_typemaps
-+  import("//brave/third_party/blink/public/mojom/sources.gni") public_deps += brave_third_party_blink_public_mojom_platform_public_deps
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
-   export_class_attribute = "BLINK_COMMON_EXPORT"
-   export_define = "BLINK_COMMON_IMPLEMENTATION=1"
++import("//brave/third_party/blink/public/mojom/sources.gni")
+ import("//build/config/features.gni")
+ import("//build/config/ui.gni")
+ import("//mojo/public/tools/bindings/mojom.gni")
+@@ -370,6 +371,7 @@ mojom("mojom_platform") {
+     "//url/mojom:url_mojom_origin",
+     "//url/mojom:url_mojom_scheme_host_port",
+   ]
++  public_deps += brave_third_party_blink_public_mojom_platform_public_deps
+ 
+   if (!is_android) {
+     sources += [

@@ -1,5 +1,5 @@
 /* A section header title for ads-related settings */
-"adsHeader" = "Ads";
+"adsHeader" = "Реклама";
 
 /* A title asking if the user already purchased on brave.com */
 "alreadyPurchasedTitle" = "Уже купили на brave.com?";
@@ -32,7 +32,7 @@
 "linkPurchase" = "Привязать покупку к аккаунту Brave";
 
 /* A toggle label for Brave News feature */
-"newsLabel" = "Brave Новости";
+"newsLabel" = "Новости";
 
 /* A label indicating this is a one-time purchase product */
 "oneTimePurchaseLabel" = "Единовременная покупка";

@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Add the deps the Brave prefs overrides need.
+    add_literal_to_list:
+      target: impl
+      list_name: deps
+      literal: brave_chrome_browser_prefs_impl_deps
+      import: //brave/browser/sources.gni
+  - description: |-
+      Add the deps the Brave prefs util overrides need.
+
+      The `pref_service_incognito_allowlist.cc` override includes
+      `brave_pref_service_incognito_allowlist.h`.
+    insert_into_list:
+      target: util_impl
+      list_name: deps
+      values:
+        - //brave/browser/prefs
+
+  - description: Depend on the Brave Shields pref names the factory uses.
+    insert_into_list:
+      target: impl
+      list_name: deps
+      values:
+        - //brave/components/brave_shields/core/common

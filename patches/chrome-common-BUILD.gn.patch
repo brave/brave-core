@@ -1,36 +1,68 @@
 diff --git a/chrome/common/BUILD.gn b/chrome/common/BUILD.gn
-index 1179b1f75c02a1331e85f97091052f2014108b4f..c8de65f227e789288aa7f5e820539eefb537f936 100644
+index b6afc911ba5adcb1e092be44aef38b5bb55ef416..f483a82471f5c2791793c1d49cd48457ec89e666 100644
 --- a/chrome/common/BUILD.gn
 +++ b/chrome/common/BUILD.gn
-@@ -90,6 +90,7 @@ source_set("channel_info") {
-   } else if (is_posix) {
-     sources += [ "channel_info_posix.cc" ]
-   }
-+  public_deps += [ "//brave/common:channel_info" ]
- }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
- source_set("ini_parser") {
-@@ -277,6 +278,7 @@ static_library("common_lib") {
-     public_deps += [ "//components/cdm/common" ]
-   }
++import("//brave/common/sources.gni")
+ import("//build/buildflag_header.gni")
+ import("//build/config/chrome_build.gni")
+ import("//build/util/process_version.gni")
+@@ -88,6 +89,7 @@ source_set("channel_info") {
+   deps = [ "//build:branding_buildflags" ]
+   public_deps = [
+     "//base",
++    "//brave/common:channel_info",
+     "//components/version_info",
+     "//components/version_info:version_string",
+   ]
+@@ -172,6 +174,7 @@ static_library("common_lib") {
+     "webui_util.cc",
+     "webui_util.h",
+   ]
++  sources += brave_chrome_common_sources
+   defines = []
  
-+  import("//brave/common/sources.gni") sources += brave_chrome_common_sources deps += brave_chrome_common_deps public_deps += brave_chrome_common_public_deps
-   if (enable_extensions_core) {
-     public_deps += [
-       "//chrome/common/extensions",
-@@ -468,6 +470,7 @@ static_library("non_code_constants") {
-   if (is_win) {
-     sources += [ "chrome_icon_resources_win.h" ]
+   configs += [ "//build/config:precompiled_headers" ]
+@@ -259,6 +262,7 @@ static_library("common_lib") {
+     "//ui/resources",
+     "//url",
+   ]
++  public_deps += brave_chrome_common_public_deps
+ 
+   deps = [
+     "//components/cdm/common:buildflags",
+@@ -274,6 +278,7 @@ static_library("common_lib") {
+     "//components/pdf/common:constants",
+     "//components/pdf/common:util",
+   ]
++  deps += brave_chrome_common_deps
+ 
+   if (is_mac || is_win || is_linux || is_chromeos) {
+     deps += [ "//components/webapps/isolated_web_apps:scheme" ]
+@@ -483,6 +488,7 @@ static_library("non_code_constants") {
+   if (is_chromeos) {
+     deps += [ "//ash/constants" ]
    }
 +  configs += [ "//brave/common:constants_configs" ]
  }
  
  component("chrome_features") {
-@@ -578,6 +581,7 @@ static_library("constants") {
+@@ -542,6 +548,7 @@ static_library("url_constants") {
+     "//components/safe_browsing/core/common",
+     "//device/vr/buildflags",
+   ]
++  deps += brave_chrome_url_constants_deps
+ 
+   if (is_chromeos) {
+     deps += [ "//ash/constants" ]
+@@ -585,6 +592,7 @@ static_library("constants") {
+     "//printing/buildflags",
      "//third_party/widevine/cdm:buildflags",
    ]
++  deps += brave_chrome_constants_deps
  
-+  import("//brave/common/sources.gni") deps += brave_chrome_constants_deps
    if (is_android) {
      sources += [ "chrome_paths_android.cc" ]
- 

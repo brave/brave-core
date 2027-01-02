@@ -4,7 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/build/config.gni")
-import("//brave/build/redirect_cc.gni")
+import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
 import("//brave/tools/crates/build_crate.gni")
 import("//build/config/locales.gni")
@@ -34,6 +34,7 @@ if (!is_ios) {
 if (is_mac) {
   import("//brave/build/mac/tweak_info_plist.gni")
   import("//build/config/mac/rules.gni")
+  import("//chrome/updater/branding.gni")
 }
 
 if (is_win) {
@@ -51,6 +52,7 @@ declare_args() {
 chromium_unit_tests_deps = [
   "//base:base_unittests",
   "//net:net_unittests",
+  "//services:services_unittests",
 ]
 if (!is_ios) {
   chromium_unit_tests_deps += [ "//chrome/test:unit_tests" ]
@@ -113,22 +115,90 @@ group("brave_all_unit_tests") {
              "json")
 }
 
+brave_network_tests_deps = [ "//brave/net:brave_cert_pinning_tests" ]
+if (!is_android && !is_ios) {
+  brave_network_tests_deps += [ "//brave/test:brave_network_audit_tests" ]
+}
+
+group("brave_network_tests") {
+  testonly = true
+  data_deps = brave_network_tests_deps
+  write_file("$root_out_dir/brave_network_tests.json",
+             brave_network_tests_deps,
+             "json")
+}
+
+# Brave tests that run on CI, e.g. in test isolates (see
+# //brave/build/isolate/README.md).
+brave_all_tests_deps = [ ":brave_all_unit_tests" ]
+if (!is_ios) {
+  brave_all_tests_deps += [ "//brave/test:brave_browser_tests" ]
+}
+
+if (!is_ios && !is_android) {
+  brave_all_tests_deps += [ "//brave/test:brave_interactive_ui_tests" ]
+}
+
+group("brave_all_tests") {
+  testonly = true
+  data_deps = brave_all_tests_deps
+  write_file("$root_out_dir/brave_all_tests.json", brave_all_tests_deps, "json")
+}
+
+# Upstream tests that run on CI, with Brave's filters applied.
+chromium_all_tests_deps = [ ":chromium_unit_tests" ]
+if (!is_android && !is_ios) {
+  chromium_all_tests_deps += [ "//chrome/test:browser_tests" ]
+}
+
+group("chromium_all_tests") {
+  testonly = true
+  data_deps = chromium_all_tests_deps
+  write_file("$root_out_dir/chromium_all_tests.json",
+             chromium_all_tests_deps,
+             "json")
+}
+
+if (!is_android && !is_ios) {
+  # Upstream's DevTools frontend test runner, with the browser it runs the tests
+  # in. See //brave/docs/devtools_frontend_patching.md.
+  group("devtools_frontend_unittests") {
+    testonly = true
+    data_deps = [
+      "//brave",
+      "//third_party/devtools-frontend/src/test:run",
+      "//third_party/devtools-frontend/src/test:unittests",
+      "//third_party/devtools-frontend/src/test/api:devtools_api_tests",
+    ]
+  }
+}
+
 # This target serves as a canonical place to define all code that has to be
 # buildable in all platforms in a single build run.
 group("all") {
   testonly = true
   deps = [
     ":brave_all_unit_tests",
+    ":brave_network_tests",
     ":chromium_unit_tests",
     "//brave",
   ]
 
   if (!is_android && !is_ios) {
     deps += [
+      ":devtools_frontend_unittests",
       "//brave/test:brave_interactive_ui_tests",
       "//brave/test:brave_network_audit_tests",
       "//chrome/test:browser_tests",
     ]
+
+    if (target_os == "linux" && target_cpu == "x64") {
+      deps += [ "//chrome/test:interactive_ui_tests" ]
+      if (enable_ai_chat) {
+        deps +=
+            [ "//brave/components/ai_chat/resources/shared_conversation_lib" ]
+      }
+    }
   }
 
   if (toolkit_views) {
@@ -187,14 +257,21 @@ if (!is_ios) {
     }
   }
 
+  if (enable_ai_chat) {
+    group("ai-chat-shared-conversation-lib") {
+      deps = [ "//brave/components/ai_chat/resources/shared_conversation_lib" ]
+    }
+  }
+
   group("storybook") {
-    deps = [ "//brave/.storybook:storybook" ]
+    deps = [ "//brave/build/storybook:storybook_deps" ]
   }
 }
 
 if (is_win) {
   packed_files_rc_file =
       "$root_out_dir/gen/chrome/installer/mini_installer/packed_delta_files.rc"
+
   action("delta_installer_archive") {
     script = "//brave/tools/win/create_delta_archive.py"
     if (skip_signing) {
@@ -249,11 +326,13 @@ if (is_win) {
       outputs = [ "$root_out_dir/presigned_binaries/setup.exe" ]
       deps = [ "//chrome/installer/setup" ]
     }
+
     sign("signed_brave_exe") {
       sources = [ "$root_out_dir/brave.exe" ]
       outputs = [ "$root_out_dir/presigned_binaries/brave.exe" ]
       deps = [ "//brave/build/win:copy_exe" ]
     }
+
     sign("signed_chrome_dll") {
       sources = [ "$root_out_dir/chrome.dll" ]
       outputs = [ "$root_out_dir/presigned_binaries/chrome.dll" ]
@@ -379,6 +458,12 @@ if (!is_ios) {
       copy_data_to_bundle = true
     } else {
       output_dir = root_out_dir
+
+      # Android names the pak files in data directly. Mac uses
+      # copy_data_to_bundle above. Same as //chrome:packed_resources.
+      if (!is_android) {
+        mark_as_data = true
+      }
     }
   }
 }
@@ -386,6 +471,7 @@ if (!is_ios) {
 branding_dir = "//chrome/app/theme/$branding_path_component"
 branding_dir_100 =
     "//chrome/app/theme/default_100_percent/$branding_path_component"
+
 copy("theme_files") {
   visibility = [ ":*" ]
   if (is_linux) {
@@ -458,11 +544,15 @@ group("create_dist") {
     ]
 
     if (build_omaha) {
-      deps += [ "//brave/vendor/omaha" ]
+      deps += [ "//brave/build/win/omaha" ]
     }
 
     if (last_chrome_installer != "") {
       deps += [ "//brave/build/win:signed_delta_installer" ]
+    }
+
+    if (crx_private_key != "") {
+      deps += [ "//brave/build/win:crx" ]
     }
   }
   if (is_mac) {
@@ -577,10 +667,11 @@ template("create_dist_template") {
       file_inputs += [ rebase_path(input, brave_dist_dir) ]
     }
 
-    rebase_base_dir = rebase_path(brave_dist_dir)
+    base_dir = brave_dist_dir
+    base_dir_arg = rebase_path(base_dir, root_build_dir)
 
     outputs = [ invoker.output ]
-    rebase_output = rebase_path(invoker.output)
+    output_arg = rebase_path(invoker.output, base_dir)
 
     dir_inputs = invoker.dir_inputs
 
@@ -592,10 +683,10 @@ template("create_dist_template") {
     }
 
     args = [
-      "--base-dir=$rebase_base_dir",
+      "--base-dir=$base_dir_arg",
       "--inputs=$file_inputs",
       "--dir-inputs=$dir_inputs",
-      "--output=$rebase_output",
+      "--output=$output_arg",
     ]
   }
 }
@@ -695,10 +786,10 @@ action("create_dist_zips") {
     dir_inputs = []
     if (is_mac) {
       dir_inputs += [ brave_exe ]
-      rebase_base_dir = rebase_path(root_out_dir)
+      base_dir = root_build_dir
       deps += [ "//chrome:chrome_app" ]
     } else {
-      rebase_base_dir = rebase_path(brave_dist_dir, root_out_dir)
+      base_dir = brave_dist_dir
     }
 
     if (!is_mac && !is_android && !is_ios) {
@@ -712,12 +803,13 @@ action("create_dist_zips") {
       }
     }
 
-    rebase_output = rebase_path(output)
+    base_dir_arg = rebase_path(base_dir, root_build_dir)
+    output_arg = rebase_path(output, base_dir)
     args = [
-      "--base-dir=$rebase_base_dir",
+      "--base-dir=$base_dir_arg",
       "--inputs=$file_inputs",
       "--dir-inputs=$dir_inputs",
-      "--output=$rebase_output",
+      "--output=$output_arg",
     ]
   }  # !is_win
 }
@@ -749,7 +841,10 @@ if (is_mac) {
     }
 
     if (enable_updater) {
-      args += [ "--enable_updater" ]
+      args += [
+        "--enable_updater",
+        "--update_check_url=$update_check_url",
+      ]
     }
 
     deps = [ "//chrome:chrome_app_plist" ]
@@ -780,10 +875,9 @@ if (current_toolchain == host_toolchain) {
     outputs = [ output ]
 
     args = [
-      "--source_root=" + rebase_path("//brave"),
-      "--cargo_audit_exe=" +
-          rebase_path("$root_build_dir/cargo-audit$host_exe_suffix"),
-      "--output=" + rebase_path(output),
+      "--source_root=" + rebase_path("//brave", root_build_dir),
+      "--cargo_audit_exe=./cargo-audit$host_exe_suffix",
+      "--output=" + rebase_path(output, root_build_dir),
     ]
 
     if (audit_dev_deps) {
@@ -792,11 +886,6 @@ if (current_toolchain == host_toolchain) {
   }
 }
 
-if (is_redirect_cc_build) {
-  group("redirect_cc") {
-    deps = [ "//brave/tools/redirect_cc" ]
-  }
-}
 if (is_win && enable_resource_allowlist_generation) {
   # Merge chrome_resource_allowlist and wireguard resources allowlist to keep
   # wireguard resources in pak files. When VPN is disabled, just copy the chrome

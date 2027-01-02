@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Point `PARTNER_BUCKET` to Brave's perf data bucket.
+    regex:
+      pattern: "PARTNER_BUCKET = 'chrome-partner-telemetry'"
+      replace:
+        "PARTNER_BUCKET = 'brave-perf-data'  # is redirected to
+        s3://brave-perf-data"
+
+  - description: Load the Brave chromium_src override.
+    inline_chromium_src_override: {}

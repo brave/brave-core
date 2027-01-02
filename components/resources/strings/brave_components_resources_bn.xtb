@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">পড়ার তালিকা</translation>
 <translation id="4590997608186539865">প্লেলিস্ট</translation>
 <translation id="8027460023387054992">চ্যাট সামারাইজার করুন</translation>
-<translation id="8730621377337864115">সম্পন্ন</translation>
-<translation id="730042046912793465">এটি হল একটি</translation>
-<translation id="2055363275850890030">ব্যক্তিগত উইন্ডো</translation>
-<translation id="9133213713928851646">Brave আপনি একটি ব্যক্তিগত উইন্ডোতে যা করেন তা মনে রাখে না। আপনি যে সাইটগুলিতে যান সেগুলি আপনার ইতিহাসে প্রদর্শিত হয় না এবং আপনিসম্পন্ন করলে কুকিগুলি অদৃশ্য হয়ে যায়। যদিও, ব্যক্তিগত উইন্ডোটি আপনাকে অনলাইনে সম্পূর্ণভাবে বেনামী রাখেনা।</translation>
-<translation id="5280085559200511517">ব্যাক্তিগত উইন্ডোতে আপনি কী করেন তা Brave কখনও মনে রাখে না। আপনি যে সাইটগুলি ভিজিট করেন সেগুলি আপনার ইতিহাসে প্রদর্শিত হবে না। সমস্ত খোলা ব্যক্তিগত উইন্ডো বন্ধ করার পরে কুকিজ, ফর্ম ডেটা এবং সাইট ডেটা অদৃশ্য হয়ে যায়। মনে রাখবেন যে আপনার কার্যকলাপ এখনও আপনার ইন্টারনেট পরিষেবা প্রদানকারী, পরোক্ষ নেটওয়ার্ক পর্যবেক্ষক বা আপনার নিয়োগকর্তার কাছে দৃশ্যমান হতে পারে (যদি আপনি কোনও কাজের মেশিন বা নেটওয়ার্ক ব্যবহার করেন)।</translation>
-<translation id="2517912602053665378">আরো গোপনীয়তার জন্য, Tor দিয়ে একটি ব্যক্তিগত উইন্ডো খুলুন।</translation>
-<translation id="8759753423332885148">আরও জানুন।</translation>
-<translation id="8611976753572844841">Tor সংযোগ সহ প্রাইভেট উইন্ডো</translation>
-<translation id="1645589858096839236">Brave প্রাইভেট উইন্ডোতে ব্রাউজিং কার্যকলাপ সংরক্ষণ করে না। Tor সংযোগের মাধ্যমে ব্যক্তিগত উইন্ডো সাইটগুলির জন্য আপনার আসল IP ঠিকানা দেখা এবং নেটওয়ার্ক পর্যবেক্ষকদের জন্য আপনি কোন সাইটগুলি দেখেন তা দেখা আরও কঠিন হয়ে যায়। তবে, যদি আপনার সুরক্ষা নিজের পরিচয় গোপনার রাখার উপর নির্ভর করে, Tor ব্রাউজার ব্যবহার করুন।</translation>
-<translation id="7919374705736538787">এর সাথে ব্যক্তিগতভাবে সন্ধান করুন</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">ব্যক্তিগত সন্ধানের সাথে, Brave ব্যক্তিগত উইন্ডোগুলিতে থাকা সন্ধানের জন্য DuckDuckGo ব্যবহার করবে না। DuckDuckGo আপনার সন্ধানের ইতিহাস ট্র্যাক করেনা, তাই আপনি ব্যক্তিগতভাবে সন্ধান করতে পারবেন।</translation>
-<translation id="1925197199485958903">Tor এর সাথে ব্যক্তিগত উইন্ডোতে, DuckDuckGo হল ডিফল্ট সন্ধান ইঞ্জিন। অন্য কিছু জনপ্রিয় সন্ধান ইঞ্জিন Tor এর সাথে ব্যবহার করার পক্ষে আরও কঠিন হয়। এমনকি আপনার IP ঠিকানা জানা থাকলেও DuckDuckGo আপনার সন্ধানের ইতিহাস ট্র্যাক করেনা।</translation>
-<translation id="4371533307685765155">DuckDuckGo এর সাথে সন্ধান করুন</translation>
-<translation id="548478195417408221">ব্যক্তিগত উইন্ডো-কে আরো ব্যক্তিগত করুন</translation>
-<translation id="3294503279952534143">এই ব্যক্তিগত উইন্ডোটি আরো বেশি ব্যক্তিগত</translation>
-<translation id="6126226144537295436">Tor সংযোগের মাধ্যমে</translation>
-<translation id="8541421872680304667">Tor আপনার পরিদর্শন করা সাইটগুলো থেকে আপনার IP ঠিকানা লুকায়; আপনার ব্রাউজিং সাইটে পৌঁছানোর পূর্বে একাধিক Tor সার্ভারে রাউটিং করার মাধ্যমে তারা এটি করে থাকে। Tor ব্রাউজিং গতিকে ধীর করে দিতে পারে এবং কিছু কিছু সাইট একেবারেই কাজ নাও করতে পারে।</translation>
-<translation id="8897548669448660973">ব্যক্তিগত উইন্ডোজ এর ব্যবহার Brave আপনার ডিভাইসে কি করে কেবল সেটিই পরিবর্তন করে — এটি অন্য কারো আচরণ পরিবর্তন করে না। Tor আপনার পরিদর্শন করা সাইটগুলোর IP ঠিকানা লুকায়, যার ফলে আপনার ISP বা নিয়োগকর্তার পক্ষে আপনি কোন সাইটগুলো পরিদর্শন করছেন তা দেখা কিছুটা কঠিন করে তোলে কিন্তু অসম্ভব নয়। মেনু থেকে অথবা [[ key ]] ব্যবহার করে Tor এর সাহায্যে একটি ব্যক্তিগত উইন্ডো খুলুন।</translation>
-<translation id="6975708438781948564">Tor এ Brave সম্বন্ধে আরও জানুন</translation>
-<translation id="4712050378540986986">টর এর স্থিতি</translation>
-<translation id="1939334281379458295">Tor সফলভাবে সংযুক্ত হয়েছে</translation>
+<translation id="1493864413507930903">Tor সংযোগ স্থাপিত হয়েছে</translation>
 <translation id="8030169304546394654">সংযোগবিচ্ছিন্ন</translation>
 <translation id="2701204441419443612">এখনও সংযোগ করছে...</translation>
 <translation id="8813986611396294203">Tor নেটওয়ার্ক কিছুটা ধীর গতিতে চলছে</translation>
 <translation id="2795840524629682765">Tor সংযোগ ব্যর্থ হয়েছে</translation>
-<translation id="9102894004288640876">Tor সংযুক্ত হচ্ছে... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">সংযুক্ত হতে সমস্যা হচ্ছে? Tor-এর মাধ্যমে প্রাইভেট উইন্ডো <ph name="BEGIN_LINK"/>বন্ধ করার<ph name="END_LINK"/> চেষ্টা করুন এবং সেটিংসে ফিরে যান।</translation>
+<translation id="5156472750652749040">Tor পরিষেবা চালু করা হচ্ছে <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380"><ph name="BEGIN_LINK"/>Brave সেটিংস<ph name="END_LINK"/> খুলুন, Tor সহ ব্যক্তিগত উইন্ডো অক্ষম করুন, তারপর পুনরায় সক্ষম করুন৷</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>এখনও সমস্যা হচ্ছে?<ph name="END_BOLD"/> <ph name="BEGIN_BRIDGES_LINK"/>ব্রিজ<ph name="END_BRIDGES_LINK"/> বা <ph name="BEGIN_SUPPORT_LINK"/>সহায়তার সাথে যোগাযোগ<ph name="END_SUPPORT_LINK"/> করুন।</translation>
-<translation id="8388043004918289671">সহায়তায় যোগাযোগ করুন।</translation>
+<translation id="408336132633586393">ব্যক্তিগত উইন্ডো</translation>
+<translation id="3536812033901548623">Tor উইন্ডো</translation>
+<translation id="4005777494997050678">তথ্য লুকান</translation>
+<translation id="6907033119777296762">তথ্য দেখান</translation>
+<translation id="944340256927461196">আপনার ডিভাইসে কোনো চিহ্ন রাখবেন না</translation>
+<translation id="2063044449012253966">আপনি যে সাইটগুলো ব্যক্তিগত উইন্ডোতে ভিজিট করেন সেগুলো আপনার ইতিহাসে প্রদর্শিত হবে না। সমস্ত ব্যক্তিগত উইন্ডো বন্ধ হয়ে গেলে কুকিজ, ফর্ম ডেটা এবং সাইট ডেটা অদৃশ্য হয়ে যায়।</translation>
+<translation id="7395764193745523646">ব্রাউজিং এর দৃশ্যমানতা</translation>
+<translation id="8435098045013317895">মনে রাখবেন—এমনকি ব্যক্তিগত উইন্ডোগুলোতেও—আপনার ব্রাউজিং কার্যকলাপ তবুও আপনার ISP, নেটওয়ার্ক পর্যবেক্ষক, বা আপনার নিয়োগকারীর কাছে দৃশ্যমান হতে পারে (যদি আপনি একটি কর্মক্ষেত্রের মেশিন/নেটওয়ার্ক ব্যবহার করেন)।</translation>
+<translation id="809108739754887762">নিরাপত্তা ও বেনামিত্ব</translation>
+<translation id="2517912602053665378">আরো গোপনীয়তার জন্য, Tor দিয়ে একটি ব্যক্তিগত উইন্ডো খুলুন।</translation>
+<translation id="3084785415910541247">Tor উইন্ডো সম্পর্কে</translation>
+<translation id="3834838357000243521">Tor সংযোগ থাকলে সাইটগুলোর পক্ষে আপনার আসল IP ঠিকানা দেখা এবং নেটওয়ার্ক পর্যবেক্ষকদের পক্ষে আপনি কোন সাইটগুলোতে যান তা দেখা আরও কঠিন হয়ে যায়।</translation>
+<translation id="198090922595821447">আপনার ব্যক্তিগত নিরাপত্তা যদি বেনামি থাকার ওপর নির্ভর করে, তাহলে Tor ব্রাউজার ব্যবহার করুন।</translation>
 <translation id="4272382368346338917">অতিরিক্ত বৈশিষ্ট্যগুলি যোগ করুন</translation>
 <translation id="8949292968394988358">সতর্কীকরণ: অনেক ফিল্টার চালু করলে কর্মক্ষমতা হ্রাস করা হবে</translation>
 <translation id="8686201964111147748">যতগুলি বিজ্ঞাপন এবং ট্র্যাকার ব্লক করা হয়েছে:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">এটি একটি ত্রুটিপূর্ণ পেজ। এটি একটি ব্রোকেন সাইট হিসাবে রিপোর্ট করা যাবে না।</translation>
 <translation id="6367576083705149078">আপনি যোগাযোগের তথ্য দিলে, সেটি ভবিষ্যৎ রিপোর্টগুলির জন্য সংরক্ষণ করা হবে।</translation>
 <translation id="6806248680442980382">সবার জন্য Brave আরও ভালো করে তুলতে সাহায্য করার জন্য ধন্যবাদ। এই সাইটটি ঠিক করতে আমাদের যে তথ্য প্রয়োজন শুধুমাত্র সেইটুকুই এই রিপোর্টে থাকবে।</translation>
+<translation id="8759753423332885148">আরও জানুন।</translation>
 <translation id="8731661215617360873">একটি বিকল্প নির্বাচন করুন</translation>
 <translation id="2805770823691782631">অতিরিক্ত বিশদ</translation>
 <translation id="8447940165862889275">(ঐচ্ছিক)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900"><ph name="DATE"/> পর্যন্ত মুলতুবি</translation>
 <translation id="7849926087559412554">ওহো! আপনার ব্রাউজার Brave-এর ব্যক্তিগত বিজ্ঞাপন পাবে না।</translation>
 <translation id="5177429570315095022">ধারাবাহিকভাবে বিজ্ঞাপন দেখার জন্য আপনার ব্রাউজার আপডেট করতে হবে।</translation>
-<translation id="4593680147181354667">ডায়াগনস্টিক আইডি</translation>
-<translation id="3995471429906554168">ডায়াগনস্টিক তথ্য</translation>
 <translation id="752216563428219524">বিজ্ঞাপন ইনিশিয়ালাইজ করা হয়নি, দয়া করে পৃষ্ঠাটি রিফ্রেশ করুন।</translation>
 <translation id="7422678632904904341">অর্থরাশি:</translation>
 <translation id="6969783933307596818">প্রতি 5 সেকেন্ডে স্বয়ংক্রিয়ভাবে রিফ্রেশ হয়</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">পুরস্কার-দেশ:</translation>
 <translation id="2152423226436243241">স্বতঃ-প্রদান</translation>
 <translation id="7504352885209484360">পুনরাবৃত্ত অবদান</translation>
-<translation id="916115051162298064">বিজ্ঞাপনের ডায়াগনস্টিকস</translation>
 <translation id="7806880412350961625">ইভেন্টের লগগুলি</translation>
 <translation id="4309915981827077375">সাধারণ তথ্য</translation>
 <translation id="3662406032239313663">লগগুলি</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">জমাসমূহ</translation>
 <translation id="3866249974567520381">বর্ণনা</translation>
 <translation id="8605272644314973683">Brave রিওয়ার্ডস হল</translation>
+<translation id="8730621377337864115">সম্পন্ন</translation>
 <translation id="298067735430872465">Brave বিজ্ঞাপন থেকে করা উপার্জন</translation>
 <translation id="1418534671788496616">জমার ইতিহাস দেখুন</translation>
 <translation id="3412655388715513818">এই সাইটটি অগ্রাহ্য করুন</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">উপদান ডাউনলোড হচ্ছে...</translation>
 <translation id="4894106830958548828">আমি বুঝেছি</translation>
 <translation id="2729085694451916573"><ph name="PART_ONE"/>প্লেস হোল্ডারের<ph name="PART_ONE_END"/> জন্য পরীক্ষামূলক স্ট্রিং। <ph name="PART_TWO"/>আরও জানুন<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">আপনার অনুসন্ধান এবং পৃষ্ঠার বিষয়বস্তু এই ডিভাইসে প্রক্রিয়া করা হয়। কিছুই Brave-এ পাঠানো হয় না বা মানব পর্যালোচকদের দ্বারা দেখা হয় না। এটি একটি পরীক্ষামূলক বৈশিষ্ট্য এবং সর্বদা সঠিক ফলাফল নাও দিতে পারে।</translation>
 <translation id="7534079972563542000">অপ্রতিরোধ্য ডোমেইনসমূহ</translation>
 <translation id="4492298165410552103">Brave-এ অপ্রতিরোধ্য ডোমেইনগুলোর সহায়তা সক্রিয় করুন?</translation>
 <translation id="5015092481905019948">Brave <ph name="DOMAIN_PROVIDER_NAME"/>-এ থাকা <ph name="DOMAIN_LIST"/> ডোমেনের নাম সমাধান করতে <ph name="PROVIDER_NAME"/> ব্যবহার করবে। Brave আপনার IP অ্যাড্রেস লুকিয়ে ফেলে। আপনি এটি সক্ষম করলে, <ph name="PROVIDER_NAME"/> দেখতে পাবেন যে কেউ এইসব ডোমেইন দেখার চেষ্টা করছে কিন্তু অন্য কিছু নয়। <ph name="PROVIDER_NAME"/>-এর <ph name="BEGIN_PROVIDER_TOU_LINK"/>ব্যবহারের শর্তাবলী<ph name="END_PROVIDER_TOU_LINK"/> এবং <ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>গোপনীয়তা নীতি<ph name="END_PROVIDER_PRIVACY_LINK"/>দেখুন।</translation>
@@ -525,10 +513,9 @@
     }</translation>
 <translation id="3264975266761862670">উপার্জন করা শুরু করতে প্রস্তুত?</translation>
 <translation id="2784412028126205842">একটি পে-আউট অ্যাকাউন্ট সংযুক্ত করুন</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-      =0 {আপনি এই মাসে <ph name="COUNT_BEGIN"/>#টি বিজ্ঞাপন<ph name="COUNT_END"/> দেখেছেন}
-      =1 {এই মাসে আপনার দেখা <ph name="COUNT_BEGIN"/>#টি বিজ্ঞাপনের<ph name="COUNT_END"/> জন্য আপনাকে অর্থ প্রদান করা হতে পারে।}
-      other {এই মাসে আপনার দেখা <ph name="COUNT_BEGIN"/>#টি বিজ্ঞাপনের<ph name="COUNT_END"/> জন্য আপনাকে অর্থ প্রদান করা হতে পারে।}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+      =1 {আপনি এই মাসে <ph name="COUNT_BEGIN"/> #টি বিজ্ঞাপন<ph name="COUNT_END"/> দেখেছেন}
+      other {আপনি এই মাসে <ph name="COUNT_BEGIN"/> #টি বিজ্ঞাপন<ph name="COUNT_END"/> দেখেছেন}
     }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
       =0 {আপনি এই মাসে <ph name="COUNT_BEGIN"/>#টি বিজ্ঞাপন<ph name="COUNT_END"/> দেখেছেন}
@@ -786,9 +773,7 @@
 <translation id="5486744676117070166">পরবর্তী নন্স ভ্যালু লাভ করতে ব্যর্থ হয়েছে</translation>
 <translation id="6180576227145734714">নির্দিষ্ট করার সময় লেনদেনের ডেটা 'থেকে' একটি বৈধ ঠিকানা হতে হবে</translation>
 <translation id="6688162556547723415">ইউজার অনুরোধের পদ্ধতি এবং/বা অ্যাকাউন্টের অনুমোদন দিয়েছেন।</translation>
-<translation id="8767749833522980474">ক্রিপ্টো</translation>
 <translation id="6122742277607781713">পোর্টফোলিও</translation>
-<translation id="7020503656406658141">মূল্য</translation>
 <translation id="3586775666459823714">NFTগুলি</translation>
 <translation id="1987317783729300807">অ্যাকাউন্টসমূহ</translation>
 <translation id="3567988240819868195">মার্কেট</translation>
@@ -815,8 +800,6 @@
 <translation id="223536150967420869">একটি হার্ডওয়্যার ওয়ালেট সংযুক্ত করুন</translation>
 <translation id="538450413584738399">সোয়াপ করুন</translation>
 <translation id="6810855196544084176">ব্রিজ</translation>
-<translation id="3488255243387417752">বিক্রয় করুন</translation>
-<translation id="5223034545851554347">এই অ্যাকাউন্টে আপনার পর্যাপ্ত <ph name="TOKEN_SYMBOL"/> নেই।</translation>
 <translation id="6585419509320235293">পাঠানোর জন্য অ্যাসেট বেছে নিন</translation>
 <translation id="1018742998826182079">অদলবদল করার জন্য অ্যাসেট বেছে নিন</translation>
 <translation id="2791691551852500015">প্রাপকের ঠিকানা লিখুন</translation>
@@ -874,6 +857,7 @@
 <translation id="1114725160772317155">সরবরাহকারীর অবস্থা</translation>
 <translation id="2351357639951873714">শিল্ড নিশ্চিত করুন</translation>
 <translation id="7480044382160806610">আনশিল্ড নিশ্চিত করুন</translation>
+<translation id="6830542010524256586">মাইগ্রেট নিশ্চিত করুন</translation>
 <translation id="8332923694292360653">ব্যয় করুন</translation>
 <translation id="3735740477244556633">এই অনুসারে সাজান</translation>
 <translation id="6484605214219822434">ব্রিজ পর্যালোচনা করুন</translation>
@@ -912,7 +896,7 @@
 <translation id="1939235910515558387">কয়েক মিনিটের মধ্যে Brave ওয়ালেট দিয়ে শুরু করুন।</translation>
 <translation id="5844138175312846408">ইতোমধ্যে একটি মানিব্যাগ আছে?</translation>
 <translation id="772643556080081594">আমার একটি শুধুমাত্র-ওয়াচ ওয়ালেট প্রয়োজন</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave এবং Brave লোগোটি Brave Software, Inc. ট্রেডমার্কে নিবন্ধিত। অন্যান্য পণ্যের নাম এবং লোগোগুলোতে তাদের নিজ নিজ সংস্থার ট্রেডমার্ক থাকতে পারে। সর্বস্বত্ব সংরক্ষিত।</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave এবং Brave লোগোটি Brave Software, Inc. ট্রেডমার্কে নিবন্ধিত। অন্যান্য পণ্যের নাম এবং লোগোগুলোতে তাদের নিজ নিজ সংস্থার ট্রেডমার্ক থাকতে পারে। সর্বস্বত্ব সংরক্ষিত।</translation>
 <translation id="7501957181231305652">অথবা</translation>
 <translation id="375882617301124395">আপনার ক্রিপ্টো ওয়ালেটের ব্যাক আপ নিন</translation>
 <translation id="5024543173656851695">আমি বুঝি যে আমি আমার রিকভারি শব্দগুলি হারিয়ে ফেললে, আমি আমার ক্রিপ্টো ওয়ালেট অ্যাক্সেস করতে পারব না।</translation>
@@ -955,6 +939,11 @@
 <translation id="4362717653795263052">প্রাথমিক ক্রিপ্টো অ্যাকাউন্টগুলো পুনরুদ্ধার করুন</translation>
 <translation id="3038077262567136741">আপনার Brave ওয়ালেট ক্রিপ্টো অ্যাকাউন্ট পুনরুদ্ধার করতে আপনার পুনরুদ্ধারের বাক্যাংশটি লিখুন।</translation>
 <translation id="955918646509748368">প্রবেশ করানো পুনরুদ্ধারের বাক্যাংশটি অবৈধ।</translation>
+<translation id="7496330898672236908">এই রিকভারি ফ্রেজটি আপনার ওয়ালেটের সাথে মেলে না। ফ্রেজটি পরীক্ষা করে আবার চেষ্টা করুন।</translation>
+<translation id="3798792138617904098">আমদানি করা অ্যাকাউন্টগুলো সরাবেন?</translation>
+<translation id="2960631345291747230">আমদানি করা অ্যাকাউন্টগুলো আপনার রিকভারি ফ্রেজ দ্বারা ব্যাক আপ করা নেই। সেগুলো Brave Wallet থেকে সরিয়ে দেওয়া হবে এবং আপনি সেগুলোর প্রাইভেট কী ব্যাক আপ না করে থাকলে সেগুলোর ফান্ডে আপনার অ্যাক্সেস স্থায়ীভাবে হারিয়ে যেতে পারে।</translation>
+<translation id="8898583604592472741">অ্যাকাউন্টগুলো সরান</translation>
+<translation id="1577629163207045190">নিশ্চিত করতে "<ph name="CONFIRMATION_PHRASE"/>" টাইপ করুন।</translation>
 <translation id="8107437138787377150">ক্লিপবোর্ড থেকে পুনরুদ্ধারের পদবন্ধটি পেস্ট করুন</translation>
 <translation id="4811736040444856406">রিকভারি বাক্যাংশ দেখান</translation>
 <translation id="4359319875297001084">লিগ্যাসী Brave ক্রিপ্টো ওয়ালেটগুলো থেকে আমদানি করবেন?</translation>
@@ -1055,6 +1044,8 @@
 <translation id="42126664696688958">এক্সপোর্ট করুন</translation>
 <translation id="1366855498335432549">জমা</translation>
 <translation id="3852653589653889099">অ্যাকাউন্ট লুকান</translation>
+<translation id="7894551779794125350">অ্যাকাউন্ট আবার দেখান</translation>
+<translation id="4905092798795191201">দেখান</translation>
 <translation id="790104325876206743">অ্যাকাউন্টের সেটিংস</translation>
 <translation id="8856844353253421399">শেষ আপডেট <ph name="TIME_AGO"/> আগে</translation>
 <translation id="6322030314101903925">কোনো অ্যাসেট উপলব্ধ নেই</translation>
@@ -1076,7 +1067,6 @@
 <translation id="1530109021798294736">মেইননেট</translation>
 <translation id="1613627717923045622">নেটওয়ার্ক পরীক্ষা করুন</translation>
 <translation id="6742767287935968736">সেপোলিয়া</translation>
-<translation id="6749024162985917640">স্থানীয় হোস্ট</translation>
 <translation id="3792938779249970121">অ্যাকাউন্ট নির্বাচন করুন</translation>
 <translation id="6797737193502014008">অ্যাকাউন্টগুলো খুঁজুন</translation>
 <translation id="3505920073976671674">নেটওয়ার্ক নির্বাচন করুন</translation>
@@ -1093,13 +1083,6 @@
 <translation id="3586931643579894722">বিশদ বিবরণ লুকান</translation>
 <translation id="7702907602086592255">ডোমেন</translation>
 <translation id="3586752056660754651">স্বাক্ষর করুন</translation>
-<translation id="4217653732094303705">পাবলিক এনক্রিপশন কী</translation>
-<translation id="3484981968509595506">একটি DApp আপনাকে সর্বজনীন এনক্রিপশন কী পাঠানোর অনুরোধ করছে।</translation>
-<translation id="2300240008330189182"><ph name="URL"/> আপনার ওয়ালেটের সর্বজনীন এনক্রিপশন কী অনুরোধ করছে। আপনি যদি এই কী প্রদান করতে সম্মত হন, তাহলে সাইটটি আপনাকে এনক্রিপ্ট করা বার্তা রচনা করতে সক্ষম হবে।</translation>
-<translation id="3340247553212049934">সরবরাহ করুন</translation>
-<translation id="1619778919922494944">আপনার অনুরোধ সম্পূর্ণ করতে এই DApp এই বার্তাটি পড়তে চায়</translation>
-<translation id="714506544401754321">ডিক্রিপ্ট বার্তা</translation>
-<translation id="5039804452771397117">অনুমতি দিন</translation>
 <translation id="9032898664193335413">এই অ্যাপটিকে আপনার <ph name="TOKEN_SYMBOL"/> খরচ করার অনুমতি দেবেন?</translation>
 <translation id="854606191596163710">এই অনুমতি দিয়ে, আপনি এই অ্যাপটিকে আপনার <ph name="VALUE"/> প্রত্যাহার করার এবং আপনার হয়ে স্বয়ংক্রিয় লেনদেন করার অনুমতি দিচ্ছেন।</translation>
 <translation id="8786100550345425552">অনুমতি সম্পাদনা করুন</translation>
@@ -1137,6 +1120,7 @@
 <translation id="793994607260936590">প্রথম</translation>
 <translation id="4709524402122994378">লেনদেনসমূহ</translation>
 <translation id="4591079278963448049">সংশ্লিষ্ট টোকেন অ্যাকাউন্ট এখনও বিদ্যমান নেই। এটি তৈরি এবং ফান্ড করতে একটি ছোটো অঙ্কের SOL খরচ করা হবে।</translation>
+<translation id="1468846486094099016">আনুমানিক স্বাক্ষর পেলোড</translation>
 <translation id="3240773103344793224">অ্যাকাউন্ট মালিকানা পরিবর্তন অনুরোধ করা হয়েছে</translation>
 <translation id="8041423758956015568">এই লেনদেনটি একটি নতুন প্রোগ্রামে অ্যাকাউন্টের মালিকানা পুনরায় বরাদ্দ করবে। এই পদক্ষেপটি অপরিবর্তনীয় এবং এর ফলে ফান্ডের ক্ষতি হতে পারে।</translation>
 <translation id="1426320910664514906">গ্যাসের সীমা</translation>
@@ -1145,8 +1129,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> অ্যাকাউন্ট সংযুক্ত হয়েছে</translation>
 <translation id="4804818685124855865">সংযোগ বিচ্ছিন্ন করুন</translation>
 <translation id="4305817255990598646">পাল্টান</translation>
-<translation id="3423275441470187644">ভরসা</translation>
-<translation id="2391762656119864333">প্রত্যাহার করুন</translation>
 <translation id="9218424917282368512">নেটওয়ার্ক পরিবর্তন করুন</translation>
 <translation id="7526139040829362392">অ্যাকাউন্ট পরিবর্তন করুন</translation>
 <translation id="5565735124758917034">সক্রিয়</translation>
@@ -1307,6 +1289,12 @@
 <translation id="4642769870132666012">পরবর্তী লেনদেন</translation>
 <translation id="6917555475950364314">পূর্ববর্তী লেনদেন</translation>
 <translation id="5305367377612487857"><ph name="QUEUE_LENGTH"/> লেনদেনগুলি প্রত্যাখান করুন</translation>
+<translation id="4710049353908799000">সবকিছুর জন্য অনুমোদন সেট করুন</translation>
+<translation id="2796975414977418832">এর ফলে নিচের স্পেন্ডার এই কালেকশনে আপনার মালিকানাধীন প্রতিটি NFT ট্রান্সফার করতে পারবে। পরে আপনি যেসব NFT পাবেন সেগুলোও এর অন্তর্ভুক্ত।</translation>
+<translation id="1056898198331236512">সতর্কতা</translation>
+<translation id="5152736799984934236">এই সাইটকে আপনার সব NFT-র অ্যাক্সেস দেবেন?</translation>
+<translation id="8574800409133185056">আপনি <ph name="ADDRESS"/>-কে এই ওয়ালেটের প্রতিটি NFT ট্রান্সফার করার অনুমতি দিতে যাচ্ছেন, পরে আপনি যেগুলো পাবেন সেগুলোও সহ।</translation>
+<translation id="6303123556343351243">তবুও নিশ্চিত করুন</translation>
 <translation id="4378475168089649292">ব্লকচেন</translation>
 <translation id="1904295039023858291">টোকেন স্ট্যান্ডার্ড</translation>
 <translation id="9033453977881595182">টোকেন আইডি</translation>
@@ -1332,7 +1320,6 @@
 <translation id="4312994183947987913">কিনুন/জমা দিন</translation>
 <translation id="5133421763709317473">অনুসন্ধান বা ফিল্টার মেলে কোনো সম্পদ পাওয়া যায়নি</translation>
 <translation id="6423985584914773314">একটি বৈধ FIL ঠিকানা নয়</translation>
-<translation id="6153197326949684688"><ph name="OFFRAMP_PROVIDER"/> এর মাধ্যমে বিক্রয় করুন</translation>
 <translation id="5795821518596541838">লেনদেনগুলোর অংশীদার</translation>
 <translation id="1916136859742693273">Brave ওয়ালেট আপনার অঞ্চলের জন্য বিভিন্ন ক্রিপ্টো প্রদানকারীকে একত্রিত করতে এবং তাদের সামনে আনতে Meld.io ব্যবহার করে। লেনদেন সম্পন্ন করার জন্য আমরা Meld.io-এর সাথে আপনার ওয়ালেট ঠিকানা এবং দেশের কোড সহ তথ্য শেয়ার করব। আরও তথ্যের জন্য অনুগ্রহ করে Meld-এর ব্যবহারের শর্তাবলী পড়ুন।</translation>
 <translation id="245827814248186739">আমি <ph name="LINK_BEFORE"/>Meld এর ব্যবহারের শর্তাবলী<ph name="LINK_AFTER"/> পড়েছি এবং তাতে সম্মত হয়েছি</translation>
@@ -1412,8 +1399,10 @@
 <translation id="5503843345634715425">ফেরত দেওয়া হয়েছে</translation>
 <translation id="1778601041100951971"><ph name="AMOUNT"/> সুরক্ষিত করা হচ্ছে</translation>
 <translation id="6439110433198887239"><ph name="AMOUNT"/> শিল্ড করা হচ্ছে</translation>
+<translation id="6022412719565214018"><ph name="AMOUNT"/> মাইগ্রেট করা হচ্ছে</translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> সুরক্ষিত করা হয়েছে</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> আনশিল্ড করা হয়েছে</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> মাইগ্রেট করা হয়েছে</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {{PENDING_TRANSACTIONS}টি আরও লেনদেন বাকি আছে।}
       other {{PENDING_TRANSACTIONS} টি আরও লেনদেন বাকি আছে।}
@@ -1461,6 +1450,12 @@
 <translation id="3009178788565917040">আউটপুট</translation>
 <translation id="7953669802889559161">ইনপুট</translation>
 <translation id="4554024082642878647">আউটপুট</translation>
+<translation id="5371133472668945195">মিন্ট</translation>
+<translation id="6298850625966818206">প্রত্যাহার</translation>
+<translation id="797064699579611882">স্ক্রিপ্ট ডেটা হ্যাশ</translation>
+<translation id="2317256716536338565">জামানত</translation>
+<translation id="4739988172452238850">জামানত ফেরত</translation>
+<translation id="4695732358958704457">মোট জামানত</translation>
 <translation id="1965889974717516497">সেকেন্ডারি নেটওয়ার্ক</translation>
 <translation id="7691821949666755802">টেস্ট নেটওয়ার্ক</translation>
 <translation id="2816106784624007524">গ্যাসের সীমাকে অবশ্যই 0-র থেকে বড় একটি পূর্ণসংখ্যা হতে হবে</translation>
@@ -1520,7 +1515,6 @@
 <translation id="4100192671552260674">ফ্রোজেন অ্যাকাউন্ট</translation>
 <translation id="1865659351831046902">নেটিভ টোকেন অ্যাকাউন্ট</translation>
 <translation id="3430421677512658698">টোকেন মিন্ট</translation>
-<translation id="5371133472668945195">মিন্ট</translation>
 <translation id="3591768665664470087">সাইনার</translation>
 <translation id="2761935211528145049">প্রতিনিধি</translation>
 <translation id="5048094297412542354">মালিক/প্রতিনিধি</translation>
@@ -1606,6 +1600,13 @@
 <translation id="5333225216561354793">আমরা আপনাকে নিচের আইটেমগুলি স্বীকার করতে চাই</translation>
 <translation id="4284971227128011550">আমি বুঝি যে এটি একটি নিজের-হেফাজতের ওয়ালেট এবং যেকোনও সংশ্লিষ্ট তহবিল, সম্পদ বা অ্যাকাউন্টের জন্য এবং আমার ওয়ালেটের সুরক্ষা, নিরাপত্তা এবং ব্যাকআপ নেওয়ার জন্য যথাযথ পদক্ষেপ নেওয়ার ব্যাপারে আমি একাই দায়বদ্ধ। আমি বুঝি যে Brave আমার ওয়ালেট অ্যাক্সেস করতে পারে না বা আমার পক্ষ থেকে লেনদেন বিপরীতমুখী করতে পারে না এবং আমার রিকভারি বাক্যাংশটিই হারিয়ে যাওয়া পাসওয়ার্ড, চুরি হওয়া ডিভাইস বা অনুরূপ পরিস্থিতিতে অ্যাক্সেস পুনরুদ্ধার করার একমাত্র উপায়।</translation>
 <translation id="3604445540387095708">আমি <ph name="LINK_BEFORE"/>ব্যবহারের শর্তাবলী<ph name="LINK_AFTER"/> পড়েছি এবং তাতে সম্মত হয়েছি।</translation>
+<translation id="7298195798382681320">সুপারিশকৃত</translation>
+<translation id="5261730884092815272">12টি শব্দ</translation>
+<translation id="4937679440025366600">24টি শব্দ</translation>
+<translation id="7875799385764282380">শক্তিশালী নিরাপত্তা এবং লিখে রাখা দ্রুততর। বেশিরভাগ ওয়ালেট দ্বারা ব্যবহৃত।</translation>
+<translation id="8157829085295816223">সর্বাধিক নিরাপত্তা মার্জিন। অন্যান্য ওয়ালেটে ব্যবহারের জন্য ভালো (যেগুলির জন্য 24-শব্দের বাক্যাংশ প্রয়োজন হতে পারে)।</translation>
+<translation id="4357180991717571915">আপনার রিকভারি বাক্যাংশের দৈর্ঘ্য বেছে নিন</translation>
+<translation id="8997001537838391693">আপনি পাসওয়ার্ড ভুলে গেলে বা আপনার ডিভাইস হারিয়ে ফেললে আপনার রিকভারি বাক্যাংশ ওয়ালেটের অ্যাক্সেস পুনরুদ্ধার করে। আপনি পরবর্তী পদক্ষেপগুলিতে এটি সংরক্ষণ করবেন।</translation>
 <translation id="1422451606553326863">Crypto কিনুন</translation>
 <translation id="3887541341068007345">ওয়ালেট এক্সটেনশন পরীক্ষা করা হচ্ছে...</translation>
 <translation id="8407091560429310499">একটি সম্পদ নির্বাচন করুন</translation>
@@ -1634,7 +1635,7 @@
 <translation id="6646456430109279404">দ্বাবিংশ</translation>
 <translation id="1961743941324393172">তেইশতম</translation>
 <translation id="9079035825546416393">চব্বিশতম</translation>
-<translation id="1558531209852594808">ASCII নয় এমন ক্যারেক্টার সনাক্ত করা হয়েছে!</translation>
+<translation id="6980520267116175375">অপ্রত্যাশিত ক্যারেক্টার সনাক্ত করা হয়েছে</translation>
 <translation id="442709594176931966">আসল মেসেজ দেখুন</translation>
 <translation id="2239252396088484499">ASCII এনকোডিংয়ে মেসেজ দেখুন</translation>
 <translation id="2894654529758326923">তথ্য</translation>
@@ -1723,6 +1724,9 @@
 <translation id="2077392865355605472">টোকেনের চিহ্ন প্রয়োজন</translation>
 <translation id="4636925020451566238">নির্ভুল মানের টোকেন ডেসিমেল প্রয়োজন</translation>
 <translation id="3797613444743816037">মিন্ট‌ অ্যাড্রেস</translation>
+<translation id="6571966497164575098">সম্পদ আইডি</translation>
+<translation id="2110442566771571217">অবৈধ বা ফাঁকা টোকেন অ্যাসেট আইডি</translation>
+<translation id="4170599358417498979">এই নেটওয়ার্কে কাস্টম সম্পদ সমর্থিত নয়</translation>
 <translation id="7951915459354237451">ফি সীমা, বেস ফির থেকে কম সেট করা হয়। আপনার লেনদেনে অনেক সময় লাগতে পারে বা ব্যর্থও হতে পারে।</translation>
 <translation id="2227702748249086756">ফি এর অনুমানগুলি টেনে আনতে পারল না</translation>
 <translation id="3225624966527491351">NFT আমদানি করুন</translation>
@@ -1731,7 +1735,6 @@
 <translation id="9136462955850040542">সোলানা (SPL) এবং ইথেরিয়াম (ERC-721)-এ NFT গুলির সাথে সুসংগত।</translation>
 <translation id="137671950541962857">সংগৃহীত</translation>
 <translation id="8849001918648564819">লুকানো</translation>
-<translation id="4905092798795191201">দেখান</translation>
 <translation id="6167809958646114660">ওয়ালেটে দেখাবেন না</translation>
 <translation id="6948667383954749033">জাঙ্ক নয় হিসাবে চিহ্নিত করুন</translation>
 <translation id="5810047320613496595">জাঙ্ক</translation>
@@ -1761,11 +1764,6 @@
 <translation id="5797060124625958778">গতির অগ্রাধিকার</translation>
 <translation id="6213230117190778270">পান</translation>
 <translation id="6748108480210050150">থেকে</translation>
-<translation id="4875290286426670462">আনলিমিটেড <ph name="ASSET_SYMBOL"/></translation>
-<translation id="6018568069962140636">এই টোকেনটি ভেরিফাই করা হয়নি</translation>
-<translation id="8549067157732633185">এই টোকেনটি ভেরিফাই করা হয়েছে</translation>
-<translation id="2130170065617939165">এই টোকেনটি <ph name="NUMBER_OF_LISTS"/>টি লিস্টে ভেরিফাই করা হয়েছে</translation>
-<translation id="1554316484739382186">স্পেন্ডার: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291"><ph name="PROVIDER"/> অ্যাকাউন্ট</translation>
@@ -1782,11 +1780,6 @@
 <translation id="1531836666020185856">বিশেষ</translation>
 <translation id="3225021799163709119">জনপ্রিয়</translation>
 <translation id="6854651431635060919">টেস্ট নেটওয়ার্ক অ্যাকাউন্ট</translation>
-<translation id="626850389704042219">লেনদেনের অনুকরণ সক্রিয় করুন</translation>
-<translation id="7414944309396133072">আপনার আনুমানিক ব্যালেন্স পরিবর্তনের পূর্বাভাস দেখুন</translation>
-<translation id="2761574758015819991">সম্ভাব্য ক্ষতিকারক ট্রানজ্যাকশনগুলিকে শনাক্ত করতে</translation>
-<translation id="168533464844528463">ফিশিংয়ের প্রচেষ্টা ধরে ফেলতে সাহায্য করতে</translation>
-<translation id="2410455471299328417">এই পরিষেবাটি <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> দ্বারা সরবরাহ করা হয় এবং এটি তাদের <ph name="TERMS_LINK_BEFORE"/>পরিষেবার শর্তাদি<ph name="TERMS_LINK_AFTER"/> ও<ph name="PRIVACY_POLICY_LINK_BEFORE"/>গোপনীয়তা নীতির<ph name="PRIVACY_POLICY_LINK_AFTER"/> বিষয়াধীন</translation>
 <translation id="8688672835843460752">উপলব্ধ</translation>
 <translation id="5296640085393149413">আপনার ব্যবহারের জন্য উপলভ্য ফান্ড।</translation>
 <translation id="2515906149804238711">আপনার ওয়ালেট ব্যালেন্সে একটি পরিবর্তন বাকি আছে।</translation>
@@ -1814,15 +1807,8 @@
 <translation id="2454691116905703258">একটি NFT-এর টোকেন নাম একটি নির্দিষ্ট সংগ্রহ বা প্রকল্পের মধ্যে একটি পরম্পর সম্পর্কযুক্ত নয় এমন টোকেনকে দেওয়া নির্দিষ্ট নামকে বোঝায়। এই নামটি একই সংগ্রহের মধ্যে একটি NFT-কে অন্যটির থেকে আলাদা করে।</translation>
 <translation id="3212749868469431851">NFT প্রতীকটি NFT সংগ্রহ বা প্রকল্পকে আলাদা করতে ব্যবহৃত অনন্য শনাক্তকারীকে বোঝায়।</translation>
 <translation id="8198838794018761504">শুধুমাত্র দেখার যোগ্য</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">কোনো DApps খুঁজে পাওয়া যায়নি</translation>
-<translation id="4864082959618144988">ওয়ালেটগুলি সক্রিয় করুন</translation>
-<translation id="5445224754926400848"><ph name="VALUE"/> দেখুন</translation>
-<translation id="8355371587927005068">ফিল্টার</translation>
-<translation id="803703704549420287">ফিল্টার সাফ করুন</translation>
-<translation id="1472675084647422956">আরও দেখান</translation>
 <translation id="4522570452068850558">বিস্তারিত বিবরণগুলি</translation>
-<translation id="4583937519241190398">DappRadar দ্বারা যাচাইকৃত</translation>
+<translation id="7417602392941345608">Brave বর্তমানে Zcash NU6.3-এ মাইগ্রেট করছে। এই মাইগ্রেশনের সময়ে, Zcash-এর কার্যকারিতা আনশিল্ডিং এবং স্বচ্ছ-থেকে-স্বচ্ছ প্রেরণের মধ্যে সীমাবদ্ধ থাকবে।</translation>
 <translation id="8713438253026855351">একটি শীল্ডযুক্ত অ্যাকাউন্টে সুইচ করুন</translation>
 <translation id="3526789880090101085">শীল্ড অ্যাকাউন্ট</translation>
 <translation id="3155166394760577549">লেনদেনের গোপনীয়তা বাড়ানোর জন্য রক্ষাকবচ সক্রিয় করুন।</translation>
@@ -1848,6 +1834,8 @@
 <translation id="7716113567047550378">সিঙ্ক শেঙ্ক না হওয়া পর্যন্ত অনুগ্রহ করে এই উইন্ডোটি বন্ধ করবেন না।</translation>
 <translation id="5123590959308755060">একটি নতুন ট্যাবে ওয়ালেট ব্যবহার করা অব্যাহত রাখুন</translation>
 <translation id="4594014034647546191">রক্ষাকবচ যুক্ত অ্যাকাউন্ট জন্মদিনের ব্লক</translation>
+<translation id="2242190818083876475">অ্যাকাউন্ট জন্মদিন রিসেট করুন</translation>
+<translation id="5080237867196215050">আপনার অ্যাকাউন্ট জন্মদিন রিসেট করলে একটি সম্পূর্ণ রিসিঙ্ক প্রয়োজন হবে। একটি নতুন জন্মদিনের ব্লক প্রবেশ করান এবং চালিয়ে যেতে "অ্যাকাউন্ট জন্মদিন রিসেট করুন" ক্লিক করুন।</translation>
 <translation id="6666784075827260119">অ্যাকাউন্টের জন্মদিন অবশ্যই <ph name="BLOCK_NUMBER"/> এর বেশি হতে হবে</translation>
 <translation id="3102477628835823956">অ্যাকাউন্টের জন্মদিন অবশ্যই <ph name="BLOCK_NUMBER"/> এর কম হতে হবে</translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> টি ব্লক পিছনে</translation>
@@ -1855,50 +1843,19 @@
 <translation id="9086302186042011942">সিঙ্ক হচ্ছে</translation>
 <translation id="99991973626409495">রক্ষাকবচ পর্যালোচনা করুন</translation>
 <translation id="6779429520470417361">আনশিল্ড পর্যালোচনা করুন</translation>
+<translation id="7861093868637278059">মাইগ্রেট পর্যালোচনা করুন</translation>
 <translation id="3114681061018999547">রক্ষাকবচ করা হচ্ছে</translation>
 <translation id="1564172583156967455">আনশিল্ড করা হচ্ছে</translation>
+<translation id="7040674372746105444">মাইগ্রেট করা হচ্ছে</translation>
 <translation id="8897189056319316783">Shield ZEC</translation>
 <translation id="508249542337194541">Unshield ZEC</translation>
+<translation id="3242332985109374549">ZEC মাইগ্রেট করুন</translation>
 <translation id="3382275793825152362">তহবিলগুলি রক্ষাকবচ যুক্ত করুন</translation>
 <translation id="617149752238892649">তহবিলগুলি আনশিল্ড করুন</translation>
 <translation id="8631765320256788981">ফান্ডগুলি আপনি আপনার স্বচ্ছ অ্যাকাউন্ট থেকে আপনার রক্ষাকবচ যুক্ত অ্যাকাউন্টে পাঠাচ্ছেন।</translation>
 <translation id="3860364671495430495">আপনি আপনার রক্ষাকবচ অ্যাকাউন্ট থেকে স্বচ্ছ অ্যাকাউন্টে ফান্ড পাঠাচ্ছেন।</translation>
+<translation id="9664108035970394">ফান্ডগুলি আপনি আপনার সুরক্ষিত লিগ্যাসি অ্যাকাউন্ট থেকে আপনার রক্ষাকবচ যুক্ত অ্যাকাউন্টে পাঠাচ্ছেন।</translation>
 <translation id="7144878232160441200">আবার চেষ্টা করুন</translation>
-<translation id="9094621390791852268">লেনদেনের পূর্বরূপ দেখা যায়নি।</translation>
-<translation id="4982713341035600933">আনুমানিক ব্যালেন্স পরিবর্তন</translation>
-<translation id="7197388583016272600">অনুমোদনের বিশদ বিবরণ</translation>
-<translation id="3785613860627641047">কর্তৃপক্ষ পরিবর্তন</translation>
-<translation id="5135378583369915147">লেনদেন স্ক্যান করা হচ্ছে</translation>
-<translation id="4744699166186440">স্টেকার</translation>
-<translation id="6313747204807079184">প্রত্যাহারকারী</translation>
-<translation id="4312670848214406213">আপনি আপনার পক্ষ থেকে টোকেন স্থানান্তর করার জন্য অন্য কাউকে অনুমতি দিচ্ছেন।</translation>
-<translation id="5465460394116463557">এটি অনেক টোকেন স্থানান্তর করার অনুমতি চায়, যা সাধারণত চুরি করার চেষ্টা।</translation>
-<translation id="7315935420455987651">এই সাইটটি ভুয়ো হতে পারে।</translation>
-<translation id="7772576967285233002">এই DApp পরে আপনার অ্যাকাউন্ট থেকে টোকেন সরাতে সক্ষম হবে।</translation>
-<translation id="438039795179295571">এই সাইটটিকে উচ্চ ঝুঁকিপূর্ণ হিসাবে চিহ্নিত করা হয়েছে এবং এটি সম্ভবত আপনার ফান্ড চুরি করার চেষ্টা করবে।</translation>
-<translation id="4852394547793286745">এই ডোমেইনটি এখনও যাচাই করা হয়নি। আপনি সাইটটির উপর আস্থা রাখলে তবেই চালিয়ে যান।</translation>
-<translation id="5832443872711287128">এই ঠিকানাটি দুবার পরীক্ষা করুন কারণ এটি আপনার আগের যোগাযোগের ছদ্মবেশ ধারণ করতে পারে।</translation>
-<translation id="5317646355693663165">এটি আপনার টোকেন ব্যালেন্সের মালিকানা অন্য কারোর কাছে হস্তান্তর করে।</translation>
-<translation id="3459325260212799301">এই সাইটটিকে অনিরাপদ এবং/অথবা ক্ষতিকারক হিসাবে চিহ্নিত করা হয়েছে। চালিয়ে যাওয়ার ফলে লোকসান হতে পারে।</translation>
-<translation id="5409388443146954820">এটি 200টিরও বেশি ক্রিয়াকলাপ অনুমোদন করবে। পরিকল্পনা না করা হলে, এটি ক্ষতিকারক হতে পারে।</translation>
-<translation id="6187462466381633445">এটি 200টিরও বেশি অনুমোদনের অনুরোধ করে; যা সাধারণত আপনার ব্যালেন্স হ্রাস করার একটি প্রচেষ্টা।</translation>
-<translation id="3322526234603442338">বিনিময়ে আপনি কোনও কিছুর বিনিময়ে টোকেন বিনিময় করছেন। এটি সম্ভবত একটি ভুল।</translation>
-<translation id="4773052969794445878">আপনি একটি টোকেনের মালিকের ঠিকানায় ফান্ড পাঠাচ্ছেন যেখানে সেগুলি চিরতরে হারিয়ে যাবে।</translation>
-<translation id="8144820760826901598">এটি আপনার অ্যাকাউন্টের মালিকানা এবং ব্যালেন্স অন্য কারোর কাছে হস্তান্তর করে।</translation>
-<translation id="6023771436430346631">নেটওয়ার্ক গ্যাসের খরচ মেটানোর জন্য পর্যাপ্ত ফান্ডের অভাব।</translation>
-<translation id="4753738223346804632">লেনদেন সম্পূর্ণ করার জন্য পর্যাপ্ত ফান্ডের অভাব।</translation>
-<translation id="8661124952575076441">লেনদেন ব্যর্থ হওয়ার এবং ফিরে আসার সম্ভাবনা রয়েছে। এই প্রচেষ্টায় এখনও গ্যাসের খরচ হবে।</translation>
-<translation id="7660840414862537846">লেনদেনের পূর্বরূপে অপ্রত্যাশিত ত্রুটি। অনুমোদন অনিরাপদ হতে পারে।</translation>
-<translation id="4683335916231560287">কোনো পরিবর্তন পাওয়া যায়নি</translation>
-<translation id="6769279318856228158">অ্যাকাউন্টের মালিকানা পরিবর্তন</translation>
-<translation id="3200658657457611958">অনুমোদন দেওয়ার আগে একটি লেনদেন কেমন আচরণ করবে তা অনুকরণ করুন</translation>
-<translation id="8311005737513179222">এই নেটওয়ার্কে লেনদেনের পূর্বরূপ সমর্থিত নয়।</translation>
-<translation id="4282496974850444428">আপনি লেনদেনের পূর্বরূপ পরিষেবাটি বেছে নেওয়ার কারণে এই বার্তাটি দেখছেন।</translation>
-<translation id="6094399032955582807">উপলব্ধ নেটওয়ার্কগুলি দেখুন</translation>
-<translation id="6644973832009582039">বর্তমানে EVM বার্তা স্ক্যানিং সমর্থিত নয়</translation>
-<translation id="5222675470118670784">EVM বার্তা স্ক্যানিং কী?</translation>
-<translation id="4085714860536252628">এটি Ethereum ভার্চুয়াল মেশিন থেকে পাঠানো বার্তাগুলি পরীক্ষা করে নিরাপত্তা এবং নির্ভুলতা নিশ্চিত করে যা আপনার স্মার্ট চুক্তি বা কোনো ক্রিয়াকলাপের সাথে ইন্টারঅ্যাক্ট করে।</translation>
-<translation id="7800112661494546348">এটিতে সাইনিং করার আগে কোনো চিঠি ঠিক আছে কি না তা নিশ্চিত করার জন্য দু'বার পরীক্ষা করার মতো বিষয়।</translation>
 <translation id="4750109510113597688">এই লেনদেনের মধ্যে অ্যাকাউন্ট তৈরির ফি অন্তর্ভুক্ত থাকতে পারে</translation>
 <translation id="6201709949885884577">এই কাজটি করার জন্য পাসওয়ার্ড প্রয়োজন।</translation>
 <translation id="3435015606307655951">নিরাপদ স্থানান্তর</translation>
@@ -1915,6 +1872,55 @@
 <translation id="2737084171727561244">পোর্টফোলিওতে যান</translation>
 <translation id="3499452861061048987">টোকেন যোগ করুন</translation>
 <translation id="5046066249040287308">Brave ওয়ালেট ইউটিলিটি পরিষেবা</translation>
+<translation id="8767749833522980474">ক্রিপ্টো</translation>
+<translation id="4509084261025090951">আপনার কার্ড নিন</translation>
+<translation id="3624463584770657372">কার্ড নম্বর দেখতে এবং খরচ শুরু করতে আপনার পরিচয় যাচাই করুন।</translation>
+<translation id="2508337767012636987">যাচাই করতে ট্যাপ করুন</translation>
+<translation id="703964541421486259">ব্যালেন্স লুকান</translation>
+<translation id="302114796458112924">ব্যালেন্স দেখান</translation>
+<translation id="9083210401924577263">Brave পুরস্কার কার্ড</translation>
+<translation id="2433507940547922241">উপস্থিতি</translation>
+<translation id="3435738964857648380">নিরাপত্তা</translation>
+<translation id="6700561332544287722">পরবর্তী সময়ে আনলক করা প্রয়োজন</translation>
+<translation id="5605360570977617291">হোম থেকে <ph name="CARD_NAME"/> লুকাবেন?</translation>
+<translation id="2721464457853369512">আপনার <ph name="CARD_NAME"/> ব্যালেন্স অপরিবর্তিত থাকবে। এটি শুধুমাত্র হোম থেকে কার্ডটি লুকায়। আপনি যেকোনো সময় Wallet-এর অধীনে সেটিংসে এটি আবার দেখাতে পারেন।</translation>
+<translation id="1543259266592091784">ফান্ড যোগ করুন</translation>
+<translation id="6202621179510403111">নতুন কার্ড</translation>
+<translation id="2366365638711338487">উপার্জন <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">সুদ + <ph name="AMOUNT"/> BAT ক্যাশব্যাক</translation>
+<translation id="5124185664922725208">ব্যয়</translation>
+<translation id="1591562245178063882">এই মাসে</translation>
+<translation id="2781977263564899470">ফিজিক্যাল কার্ড পান</translation>
+<translation id="3388543273143324626">দোকান এবং ATM-এ ব্যবহার করুন</translation>
+<translation id="1985213995572254005">কার্ড যাচাই করুন</translation>
+<translation id="2337014485668045971">কার্ড নম্বর দেখার বা আপনার Brave পুরস্কার কার্ড দিয়ে খরচ করার আগে, Brave-কে নিশ্চিত হতে হবে যে এটি আপনিই। এতে প্রায় ২ মিনিট সময় লাগে।</translation>
+<translation id="2132090614799678284">কার্ড ইস্যু করার জন্য প্রয়োজনীয়</translation>
+<translation id="2354133342061642694">যেকোনো ডেবিট কার্ডের মতোই পরিচয় যাচাই—যাতে শুধু আপনিই আপনার Brave পুরস্কার ব্যালেন্স থেকে খরচ করতে পারেন।</translation>
+<translation id="2340304584696196212">ফটো আইডি এবং একটি সেলফি</translation>
+<translation id="7719863206024859058">কিছু তথ্য দিন, আপনার পাসপোর্ট বা লাইসেন্সের ছবি তুলুন এবং একটি সেলফি তুলুন।</translation>
+<translation id="7244819353903542664">একটি নতুন ট্যাবে চলবে</translation>
+<translation id="3250021779826199434">সেখানে প্রক্রিয়া শেষ করে Brave ওয়ালেট আবার খুলুন। যাচাইকরণ অনুমোদিত হলে এই কার্ডের নম্বরগুলো আনলক হবে।</translation>
+<translation id="2605643000790781969">আপনার ব্রাউজার। আপনার ওয়ালেট। আপনার টাকা।</translation>
+<translation id="1926189282107219647">Brave ওয়ালেট আপনার কার্ড, ক্রিপ্টো এবং পুরস্কার একসাথে রাখে। আপনার Brave পুরস্কার কার্ড যেখানেই Mastercard গ্রহণযোগ্য সেখানেই কাজ করে। একটি সেলফ-কাস্টডি ওয়ালেট Ethereum, EVM চেইন, Solana, FileCoin, bitcoin এবং আরও অনেক কিছু সমর্থন করে।</translation>
+<translation id="983684149370309991">একটি নতুন অ্যাকাউন্ট দিয়ে শুরু করুন</translation>
+<translation id="4607493634052853691">কয়েক মিনিটেই Brave ওয়ালেট সেট আপ করুন।</translation>
+<translation id="7030074826345647106">যেকোনো ওয়ালেট থেকে একটি রিকভারি বাক্যাংশ আমদানি করুন।</translation>
+<translation id="6049908226336744328">আপনার <ph name="TEXT_BEFORE"/>Brave কার্ড<ph name="TEXT_AFTER"/>-এর সাথে পরিচিত হোন</translation>
+<translation id="2657721429706157462">এখনই যোগ করুন এবং প্রথম দিন থেকেই আপনার ওয়ালেট আয় করা শুরু করবে। আপনি এটি এড়িয়ে যেতে পারেন এবং যখন খুশি আপনার ওয়ালেট থেকে চালু করতে পারেন।</translation>
+<translation id="4392845893581178111">আপনার কার্ড, সক্রিয় করার জন্য প্রস্তুত</translation>
+<translation id="1343886829160211173">কেনাকাটায় ১–৫% BAT ফেরত পান</translation>
+<translation id="137730856121789363">ব্রাউজ করার সময় Brave বিজ্ঞাপন থেকে আয় করুন</translation>
+<translation id="9139933811754364594">আপনার ব্যালেন্সে ৪.৫% APY আয় করুন</translation>
+<translation id="8955879524711835843">কোনো মাসিক বা বার্ষিক ফি নেই</translation>
+<translation id="7366202283814391889">Brave কার্ড যোগ করুন</translation>
+<translation id="7852701490970071991">আপনার ওয়ালেট প্রস্তুত</translation>
+<translation id="6898163064315484203">সবকিছু প্রস্তুত। Brave দিয়ে পাঠানো, গ্রহণ করা এবং পেমেন্ট করা শুরু করতে ওয়ালেট খুলুন।</translation>
+<translation id="8643021005896311803">ওয়ালেট খুলুন</translation>
+<translation id="9153261564927493725">আপনার কার্ড, ক্রিপ্টো এবং পুরস্কার</translation>
+<translation id="7322924119179955724">Brave পুরস্কার কার্ড আনলক করতে আপনার ওয়ালেট সেট আপ করুন। সংরক্ষিত কার্ড ইম্পোর্ট করুন এবং BAT আয় করুন।</translation>
+<translation id="4472575034687746823">শুরু করুন</translation>
+<translation id="5137902393144339192">প্রায় এক মিনিট সময় লাগে</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">টর লঞ্চার</translation>
 <translation id="3745016858329272300">সাধারণ তথ্য</translation>
 <translation id="4045404575593562245">টর নিয়ন্ত্রণ ইভেন্টগুলি</translation>
@@ -1925,10 +1931,9 @@
 <translation id="6024292492796847324">টর ইনিশিয়ালাইজেশন অগ্রগতি</translation>
 <translation id="8300751939969131609">যাতে কোনও স্টোরি মিস না হয় সেজন্য Brave নিউজ চালু করুন</translation>
 <translation id="7758665172236842395">একটি সিঙ্গেল ফিডে আপনার পছন্দের সোর্সগুলোকে ফলো করুন। Brave-এ শুধুমাত্র একটি ট্যাব খুলে নিচের দিকে স্ক্রোল করুন এবং… voila-তে যান!</translation>
-<translation id="2376542729617592331">Brave নিউজ ব্যক্তিগত ও বেনামী বিজ্ঞাপন সহ বিজ্ঞাপন-সমর্থিত। <ph name="LINK_START"/>আরও জানুন।<ph name="LINK_END"/>।</translation>
 <translation id="1765217911817124376">Brave নিউজ চালু করুন</translation>
 <translation id="1772301834467143364">Brave নিউজ</translation>
-<translation id="6265592479622441247"><ph name="BEGIN_BOLD"/>ড্যাশবোর্ডে<ph name="END_BOLD"/> ফিরুন</translation>
+<translation id="1717242776111689224">Brave নিউজ সক্ষম করুন</translation>
 <translation id="3169472444629675720">আবিষ্কার করুন</translation>
 <translation id="8981973962043893066">নিউজ, সাইট, বিষয় বা RSS ফিড খুঁজুন</translation>
 <translation id="1498364270401875204">চ্যানেলগুলো</translation>
@@ -1963,8 +1968,10 @@
 <translation id="736592699917579616">খাদ্য</translation>
 <translation id="5104499318017527547">মজা</translation>
 <translation id="2228584369802328636">গেমিং</translation>
+<translation id="1748819301509295490">সরকার</translation>
 <translation id="6941852195052765076">স্বাস্থ্য</translation>
 <translation id="2233040275795129413">লাইফস্টাইল</translation>
+<translation id="4102567721634170493">স্থানীয় খবর</translation>
 <translation id="5178222043222938163">মিউজিক</translation>
 <translation id="1322083935398004629">রাজনীতি</translation>
 <translation id="8739620487574841501">আঞ্চলিক খবর</translation>
@@ -1993,6 +2000,10 @@
 <translation id="7948579849190819732">বর্তমান ট্যাব</translation>
 <translation id="7056969230130642253">আপনি সব পড়েছেন</translation>
 <translation id="7292242212818928219">নতুন কন্টেন্ট উপলভ্য আছে। আবার লোড করতে চান?</translation>
+<translation id="6007028324976222777">OPML থেকে আমদানি করুন</translation>
+<translation id="8871004282386501355">OPML-এ রপ্তানি করুন</translation>
+<translation id="481478016164478903"><ph name="PUBLISHER_COUNT"/>টি প্রকাশক, <ph name="FEED_COUNT"/>টি সরাসরি ফিড এবং <ph name="CHANNEL_COUNT"/>টি চ্যানেল যোগ করা হয়েছে। ইতিমধ্যে যোগ করা <ph name="SKIPPED_COUNT"/>টি বাদ দেওয়া হয়েছে।</translation>
+<translation id="5537748547202815718">সেই ফাইলটি আমদানি করা যায়নি। নিশ্চিত করুন যে এটি একটি বৈধ OPML ফাইল।</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">ফরওয়ার্ড</translation>
 <translation id="1272079795634619415">বন্ধ</translation>
@@ -2000,6 +2011,9 @@
 <translation id="7211681214230730336">সাফ করা ক্যাশে পুনরায় লোড করুন</translation>
 <translation id="1779766957982586368">উইন্ডো বন্ধ করুন</translation>
 <translation id="5210365745912300556">ট্যাব বন্ধ করুন</translation>
+<translation id="8852436503814917529">পরবর্তী ট্যাবে যান</translation>
+<translation id="1543046737011894871">আগের ট্যাবে যান</translation>
+<translation id="8577900867298864393">সব ডুপ্লিকেট ট্যাব বন্ধ করুন</translation>
 <translation id="2291643155573394834">নতুন ট্যাব</translation>
 <translation id="7748528009589593815">পূর্ববর্তী ট্যাব</translation>
 <translation id="3738690686686515962">ট্যাব 0 নির্বাচন করুন</translation>
@@ -2017,7 +2031,6 @@
 <translation id="4841735924729216702">উইন্ডো মেনু</translation>
 <translation id="3649256019230929621">উইন্ডো ছোট করুন</translation>
 <translation id="906458777597946297">উইন্ডো বড় করুন</translation>
-<translation id="2082612610620888017">সব উইন্ডো দেখান</translation>
 <translation id="1111843722790053332">PWA উইন্ডোতে খুলুন</translation>
 <translation id="907981618023904259">ওয়েব অ্যাপ সেটিংস</translation>
 <translation id="4138336125382947023">ওয়েব অ্যাপ তথ্য</translation>
@@ -2047,7 +2060,7 @@
 <translation id="418195046117003119">শেয়ারিং হাব স্ক্রিনশট</translation>
 <translation id="4712056949543885424">পাসওয়ার্ড ম্যানেজার দেখান</translation>
 <translation id="8037472847879765671">পেমেন্ট পদ্ধতি দেখান</translation>
-<translation id="7269867954894010756">ঠিকানা দেখান</translation>
+<translation id="6262574309547773475">যোগাযোগের তথ্য দেখান</translation>
 <translation id="6799213269525079335">পরবর্তী খুঁজুন</translation>
 <translation id="8666632926482119393">পূর্ববর্তী খুঁজুন</translation>
 <translation id="3567467864281922039">খোঁজা বন্ধ করুন বা থামান</translation>
@@ -2076,7 +2089,6 @@
 <translation id="7012611213801651252">অবতার মেনু দেখান</translation>
 <translation id="6263048902976129908">দেব টুল টগল</translation>
 <translation id="1386786836007298307">ফুলস্ক্রিন টুলবার টগল করুন</translation>
-<translation id="461433814913785913">touch bar কাস্টমাইজ করুন</translation>
 <translation id="4722786500079380710">JavaScript Apple ইভেন্ট টগল করুন</translation>
 <translation id="5825969867518399495">PWA ইনস্টল করুন</translation>
 <translation id="7888244262238732644">ম্যানেজমেন্ট পেজ দেখান</translation>
@@ -2116,19 +2128,24 @@
 <translation id="6332027154313182926">Brave VPN টগল করুন</translation>
 <translation id="6539014233195996894">ট্যাব মিউট টগল করুন</translation>
 <translation id="2682865834956428001">সাইডবারের অবস্থান টগল করুন</translation>
-<translation id="6105745639559695088">সাইডবার টগল করুন</translation>
+<translation id="7095235686444800565">বর্তমান সাইড প্যানেল টগল করুন</translation>
+<translation id="6330741325040551950">বুকমার্ক সাইড প্যানেল টগল করুন</translation>
+<translation id="1973174482432326058">Reading List সাইড প্যানেল টগল করুন</translation>
+<translation id="14910687022901840">প্লেলিস্ট সাইড প্যানেল টগল করুন</translation>
+<translation id="3195191401552731345">Brave নিউজ সাইড প্যানেল টগল করুন</translation>
 <translation id="3488252265135539275">উল্লম্ব ট্যাব টগল করুন</translation>
 <translation id="7134064542341959603">উল্লম্ব ট্যাব উইন্ডোর শিরোনাম টগল করুন</translation>
 <translation id="3067105725259639716">Brave নিউজ কনফিগার করুন</translation>
 <translation id="6286510487460330478">শর্টকাট কনফিগার করুন</translation>
 <translation id="9214819486716388964">Brave Talk দেখান</translation>
-<translation id="5950760360751948276">সবসময় বুকমার্ক বার দেখান</translation>
-<translation id="2960757369920422313">NTP-তে বুকমার্ক বার দেখান</translation>
-<translation id="522953399371747698">বুকমার্ক বার লুকান</translation>
 <translation id="9079813619990532635">সব বুকমার্ক এক্সপোর্ট করুন</translation>
 <translation id="134184943774258988">সমস্ত বুকমার্ক বোতামের দৃশ্যমানতা টগল করুন</translation>
 <translation id="2158862020143233462">শিল্ড টগল করুন</translation>
 <translation id="3010280727642018218">JavaScript টগল করুন</translation>
+<translation id="8324318899000695659">উপাদানগুলি ব্লক করুন</translation>
+<translation id="1431178128425877663">নির্বাচিত এলাকার স্ক্রিনশট নিন</translation>
+<translation id="1996136784280719078">দৃশ্যমান এলাকার স্ক্রিনশট নিন</translation>
+<translation id="8628246278890401031">পুরো পেজের স্ক্রিনশট নিন</translation>
 <translation id="188822869499214197">প্লেলিস্ট বাবল দেখান</translation>
 <translation id="3202536111478033084">বর্তমান মূল উৎসের উপর গ্রুপ ট্যাব</translation>
 <translation id="6002210667729577411">নতুন উইন্ডোতে গ্রুপ সরিয়ে দিন</translation>
@@ -2171,7 +2188,18 @@
 <translation id="2367972762794486313">অ্যাপ্লিকেশানগুলি দেখান</translation>
 <translation id="3142853026316054951">ফোকাস মোড টগল করুন</translation>
 <translation id="3468387898712904997">নতুন ইমেল উপনাম</translation>
+<translation id="4711475997833555304">আপনার ইনবক্সে ফরওয়ার্ড হয় এমন একটি র‍্যান্ডম ইমেল তৈরি করুন।</translation>
+<translation id="5663901348199429994">আপনার ইমেল উপনামগুলি</translation>
 <translation id="2796584247246518451">নতুন অস্থায়ী কন্টেইনার</translation>
+<translation id="3245820442044726291">কন্টেইনার ১-এ নতুন ট্যাব</translation>
+<translation id="2334911887877544075">কন্টেইনার ২-এ নতুন ট্যাব</translation>
+<translation id="1602946385055480380">কন্টেইনার ৩-এ নতুন ট্যাব</translation>
+<translation id="63388135083857943">কন্টেইনার ৪-এ নতুন ট্যাব</translation>
+<translation id="3315024844132513863">কন্টেইনার ৫-এ নতুন ট্যাব</translation>
+<translation id="7106865918745667398">কন্টেইনার ৬-এ নতুন ট্যাব</translation>
+<translation id="1013900941967500002">কন্টেইনার ৭-এ নতুন ট্যাব</translation>
+<translation id="6106988913692168608">কন্টেইনার ৮-এ নতুন ট্যাব</translation>
+<translation id="6193379559520495580">কন্টেইনার ৯-এ নতুন ট্যাব</translation>
 <translation id="8591883849678260674">আসল দেখুন</translation>
 <translation id="1969654232209826429">ন্যূন. রিড</translation>
 <translation id="4101707289420716287">স্পিডরিডার বন্ধ করুন</translation>
@@ -2230,28 +2258,28 @@
 <translation id="8743383817154663379">আপনার অনুরোধ প্রক্রিয়া করার সময়ে কিছু ভুল হয়েছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</translation>
 <translation id="2712650703044366764">এই মডেলটির একটি অবৈধ এন্ডপয়েন্ট রয়েছে। অনুগ্রহ করে আপনার কনফিগারেশন চেক করে আবার চেষ্টা করুন।</translation>
 <translation id="7092656392206649236">Leo-এর সাথে যোগাযোগ করার সময়ে কিছু ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</translation>
+<translation id="4539536233699928121">NEAR-এর সাথে যোগাযোগ করার সময়ে কিছু ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</translation>
 <translation id="3552709750512842961">স্ট্যাটাস কোড: <ph name="STATUS_CODE"/>, এরর কোড: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">স্ট্যাটাস কোড: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">স্ট্যাটাস কোড: <ph name="STATUS_CODE"/>, ইনার স্ট্যাটাস কোড: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">আপনি প্রিমিয়াম রেটের সীমাতে পৌঁছে গেছেন। অনুগ্রহ করে, কয়েক ঘণ্টা পরে আবার চেষ্টা করুন।</translation>
+<translation id="6873128487002733717">আপনি এই মডেলটির প্রিমিয়াম সীমায় পৌঁছে গেছেন। একটি ভিন্ন মডেল নির্বাচন করুন বা পরে আবার চেষ্টা করুন।</translation>
+<translation id="2688661132468689309">আপনি এই মডেলটির প্রিমিয়াম সীমায় পৌঁছে গেছেন। এটি <ph name="RESET_DURATION"/> (<ph name="RESET_TIME"/>-এ) পর রিসেট হবে। একটি ভিন্ন মডেল নির্বাচন করুন বা তখন আবার চেষ্টা করুন।</translation>
 <translation id="3683964919745779766">আপনি এই মডেলটির রেটের সীমায় পৌঁছে গেছেন বা আপনার ক্রেডিট শেষ হয়ে গেছে। অনুগ্রহ কএ পরে আবার চেষ্টা করুন।</translation>
 <translation id="7692501701960747469">এই মডেলটির জন্য কনফিগার করা API কী অবৈধ। অনুগ্রহ করে আপনার কনফিগারেশন চেক করে আবার চেষ্টা করুন।</translation>
 <translation id="7905602379229309187">এন্ডপয়েন্ট বর্তমানে ওভারলোড হয়ে আছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</translation>
 <translation id="8151638057146502721">কনফিগার করুন</translation>
 <translation id="999273441077650169">মডেলটি কাজের জন্য সেরাটি ব্যবহার করতে গতিশীলভাবে পরিবর্তিত হয়।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Llama 3.1 8B দ্বারা চালিত, একটি মডেল যা কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য Meta তৈরি করেছে। Llama আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত। <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Qwen VL 30B দ্বারা চালিত, একটি মডেল যা Alibaba Cloud তৈরি করেছে কর্মক্ষমতা এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য। Qwen আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave দ্বারা হোস্ট করা হচ্ছে।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি GLM-5 দ্বারা চালিত, একটি মডেল যা Zhipu AI তৈরি করেছে কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগযোগ্য হতে। GLM-5 একটি যাচাইকৃত ব্যক্তিগত নিরাপদ পরিকাঠামোতে তাদের দ্বারা NEAR হোস্ট করা।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি GLM-5.1 দ্বারা চালিত, একটি মডেল যা Zhipu AI তৈরি করেছে কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগযোগ্য হতে। GLM-5.1 একটি যাচাইকৃত ব্যক্তিগত নিরাপদ পরিকাঠামোতে তাদের দ্বারা NEAR হোস্ট করা।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Qwen 3.6 35B দ্বারা চালিত, একটি মডেল যা Alibaba Cloud তৈরি করেছে কর্মক্ষমতা এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য। Qwen আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave দ্বারা হোস্ট করা হচ্ছে।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি GLM-5.3 Flash দ্বারা চালিত, একটি মডেল যা Zhipu AI তৈরি করেছে কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগযোগ্য হতে। GLM-5.3 Flash একটি যাচাইকৃত ব্যক্তিগত নিরাপদ পরিকাঠামোতে তাদের দ্বারা NEAR হোস্ট করা।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">হাই, আমি লিও। আমি Brave-এর একটি AI সহকারী। আমি চালিত Claude Instant দ্বারা, যা একটি মডেল Anthropic তৈরি করেছে কথোপকথন ও টেক্সট প্রসেসিং পরিচালনার জন্য। Claude Instant Brave-এর নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে হোস্ট করা হয়।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Claude Haiku দ্বারা চালিত, একটি মডেল যা গতানুগতিক এবং টেক্সট প্রক্রিয়াকরণের কাজগুলি চালানোর জন্য Anthropic তৈরি করেছে। Claude Haiku আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত। <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Claude Sonnet দ্বারা চালিত, একটি মডেল যা গতানুগতিক এবং টেক্সট প্রক্রিয়াকরণের কাজগুলি চালানোর জন্য Anthropic তৈরি করেছে। Claude Haiku আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত। <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Llama 4 Maverick দ্বারা চালিত, একটি মডেল যা কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য Meta তৈরি করেছে। Llama 4 Maverick আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত।<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি GPT OSS 20B দ্বারা চালিত, একটি মডেল যা কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য OpenAI তৈরি করেছে। GPT OSS 20B আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত।<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি GPT OSS 120B দ্বারা চালিত, একটি মডেল যা কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য OpenAI তৈরি করেছে। GPT OSS 120B আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত।<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Mistral Large দ্বারা চালিত, একটি মডেল যা কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য Mistral তৈরি করেছে। Mistral Large আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত।<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Qwen 3 235B দ্বারা চালিত, একটি মডেল যা কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য Alibaba Cloud তৈরি করেছে। Qwen 3 235B আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত।<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Deepseek V3.2 দ্বারা চালিত, একটি মডেল যা Deepseek তৈরি করেছে কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগযোগ্য হতে। Deepseek V3.2 Brave দ্বারা হোস্ট করা হয় তাদের নিজস্ব নিরাপদ অবকাঠামোর মাধ্যমে।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Qwen 3 Coder 480B দ্বারা চালিত, একটি মডেল যা কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য Alibaba Cloud তৈরি করেছে। Qwen 3 Coder 480B আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত।<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Grok 4.7 দ্বারা চালিত, Amazon Bedrock-এ xAI-এর ফ্রন্টিয়ার রিজনিং মডেল। Grok 4.7 Brave-এর নিরাপদ AWS পরিকাঠামোর মাধ্যমে পরিবেশন করা হয়।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি GPT Luna দ্বারা চালিত, Amazon Bedrock-এ OpenAI-এর দ্রুত, কম-লেটেন্সি মডেল। GPT Luna Brave-এর নিরাপদ AWS পরিকাঠামোর মাধ্যমে পরিবেশন করা হয়।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি GPT 5.6 Terra দ্বারা চালিত, Amazon Bedrock Mantle-এ OpenAI-এর ভারসাম্যপূর্ণ প্রোডাকশন মডেল। GPT 5.6 Terra Brave-এর নিরাপদ AWS পরিকাঠামোর মাধ্যমে পরিবেশন করা হয়।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Claude Haiku দ্বারা চালিত, একটি মডেল যা গতানুগতিক এবং টেক্সট প্রক্রিয়াকরণের কাজগুলি চালানোর জন্য Anthropic তৈরি করেছে। Claude Haiku আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত। <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Qwen 3.8 Flash Next দ্বারা চালিত, একটি মডেল যা Alibaba Cloud তৈরি করেছে কর্মক্ষমতা এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগের জন্য। Qwen 3.8 Flash Next আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave দ্বারা হোস্ট করা হচ্ছে।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">হাই, আমি Leo। আমি Brave-এর একটি AI সহায়ক। আমি GLM 5.3 দ্বারা চালিত, এটি Z.ai-এর তৈরি একটি মডেল যা কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগযোগ্য হওয়ার জন্য তৈরি। GLM 5.3 আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave দ্বারা হোস্ট করা।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Claude Opus দ্বারা চালিত, একটি মডেল যা গতানুগতিক এবং টেক্সট প্রক্রিয়াকরণের কাজগুলি চালানোর জন্য Anthropic তৈরি করেছে। Claude Opus আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত।<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি GLM-4-7-Flash দ্বারা চালিত, একটি মডেল যা Zhipu AI তৈরি করেছে কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগযোগ্য হতে। GLM-4-7-Flash আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">হাই, আমি Leo। আমি সম্পূর্ণভাবে Brave এর পক্ষ থেকে উপস্থাপিত একটি AI সহায়ক। আমি Kimi K2.5 দ্বারা চালিত, একটি মডেল যা Moonshot AI তৈরি করেছে কর্মক্ষম এবং বিভিন্ন ব্যবহারিক ক্ষেত্রে প্রয়োগযোগ্য হতে। Kimi K2.5 আমাদের নিজস্ব নিরাপদ পরিকাঠামোর মাধ্যমে Brave এর দ্বারা উপস্থাপিত।<ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
@@ -2262,7 +2290,6 @@
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">সুপারিশকৃত মডেল</translation>
 <translation id="6568044140836233369">সব মডেল দেখান</translation>
-<translation id="6187065185557150870">চ্যাট</translation>
 <translation id="4685048769603134644">পুরো পেজ খুলুন</translation>
 <translation id="2961040541145689181">নতুন চ্যাট</translation>
 <translation id="7557539689487606886">প্রিমিয়াম-এ যান</translation>
@@ -2274,20 +2301,15 @@
 <translation id="5543505256451301851">7 দিন ফ্রি ব্যবহার করে দেখুন</translation>
 <translation id="849535826888024304">প্রতিক্রিয়া জানানোর হারের সীমায় পৌঁছেছেন</translation>
 <translation id="2252128900328632803">আপনি Leo-র রেট সীমাতে পৌঁছে গেছেন। প্রিমিয়াম সাবস্ক্রাইব করে একটি উচ্চ প্রতিক্রিয়ার রেট আনলক করুন অথবা শীঘ্রই আবার চেষ্টা করুন।</translation>
-<translation id="4173478269537830374">বিভিন্ন AI মডেল ঘুরে দেখুন</translation>
-<translation id="3245401959451976966">আপনার সৃজনশীলতা আনলক করুন</translation>
-<translation id="4165928407303989823">বিষয়ে নজর রাখুন</translation>
-<translation id="2389665228467129817">বেশি সময় ধরে চ্যাট করুন</translation>
+<translation id="8746303650199962589">Anthropic, OpenAI, DeepSeek, এবং আরও অনেকের থেকে সর্বাধুনিক LLM অ্যাক্সেস করুন</translation>
+<translation id="4366237751405135351">কোডিং, কনটেন্ট জেনারেশন এবং তার বাইরের জন্য কাজ-নির্দিষ্ট মডেল খুঁজুন</translation>
+<translation id="7494418589245805538">আপনার কথোপকথনের জন্য অপেক্ষাকৃত বেশি রেট সীমা পান</translation>
 <translation id="8556044455877152001">USD $ <ph name="PRICE_VALUE"/> /মাস</translation>
 <translation id="9031958221569934724">USD $ <ph name="PRICE_VALUE"/> /বছর</translation>
-<translation id="1028627582482425924">এক বছর</translation>
-<translation id="36366199652730057">খরচ, গুণমান এবং স্থায়িত্বের সবচেয়ে সুবিধাজনক সমন্বয়</translation>
+<translation id="4955814292505481804">বার্ষিক</translation>
+<translation id="7724435637185902140">~17% সাশ্রয় করুন</translation>
 <translation id="5151923271944811339">ফ্রি মডেলে সুইচ করুন</translation>
 <translation id="5474757891469990756">প্রিমিয়ামের সাহায্যে Leo-এর সম্পূর্ণ শক্তির ফায়দা নিন:</translation>
-<translation id="3453542753968940696">বিভিন্ন দক্ষতার শক্তিশালী মডেলগুলিতে সাধারণের তুলনায় আগে অ্যাক্সেস।</translation>
-<translation id="5031778211368112461">সৃজনশীল কাজ এবং কন্টেন্ট তৈরি করার অপেক্ষাকৃত বেশি উপযুক্ত মডেলগুলিকে অ্যাক্সেস করুন।</translation>
-<translation id="298783097210745222">আরও সূক্ষ্ম কথোপকথনের জন্য আরও নিখুঁত উত্তর পান।</translation>
-<translation id="4314705522985583059">আরও বেশি সময় ধরে কথোপকথনের জন্য অপেক্ষাকৃত বেশি রেট সীমা পান।</translation>
 <translation id="1068954060985569277">আপনার Brave অ্যাকাউন্ট সেশনের মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে রিফ্রেশ করতে আপনার অ্যাকাউন্ট পৃষ্ঠায় যান, তারপর প্রিমিয়াম বৈশিষ্ট্যগুলি ব্যবহার করতে আবার ফিরে আসুন।</translation>
 <translation id="94736968936709953">সফলভাবে মতামত পাঠানো হয়েছে</translation>
 <translation id="9109355817507033196">উত্তর অপছন্দ করা হয়েছে</translation>
@@ -2303,6 +2325,10 @@
 <translation id="3027575440738035995">Leo প্রিমিয়াম উত্তরে আরও বেশি সূক্ষ্ণতা আনতে ভাষা মডেলের একটি সম্প্রসারিত সেটে অ্যাক্সেস দেয়। <ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">মুছুন</translation>
 <translation id="6574153208133461043">আপনি কি সত্যি এই কথোপকথনটি মুছতে চান? এই ক্রিয়াটি পূর্বাবস্থায় ফেরানো যাবে না।</translation>
+<translation id="1020105790073039189">এমন একটি মডেলে স্যুইচ করবেন যা ছবি পড়তে পারে?</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> ছবি পড়তে পারে না, এবং আপনার সংযুক্তিগুলির ছবি প্রসেসিং প্রয়োজন। সেগুলি পাঠাতে, এই কথোপকথনটি <ph name="VISION_MODEL"/>-এ স্যুইচ করুন। এটি পূর্ববর্তী বার্তাসহ সম্পূর্ণ কথোপকথন পাবে। আপনি বাতিল করে এমন আরেকটি মডেলও বেছে নিতে পারেন যা ছবি পড়তে পারে। আপনি যদি ছবি ছাড়া পাঠান, Leo সংযুক্তিগুলি দেখতে পারবে না।</translation>
+<translation id="830353068401992697">স্যুইচ করুন এবং পাঠান</translation>
+<translation id="369110003363071587">ছবি ছাড়া পাঠান</translation>
 <translation id="7488762544858401571">এডিট করা হয়েছে</translation>
 <translation id="5604254791550001355">প্রম্পট সম্পাদনা করুন</translation>
 <translation id="8115786586976830777">প্রম্পট কপি করুন</translation>
@@ -2337,6 +2363,17 @@
 <translation id="8742658901413346500">এই কথোপকথন দীর্ঘ এবং Leo তাড়াতাড়ি কিছু বিষয় ভুলে যেতে পারে। আপনি একটি প্রিমিয়াম মডেলে সুইচ করে আরও লম্বা কথোপকথন পেতে পারেন বা আপনি এটি রিসেট করতে চ্যাটটি পরিষ্কার করতে পারেন।</translation>
 <translation id="6495402307502950726">কথোপকথন সাফ করুন</translation>
 <translation id="903201991022343217">একটি নতুন কথোপকথন শুরু করুন</translation>
+<translation id="8742207701089910775">এই কথোপকথন শেয়ার করুন</translation>
+<translation id="4014016095804982975">আপনার কথোপকথন এনক্রিপ্ট করে আপলোড করা হবে এবং শুধুমাত্র জেনারেট করা লিঙ্কের মাধ্যমে ডিক্রিপ্ট করা যেতে পারে। Brave আপনার কথোপকথন দেখতে সক্ষম হবে না। শুধুমাত্র আপনি এবং যাদের সাথে আপনি এই লিঙ্কটি শেয়ার করবেন তারা আপনার শেয়ার করা কথোপকথন ডিক্রিপ্ট করতে পারবেন। সমস্ত শেয়ার করা কথোপকথন 7 দিন পরে মেয়াদ শেষ হবে।</translation>
+<translation id="2796028253343262770">আপনি যেকোনো সময়ে সেগুলি খুঁজে পেতে বা মুছে ফেলতে <ph name="LINK_BEFORE"/>আপনার শেয়ার পরিচালনা করতে<ph name="LINK_AFTER"/> পারেন।</translation>
+<translation id="1390174375123434798">লিঙ্ক জেনারেট করুন</translation>
+<translation id="8904787158537906492">ক্লিপবোর্ডে লিঙ্ক কপি করা হয়েছে</translation>
+<translation id="8271640637943225289">শেয়ার করা কথোপকথন পরিচালনা করুন</translation>
+<translation id="8560840376878438871">লিঙ্কযুক্ত যে কেউ এই কথোপকথনগুলি মেয়াদ শেষ না হওয়া পর্যন্ত দেখতে পারবেন। একটি শেয়ার করা কথোপকথনের লিঙ্ক কাজ করা বন্ধ করতে সেটি মুছুন।</translation>
+<translation id="4502471087710059721">আপনি কোনো কথোপকথন শেয়ার করেননি।</translation>
+<translation id="6181755214951367004">শেয়ার করা কথোপকথন মুছুন</translation>
+<translation id="3987993985790029246">লিঙ্ক কপি করুন</translation>
+<translation id="5621789433179102273">শেয়ার করা কথোপকথন মুছে ফেলা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</translation>
 <translation id="8171760814579050200">কথোপকথনের পুনরায় নামকরণ করুন</translation>
 <translation id="402386227879573975">সম্পূর্ণ কথোপকথন অনুলিপি করুন</translation>
 <translation id="5397794290049113714">আপনি</translation>
@@ -2345,9 +2382,6 @@
 <translation id="4198859185714743678">কারণ নির্ণয় সম্পূর্ণ হয়েছে</translation>
 <translation id="6140948187512243695">বিস্তারিত দেখান</translation>
 <translation id="4881695831933465202">খুলুন</translation>
-<translation id="1625889395409731085">বাইরের লিংক খুলবেন?</translation>
-<translation id="4211063437291114749">Leo AI একটি নতুন ট্যাবে একটি ওয়েবসাইট খুলতে চায়। আপনি কি চালিয়ে যেতে চান?</translation>
-<translation id="5526001300821542157">আমার আবার জিজ্ঞাসা না করে লিংকগুলি খুলুন</translation>
 <translation id="1243966363662220847">প্রতিক্রিয়ার ফিডব্যাক</translation>
 <translation id="7417895556119762861">কোনও উত্তর পছন্দ বা অপছন্দ করলে Leo-কে উন্নত করার জন্য Brave এর কাছে রেটিং, কথোপকথন, মডেল, ভাষা, সংস্করণ এবং প্রিমিয়াম স্থিতি পাঠানো হবে। <ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">Leo-কে বার্তা পাঠান</translation>
@@ -2361,6 +2395,8 @@
 <translation id="4370698775470316661">এই কথোপকথনটি সুদীর্ঘ, তাই চালিয়ে যাওয়া যাবে না। এমন অন্যান্য মডেল থাকতে পারে যা দিয়ে Leo সুদীর্ঘ কথোপকথনগুলির জন্য সঠিকতা বজায় রাখতে সক্ষম।</translation>
 <translation id="4744144453035015075">ওয়েবে সার্চ করা হচ্ছে</translation>
 <translation id="8548351747582087191"><ph name="SEARCH_TERMS"/>-এর জন্য ওয়েবে সার্চ করা হচ্ছে।</translation>
+<translation id="4395536726196773278">"<ph name="QUERY"/>"-এর জন্য আপনার খোলা ট্যাবগুলি অনুসন্ধান করা হচ্ছে…</translation>
+<translation id="4724926708866789382">কোনো খোলা ট্যাব "<ph name="QUERY"/>"-এর সাথে মেলে না।</translation>
 <translation id="7307396647043599949">আরও <ph name="COUNT"/> টি…</translation>
 <translation id="8103700533980268469">এই নোটিসটি বন্ধ করুন</translation>
 <translation id="3417835166382867856">ট্যাবগুলি সন্ধান করুন</translation>
@@ -2380,13 +2416,13 @@
 <translation id="7821251979960635244">আপনি একটি কথোপকথন শুরু করলে আপনার কথোপকথনের ইতিহাস এখানে প্রদর্শিত হবে।</translation>
 <translation id="887511360213807449">ইতিহাস নিষ্ক্রিয় রয়েছে</translation>
 <translation id="5380979378058584412">Leo-র সাথে আপনার আগের কথোপকথনগুলি দেখতে, আপনাকে কথোপকথনের ইতিহাস সক্রিয় করতে হবে।</translation>
-<translation id="7348809809749151120">দ্রুত • অনুসন্ধান</translation>
 <translation id="3185367320601718531">কথোপকথন এবং টেক্সট জেনারেশন</translation>
-<translation id="2793458212460902934">দ্রুত • অনুসন্ধান • টুলস</translation>
 <translation id="8506027496671575183">অনুসন্ধান • ভিশন • টুলস</translation>
 <translation id="3184606955650139158">দ্রুত • অনুসন্ধান • ভিশন</translation>
 <translation id="7465032796278724624">NEAR AI TEE দ্বারা যাচাইকৃত গোপনীয়তা</translation>
 <translation id="8782867266498869301">মডেলটি কাজের জন্য সেরাটি ব্যবহার করতে গতিশীলভাবে পরিবর্তিত হয়</translation>
+<translation id="7348809809749151120">দ্রুত • অনুসন্ধান</translation>
+<translation id="7711013627639951065">দ্রুত • অনুসন্ধান • ভিশন • টুলস</translation>
 <translation id="3213834013136637671">অনুসন্ধান • ভিশন</translation>
 <translation id="5276681919620506371">অনুসন্ধান • টুলস</translation>
 <translation id="7434375176361995333">সংক্ষিপ্তকরণ • দ্রুত</translation>
@@ -2405,6 +2441,14 @@
 <translation id="9051226419897869406">Brave Leo-এর সাথে ব্যক্তিগতভাবে চ্যাট করুন</translation>
 <translation id="2414904697165579184">ট্যাবের (ট্যাবগুলির) বিষয়বস্তু অনুযায়ী উত্তরগুলি ঠিক করুন</translation>
 <translation id="8258324391302611485">এই পেজের বিষয়বস্তু আপনার বার্তাগুলির সাথে Leo-তে পাঠানো হবে।</translation>
+<translation id="443008484043213881">সরঞ্জাম</translation>
+<translation id="4343623396828510727">এই সাইটগুলি এমন সরঞ্জাম প্রকাশ করে যা Leo এই সাইটে এবং সাইট থেকে ডেটা পাঠাতে ব্যবহার করতে পারে। এই কথোপকথনে এমন ডেটা থাকলে যা আপনি এই সাইটকে দেখাতে চান না, তাহলে এই সরঞ্জামগুলি সংযুক্ত বা অনুমোদন করবেন না।</translation>
+<translation id="5021823940147712387">সরঞ্জাম অপসারণ করুন</translation>
+<translation id="8712279871321308580">উপলভ্য ওয়েবসাইট টুল</translation>
+<translation id="3690996226559605619">উপলভ্য টুল (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">এই সেশনের জন্য অনুমতি দিন</translation>
+<translation id="6240821072888636753">প্রতিবার জিজ্ঞাসা করুন</translation>
+<translation id="4290920330097335010">কখনও অনুমতি দেবেন না</translation>
 <translation id="318819763888864209">সকল সাবস্ক্রিপশন স্বতঃরিনিউ হয়ে যায় তবে রিনিউ হওয়ার আগে যখন খুশি বাতিল করা সম্ভব।</translation>
 <translation id="5091223967610958">Leo-কে আরও ভালো করে তুলতে আমাদের সাহায্য করার জন্য আপনি যে পৃষ্ঠায় (<ph name="HOST_NAME"/>) আছেন তার হোস্টনেম শেয়ার করুন।</translation>
 <translation id="8732450785281947197">Leo AI টুল</translation>
@@ -2436,10 +2480,16 @@
 <translation id="9088751620363630236">একটি ছবি তুলুন...</translation>
 <translation id="4250229828105606438">স্ক্রিনশট</translation>
 <translation id="7949596341600215809">পুরো পৃষ্ঠার স্ক্রিনশট</translation>
+<translation id="3024277805447899099">ছবি প্রিভিউ করুন</translation>
+<translation id="6671495933530132209">ছবি কপি করুন</translation>
+<translation id="6864459304226931083">ছবি ডাউনলোড করুন</translation>
+<translation id="6323406350879995440">ট্যাবে খুলুন</translation>
+<translation id="7937103756031239024">সব ফাইল ডাউনলোড করুন</translation>
 <translation id="6332876390231524389">বর্তমান ট্যাবের বিষয়বস্তু</translation>
 <translation id="6397861830483632092">ট্যাবগুলি খোলে…</translation>
 <translation id="802080272588201037">বুকমার্কগুলি…</translation>
 <translation id="2716127283451902393">ইতিহাস…</translation>
+<translation id="8888171900079152025">ওয়ার্কস্পেস ফোল্ডার</translation>
 <translation id="49269513399674318">মাইক্রোফোন ব্যবহার করুন</translation>
 <translation id="3895031624234442305">কাস্টম মডেলগুলি</translation>
 <translation id="4572010449071015143">নতুন কথোপকথন শুরু করুন</translation>
@@ -2447,6 +2497,13 @@
 <translation id="6287023598025162715">নতুন কথোপকথন</translation>
 <translation id="7230502562132448519">কথোপকথন ফিল্টার করুন</translation>
 <translation id="821070843380699990">অনুগ্রহ করে অন্যটি চেষ্টা করুন</translation>
+<translation id="241415280196701326">সাম্প্রতিক ওয়ার্কস্পেস</translation>
+<translation id="5388053981690151266">এই ওয়ার্কস্পেসে নতুন কথোপকথন</translation>
+<translation id="8859000010726406494">তৈরি হচ্ছে</translation>
+<translation id="9092594036947304891">উত্তর প্রস্তুত</translation>
+<translation id="6099995078885859116">আপনার অনুমোদনের অপেক্ষায়</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">আপনার উত্তর প্রস্তুত</translation>
 <translation id="7097822247923237815">ক্ষণস্থায়ী চ্যাট</translation>
 <translation id="7481750859362986254">এই চ্যাটটি আপনার ইতিহাসে সংরক্ষণ করা হবে না বা Leo-র কোনো কাস্টোমাইজেশন বা মেমরি ব্যবহার করবে না।</translation>
 <translation id="4238305333951712482">মেমরি আপডেট করা হয়েছে: <ph name="MEMORY_CONTENT"/></translation>
@@ -2471,10 +2528,16 @@
 <translation id="8266605059880650542">পৃষ্ঠাটি সম্পর্কে পরবর্তীতে ব্যবহারের জন্য কিছু তথ্য সংরক্ষণ করা হচ্ছে</translation>
 <translation id="5103625298494362646">এজেন্ট মোড শুধুমাত্র টুল-সমর্থিত মডেলের সঙ্গে কাজ করে। অসামঞ্জস্যপূর্ণ মডেলগুলো এই তালিকা থেকে লুকানো থাকে।</translation>
 <translation id="3397808797783614750">আপনার জন্য স্বয়ংক্রিয়ভাবে ব্রাউজ করার জন্য AI সক্রিয় করা আপনার গোপনীয়তা, আর্থিক অবস্থা এবং অনলাইন যোগাযোগে ক্ষতিকর ও অনাকাঙ্ক্ষিত পরিণতি ঘটাতে পারে। <ph name="LINK_BEFORE"/>আরও জানুন<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI ব্রাউজিং</translation>
 <translation id="4522025297473237294">নিরাপত্তা সতর্কতা</translation>
+<translation id="717245811623757038">টুলের অনুমতির অনুরোধ</translation>
 <translation id="6077070599873946984">Brave AI এর প্রয়োজন আপনার অনুমতির:<ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI **<ph name="SITE_ORIGIN"/>**-এ **<ph name="TOOL_NAME"/>** এক্সিকিউট করতে চায়</translation>
 <translation id="4163837693685963037">এই অপারেশনটি সম্ভবত আপনার অনুরোধের সাথে অসামঞ্জস্যপূর্ণ হিসেবে সনাক্ত হয়েছে:</translation>
+<translation id="5137568953923142260">একবার অনুমতি দিন</translation>
 <translation id="3927932062596804919">প্রত্যাখ্যান</translation>
+<translation id="4191349941249805855">টুল আর্গুমেন্টগুলি দেখান</translation>
+<translation id="7237059533128264835">টুল আর্গুমেন্টগুলি লুকান</translation>
 <translation id="4569155249847375786">যাচাইকৃত</translation>
 <translation id="8200772114523450471">পুনরায় শুরু করুন</translation>
 <translation id="7607002721634913082">বিরত রাখা হয়েছে</translation>
@@ -2483,10 +2546,16 @@
 <translation id="7918928051723770926">কাজ সম্পূর্ণ</translation>
 <translation id="2113810663179257944">কোড কার্যকর</translation>
 <translation id="4838375634693651776">আপনার অনুসন্ধান সহায়তা করতে স্যান্ডবক্সে কোড সম্পাদন করা হচ্ছে</translation>
+<translation id="6990975553143971265">"<ph name="QUERY"/>"-এর জন্য আপনার ব্রাউজার ইতিহাস অনুসন্ধান করা হচ্ছে</translation>
+<translation id="8302511726757276645">আপনার ব্রাউজার ইতিহাস অনুসন্ধান করা হচ্ছে</translation>
+<translation id="6727762439034900202">একটি ওয়ার্কস্পেস তৈরি করা হচ্ছে</translation>
+<translation id="261799307673205052">ওয়ার্কস্পেস</translation>
+<translation id="8410699755320690690">Brave AI আপনার ব্রাউজিং ইতিহাস অনুসন্ধান করতে চায়। অনুসন্ধানটি আপনার ডিভাইসে স্থানীয়ভাবে চলে, তাই আপনার সম্পূর্ণ ইতিহাস কোথাও পাঠানো হয় না। শুধুমাত্র মিলে যাওয়া পৃষ্ঠাগুলির শিরোনাম, URL, এবং ইনডেক্স করা টেক্সট অংশগুলি এই কথোপকথনের অংশ হিসেবে Brave AI-এর কাছে পাঠানো হবে।</translation>
 <translation id="4379566111233326721">কোড:</translation>
 <translation id="3542130965673205258">আউটপুট:</translation>
 <translation id="6911817209337314910">আপনার বেছে নেওয়ার জন্য কিছু অপশন তৈরি করা হচ্ছে</translation>
 <translation id="5382076391290708074">আপনার ট্যাবগুলি চারপাশে সরানো</translation>
+<translation id="8717463977094156527">এটি অনুমতি দিলে আপনার সমস্ত ট্যাব এবং ট্যাব গ্রুপের **URL** এবং **শিরোনাম** Brave AI-তে পাঠানো হবে, সেইসাথে আপনার সিম্যান্টিক হিস্টরি সার্চ ইনডেক্স থেকে উপলব্ধ হলে আপনার ট্যাবে থাকা **পৃষ্ঠার লেখার সংক্ষিপ্ত অংশ**, এবং Brave AI-কে আপনার ট্যাবগুলি সরানোর অনুমতি দেবে। এই অনুমতি শুধুমাত্র এই কথোপকথনের ক্ষেত্রে প্রযোজ্য।</translation>
 <translation id="3862123464576147769">এটি অনুমতি দেওয়া আপনার সমস্ত ট্যাব এবং ট্যাব গ্রুপগুলির <ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/> এবং <ph name="TITLE_FORMAT_START"/>শিরোনাম<ph name="TITLE_FORMAT_END"/> Brave AI এ পাঠাবে, এবং Brave AI কে সেগুলি চারপাশে সরাতে অনুমতি দেবে। এই অনুমতি শুধুমাত্র এই কথোপকথনে প্রযোজ্য।</translation>
 <translation id="396165714586708444">গভীর গবেষণা</translation>
 <translation id="577747221882855891">অনুসন্ধান করছি: "<ph name="QUERY"/>"</translation>
@@ -2511,10 +2580,10 @@
 <translation id="3486480638399578250">আপনার ব্যক্তিগত ইমেল ঠিকানা গোপনীয় রাখুন</translation>
 <translation id="7765422154906712751">অনন্য, এলোমেলো ঠিকানাগুলি তৈরি করুন যা আপনার Brave অ্যাকাউন্ট ইমেলে ফরোয়ার্ড করা হয় এবং যেকোন সময় মুছে ফেলা যেতে পারে। আপনার আসল ইমেল ঠিকানা বিজ্ঞাপনদাতাদের কাছে প্রকাশ বা তাদের দ্বারা ব্যবহৃত হওয়া এড়ান।</translation>
 <translation id="71316462802471551">ইমেল উপনামগুলি</translation>
+<translation id="7901376755618482277">ইমেল ফিল্ডে "নতুন এলিয়াস" হিন্ট দেখান</translation>
 <translation id="6002159997868894136">উপনাম কপি করতে ক্লিক করুন</translation>
 <translation id="8105770564756958406"><ph name="DOMAINS"/> দ্বারা ব্যবহৃত</translation>
-<translation id="5006956315579221642">আপনার সত্যিকারের ইমেল ঠিকানা সুরক্ষিত রাখার জন্য বিনামূল্যে 5টি পর্যন্ত ইমেল উপনাম তৈরি করুন।</translation>
-<translation id="5663901348199429994">আপনার ইমেল উপনামগুলি</translation>
+<translation id="6776324888261353420">আপনার সত্যিকারের ইমেল ঠিকানা সুরক্ষিত রাখার জন্য বিনামূল্যে <ph name="MAX_ALIASES"/>টি পর্যন্ত ইমেল উপনাম তৈরি করুন।</translation>
 <translation id="9046133327037621173">নতুন ইমেল উপনাম</translation>
 <translation id="3768606658230902536">আপনার ব্যক্তিগত ইমেল গোপন রেখে আপনার ইনবক্সে ফরওয়ার্ড করার জন্য একটি এলোমেলো ইমেল ঠিকানা তৈরি করুন।</translation>
 <translation id="4452721050684632493">অ্যালিয়াসের সীমায় পৌঁছেছে</translation>
@@ -2556,6 +2625,10 @@
 <translation id="367191282389216837">Email Aliases পরিষেবা থেকে অবৈধ প্রতিক্রিয়া</translation>
 <translation id="7203490731644771170">Email Aliases পরিষেবা ত্রুটি: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">ত্রুটি: ছদ্মনাম উপলভ্য নয়</translation>
+<translation id="1706715315466634757">ইমেল উপনামগুলি</translation>
+<translation id="7087933122203937032">অনন্য, এলোমেলো ঠিকানাগুলি তৈরি করুন যা আপনার Brave অ্যাকাউন্ট ইমেলে ফরোয়ার্ড করা হয় এবং যেকোন সময় মুছে ফেলা যেতে পারে। আপনার আসল ইমেল ঠিকানা বিজ্ঞাপনদাতাদের কাছে প্রকাশ বা তাদের দ্বারা ব্যবহৃত হওয়া এড়ান।</translation>
+<translation id="8057865981284642090">ইমেল এলিয়াস ব্যবহার করতে, আপনাকে আপনার Brave অ্যাকাউন্টে লগ ইন করতে হবে। নীচের বোতামে ক্লিক করে শুরু করুন।</translation>
+<translation id="3000160751117721864">স্পনসর করা সাইট কী?</translation>
 <translation id="8370801182970639038">স্বয়ংক্রিয় (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">সার্চ ইঞ্জিনগুলি সক্রিয় রয়েছে</translation>
 <translation id="8285901519864208412">পুরস্কারের কার্ড লুকান</translation>
@@ -2571,20 +2644,26 @@
 <translation id="9173319813356700250">নিউজ</translation>
 <translation id="6543799171249004861"><ph name="AUTHOR"/> এর দ্বারা ফটো</translation>
 <translation id="2361906291514218784">Leo AI</translation>
+<translation id="7978582287767542276">নতুন ট্যাব পৃষ্ঠার বিজ্ঞাপনগুলি সরান</translation>
 <translation id="466214682712474574">আপনার ব্যালেন্স দেখতে <ph name="PROVIDER"/>-এ লগ ইন করুন</translation>
 <translation id="8332875111286275890">আপনার ব্যালেন্স দেখতে লগ ইন করুন</translation>
 <translation id="5430001801813715388">পুরস্কার</translation>
 <translation id="988042349921505128">অনুসন্ধান এবং AI</translation>
 <translation id="2430295257226173518">যে কোনো কিছু জিজ্ঞাসা করুন, যে কোনো কিছু খুঁজুন...</translation>
-<translation id="167018310108390163">নতুন ট্যাব পৃষ্ঠা কাস্টমাইজ করুন</translation>
+<translation id="4391352555758073798">পটভূমির চিত্রগুলি দেখান</translation>
 <translation id="3500134717967948757">নতুন ট্যাবে Leo AI উইজেট দেখান</translation>
 <translation id="6851426306697017546">ঘড়ি দেখান</translation>
 <translation id="4844370919312937270">নতুন ট্যাব পেজে সার্চ উইজেট দেখান</translation>
-<translation id="7328310113820087094"><ph name="LINK_BEGIN"/>Brave Rewards<ph name="LINK_END"/> দিয়ে, আপনি নতুন ট্যাব পৃষ্ঠার বিজ্ঞাপনগুলি দেখার জন্য উপার্জন করতে পারেন।</translation>
-<translation id="4100520468072294616">নতুন ট্যাব পৃষ্ঠার বিজ্ঞাপনগুলি দেখান</translation>
+<translation id="5088374130885640159"><ph name="REWARDS_LINK_BEGIN"/>Brave পুরস্কার<ph name="REWARDS_LINK_END"/> দিয়ে, আপনি নতুন ট্যাব পৃষ্ঠার বিজ্ঞাপনগুলি দেখার জন্য উপার্জন করতে পারেন। <ph name="LEARN_MORE_LINK_BEGIN"/>আরও জানুন<ph name="LEARN_MORE_LINK_END"/>।</translation>
+<translation id="7020410251711260841">স্পনসর করা বিজ্ঞাপন দেখান</translation>
+<translation id="4983925687993168579">পরিসংখ্যান</translation>
 <translation id="5009354496127441090">সেরা সাইটগুলি দেখান</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">নতুন ট্যাব পৃষ্ঠার বিজ্ঞাপনগুলি Brave-কে বিনামূল্যে রাখতে সাহায্য করে। আপনি যদি <ph name="SITE_NAME"/> ব্যবহার করেন, আপনি Brave-এর মিশনকে সমর্থন করছেন। যেকোনো সময়ে সেগুলি নিষ্ক্রিয় করুন। <ph name="LINK_BEGIN"/>আরও জানুন<ph name="LINK_END"/>।</translation>
+<translation id="5810241219736298115">নতুন ট্যাব পৃষ্ঠার বিজ্ঞাপনগুলি Brave-কে বিনামূল্যে রাখতে সাহায্য করে। আপনি যদি সেগুলি ব্যবহার করেন, আপনি Brave-এর মিশনকে সমর্থন করছেন। <ph name="LINK_BEGIN"/>আরও জানুন<ph name="LINK_END"/>।</translation>
 <translation id="4784802981241664605">পরিসংখ্যানগুলি</translation>
+<translation id="1368293912421988271">স্পনসর করা</translation>
+<translation id="149263073689134304">স্পনসর করা বিজ্ঞাপনের মাধ্যমে একটি স্বাধীন, ব্যবহারকারী-প্রথম ওয়েব তৈরি করার Brave-এর লক্ষ্যকে সমর্থন করতে সাহায্য করুন। আমরা আপনাকে সনাক্ত না করে, ব্যক্তিগতভাবে বিজ্ঞাপনের কর্মক্ষমতা পরিমাপ করি। <ph name="LINK_BEGIN"/>আরও জানুন/অপ্ট-আউট বিকল্পসমূহ<ph name="LINK_END"/>।</translation>
 <translation id="5236080651083907980">Brave টক দিয়ে এনক্রিপ্ট করা ভিডিও কলগুলি</translation>
 <translation id="2671474274417808910">গোপনীয়তাকে অগ্রাধিকার দেওয়া কলগুলি</translation>
 <translation id="2100665198270190500">টক</translation>
@@ -2601,6 +2680,7 @@
 <translation id="8814357473522731680">দ্বারা চালিত</translation>
 <translation id="7143207342074048698">সংযুক্ত হচ্ছে</translation>
 <translation id="1202549130170287307">সংযোগ বিচ্ছিন্ন হচ্ছে</translation>
+<translation id="4989542687859782284">অনুপলব্ধ</translation>
 <translation id="8941703009412168350">Brave VPN</translation>
 <translation id="6303294677342628402">শিল্ড</translation>
 <translation id="8458987127502506209">Brave শিল্ড চালু করুন</translation>
@@ -2634,9 +2714,9 @@
 <translation id="9204041448536398473">গ্লোবাল শিল্ড সেটিংস</translation>
 <translation id="2108334320919763866">গ্লোবাল ডিফল্টগুলি</translation>
 <translation id="1896472873031845605">গ্লোবাল সেটিংস</translation>
-<translation id="8324318899000695659">উপাদানগুলি ব্লক করুন</translation>
 <translation id="7205939464631857223">ব্লক করা সমস্ত উপাদান সাফ করুন</translation>
 <translation id="3440043456924990296">সংগঠনের পরিচালিত সেটিংস</translation>
+<translation id="5039804452771397117">অনুমতি দিন</translation>
 <translation id="7053983685419859001">ব্লক করুন</translation>
 <translation id="5716230673298034837">সমস্ত অনুমোদন করুন</translation>
 <translation id="5279600392753459966">সমস্ত ব্লক করুন</translation>
@@ -2692,6 +2772,21 @@
 <translation id="7586067492365979844">Brave রক্ষাকবচের একটি নতুন ঘর এবং ডিজাইন রয়েছে। এটি এখন সাইট তথ্যের সাথে একীভূত হয় একটি এক-স্টপ অভিজ্ঞতার জন্য।</translation>
 <translation id="9114542678887529043">Brave রক্ষাকবচের একটি নতুন ঘর এবং ডিজাইন রয়েছে। ঠিকানা বারে সাইট আইকনটি ক্লিক করে এটি অ্যাক্সেস করুন।</translation>
 <translation id="4242533952199664413">সেটিংস খুলুন</translation>
+<translation id="3616113530831147358">অডিও</translation>
+<translation id="7972837668077967426">ক্যানভাস</translation>
+<translation id="2182250753201267390">ডিভাইস মেমরি</translation>
+<translation id="1217374757325197995">ইভেন্ট সোর্স পুল</translation>
+<translation id="1823768272150895732">ফন্ট</translation>
+<translation id="436315497893815819">হার্ডওয়্যার কনকারেন্সি</translation>
+<translation id="7846634333498149051">কীবোর্ড</translation>
+<translation id="5302048478445481009">ভাষা</translation>
+<translation id="7986250835989845763">মিডিয়া ডিভাইস</translation>
+<translation id="4267171000817377500">প্লাগইন</translation>
+<translation id="3441653493275994384">স্ক্রিন</translation>
+<translation id="1772612984983840854">স্পিচ সিন্থেসিস</translation>
+<translation id="1167475333911019229">USB ডিভাইস সিরিয়াল নম্বর</translation>
+<translation id="6897140037006041989">ইউজার এজেন্ট</translation>
+<translation id="6433005682384591812">ওয়েব সকেট পুল</translation>
 <translation id="6294662480095808915">গোপনীয়তা। ডিফল্টভাবে।</translation>
 <translation id="4366423156486478559">আপনার ক্লিক করা প্রতিটি লিঙ্কে Brave সুরক্ষা পান। Brave-কে শুধুমাত্র ডিফল্ট ব্রাউজার হিসেবে সেট করুন। গোপনভাবে।</translation>
 <translation id="3830912418080848377">সেটিংস ইম্পোর্ট করুন</translation>
@@ -2720,38 +2815,87 @@
 <translation id="6764845498618413165">আরও জানুন।</translation>
 <translation id="7818938154803162778">অবশ্যই আমি সাহায্য করব</translation>
 <translation id="7207456302801184289">Brave-এ আপনাকে স্বাগত</translation>
+<translation id="5341040774109629148">সেরা ব্রাউজিং অভিজ্ঞতার জন্য প্রস্তুত হন</translation>
+<translation id="6124979241984215095">নজরদারি ছাড়াই ওয়েব অভিজ্ঞতা নিন। Brave আপনাকে ট্র্যাকার, বিজ্ঞাপন এবং fingerprinting থেকে সম্পূর্ণ স্বয়ংক্রিয়ভাবে রক্ষা করে।</translation>
+<translation id="8722651357687610395">Brave কে ডিফল্ট হিসাবে সেট করুন</translation>
+<translation id="6385063238068436833">শুরু থেকে শুরু করুন</translation>
+<translation id="2601678491007820794">আপনার পুরনো browser থেকে সবকিছু আমদানি করুন এবং রূপান্তরটিকে নিরবচ্ছিন্ন করুন।</translation>
+<translation id="5291297136536006359">আপনি পরে Brave-এর সেটিংসেও এটি করতে পারেন।</translation>
+<translation id="701087249209337256">আপনার পুরনো browser কনটেন্ট সাথে নিয়ে আসুন</translation>
+<translation id="142389341645668510">Brave কাস্টমাইজ করুন</translation>
+<translation id="112005628409144325">আপনার পছন্দের ট্যাব লেআউট এবং কালার মোড দিয়ে আপনার ব্রাউজিং অভিজ্ঞতা ব্যক্তিগতকৃত করুন।</translation>
+<translation id="4428982101636000516">Brave দিয়ে সার্চ করুন বা একটি URL টাইপ করুন</translation>
+<translation id="7376367936988732808">ট্যাব লেআউট</translation>
+<translation id="4734965478015604180">অনুভূমিক</translation>
+<translation id="490375751687810070">উল্লম্ব</translation>
+<translation id="6278428485366576908">থিম</translation>
+<translation id="6965978654500191972">ডিভাইস</translation>
+<translation id="1807246157184219062">আলো</translation>
+<translation id="2414886740292270097">অন্ধকার</translation>
+<translation id="1297301331745007533">ধূসর (ডিফল্ট)</translation>
+<translation id="7463724872882590240">আপনার আগের browser নির্বাচন করুন</translation>
+<translation id="6091623542030502746">আপনি কী আমদানি করতে চান?</translation>
+<translation id="4740018245743691625">আমদানির ফলাফল</translation>
+<translation id="5418312173593538711">আপনার কনটেন্ট আমদানি করা হচ্ছে</translation>
+<translation id="6865313869410766144">স্বয়ংক্রিয় ফর্ম ডেটা</translation>
+<translation id="6786747875388722282">এক্সটেনশনগুলি</translation>
+<translation id="5869522115854928033">সংরক্ষিত পাসওয়ার্ড</translation>
+<translation id="4692623383562244444">সার্চ ইঞ্জিনগুলি</translation>
+<translation id="4820229477869533192">আপনি যে বৈশিষ্ট্যগুলি মূল টুলবারে ডিফল্টভাবে প্রদর্শিত হতে চান তা নির্বাচন করুন। আপনি সর্বদা পরে সেটিংসে এগুলি দেখাতে বা লুকাতে পারেন।</translation>
+<translation id="3723975047960999626">আপনার ব্রাউজারে নির্মিত স্মার্ট AI সহায়ক। প্রশ্ন জিজ্ঞাসা করুন, পৃষ্ঠাগুলি সংক্ষিপ্ত করুন, নতুন কন্টেন্ট তৈরি করুন এবং আরও অনেক কিছু।</translation>
+<translation id="108658397513441308">Web3 ওয়ালেট</translation>
+<translation id="277626258870089521">নিরাপদ, বিল্ট-ইন ক্রিপ্টো ওয়ালেট যা Web3-এর জন্য আপনার ব্রাউজারকে শক্তিশালী করে।</translation>
+<translation id="9019025288391074918">কন্টেন্ট নির্মাতাদের সমর্থন করুন এবং Brave-এ আপনার দেখা বিজ্ঞাপনগুলির জন্য টোকেন উপার্জন করুন।</translation>
+<translation id="3163354572023395604">আপনার IP ঠিকানা লুকান, আপনার অবস্থান মাস্ক করুন এবং চলার পথে আপনার পছন্দের কন্টেন্ট অ্যাক্সেস করুন।</translation>
+<translation id="5561552922279152819">আমাদের সাথে একটি ভালো ওয়েব তৈরি করুন</translation>
+<translation id="2888496576732880897">Brave অনুসন্ধান-কে উন্নত হতে সহায়তা করুন</translation>
+<translation id="3929158593488526786">ইনডেক্স বাড়াতে এবং অনুসন্ধান ফলাফল উন্নত করতে সাহায্য করতে Web Discovery Project-এ অপ্ট ইন করুন।</translation>
+<translation id="3772776117136934611">ব্রাউজারকে আরও ভালো করে তুলতে আমাদের সাহায্য করুন</translation>
+<translation id="9171227192121024771">Brave-এর ইউজাররা কী ধরনের ফিচার ব্যবহার করে, সেই সম্পর্কে সম্পূর্ণ ব্যক্তিগত ও বেনামী প্রোডাক্টের তথ্য শেয়ার করুন</translation>
+<translation id="5298784657468199167">ক্র্যাশ রিপোর্ট পাঠান</translation>
+<translation id="6718362830686703942">আপনি ক্র্যাশ বা ফ্রিজের অভিজ্ঞতা লাভ করে থাকলে ডায়াগোনস্টিক রিপোর্ট পাঠান।</translation>
+<translation id="8012286900922253352">এই ব্যক্তিগত মেট্রিকগুলি সক্ষম করে Brave-কে আরও ভালো করতে এবং আরও ভালো পণ্য তৈরি করতে সাহায্য করুন।</translation>
+<translation id="6058364846991826201">আপনি <ph name="SETTINGS_LINK"/>-এ Brave-এ যেকোনো সময়ে এই পছন্দগুলি পরিবর্তন করতে পারেন। আমাদের সম্পূর্ণ <ph name="PRIVACY_POLICY_LINK_BEGIN"/>গোপনীয়তা নীতি<ph name="PRIVACY_POLICY_LINK_END"/> পড়ুন।</translation>
+<translation id="6871397658902960384">ব্রাউজিং শুরু করুন</translation>
 <translation id="4988030440045495002">অতি অন্ধকার থিম</translation>
 <translation id="2422927186524098759">সাইডবার</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">টুলবার</translation>
 <translation id="6225572914528673855">অ্যাড্রেস বার</translation>
 <translation id="6821966107067356137">RSS ফিড যোগ করুন</translation>
 <translation id="2478076885740497414">অ্যাপ ইনস্টল করুন</translation>
 <translation id="8293206222192510085">বুকমার্ক যোগ করুন</translation>
-<translation id="1010029336854254368">মেনু শেয়ার করুন</translation>
 <translation id="7758460733045216901">বুকমার্ক প্যানেল</translation>
+<translation id="9124418807119853058">উল্লম্ব ট্যাব টগল বোতাম</translation>
 <translation id="958268166261124668">Brave VPN: সংযুক্ত</translation>
 <translation id="6021669293402055982">Brave VPN: বিছিন্ন করা হয়েছে</translation>
 <translation id="3541307549916475335">Brave VPN প্যানেল UI</translation>
 <translation id="2325196879156848326">সংযোগ ব্যর্থ হয়েছে</translation>
+<translation id="6246488334766115273">সংযোগ অনুপলব্ধ</translation>
 <translation id="745054660363064771">সার্ভারের সাথে সংযোগ করা যাচ্ছে না</translation>
 <translation id="3936826714240735937">অন্য একটি সার্ভার বেছে নিন</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> <ph name="REGION_NAME"/> সার্ভারের সাথে সংযোগ করতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন বা অন্য একটি দেশ বেছে নিন।</translation>
-<translation id="5753795690521538679">7 দিনের বিনামূল্যে ট্রায়াল শুরু করুন</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> উপলব্ধ নয়। সমস্যাটি অব্যাহত থাকলে, অনুগ্রহ করে Brave পুনরায় ইনস্টল করুন অথবা আমাদের প্রযুক্তিগত সহায়তা দলের সাথে যোগাযোগ করুন।</translation>
+<translation id="1776533911621317363">আপনার 7 দিনের বিনামূল্যে ট্রায়াল শুরু করুন</translation>
 <translation id="3357036723290257445">Brave VPN ইতিমধ্যে কিনেছেন?</translation>
 <translation id="8652175077544655965">সেটিংস বন্ধ করুন</translation>
 <translation id="5908163815855240493">হোম পেজে যান</translation>
 <translation id="7805768142964895445">স্থিতি</translation>
 <translation id="5747552184818312860">মেয়াদ শেষ হবে</translation>
 <translation id="8421945428836418371">অটোমেটিকভাবে আবার সংযোগ করুন</translation>
+<translation id="803155888130637182">LAN ট্রাফিক অনুমোদন করুন</translation>
+<translation id="312469806219696524">আপনার বাড়ি বা অফিসের নেটওয়ার্কের ডিভাইস, যেমন প্রিন্টার বা শেয়ার করা ফোল্ডার, ব্যবহারের সুযোগ দেয়।</translation>
 <translation id="1775187768313123375">স্মার্ট প্রক্সি রাউটিং</translation>
 <translation id="1729266073247927443">স্মার্ট প্রক্সি রাউটিং উপলভ্য</translation>
 <translation id="8416695199565594645">নিশ্চিত করে যে ট্র্যাফিক নিবেদিত প্রক্সি সার্ভারের মাধ্যমে রাউট করা হচ্ছে যাতে সাধারণভাবে সীমাবদ্ধ কন্টেন্ট/সাইট বা তৃতীয় পক্ষের পরিষেবাগুলিতে অ্যাক্সেস দেওয়া যায়।</translation>
 <translation id="434523916398030617">প্রযুক্তিগত সহায়তা দলের সাথে যোগাযোগ করুন</translation>
 <translation id="1116694919640316211">সম্পর্কিত</translation>
-<translation id="2044418816479192294">বিশ্বজুড়ে শত শত সার্ভার রয়েছে</translation>
-<translation id="7410504850864021600">লাইটিং-ফাস্ট সংযোগের গতি</translation>
-<translation id="2422309687188612485">একটি প্ল্যান ব্যবহার করে সর্বাধিক 10টি ডিভাইস সুরক্ষিত রাখুন</translation>
+<translation id="8998067240267949220">সীমা ছাড়াই আপনার প্রিয় কন্টেন্ট অ্যাক্সেস করুন</translation>
+<translation id="8666111144393179185">বিশ্বজুড়ে শত শত সার্ভার রয়েছে</translation>
+<translation id="8881997962573369342">সহজেই আপনার IP লুকান ও আপনার লোকেশন পরিবর্তন করুন</translation>
+<translation id="1513801084412881009">লাইটিং-ফাস্ট সংযোগের গতি</translation>
+<translation id="6434859410115379558">কোনো লগিং নেই, স্বাধীনভাবে অডিট করা</translation>
+<translation id="4886431881864826294">একটি সাবস্ক্রিপশন ডেস্কটপ, Android, ও iOS জুড়ে 10টি ডিভাইস কভার করে</translation>
+<translation id="3649011006120934011">কোনো প্রতিশ্রুতি নেই, যেকোনো সময়ে বাতিল করুন</translation>
 <translation id="1693568075761612600">সহায়তা টিকিট তৈরি করতে পারেনি, আপনার কানেকশন চেক করুন।</translation>
 <translation id="1407707415819020643">আপনার সার্ভার নির্বাচন করুন</translation>
 <translation id="7406947191797765434"><ph name="CITY_COUNT"/>টি শহর - <ph name="SERVER_COUNT"/>টি সার্ভার</translation>
@@ -2822,6 +2966,7 @@ Brave এর একটি সহায়ক পরিষেবা রয়েছে 
 <translation id="8048263175525832621">Brave VPN - বিছিন্ন করা হয়েছে</translation>
 <translation id="1498770726476841108">অ্যাকাউন্ট নিয়ন্ত্রন করুন</translation>
 <translation id="6825718953004242472">আইকন অপসারণ করুন</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">অনলাইনে অতিরিক্ত গোপনীয়তা ও নিরাপত্তা।</translation>
 <translation id="3287942014983548982">এখানে খুলুন</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/> বুকমার্ক,
@@ -2831,6 +2976,7 @@ Brave এর একটি সহায়ক পরিষেবা রয়েছে 
 <translation id="451189393813405346">Leo-কে জিজ্ঞাসা করুন</translation>
 <translation id="1602850501393095406">হাইলাইট করতে ↑ টিপুন</translation>
 <translation id="8367705492654390392">যেকোনো কিছু জিজ্ঞাসা করুন</translation>
+<translation id="7244061187185055290">কয়েকটি শব্দে বর্ণনা করুন আপনি কী খুঁজছেন</translation>
 <translation id="8525248723479742219">পরে প্লে করুন</translation>
 <translation id="1751249301761991853">ব্যক্তিগত</translation>
 <translation id="1122068467107743258">কাজ</translation>
@@ -2851,18 +2997,149 @@ Brave এর একটি সহায়ক পরিষেবা রয়েছে 
 <translation id="5816720995022674532">Origin Linux ডিভাইসে বিনামূল্যে ব্যবহার করা যায়, কিন্তু এখনও <ph name="BEGIN_LINK"/>ক্রয়ের জন্য উপলব্ধ<ph name="END_LINK"/> যদি আপনি Brave কে একটি ব্যবসা হিসাবে সমর্থন করতে চান। ক্রয় করলে Android, iOS, macOS এবং Windows ডিভাইসে Origin ব্যবহার করার ক্ষমতাও আনলক করবে।</translation>
 <translation id="3065220545261045367">Origin ক্রয় করে Brave সমর্থন করুন</translation>
 <translation id="2069499076031488636">Linux এ বিনামূল্যে Origin এর সাথে এগিয়ে যান</translation>
+<translation id="6820590295368504396">SKU সেবার সাথে সংযোগ করা যায়নি</translation>
+<translation id="2525146368601152300">ক্রয় আইডি খালি</translation>
+<translation id="7858444547014304753">অবৈধ ক্রয় আইডি</translation>
+<translation id="2016076837307423164">ক্রেডেনশিয়াল আনতে ব্যর্থ হয়েছে</translation>
+<translation id="3890481923176188801">ক্রয় পাওয়া যায়নি</translation>
+<translation id="1597517810257794849">Brave রক্ষাকবচের রিক্যাপ</translation>
+<translation id="6527203443168158308">আপনার Brave রক্ষাকবচের রিক্যাপ এসে গেছে!</translation>
+<translation id="7740269428140034641"><ph name="MONTH_YEAR"/> থেকে, Brave রক্ষাকবচ তৃতীয় পক্ষের বিজ্ঞাপন ও ট্র্যাকার ব্লক করে আপনাকে নিরাপদ রাখছে</translation>
+<translation id="4435992432129519269">অর্থাৎ <ph name="DAYS"/> ধরে নিশ্চিন্তে ব্রাউজিং!</translation>
+<translation id="2690057392846590355">Brave রক্ষাকবচ তৃতীয় পক্ষের বিজ্ঞাপন ও ট্র্যাকার ব্লক করে আপনাকে নিরাপদ রাখে</translation>
+<translation id="4884981877882378842">আপনার রিক্যাপ ডেটা সম্পর্কে</translation>
+<translation id="5115525904151228340">বিজ্ঞাপন ও ট্র্যাকার ব্লক করা হয়েছে</translation>
+<translation id="6324794422329272807">প্রত্যেকটি আপনাকে নজরে রাখতে, প্রোফাইল করতে বা বিরক্ত করতে চেয়েছিল, কিন্তু কেউই সফল হয়নি</translation>
+<translation id="8907201353862732694">অপেক্ষার সময় বাঁচানো হয়েছে</translation>
+<translation id="7185713382620185902">সময় কাটুক আপনার প্রয়োজনীয় কাজে, যা আপনার পিছু নেয় তাতে নয়</translation>
+<translation id="1751346303675532075">ডেটা সাশ্রয় হয়েছে</translation>
+<translation id="2969277568375686523">প্রতিটি বিজ্ঞাপনে ডেটা খরচ হয়, আর আপনার ডেটা গেছে সেই জিনিসে যা আপনি সত্যিই চেয়েছিলেন</translation>
+<translation id="607361999174882709">Brave কখনো আপনার ব্রাউজিং দেখে না। এই আনুমানিক হিসাবগুলো আপনার ডিভাইসেই থাকে।</translation>
+<translation id="231099825924183065">X-এ পোস্ট করুন</translation>
+<translation id="5917543368595659622">Reddit-এ পোস্ট করুন</translation>
+<translation id="7593571244416615643">আমরা আপনার ছবিটি কপি করে দেব, যাতে আপনি এটি আপনার পোস্টে পেস্ট করতে পারেন।</translation>
+<translation id="8539624905858785076">ছবিটি কপি করা যায়নি। এর পরিবর্তে এটি ডাউনলোড করুন।</translation>
+<translation id="6381093333392985514">Brave আমার জন্য <ph name="BLOCKED"/>টি বিজ্ঞাপন ও ট্র্যাকার ব্লক করেছে, এতে <ph name="TIME_SAVED"/> এবং <ph name="DATA_SAVED"/> ডেটা সাশ্রয় হয়েছে। <ph name="HASHTAG"/>। এখনই ব্যবহার করে দেখুন:</translation>
+<translation id="6826437818303194402">Brave আমার জন্য <ph name="BLOCKED"/>টি বিজ্ঞাপন ও ট্র্যাকার ব্লক করেছে</translation>
+<translation id="3981082468100234281">আমার Brave রিক্যাপ</translation>
+<translation id="7469812725309524274"><ph name="MONTH_YEAR"/> থেকে</translation>
+<translation id="1005486315445940267">brave.com থেকে Brave ডাউনলোড করুন</translation>
+<translation id="2943400156390503548">স্লাইড</translation>
+<translation id="6839011575209473747">মোট <ph name="COUNT"/>টির মধ্যে <ph name="NUMBER"/> নম্বর স্লাইড</translation>
+<translation id="1293859590569326814">এখনও রিক্যাপ করার মতো কিছু নেই</translation>
+<translation id="8906328741446243630">Brave এখনও খুব বেশি কিছু ব্লক করেনি। কিছুক্ষণ ব্রাউজ করে আবার ফিরে আসুন এবং দেখুন রক্ষাকবচ আপনার জন্য কী করেছে।</translation>
+<translation id="9045581292218513357">এটি একটি পিয়ানোর কী-এর সংখ্যার চেয়েও বেশি বিজ্ঞাপন</translation>
+<translation id="6974727000749313705">এটি এক রিম কাগজের সমান, প্রতিটি পাতায় একটি করে বিজ্ঞাপন</translation>
+<translation id="7846498484251570687">এটি এক হাজার কাগজের সারস, জাপানে যা একটি ইচ্ছাপূরণের জন্য যথেষ্ট</translation>
+<translation id="2434726204808465716">এটি রাতের আকাশে দেখা যায় এমন সব তারার চেয়েও বেশি</translation>
+<translation id="8677873140826691243">এটি ৬৮ বছরের জীবনের প্রতিটি দিনের জন্য একটি করে</translation>
+<translation id="6227348687076790638">এটি আপনার মাথার প্রতিটি চুলের জন্য একটি করে</translation>
+<translation id="3287289684488655844">এটি বিশ্বের সবচেয়ে বড় স্টেডিয়ামের প্রায় প্রতিটি আসনের সমান</translation>
+<translation id="1966147410421897923">এটি প্রায় এক সপ্তাহের নিঃশ্বাসের সমান</translation>
+<translation id="496758040773230218">এটি গত ২০ বছরের প্রতিটি ঘণ্টার জন্য একটি করে</translation>
+<translation id="4337152537854285085">এটি ফিনল্যান্ডের সব হ্রদের চেয়েও বেশি (আর ফিনল্যান্ডে হ্রদের সংখ্যা অনেক)</translation>
+<translation id="4963019914165114841">এটি ৫ কেজি চালের ব্যাগের প্রতিটি দানার সমান</translation>
+<translation id="6348050699332696649">এটি সুইডেনের সব দ্বীপের চেয়েও বেশি (আর পৃথিবীর অন্য যেকোনো দেশের চেয়ে সুইডেনে দ্বীপের সংখ্যা বেশি)</translation>
+<translation id="3071610868903345321">এটি ইন্ডি ৫০০-এর পুরো দর্শকসংখ্যার সমান, যা বিশ্বের সবচেয়ে বড় একদিনের ক্রীড়া আয়োজন</translation>
+<translation id="3384736083564281908">এটি পৃথিবীর প্রতিটি পরিচিত উদ্ভিদ প্রজাতির জন্য একটি করে</translation>
+<translation id="7743656085003222066">এটি প্রতি বিজ্ঞাপনে এক কিলোমিটার (চাঁদ পর্যন্ত পৌঁছানোর জন্য যথেষ্ট)</translation>
+<translation id="7530730584118445417">এটি প্রতি বিজ্ঞাপনে এক কিলো, আন্তর্জাতিক মহাকাশ স্টেশনের চেয়েও ভারী</translation>
+<translation id="3939410155694318482">এটি প্রায় "War and Peace"-এর প্রতিটি শব্দের জন্য একটি করে</translation>
+<translation id="8358697632864452273">এটি অক্সফোর্ড ইংলিশ ডিকশনারির শব্দসংখ্যার সমান</translation>
+<translation id="5571305807913904637">এটি এক সপ্তাহের প্রতিটি হৃদস্পন্দনের জন্য একটি করে</translation>
+<translation id="5579833340517085586">এটি প্রতি বিজ্ঞাপনে এক কিলোমিটার (চাঁদে গিয়ে ফিরে আসার জন্য যথেষ্ট)</translation>
+<translation id="7501366198939721328">এটি শেক্সপিয়রের লেখা প্রায় প্রতিটি শব্দের জন্য একটি করে</translation>
+<translation id="1456594665581376412">এটি একটি HD স্ক্রিনের প্রায় প্রতিটি পিক্সেলের জন্য একটি করে</translation>
+<translation id="2525716261810784860">এটি টানা ১১ দিন ধরে গোনার সমান, প্রতি সেকেন্ডে একটি বিজ্ঞাপন</translation>
+<translation id="602559126470298108">এটি সিডনি অপেরা হাউসের পালের সব টাইলসের চেয়েও বেশি</translation>
+<translation id="3153639327269683085">এটি গোল্ডেন গেট ব্রিজের দুটি টাওয়ারের প্রতিটি রিভেটের সমান</translation>
+<translation id="5932641238617513772">এটি সর্বকালের দীর্ঘতম উপন্যাস "In Search of Lost Time"-এর প্রতিটি শব্দের সমান</translation>
+<translation id="4718975759821064361">এটি সেরেঙ্গেটি জুড়ে গ্রেট মাইগ্রেশনে অংশ নেওয়া প্রতিটি ওয়াইল্ডবিস্টের সমান</translation>
+<translation id="603654778693895576">এটি বার্সেলোনায় বসবাসকারী প্রতিটি মানুষের জন্য একটি করে</translation>
+<translation id="5383502542328946675">এটি গিজার গ্রেট পিরামিডে ব্যবহৃত পাথরের সংখ্যার প্রায় সমান</translation>
+<translation id="5005362119544844580">ঠিক একটি টিভি বিজ্ঞাপন, যা আপনাকে আর দেখতে বসে থাকতে হয়নি</translation>
+<translation id="1693337562644712684">এটি অন্তত একবার ঠিকমতো দাঁত ব্রাশ করার জন্য যথেষ্ট</translation>
+<translation id="1763815414430408209">এটি শুরু থেকে শেষ পর্যন্ত একটি ফ্রেঞ্চ প্রেস কফি বানানোর সমান</translation>
+<translation id="2407596578797740219">এটি একটি পাওয়ার ন্যাপ, যান একটু ঘুমিয়ে নিন</translation>
+<translation id="8217725244629244987">এটি মনোযোগের একটি পুরো পোমোডোরো</translation>
+<translation id="6977838567113347038">এটি এক ঘণ্টার যোগব্যায়াম ক্লাস, নমস্তে</translation>
+<translation id="4147038589415996449">এটি পুরো ৯০ মিনিটের একটি ফুটবল ম্যাচ</translation>
+<translation id="158321874624558225">এটি একটি পুরো সিনেমা, ক্রেডিটসহ</translation>
+<translation id="3171377253733315701">এটি গেট থেকে গেট পর্যন্ত একটি স্বল্প দূরত্বের ফ্লাইট</translation>
+<translation id="2827741487657810958">এটি শুরু থেকে শেষ পর্যন্ত ধীর আঁচে রান্না করা একটি স্টু</translation>
+<translation id="853295293393920685">এটা ময়দা ফোলানোর সময়সহ গোড়া থেকে একটা পাউরুটি বানানোর সমান সময়</translation>
+<translation id="1004485059175412945">এটা পুরো ১৮ হোলের একটি গলফ খেলা</translation>
+<translation id="5719123152692630672">এটা গড় গতিতে একটি ম্যারাথন দৌড়</translation>
+<translation id="1969185263998355368">এটা উইম্বলডনের ইতিহাসের দীর্ঘতম ফাইনালের চেয়েও বেশি সময়</translation>
+<translation id="8684383984893273025">এটা মাউন্ট ফুজির চূড়ায় ওঠার সমান সময়</translation>
+<translation id="5924289301323663242">এটা নিউ ইয়র্ক থেকে লন্ডনের ফ্লাইটের সমান সময়</translation>
+<translation id="220362675409106521">এটা পুরো রাতের ঘুমের সমান</translation>
+<translation id="3159531662395695204">এটা পুরো লর্ড অব দ্য রিংস ফিল্ম ট্রিলজির সমান</translation>
+<translation id="5655594403778275903">এটা ১০ পর্বের একটি পুরো সিজন, ইন্ট্রো স্কিপ না করেই</translation>
+<translation id="3388806602672635803">এটা পুরো ১২ ঘণ্টার একটি শিফট</translation>
+<translation id="7830782014513518501">এটা গড় গতিতে একটি আয়রনম্যান ট্রায়াথলন</translation>
+<translation id="8112693810624718176">এটা একটি বিড়ালের দিনের ঘুমের সময়সূচির সমান</translation>
+<translation id="4668588238427629225">এটা ভাগনারের রিং সাইকেলের চারটি অপেরা মিলিয়ে দেখার সমান</translation>
+<translation id="3704545821610725721">এটা বিশ্বের দীর্ঘতম নন-স্টপ ফ্লাইটের সমান</translation>
+<translation id="8505035986259394626">নতুন একটি দক্ষতার প্রাথমিক বিষয়গুলো শেখার জন্য এটুকু সময়ই যথেষ্ট</translation>
+<translation id="498694198994218935">একটি কোয়ালা দিনে যতক্ষণ ঘুমায়, এটা ততক্ষণ</translation>
+<translation id="5856080379736729049">একটি রেডিও সিগন্যাল ভয়েজার ১-এ পৌঁছাতে যত সময় নেয়, এটা ততক্ষণ</translation>
+<translation id="5320160216816356177">এটা মঙ্গল গ্রহের একটি পুরো দিন</translation>
+<translation id="1483489262539510329">বিরতিসহ ১০০ কিমি হাঁটার জন্য এটুকু সময়ই যথেষ্ট</translation>
+<translation id="6484843907796703401">এটা মলাট থেকে মলাট পর্যন্ত পুরো দ্য লর্ড অব দ্য রিংস পড়ার সমান</translation>
+<translation id="4339304541896324729">এটা মানুষকে চাঁদে নামানো কম্পিউটারের মেমোরির চেয়েও বেশি</translation>
+<translation id="8865135238581070775">এটা একটি পুরো ফ্লপি ডিস্ক (বাবা-মাকে জিজ্ঞেস করে দেখুন)</translation>
+<translation id="1249722515253086408">এটা একটি পুরো গান</translation>
+<translation id="3514591532903666971">এটা একটি পুরো অ্যালবাম, কোনো গান বাদ না দিয়ে</translation>
+<translation id="4623094615984680179">এটা একটি পুরো সিডি-রম, মনে আছে ওগুলোতে ডেটা বার্ন করার কথা?</translation>
+<translation id="4907102046711959728">এটি এক ঘণ্টার স্ট্রিমিং ভিডিওর সমান</translation>
+<translation id="3274662616564832703">এটি Windows XP ইনস্টল করার জন্য যথেষ্ট</translation>
+<translation id="3287527818550171426">এটি হাবল স্পেস টেলিস্কোপের পুরো একদিনের ডেটার সমান</translation>
+<translation id="4829397751264656861">এটি এক ঘণ্টার HD ভিডিও কলের সমান, যা একটি ইমেইলেই সেরে ফেলা যেত</translation>
+<translation id="6655577269887585812">এটি আপনার পুরো জিনোম, অক্ষরে অক্ষরে লেখা</translation>
+<translation id="7945925231628802939">এটি প্রায় ১,০০০টি ফোনের ছবির সমান, মানে একটি জমজমাট ছুটির পুরো অ্যালবাম</translation>
+<translation id="1616594479194849858">এটি একটি পুরো সিনেমার সমান, পপকর্ন কিন্তু আপনার খরচে</translation>
+<translation id="6802033850537993825">এটি প্রথম iPod-এর পুরো ধারণক্ষমতার সমান: আপনার পকেটে ১,০০০টি গান</translation>
+<translation id="620883899462257887">এটি একটি পুরো Linux ইনস্টল ইমেজের সমান</translation>
+<translation id="7054727553411890670">এটি এক ঘণ্টার 4K স্ট্রিমিংয়ের সমান</translation>
+<translation id="5879182366165117173">এটি আসল আইফোনের পুরো স্টোরেজের সমান</translation>
+<translation id="2282875203981150280">এটি SD মানের ১০ পর্বের একটি পূর্ণ সিজনের সমান</translation>
+<translation id="7954562209409372211">এটি একবারও পুনরাবৃত্তি ছাড়া এক সপ্তাহের গানের সমান</translation>
+<translation id="4205997318004479166">এটি 4K মানের দুই ঘণ্টার একটি সিনেমার সমান</translation>
+<translation id="5280088023831496157">একটি বিনামূল্যের Google অ্যাকাউন্টে যা ধরে, এটি তার সবটুকুর সমান</translation>
+<translation id="5526068413468035748">এটি একটি পুরো Kindle-এর সমান: হাজার হাজার বই</translation>
+<translation id="4237446067413104917">এটি একটি গড় স্মার্টফোনের এক মাসের মোবাইল ডেটার সমান</translation>
+<translation id="3331754555276848252">এটি মোটামুটি ইংরেজি উইকিপিডিয়ার পুরো লেখার সমান</translation>
+<translation id="2433789487830518533">এটি HD মানে স্ট্রিম করা পুরো লর্ড অব দ্য রিংস ফিল্ম ট্রিলজির সমান</translation>
+<translation id="4252804940910585434">এটি সত্যিই একটিমাত্র আধুনিক ভিডিও গেম আপডেটের সমান</translation>
+<translation id="8345870985050303223">এটি আসল Nintendo Switch-এর পুরো স্টোরেজের সমান</translation>
+<translation id="1301385220243628108">এটি ১২ ঘণ্টার HD বিঞ্জ-ওয়াচিংয়ের সমান, সপ্তাহান্ত একদম ঠিকঠাক</translation>
+<translation id="2887899798880693126">এটি প্রায় ১০,০০০টি ফোনের ছবির সমান, বছরের পর বছর ধরে জমা ক্যামেরা রোল</translation>
+<translation id="1390316644084257473">এটি অ্যাকশন ক্যাম থেকে সরাসরি তোলা এক ঘণ্টার 4K ফুটেজের সমান</translation>
+<translation id="6694790227880525876">এটি জেমস ওয়েব স্পেস টেলিস্কোপের প্রায় পুরো একদিনের ডেটার সমান</translation>
 <translation id="5713644099811900409">Brave অ্যাকাউন্ট</translation>
 <translation id="2906576968270573525">লগ ইন করুন বা একটি Brave অ্যাকাউন্ট তৈরি করুন</translation>
 <translation id="6972754398087986839">শুরু করুন</translation>
 <translation id="5378207817582281342">প্রায় হয়ে গেছে!</translation>
 <translation id="3750210661641549834">আপনার অ্যাকাউন্ট তৈরি করতে, অনুগ্রহ করে আপনার ইমেল ঠিকানা যাচাই করুন।</translation>
-<translation id="4129813507847680661">নিবন্ধন কোড লিখুন</translation>
+<translation id="4351175281479794167">যাচাইকরণ কোড লিখুন</translation>
 <translation id="1672793037892810340">আপনি একটি কোড সহ একটি ইমেল পেয়েছেন যা আপনাকে ইনপুট করতে হবে।</translation>
-<translation id="4821255729182569254">নিশ্চিতকরণ ইমেল পুনরায় পাঠান</translation>
 <translation id="5837679375142747484">ইমেলটি দেখতে পাচ্ছেন না? আপনার স্প্যাম ফোল্ডার পরীক্ষা করুন বা <ph name="BEGIN_LINK"/>পুনরায় পাঠান<ph name="END_LINK"/>।</translation>
-<translation id="1080588816740959885">ইমেলটি দেখতে পাচ্ছেন না? আপনার স্প্যাম ফোল্ডার পরীক্ষা করুন বা পুনরায় পাঠান।</translation>
 <translation id="1020730839570724178">নিবন্ধন বাতিল করুন</translation>
+<translation id="7155125570724238786">আপনার পাসওয়ার্ড রিসেট করতে, অনুগ্রহ করে আপনার ইমেল ঠিকানা যাচাই করুন।</translation>
+<translation id="816074628631172140">আপনার ইমেল যাচাই করা হয়েছে। আপনার পাসওয়ার্ড রিসেট সম্পূর্ণ করতে একটি নতুন পাসওয়ার্ড সেট করুন।</translation>
+<translation id="7543374051303238869">নতুন পাসওয়ার্ড সেট করুন</translation>
+<translation id="8378209932853841849">পাসওয়ার্ড রিসেট বাতিল করুন</translation>
+<translation id="4405566535206792621">আপনার পাসওয়ার্ড পরিবর্তন করতে, অনুগ্রহ করে আপনার ইমেল ঠিকানা যাচাই করুন।</translation>
+<translation id="3135333563420939059">আপনার ইমেল যাচাই করা হয়েছে। আপনার পাসওয়ার্ড পরিবর্তন সম্পূর্ণ করতে একটি নতুন পাসওয়ার্ড সেট করুন।</translation>
+<translation id="4227581348172626540">পাসওয়ার্ড পরিবর্তন বাতিল করুন</translation>
+<translation id="7967687455715421528">পাসওয়ার্ড পরিবর্তন করা যায়নি</translation>
+<translation id="7413006094063730650">অ্যাকাউন্ট মুছুন</translation>
 <translation id="4869737930995549965">লগ আউট</translation>
+<translation id="4424262960694990728">পদক্ষেপ প্রয়োজন</translation>
+<translation id="847260521336960132">অ্যাকাউন্টের বিবরণ</translation>
+<translation id="5399593843842221768">আপনার Brave অ্যাকাউন্ট সম্পর্কে ব্যক্তিগত তথ্য।</translation>
+<translation id="3423244189894451567">শুরু করুন - অ্যাকাউন্ট</translation>
 <translation id="5538654494923870167">আপনার Brave অ্যাকাউন্ট দিয়ে শুরু করুন</translation>
 <translation id="1544145635547515689">একটি Brave অ্যাকাউন্ট তৈরি করুন</translation>
 <translation id="3828644479849256404">ইতিমধ্যে একটি অ্যাকাউন্ট আছে? লগ ইন করুন</translation>
@@ -2876,16 +3153,23 @@ Brave এর একটি সহায়ক পরিষেবা রয়েছে 
 <translation id="5486261815000869482">পাসওয়ার্ড নিশ্চিত করুন</translation>
 <translation id="7345706641791090287">আপনার পাসওয়ার্ড নিশ্চিত করুন</translation>
 <translation id="7114054701490058191">পাসওয়ার্ড মেলেনি</translation>
+<translation id="4277028893293644418">পাসওয়ার্ড রিসেট করুন</translation>
+<translation id="9033485352495162741">নিশ্চিতকরণ সফল হয়েছে। এখন আপনার কাঙ্ক্ষিত নতুন পাসওয়ার্ড লিখুন:</translation>
+<translation id="808894953321890993">পাসওয়ার্ড পরিবর্তন করুন</translation>
 <translation id="1293857704520741614">আপনার অ্যাকাউন্টে লগ ইন করুন</translation>
 <translation id="118617366439356381">আপনার পাসওয়ার্ড ভুলে গেছেন?</translation>
-<translation id="5183159033908953146">আপনার Brave অ্যাকাউন্টের ইমেল নিশ্চিত করুন এবং আপনি তারপর আপনার পাসওয়ার্ড রিসেট করার জন্য একটি লিঙ্ক পাবেন। লিঙ্কটি কেবল ৩০ মিনিটের জন্য বৈধ থাকবে।</translation>
-<translation id="3997368361371298873">সতর্কতা: যেহেতু আপনি এই ডিভাইসে লগ ইন নেই, পাসওয়ার্ড রিসেট করলে সার্ভারে <ph name="BEGIN_BOLD"/>আপনার সমস্ত ডেটা মুছে যাবে<ph name="END_BOLD"/>। যদি আপনার অন্য একটি ডিভাইস থাকে যেখানে আপনি লগ ইন করেছেন, পাসওয়ার্ড রিসেট করার পরিবর্তে সেই ডিভাইস থেকে আপনার পাসওয়ার্ড পরিবর্তন করুন।</translation>
+<translation id="5636406393070713097">আপনার Brave অ্যাকাউন্টের ইমেল নিশ্চিত করুন এবং আপনি তারপর আপনার পাসওয়ার্ড রিসেট করার জন্য একটি কোড পাবেন। কোডটি কেবল 15 মিনিটের জন্য বৈধ থাকবে।</translation>
 <translation id="3674472551471103443">আপনার পাসওয়ার্ড রিসেট করুন</translation>
 <translation id="2755539422340788311">আপনার ইমেল যাচাই করুন</translation>
 <translation id="6641436078676327508">আপনি একটি সংক্ষিপ্ত কোড সহ একটি ইমেল পেয়েছেন। চালিয়ে যেতে এখানে এটি প্রবেশ করুন।</translation>
 <translation id="7228810962389847249">এখানে কোডটি লিখুন</translation>
 <translation id="4683390091376980486">কোড নিশ্চিত করুন</translation>
 <translation id="3970028678400797622">ইমেল কোড পুনরায় পাঠান</translation>
+<translation id="3653907916071208187">আপনার Brave অ্যাকাউন্ট মুছবেন?</translation>
+<translation id="8216839865292766307">একটি Brave অ্যাকাউন্ট মুছে ফেললে এর ইমেল উপনামগুলিও মুছে যাবে। যেসব অনলাইন সেবায় আপনি সাইন আপ করতে একটি উপনাম ব্যবহার করেছেন সেখানে আপনি অ্যাক্সেস হারাতে পারেন। এই অ্যাকশনটি পূর্বাবস্থায় ফেরানো যাবে না।</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">অ্যাকাউন্ট মুছে ফেলা সক্ষম করতে <ph name="KEYWORD"/> টাইপ করুন</translation>
+<translation id="536306385881145656">Brave অ্যাকাউন্ট মুছুন</translation>
 <translation id="2475982808118771221">একটি ত্রুটি ঘটেছে</translation>
 <translation id="5430795854491041407">সমস্যা</translation>
 <translation id="2232323423357029857">ব্রাউজারটি একটি অপ্রত্যাশিত ত্রুটির সম্মুখীন হয়েছে<ph name="ERROR_CODE"/>। অনুগ্রহ করে ব্রাউজার পুনরায় চালু করুন এবং আবার চেষ্টা করুন।</translation>
@@ -2896,10 +3180,13 @@ Brave এর একটি সহায়ক পরিষেবা রয়েছে 
 <translation id="7144067487084094749">এই ইমেল ঠিকানার জন্য একটি অ্যাকাউন্ট ইতিমধ্যে রয়েছে। অ্যাকাউন্ট তৈরি করার পরিবর্তে লগ ইন করার চেষ্টা করুন।</translation>
 <translation id="5288951359968156008">এই ইমেল ঠিকানার ডোমেন সমর্থিত নয়। অনুগ্রহ করে একটি ভিন্ন ইমেল ঠিকানা ব্যবহার করুন।</translation>
 <translation id="7625678607509255072">ইমেল যাচাইকরণের সীমা অতিক্রম করেছে। আবার চেষ্টা করার আগে অনুগ্রহ করে ৩০ মিনিট অপেক্ষা করুন।</translation>
-<translation id="4582421696414628320">যাচাইকরণের মেয়াদ শেষ হয়েছে। নিবন্ধন প্রক্রিয়া আবার শুরু করুন।</translation>
-<translation id="8439543211004394821">অনেক বেশি ভুল কোড প্রবেশ করানো হয়েছে। নিবন্ধন প্রক্রিয়া আবার শুরু করুন।</translation>
 <translation id="3229986152760633988">ভুল কোড, অনুগ্রহ করে আবার চেষ্টা করুন।</translation>
 <translation id="818783632689113711">এই ইমেল ঠিকানার জন্য ইতিমধ্যে একটি অ্যাকাউন্টের অনুরোধ করা হয়েছে। অনুগ্রহ করে আপনার ইমেল পরীক্ষা করুন বা ৩০ মিনিট পরে আবার চেষ্টা করুন।</translation>
+<translation id="4776810543245166572">এই ইমেল ঠিকানার জন্য কোনো অ্যাকাউন্ট পাওয়া যায়নি।</translation>
+<translation id="1542836798393843657">এই ইমেল ঠিকানার জন্য অনেক বেশি যাচাইকরণ প্রচেষ্টা করা হয়েছে। ২৪ ঘণ্টা পরে আবার চেষ্টা করুন।</translation>
+<translation id="7572012011062736429">অভ্যন্তরীণ ত্রুটি। ডায়ালগ বন্ধ করুন, যাচাইকরণ বাতিল করুন, এবং আবার চেষ্টা করুন।</translation>
+<translation id="7502408214945538786">একটি Brave অ্যাকাউন্ট আপনাকে আপনার ইমেল এলিয়াস তৈরি এবং পরিচালনা করতে দেয়।</translation>
+<translation id="237081360011331787">একটি Brave অ্যাকাউন্ট আপনাকে আপনার ইমেল এলিয়াস তৈরি এবং পরিচালনা করতে দেয়। <ph name="BEGIN_LINK"/>আরও জানুন<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">একটি Brave অ্যাকাউন্ট আপনাকে সহজে Brave পরিষেবাগুলিতে অ্যাক্সেস করতে দেবে।</translation>
 <translation id="4902897635127068510">আপনি কি <ph name="SUGGESTION"/> বলতে চেয়েছিলেন?</translation>
 <translation id="8314772463905284467">Caps Lock চালু আছে</translation>
@@ -2908,9 +3195,17 @@ Brave এর একটি সহায়ক পরিষেবা রয়েছে 
 <translation id="2112559299194052697">পুনরায় পাঠানো যায়নি</translation>
 <translation id="7932611814134267012">ইতিমধ্যে অনেকগুলি যাচাইকরণ ইমেল পাঠানো হয়েছে। অনুগ্রহ করে আপনার স্প্যাম ফোল্ডার পরীক্ষা করুন।</translation>
 <translation id="1364223093800750401">ইমেল ইতিমধ্যে যাচাই করা হয়েছে।</translation>
+<translation id="1054874027734589261">আপনি অনেকগুলি ভুল কোড প্রবেশ করেছেন। যাচাইকরণ বাতিল করুন এবং আবার চেষ্টা করুন।</translation>
+<translation id="1353061468772282268">যাচাইকরণ কোডের মেয়াদ শেষ হয়েছে। যাচাইকরণ বাতিল করুন এবং আবার চেষ্টা করুন।</translation>
 <translation id="3353844160742960162">গোপনীয়তা সেটিংস টিউনিং</translation>
 <translation id="528205534230423181">এই ওয়েবসাইটটি গোপনীয়তা সেটিংস অফার করে যা Brave স্বয়ংক্রিয়ভাবে আপনার জন্য সামঞ্জস্য করতে পারে। আমরা যা সুপারিশ করি তা এখানে:</translation>
 <translation id="1063227610401477317">পরিবর্তনগুলি প্রয়োগ করুন</translation>
 <translation id="5539769255716491933">ব্যর্থ পদক্ষেপগুলি রিপোর্ট করুন</translation>
 <translation id="7562163394445060270">কাজ সম্পূর্ণ ব্যর্থ হয়েছে</translation>
+<translation id="691082536326552372">ব্যর্থ পদক্ষেপগুলি রিপোর্ট করুন</translation>
+<translation id="2731141092023803480">ব্যর্থ পদক্ষেপগুলির একটি রিপোর্ট Brave টিমকে পাঠান। এই রিপোর্টে সমস্যাটি সমাধান করার জন্য প্রয়োজনীয় তথ্য থাকবে। <ph name="LINK_BEFORE"/>আরও জানুন।<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">বর্তমান URL</translation>
+<translation id="4739707522207259415">ব্যর্থ পদক্ষেপ(গুলি)</translation>
+<translation id="1767991048059195456">রিপোর্ট পাঠান</translation>
+<translation id="2168036794078614559">রিপোর্ট পাঠানো হয়েছে</translation>
 </translationbundle>

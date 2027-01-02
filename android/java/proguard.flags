@@ -10,7 +10,6 @@
 -keep class org.chromium.chrome.browser.ChromeTabbedActivity {
     *** mLayoutManager;
     *** mMultiInstanceManager;
-    *** hideOverview(...);
     *** maybeHandleUrlIntent(...);
 }
 
@@ -21,7 +20,6 @@
 -keep class org.chromium.chrome.browser.omnibox.suggestions.AutocompleteMediator {
     *** mContext;
     *** mDataProvider;
-    *** loadUrlForOmniboxMatch(...);
 }
 
 -keep class org.chromium.components.browser_ui.site_settings.ContentSettingsResources {
@@ -49,20 +47,15 @@
     *** setContentSetting(...);
 }
 
+# Needed by the gson use inside the prebuilt Brave Playlist AAR.
 -keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
 
 -keep class org.chromium.chrome.browser.tabmodel.TabCollectionTabModelImpl {
     *** shouldGroupWithParent(...);
-    *** isTabModelRestored(...);
 }
 
 -keep class org.chromium.chrome.browser.omnibox.suggestions.editurl.EditUrlSuggestionProcessor {
     *** onCopyLink(...);
-}
-
--keep class org.chromium.chrome.browser.toolbar.top.ToolbarPhone {
-    *** mLocationBarBackgroundColorForNtp;
-    *** mToolbarBackgroundColorForNtp;
 }
 
 -keep class org.chromium.chrome.browser.hub.HubManagerImpl {
@@ -71,10 +64,6 @@
 
 -keep class org.chromium.chrome.browser.tasks.tab_management.IncognitoTabSwitcherPane {
     *** mReferenceButtonData;
-}
-
--keep class org.chromium.chrome.browser.undo_tab_close_snackbar.UndoBarController {
-    *** showUndoBar(...);
 }
 
 -keep class org.chromium.chrome.browser.tabbed_mode.TabbedNavigationBarColorController {

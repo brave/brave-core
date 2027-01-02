@@ -7,7 +7,6 @@
 
 #include <string>
 
-#include "base/logging.h"
 #include "base/strings/escape.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
@@ -450,6 +449,12 @@ std::string GenerateContentStructure(const ContentNode& node,
       attributes = BuildAttributes(attrs, detail);
       break;
 
+    case ContentAttributeType::CONTENT_ATTRIBUTE_DIALOG_MODAL:
+    case ContentAttributeType::CONTENT_ATTRIBUTE_DIALOG_MODELESS:
+      tag_name = "dialog";
+      attributes = BuildAttributes(attrs, detail);
+      break;
+
     case ContentAttributeType::CONTENT_ATTRIBUTE_SVG_ROOT:
       tag_name = "svg";
       attributes = BuildAttributes(attrs, detail);
@@ -473,6 +478,16 @@ std::string GenerateContentStructure(const ContentNode& node,
              "\""});
       }
       base::StrAppend(&attributes, {BuildAttributes(attrs, detail)});
+      break;
+
+    case ContentAttributeType::CONTENT_ATTRIBUTE_MATH:
+      tag_name = "math";
+      attributes = BuildAttributes(attrs, detail);
+      break;
+
+    case ContentAttributeType::CONTENT_ATTRIBUTE_LABEL:
+      tag_name = "label";
+      attributes = BuildAttributes(attrs, detail);
       break;
 
     case ContentAttributeType::CONTENT_ATTRIBUTE_UNKNOWN:

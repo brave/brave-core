@@ -4,14 +4,17 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Checkbox from '@brave/leo/react/checkbox'
-import Button from '@brave/leo/react/button'
+import Checkbox from '@brave/nala/react/checkbox'
+import Button from '@brave/nala/react/button'
 
 // Utils
 import { getLocale, formatLocale } from '$web-common/locale'
 
 // Assets
 import PageTermsGraphic from './assets/page_terms_graphic.svg'
+
+// Proxy
+import getWalletPageApiProxy from '../../../../page/wallet_page_api_proxy'
 
 // Styled Components
 import {
@@ -42,11 +45,13 @@ const onClickTermsOfUse = () => {
     )
     return
   }
-  // Tabs.create is desktop specific. Using window.open for android.
-  window.open(MELD_TERMS_OF_USE_URL, '_blank', 'noopener noreferrer')
+  // Tabs.create is desktop specific.
+  getWalletPageApiProxy().pageHandler.openTab({
+    url: MELD_TERMS_OF_USE_URL,
+  })
 }
 
-const meldTermsOfUse = formatLocale('braveWalletMeldTermsOfUse', {
+const meldTermsOfUse = formatLocale(S.BRAVE_WALLET_MELD_TERMS_OF_USE, {
   $1: (content) => (
     <TermsButton onClick={onClickTermsOfUse}>{content}</TermsButton>
   ),
@@ -74,11 +79,15 @@ export function PartnersConsentModal(
       onClose={onClose}
       showClose
     >
-      <Title slot='title'>{getLocale('braveWalletTransactionsPartner')}</Title>
+      <Title slot='title'>
+        {getLocale(S.BRAVE_WALLET_TRANSACTIONS_PARTNER)}
+      </Title>
       <Row justifyContent='center'>
         <Graphic src={PageTermsGraphic} />
       </Row>
-      <TermsText>{getLocale('braveWalletTransactionPartnerConsent')}</TermsText>
+      <TermsText>
+        {getLocale(S.BRAVE_WALLET_TRANSACTION_PARTNER_CONSENT)}
+      </TermsText>
       <Checkbox
         checked={termsAccepted}
         onChange={(e) => setTermsAccepted(e.checked)}
@@ -94,13 +103,13 @@ export function PartnersConsentModal(
           kind='outline'
           onClick={onClose}
         >
-          {getLocale('braveWalletButtonCancel')}
+          {getLocale(S.BRAVE_WALLET_BUTTON_CANCEL)}
         </Button>
         <Button
           isDisabled={!termsAccepted}
           onClick={onContinue}
         >
-          {getLocale('braveWalletButtonContinue')}
+          {getLocale(S.BRAVE_WALLET_BUTTON_CONTINUE)}
         </Button>
       </Row>
     </TermsDialog>

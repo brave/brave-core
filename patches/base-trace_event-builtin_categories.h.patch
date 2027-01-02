@@ -1,12 +1,15 @@
 diff --git a/base/trace_event/builtin_categories.h b/base/trace_event/builtin_categories.h
-index 9e0540a7870db2e879b46cd4884a8c48e5395c7e..b93c8e17f2ffad08b2c43fb1cd01a16f71078db5 100644
+index 45b09f78d091e5970dcbb4b573b96b069e908913..eb8fa1b40a4e4bd60d42069b999882a25d2c6370 100644
 --- a/base/trace_event/builtin_categories.h
 +++ b/base/trace_event/builtin_categories.h
-@@ -286,6 +286,7 @@ PERFETTO_DEFINE_CATEGORIES_IN_NAMESPACE_WITH_ATTRS(
-     perfetto::Category("webrtc").SetTags("audio", "video"),
-     perfetto::Category("webrtc_stats"),
-     perfetto::Category("xr"),
-+    BRAVE_INTERNAL_TRACE_LIST_BUILTIN_CATEGORIES
-     perfetto::Category(TRACE_DISABLED_BY_DEFAULT("android_view_hierarchy"))
-         .SetTags("slow"),
-     perfetto::Category(TRACE_DISABLED_BY_DEFAULT("animation-worklet"))
+@@ -60,6 +60,10 @@ PERFETTO_DEFINE_TEST_CATEGORY_PREFIXES("cat",
+ PERFETTO_DEFINE_CATEGORIES_IN_NAMESPACE_WITH_ATTRS(
+     base,
+     BASE_EXPORT,
++    perfetto::Category("brave"),
++    perfetto::Category("brave.adblock"),
++    perfetto::Category("brave.ads"),
++    perfetto::Category("brave.news"),
+     /* The rest of the list is in alphabetical order */
+     perfetto::Category("__metadata"),
+     perfetto::Category("accessibility"),

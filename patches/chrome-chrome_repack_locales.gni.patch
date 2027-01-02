@@ -1,8 +1,8 @@
 diff --git a/chrome/chrome_repack_locales.gni b/chrome/chrome_repack_locales.gni
-index 8c1f4056deef88b0192c4dd04fa66dbc0d8ff51f..4b5ec740423e41dd4082285a5111b255f0df2355 100644
+index 4bb9f6ae12c5491671808b589fc314a40fa5569a..f6a159cd978fdcce5122fe6ed6dbb0d9a45c89ff 100644
 --- a/chrome/chrome_repack_locales.gni
 +++ b/chrome/chrome_repack_locales.gni
-@@ -44,6 +44,7 @@ template("chrome_repack_locales") {
+@@ -43,6 +43,7 @@ template("chrome_repack_locales") {
        "${root_gen_dir}/ui/strings/ax_strings_",
        "${root_gen_dir}/ui/strings/ui_strings_",
      ]
@@ -10,7 +10,7 @@ index 8c1f4056deef88b0192c4dd04fa66dbc0d8ff51f..4b5ec740423e41dd4082285a5111b255
      if (!defined(deps)) {
        deps = []
      }
-@@ -70,6 +71,7 @@ template("chrome_repack_locales") {
+@@ -68,6 +69,7 @@ template("chrome_repack_locales") {
        "//ui/strings:ax_strings",
        "//ui/strings:ui_strings",
      ]

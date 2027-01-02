@@ -3,13 +3,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import Button, { ButtonProps } from '@brave/leo/react/button'
-import Icon from '@brave/leo/react/icon'
+import Button, { ButtonProps } from '@brave/nala/react/button'
+import Icon from '@brave/nala/react/icon'
+import { color } from '@brave/nala/tokens/css/variables'
 import * as React from 'react'
 import styled from 'styled-components'
 
 const StyledButton = styled(Button)`
-  --leo-button-color: rgba(150, 150, 150, 0.8);
+  --leo-button-color: color-mix(in srgb, ${color.neutral[30]} 80%, transparent);
   backdrop-filter: blur(64px);
 `
 

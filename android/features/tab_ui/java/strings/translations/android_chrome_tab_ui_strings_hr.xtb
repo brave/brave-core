@@ -4,6 +4,7 @@
 <translation id="1049697408958544531">{NUM_WEEKS,plural, =1{Izrađeno prije <ph name="NUM_WEEKS_ONE"/> tjedan}one{Izrađeno prije <ph name="NUM_WEEKS_MANY"/> tjedan}few{Izrađeno prije <ph name="NUM_WEEKS_MANY"/> tjedna}other{Izrađeno prije <ph name="NUM_WEEKS_MANY"/> tjedana}}</translation>
 <translation id="1063300264396686489">Automatski otvaraj grupe kartica s drugih uređaja</translation>
 <translation id="1075622780330595106">Broj vaših kartica koje niste koristili neko vrijeme: <ph name="NUMBER_OF_TABS"/>. Želite li ih zatvoriti?</translation>
+<translation id="1760197532822135980">Primanje Braveovih prijedloga u drugim aplikacijama</translation>
 <translation id="1092908249939127748">{NUM_MONTHS,plural, =1{Izrađeno prije <ph name="NUM_YEARS_ONE"/> godinu}one{Izrađeno prije <ph name="NUM_YEARS_MANY"/> godinu}few{Izrađeno prije <ph name="NUM_YEARS_MANY"/> godine}other{Izrađeno prije <ph name="NUM_YEARS_MANY"/> godina}}</translation>
 <translation id="1137385688780024041">{DAY_COUNT,plural, =1{Neaktivne kartice i grupe zatvorit će se nakon mjesec dana}one{Neaktivne kartice i grupe zatvorit će se nakon <ph name="MONTH_COUNT_MANY"/> mjesec}few{Neaktivne kartice i grupe zatvorit će se nakon <ph name="MONTH_COUNT_MANY"/> mjeseca}other{Neaktivne kartice i grupe zatvorit će se nakon <ph name="MONTH_COUNT_MANY"/> mjeseci}}</translation>
 <translation id="1173894706177603556">Preimenuj</translation>
@@ -20,14 +21,13 @@
 <translation id="1501480321619201731">Izbriši grupu</translation>
 <translation id="1553638665176794706">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> neaktivna stavka}one{<ph name="TABS_COUNT_MANY"/> neaktivna stavka}few{<ph name="TABS_COUNT_MANY"/> neaktivne stavke}other{<ph name="TABS_COUNT_MANY"/> neaktivnih stavki}}</translation>
 <translation id="1568067597247500137">Zanemari web-lokaciju</translation>
-<translation id="1645759014353344461">Kartice su grupirane (njih <ph name="TABS_COUNT_MANY"/>)</translation>
+<translation id="1639330215535800445">{TAB_COUNT,plural, =1{Pomakni karticu dolje}one{Pomakni kartice dolje}few{Pomakni kartice dolje}other{Pomakni kartice dolje}}</translation>
 <translation id="1657719826150349398">Pomakni karticu prema dolje</translation>
 <translation id="1670942869417022142">Zvuk je isključen</translation>
 <translation id="1697284962337958118">Dodaj u</translation>
-<translation id="1713541401465507417">Zatvori sve kartice i grupe</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{<ph name="TAB_GROUPS_COUNT_ONE"/> grupa kartica više nije dostupna}one{<ph name="TAB_GROUPS_COUNT_MANY"/> grupa kartica više nije dostupna}few{<ph name="TAB_GROUPS_COUNT_MANY"/> grupe kartica više nisu dostupne}other{<ph name="TAB_GROUPS_COUNT_MANY"/> grupa kartica više nije dostupno}}</translation>
+<translation id="1759122978835002237">Pomakni grupu kartica gore</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>Saznajte više<ph name="END_LINK1"/></translation>
-<translation id="1828808367831369073"><ph name="TABS_COUNT_ONE"/> kartica je grupirana</translation>
 <translation id="1844381456014878100">Nakon 7 dana neaktivnosti</translation>
 <translation id="1869137256605757565">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> kartica}one{<ph name="TABS_COUNT_MANY"/> kartica}few{<ph name="TABS_COUNT_MANY"/> kartice}other{<ph name="TABS_COUNT_MANY"/> kartica}}</translation>
 <translation id="1894429470045525403">{TAB_COUNT,plural, =1{Dodaj karticu na popis za čitanje}one{Dodaj kartice na popis za čitanje}few{Dodaj kartice na popis za čitanje}other{Dodaj kartice na popis za čitanje}}</translation>
@@ -41,9 +41,11 @@
 <translation id="2118649612461486615">Podaci o trgovini</translation>
 <translation id="2153899164605463849">{TAB_COUNT,plural, =1{Prestani zanemarivati web-lokaciju}one{Prestani zanemarivati web-lokacije}few{Prestani zanemarivati web-lokacije}other{Prestani zanemarivati web-lokacije}}</translation>
 <translation id="2162620598375156287">Trenutačna cijena sada je <ph name="CURRENT_PRICE"/> na <ph name="SOURCE_WEBSITE"/></translation>
+<translation id="2164232689984783657">Pomakni grupu kartica dolje</translation>
 <translation id="22623456902492423">{TABS_COUNT,plural, =1{Ukloni karticu iz grupe}one{Ukloni kartice iz grupe}few{Ukloni kartice iz grupe}other{Ukloni kartice iz grupe}}</translation>
 <translation id="2271452184061378400">Ovdje se spremaju vaše grupe kartica</translation>
 <translation id="2277224997687551299">Uredi naziv grupe</translation>
+<translation id="2289567621059034186">Nova kartica u nastavku</translation>
 <translation id="2330212241471632770">{TABS_COUNT,plural, =1{Označi karticu}one{Označi kartice}few{Označi kartice}other{Označi kartice}}</translation>
 <translation id="2359808026110333948">Nastavi</translation>
 <translation id="2371084566192454134">Kartice i grupe kartica</translation>
@@ -58,6 +60,7 @@
 <translation id="2662028055331606429">Ocjena <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">Otvori web-lokaciju</translation>
 <translation id="2671423594960767771">Dijeli grupu</translation>
+<translation id="2729310339366257582">Sažmi kartice</translation>
 <translation id="2734252994837336591">{NUM_WEEKS,plural, =1{Ažurirano prije <ph name="NUM_WEEKS_ONE"/> tjedan}one{Ažurirano prije <ph name="NUM_WEEKS_MANY"/> tjedan}few{Ažurirano prije <ph name="NUM_WEEKS_MANY"/> tjedna}other{Ažurirano prije <ph name="NUM_WEEKS_MANY"/> tjedana}}</translation>
 <translation id="2753877351161418426">{NUM_HOURS,plural, =1{Ažurirano prije <ph name="NUM_HOURS_ONE"/> sat}one{Ažurirano prije <ph name="NUM_HOURS_MANY"/> sat}few{Ažurirano prije <ph name="NUM_HOURS_MANY"/> sata}other{Ažurirano prije <ph name="NUM_HOURS_MANY"/> sati}}</translation>
 <translation id="2755485474385016903">Svi članovi grupe vide izvršene promjene</translation>
@@ -74,10 +77,12 @@
 <translation id="3051031624272448591">Uvijek ih možete vratiti iz povijesti</translation>
 <translation id="3052964831964880138">Pad cijene od <ph name="PRICE_DROP"/> za proizvod <ph name="PRODUCT_NAME"/></translation>
 <translation id="3078350928901129212"><ph name="COLOR_NAME"/> ikona boje grupe kartica</translation>
+<translation id="3096105664636633011">Promjena veličine okomite trake kartica</translation>
 <translation id="311432875115153175">Popis grupa kartica je zatvoren</translation>
 <translation id="3152596030350326139">Prikaži kartice vodoravno</translation>
 <translation id="31806439105337256">Prikaži kartice okomito</translation>
 <translation id="3194464645767632461">ocjena</translation>
+<translation id="3228962656492373217">Zatvori kartice u nastavku</translation>
 <translation id="3269930881809501915">{TABS_COUNT,plural, =1{Dodaj <ph name="TABS_COUNT_ONE"/> karticu u grupu}one{Dodaj <ph name="TABS_COUNT_MANY"/> karticu u grupu}few{Dodaj <ph name="TABS_COUNT_MANY"/> kartice u grupu}other{Dodaj <ph name="TABS_COUNT_MANY"/> kartica u grupu}}</translation>
 <translation id="3328308545011660196">Prijedlog: čini se da su neke kartice povezane (njih<ph name="NUMBER_OF_TABS"/>). Želite li ih grupirati?</translation>
 <translation id="3330595302841061275">{DAY_COUNT,plural, =1{Nakon jednog dana neaktivnosti}one{Nakon <ph name="DAY_COUNT_MANY"/> dan neaktivnosti}few{Nakon <ph name="DAY_COUNT_MANY"/> dana neaktivnosti}other{Nakon <ph name="DAY_COUNT_MANY"/> dana neaktivnosti}}</translation>
@@ -93,6 +98,7 @@
 <translation id="3940195383040445971">Prati cijene na karticama</translation>
 <translation id="3940717704786481856">{NUMBER_OF_TABS_ADDED,plural, =1{<ph name="ONE_ADDED"/> nova kartica, zatvoreno: <ph name="ANY_CLOSED"/>}one{<ph name="MANY_ADDED"/> nova kartica, zatvoreno: <ph name="ANY_CLOSED"/>}few{<ph name="MANY_ADDED"/> nove kartice, zatvoreno: <ph name="ANY_CLOSED"/>}other{<ph name="MANY_ADDED"/> novih kartica, zatvoreno: <ph name="ANY_CLOSED"/>}}</translation>
 <translation id="3962134438902735041">{TABS_COUNT,plural, =1{Otkvači <ph name="TABS_COUNT_ONE"/> odabranu karticu}one{Otkvači <ph name="TABS_COUNT_MANY"/> odabranu karticu}few{Otkvači <ph name="TABS_COUNT_MANY"/> odabrane kartice}other{Otkvači <ph name="TABS_COUNT_MANY"/> odabranih kartica}}</translation>
+<translation id="3979765093124840698">{TABS_COUNT,plural, =1{i još <ph name="TABS_COUNT_ONE"/>}one{i još <ph name="TABS_COUNT_MANY"/>}few{i još <ph name="TABS_COUNT_MANY"/>}other{i još <ph name="TABS_COUNT_MANY"/>}}</translation>
 <translation id="4009732926939031387">{NUM_DAYS,plural, =1{Izrađeno prije <ph name="NUM_DAYS_ONE"/> dan}one{Izrađeno prije <ph name="NUM_DAYS_MANY"/> dan}few{Izrađeno prije <ph name="NUM_DAYS_MANY"/> dana}other{Izrađeno prije <ph name="NUM_DAYS_MANY"/> dana}}</translation>
 <translation id="4076226664360336092">Popis grupa kartica, otvoren na cijelom zaslonu</translation>
 <translation id="4133493477912226187">Čini se da su neke kartice povezane (njih <ph name="NUMBER_OF_TABS"/>). Želite li ih grupirati?</translation>
@@ -104,6 +110,7 @@
 <translation id="4453940245650019914">{NUM_DAYS,plural, =1{Ažurirano prije <ph name="NUM_DAYS_ONE"/> dan}one{Ažurirano prije <ph name="NUM_DAYS_MANY"/> dan}few{Ažurirano prije <ph name="NUM_DAYS_MANY"/> dana}other{Ažurirano prije <ph name="NUM_DAYS_MANY"/> dana}}</translation>
 <translation id="4496868141611329150">Premjesti grupu kartica ulijevo</translation>
 <translation id="4653140634010630594">{TAB_COUNT,plural, =1{Zanemari web-lokaciju}one{Zanemari web-lokacije}few{Zanemari web-lokacije}other{Zanemari web-lokacije}}</translation>
+<translation id="4657810666108475055">Pretraživanje kartice</translation>
 <translation id="4686942373615810936">Upravo izrađeno</translation>
 <translation id="4783638485675352219">Dijeli naslove i URL-ove otvorenih kartica s ovog uređaja s operativnim sustavom</translation>
 <translation id="4788280460033928884">{REVIEWS,plural, =1{(<ph name="REVIEWS_COUNT_ONE"/> recenzija)}one{(<ph name="REVIEWS_COUNT_MANY"/> recenzija)}few{(<ph name="REVIEWS_COUNT_MANY"/> recenzije)}other{(<ph name="REVIEWS_COUNT_MANY"/> recenzija)}}</translation>
@@ -111,7 +118,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{Dodaj <ph name="TABS_COUNT_ONE"/> odabranu karticu u grupu}one{Dodaj <ph name="TABS_COUNT_MANY"/> odabranu karticu u grupu}few{Dodaj <ph name="TABS_COUNT_MANY"/> odabrane kartice u grupu}other{Dodaj <ph name="TABS_COUNT_MANY"/> odabranih kartica u grupu}}</translation>
 <translation id="4861611890274104875">Odbacite karticu.</translation>
 <translation id="4861953997778766866">Svi mogu unositi promjene u vaše dijeljene grupe kartica</translation>
-<translation id="4870911314065352661">Želite li zatvoriti sve kartice?</translation>
 <translation id="4871719318659334896">Zatvori grupu</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{Vratite i otvorite grupu kartica <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_ONE"/> karticom, boja:<ph name="COLOR_NAME"/>.}one{Vratite i otvorite grupu kartica <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_MANY"/> karticom, boja: <ph name="COLOR_NAME"/>.}few{Vratite i otvorite grupu kartica <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_MANY"/> kartice, boja: <ph name="COLOR_NAME"/>.}other{Vratite i otvorite grupu kartica <ph name="TITLE_OF_GROUP"/> s ovoliko kartica: <ph name="TABS_COUNT_MANY"/>, boja <ph name="COLOR_NAME"/>.}}</translation>
 <translation id="4881695831933465202">Otvori</translation>
@@ -179,14 +185,15 @@
 <translation id="709473454666962555">Odaberite grupu kartica</translation>
 <translation id="7100731960740376323">{TABS_COUNT,plural, =1{Podijeli karticu}one{Podijeli kartice}few{Podijeli kartice}other{Podijeli kartice}}</translation>
 <translation id="7129458170538955174">Informacije o ovoj trgovini otvorene su na pola visine</translation>
+<translation id="7194343495483122559">Proširi kartice</translation>
 <translation id="7204204600596740190">Način višestrukog odabira</translation>
 <translation id="7211038039686180558">Grupe kartica automatski se spremaju i ažuriraju na svim uređajima na kojima ste prijavljeni</translation>
-<translation id="731648547091221002">Odabrana je <ph name="COLOR_NAME"/> boja</translation>
 <translation id="7326879924029668159">Pogledajte pravila povrata i druge informacije</translation>
 <translation id="7352298686197644113">Pogledajte koji artikl na otvorenim karticama ima nižu cijenu</translation>
 <translation id="7369451074646620503">Grupa kartica <ph name="TAB_GROUP_NAME"/> više nije dostupna</translation>
 <translation id="7402375256128852434">Dodajte nedavne kartice</translation>
 <translation id="7452985128687107478">Grupe kartica automatski se spremaju i ažuriraju na svim vašim uređajima</translation>
+<translation id="746137824927359035">{TAB_COUNT,plural, =1{Pomakni karticu gore}one{Pomakni kartice gore}few{Pomakni kartice gore}other{Pomakni kartice gore}}</translation>
 <translation id="747459581954555080">Obnovi sve</translation>
 <translation id="7489558427602531799">Premjesti grupu kartica udesno</translation>
 <translation id="7501728912575021674">{TABS_COUNT,plural, =1{<ph name="TABS_COUNT_ONE"/> stavka}one{<ph name="TABS_COUNT_MANY"/> stavka}few{<ph name="TABS_COUNT_MANY"/> stavke}other{<ph name="TABS_COUNT_MANY"/> stavki}}</translation>
@@ -207,7 +214,6 @@
 <translation id="7854360405711302755">{REVIEWS,plural, =1{ Ocjena <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/>, <ph name="REVIEWS_COUNT_ONE"/> recenzija}one{Ocjena <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/>, <ph name="REVIEWS_COUNT_MANY"/> recenzija}few{Ocjena <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/>, <ph name="REVIEWS_COUNT_MANY"/> recenzije}other{Ocjena <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/>, <ph name="REVIEWS_COUNT_MANY"/> recenzija}}</translation>
 <translation id="7885132941432959125">Pomakni karticu udesno</translation>
 <translation id="7887334752153342268">Udvostruči</translation>
-<translation id="7939917283308035850"><ph name="COLOR_NAME"/> nije odabrana.</translation>
 <translation id="7961015016161918242">Nikad</translation>
 <translation id="7966321538264951561">Odbacite prijedloge.</translation>
 <translation id="796696298310625748">{WINDOW_COUNT,plural, =1{Premjesti karticu u novi prozor}one{Premjesti karticu u druge prozore}few{Premjesti karticu u druge prozore}other{Premjesti karticu u druge prozore}}</translation>
@@ -217,6 +223,7 @@
 <translation id="805809603610022708">{TABS_COUNT,plural, =1{Dodaj karticu grupi}one{Dodaj kartice grupi}few{Dodaj kartice grupi}other{Dodaj kartice grupi}}</translation>
 <translation id="8138067144082174140">Nakon 14 dana neaktivnosti</translation>
 <translation id="8153873338998959464">{NUMBER_OF_TABS,plural, =1{Proširite grupu kartica <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_ONE"/> karticom, <ph name="COLOR_NAME"/> boja.}one{Proširite grupu kartica <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_MANY"/> karticom, <ph name="COLOR_NAME"/> boja.}few{Proširite grupu kartica <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_MANY"/> kartice, <ph name="COLOR_NAME"/> boja.}other{Proširite grupu kartica <ph name="TITLE_OF_GROUP"/> s <ph name="TABS_COUNT_MANY"/> kartica, <ph name="COLOR_NAME"/> boja.}}</translation>
+<translation id="8172214054247281626">Dijelite podatke o pregledavanju, kao što je nedavna povijest pregledavanja, kako biste dobivali prijedloge u odabranim aplikacijama. Ti se podaci sigurno obrađuju na vašem uređaju.</translation>
 <translation id="8195186926670288294">{TABS_COUNT,plural, =1{Otkvači karticu}one{Otkvači kartice}few{Otkvači kartice}other{Otkvači kartice}}</translation>
 <translation id="8205266828577616993">Premjestite karticu gore</translation>
 <translation id="8207688828622594111">{NUM_MINS,plural, =1{Ažurirano prije <ph name="NUM_MINS_ONE"/> minutu}one{Ažurirano prije <ph name="NUM_MINS_MANY"/> minutu}few{Ažurirano prije <ph name="NUM_MINS_MANY"/> minute}other{Ažurirano prije <ph name="NUM_MINS_MANY"/> minuta}}</translation>
@@ -236,7 +243,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{Izrađeno prije <ph name="NUM_MONTHS_ONE"/> mjesec}one{Izrađeno prije <ph name="NUM_MONTHS_MANY"/> mjesec}few{Izrađeno prije <ph name="NUM_MONTHS_MANY"/> mjeseca}other{Izrađeno prije <ph name="NUM_MONTHS_MANY"/> mjeseci}}</translation>
 <translation id="8813708480179818649">Ukloni karticu iz grupe</translation>
 <translation id="8820741577754260431">Pogledajte pad cijena na karticama</translation>
-<translation id="8887921976452567404">Zatvorene kartice i grupe mogu se ponovo otvoriti u odjeljku Nedavne kartice i odjeljku Grupe kartica.</translation>
 <translation id="8915916167043355778">Zatvori sve</translation>
 <translation id="9090098097337832354">Zatvorene su informacije o ovoj trgovini</translation>
 <translation id="9114502155681725011">Otvorite izbornik aktivnosti grupe kartica za grupu kartica <ph name="TITLE_OF_GROUP"/>, <ph name="COLOR_NAME"/> boja.</translation>

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java b/chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java
-index 534030b6bfa7e8bdb3cd7e311ff0bba31c554b2a..e7a5c807d43550541862040f28ecfc357e433d12 100644
+index 1f55f2f09670f717a62ff3526118d2992cef79ad..4f857232d4ea4b1bd559c270a9ca9e101057db48 100644
 --- a/chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java
 +++ b/chrome/browser/ui/messages/android/java/src/org/chromium/chrome/browser/ui/messages/snackbar/SnackbarManager.java
-@@ -449,7 +449,7 @@ public class SnackbarManager
+@@ -586,7 +586,7 @@ public class SnackbarManager
              boolean viewChanged = true;
              if (mView == null) {
                  mView =

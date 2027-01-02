@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/TabGroupSyncControllerImpl.java b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/TabGroupSyncControllerImpl.java
+index bfcaa7eb2792dffa18a19c56ee01013752a1b7ef..3a88bc689d9e7ed64c73abdb5abed7da92e6b71e 100644
+--- a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/TabGroupSyncControllerImpl.java
++++ b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/TabGroupSyncControllerImpl.java
+@@ -31,7 +31,7 @@ import java.util.function.Supplier;
+  * current window only.
+  */
+ @NullMarked
+-public final class TabGroupSyncControllerImpl
++public class TabGroupSyncControllerImpl
+         implements TabGroupSyncController, TabGroupUiActionHandler {
+     /**
+      * A delegate in helping out with creating and navigating tabs in response to remote updates

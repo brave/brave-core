@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/color/chrome_color_provider_utils.cc b/chrome/browser/ui/color/chrome_color_provider_utils.cc
+index f71a33d1902483f76eb145d4fba48cd4406a6f43..98dc051f70f6273721d0073ad7a3f91a13986a7c 100644
+--- a/chrome/browser/ui/color/chrome_color_provider_utils.cc
++++ b/chrome/browser/ui/color/chrome_color_provider_utils.cc
+@@ -156,6 +156,7 @@ bool ShouldApplyHighContrastColors(const ui::ColorProviderKey& key) {
+ }
+ 
+ bool ShouldApplyChromeMaterialOverrides(const ui::ColorProviderKey& key) {
++  if ((true)) return false;
+   // Only apply material overrides when not using a custom theme or high
+   // contrast.
+   // TODO(tluk): Switch to using the high contrast configuration for ref tokens

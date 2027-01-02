@@ -1,11 +1,12 @@
 diff --git a/build/android/gyp/lint.py b/build/android/gyp/lint.py
-index 2d2c60d521ca218b4ea9cde7f1617ae4a323f628..d09059fff25c7992996378b91b07f6a4c75c434c 100755
+index f6b7116b24a481ddc294030bd6d363a294f4099c..9a4ae44df19a7e31b3a079bfa00672635b7163c5 100755
 --- a/build/android/gyp/lint.py
 +++ b/build/android/gyp/lint.py
-@@ -454,5 +454,6 @@ def main():
-   server_utils.MaybeTouch(args.stamp)
+@@ -998,5 +998,7 @@ def main():
+     build_utils.Touch(args.stamp)
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == '__main__':
-   sys.exit(main())
+     sys.exit(main())

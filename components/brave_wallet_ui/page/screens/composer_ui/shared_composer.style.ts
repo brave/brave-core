@@ -4,10 +4,10 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import styled from 'styled-components'
-import * as leo from '@brave/leo/tokens/css/variables'
-import Icon from '@brave/leo/react/icon'
-import Alert from '@brave/leo/react/alert'
-import LeoButton from '@brave/leo/react/button'
+import * as leo from '@brave/nala/tokens/css/variables'
+import Icon from '@brave/nala/react/icon'
+import Alert from '@brave/nala/react/alert'
+import LeoButton from '@brave/nala/react/button'
 
 // Shared Styles
 import {
@@ -20,10 +20,11 @@ import {
 } from '../../../components/shared/style'
 import {
   layoutPanelWidth, //
-} from '../../../components/desktop/wallet-page-wrapper/wallet-page-wrapper.style'
+} from '$wallet/page/components/wallet_page_wrapper/wallet_page_wrapper.style'
 
 export const ToSectionBackground = styled(Column)<{
   tokenColor?: string
+  isSidePanel?: boolean
 }>`
   --default-background: ${(p) =>
     p.tokenColor ?? leo.color.container.interactive};
@@ -32,11 +33,12 @@ export const ToSectionBackground = styled(Column)<{
       p.tokenColor ?? leo.color.container.highlight};
   }
   --background-color: ${(p) => p.tokenColor ?? 'var(--default-background)'};
-  border-radius: 0px 0px 24px 24px;
+  border-radius: ${(p) => (p.isSidePanel ? '0px' : '0px 0px 24px 24px')};
   background-color: var(--background-color);
+  height: 100%;
+
   @media screen and (max-width: ${layoutPanelWidth}px) {
     border-radius: 0px;
-    height: 100%;
   }
 `
 
@@ -58,19 +60,21 @@ export const Input = styled.input`
   -webkit-box-shadow: none;
   -moz-box-shadow: none;
   background-color: transparent;
+  /* Hide number input spin buttons */
+  appearance: textfield;
+  -moz-appearance: textfield;
   ::placeholder {
     color: ${leo.color.text.tertiary};
   }
   :focus {
     outline: none;
   }
-  ::-webkit-inner-spin-button {
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
     -webkit-appearance: none;
+    appearance: none;
     margin: 0;
-  }
-  ::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+    display: none;
   }
 `
 

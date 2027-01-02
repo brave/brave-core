@@ -1,0 +1,25 @@
+diff --git a/chrome/browser/ui/unload_controller.h b/chrome/browser/ui/unload_controller.h
+index 1f1824fe1bf9fc327fe7009fd8ac468e24be15a0..9e555f40f7f87587d461e020d670855ba5c495a1 100644
+--- a/chrome/browser/ui/unload_controller.h
++++ b/chrome/browser/ui/unload_controller.h
+@@ -91,6 +91,9 @@ class UnloadController : public WebContentsCollection::Observer,
+ 
+   ~UnloadController() override;
+ 
++  bool confirmed_to_close() const { return confirmed_to_close_; }
++  void set_confirmed_to_close(bool close) { confirmed_to_close_ = close; }
++
+   // Handles a `WebContentsDelegate::CloseContents()` request for `contents`
+   // after its unload handler (`ClosePage()`) has completed. When `browser_` is
+   // attempting to close, this clears `contents`'s unload state and advances
+@@ -462,6 +465,10 @@ class UnloadController : public WebContentsCollection::Observer,
+   // shortly (after a PostTask).
+   bool is_delete_scheduled_ = false;
+ 
++  // Set to true when the user has allowed the browser window to
++  // close before running any warning or beforeunload handlers.
++  bool confirmed_to_close_ = false;
++
+   base::WeakPtrFactory<UnloadController> weak_factory_{this};
+ 
+   // For custom confirmation callbacks, which must stay valid when

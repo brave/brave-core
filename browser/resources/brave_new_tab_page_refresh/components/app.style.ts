@@ -3,12 +3,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, effect, font } from '@brave/leo/tokens/css/variables'
+import { color, effect, font } from '@brave/nala/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 export const narrowBreakpoint = '900px'
 export const threeColumnBreakpoint = '1275px'
 export const horizontalContentPadding = 24
+
+const captionMinHeight = 30
 
 const topControlsNarrowBreakpoint = '1075px'
 const topControlsWideBreakpoint = threeColumnBreakpoint
@@ -125,23 +127,6 @@ export const style = scoped.css`
     }
   }
 
-  .allow-background-pointer-events {
-    /* This element will allow pointer events to target the background. */
-    pointer-events: none;
-
-    /* But children will not (unless they explicitly allow it). */
-    > :not(.allow-background-pointer-events) {
-      pointer-events: auto;
-    }
-
-    /* And not when a popover is open. When a popover is open and the background
-       contains an interactive iframe, pointer events on a background iframe
-       will not "light-dismiss" the popover. */
-    :scope:has(:popover-open) & {
-      pointer-events: auto;
-    }
-  }
-
   main {
     container-type: inline-size;
     view-timeline-name: --ntp-main-view-timeline;
@@ -194,7 +179,7 @@ export const style = scoped.css`
     justify-content: center;
 
     @container (width > ${narrowBreakpoint}) {
-      min-height: 200px;
+      min-height: ${200 - captionMinHeight}px;
     }
   }
 
@@ -209,7 +194,7 @@ export const style = scoped.css`
       margin-inline-end: 16px;
 
       min-width: fit-content;
-      min-height: 30px;
+      min-height: ${captionMinHeight}px;
 
       position-try-fallbacks: --try-captions-above;
     }
@@ -219,13 +204,26 @@ export const style = scoped.css`
     inset-block-end: anchor(start);
     inset-inline-start: anchor(start);
     inset-inline-end: unset;
-    margin-block-end: 16px;
+    margin-block-end: var(--caption-margin-block-end, 16px);
     margin-inline-start: 0;
     margin-inline-end: 0;
   }
 
+  .caption-container:has(.new-tab-takeover-disclosure) {
+    --caption-margin-block-end: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+  }
+
   .caption-container:has(.centered-ntt-cta-button) {
     position: static;
+  }
+
+  .sponsored-background-safe-area {
+    @container (width > ${narrowBreakpoint}) {
+      margin-block-end: ${captionMinHeight}px;
+    }
   }
 
   .widget-container {
@@ -275,6 +273,23 @@ export const style = scoped.css`
 `
 
 style.passthrough.css`
+  .allow-background-pointer-events {
+    /* This element will allow pointer events to target the background. */
+    pointer-events: none;
+
+    /* But children will not (unless they explicitly allow it). */
+    > :not(.allow-background-pointer-events) {
+      pointer-events: auto;
+    }
+
+    /* And not when a popover is open. When a popover is open and the background
+       contains an interactive iframe, pointer events on a background iframe
+       will not "light-dismiss" the popover. */
+    :scope:has(:popover-open) & {
+      pointer-events: auto;
+    }
+  }
+
   & {
     font: ${font.default.regular};
     color: ${color.text.primary};
@@ -343,13 +358,15 @@ style.passthrough.css`
       background: ${color.divider.subtle};
     }
 
-    button {
+    button, a {
       --leo-icon-size: 20px;
       padding: 8px 24px 8px 8px;
       border-radius: 4px;
       display: flex;
       align-items: center;
       gap: 16px;
+      color: inherit;
+      text-decoration: none;
 
       &:hover, &.highlight {
         background: ${color.container.highlight};

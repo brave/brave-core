@@ -7,8 +7,6 @@
 
 #include <stddef.h>
 
-#include <ostream>
-#include <ranges>
 #include <utility>
 
 #include "base/check.h"
@@ -24,6 +22,10 @@
 #include "brave/net/base/url_util.h"
 
 namespace brave_wallet {
+
+bool IsFilecoinLedgerEnabled() {
+  return base::FeatureList::IsEnabled(features::kBraveWalletFilecoinLedger);
+}
 
 bool IsBitcoinEnabled() {
   return base::FeatureList::IsEnabled(features::kBraveWalletBitcoinFeature);
@@ -52,19 +54,20 @@ bool IsZCashEnabled() {
 }
 
 bool IsZCashShieldedTransactionsEnabled() {
-#if BUILDFLAG(IS_IOS)
-  bool is_zcash_enabled = IsZCashEnabled();
-  bool is_shielded_tx_enabled =
-      features::kZCashShieldedTransactionsEnabled.Get();
-  bool is_wallet_webui_enabled = IsWalletWebUIEnabled();
-  return is_zcash_enabled && is_shielded_tx_enabled && is_wallet_webui_enabled;
-#else
   return IsZCashEnabled() && features::kZCashShieldedTransactionsEnabled.Get();
-#endif
+}
+
+bool IsZCashIronwoodEnabled() {
+  return IsZCashEnabled() && IsZCashShieldedTransactionsEnabled() &&
+         features::kZCashIronwoodEnabled.Get();
 }
 
 bool IsPolkadotEnabled() {
   return base::FeatureList::IsEnabled(features::kBraveWalletPolkadotFeature);
+}
+
+bool IsPolkadotDAppSupportEnabled() {
+  return IsPolkadotEnabled() && features::kPolkadotDAppSupport.Get();
 }
 
 bool IsWalletDebugEnabled() {
@@ -73,6 +76,11 @@ bool IsWalletDebugEnabled() {
 #else
   return false;
 #endif
+}
+
+bool IsMojoForLedgerEnabled() {
+  return base::FeatureList::IsEnabled(
+      features::kBraveWalletMojoForLedgerFeature);
 }
 
 bool IsAnkrBalancesEnabled() {
@@ -90,11 +98,17 @@ bool IsAccountHidingEnabled() {
       features::kBraveWalletAccountHidingFeature);
 }
 
-#if BUILDFLAG(IS_IOS)
-bool IsWalletWebUIEnabled() {
-  return base::FeatureList::IsEnabled(features::kBraveWalletWebUIFeature);
-}
+bool IsSnapFeatureEnabled() {
+#if BUILDFLAG(ENABLE_SNAP)
+  return base::FeatureList::IsEnabled(features::kBraveWalletSnapFeature);
+#else
+  return false;
 #endif
+}
+
+bool IsCardStackUiEnabled() {
+  return base::FeatureList::IsEnabled(features::kBraveWalletCardStackUiFeature);
+}
 
 bool IsEthereumKeyring(mojom::KeyringId keyring_id) {
   return keyring_id == mojom::KeyringId::kDefault;
@@ -127,8 +141,7 @@ bool IsFilecoinAccount(const mojom::AccountIdPtr& account_id) {
 mojom::KeyringId GetFilecoinKeyringId(const std::string& network) {
   if (network == mojom::kFilecoinMainnet) {
     return mojom::KeyringId::kFilecoin;
-  } else if (network == mojom::kFilecoinTestnet ||
-             network == mojom::kLocalhostChainId) {
+  } else if (network == mojom::kFilecoinTestnet) {
     return mojom::KeyringId::kFilecoinTestnet;
   }
   NOTREACHED() << "Unsupported chain id for filecoin " << network;
@@ -420,7 +433,8 @@ std::vector<mojom::KeyringId> GetEnabledKeyrings() {
 
 bool CoinSupportsDapps(mojom::CoinType coin) {
   return coin == mojom::CoinType::ETH || coin == mojom::CoinType::SOL ||
-         coin == mojom::CoinType::ADA;
+         coin == mojom::CoinType::ADA ||
+         (coin == mojom::CoinType::DOT && IsPolkadotDAppSupportEnabled());
 }
 
 bool IsDeprecatedAddressBasedCoin(mojom::CoinType coin) {
@@ -556,6 +570,14 @@ mojom::AccountIdPtr MakeIndexBasedAccountId(mojom::CoinType coin,
 
 bool IsHTTPSOrLocalhostURL(const std::string& url_string) {
   return net::IsHTTPSOrLocalhostURL(GURL(url_string));
+}
+
+bool IsValidDappOrigin(const url::Origin& origin) {
+  if (origin.opaque()) {
+    return false;
+  }
+  return origin.scheme() == url::kHttpsScheme ||
+         origin.scheme() == url::kHttpScheme;
 }
 
 }  // namespace brave_wallet

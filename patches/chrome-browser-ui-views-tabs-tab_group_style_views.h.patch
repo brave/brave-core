@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/views/tabs/tab_group_style_views.h b/chrome/browser/ui/views/tabs/tab_group_style_views.h
+index d3e77f495be63595419473ed1102610ffd033d30..f587aa2f42fe8d152b248208dbb4850cdf521033 100644
+--- a/chrome/browser/ui/views/tabs/tab_group_style_views.h
++++ b/chrome/browser/ui/views/tabs/tab_group_style_views.h
+@@ -23,12 +23,12 @@ class TabGroupHeader;
+ class TabGroupViews;
+ 
+ // Styling of tab groups that depends on views.
+-class TabGroupStyleViews {
++class TabGroupStyleViews_ChromiumImpl {
+  public:
+-  explicit TabGroupStyleViews(const TabGroupViews& tab_group_views);
+-  TabGroupStyleViews(const TabGroupStyleViews&) = delete;
+-  TabGroupStyleViews& operator=(const TabGroupStyleViews&) = delete;
+-  virtual ~TabGroupStyleViews();
++  explicit TabGroupStyleViews_ChromiumImpl(const TabGroupViews& tab_group_views);
++  TabGroupStyleViews_ChromiumImpl(const TabGroupStyleViews_ChromiumImpl&) = delete;
++  TabGroupStyleViews_ChromiumImpl& operator=(const TabGroupStyleViews_ChromiumImpl&) = delete;
++  virtual ~TabGroupStyleViews_ChromiumImpl();
+ 
+   // returns whether the underline for the group should be hidden
+   virtual bool TabGroupUnderlineShouldBeHidden() const;

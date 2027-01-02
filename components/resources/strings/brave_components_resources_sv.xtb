@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Läslista</translation>
 <translation id="4590997608186539865">Spellista</translation>
 <translation id="8027460023387054992">Chat-sammanfattningsskapare</translation>
-<translation id="8730621377337864115">Klart</translation>
-<translation id="730042046912793465">Detta är ett</translation>
-<translation id="2055363275850890030">Privat fönster</translation>
-<translation id="9133213713928851646">Brave minns inte vad du gör i ett privat fönster. Webbplatser som du besöker syns inte i din historik och kakor försvinner när du är klar. Privata fönster gör dig emellertid inte helt anonym online.</translation>
-<translation id="5280085559200511517">Brave kommer aldrig ihåg vad du gör i ett privat fönster. Webbplatser du besöker kommer inte att visas i din historik. Cookies, formulärdata och webbplatsdata försvinner när du stänger alla öppna privata fönster. Observera att din aktivitet fortfarande kan vara synlig för din internetleverantör, passiva nätverksobservatörer eller din arbetsgivare (om du använder en arbetsmaskin eller ett nätverk).</translation>
-<translation id="2517912602053665378">Om du vill ha mer integritet kan du öppna ett privat fönster med Tor.</translation>
-<translation id="8759753423332885148">Lär dig mer.</translation>
-<translation id="8611976753572844841">Privat fönster med Tor-anslutning</translation>
-<translation id="1645589858096839236">Brave lagrar inte surfaktivitet från privata fönster. Med Tor-anslutning blir det svårare för webbplatser att se din riktiga IP-adress och för nätverksobservatörer att se vilka webbplatser du besöker. Men om din personliga säkerhet är beroende av att du är anonym bör du använda Tor Browser istället.</translation>
-<translation id="7919374705736538787">Sök anonymt med</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Med privat sökning använder Brave DuckDuckGo som sökmotor i privata flikar. DuckDuckGo lagrar inte din sökhistorik och spårar dig inte, så du kan söka anonymt.</translation>
-<translation id="1925197199485958903">I privata flikar med Tor används sökmotorn DuckDuckGo som standard. Vissa andra sökmotorer är svårare att använda med Tor. DuckDuckGo lagrar inte din sökhistorik och med Tor kan de inte ens se din IP-adress.</translation>
-<translation id="4371533307685765155">Sök med DuckDuckGo</translation>
-<translation id="548478195417408221">Gör Privata fönster mer privata</translation>
-<translation id="3294503279952534143">Detta Privata fönster är mer privat</translation>
-<translation id="6126226144537295436">med Tor-anslutning</translation>
-<translation id="8541421872680304667">Tor döljer din IP-adress från de webbplatser du besöker genom att dirigera din surfning genom flera Tor-servrar innan den når din destination. Tor kan göra surfningen långsammare och vissa webbplatser kanske inte fungerar alls.</translation>
-<translation id="8897548669448660973">Användning av inkognitofönster ändrar bara vad Brave gör på din enhet — det ändrar inte någon annans beteende. Tor döljer din IP-adress från de webbplatser du besöker och gör det något svårare, men inte omöjligt, för din internetleverantör eller arbetsgivare att se vilka webbplatser du besöker. Öppna ett privat fönster med Tor från menyn eller med [[ key ]].</translation>
-<translation id="6975708438781948564">Läs mer om Tor i Brave</translation>
-<translation id="4712050378540986986">Tor-status</translation>
-<translation id="1939334281379458295">Tor har anslutit</translation>
+<translation id="1493864413507930903">Tor-anslutning upprättad</translation>
 <translation id="8030169304546394654">Frånkopplad</translation>
 <translation id="2701204441419443612">Ansluter fortfarande ...</translation>
 <translation id="8813986611396294203">Det finns en viss långsamhet i Tor-nätverket</translation>
 <translation id="2795840524629682765">Tor-anslutningen misslyckades</translation>
-<translation id="9102894004288640876">Tor ansluter ... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Har du problem med att ansluta? Prova att <ph name="BEGIN_LINK"/>inaktivera<ph name="END_LINK"/> Privat fönster med Tor och aktivera det igen i inställningarna.</translation>
+<translation id="5156472750652749040">Initierar Tor-tjänsten <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Öppna <ph name="BEGIN_LINK"/>Brave Settings<ph name="END_LINK"/>, inaktivera Privat fönster med Tor och aktivera sedan igen.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Har du fortfarande problem?<ph name="END_BOLD"/> Testa att använda <ph name="BEGIN_BRIDGES_LINK"/>broar<ph name="END_BRIDGES_LINK"/> eller <ph name="BEGIN_SUPPORT_LINK"/>kontakta support<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Kontakta support.</translation>
+<translation id="408336132633586393">Privat fönster</translation>
+<translation id="3536812033901548623">Tor-fönster</translation>
+<translation id="4005777494997050678">Dölj information</translation>
+<translation id="6907033119777296762">Visa information</translation>
+<translation id="944340256927461196">Lämna inget spår på din enhet</translation>
+<translation id="2063044449012253966">Webbplatser som du besöker i privata fönster visas inte i din historik. Cookies, formulärdata och webbplatsdata försvinner när alla privata fönster är stängda.</translation>
+<translation id="7395764193745523646">Synlighet vid surfning</translation>
+<translation id="8435098045013317895">Observera att även i privata fönster kan din surfaktivitet fortfarande vara synlig för din Internetleverantör, nätverksobservatörer eller din arbetsgivare (om du använder en enhet/nätverk på jobbet).</translation>
+<translation id="809108739754887762">Säkerhet och anonymitet</translation>
+<translation id="2517912602053665378">Om du vill ha mer integritet kan du öppna ett privat fönster med Tor.</translation>
+<translation id="3084785415910541247">Om Tor-fönster</translation>
+<translation id="3834838357000243521">Med Tor-anslutning blir det svårare för webbplatser att se din verkliga IP-adress och för nätverksobservatörer att se vilka webbplatser du besöker.</translation>
+<translation id="198090922595821447">Om din personliga säkerhet beror på att du förblir anonym, använd Tor Browser.</translation>
 <translation id="4272382368346338917">Ytterligare filter</translation>
 <translation id="8949292968394988358">Varning: om du aktiverar för många filter kan prestanda bli lidande</translation>
 <translation id="8686201964111147748">Totalt antal annonser och spårningsprogram som har blockerats:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Detta är en felsida. Den kan inte rapporteras som en ej fungerande webbplats.</translation>
 <translation id="6367576083705149078">Om du uppger kontaktinformation kommer den att lagras för framtida rapporter.</translation>
 <translation id="6806248680442980382">Tack för att du hjälper till att göra Brave bättre för alla. Denna rapport kommer endast att innehålla information som är nödvändig för att vi ska kunna åtgärda webbplatsen.</translation>
+<translation id="8759753423332885148">Lär dig mer.</translation>
 <translation id="8731661215617360873">Välj ett alternativ</translation>
 <translation id="2805770823691782631">Ytterligare uppgifter</translation>
 <translation id="8447940165862889275">(valfritt)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900">Väntande tills <ph name="DATE"/></translation>
 <translation id="7849926087559412554">Hoppsan! Din webbläsare kan inte ta emot privata annonser från Brave.</translation>
 <translation id="5177429570315095022">För att fortsätta visa annonser behöver din webbläsare uppdateras.</translation>
-<translation id="4593680147181354667">Diagnostik-id</translation>
-<translation id="3995471429906554168">Information om diagnostik</translation>
 <translation id="752216563428219524">Annonser har inte initierats, uppdatera sidan.</translation>
 <translation id="7422678632904904341">Belopp:</translation>
 <translation id="6969783933307596818">Uppdatera automatiskt var 5:e sekund</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">Rewards-land:</translation>
 <translation id="2152423226436243241">Bidra automatiskt</translation>
 <translation id="7504352885209484360">Återkommande bidrag</translation>
-<translation id="916115051162298064">Annonsdiagnostik</translation>
 <translation id="7806880412350961625">Händelseloggar</translation>
 <translation id="4309915981827077375">Allmän information</translation>
 <translation id="3662406032239313663">Loggar</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">Depositioner</translation>
 <translation id="3866249974567520381">Beskrivning</translation>
 <translation id="8605272644314973683">Brave Rewards är</translation>
+<translation id="8730621377337864115">Klart</translation>
 <translation id="298067735430872465">Förtjänst från annonser</translation>
 <translation id="1418534671788496616">Se insättningshistorik</translation>
 <translation id="3412655388715513818">Exkludera denna sida</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">Laddar ned komponent ...</translation>
 <translation id="4894106830958548828">Jag förstår</translation>
 <translation id="2729085694451916573">Teststräng för <ph name="PART_ONE"/>platshållare<ph name="PART_ONE_END"/>. <ph name="PART_TWO"/>Läs mer<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">Dina sökningar och sidinnehåll bearbetas på den här enheten. Inget skickas till Brave eller ses av mänskliga granskare. Det här är en experimentell funktion och den får inte alltid rätt.</translation>
 <translation id="7534079972563542000">Ostoppbara domäner</translation>
 <translation id="4492298165410552103">Aktivera stöd för ostoppbara domäner i Brave?</translation>
 <translation id="5015092481905019948">Brave kommer att använda <ph name="PROVIDER_NAME"/> för att matcha <ph name="DOMAIN_LIST"/>-domännamn som finns på <ph name="DOMAIN_PROVIDER_NAME"/>. Brave döljer din IP-adress. Om du aktiverar detta kommer <ph name="PROVIDER_NAME"/> att se att någon försöker besöka dessa domäner men inget annat. Se <ph name="PROVIDER_NAME"/>s <ph name="BEGIN_PROVIDER_TOU_LINK"/>användarvillkor<ph name="END_PROVIDER_TOU_LINK"/> och <ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>sekretesspolicy<ph name="END_PROVIDER_PRIVACY_LINK"/>.</translation>
@@ -525,10 +513,9 @@
     }</translation>
 <translation id="3264975266761862670">Redo att börja tjäna?</translation>
 <translation id="2784412028126205842">Anslut ett utbetalningskonto</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-      =0 {Du har sett <ph name="COUNT_BEGIN"/> # annonser<ph name="COUNT_END"/> den här månaden}
-      =1 {Du kan eventuellt få betalt för <ph name="COUNT_BEGIN"/> # annonser<ph name="COUNT_END"/> som du har sett den här månaden.}
-      other {Du kan eventuellt få betalt för <ph name="COUNT_BEGIN"/> # annonser<ph name="COUNT_END"/> som du har sett den här månaden.}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+      =1 {Du har sett <ph name="COUNT_BEGIN"/> # annons<ph name="COUNT_END"/> den här månaden}
+      other {Du har sett <ph name="COUNT_BEGIN"/> # annonser<ph name="COUNT_END"/> den här månaden}
     }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
       =0 {Du har sett <ph name="COUNT_BEGIN"/> # annonser<ph name="COUNT_END"/> den här månaden}
@@ -786,9 +773,7 @@
 <translation id="5486744676117070166">Det gick inte att hämta nästa nonce-värde</translation>
 <translation id="6180576227145734714">Transaktionsdata "till" måste vara en giltig adress när den anges</translation>
 <translation id="6688162556547723415">Den begärda metoden och/eller kontot har inte godkänts av användaren.</translation>
-<translation id="8767749833522980474">Krypto</translation>
 <translation id="6122742277607781713">Portfolio</translation>
-<translation id="7020503656406658141">Priser</translation>
 <translation id="3586775666459823714">NFTs</translation>
 <translation id="1987317783729300807">Konton</translation>
 <translation id="3567988240819868195">Marknad</translation>
@@ -815,8 +800,6 @@
 <translation id="223536150967420869">Köp</translation>
 <translation id="538450413584738399">Swap</translation>
 <translation id="6810855196544084176">Bridge</translation>
-<translation id="3488255243387417752">Sälj</translation>
-<translation id="5223034545851554347">Du har inte tillräckligt med<ph name="TOKEN_SYMBOL"/> i detta konto.</translation>
 <translation id="6585419509320235293">Välj tillgång att skicka</translation>
 <translation id="1018742998826182079">Välj tillgång att byta</translation>
 <translation id="2791691551852500015">Ange mottagaradress</translation>
@@ -874,6 +857,7 @@
 <translation id="1114725160772317155">Status för leverantör</translation>
 <translation id="2351357639951873714">Bekräfta skydd</translation>
 <translation id="7480044382160806610">Bekräfta avskärmning</translation>
+<translation id="6830542010524256586">Bekräfta migrering</translation>
 <translation id="8332923694292360653">Spendera</translation>
 <translation id="3735740477244556633">Sortera efter</translation>
 <translation id="6484605214219822434">Granska bro</translation>
@@ -912,7 +896,7 @@
 <translation id="1939235910515558387">Kom igång med Brave Wallet på några minuter.</translation>
 <translation id="5844138175312846408">Har du redan en plånbok?</translation>
 <translation id="772643556080081594">Jag behöver en plånbok för endast visning</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave och Brave-logotypen är registrerade varumärken som tillhör Brave Software, Inc. Andra produktnamn och logotyper kan vara varumärken som tillhör respektive företag. Med ensamrätt.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave och Brave-logotypen är registrerade varumärken som tillhör Brave Software, Inc. Andra produktnamn och logotyper kan vara varumärken som tillhör respektive företag. Med ensamrätt.</translation>
 <translation id="7501957181231305652">eller</translation>
 <translation id="375882617301124395">Säkerhetskopiera din kryptoplånbok</translation>
 <translation id="5024543173656851695">Jag förstår att jag inte kommer åt min kryptoplånbok om jag tappar bort min återställningsnyckel.</translation>
@@ -955,6 +939,11 @@
 <translation id="4362717653795263052">Återställ primära kryptokonton</translation>
 <translation id="3038077262567136741">Ange din återställningsfras för att återställa ditt Brave wallet-kryptokonto.</translation>
 <translation id="955918646509748368">Den angivna återställningsfrasen är ogiltig.</translation>
+<translation id="7496330898672236908">Den här återställningsfrasen matchar inte din plånbok. Kontrollera frasen och försök igen.</translation>
+<translation id="3798792138617904098">Ta bort importerade konton?</translation>
+<translation id="2960631345291747230">Importerade konton säkerhetskopieras inte av din återställningsfras. De tas bort från Brave Wallet och du kan förlora åtkomsten till deras tillgångar permanent om du inte har säkerhetskopierat deras privata nycklar.</translation>
+<translation id="8898583604592472741">Ta bort konton</translation>
+<translation id="1577629163207045190">Skriv "<ph name="CONFIRMATION_PHRASE"/>" för att bekräfta.</translation>
 <translation id="8107437138787377150">Klistra in återställningsfrasen från Urklipp</translation>
 <translation id="4811736040444856406">Visa återställningsfras</translation>
 <translation id="4359319875297001084">Importera från äldre Brave krypto-plånböcker?</translation>
@@ -1055,6 +1044,8 @@
 <translation id="42126664696688958">Exportera</translation>
 <translation id="1366855498335432549">Deposition</translation>
 <translation id="3852653589653889099">Dölj konto</translation>
+<translation id="7894551779794125350">Visa konto igen</translation>
+<translation id="4905092798795191201">Visa</translation>
 <translation id="790104325876206743">Kontoinställningar</translation>
 <translation id="8856844353253421399">Senast uppdaterad <ph name="TIME_AGO"/> sedan</translation>
 <translation id="6322030314101903925">Inga tillgängliga tillgångar</translation>
@@ -1076,7 +1067,6 @@
 <translation id="1530109021798294736">Mainnet</translation>
 <translation id="1613627717923045622">Testnätverk</translation>
 <translation id="6742767287935968736">Sepolia</translation>
-<translation id="6749024162985917640">Localhost</translation>
 <translation id="3792938779249970121">Välj konto</translation>
 <translation id="6797737193502014008">Sök konton</translation>
 <translation id="3505920073976671674">Välj nätverk</translation>
@@ -1093,13 +1083,6 @@
 <translation id="3586931643579894722">Dölj detaljerad information</translation>
 <translation id="7702907602086592255">Domän</translation>
 <translation id="3586752056660754651">Signera</translation>
-<translation id="4217653732094303705">Offentlig krypteringsnyckel</translation>
-<translation id="3484981968509595506">En DApp begär att få din offentliga krypteringsnyckel</translation>
-<translation id="2300240008330189182"><ph name="URL"/> begär din plånboks offentliga krypteringsnyckel. Om du samtycker till att tillhandahålla den här nyckeln kan webbplatsen skriva krypterade meddelanden till dig.</translation>
-<translation id="3340247553212049934">Förse</translation>
-<translation id="1619778919922494944">Denna DApp vill läsa detta meddelande för att slutföra din förfrågan</translation>
-<translation id="714506544401754321">Dekryptera meddelande</translation>
-<translation id="5039804452771397117">Tillåt</translation>
 <translation id="9032898664193335413">Tillåt denna app att spendera din <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Genom att bevilja denna behörighet tillåter du att den här appen tar ut din <ph name="VALUE"/> och automatiserar transaktioner åt dig.</translation>
 <translation id="8786100550345425552">Redigera behörigheter</translation>
@@ -1137,6 +1120,7 @@
 <translation id="793994607260936590">först</translation>
 <translation id="4709524402122994378">transaktioner</translation>
 <translation id="4591079278963448049">Det tillhörande tokenkontot  finns inte ännu. Ett litet antal SOL kommer att spenderas för att skapa och finansiera det.</translation>
+<translation id="1468846486094099016">Uppskattad signaturnyttolast</translation>
 <translation id="3240773103344793224">Begäran om ändring av kontoinnehav</translation>
 <translation id="8041423758956015568">Denna transaktion kommer att omfördela äganderätten till kontot till ett nytt program. Denna åtgärd är oåterkallelig och kan leda till förlust av medel.</translation>
 <translation id="1426320910664514906">Gasgräns</translation>
@@ -1145,8 +1129,6 @@
 <translation id="1575262454612599115"><ph name="NUMBER_OF_ACCOUNTS"/> konton anslutna</translation>
 <translation id="4804818685124855865">Koppla från</translation>
 <translation id="4305817255990598646">Växla</translation>
-<translation id="3423275441470187644">Lita på</translation>
-<translation id="2391762656119864333">Återkalla</translation>
 <translation id="9218424917282368512">Ändra nätverk</translation>
 <translation id="7526139040829362392">Byt konto</translation>
 <translation id="5565735124758917034">Aktiv</translation>
@@ -1307,6 +1289,12 @@
 <translation id="4642769870132666012">Nästa transaktion</translation>
 <translation id="6917555475950364314">Föregående transaktion</translation>
 <translation id="5305367377612487857">Avvisa <ph name="QUEUE_LENGTH"/> transaktioner</translation>
+<translation id="4710049353908799000">Ange godkännande för alla</translation>
+<translation id="2796975414977418832">Detta låter mottagaren nedan överföra varje NFT du äger i den här samlingen. Det inkluderar alla NFT:er du får senare.</translation>
+<translation id="1056898198331236512">Varning</translation>
+<translation id="5152736799984934236">Ge den här webbplatsen åtkomst till alla dina NFT:er?</translation>
+<translation id="8574800409133185056">Du är på väg att låta <ph name="ADDRESS"/> överföra varje NFT i den här plånboken, inklusive alla du får senare.</translation>
+<translation id="6303123556343351243">Bekräfta ändå</translation>
 <translation id="4378475168089649292">Blockkedja</translation>
 <translation id="1904295039023858291">Tokenstandard</translation>
 <translation id="9033453977881595182">Token-id</translation>
@@ -1332,7 +1320,6 @@
 <translation id="4312994183947987913">Köp/Insättning</translation>
 <translation id="5133421763709317473">Inga tillgångar som matchar sökning eller filter hittades</translation>
 <translation id="6423985584914773314">Inte en giltig FIL-adress</translation>
-<translation id="6153197326949684688">Sälj med <ph name="OFFRAMP_PROVIDER"/></translation>
 <translation id="5795821518596541838">Transaktionspartner</translation>
 <translation id="1916136859742693273">Brave Wallet använder Meld.io för att hjälpa till att samla och visa upp olika kryptoleverantörer för din region. Vi kommer att dela information med Meld.io för att slutföra transaktionen, inklusive din plånboksadress och landskod. För mer information, vänligen läs Melds användarvillkor.</translation>
 <translation id="245827814248186739">Jag har läst och godkänner <ph name="LINK_BEFORE"/>Melds användarvillkor<ph name="LINK_AFTER"/></translation>
@@ -1412,8 +1399,10 @@
 <translation id="5503843345634715425">Återbetald</translation>
 <translation id="1778601041100951971">Skyddar <ph name="AMOUNT"/></translation>
 <translation id="6439110433198887239">Avskärmar <ph name="AMOUNT"/></translation>
+<translation id="6022412719565214018">Migrerar <ph name="AMOUNT"/></translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> har skyddats</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> har avskärmats</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> har migrerats</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {{PENDING_TRANSACTIONS} transaktion till väntar.}
       other {{PENDING_TRANSACTIONS} fler transaktioner väntar.}
@@ -1461,6 +1450,12 @@
 <translation id="3009178788565917040">Ut</translation>
 <translation id="7953669802889559161">Ingångar</translation>
 <translation id="4554024082642878647">Utgångar</translation>
+<translation id="5371133472668945195">Mint</translation>
+<translation id="6298850625966818206">Uttag</translation>
+<translation id="797064699579611882">Skriptdata-hash</translation>
+<translation id="2317256716536338565">Säkerhet</translation>
+<translation id="4739988172452238850">Säkerhetsåterbetalning</translation>
+<translation id="4695732358958704457">Total säkerhet</translation>
 <translation id="1965889974717516497">Sekundära nätverk</translation>
 <translation id="7691821949666755802">Testnätverk</translation>
 <translation id="2816106784624007524">Gasgränsen måste vara ett heltal som är större än 0</translation>
@@ -1520,7 +1515,6 @@
 <translation id="4100192671552260674">Fryst konto</translation>
 <translation id="1865659351831046902">Nativt token-konto</translation>
 <translation id="3430421677512658698">Token mint</translation>
-<translation id="5371133472668945195">Mint</translation>
 <translation id="3591768665664470087">Undertecknare</translation>
 <translation id="2761935211528145049">Delegat</translation>
 <translation id="5048094297412542354">Ägare/Delegat</translation>
@@ -1606,6 +1600,13 @@
 <translation id="5333225216561354793">Vi kräver att du bekräftar posterna nedan</translation>
 <translation id="4284971227128011550">Jag förstår att detta är en plånbok för självförvar och att jag ensam är ansvarig för alla associerade medel, tillgångar eller konton, och för att vidta lämpliga åtgärder för att säkra, skydda och säkerhetskopiera min plånbok. Jag förstår att Brave inte kan komma åt min plånbok eller vända transaktioner för mina räkningar, och att min återställningsfras är det ENDA sättet att återfå åtkomst i händelse av ett förlorat lösenord, stulen enhet eller liknande omständigheter.</translation>
 <translation id="3604445540387095708">Jag har läst och godkänner <ph name="LINK_BEFORE"/>användarvillkoren<ph name="LINK_AFTER"/>.</translation>
+<translation id="7298195798382681320">Rekommenderad</translation>
+<translation id="5261730884092815272">12 ord</translation>
+<translation id="4937679440025366600">24 ord</translation>
+<translation id="7875799385764282380">Stark säkerhet och snabbare att skriva ner. Används av de flesta plånböcker.</translation>
+<translation id="8157829085295816223">Maximal säkerhetsmarginal. Bra att använda i andra plånböcker (som kan kräva en 24-ordsfras).</translation>
+<translation id="4357180991717571915">Välj längd på din återställningsfras</translation>
+<translation id="8997001537838391693">Din återställningsfras återställer åtkomsten till plånboken om du glömmer ditt lösenord eller tappar din enhet. Du sparar den i nästa steg.</translation>
 <translation id="1422451606553326863">Köp krypto</translation>
 <translation id="3887541341068007345">Söker efter plånbokstillägg ...</translation>
 <translation id="8407091560429310499">Välj en tillgång</translation>
@@ -1634,7 +1635,7 @@
 <translation id="6646456430109279404">Tjugoandra</translation>
 <translation id="1961743941324393172">Tjugotredje</translation>
 <translation id="9079035825546416393">Tjugofjärde</translation>
-<translation id="1558531209852594808">Icke-ASCII-tecken hittade!</translation>
+<translation id="6980520267116175375">Oväntade tecken upptäckta</translation>
 <translation id="442709594176931966">Visa originalmeddelande</translation>
 <translation id="2239252396088484499">Visa meddelande i ASCII-kodning</translation>
 <translation id="2894654529758326923">Information</translation>
@@ -1723,6 +1724,9 @@
 <translation id="2077392865355605472">Tokensymbol krävs</translation>
 <translation id="4636925020451566238">Tokendecimaler med precisionsvärde krävs</translation>
 <translation id="3797613444743816037">Minta adress</translation>
+<translation id="6571966497164575098">Tillgångs-ID</translation>
+<translation id="2110442566771571217">Ogiltigt eller tomt tillgångs-ID för token</translation>
+<translation id="4170599358417498979">Anpassade tillgångar stöds inte i det här nätverket</translation>
 <translation id="7951915459354237451">Avgiftsgränsen är lägre än grundavgiften. Din transaktion kan ta lång tid eller misslyckas.</translation>
 <translation id="2227702748249086756">Det gick inte att hämta avgiftsberäkningar</translation>
 <translation id="3225624966527491351">Importera NFT</translation>
@@ -1731,7 +1735,6 @@
 <translation id="9136462955850040542">Kompatibel med NFT:er på Solana (SPL) och Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Insamlat</translation>
 <translation id="8849001918648564819">Dold</translation>
-<translation id="4905092798795191201">Visa</translation>
 <translation id="6167809958646114660">Visa inte i plånbok</translation>
 <translation id="6948667383954749033">Markera som inte skräp</translation>
 <translation id="5810047320613496595">Skräp</translation>
@@ -1761,11 +1764,6 @@
 <translation id="5797060124625958778">Prioritet för hastighet</translation>
 <translation id="6213230117190778270">Ta emot</translation>
 <translation id="6748108480210050150">Från</translation>
-<translation id="4875290286426670462">Obegränsat <ph name="ASSET_SYMBOL"/></translation>
-<translation id="6018568069962140636">Denna token är inte verifierad</translation>
-<translation id="8549067157732633185">Denna token är verifierad</translation>
-<translation id="2130170065617939165">Denna token är verifierad på <ph name="NUMBER_OF_LISTS"/> listor</translation>
-<translation id="1554316484739382186">Innehavare: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291"><ph name="PROVIDER"/>-konto</translation>
@@ -1782,11 +1780,6 @@
 <translation id="1531836666020185856">Utvalda</translation>
 <translation id="3225021799163709119">Populära</translation>
 <translation id="6854651431635060919">Testnätverkskonto</translation>
-<translation id="626850389704042219">Aktivera simulering av transaktion</translation>
-<translation id="7414944309396133072">Förhandsgranska din beräknade saldoförändring</translation>
-<translation id="2761574758015819991">Identifiera potentiellt skadliga transaktioner</translation>
-<translation id="168533464844528463">Hjälp till att upptäcka nätfiskeförsök</translation>
-<translation id="2410455471299328417">Den här tjänsten tillhandahålls av <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> och omfattas av deras <ph name="TERMS_LINK_BEFORE"/>användarvillkor<ph name="TERMS_LINK_AFTER"/> och <ph name="PRIVACY_POLICY_LINK_BEFORE"/>integritetspolicy<ph name="PRIVACY_POLICY_LINK_AFTER"/></translation>
 <translation id="8688672835843460752">Tillgängligt</translation>
 <translation id="5296640085393149413">Tillgängliga medel som du kan använda.</translation>
 <translation id="2515906149804238711">En väntande förändring i ditt plånbokssaldo.</translation>
@@ -1814,15 +1807,8 @@
 <translation id="2454691116905703258">Tokennamnet för en NFT hänvisar till det specifika namn som ges till en NFT inom en viss samling eller ett visst projekt. Detta namn skiljer en NFT från en annan inom samma samling.</translation>
 <translation id="3212749868469431851">NFT-symbolen hänvisar till den unika identifierare som används för att särskilja NFT-samlingen eller projektet.</translation>
 <translation id="8198838794018761504">Endast visning</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">Inga DApps hittades</translation>
-<translation id="4864082959618144988">Aktiva plånböcker</translation>
-<translation id="5445224754926400848">Besök <ph name="VALUE"/></translation>
-<translation id="8355371587927005068">Filter</translation>
-<translation id="803703704549420287">Rensa filter</translation>
-<translation id="1472675084647422956">Visa mer</translation>
 <translation id="4522570452068850558">Info</translation>
-<translation id="4583937519241190398">Verifierad av DappRadar</translation>
+<translation id="7417602392941345608">Brave migrerar för närvarande till Zcash NU6.3. Under denna migrering kommer Zcash-funktionaliteten att vara begränsad till avskärmning och transparent-till-transparent sändning.</translation>
 <translation id="8713438253026855351">Byt till ett skyddat konto</translation>
 <translation id="3526789880090101085">Skydda konto</translation>
 <translation id="3155166394760577549">Aktivera skydd för att förbättra transaktionssekretessen.</translation>
@@ -1848,6 +1834,8 @@
 <translation id="7716113567047550378">Stäng inte det här fönstret förrän synkroniseringen är klar.</translation>
 <translation id="5123590959308755060">Fortsätt använda plånboken i en ny flik</translation>
 <translation id="4594014034647546191">Skyddat konto födelsedagsblockering</translation>
+<translation id="2242190818083876475">Återställ kontots födelsedag</translation>
+<translation id="5080237867196215050">Att återställa kontots födelsedag kräver en fullständig omsynkning. Ange ett nytt födelsedagsblock och klicka på "Återställ kontots födelsedag" för att fortsätta.</translation>
 <translation id="6666784075827260119">Kontots födelsedag måste vara större än <ph name="BLOCK_NUMBER"/></translation>
 <translation id="3102477628835823956">Kontots födelsedag måste vara mindre än <ph name="BLOCK_NUMBER"/></translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> blockeringar bakom</translation>
@@ -1855,50 +1843,19 @@
 <translation id="9086302186042011942">Synkroniserar</translation>
 <translation id="99991973626409495">Granskningsskydd</translation>
 <translation id="6779429520470417361">Granska avskärmning</translation>
+<translation id="7861093868637278059">Granska migrering</translation>
 <translation id="3114681061018999547">Skyddar</translation>
 <translation id="1564172583156967455">Avskärmar</translation>
+<translation id="7040674372746105444">Migrerar</translation>
 <translation id="8897189056319316783">Skydd-ZEC</translation>
 <translation id="508249542337194541">Avskärma ZEC</translation>
+<translation id="3242332985109374549">Migrera ZEC</translation>
 <translation id="3382275793825152362">Skydda medel</translation>
 <translation id="617149752238892649">Skydda medel</translation>
 <translation id="8631765320256788981">Du skickar pengar från ditt transparenta konto till ditt skyddade konto.</translation>
 <translation id="3860364671495430495">Du skickar pengar från ditt skyddade konto till ditt transparenta konto.</translation>
+<translation id="9664108035970394">Du skickar pengar från ditt äldre skyddade konto till ditt skyddade konto.</translation>
 <translation id="7144878232160441200">Försök igen</translation>
-<translation id="9094621390791852268">Förhandsgranskning av transaktionen misslyckades.</translation>
-<translation id="4982713341035600933">Beräknad saldoförändring</translation>
-<translation id="7197388583016272600">Detaljer för godkännande</translation>
-<translation id="3785613860627641047">Förändring av auktoritet</translation>
-<translation id="5135378583369915147">Skannar transaktion</translation>
-<translation id="4744699166186440">Staker</translation>
-<translation id="6313747204807079184">Uttagare</translation>
-<translation id="4312670848214406213">Du ger någon annan tillåtelse att överföra tokens för din räkning.</translation>
-<translation id="5465460394116463557">Detta innebär att man begär tillstånd att överföra många tokens, vilket vanligtvis är ett försök till stöld.</translation>
-<translation id="7315935420455987651">Den här webbplatsen kan vara falsk.</translation>
-<translation id="7772576967285233002">Denna DApp kommer att kunna flytta tokens från ditt konto senare.</translation>
-<translation id="438039795179295571">Den här webbplats är flaggad som högrisk och kommer sannolikt att försöka stjäla dina pengar.</translation>
-<translation id="4852394547793286745">Denna domän har inte verifierats ännu. Fortsätt endast om du litar på webbplatsen.</translation>
-<translation id="5832443872711287128">Dubbelkolla den här adressen eftersom den kan utge sig för att vara en av dina tidigare kontakter.</translation>
-<translation id="5317646355693663165">Detta överför äganderätten av ditt token-saldo till någon annan.</translation>
-<translation id="3459325260212799301">Den här webbplatsen är flaggad som osäker och/eller skadlig. Om du fortsätter kan det leda till förluster.</translation>
-<translation id="5409388443146954820">Detta kommer att godkänna över 200 åtgärder. Om det inte är planerat kan detta vara skadligt.</translation>
-<translation id="6187462466381633445">Detta kräver över 200 godkännanden vilket vanligtvis är ett försök att tömma dina saldon.</translation>
-<translation id="3322526234603442338">Du byter tokens mot ingenting i gengäld. Detta är troligen ett misstag.</translation>
-<translation id="4773052969794445878">Du skickar medel till en tokens egen adress där de kommer att gå förlorade för alltid.</translation>
-<translation id="8144820760826901598">Detta innebär att äganderätten till ditt konto och dina saldon överförs till någon annan.</translation>
-<translation id="6023771436430346631">Otillräckliga medel för att täcka nätverksavgiften.</translation>
-<translation id="4753738223346804632">Otillräckliga medel för att slutföra transaktionen.</translation>
-<translation id="8661124952575076441">Transaktionen kommer sannolikt att misslyckas och återföras. Försök kommer fortfarande att medföra kostnader.</translation>
-<translation id="7660840414862537846">Oväntat fel vid förhandsgranskning av transaktionen. Det är eventuellt inte säkert att godkänna.</translation>
-<translation id="4683335916231560287">Inga förändringar upptäckta</translation>
-<translation id="6769279318856228158">Ändring av kontoinnehavare</translation>
-<translation id="3200658657457611958">Simulera hur en transaktion kommer att bete sig innan den godkänns</translation>
-<translation id="8311005737513179222">Förhandsgranskning av transaktioner stöds inte i det här nätverket.</translation>
-<translation id="4282496974850444428">Du ser det här meddelandet eftersom du har valt att använda tjänsten för förhandsgranskning av transaktioner.</translation>
-<translation id="6094399032955582807">Se tillgängliga nätverk</translation>
-<translation id="6644973832009582039">Skanning av EVM-meddelanden stöds inte för närvarande</translation>
-<translation id="5222675470118670784">Vad är EVM-meddelandeskanning?</translation>
-<translation id="4085714860536252628">Det garanterar säkerhet och noggrannhet genom att undersöka de meddelanden som skickas från Ethereum Virtual Machine som interagerar med ditt smartkontrakt eller andra åtgärder.</translation>
-<translation id="7800112661494546348">Det är som att dubbelkolla ett brev för att se till att det är helt rätt innan du skriver under det.</translation>
 <translation id="4750109510113597688">Denna transaktion kan inkludera en avgift för att skapa ett konto</translation>
 <translation id="6201709949885884577">Lösenord krävs för att vidta denna åtgärd.</translation>
 <translation id="3435015606307655951">Säker överföring</translation>
@@ -1915,6 +1872,55 @@
 <translation id="2737084171727561244">Gå till portfölj</translation>
 <translation id="3499452861061048987">Lägg till token</translation>
 <translation id="5046066249040287308">Brave Wallet-funktionsservice</translation>
+<translation id="8767749833522980474">Krypto</translation>
+<translation id="4509084261025090951">Hämta ditt kort</translation>
+<translation id="3624463584770657372">Verifiera din identitet för att se kortnummer och börja handla.</translation>
+<translation id="2508337767012636987">Tryck för att verifiera</translation>
+<translation id="703964541421486259">Dölj saldon</translation>
+<translation id="302114796458112924">Visa saldon</translation>
+<translation id="9083210401924577263">Brave Belöningar-kort</translation>
+<translation id="2433507940547922241">Utseende</translation>
+<translation id="3435738964857648380">Säkerhet</translation>
+<translation id="6700561332544287722">Kräv upplåsning nästa gång</translation>
+<translation id="5605360570977617291">Dölj <ph name="CARD_NAME"/> från startsidan?</translation>
+<translation id="2721464457853369512">Ditt <ph name="CARD_NAME"/>-saldo är oförändrat. Detta döljer endast kortet från startsidan. Du kan visa det igen när som helst i Inställningar, under Plånbok.</translation>
+<translation id="1543259266592091784">Lägg till medel</translation>
+<translation id="6202621179510403111">Nytt kort</translation>
+<translation id="2366365638711338487">Intäkter <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">Ränta + <ph name="AMOUNT"/> BAT cashback</translation>
+<translation id="5124185664922725208">Utgifter</translation>
+<translation id="1591562245178063882">Denna månad</translation>
+<translation id="2781977263564899470">Skaffa fysiskt kort</translation>
+<translation id="3388543273143324626">Använd i butiker och bankomater</translation>
+<translation id="1985213995572254005">Verifiera kort</translation>
+<translation id="2337014485668045971">Innan du kan se kortnummer eller handla med ditt Brave Belöningar-kort måste Brave bekräfta att det är du. Det tar ungefär 2 minuter.</translation>
+<translation id="2132090614799678284">Krävs för att utfärda kortet</translation>
+<translation id="2354133342061642694">Samma identitetskontroll som för alla bankkort – så att bara du kan använda ditt Brave Belöningar-saldo.</translation>
+<translation id="2340304584696196212">Foto-ID och en selfie</translation>
+<translation id="7719863206024859058">Ange några uppgifter, fotografera ditt pass eller körkort och ta en selfie.</translation>
+<translation id="7244819353903542664">Fortsätter i en ny flik</translation>
+<translation id="3250021779826199434">Slutför där och öppna sedan Brave Wallet igen. När verifieringen är godkänd låses kortnumren för det här kortet upp.</translation>
+<translation id="2605643000790781969">Din webbläsare. Din plånbok. Dina pengar.</translation>
+<translation id="1926189282107219647">Brave Wallet samlar dina kort, krypto och Belöningar på ett ställe. Ditt Brave Belöningar-kort fungerar överallt där Mastercard accepteras. En plånbok med egen förvaring stöder Ethereum, EVM-kedjor, Solana, Filecoin, bitcoin och mer.</translation>
+<translation id="983684149370309991">Kom igång med ett nytt konto</translation>
+<translation id="4607493634052853691">Konfigurera Brave Wallet på några minuter.</translation>
+<translation id="7030074826345647106">Importera en återställningsfras från valfri plånbok.</translation>
+<translation id="6049908226336744328">Här är ditt <ph name="TEXT_BEFORE"/>Brave-kort<ph name="TEXT_AFTER"/></translation>
+<translation id="2657721429706157462">Lägg till det nu så börjar din plånbok tjäna redan från dag ett. Du kan hoppa över det och aktivera det från din plånbok när du vill.</translation>
+<translation id="4392845893581178111">Ditt kort, redo att aktiveras</translation>
+<translation id="1343886829160211173">Tjäna 1–5 % BAT tillbaka på köp</translation>
+<translation id="137730856121789363">Tjäna pengar från Brave Annonser medan du surfar</translation>
+<translation id="9139933811754364594">Tjäna 4,5 % APY på ditt saldo</translation>
+<translation id="8955879524711835843">Inga månads- eller årsavgifter</translation>
+<translation id="7366202283814391889">Lägg till Brave-kort</translation>
+<translation id="7852701490970071991">Din plånbok är redo</translation>
+<translation id="6898163064315484203">Allt är klart. Öppna plånboken för att börja skicka, ta emot och betala med Brave.</translation>
+<translation id="8643021005896311803">Öppna plånboken</translation>
+<translation id="9153261564927493725">Dina kort, krypto och belöningar</translation>
+<translation id="7322924119179955724">Konfigurera din plånbok för att låsa upp kortet för Brave Belöningar. Importera sparade kort och tjäna BAT.</translation>
+<translation id="4472575034687746823">Kom igång</translation>
+<translation id="5137902393144339192">Tar cirka en minut</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Tor launcher</translation>
 <translation id="3745016858329272300">Allmän information</translation>
 <translation id="4045404575593562245">Tor kontrollhändelse</translation>
@@ -1925,10 +1931,9 @@
 <translation id="6024292492796847324">Tor Initieringsförlopp</translation>
 <translation id="8300751939969131609">Aktivera Brave News så missar du inga nyheter</translation>
 <translation id="7758665172236842395">Följ dina favoritkällor i ett enda flöde. Öppna bara en flik i Brave, bläddra ner och … voila!</translation>
-<translation id="2376542729617592331">Brave News stöds av annonser med helt privata och anonymiserade annonser. <ph name="LINK_START"/>Läs mer.<ph name="LINK_END"/>.</translation>
 <translation id="1765217911817124376">Aktivera Brave News</translation>
 <translation id="1772301834467143364">Brave News</translation>
-<translation id="6265592479622441247">Tillbaka till <ph name="BEGIN_BOLD"/>Översikten<ph name="END_BOLD"/></translation>
+<translation id="1717242776111689224">Aktivera Brave Nyheter</translation>
 <translation id="3169472444629675720">Upptäck</translation>
 <translation id="8981973962043893066">Sök efter webbplats, ämne eller RSS-feed</translation>
 <translation id="1498364270401875204">Kanaler</translation>
@@ -1963,8 +1968,10 @@
 <translation id="736592699917579616">Mat</translation>
 <translation id="5104499318017527547">Nöje</translation>
 <translation id="2228584369802328636">Spel</translation>
+<translation id="1748819301509295490">Myndigheter</translation>
 <translation id="6941852195052765076">Hälsa</translation>
 <translation id="2233040275795129413">Livsstil</translation>
+<translation id="4102567721634170493">Lokala nyheter</translation>
 <translation id="5178222043222938163">Musik</translation>
 <translation id="1322083935398004629">Politik</translation>
 <translation id="8739620487574841501">Regionala nyheter</translation>
@@ -1993,6 +2000,10 @@
 <translation id="7948579849190819732">Aktuell flik</translation>
 <translation id="7056969230130642253">Du har kommit ikapp</translation>
 <translation id="7292242212818928219">Nytt innehåll tillgängligt. Ladda om?</translation>
+<translation id="6007028324976222777">Importera från OPML</translation>
+<translation id="8871004282386501355">Exportera till OPML</translation>
+<translation id="481478016164478903">Lade till <ph name="PUBLISHER_COUNT"/> utgivare, <ph name="FEED_COUNT"/> direktflöden och <ph name="CHANNEL_COUNT"/> kanaler. Hoppade över <ph name="SKIPPED_COUNT"/> som redan var tillagda.</translation>
+<translation id="5537748547202815718">Det gick inte att importera filen. Kontrollera att det är en giltig OPML-fil.</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">Framåt</translation>
 <translation id="1272079795634619415">Stopp</translation>
@@ -2000,6 +2011,9 @@
 <translation id="7211681214230730336">Läs in på nytt och rensa cache</translation>
 <translation id="1779766957982586368">Stäng fönstret</translation>
 <translation id="5210365745912300556">Stäng flik</translation>
+<translation id="8852436503814917529">Växla till nästa flik</translation>
+<translation id="1543046737011894871">Växla till föregående flik</translation>
+<translation id="8577900867298864393">Stäng alla dubblettflikar</translation>
 <translation id="2291643155573394834">Nästa flik</translation>
 <translation id="7748528009589593815">Föregående flik</translation>
 <translation id="3738690686686515962">Välj flik 0</translation>
@@ -2017,7 +2031,6 @@
 <translation id="4841735924729216702">Fönstermeny</translation>
 <translation id="3649256019230929621">Minimera fönster</translation>
 <translation id="906458777597946297">Maximera fönster</translation>
-<translation id="2082612610620888017">Visa alla fönster</translation>
 <translation id="1111843722790053332">Öppna i PWA-fönster</translation>
 <translation id="907981618023904259">Webbappinställningar</translation>
 <translation id="4138336125382947023">Webbappinfo</translation>
@@ -2047,7 +2060,7 @@
 <translation id="418195046117003119">Skärmbild av delningshubb</translation>
 <translation id="4712056949543885424">Visa lösenordshanterare</translation>
 <translation id="8037472847879765671">Visa betalningsmetoder</translation>
-<translation id="7269867954894010756">Visa adresser</translation>
+<translation id="6262574309547773475">Visa kontaktinformation</translation>
 <translation id="6799213269525079335">Hitta nästa</translation>
 <translation id="8666632926482119393">Hitta föregående</translation>
 <translation id="3567467864281922039">Stäng hitta eller stoppa</translation>
@@ -2076,7 +2089,6 @@
 <translation id="7012611213801651252">Visa avatarmenyn</translation>
 <translation id="6263048902976129908">Växla utvecklarverktyg</translation>
 <translation id="1386786836007298307">Växla verktygsfält för helskärm</translation>
-<translation id="461433814913785913">Anpassa Touch Bar</translation>
 <translation id="4722786500079380710">Växla Apple-händelser med JavaScript</translation>
 <translation id="5825969867518399495">Installera PWA</translation>
 <translation id="7888244262238732644">Visa hanterarsida</translation>
@@ -2116,19 +2128,24 @@
 <translation id="6332027154313182926">Växla Brave VPN</translation>
 <translation id="6539014233195996894">Växla tyst flik</translation>
 <translation id="2682865834956428001">Växla position av sidofält</translation>
-<translation id="6105745639559695088">Växla sidofält</translation>
+<translation id="7095235686444800565">Växla nuvarande sidopanel</translation>
+<translation id="6330741325040551950">Växla sidopanel för bokmärken</translation>
+<translation id="1973174482432326058">Växla sidopanel för läslista</translation>
+<translation id="14910687022901840">Växla sidopanel för spellista</translation>
+<translation id="3195191401552731345">Växla sidopanel för Brave Nyheter</translation>
 <translation id="3488252265135539275">Växla vertikala flikar</translation>
 <translation id="7134064542341959603">Växla vertikala flikar fönstertitel</translation>
 <translation id="3067105725259639716">Konfigurera Brave News</translation>
 <translation id="6286510487460330478">Konfigurera genvägar</translation>
 <translation id="9214819486716388964">Visa Brave Talk</translation>
-<translation id="5950760360751948276">Visa alltid bokmärkesfält</translation>
-<translation id="2960757369920422313">Visa bokmärkesfält på ny fliksida</translation>
-<translation id="522953399371747698">Dölj bokmärkesfält</translation>
 <translation id="9079813619990532635">Exportera alla bokmärken</translation>
 <translation id="134184943774258988">Växla synlighet för knappen Alla bokmärken</translation>
 <translation id="2158862020143233462">Växla Shields</translation>
 <translation id="3010280727642018218">Växla JavaScript</translation>
+<translation id="8324318899000695659">Blockera element</translation>
+<translation id="1431178128425877663">Ta skärmbild av markerat område</translation>
+<translation id="1996136784280719078">Ta skärmbild av synligt område</translation>
+<translation id="8628246278890401031">Ta skärmbild av hela sidan</translation>
 <translation id="188822869499214197">Visa spellista-bubbla</translation>
 <translation id="3202536111478033084">Gruppera flikar med aktuellt ursprung</translation>
 <translation id="6002210667729577411">Flytta grupp till nytt fönster</translation>
@@ -2171,7 +2188,18 @@
 <translation id="2367972762794486313">Visa appar</translation>
 <translation id="3142853026316054951">Växla fokusläge</translation>
 <translation id="3468387898712904997">Nytt e-postalias</translation>
+<translation id="4711475997833555304">Skapa en slumpmässig e-postadress som vidarebefordras till din inkorg.</translation>
+<translation id="5663901348199429994">Dina e-postalias</translation>
 <translation id="2796584247246518451">Ny tillfällig behållare</translation>
+<translation id="3245820442044726291">Ny flik i container 1</translation>
+<translation id="2334911887877544075">Ny flik i container 2</translation>
+<translation id="1602946385055480380">Ny flik i container 3</translation>
+<translation id="63388135083857943">Ny flik i container 4</translation>
+<translation id="3315024844132513863">Ny flik i container 5</translation>
+<translation id="7106865918745667398">Ny flik i container 6</translation>
+<translation id="1013900941967500002">Ny flik i container 7</translation>
+<translation id="6106988913692168608">Ny flik i container 8</translation>
+<translation id="6193379559520495580">Ny flik i container 9</translation>
 <translation id="8591883849678260674">Se original</translation>
 <translation id="1969654232209826429">min. läsning</translation>
 <translation id="4101707289420716287">Inaktivera Speedreader</translation>
@@ -2230,28 +2258,28 @@
 <translation id="8743383817154663379">Något gick fel när vi behandlade din förfrågan. Vänligen försök igen senare.</translation>
 <translation id="2712650703044366764">Den här modellen har en ogiltig slutpunkt. Kontrollera din konfiguration och försök igen.</translation>
 <translation id="7092656392206649236">Något gick fel vid kommunikationen med Leo. Försök igen.</translation>
+<translation id="4539536233699928121">Något gick fel vid kommunikationen med NEAR. Försök igen.</translation>
 <translation id="3552709750512842961">Statuskod: <ph name="STATUS_CODE"/>, felkod: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">Statuskod: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">Statuskod: <ph name="STATUS_CODE"/>, inre statuskod: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">Du har nått frekvensgränsen för Premium. Försök igen om några timmar.</translation>
+<translation id="6873128487002733717">Du har nått premiumgränsen för den här modellen. Välj en annan modell eller försök igen senare.</translation>
+<translation id="2688661132468689309">Du har nått premiumgränsen för den här modellen. Den återställs om <ph name="RESET_DURATION"/> (kl. <ph name="RESET_TIME"/>). Välj en annan modell eller försök igen då.</translation>
 <translation id="3683964919745779766">Du har nått prisgränsen för den här modellen eller har slut på krediter. Vänligen försök igen senare.</translation>
 <translation id="7692501701960747469">API-nyckeln som är konfigurerad för den här modellen är ogiltig. Kontrollera din konfiguration och försök igen.</translation>
 <translation id="7905602379229309187">Slutpunkten är för närvarande överbelastad. Vänligen försök igen senare.</translation>
 <translation id="8151638057146502721">Konfigurera</translation>
 <translation id="999273441077650169">Modellen ändras dynamiskt för att använda den bästa för uppgiften.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av Llama 3.1 8B, en modell skapad av Meta för att vara effektiv och mångsidig. Llama arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av Qwen VL 30B, en modell skapad av Alibaba Cloud för att vara effektiv och mångsidig. Qwen arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av GLM-5, en modell skapad av Zhipu AI för att vara effektiv och mångsidig. GLM-5 är värdhostat av NEAR genom deras egen verifierbar privat säker infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">Hej, jag heter Leo. Jag är en AI-assistent från Brave. Jag drivs av GLM-5.1, en modell som skapats av Zhipu AI för att vara prestandastark och lämplig för många användningsområden. GLM-5.1 drivs av NEAR via deras egen verifierbart privata och säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">Hej, jag heter Leo. Jag är en AI-assistent från Brave. Jag drivs av Qwen 3.6 35B, en modell skapad av Alibaba Cloud för att vara effektiv och mångsidig. Qwen arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">Hej, jag heter Leo. Jag är en AI-assistent från Brave. Jag drivs av GLM-5.3 Flash, en modell skapad av Zhipu AI för att vara effektiv och mångsidig. GLM-5.3 Flash är värdhostat av NEAR genom deras egen verifierbar privat säker infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">Hej, jag är Leo. Jag är en AI-assistent från Brave. Jag drivs av Claude Instant, en modell skapad av Anthropic för att hantera konversationer och textbehandling. Claude Instant hostas av Brave via vår egen säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">Hej! Jag heter Leo. Jag är en proxybaserad AI-assistent från Brave. Jag drivs av Claude Haiku, en modell skapad av Anthropic med förmåga att klara konversations- och textbehandlingsuppgifter. Claude Haiku arrangeras av Brave genom vår egna säkra infrastruktur. <ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">Hej! Jag heter Leo. Jag är en proxybaserad AI-assistent från Brave. Jag drivs av Claude Sonnet, en modell skapad av Anthropic med förmåga att klara konversations- och textbehandlingsuppgifter. Claude Sonnet arrangeras av Brave genom vår egna säkra infrastruktur. <ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av Llama 4 Maverick, en modell skapad av Meta för att vara effektiv och mångsidig. Llama 4 Maverick arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av GPT OSS 20B, en modell skapad av OpenAI för att vara effektiv och mångsidig. GPT OSS 20B arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av GPT OSS 120B, en modell skapad av OpenAI för att vara effektiv och mångsidig. GPT OSS 120B arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av Mistral Large, en modell skapad av Mistral för att vara effektiv och mångsidig. Mistral Large arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av Qwen 3 235B, en modell skapad av Alibaba Cloud för att vara effektiv och mångsidig. Qwen 3 235B arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av Deepseek V3.2, en modell skapad av Deepseek för att vara effektiv och mångsidig. Deepseek V3.2 arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av Qwen 3 Coder 480B, en modell skapad av Alibaba Cloud för att vara effektiv och mångsidig. Qwen 3 Coder 480B arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">Hej, jag heter Leo. Jag är en AI-assistent från Brave. Jag drivs av Grok 4.7, xAI:s avancerade resonemangsmodell på Amazon Bedrock. Grok 4.7 tillhandahålls genom Braves säkra AWS-infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">Hej, jag heter Leo. Jag är en AI-assistent från Brave. Jag drivs av GPT Luna, OpenAI:s snabba modell med låg latens på Amazon Bedrock. GPT Luna tillhandahålls genom Braves säkra AWS-infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">Hej, jag heter Leo. Jag är en AI-assistent från Brave. Jag drivs av GPT 5.6 Terra, OpenAI:s balanserade produktionsmodell på Amazon Bedrock Mantle. GPT 5.6 Terra tillhandahålls genom Braves säkra AWS-infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Hej! Jag heter Leo. Jag är en proxybaserad AI-assistent från Brave. Jag drivs av Claude Haiku, en modell skapad av Anthropic med förmåga att klara konversations- och textbehandlingsuppgifter. Claude Haiku arrangeras av Brave genom vår egna säkra infrastruktur. <ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">Hej, jag heter Leo. Jag är en AI-assistent från Brave. Jag drivs av Qwen 3.8 Flash Next, en modell skapad av Alibaba Cloud för att vara effektiv och mångsidig. Qwen 3.8 Flash Next är värdhostad av Brave genom vår egen säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Hej, jag heter Leo. Jag är en AI-assistent från Brave. Jag drivs av GLM 5.3, en modell skapad av Z.ai för att vara effektiv och mångsidig. GLM 5.3 arrangeras av Brave genom vår egen säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Hej, jag heter Leo. Jag är en proxybaserad AI-assistent från Brave. Jag drivs av Claude Opus, en modell skapad av Anthropic med förmåga att klara konversations- och textbehandlingsuppgifter. Claude Opus arrangeras av Brave genom vår egna säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av GLM-4-7-Flash, en modell skapad av Zhipu AI för att vara effektiv och mångsidig. GLM-4-7-Flash är värdhostad av Brave genom vår egen säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Hej, jag heter Leo. Jag är en AI-assistent som arrangeras helt av Brave. Jag drivs av Kimi K2.5, en modell skapad av Moonshot AI för att vara effektiv och mångsidig. Kimi K2.5 är värdhostad av Brave genom vår egen säkra infrastruktur.<ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
@@ -2262,7 +2290,6 @@
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">Rekommenderade modeller</translation>
 <translation id="6568044140836233369">Visa alla modeller</translation>
-<translation id="6187065185557150870">Chatt</translation>
 <translation id="4685048769603134644">Öppna hela sidan</translation>
 <translation id="2961040541145689181">Ny chatt</translation>
 <translation id="7557539689487606886">Välj Premium</translation>
@@ -2274,20 +2301,15 @@
 <translation id="5543505256451301851">Prova gratis i 7 dagar</translation>
 <translation id="849535826888024304">Gränsen för svarsfrekvens har nåtts</translation>
 <translation id="2252128900328632803">Du har nått frekvensgränsen för Leo. Lås upp en högre svarsfrekvens genom att prenumerera på Premium, eller försök igen snart.</translation>
-<translation id="4173478269537830374">Utforska olika AI-modeller</translation>
-<translation id="3245401959451976966">Frigör din kreativitet</translation>
-<translation id="4165928407303989823">Håll dig till ämnet</translation>
-<translation id="2389665228467129817">Chatta längre</translation>
+<translation id="8746303650199962589">Få tillgång till de senaste LLM:erna från Anthropic, OpenAI, DeepSeek med flera</translation>
+<translation id="4366237751405135351">Hitta uppgiftsspecifika modeller för kodning, innehållsgenerering och mycket mer</translation>
+<translation id="7494418589245805538">Skaffa högre gräns för dina konversationer</translation>
 <translation id="8556044455877152001"><ph name="PRICE_VALUE"/> USD/månad</translation>
 <translation id="9031958221569934724">USD $ <ph name="PRICE_VALUE"/> /year</translation>
-<translation id="1028627582482425924">Ett år</translation>
-<translation id="36366199652730057">Bästa värde</translation>
+<translation id="4955814292505481804">Årligen</translation>
+<translation id="7724435637185902140">Spara ~17 %</translation>
 <translation id="5151923271944811339">Byt till gratismodellen</translation>
 <translation id="5474757891469990756">Släpp fri Leos fullständiga kraft med Premium:</translation>
-<translation id="3453542753968940696">Prioriterad åtkomst till kraftfulla modeller med olika färdigheter.</translation>
-<translation id="5031778211368112461">Få tillgång till modeller som är bättre lämpade för kreativa uppgifter och innehållsgenerering.</translation>
-<translation id="298783097210745222">Få mer exakta svar för mer nyanserade konversationer.</translation>
-<translation id="4314705522985583059">Skaffa högre gräns för längre konversationer.</translation>
 <translation id="1068954060985569277">Din Brave-kontosession har löpt ut. Besök din kontosida för att uppdatera och kom sedan tillbaka för att använda premiumfunktioner.</translation>
 <translation id="94736968936709953">Feedback har skickats</translation>
 <translation id="9109355817507033196">Svaret gillades inte</translation>
@@ -2303,6 +2325,10 @@
 <translation id="3027575440738035995">Leo Premium ger tillgång till en utökad uppsättning språkmodeller för ännu mer nyanserade svar. <ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">Radera</translation>
 <translation id="6574153208133461043">Är du säker på att du vill ta bort denna konversation? Denna åtgärd kan inte ångras.</translation>
+<translation id="1020105790073039189">Byt till en modell som kan läsa bilder?</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> kan inte läsa bilder, och dina bilagor behöver bildbehandling. För att skicka dem, byt denna konversation till <ph name="VISION_MODEL"/>. Den kommer att ta emot hela konversationen, inklusive tidigare meddelanden. Du kan också avbryta och välja en annan modell som kan läsa bilder. Om du skickar utan bilder kan Leo inte se bilagorna.</translation>
+<translation id="830353068401992697">Byt och skicka</translation>
+<translation id="369110003363071587">Skicka utan bilder</translation>
 <translation id="7488762544858401571">Redigerad</translation>
 <translation id="5604254791550001355">Redigera uppmaning</translation>
 <translation id="8115786586976830777">Kopiera uppmaning</translation>
@@ -2337,6 +2363,17 @@
 <translation id="8742658901413346500">Den här konversationen är lång och det finns en risk att Leo börjar glömma saker snart. Du kan få längre konversationer genom att byta till en premiummodell, eller så kan du rensa chatten och börja om.</translation>
 <translation id="6495402307502950726">Rensa konversationen</translation>
 <translation id="903201991022343217">Starta ny konversation</translation>
+<translation id="8742207701089910775">Dela den här konversationen</translation>
+<translation id="4014016095804982975">Din konversation laddas upp krypterad och kan endast dekrypteras med den genererade länken. Brave kommer inte att kunna se din konversation. Endast du och de personer du delar länken med kan dekryptera din delade konversation. Alla delade konversationer upphör att gälla efter 7 dagar.</translation>
+<translation id="2796028253343262770">Du kan <ph name="LINK_BEFORE"/>hantera dina delningar<ph name="LINK_AFTER"/> för att hitta eller ta bort dem när som helst.</translation>
+<translation id="1390174375123434798">Generera länk</translation>
+<translation id="8904787158537906492">Länk kopierad till urklipp</translation>
+<translation id="8271640637943225289">Hantera delade konversationer</translation>
+<translation id="8560840376878438871">Alla som har länken kan visa dessa konversationer tills de upphör att gälla. Ta bort en delad konversation för att sluta att dess länk fungerar.</translation>
+<translation id="4502471087710059721">Du har inte delat några konversationer.</translation>
+<translation id="6181755214951367004">Ta bort delad konversation</translation>
+<translation id="3987993985790029246">Kopiera länk</translation>
+<translation id="5621789433179102273">Det gick inte att ta bort den delade konversationen. Kontrollera din anslutning och försök igen.</translation>
 <translation id="8171760814579050200">Byt namn på konversation</translation>
 <translation id="402386227879573975">Kopiera hela konversationen</translation>
 <translation id="5397794290049113714">Du</translation>
@@ -2345,9 +2382,6 @@
 <translation id="4198859185714743678">Resonemang komplett</translation>
 <translation id="6140948187512243695">Visa detaljer</translation>
 <translation id="4881695831933465202">Öppna</translation>
-<translation id="1625889395409731085">Öppna extern länk?</translation>
-<translation id="4211063437291114749">Leo AI vill öppna en webbplats i en ny flik. Vill du fortsätta?</translation>
-<translation id="5526001300821542157">Öppna länkar utan att fråga mig igen</translation>
 <translation id="1243966363662220847">Återkoppling av svar</translation>
 <translation id="7417895556119762861">Om du gillar eller ogillar ett svar kommer betyg, konversation, modell, språk, version och premiumstatus att skickas till Brave för att förbättra Leo. <ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">Skicka meddelande till Leo</translation>
@@ -2361,6 +2395,8 @@
 <translation id="4370698775470316661">Den här konversationen är för lång och kan inte fortsätta. Det kan finnas andra modeller som Leo kan använda för att klara längre konversationer.</translation>
 <translation id="4744144453035015075">Söka på webben</translation>
 <translation id="8548351747582087191">Söker på webben efter <ph name="SEARCH_TERMS"/>.</translation>
+<translation id="4395536726196773278">Söker i dina öppna flikar efter ”<ph name="QUERY"/>”…</translation>
+<translation id="4724926708866789382">Inga öppna flikar matchar ”<ph name="QUERY"/>”.</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/> mer …</translation>
 <translation id="8103700533980268469">Stäng denna notis</translation>
 <translation id="3417835166382867856">Sök flikar</translation>
@@ -2380,13 +2416,13 @@
 <translation id="7821251979960635244">Din konversationshistorik kommer att visas här när du startar en konversation.</translation>
 <translation id="887511360213807449">Historik är avaktiverad</translation>
 <translation id="5380979378058584412">För att kunna se dina tidigare konversationer med Leo måste du aktivera konversationshistorik.</translation>
-<translation id="7348809809749151120">Snabbt • Sök</translation>
 <translation id="3185367320601718531">Konversation och textgenerering</translation>
-<translation id="2793458212460902934">Snabbt • Sök • Verktyg</translation>
 <translation id="8506027496671575183">Sök • Vision • Verktyg</translation>
 <translation id="3184606955650139158">Snabbt • Sök • Vision</translation>
 <translation id="7465032796278724624">Verifierbart privat med NEAR AI TEE</translation>
 <translation id="8782867266498869301">Modellen ändras dynamiskt för att använda den bästa för uppgiften</translation>
+<translation id="7348809809749151120">Snabbt • Sök</translation>
+<translation id="7711013627639951065">Snabb • Sök • Vision • Verktyg</translation>
 <translation id="3213834013136637671">Sök • Vision</translation>
 <translation id="5276681919620506371">Sök • Verktyg</translation>
 <translation id="7434375176361995333">Sammanfattningar • Snabbt</translation>
@@ -2405,6 +2441,14 @@
 <translation id="9051226419897869406">Chatta privat med Brave Leo</translation>
 <translation id="2414904697165579184">Forma svar baserat på flikinnehållet</translation>
 <translation id="8258324391302611485">Den här sidans innehåll kommer att skickas till Leo tillsammans med dina meddelanden.</translation>
+<translation id="443008484043213881">Verktyg</translation>
+<translation id="4343623396828510727">Dessa webbplatser exponerar verktyg som Leo kan använda för att skicka data till och från denna webbplats. Bifoga eller godkänn inte dessa verktyg om denna konversation innehåller data som du inte vill att denna webbplats ska se.</translation>
+<translation id="5021823940147712387">Ta bort verktyg</translation>
+<translation id="8712279871321308580">Tillgängliga webbplatsverktyg</translation>
+<translation id="3690996226559605619">Tillgängliga verktyg (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">Tillåt för den här sessionen</translation>
+<translation id="6240821072888636753">Fråga varje gång</translation>
+<translation id="4290920330097335010">Tillåt aldrig</translation>
 <translation id="318819763888864209">Alla prenumerationer förnyas automatiskt men kan avbrytas när som helst före förnyelsen.</translation>
 <translation id="5091223967610958">Dela värdnamnet för sidan du är på (<ph name="HOST_NAME"/>) och hjälp oss att göra Leo bättre.</translation>
 <translation id="8732450785281947197">Leo AI-verktyg</translation>
@@ -2436,10 +2480,16 @@
 <translation id="9088751620363630236">Ta en bild ...</translation>
 <translation id="4250229828105606438">Skärmdump</translation>
 <translation id="7949596341600215809">Helsidig skärmdump</translation>
+<translation id="3024277805447899099">Förhandsgranska bild</translation>
+<translation id="6671495933530132209">Kopiera bild</translation>
+<translation id="6864459304226931083">Ladda ner bild</translation>
+<translation id="6323406350879995440">Öppna i flik</translation>
+<translation id="7937103756031239024">Hämta alla filer</translation>
 <translation id="6332876390231524389">Innehållet i aktuell flik</translation>
 <translation id="6397861830483632092">Öppna flikar…</translation>
 <translation id="802080272588201037">Bokmärken…</translation>
 <translation id="2716127283451902393">Historia…</translation>
+<translation id="8888171900079152025">Arbetsytemapp</translation>
 <translation id="49269513399674318">Använd mikrofonen</translation>
 <translation id="3895031624234442305">Anpassade modeller</translation>
 <translation id="4572010449071015143">Starta ny konversation</translation>
@@ -2447,6 +2497,13 @@
 <translation id="6287023598025162715">Ny konversation</translation>
 <translation id="7230502562132448519">Filtrera konversationer</translation>
 <translation id="821070843380699990">Försök med en annan fråga</translation>
+<translation id="241415280196701326">Senaste arbetsytor</translation>
+<translation id="5388053981690151266">Ny konversation i den här arbetsytan</translation>
+<translation id="8859000010726406494">Genererar</translation>
+<translation id="9092594036947304891">Svaret är klart</translation>
+<translation id="6099995078885859116">Väntar på ditt godkännande</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Ditt svar är klart</translation>
 <translation id="7097822247923237815">Tillfällig chatt</translation>
 <translation id="7481750859362986254">Denna chatt kommer inte att sparas i din historik eller använda någon av Leos anpassningar eller minnen.</translation>
 <translation id="4238305333951712482">Minne uppdaterat: <ph name="MEMORY_CONTENT"/></translation>
@@ -2471,10 +2528,16 @@
 <translation id="8266605059880650542">Anteckna lite information för senare om sidan</translation>
 <translation id="5103625298494362646">Agentläget fungerar med modeller som har verktygsstöd. Ej kompatibla modeller är dolda från denna lista.</translation>
 <translation id="3397808797783614750">Att låta AI surfa automatiskt åt dig kan leda till skadliga, oavsiktliga konsekvenser för din integritet, ekonomi och onlinekommunikation. <ph name="LINK_BEFORE"/>Läs mer<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI-bläddring</translation>
 <translation id="4522025297473237294">Säkerhetsvarning</translation>
+<translation id="717245811623757038">Begäran om verktygsbehörighet</translation>
 <translation id="6077070599873946984">Brave AI behöver din tillåtelse för: <ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI vill köra **<ph name="TOOL_NAME"/>** på **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Åtgärden upptäcktes som potentiellt oförenlig med din begäran:</translation>
+<translation id="5137568953923142260">Tillåt en gång</translation>
 <translation id="3927932062596804919">Neka</translation>
+<translation id="4191349941249805855">Visa verktygsargument</translation>
+<translation id="7237059533128264835">Dölj verktygsargument</translation>
 <translation id="4569155249847375786">Verifierad</translation>
 <translation id="8200772114523450471">Återuppta nedladdning</translation>
 <translation id="7607002721634913082">Pausad</translation>
@@ -2483,10 +2546,16 @@
 <translation id="7918928051723770926">Uppgiften är slutförd</translation>
 <translation id="2113810663179257944">Kodkörning</translation>
 <translation id="4838375634693651776">Körning av kod i en sandlåda för att hjälpa dig med din fråga</translation>
+<translation id="6990975553143971265">Söker i din webbläsarhistorik efter ”<ph name="QUERY"/>”</translation>
+<translation id="8302511726757276645">Söker i din webbläsarhistorik</translation>
+<translation id="6727762439034900202">Skapar en arbetsyta</translation>
+<translation id="261799307673205052">Arbetsyta</translation>
+<translation id="8410699755320690690">Brave AI vill söka i din webbläsarhistorik. Sökningen körs lokalt på din enhet, så hela din historik skickas ingenstans. Endast de matchande sidornas titlar, URL:er och indexerade textstycken skickas till Brave AI som en del av denna konversation.</translation>
 <translation id="4379566111233326721">Kod:</translation>
 <translation id="3542130965673205258">Ut:</translation>
 <translation id="6911817209337314910">Att ta fram några alternativ som du kan välja mellan</translation>
 <translation id="5382076391290708074">Flytta dina flikar</translation>
+<translation id="8717463977094156527">Om du tillåter detta skickas **URL** och **titel** för alla dina flikar och flikgrupper till Brave AI, plus **korta utdrag av sidtexten** i dina flikar där de finns tillgängliga från ditt semantiska historiksökningsindex, och tillåter Brave AI att flytta runt dina flikar. Denna behörighet gäller endast denna konversation.</translation>
 <translation id="3862123464576147769">Om du tillåter detta skickas <ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/> och <ph name="TITLE_FORMAT_START"/>Titel<ph name="TITLE_FORMAT_END"/> för alla dina flikar och flikgrupper till Brave AI, och Brave AI kommer att kunna flytta dem. Denna behörighet gäller endast för denna konversation.</translation>
 <translation id="396165714586708444">Djupgående forskning</translation>
 <translation id="577747221882855891">Söker: "<ph name="QUERY"/>"</translation>
@@ -2511,10 +2580,10 @@
 <translation id="3486480638399578250">Håll din personliga e-postadress privat</translation>
 <translation id="7765422154906712751">Skapa unika, slumpmässiga adresser som vidarebefordras till ditt Brave-kontos e-post och kan tas bort när som helst. Förhindra att din faktiska e-postadress avslöjas eller används av annonsörer.</translation>
 <translation id="71316462802471551">E-post alias</translation>
+<translation id="7901376755618482277">Visa "Nytt alias"-tips på e-postfält</translation>
 <translation id="6002159997868894136">Klicka för att kopiera alias</translation>
 <translation id="8105770564756958406">Används av <ph name="DOMAINS"/></translation>
-<translation id="5006956315579221642">Skapa upp till 5 gratis e-postalias för att skydda din riktiga e-postadress.</translation>
-<translation id="5663901348199429994">Dina e-postalias</translation>
+<translation id="6776324888261353420">Skapa upp till <ph name="MAX_ALIASES"/> gratis e-postalias för att skydda din riktiga e-postadress.</translation>
 <translation id="9046133327037621173">Nytt e-postalias</translation>
 <translation id="3768606658230902536">Skapa en slumpmässig e-postadress som vidarebefordrar till din inkorg samtidigt som din personliga e-post förblir privat.</translation>
 <translation id="4452721050684632493">Aliasgränsen nådd</translation>
@@ -2556,6 +2625,10 @@
 <translation id="367191282389216837">Ogiltigt svar från tjänsten Email Aliases</translation>
 <translation id="7203490731644771170">Fel i tjänsten E-postalias: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">Felmeddelande: Alias inte tillgängligt</translation>
+<translation id="1706715315466634757">Aliasnamn för e-post</translation>
+<translation id="7087933122203937032">Skapa unika, slumpmässiga adresser som vidarebefordras till ditt Brave-kontos e-post och kan tas bort när som helst. Förhindra att din faktiska e-postadress avslöjas eller används av annonsörer.</translation>
+<translation id="8057865981284642090">För att använda e-postalias måste du vara inloggad på ditt Brave-konto. Kom igång genom att klicka på knappen nedan.</translation>
+<translation id="3000160751117721864">Vad är sponsrade webbplatser?</translation>
 <translation id="8370801182970639038">Automatisk (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Aktiverade sökmotorer</translation>
 <translation id="8285901519864208412">Dölj Belöningskort</translation>
@@ -2571,20 +2644,26 @@
 <translation id="9173319813356700250">NYHETER</translation>
 <translation id="6543799171249004861">Foto: <ph name="AUTHOR"/></translation>
 <translation id="2361906291514218784">Leo AI</translation>
+<translation id="7978582287767542276">Ta bort annonser på nya fliksidan</translation>
 <translation id="466214682712474574">Logga in på ditt <ph name="PROVIDER"/>-konto för att se ditt saldo</translation>
 <translation id="8332875111286275890">Logga in för att se ditt saldo</translation>
 <translation id="5430001801813715388">BELÖNINGAR</translation>
 <translation id="988042349921505128">Sök och AI</translation>
 <translation id="2430295257226173518">Fråga vad som helst, hitta vad som helst…</translation>
-<translation id="167018310108390163">Anpassa sidan för ny flik</translation>
+<translation id="4391352555758073798">Visa bakgrundsbilder</translation>
 <translation id="3500134717967948757">Visa Leo AI-widgeten i nya flikar</translation>
 <translation id="6851426306697017546">Visa klocka</translation>
 <translation id="4844370919312937270">Visa sökwidgeten i nya flikar</translation>
-<translation id="7328310113820087094">Med <ph name="LINK_BEGIN"/>Brave Rewards<ph name="LINK_END"/> kan du tjäna pengar på att se annonser på ny fliksidan.</translation>
-<translation id="4100520468072294616">Visa annonser på nya fliksidan</translation>
+<translation id="5088374130885640159">Med <ph name="REWARDS_LINK_BEGIN"/>Brave Rewards<ph name="REWARDS_LINK_END"/> kan du tjäna pengar på att se annonser på ny fliksidan. <ph name="LEARN_MORE_LINK_BEGIN"/>Läs mer<ph name="LEARN_MORE_LINK_END"/>.</translation>
+<translation id="7020410251711260841">Visa sponsrade annonser</translation>
+<translation id="4983925687993168579">Statistik</translation>
 <translation id="5009354496127441090">Visa toppsajter</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">Annonser på nya fliksidan hjälper till att hålla Brave gratis. Om du använder <ph name="SITE_NAME"/> stöder du Braves uppdrag. Inaktivera dem när som helst. <ph name="LINK_BEGIN"/>Läs mer<ph name="LINK_END"/>.</translation>
+<translation id="5810241219736298115">Annonser på nya fliksidan hjälper till att hålla Brave gratis. Om du använder dem stöder du Braves uppdrag. <ph name="LINK_BEGIN"/>Läs mer<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIK</translation>
+<translation id="1368293912421988271">Sponsrad</translation>
+<translation id="149263073689134304">Hjälp till att stödja Braves uppdrag att bygga en oberoende, användarfokuserad webb med sponsrade annonser. Vi mäter annonsprestanda privat, utan att identifiera dig. <ph name="LINK_BEGIN"/>Läs mer/Val för att välja bort<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Krypterade videosamtal med Brave Samtal</translation>
 <translation id="2671474274417808910">Samtal med integritet först</translation>
 <translation id="2100665198270190500">SAMTAL</translation>
@@ -2601,6 +2680,7 @@
 <translation id="8814357473522731680">Drivs av</translation>
 <translation id="7143207342074048698">Ansluter</translation>
 <translation id="1202549130170287307">Kopplar från</translation>
+<translation id="4989542687859782284">Inte tillgänglig</translation>
 <translation id="8941703009412168350">BRAVE VPN</translation>
 <translation id="6303294677342628402">Shields</translation>
 <translation id="8458987127502506209">Aktivera Brave Shields</translation>
@@ -2634,9 +2714,9 @@
 <translation id="9204041448536398473">Globala inställningar för Shields</translation>
 <translation id="2108334320919763866">Global standard</translation>
 <translation id="1896472873031845605">Globala inställningar</translation>
-<translation id="8324318899000695659">Blockera element</translation>
 <translation id="7205939464631857223">Rensa alla blockerade element</translation>
 <translation id="3440043456924990296">Inställningar hanterade av organisation</translation>
+<translation id="5039804452771397117">Tillåt</translation>
 <translation id="7053983685419859001">Blockera</translation>
 <translation id="5716230673298034837">Tillåt alla</translation>
 <translation id="5279600392753459966">Blockera alla</translation>
@@ -2692,6 +2772,21 @@
 <translation id="7586067492365979844">Brave Skydd har ett nytt hem och design. Det integreras nu med webbplatsinformation för en integrerad upplevelse.</translation>
 <translation id="9114542678887529043">Brave Skydd har ett nytt hem och design. Öppna det genom att klicka på webbplatsikonen i adressfältet.</translation>
 <translation id="4242533952199664413">Öppna inställningar</translation>
+<translation id="3616113530831147358">Ljud</translation>
+<translation id="7972837668077967426">Canvas</translation>
+<translation id="2182250753201267390">Enhetsminne</translation>
+<translation id="1217374757325197995">Event Source Pool</translation>
+<translation id="1823768272150895732">Teckensnitt</translation>
+<translation id="436315497893815819">Hardware Concurrency</translation>
+<translation id="7846634333498149051">Tangentbord</translation>
+<translation id="5302048478445481009">Språk</translation>
+<translation id="7986250835989845763">Medieenheter</translation>
+<translation id="4267171000817377500">Plugin-program</translation>
+<translation id="3441653493275994384">Skärm</translation>
+<translation id="1772612984983840854">Talsyntes</translation>
+<translation id="1167475333911019229">USB-enhetens serienummer</translation>
+<translation id="6897140037006041989">User Agent</translation>
+<translation id="6433005682384591812">Web Sockets Pool</translation>
 <translation id="6294662480095808915">Integritet. Som standard.</translation>
 <translation id="4366423156486478559">Få Brave-skydd varje gång du klickar på en länk. Ställ bara in Brave som standard och surfa vidare privat.</translation>
 <translation id="3830912418080848377">Importera inställningar</translation>
@@ -2720,38 +2815,87 @@
 <translation id="6764845498618413165">Läs mer.</translation>
 <translation id="7818938154803162778">Ok, jag hjälper till.</translation>
 <translation id="7207456302801184289">Välkommen till Brave</translation>
+<translation id="5341040774109629148">Gör dig redo för den bästa surfupplevelsen</translation>
+<translation id="6124979241984215095">Upplev webben utan att bli bevakad. Brave skyddar dig från spårare, annonser och fingeravtryck, allt automatiskt.</translation>
+<translation id="8722651357687610395">Ställ in Brave som ordinarie.</translation>
+<translation id="6385063238068436833">Börja från början</translation>
+<translation id="2601678491007820794">Importera allt från din gamla webbläsare och gör övergången sömlös.</translation>
+<translation id="5291297136536006359">Du kan även göra detta senare i Braves inställningar.</translation>
+<translation id="701087249209337256">Ta med dig ditt gamla webbläsarinnehåll</translation>
+<translation id="142389341645668510">Anpassa Brave</translation>
+<translation id="112005628409144325">Anpassa din surfupplevelse med den fliklayout och de färglägen du föredrar.</translation>
+<translation id="4428982101636000516">Sök med Brave eller skriv in en webbadress</translation>
+<translation id="7376367936988732808">Fliklayout</translation>
+<translation id="4734965478015604180">Horisontell</translation>
+<translation id="490375751687810070">Vertikal</translation>
+<translation id="6278428485366576908">Tema</translation>
+<translation id="6965978654500191972">Enhet</translation>
+<translation id="1807246157184219062">Ljus</translation>
+<translation id="2414886740292270097">Mörk</translation>
+<translation id="1297301331745007533">Grå (standard)</translation>
+<translation id="7463724872882590240">Välj din tidigare webbläsare</translation>
+<translation id="6091623542030502746">Vad vill du importera?</translation>
+<translation id="4740018245743691625">Importresultat</translation>
+<translation id="5418312173593538711">Importerar ditt innehåll</translation>
+<translation id="6865313869410766144">Autofyll-formulärdata</translation>
+<translation id="6786747875388722282">Tillägg</translation>
+<translation id="5869522115854928033">Sparade lösenord</translation>
+<translation id="4692623383562244444">Sökmotorer</translation>
+<translation id="4820229477869533192">Välj de funktioner du vill ska visas som standard i huvudverktygsfältet. Du kan alltid visa eller dölja dessa senare i Inställningar.</translation>
+<translation id="3723975047960999626">Den smarta AI-assistenten som är inbyggd direkt i din webbläsare. Ställ frågor, sammanfatta sidor, skapa nytt innehåll och mycket mer.</translation>
+<translation id="108658397513441308">Web3-plånbok</translation>
+<translation id="277626258870089521">Den säkra, inbyggda kryptoplånboken som ger din webbläsare superkrafter för Web3.</translation>
+<translation id="9019025288391074918">Stöd innehållsskapare och tjäna tokens för annonser du ser i Brave.</translation>
+<translation id="3163354572023395604">Dölj din IP-adress, maskera din plats och få tillgång till ditt favoritinnehåll när du är på språng.</translation>
+<translation id="5561552922279152819">Bygg ett bättre webb med oss</translation>
+<translation id="2888496576732880897">Hjälp Brave Sök att växa</translation>
+<translation id="3929158593488526786">Gå in på Web Discovery Project för att hjälpa till att utöka indexet och förbättra sökresultaten.</translation>
+<translation id="3772776117136934611">Hjälp oss att göra webbläsaren bättre</translation>
+<translation id="9171227192121024771">Dela anonyma produktinsikter om vilka funktioner som Brave-användarna använder</translation>
+<translation id="5298784657468199167">Skicka kraschrapporter</translation>
+<translation id="6718362830686703942">Skicka diagnostikrapporter om du upplever en krasch eller frysning.</translation>
+<translation id="8012286900922253352">Hjälp Brave att bli bättre och skapa bättre produkter genom att aktivera dessa privata mätvärden.</translation>
+<translation id="6058364846991826201">Du kan ändra dessa val när som helst i Brave: <ph name="SETTINGS_LINK"/>. Läs hela vår <ph name="PRIVACY_POLICY_LINK_BEGIN"/>integritetspolicy<ph name="PRIVACY_POLICY_LINK_END"/>.</translation>
+<translation id="6871397658902960384">Börja surfa</translation>
 <translation id="4988030440045495002">Ultramörkt tema</translation>
 <translation id="2422927186524098759">Sidofält</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">Verktygsfält</translation>
 <translation id="6225572914528673855">Adressrad</translation>
 <translation id="6821966107067356137">Lägg till RSS-flöde</translation>
 <translation id="2478076885740497414">Installera app</translation>
 <translation id="8293206222192510085">Lägg till bokmärke</translation>
-<translation id="1010029336854254368">Delningmeny</translation>
 <translation id="7758460733045216901">Panel för bokmärken</translation>
+<translation id="9124418807119853058">Knapp för att växla vertikala flikar</translation>
 <translation id="958268166261124668">Brave VPN: Ansluten</translation>
 <translation id="6021669293402055982">Brave VPN: Frånkopplad</translation>
 <translation id="3541307549916475335">Användargränssnitt för Brave VPN-panel</translation>
 <translation id="2325196879156848326">Anslutningen misslyckades</translation>
+<translation id="6246488334766115273">Anslutning är inte tillgänglig</translation>
 <translation id="745054660363064771">Kan inte ansluta till servern</translation>
 <translation id="3936826714240735937">Välj en annan server</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> kunde inte ansluta till <ph name="REGION_NAME"/>-server. Försök igen eller välj ett annat land.</translation>
-<translation id="5753795690521538679">Starta gratis 7-dagars provperiod</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> är inte tillgänglig. Om problemet kvarstår, installera om Brave eller kontakta vårt tekniska supportteam.</translation>
+<translation id="1776533911621317363">Starta din gratis 7-dagars provperiod</translation>
 <translation id="3357036723290257445">Har du redan köpt Brave VPN?</translation>
 <translation id="8652175077544655965">Stäng inställningar</translation>
 <translation id="5908163815855240493">Gå till startsidan</translation>
 <translation id="7805768142964895445">Status</translation>
 <translation id="5747552184818312860">Upphör att gälla</translation>
 <translation id="8421945428836418371">Återanslut automatiskt</translation>
+<translation id="803155888130637182">Tillåt LAN-trafik</translation>
+<translation id="312469806219696524">Låter dig nå enheter i ditt hem- eller kontorsnätverk, till exempel skrivare eller delade mappar.</translation>
 <translation id="1775187768313123375">Smart proxy-routing</translation>
 <translation id="1729266073247927443">Smart proxy-routing tillgänglig</translation>
 <translation id="8416695199565594645">Säkerställer att trafiken dirigeras via dedikerade proxyservrar för att ge tillgång till allmänt begränsat innehåll/webbplatser eller tjänster från tredje part.</translation>
 <translation id="434523916398030617">Kontakta teknisk support</translation>
 <translation id="1116694919640316211">Om</translation>
-<translation id="2044418816479192294">Hundratals servrar runt om i världen</translation>
-<translation id="7410504850864021600">Blixtsnabba anslutningshastigheter</translation>
-<translation id="2422309687188612485">Skydda upp till 10 enheter med ett abonnemang</translation>
+<translation id="8998067240267949220">Få tillgång till ditt favoritinnehåll utan begränsningar</translation>
+<translation id="8666111144393179185">Hundratals servrar runt om i världen</translation>
+<translation id="8881997962573369342">Dölj enkelt din IP-adress och ändra din plats</translation>
+<translation id="1513801084412881009">Blixtsnabba anslutningshastigheter</translation>
+<translation id="6434859410115379558">Ingen loggning, oberoende reviderad</translation>
+<translation id="4886431881864826294">En prenumeration täcker 10 enheter på desktop, Android och iOS</translation>
+<translation id="3649011006120934011">Ingen bindningstid, avbryt när som helst</translation>
 <translation id="1693568075761612600">Supportärende kunde inte skapas. Kontrollera din anslutning.</translation>
 <translation id="1407707415819020643">Välj din server</translation>
 <translation id="7406947191797765434"><ph name="CITY_COUNT"/> städer – <ph name="SERVER_COUNT"/> servrar</translation>
@@ -2822,6 +2966,7 @@ Dags att ansluta dig!</translation>
 <translation id="8048263175525832621">Brave VPN – frånkopplad</translation>
 <translation id="1498770726476841108">Hantera konto</translation>
 <translation id="6825718953004242472">Ta bort ikon</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">Extra integritet &amp; säkerhet online.</translation>
 <translation id="3287942014983548982">Öppna här</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/>, är för närvarande öppen,
@@ -2830,6 +2975,7 @@ tryck på Tab och sedan på Retur för att växla till den öppna fliken</transl
 <translation id="451189393813405346">Fråga Leo</translation>
 <translation id="1602850501393095406">Tryck på ↑ för att markera</translation>
 <translation id="8367705492654390392">Fråga vad som helst</translation>
+<translation id="7244061187185055290">Beskriv med några ord vad du söker efter</translation>
 <translation id="8525248723479742219">Spela upp senare</translation>
 <translation id="1751249301761991853">Personlig</translation>
 <translation id="1122068467107743258">Arbete</translation>
@@ -2850,18 +2996,149 @@ tryck på Tab och sedan på Retur för att växla till den öppna fliken</transl
 <translation id="5816720995022674532">Origin är gratis att använda på Linux-enheter, men är fortfarande <ph name="BEGIN_LINK"/>tillgänglig för köp<ph name="END_LINK"/> om du vill stödja Brave som en verksamhet. Köp skulle också låsa upp möjligheten att använda Origin på Android, iOS, macOS och Windows-enheter.</translation>
 <translation id="3065220545261045367">Stödja Brave genom att köpa Origin</translation>
 <translation id="2069499076031488636">Fortsätt med Origin gratis på Linux</translation>
+<translation id="6820590295368504396">Det gick inte att ansluta till SKU-tjänsten</translation>
+<translation id="2525146368601152300">Köp-ID är tomt</translation>
+<translation id="7858444547014304753">Ogiltigt köp-ID</translation>
+<translation id="2016076837307423164">Det gick inte att hämta autentiseringsuppgifter</translation>
+<translation id="3890481923176188801">Köpet hittades inte</translation>
+<translation id="1597517810257794849">Sammanfattning av Brave Shields</translation>
+<translation id="6527203443168158308">Din sammanfattning av Brave Shields är här!</translation>
+<translation id="7740269428140034641">Sedan <ph name="MONTH_YEAR"/> har Brave Shields hållit dig säker genom att blockera tredjepartsannonser och spårare</translation>
+<translation id="4435992432129519269">Det blir <ph name="DAYS"/> av trygg surfning!</translation>
+<translation id="2690057392846590355">Brave Shields håller dig säker genom att blockera tredjepartsannonser och spårare</translation>
+<translation id="4884981877882378842">Om dina sammanfattningsdata</translation>
+<translation id="5115525904151228340">annonser och spårare har blockerats</translation>
+<translation id="6324794422329272807">Var och en ville övervaka, profilera eller avbryta dig, och ingen av dem lyckades</translation>
+<translation id="8907201353862732694">väntetid sparad</translation>
+<translation id="7185713382620185902">Tid som läggs på det du kom för, inte på det som kom efter dig</translation>
+<translation id="1751346303675532075">data sparade</translation>
+<translation id="2969277568375686523">Varje annons kostar data, och dina data gick till det du faktiskt ville ha</translation>
+<translation id="607361999174882709">Brave ser aldrig din surfning. Dessa ungefärliga siffror stannar på din enhet.</translation>
+<translation id="231099825924183065">Posta på X</translation>
+<translation id="5917543368595659622">Posta på Reddit</translation>
+<translation id="7593571244416615643">Vi kopierar din bild så att du kan klistra in den i ditt inlägg.</translation>
+<translation id="8539624905858785076">Det gick inte att kopiera bilden. Ladda ner den istället.</translation>
+<translation id="6381093333392985514">Brave har blockerat <ph name="BLOCKED"/> annonser och spårare åt mig och sparat <ph name="TIME_SAVED"/> och <ph name="DATA_SAVED"/> data. <ph name="HASHTAG"/>. Prova själv:</translation>
+<translation id="6826437818303194402">Brave har blockerat <ph name="BLOCKED"/> annonser och spårare åt mig</translation>
+<translation id="3981082468100234281">Min Brave-sammanfattning</translation>
+<translation id="7469812725309524274">Sedan <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Skaffa Brave på brave.com</translation>
+<translation id="2943400156390503548">Bilder</translation>
+<translation id="6839011575209473747">Bild <ph name="NUMBER"/> av <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Inget att sammanfatta ännu</translation>
+<translation id="8906328741446243630">Brave har inte blockerat så mycket ännu. Surfa en stund och kom tillbaka för att se vad Skydd har gjort för dig.</translation>
+<translation id="9045581292218513357">Det är fler annonser än tangenter på ett piano</translation>
+<translation id="6974727000749313705">Det är ett helt ris papper, en annons per ark</translation>
+<translation id="7846498484251570687">Det är tusen papperstranor, tillräckligt för en önskan i Japan</translation>
+<translation id="2434726204808465716">Det är fler än alla stjärnor du kan se på natthimlen</translation>
+<translation id="8677873140826691243">Det är en för varje dag i ett 68-årigt liv</translation>
+<translation id="6227348687076790638">Det är en för varje hårstrå på ditt huvud</translation>
+<translation id="3287289684488655844">Det är nästan alla sittplatser på världens största arena</translation>
+<translation id="1966147410421897923">Det motsvarar ungefär en veckas andetag</translation>
+<translation id="496758040773230218">Det är en för varje timme under de senaste 20 åren</translation>
+<translation id="4337152537854285085">Det är fler än alla Finlands sjöar (och Finland har gott om sjöar)</translation>
+<translation id="4963019914165114841">Det är alla riskorn i en påse på 5 kg</translation>
+<translation id="6348050699332696649">Det är fler än alla Sveriges öar (och Sverige har fler öar än något annat land i världen)</translation>
+<translation id="3071610868903345321">Det är hela publiken på Indy 500, världens största endagars sportevenemang</translation>
+<translation id="3384736083564281908">Det är en för varje känd växtart på jorden</translation>
+<translation id="7743656085003222066">Det är en kilometer per annons (nog för att ta sig hela vägen till månen)</translation>
+<translation id="7530730584118445417">Det blir ett kilo per annons, tyngre än Internationella rymdstationen</translation>
+<translation id="3939410155694318482">Det är nästan en för varje ord i "Krig och fred"</translation>
+<translation id="8358697632864452273">Det är lika många som orden i Oxford English Dictionary</translation>
+<translation id="5571305807913904637">Det är en för varje hjärtslag på en vecka</translation>
+<translation id="5579833340517085586">Det blir en kilometer per annons (tillräckligt för att ta sig till månen och tillbaka)</translation>
+<translation id="7501366198939721328">Det är nästan en för varje ord Shakespeare någonsin skrev</translation>
+<translation id="1456594665581376412">Det är nästan en för varje pixel på en HD-skärm</translation>
+<translation id="2525716261810784860">Det är 11 dagars oavbrutet räknande, en annons per sekund</translation>
+<translation id="602559126470298108">Det är fler än alla kakelplattor på Sydney Opera Houses segel</translation>
+<translation id="3153639327269683085">Det är varenda nit i båda tornen på Golden Gate-bron</translation>
+<translation id="5932641238617513772">Det är varje ord i "På spaning efter den tid som flytt", den längsta romanen som någonsin skrivits</translation>
+<translation id="4718975759821064361">Det är varenda gnu i den stora vandringen över Serengeti</translation>
+<translation id="603654778693895576">Det är en för varje person som bor i Barcelona</translation>
+<translation id="5383502542328946675">Det är nästan lika många som stenarna i den stora pyramiden i Giza</translation>
+<translation id="5005362119544844580">Det är precis en tv-reklam som du slapp sitta igenom</translation>
+<translation id="1693337562644712684">Det räcker för att borsta tänderna ordentligt, för en gångs skull</translation>
+<translation id="1763815414430408209">Det är en pressokanna, från början till slut</translation>
+<translation id="2407596578797740219">Det räcker till en snabb tupplur, passa på att ta den</translation>
+<translation id="8217725244629244987">Det är en hel pomodoro med fokus</translation>
+<translation id="6977838567113347038">Det är ett timslångt yogapass, namaste</translation>
+<translation id="4147038589415996449">Det är en hel fotbollsmatch på 90 minuter</translation>
+<translation id="158321874624558225">Det är en hel film, eftertexter inkluderade</translation>
+<translation id="3171377253733315701">Det är en kortdistansflygning, från gate till gate</translation>
+<translation id="2827741487657810958">Det är en långkokt gryta, från början till slut</translation>
+<translation id="853295293393920685">Det räcker till att baka bröd från grunden, jäsningstid inkluderad</translation>
+<translation id="1004485059175412945">Det motsvarar hela 18 hål golf</translation>
+<translation id="5719123152692630672">Det motsvarar ett maraton i genomsnittligt tempo</translation>
+<translation id="1969185263998355368">Det är längre än den längsta Wimbledon-finalen någonsin</translation>
+<translation id="8684383984893273025">Det motsvarar en bestigning av Fujiberget</translation>
+<translation id="5924289301323663242">Det motsvarar en flygning från New York till London</translation>
+<translation id="220362675409106521">Det motsvarar en hel natts sömn</translation>
+<translation id="3159531662395695204">Det motsvarar hela filmtrilogin Sagan om ringen</translation>
+<translation id="5655594403778275903">Det motsvarar en hel säsong på 10 avsnitt, utan att hoppa över introt</translation>
+<translation id="3388806602672635803">Det motsvarar ett helt 12-timmarspass</translation>
+<translation id="7830782014513518501">Det motsvarar en Ironman-triathlon i genomsnittligt tempo</translation>
+<translation id="8112693810624718176">Det motsvarar en katts dagliga tupplurar</translation>
+<translation id="4668588238427629225">Det motsvarar alla fyra operorna i Wagners Nibelungens ring</translation>
+<translation id="3704545821610725721">Det motsvarar världens längsta direktflyg</translation>
+<translation id="8505035986259394626">Det räcker för att lära sig grunderna i en ny färdighet</translation>
+<translation id="498694198994218935">Så länge sover en koala på ett dygn</translation>
+<translation id="5856080379736729049">Så lång tid tar det för en radiosignal att nå Voyager 1</translation>
+<translation id="5320160216816356177">Det motsvarar ett helt dygn på Mars</translation>
+<translation id="1483489262539510329">Det räcker för att gå 100 km, raster inräknade</translation>
+<translation id="6484843907796703401">Det motsvarar hela Sagan om ringen, från pärm till pärm</translation>
+<translation id="4339304541896324729">Det är mer minne än datorn som landsatte människor på månen hade</translation>
+<translation id="8865135238581070775">Det motsvarar en hel diskett (fråga dina föräldrar)</translation>
+<translation id="1249722515253086408">Det motsvarar en hel låt</translation>
+<translation id="3514591532903666971">Det motsvarar ett helt album, utan att hoppa över några låtar</translation>
+<translation id="4623094615984680179">Det motsvarar en hel CD-ROM, minns du när man brände dem?</translation>
+<translation id="4907102046711959728">Det motsvarar en timmes streamad video</translation>
+<translation id="3274662616564832703">Det räcker för att installera Windows XP</translation>
+<translation id="3287527818550171426">Det motsvarar ett helt dygns data från rymdteleskopet Hubble</translation>
+<translation id="4829397751264656861">Det är ett timslångt HD-videosamtal som lika gärna hade kunnat vara ett mejl</translation>
+<translation id="6655577269887585812">Det är hela ditt genom, bokstav för bokstav</translation>
+<translation id="7945925231628802939">Det är ungefär 1 000 mobilfoton – en väldigt grundligt dokumenterad semester</translation>
+<translation id="1616594479194849858">Det är en hel film – du bjuder på popcornen</translation>
+<translation id="6802033850537993825">Det är hela den första iPoden: 1 000 låtar i fickan</translation>
+<translation id="620883899462257887">Det är en hel Linux-installationsavbild</translation>
+<translation id="7054727553411890670">Det motsvarar en timmes streaming i 4K</translation>
+<translation id="5879182366165117173">Det är allt lagringsutrymme i den ursprungliga iPhonen</translation>
+<translation id="2282875203981150280">Det är en hel säsong på 10 avsnitt i SD</translation>
+<translation id="7954562209409372211">Det är en veckas musik utan en enda upprepning</translation>
+<translation id="4205997318004479166">Det är en två timmar lång film i 4K</translation>
+<translation id="5280088023831496157">Det är allt som ett gratis Google-konto rymmer</translation>
+<translation id="5526068413468035748">Det är en fullproppad Kindle: tusentals böcker</translation>
+<translation id="4237446067413104917">Det är en månads mobildata för en genomsnittlig smartphone</translation>
+<translation id="3331754555276848252">Det är ungefär all text på engelskspråkiga Wikipedia</translation>
+<translation id="2433789487830518533">Det är hela filmtrilogin Sagan om ringen, streamad i HD</translation>
+<translation id="4252804940910585434">Det är en enda uppdatering av ett modernt tv-spel, på riktigt</translation>
+<translation id="8345870985050303223">Det är allt lagringsutrymme i den ursprungliga Nintendo Switch</translation>
+<translation id="1301385220243628108">Det är 12 timmars HD-maraton, helgen är räddad</translation>
+<translation id="2887899798880693126">Det är ungefär 10 000 mobilfoton, flera års bilder i kamerarullen</translation>
+<translation id="1390316644084257473">Det är en timmes 4K-material direkt från en actionkamera</translation>
+<translation id="6694790227880525876">Det är nästan ett helt dygns data från James Webb-teleskopet</translation>
 <translation id="5713644099811900409">Brave-konto</translation>
 <translation id="2906576968270573525">Logga in eller skapa ett Brave-konto</translation>
 <translation id="6972754398087986839">Kom igång</translation>
 <translation id="5378207817582281342">Nästan där!</translation>
 <translation id="3750210661641549834">För att skapa ditt konto, vänligen verifiera din e-postadress.</translation>
-<translation id="4129813507847680661">Ange registreringskod</translation>
+<translation id="4351175281479794167">Ange verifieringskod</translation>
 <translation id="1672793037892810340">Du borde ha fått ett e-postmeddelande med en kod som du behöver ange.</translation>
-<translation id="4821255729182569254">Skicka bekräftelsemail igen</translation>
 <translation id="5837679375142747484">Ser du inte e-postmeddelandet? Kolla din skräppostmapp eller <ph name="BEGIN_LINK"/>skicka det igen<ph name="END_LINK"/>.</translation>
-<translation id="1080588816740959885">Ser du inte e-postmeddelandet? Kolla din skräppostmapp eller skicka det igen.</translation>
 <translation id="1020730839570724178">Avbryt registrering</translation>
+<translation id="7155125570724238786">För att återställa ditt lösenord, vänligen verifiera din e-postadress.</translation>
+<translation id="816074628631172140">Din e-postadress har verifierats. Ange ett nytt lösenord för att slutföra återställningen av ditt lösenord.</translation>
+<translation id="7543374051303238869">Ange nytt lösenord</translation>
+<translation id="8378209932853841849">Avbryt lösenordsåterställning</translation>
+<translation id="4405566535206792621">För att ändra ditt lösenord, vänligen verifiera din e-postadress.</translation>
+<translation id="3135333563420939059">Din e-postadress har verifierats. Ange ett nytt lösenord för att slutföra ändringen av ditt lösenord.</translation>
+<translation id="4227581348172626540">Avbryt lösenordsändring</translation>
+<translation id="7967687455715421528">Det gick inte att ändra lösenord</translation>
+<translation id="7413006094063730650">Ta bort konto</translation>
 <translation id="4869737930995549965">Logga ut</translation>
+<translation id="4424262960694990728">Åtgärd krävs</translation>
+<translation id="847260521336960132">Kontouppgifter</translation>
+<translation id="5399593843842221768">Personlig information om ditt Brave-konto.</translation>
+<translation id="3423244189894451567">Kom igång – Konto</translation>
 <translation id="5538654494923870167">Kom igång med ditt Brave-konto</translation>
 <translation id="1544145635547515689">Skapa ett Brave-konto</translation>
 <translation id="3828644479849256404">Har du redan ett konto? Logga in</translation>
@@ -2875,16 +3152,23 @@ tryck på Tab och sedan på Retur för att växla till den öppna fliken</transl
 <translation id="5486261815000869482">Bekräfta lösenord</translation>
 <translation id="7345706641791090287">Bekräfta ditt lösenord</translation>
 <translation id="7114054701490058191">Lösenorden överensstämmer inte</translation>
+<translation id="4277028893293644418">Återställ lösenord</translation>
+<translation id="9033485352495162741">Bekräftelse lyckades. Ange nu det nya lösenord du vill använda:</translation>
+<translation id="808894953321890993">Ändra lösenord</translation>
 <translation id="1293857704520741614">Logga in på ditt konto</translation>
 <translation id="118617366439356381">Glömt ditt lösenord?</translation>
-<translation id="5183159033908953146">Bekräfta din Brave-konto-e-postadress så får du en länk för att återställa ditt lösenord. Länken är endast giltig i 30 minuter.</translation>
-<translation id="3997368361371298873">Varning: eftersom du inte är inloggad på den här enheten kommer återställning av ditt lösenord att <ph name="BEGIN_BOLD"/>radera all din data<ph name="END_BOLD"/> på servern. Om du har en annan enhet där du är inloggad, ändra ditt lösenord från den enheten istället för att återställa ditt lösenord.</translation>
+<translation id="5636406393070713097">Bekräfta din Brave-konto-e-postadress så får du en kod för att återställa ditt lösenord. Koden är endast giltig i 15 minuter.</translation>
 <translation id="3674472551471103443">Återställ ditt lösenord</translation>
 <translation id="2755539422340788311">Verifiera din e-post</translation>
 <translation id="6641436078676327508">Du borde ha fått ett e-postmeddelande med en kort kod. Ange den här för att fortsätta.</translation>
 <translation id="7228810962389847249">Ange koden här</translation>
 <translation id="4683390091376980486">Bekräfta kod</translation>
 <translation id="3970028678400797622">Skicka e-postkoden igen</translation>
+<translation id="3653907916071208187">Vill du ta bort ditt Brave-konto?</translation>
+<translation id="8216839865292766307">Om du tar bort ett Brave-konto tas även dess e-postalias bort. Du kan förlora åtkomsten till onlinetjänster där du använde ett alias för att registrera dig. Denna åtgärd kan inte ångras.</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">Skriv <ph name="KEYWORD"/> för att aktivera borttagning av kontot</translation>
+<translation id="536306385881145656">Ta bort Brave-konto</translation>
 <translation id="2475982808118771221">Ett fel uppstod</translation>
 <translation id="5430795854491041407">fel</translation>
 <translation id="2232323423357029857">Webbläsaren stötte på ett oväntat fel<ph name="ERROR_CODE"/>. Starta om webbläsaren och försök igen.</translation>
@@ -2895,10 +3179,13 @@ tryck på Tab och sedan på Retur för att växla till den öppna fliken</transl
 <translation id="7144067487084094749">Ett konto finns redan för denna e-postadress. Försök logga in istället för att skapa ett konto.</translation>
 <translation id="5288951359968156008">Domänen för denna e-postadress stöds inte. Använd en annan e-postadress.</translation>
 <translation id="7625678607509255072">Gränsen för e-postverifiering har överskridits. Vänta 30 minuter innan du försöker igen.</translation>
-<translation id="4582421696414628320">Verifieringen har gått ut. Starta registreringsprocessen igen.</translation>
-<translation id="8439543211004394821">För många felaktiga koder angavs. Starta registreringsprocessen igen.</translation>
 <translation id="3229986152760633988">Fel kod, försök igen.</translation>
 <translation id="818783632689113711">Ett konto har redan begärts för den här e-postadressen. Kontrollera din e-post eller försök igen om 30 minuter.</translation>
+<translation id="4776810543245166572">Inget konto hittades för denna e-postadress.</translation>
+<translation id="1542836798393843657">För många verifieringsförsök för denna e-postadress. Försök igen om 24 timmar.</translation>
+<translation id="7572012011062736429">Internt fel. Stäng dialogrutan, avbryt verifieringen och försök igen.</translation>
+<translation id="7502408214945538786">Ett Brave-konto låter dig skapa och hantera dina e-postalias.</translation>
+<translation id="237081360011331787">Ett Brave-konto låter dig skapa och hantera dina e-postalias. <ph name="BEGIN_LINK"/>Läs mer<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">Ett Brave-konto låter dig enkelt komma åt Brave-tjänster.</translation>
 <translation id="4902897635127068510">Menade du <ph name="SUGGESTION"/>?</translation>
 <translation id="8314772463905284467">Caps Lock är på</translation>
@@ -2907,9 +3194,17 @@ tryck på Tab och sedan på Retur för att växla till den öppna fliken</transl
 <translation id="2112559299194052697">Kunde inte skicka igen</translation>
 <translation id="7932611814134267012">För många verifierings-e-postmeddelanden har redan skickats. Kontrollera din skräppostmapp.</translation>
 <translation id="1364223093800750401">E-post redan verifierad.</translation>
+<translation id="1054874027734589261">Du angav för många felaktiga koder. Avbryt verifieringen och försök igen.</translation>
+<translation id="1353061468772282268">Verifieringskoden har gått ut. Avbryt verifieringen och försök igen.</translation>
 <translation id="3353844160742960162">Justering av integritetsinställningar</translation>
 <translation id="528205534230423181">Denna webbplats erbjuder integritetsinställningar som Brave automatiskt kan justera åt dig. Här är vad vi rekommenderar:</translation>
 <translation id="1063227610401477317">Applicera förändringar</translation>
 <translation id="5539769255716491933">Rapportera misslyckade steg</translation>
 <translation id="7562163394445060270">Uppgiften kunde inte slutföras</translation>
+<translation id="691082536326552372">Rapportera misslyckade steg</translation>
+<translation id="2731141092023803480">Skicka en rapport om de misslyckade stegen till Brave-teamet. Den här rapporten innehåller den information som behövs för att vi ska kunna åtgärda problemet. <ph name="LINK_BEFORE"/>Läs mer.<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">Aktuell URL</translation>
+<translation id="4739707522207259415">Misslyckade steg</translation>
+<translation id="1767991048059195456">Skicka rapport</translation>
+<translation id="2168036794078614559">Rapport skickad</translation>
 </translationbundle>

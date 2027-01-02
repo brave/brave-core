@@ -1,12 +1,33 @@
 diff --git a/content/browser/renderer_host/clipboard_host_impl.cc b/content/browser/renderer_host/clipboard_host_impl.cc
-index 16cbeba780f0ccfcb941ff2aae7c76fa34701426..98a430d8485758001e1d7af1e6af6cb1f1874c13 100644
+index db2d017951db09236a52f37ae95520e1947a2447..3fe6a61b660487e41c8b555fa0ff61b42ff23e2f 100644
 --- a/content/browser/renderer_host/clipboard_host_impl.cc
 +++ b/content/browser/renderer_host/clipboard_host_impl.cc
-@@ -552,6 +552,7 @@ void ClipboardHostImpl::WriteText(const std::u16string& text) {
+@@ -142,6 +142,8 @@ class FrameClipboardContext : public ClipboardHostImpl::Context {
+   }
+ #endif
+ 
++  std::optional<GURL> SanitizeURL(const GURL& url) override;
++
+  private:
+   // The DocumentService that owns the host dies with the document.
+   const raw_ref<RenderFrameHostImpl> render_frame_host_;
+@@ -342,6 +344,10 @@ class ClipboardHostDocumentHelper
+   }
+ #endif
+ 
++  void SanitizeOnNextWriteText() override {
++    impl_->SanitizeOnNextWriteText();
++  }
++
+  private:
+   ~ClipboardHostDocumentHelper() override = default;
+ 
+@@ -892,6 +898,8 @@ void ClipboardHostImpl::WriteText(const std::u16string& text) {
    ClipboardPasteData data;
    data.text = text;
    ++pending_writes_;
-+  BRAVE_CLIPBOARD_HOST_IMPL_SANITIZE
++  MaybeSanitizeClipboardText(*context_, sanitize_on_next_write_text_,
++                            data.text);
    GetContentClient()->browser()->IsClipboardCopyAllowedByPolicy(
-       CreateClipboardEndpoint(render_frame_host()),
+       context_->CreateClipboardEndpoint(),
        {

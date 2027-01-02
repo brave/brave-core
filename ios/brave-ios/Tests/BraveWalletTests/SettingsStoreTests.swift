@@ -18,7 +18,7 @@ class SettingsStoreTests: XCTestCase {
   /// Sets up TestKeyringService, TestBraveWalletService and TestTxService with some default values.
   private func setupServices() -> (
     BraveWallet.TestKeyringService, BraveWallet.TestBraveWalletService,
-    BraveWallet.TestJsonRpcService, BraveWallet.TestTxService, IpfsAPI
+    BraveWallet.TestJsonRpcService, BraveWallet.TestTxService
   ) {
     let mockUserAssets: [BraveWallet.BlockchainToken] = [.previewToken.copy(asVisibleAsset: true)]
 
@@ -36,6 +36,12 @@ class SettingsStoreTests: XCTestCase {
     walletService._setDefaultBaseCurrency = { _ in }
     walletService._defaultBaseCurrency = { $0(CurrencyCode.usd.code) }  // default is USD
     walletService._nftDiscoveryEnabled = { _ in }
+    walletService._defaultEthereumWallet = { $0(.braveWallet) }
+    walletService._setDefaultEthereumWallet = { _ in }
+    walletService._defaultSolanaWallet = { $0(.braveWallet) }
+    walletService._setDefaultSolanaWallet = { _ in }
+    walletService._defaultCardanoWallet = { $0(.braveWallet) }
+    walletService._setDefaultCardanoWallet = { _ in }
 
     let rpcService = MockJsonRpcService()
     rpcService._ensResolveMethod = { $0(.ask) }
@@ -49,14 +55,12 @@ class SettingsStoreTests: XCTestCase {
 
     let txService = BraveWallet.TestTxService()
 
-    let ipfsApi = TestIpfsAPI()
-
-    return (keyringService, walletService, rpcService, txService, ipfsApi)
+    return (keyringService, walletService, rpcService, txService)
   }
 
   /// Test `setup` will populate default values from keyring service / wallet service
   func testSetup() {
-    let (keyringService, walletService, rpcService, txService, ipfsApi) = setupServices()
+    let (keyringService, walletService, rpcService, txService) = setupServices()
     keyringService._autoLockMinutes = { $0(1) }
     walletService._defaultBaseCurrency = { $0(CurrencyCode.cad.code) }
     walletService._nftDiscoveryEnabled = { $0(false) }
@@ -70,7 +74,6 @@ class SettingsStoreTests: XCTestCase {
       walletService: walletService,
       rpcService: rpcService,
       txService: txService,
-      ipfsApi: ipfsApi,
       keychain: TestableKeychain()
     )
 
@@ -147,7 +150,7 @@ class SettingsStoreTests: XCTestCase {
 
   /// Test `reset()` will call `reset()` on wallet service, update web3 preferences to default values, and update autolock & currency code values.
   func testReset() {
-    let (keyringService, walletService, rpcService, txService, ipfsApi) = setupServices()
+    let (keyringService, walletService, rpcService, txService) = setupServices()
     var keyringServiceAutolockMinutes: Int32 = 1
     keyringService._autoLockMinutes = { $0(keyringServiceAutolockMinutes) }
     walletService._defaultBaseCurrency = { $0(CurrencyCode.cad.code) }
@@ -164,17 +167,12 @@ class SettingsStoreTests: XCTestCase {
       walletServiceResetCalled = true
     }
 
-    assert(
-      Preferences.Wallet.WalletType.none.rawValue
-        != Preferences.Wallet.defaultEthWallet.defaultValue,
-      "Test assumes default wallet for eth value is not `none`"
-    )
-    Preferences.Wallet.defaultEthWallet.value = Preferences.Wallet.WalletType.none.rawValue
-    XCTAssertEqual(
-      Preferences.Wallet.defaultEthWallet.value,
-      Preferences.Wallet.WalletType.none.rawValue,
-      "Failed to update default wallet for eth"
-    )
+    // Capture the default wallet values set on the wallet service during reset.
+    var defaultEthereumWallet: BraveWallet.DefaultWallet?
+    walletService._setDefaultEthereumWallet = { defaultEthereumWallet = $0 }
+    var defaultSolanaWallet: BraveWallet.DefaultWallet?
+    walletService._setDefaultSolanaWallet = { defaultSolanaWallet = $0 }
+
     Preferences.Wallet.allowEthProviderAccess.value = !Preferences.Wallet.allowEthProviderAccess
       .defaultValue
     XCTAssertEqual(
@@ -183,17 +181,6 @@ class SettingsStoreTests: XCTestCase {
       "Failed to update allow ethereum requests"
     )
 
-    assert(
-      Preferences.Wallet.WalletType.none.rawValue
-        != Preferences.Wallet.defaultSolWallet.defaultValue,
-      "Test assumes default wallet for sol value is not `none`"
-    )
-    Preferences.Wallet.defaultSolWallet.value = Preferences.Wallet.WalletType.none.rawValue
-    XCTAssertEqual(
-      Preferences.Wallet.defaultSolWallet.value,
-      Preferences.Wallet.WalletType.none.rawValue,
-      "Failed to update default wallet for sol"
-    )
     Preferences.Wallet.allowSolProviderAccess.value = !Preferences.Wallet.allowSolProviderAccess
       .defaultValue
     XCTAssertEqual(
@@ -215,12 +202,15 @@ class SettingsStoreTests: XCTestCase {
       walletService: walletService,
       rpcService: rpcService,
       txService: txService,
-      ipfsApi: ipfsApi,
       keychain: keychain
     )
 
     sut.autoLockInterval = .minute
     sut.currencyCode = .cad
+    // Update the default wallets away from Brave Wallet so reset has to restore
+    // them.
+    sut.defaultEthWallet = .none
+    sut.defaultSolWallet = .none
 
     // reset internally in services, mock reset here.
     keyringServiceAutolockMinutes = 5
@@ -240,9 +230,9 @@ class SettingsStoreTests: XCTestCase {
       "WalletService reset() not called"
     )
     XCTAssertEqual(
-      Preferences.Wallet.defaultEthWallet.value,
-      Preferences.Wallet.defaultEthWallet.defaultValue,
-      "Default Wallet for eth was not reset to default"
+      defaultEthereumWallet,
+      .braveWallet,
+      "Default Wallet for eth was not reset to Brave Wallet"
     )
     XCTAssertEqual(
       Preferences.Wallet.allowEthProviderAccess.value,
@@ -250,9 +240,9 @@ class SettingsStoreTests: XCTestCase {
       "Allow ethereum requests was not reset to default"
     )
     XCTAssertEqual(
-      Preferences.Wallet.defaultSolWallet.value,
-      Preferences.Wallet.defaultSolWallet.defaultValue,
-      "Default Wallet for sol was not reset to default"
+      defaultSolanaWallet,
+      .braveWallet,
+      "Default Wallet for sol was not reset to Brave Wallet"
     )
     XCTAssertEqual(
       Preferences.Wallet.allowSolProviderAccess.value,
@@ -274,7 +264,7 @@ class SettingsStoreTests: XCTestCase {
 
   /// Test `resetTransaction()` will call `reset()` on TxService
   func testResetTransaction() {
-    let (keyringService, walletService, rpcService, txService, ipfsApi) = setupServices()
+    let (keyringService, walletService, rpcService, txService) = setupServices()
     var txServiceResetCalled = false
     txService._reset = {
       txServiceResetCalled = true
@@ -285,7 +275,6 @@ class SettingsStoreTests: XCTestCase {
       walletService: walletService,
       rpcService: rpcService,
       txService: txService,
-      ipfsApi: ipfsApi,
       keychain: TestableKeychain()
     )
 

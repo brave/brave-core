@@ -1,9 +1,10 @@
 diff --git a/tools/grit/grit/tool/build.py b/tools/grit/grit/tool/build.py
-index f3d1acbd47c47bbe4a4f55b9b9426ed358ab639b..bb67f88459b727c925e2d56a46632d343d6e786c 100644
+index d31202029071905721645fa9953c9dfdbe553971..45e3953429602ebdc2c0e518c876658cdbb6828c 100644
 --- a/tools/grit/grit/tool/build.py
 +++ b/tools/grit/grit/tool/build.py
-@@ -753,3 +753,4 @@ Duplicate actual output files:
+@@ -864,3 +864,5 @@ Duplicate actual output files:
      dir = os.path.split(file)[0]
      if not os.path.exists(dir):
        os.makedirs(dir, exist_ok=True)
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())

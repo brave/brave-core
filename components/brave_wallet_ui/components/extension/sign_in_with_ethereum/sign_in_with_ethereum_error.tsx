@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
+import Button from '@brave/nala/react/button'
 
 // Types
 import { BraveWallet } from '../../../constants/types'
@@ -89,7 +89,7 @@ export const SignInWithEthereumError = () => {
     >
       <Row padding='18px 0px'>
         <ErrorTitle textColor='primary'>
-          {getLocale('braveWalletSecurityRiskDetected')}
+          {getLocale(S.BRAVE_WALLET_SECURITY_RISK_DETECTED)}
         </ErrorTitle>
       </Row>
       <ErrorBox
@@ -106,13 +106,10 @@ export const SignInWithEthereumError = () => {
             <WarningIcon />
           </WarningIconWrapper>
           <OriginErrorTitle textColor='primary'>
-            {errorData?.originInfo.eTldPlusOne ?? ''}
+            {errorData?.dappOriginInfo.eTldPlusOne ?? ''}
           </OriginErrorTitle>
           <OriginErrorText textColor='error'>
-            <CreateSiteOrigin
-              originSpec={errorData?.originInfo.originSpec ?? ''}
-              eTldPlusOne={errorData?.originInfo.eTldPlusOne ?? ''}
-            />
+            <CreateSiteOrigin originInfo={errorData?.dappOriginInfo} />
           </OriginErrorText>
         </Column>
 
@@ -127,7 +124,7 @@ export const SignInWithEthereumError = () => {
       </ErrorBox>
       <Row padding='16px'>
         <Button onClick={onClickClose}>
-          {getLocale('braveWalletButtonClose')}
+          {getLocale(S.BRAVE_WALLET_BUTTON_CLOSE)}
         </Button>
       </Row>
     </ErrorWrapper>

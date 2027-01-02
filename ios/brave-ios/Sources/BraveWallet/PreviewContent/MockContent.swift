@@ -11,6 +11,14 @@ import Foundation
 #if DEBUG
 
 extension BraveWallet.BlockchainToken {
+  /// Returns a copy of the `BlockchainToken` with the given `visible` flag and `isSpam` flag.
+  func copy(asVisibleAsset isVisible: Bool, isSpam: Bool = false) -> Self {
+    (self.copy() as! Self).then {
+      $0.visible = isVisible
+      $0.isSpam = isSpam
+    }
+  }
+
   static let previewToken: BraveWallet.BlockchainToken = .init(
     contractAddress: "",
     name: "Ethereum",
@@ -29,7 +37,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.MainnetChainId,
     coin: .eth,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let previewDaiToken: BraveWallet.BlockchainToken = .init(
@@ -50,7 +58,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.MainnetChainId,
     coin: .eth,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockUSDCToken: BraveWallet.BlockchainToken = .init(
@@ -71,7 +79,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.MainnetChainId,
     coin: .eth,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockSolToken: BraveWallet.BlockchainToken = .init(
@@ -92,7 +100,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.SolanaMainnet,
     coin: .sol,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockSpdToken: BraveWallet.BlockchainToken = .init(
@@ -113,7 +121,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.SolanaMainnet,
     coin: .sol,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockERC721NFTToken: BraveWallet.BlockchainToken = .init(
@@ -134,7 +142,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.MainnetChainId,
     coin: .eth,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockSolanaNFTToken: BraveWallet.BlockchainToken = .init(
@@ -155,7 +163,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.SolanaMainnet,
     coin: .sol,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockFilToken: BraveWallet.BlockchainToken = .init(
@@ -176,7 +184,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.FilecoinMainnet,
     coin: .fil,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockBTCToken: BraveWallet.BlockchainToken = .init(
@@ -197,7 +205,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.BitcoinMainnet,
     coin: .btc,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockZecToken: BraveWallet.BlockchainToken = .init(
@@ -218,7 +226,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.ZCashMainnet,
     coin: .zec,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockAdaToken: BraveWallet.BlockchainToken = .init(
@@ -239,7 +247,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.CardanoMainnet,
     coin: .ada,
-    isShielded: false
+    zcashTokenType: .none
   )
 
   static let mockMinToken: BraveWallet.BlockchainToken = .init(
@@ -260,7 +268,7 @@ extension BraveWallet.BlockchainToken {
     coingeckoId: "",
     chainId: BraveWallet.CardanoMainnet,
     coin: .ada,
-    isShielded: false
+    zcashTokenType: .none
   )
 }
 
@@ -310,7 +318,7 @@ extension BraveWallet.TransactionInfo {
       createdTime: Date(timeIntervalSince1970: 1_636_399_671),  // Monday, November 8, 2021 7:27:51 PM
       submittedTime: Date(timeIntervalSince1970: 1_636_399_673),  // Monday, November 8, 2021 7:27:53 PM
       confirmedTime: Date(timeIntervalSince1970: 1_636_402_508),  // Monday, November 8, 2021 8:15:08 PM
-      originInfo: .init(),
+      dappOriginInfo: nil,
       chainId: BraveWallet.MainnetChainId,
       effectiveRecipient: "0x3f2116ef98fcab1a9c3c2d8988e0064ab59acfca",
       isRetriable: false,
@@ -348,7 +356,7 @@ extension BraveWallet.TransactionInfo {
       createdTime: Date(timeIntervalSince1970: 1_636_399_671),  // Monday, November 8, 2021 7:27:51 PM
       submittedTime: Date(timeIntervalSince1970: 1_636_399_673),  // Monday, November 8, 2021 7:27:53 PM
       confirmedTime: Date(timeIntervalSince1970: 1_636_402_508),  // Monday, November 8, 2021 8:15:08 PM
-      originInfo: .init(),
+      dappOriginInfo: nil,
       chainId: BraveWallet.MainnetChainId,
       effectiveRecipient: "0xdef1c0ded9bec7f1a1670819833240f027b25eff",
       isRetriable: false,
@@ -400,7 +408,7 @@ extension BraveWallet.TransactionInfo {
       createdTime: Date(timeIntervalSince1970: 1_636_399_671),  // Monday, November 8, 2021 7:27:51 PM
       submittedTime: Date(timeIntervalSince1970: 1_636_399_673),  // Monday, November 8, 2021 7:27:53 PM
       confirmedTime: Date(timeIntervalSince1970: 1_636_402_508),  // Monday, November 8, 2021 8:15:08 PM
-      originInfo: .init(),
+      dappOriginInfo: nil,
       chainId: BraveWallet.MainnetChainId,
       effectiveRecipient: BraveWallet.BlockchainToken.previewDaiToken.contractAddress,
       isRetriable: false,
@@ -442,7 +450,7 @@ extension BraveWallet.TransactionInfo {
       createdTime: Date(timeIntervalSince1970: 1_636_399_671),  // Monday, November 8, 2021 7:27:51 PM
       submittedTime: Date(timeIntervalSince1970: 1_636_399_673),  // Monday, November 8, 2021 7:27:53 PM
       confirmedTime: Date(timeIntervalSince1970: 1_636_402_508),  // Monday, November 8, 2021 8:15:08 PM
-      originInfo: .init(),
+      dappOriginInfo: nil,
       chainId: BraveWallet.MainnetChainId,
       effectiveRecipient: "0x3f2116ef98fcab1a9c3c2d8988e0064ab59acfca",
       isRetriable: false,
@@ -484,7 +492,7 @@ extension BraveWallet.TransactionInfo {
       createdTime: Date(timeIntervalSince1970: 1_667_854_800),  // Monday, November 7, 2022 9:00:00 PM GMT
       submittedTime: Date(timeIntervalSince1970: 1_667_854_810),  // Monday, November 7, 2022 9:00:10 PM GMT
       confirmedTime: Date(timeIntervalSince1970: 1_667_854_820),  // Monday, November 7, 2022 9:00:20 PM GMT
-      originInfo: .init(),
+      dappOriginInfo: nil,
       chainId: BraveWallet.SolanaMainnet,
       effectiveRecipient: nil,  // Currently only available for ETH and FIL
       isRetriable: false,
@@ -525,7 +533,7 @@ extension BraveWallet.TransactionInfo {
       createdTime: Date(timeIntervalSince1970: 1_636_399_671),  // Monday, November 8, 2021 7:27:51 PM
       submittedTime: Date(timeIntervalSince1970: 1_636_399_673),  // Monday, November 8, 2021 7:27:53 PM
       confirmedTime: Date(timeIntervalSince1970: 1_636_402_508),  // Monday, November 8, 2021 8:15:08 PM
-      originInfo: .init(),
+      dappOriginInfo: nil,
       chainId: BraveWallet.SolanaMainnet,
       effectiveRecipient: nil,  // Currently only available for ETH and FIL
       isRetriable: false,
@@ -558,7 +566,7 @@ extension BraveWallet.TransactionInfo {
     createdTime: Date(timeIntervalSince1970: 1_636_399_671),  // Monday, November 8, 2021 7:27:51 PM
     submittedTime: Date(timeIntervalSince1970: 1_636_399_673),  // Monday, November 8, 2021 7:27:53 PM
     confirmedTime: Date(timeIntervalSince1970: 1_636_402_508),  // Monday, November 8, 2021 8:15:08 PM
-    originInfo: nil,
+    dappOriginInfo: nil,
     chainId: BraveWallet.FilecoinMainnet,
     effectiveRecipient: nil,
     isRetriable: false,
@@ -589,7 +597,7 @@ extension BraveWallet.TransactionInfo {
     createdTime: Date(timeIntervalSince1970: 1_715_280_785),  // Thursday, May 9, 2024 6:53:05 PM
     submittedTime: Date(timeIntervalSince1970: 1_715_280_790),  // Thursday, May 9, 2024 6:53:10 PM
     confirmedTime: Date(timeIntervalSince1970: 1_715_281_790),  // Thursday, May 9, 2024 7:09:50 PM
-    originInfo: nil,
+    dappOriginInfo: nil,
     chainId: BraveWallet.BitcoinMainnet,
     effectiveRecipient: nil,
     isRetriable: false,
@@ -605,7 +613,7 @@ extension BraveWallet.TransactionInfo {
         .init(
           zecTxData:
               .init(
-                useShieldedPool: false,
+                zcashTokenType: .transparent,
                 to: "t1J3jktmALhAhc2neCSyBrLBhxjTercFhCM",
                 sendingMaxAmount: false,
                 memo: nil,
@@ -622,7 +630,7 @@ extension BraveWallet.TransactionInfo {
     createdTime: Date(timeIntervalSince1970: 1_745_873_951),  // Mon, Apr 28, 2025 20:59:11
     submittedTime: Date(timeIntervalSince1970: 1_745_873_960),  // Mon, Apr 28, 2025 20:59:20
     confirmedTime: Date(timeIntervalSince1970: 1_745_874_960),  // Mon, Apr 28, 2025 21:16:00
-    originInfo: nil,
+    dappOriginInfo: nil,
     chainId: BraveWallet.ZCashMainnet,
     effectiveRecipient: nil,
     isRetriable: false,
@@ -639,7 +647,7 @@ extension BraveWallet.TransactionInfo {
 extension BraveWallet.SignMessageRequest {
   static var previewRequest: BraveWallet.SignMessageRequest {
     .init(
-      originInfo: .init(originSpec: "https://app.uniswap.org", eTldPlusOne: "uniswap.org"),
+      dappOriginInfo: .init(originSpec: "https://app.uniswap.org", eTldPlusOne: "uniswap.org"),
       id: 1,
       accountId: BraveWallet.AccountInfo.previewAccount.accountId,
       signData: .init(

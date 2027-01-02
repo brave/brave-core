@@ -5,22 +5,14 @@
 
 #include "brave/browser/ui/views/tabs/brave_tab_group_highlight.h"
 
-#include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "chrome/browser/ui/layout_constants.h"
-#include "chrome/browser/ui/tabs/features.h"
-#include "chrome/browser/ui/views/tabs/tab_group_views.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/gfx/geometry/skia_conversions.h"
 
 BraveTabGroupHighlight::~BraveTabGroupHighlight() = default;
 
 SkPath BraveTabGroupHighlight::GetPath() const {
-  if (!tabs::utils::ShouldShowBraveVerticalTabs(
-          tab_group_views_->GetBrowserWindowInterface()) &&
-      !tabs::HorizontalTabsUpdateEnabled()) {
-    return TabGroupHighlight::GetPath();
-  }
-
+  // Return an empty path to skip upstream tab group highlight rendering.
   return {};
 }
 

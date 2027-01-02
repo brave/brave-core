@@ -54,6 +54,7 @@ import org.chromium.brave_wallet.mojom.BlockchainToken;
 import org.chromium.brave_wallet.mojom.BraveWalletConstants;
 import org.chromium.brave_wallet.mojom.BraveWalletService;
 import org.chromium.brave_wallet.mojom.CoinType;
+import org.chromium.brave_wallet.mojom.DappOriginInfo;
 import org.chromium.brave_wallet.mojom.JsonRpcService;
 import org.chromium.brave_wallet.mojom.NetworkInfo;
 import org.chromium.brave_wallet.mojom.OriginInfo;
@@ -69,7 +70,10 @@ import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.ui.text.ChromeClickableSpan;
+import org.chromium.url.GURL;
+import org.chromium.url.Origin;
 
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
@@ -510,7 +514,7 @@ public class Utils {
                                     }
                                 });
                     } catch (Exception exc) {
-                        Log.e(TAG, "Error while setting Bitmap resource exc=" + exc.getMessage());
+                        Log.e(TAG, "Error while setting Bitmap resource", exc);
                         if (textView != null) {
                             Drawable iconDrawable = AppCompatResources.getDrawable(context, iconId);
                             Bitmap bitmap =
@@ -809,27 +813,11 @@ public class Utils {
             default:
                 logo = -1;
         }
-        // Local host chain is not unique per network
-        if (logo == -1 && chainId.equals(BraveWalletConstants.LOCALHOST_CHAIN_ID)) {
-            switch (coin) {
-                case CoinType.SOL:
-                    logo = R.drawable.ic_sol_color;
-                    break;
-                case CoinType.ETH:
-                    logo = R.drawable.ic_eth_color;
-                    break;
-                case CoinType.FIL:
-                    logo = R.drawable.ic_filecoin_color;
-                    break;
-                default: // Do nothing
-            }
-        }
         return logo;
     }
 
     public static String getNetworkIconName(final NetworkInfo network) {
         final String chainId = network.chainId;
-        final int coin = network.coin;
 
         String logo;
         switch (chainId) {
@@ -885,21 +873,6 @@ public class Utils {
                 break;
             default:
                 logo = "";
-        }
-        // Local host chain is not unique per network
-        if (logo.isEmpty() && chainId.equals(BraveWalletConstants.LOCALHOST_CHAIN_ID)) {
-            switch (coin) {
-                case CoinType.SOL:
-                    logo = "sol.png";
-                    break;
-                case CoinType.ETH:
-                    logo = "eth.png";
-                    break;
-                case CoinType.FIL:
-                    logo = "fil.png";
-                    break;
-                default: // Do nothing
-            }
         }
         return logo;
     }
@@ -968,8 +941,7 @@ public class Utils {
             final Context context,
             @StringRes final int stringRes,
             final View.OnClickListener onClickListener) {
-        String htmlString =
-                String.format(context.getResources().getString(stringRes), "<a href=\"\">", "</a>");
+        String htmlString = String.format(context.getString(stringRes), "<a href=\"\">", "</a>");
         SpannableString spannable = new SpannableString(AndroidUtils.formatHTML(htmlString));
         URLSpan[] spans = spannable.getSpans(0, spannable.length(), URLSpan.class);
         for (URLSpan urlSpan : spans) {
@@ -1022,9 +994,17 @@ public class Utils {
     }
 
     public static String geteTldHtmlString(OriginInfo originInfo) {
+        return geteTldHtmlString(originInfo.originSpec, originInfo.eTldPlusOne);
+    }
+
+    public static String geteTldHtmlString(DappOriginInfo originInfo) {
+        return geteTldHtmlString(originInfo.originSpec, originInfo.eTldPlusOne);
+    }
+
+    private static String geteTldHtmlString(String originSpec, String eTldPlusOne) {
         StringBuilder builder = new StringBuilder();
-        builder.append(originInfo.originSpec);
-        int index = builder.lastIndexOf(originInfo.eTldPlusOne);
+        builder.append(originSpec);
+        int index = builder.lastIndexOf(eTldPlusOne);
         if (index > 0 && index < builder.length()) {
             builder.insert(index, "<b>");
             builder.insert(builder.length(), "</b>");
@@ -1036,13 +1016,33 @@ public class Utils {
         return AndroidUtils.formatHTML(geteTldHtmlString(originInfo));
     }
 
+    public static Spanned geteTldSpanned(DappOriginInfo originInfo) {
+        return AndroidUtils.formatHTML(geteTldHtmlString(originInfo));
+    }
+
+    public static OriginInfo getOriginInfo(GURL url) {
+        GURL origin = url.getOrigin();
+        OriginInfo originInfo = new OriginInfo();
+        originInfo.originSpec = origin.getSpec();
+        String eTldPlusOne = UrlUtilities.getDomainAndRegistry(origin.getSpec(), false);
+        originInfo.eTldPlusOne = eTldPlusOne == null ? "" : eTldPlusOne;
+        return originInfo;
+    }
+
+    public static OriginInfo getOriginInfo(@Nullable Origin origin) {
+        if (origin == null || origin.isOpaque()) {
+            return getOriginInfo(GURL.emptyGURL());
+        }
+        return getOriginInfo(new GURL(origin.toString()));
+    }
+
     @Nullable
     public static Profile getProfile(boolean isIncognito) {
         ChromeActivity chromeActivity = null;
         try {
             chromeActivity = BraveActivity.getBraveActivity();
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "getProfile " + e);
+            Log.e(TAG, "getProfile", e);
         }
         if (chromeActivity == null) {
             chromeActivity = BraveActivity.getChromeTabbedActivity();
@@ -1350,7 +1350,7 @@ public class Utils {
             try {
                 return Double.parseDouble(assetPrice.price);
             } catch (NumberFormatException ex) {
-                Log.e(TAG, "Cannot parse price: " + assetPrice.price, ex);
+                Log.e(TAG, "Cannot parse price: %s", assetPrice.price, ex);
             }
         }
         return 0.0d;

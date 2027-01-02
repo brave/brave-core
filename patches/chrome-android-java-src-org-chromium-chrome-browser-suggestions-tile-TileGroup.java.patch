@@ -1,0 +1,41 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileGroup.java b/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileGroup.java
+index b37fd675039849eb0c53760c3be4911f3e2ef22a..afbffc4f1a9c4fbb12e0f9f6e85923df0d17a2ab 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileGroup.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileGroup.java
+@@ -51,6 +51,8 @@ public class TileGroup implements MostVisitedSites.Observer {
+      * avoid useless rendering (e.g., when an NTP is not visible).
+      */
+     public static class PendingChanges {
++        /** Whether the most recently stored update was user-triggered. */
++        public boolean isUserTriggered;
+         /** Most recently received tile data pending displayed (eager or deferred). */
+         public @Nullable List<SiteSuggestion> siteSuggestions;
+ 
+@@ -350,7 +352,7 @@ public class TileGroup implements MostVisitedSites.Observer {
+             new TileSetupDelegate() {
+                 @Override
+                 public TileInteractionDelegate createInteractionDelegate(Tile tile, View view) {
+-                    return new TileInteractionDelegateImpl(
++                    return new BraveTileInteractionDelegateImpl(
+                             mContextMenuManager,
+                             mTileGroupDelegate,
+                             mTileDragDelegate,
+@@ -421,6 +423,7 @@ public class TileGroup implements MostVisitedSites.Observer {
+         // Store incoming suggestions for later usage by loadTiles(). This may happen eagerly below
+         // if conditions are met, or deferred to onSwitchToForeground().
+         mPendingChanges.siteSuggestions = new ArrayList<>(siteSuggestions);
++        mPendingChanges.isUserTriggered = isUserTriggered;
+         if (!mHasReceivedData || !mUiDelegate.isVisible() || isUserTriggered) {
+             loadTiles(); // Eager update.
+         }
+@@ -569,7 +572,9 @@ public class TileGroup implements MostVisitedSites.Observer {
+         List<Tile> newPersonalizedTiles = mTileSections.get(TileSectionType.PERSONALIZED);
+         assumeNonNull(newPersonalizedTiles);
+         boolean dataChanged =
+-                isInitialLoad || !tileListAreEqual(oldPersonalizedTiles, newPersonalizedTiles);
++                isInitialLoad
++                        || mPendingChanges.isUserTriggered
++                        || !tileListAreEqual(oldPersonalizedTiles, newPersonalizedTiles);
+ 
+         if (dataChanged) {
+             maybeKillDragSession();

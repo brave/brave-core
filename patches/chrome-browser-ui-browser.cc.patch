@@ -1,39 +1,43 @@
 diff --git a/chrome/browser/ui/browser.cc b/chrome/browser/ui/browser.cc
-index b6bcac3e84d226d27209b2a4e0bf35fbf010d9c9..14ea6d7c5cb1aaa22acd252b929eb6c563d15d88 100644
+index 64257bf9afa31f3d68d9507b6c0682a03d45d3ad..e73d35fae27b9a2330bd75df5cfe6fa1bb27d4f1 100644
 --- a/chrome/browser/ui/browser.cc
 +++ b/chrome/browser/ui/browser.cc
-@@ -490,7 +490,7 @@ Browser* Browser::Create(const CreateParams& params) {
-   // should handle this; see e.g. crbug.com/40154317 and crbug.com/40798999.
-   CHECK_EQ(CreationStatus::kOk, GetCreationStatusForProfile(params.profile));
- 
--  std::unique_ptr<Browser> browser = base::WrapUnique(new Browser(params));
-+  std::unique_ptr<Browser> browser = base::WrapUnique(new BraveBrowser(params));
-   Browser* const browser_ptr = browser.get();
-   BrowserManagerServiceFactory::GetForProfile(params.profile)
-       ->AddBrowser(std::move(browser));
-@@ -506,7 +506,7 @@ std::unique_ptr<Browser> Browser::DeprecatedCreateOwnedForTesting(
-   // should handle this; see e.g. crbug.com/40154317 and crbug.com/40798999.
-   CHECK_EQ(CreationStatus::kOk, GetCreationStatusForProfile(params.profile));
- 
--  std::unique_ptr<Browser> browser = base::WrapUnique(new Browser(params));
-+  std::unique_ptr<Browser> browser = base::WrapUnique(new BraveBrowser(params));
-   BrowserManagerServiceFactory::GetForProfile(params.profile)
-       ->AddBrowserForTesting(browser.get());
-   return browser;
-@@ -519,7 +519,7 @@ Browser::Browser(const CreateParams& params)
+@@ -268,8 +268,8 @@ Browser::Browser(BrowserWindowCreateParams params)
+       profile_(&*params.profile),
        window_(nullptr),
        tab_strip_model_delegate_(
-           std::make_unique<chrome::BrowserTabStripModelDelegate>(this)),
+-          std::make_unique<chrome::BrowserTabStripModelDelegate>(this)),
 -      tab_strip_model_(std::make_unique<TabStripModel>(
++          std::make_unique<chrome::BraveTabStripModelDelegate>(this)),
 +      tab_strip_model_(std::make_unique<BraveTabStripModel>(
            tab_strip_model_delegate_.get(),
-           params.profile,
+           profile_,
            // Tab groups are disabled for app browsers.
-@@ -1219,6 +1219,7 @@ void Browser::OnWindowClosing() {
-   if (tab_restore_service && notify_restore_service) {
-     tab_restore_service->BrowserClosing(GetFeatures().live_tab_context());
-   }
-+  BRAVE_BROWSER_ON_WINDOW_CLOSING
+@@ -615,6 +615,10 @@ void Browser::OnTabStripModelChanged(TabStripModel* tab_strip_model,
+ }
  
-   if (!tab_strip_model_->empty()) {
-     // Closing all the tabs results in eventually calling back to
+ void Browser::TabStripEmpty() {
++  if (auto* controller = ClosingLastTabController::From(this);
++      controller && controller->MaybeKeepWindowOpen()) {
++    return;
++  }
+   // A touch tab drag session may still be delivering OS touch events to this
+   // window's native widget. Destroying it mid-gesture would strand the drag, so
+   // let TabDragController take ownership of closing this browser once the drag
+@@ -676,6 +680,7 @@ void Browser::OnTabInsertedAt(WebContents* contents, int index) {
+ 
+ void Browser::OnTabClosing(tabs::TabInterface* tab,
+                            bool* had_active_modal_dialog) {
++  [&]() -> void {
+   WebContents* contents = tab->GetContents();
+   // When this function is called |contents| has been removed from the
+   // TabStripModel. Some of the following code may trigger calling to the
+@@ -700,6 +705,8 @@ void Browser::OnTabClosing(tabs::TabInterface* tab,
+   metrics_observer->WebContentsWillSoonBeDestroyed();
+ 
+   ExclusiveAccessManager::From(this)->OnTabClosing(contents);
++  }();
++  brave_tabs::MaybeCloseWindowWithOnlySharedPinnedTabs(this);
+ }
+ 
+ void Browser::OnTabDetached(tabs::TabInterface* tab,

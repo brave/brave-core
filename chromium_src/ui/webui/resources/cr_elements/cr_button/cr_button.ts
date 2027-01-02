@@ -10,6 +10,7 @@ import type {
   CSSResultGroup,
   PropertyValues}
 from '//resources/lit/v3_0/lit.rollup.js';
+import type {CrRippleElement} from '../cr_ripple/cr_ripple.js';
 
 import {getHtml} from './cr_button.html.js';
 
@@ -61,13 +62,16 @@ export class CrButtonElement extends CrLitElement {
       size: {
         type: String,
         reflect: true,
-      }
+      },
+      noink: { type: Boolean },
     };
   }
 
   accessor disabled: boolean = false;
   accessor class: string = '';
   accessor size = 'small';
+  // Upstream's CrRippleMixin API; there is no ripple to disable here.
+  accessor noink: boolean = false;
 
   private onClick_(e: Event) {
     if (this.disabled) {
@@ -129,7 +133,7 @@ export class CrButtonElement extends CrLitElement {
   }
 
   // Shim for Chromium
-  getRipple() { return null as any }
+  getRipple(): CrRippleElement { return null as unknown as CrRippleElement }
   hasRipple() { return false }
 }
 

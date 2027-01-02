@@ -8,14 +8,14 @@ import { render, screen, waitFor, act } from '@testing-library/react'
 import { ManagePageConnected } from '../email_aliases'
 import {
   Alias,
+  AliasesAccountUpdate,
   AliasesUpdate,
-  AuthenticationStatus,
   EmailAliasesServiceInterface,
   EmailAliasesServiceObserverInterface,
-} from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
+} from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
 
 // Mock the email aliases service
-class MockEmailAliasesService extends EmailAliasesServiceInterface {
+class MockEmailAliasesService implements EmailAliasesServiceInterface {
   private observer?: EmailAliasesServiceObserverInterface
 
   addObserver(observer: EmailAliasesServiceObserverInterface) {
@@ -26,36 +26,22 @@ class MockEmailAliasesService extends EmailAliasesServiceInterface {
   }
 
   notifyObserverAliasesUpdated(aliases: Alias[]) {
-    if (this.observer === undefined) {
-      throw new Error('Expected observer to be defined')
-    }
     this.observer?.onAliasesUpdated({ aliases } as AliasesUpdate)
   }
 
-  notifyObserverAliasesLoadError(message: string) {
-    if (this.observer === undefined) {
-      throw new Error('Expected observer to be defined')
-    }
-    this.observer?.onAliasesUpdated({ error: message } as AliasesUpdate)
+  notifyObserverAliasesAccountUpdated(maxAliasesCount: number) {
+    this.observer?.onAliasesAccountUpdated({
+      maxAliasesCount,
+    } as AliasesAccountUpdate)
   }
 
-  notifyObserverAuthStateChanged(
-    status: AuthenticationStatus,
-    email: string,
-    errorMessage?: string,
-  ) {
-    if (this.observer === undefined) {
-      throw new Error('Expected observer to be defined')
-    }
-    this.observer?.onAuthStateChanged({ status, email, errorMessage })
+  notifyObserverAliasesLoadError(message: string) {
+    this.observer?.onAliasesUpdated({ error: message } as AliasesUpdate)
   }
 
   generateAlias = jest.fn()
   updateAlias = jest.fn()
   deleteAlias = jest.fn()
-  requestAuthentication = jest.fn()
-  cancelAuthentication = jest.fn()
-  logout = jest.fn()
 }
 
 const createBindObserver =
@@ -70,11 +56,13 @@ const mockEmail = 'test@brave.com'
 // Test setup helpers
 const setupTest = async () => {
   const mockEmailAliasesService = new MockEmailAliasesService()
+  const bindObserver = createBindObserver(mockEmailAliasesService)
 
   render(
     <ManagePageConnected
+      authEmail={mockEmail}
       emailAliasesService={mockEmailAliasesService}
-      bindObserver={createBindObserver(mockEmailAliasesService)}
+      bindObserver={bindObserver}
     />,
   )
 
@@ -85,25 +73,14 @@ const mockAliases = [
   {
     email: 'alias1@brave.com',
     note: 'Test Alias 1',
-    domains: undefined,
+    domains: null,
   },
   {
     email: 'alias2@brave.com',
     note: 'Test Alias 2',
-    domains: undefined,
+    domains: null,
   },
 ]
-
-const authenticate = async (
-  service: MockEmailAliasesService,
-  status: AuthenticationStatus,
-  email: string = mockEmail,
-  errorMessage?: string,
-) => {
-  await act(() => {
-    service.notifyObserverAuthStateChanged(status, email, errorMessage)
-  })
-}
 
 const updateAliases = async (
   service: MockEmailAliasesService,
@@ -114,10 +91,12 @@ const updateAliases = async (
   })
 }
 
-const expectAliasesNotVisible = async () => {
-  await waitFor(() => {
-    expect(screen.queryByText('alias1@brave.com')).not.toBeInTheDocument()
-    expect(screen.queryByText('alias2@brave.com')).not.toBeInTheDocument()
+const updateAliasLimit = async (
+  service: MockEmailAliasesService,
+  maxAliasesCount: number,
+) => {
+  await act(() => {
+    service.notifyObserverAliasesAccountUpdated(maxAliasesCount)
   })
 }
 
@@ -128,14 +107,13 @@ describe('ManagePageConnected', () => {
 
   it('can add new aliases via observer', async () => {
     const service = await setupTest()
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
 
     // Add an alias
     await updateAliases(service, [
       {
         email: 'alias1@brave.com',
         note: 'Test Alias 1',
-        domains: undefined,
+        domains: null,
       },
     ])
 
@@ -150,17 +128,17 @@ describe('ManagePageConnected', () => {
       {
         email: 'alias1@brave.com',
         note: 'Test Alias 1',
-        domains: undefined,
+        domains: null,
       },
       {
         email: 'alias2@brave.com',
         note: 'Test Alias 2',
-        domains: undefined,
+        domains: null,
       },
       {
         email: 'alias3@brave.com',
         note: 'Test Alias 3',
-        domains: undefined,
+        domains: null,
       },
     ])
 
@@ -173,24 +151,23 @@ describe('ManagePageConnected', () => {
 
   it('can remove aliases via observer', async () => {
     const service = await setupTest()
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
 
     // Add aliases
     await updateAliases(service, [
       {
         email: 'alias1@brave.com',
         note: 'Test Alias 1',
-        domains: undefined,
+        domains: null,
       },
       {
         email: 'alias2@brave.com',
         note: 'Test Alias 2',
-        domains: undefined,
+        domains: null,
       },
       {
         email: 'alias3@brave.com',
         note: 'Test Alias 3',
-        domains: undefined,
+        domains: null,
       },
     ])
 
@@ -205,7 +182,7 @@ describe('ManagePageConnected', () => {
       {
         email: 'alias2@brave.com',
         note: 'Test Alias 2',
-        domains: undefined,
+        domains: null,
       },
     ])
 
@@ -218,24 +195,23 @@ describe('ManagePageConnected', () => {
 
   it('can update aliases via observer', async () => {
     const service = await setupTest()
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
 
     // Add aliases
     await updateAliases(service, [
       {
         email: 'alias1@brave.com',
         note: 'Test Alias 1',
-        domains: undefined,
+        domains: null,
       },
       {
         email: 'alias2@brave.com',
         note: 'Test Alias 2',
-        domains: undefined,
+        domains: null,
       },
       {
         email: 'alias3@brave.com',
         note: 'Test Alias 3',
-        domains: undefined,
+        domains: null,
       },
     ])
 
@@ -250,17 +226,17 @@ describe('ManagePageConnected', () => {
       {
         email: 'alias3@brave.com',
         note: 'Test Alias 3',
-        domains: undefined,
+        domains: null,
       },
       {
         email: '2.alias@brave.com',
         note: 'Test Alias 2',
-        domains: undefined,
+        domains: null,
       },
       {
         email: 'alias1@brave.com',
         note: 'Test Alias 1',
-        domains: undefined,
+        domains: null,
       },
     ])
 
@@ -276,24 +252,23 @@ describe('ManagePageConnected', () => {
 
   it('can clear aliases via observer', async () => {
     const service = await setupTest()
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
 
     // Add aliases
     await updateAliases(service, [
       {
         email: 'alias1@brave.com',
         note: 'Test Alias 1',
-        domains: undefined,
+        domains: null,
       },
       {
         email: 'alias2@brave.com',
         note: 'Test Alias 2',
-        domains: undefined,
+        domains: null,
       },
       {
         email: 'alias3@brave.com',
         note: 'Test Alias 3',
-        domains: undefined,
+        domains: null,
       },
     ])
 
@@ -313,154 +288,22 @@ describe('ManagePageConnected', () => {
     })
   })
 
-  it('does not show aliases when logged out', async () => {
+  it('updates the create limit via account observer', async () => {
     const service = await setupTest()
-
-    // Notify of aliases, while not logged in.
-    await updateAliases(service, [
-      {
-        email: 'alias1@brave.com',
-        note: 'Test Alias 1',
-        domains: undefined,
-      },
-      {
-        email: 'alias2@brave.com',
-        note: 'Test Alias 2',
-        domains: undefined,
-      },
-    ])
-
-    // Shouldn't show the aliases in the UI.
-    await expectAliasesNotVisible()
-  })
-
-  it('hides aliases when logged out', async () => {
-    const service = await setupTest()
-
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
-    await updateAliases(service)
-    await authenticate(service, AuthenticationStatus.kUnauthenticated, '')
-
-    // Shouldn't be showing the aliases in the UI - we're logged out.
-    await expectAliasesNotVisible()
-  })
-
-  it('does not show aliases which were added before logging in', async () => {
-    const service = await setupTest()
-
-    await updateAliases(service)
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
-
-    await expectAliasesNotVisible()
-  })
-
-  it('does not show aliases from previous logins', async () => {
-    const service = await setupTest()
-
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
     await updateAliases(service)
 
-    await waitFor(() => {
-      expect(screen.queryByText('alias1@brave.com')).toBeInTheDocument()
-      expect(screen.queryByText('alias2@brave.com')).toBeInTheDocument()
-    })
-
-    await authenticate(service, AuthenticationStatus.kUnauthenticated)
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
-
-    // We shouldn't be showing the aliases from the previous login
-    await expectAliasesNotVisible()
-  })
-
-  it('clears aliases when we are suddenly unauthenticated', async () => {
-    const service = await setupTest()
-
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
-    await updateAliases(service)
-    await authenticate(service, AuthenticationStatus.kUnauthenticated)
-
-    await expectAliasesNotVisible()
-  })
-
-  it("Data doesn't persist across different logins", async () => {
-    const service = await setupTest()
-
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
-    await updateAliases(service)
-    await authenticate(
-      service,
-      AuthenticationStatus.kUnauthenticated,
-      mockEmail,
+    const createButton = screen.getByText(
+      S.SETTINGS_EMAIL_ALIASES_CREATE_ALIAS_LABEL,
     )
-    await expectAliasesNotVisible()
 
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
-    await expectAliasesNotVisible()
-  })
-
-  it('shows error alert instead of alias list when refresh fails', async () => {
-    const service = await setupTest()
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
-
-    const errorText = 'Could not load your email aliases.'
-    await act(() => {
-      service.notifyObserverAliasesLoadError(errorText)
-    })
-
+    await updateAliasLimit(service, mockAliases.length)
     await waitFor(() => {
-      expect(screen.getByText(errorText)).toBeInTheDocument()
+      expect(createButton).toHaveAttribute('isdisabled', 'true')
     })
-    expect(screen.queryByText('alias1@brave.com')).not.toBeInTheDocument()
-    expect(screen.queryByText('alias2@brave.com')).not.toBeInTheDocument()
-  })
 
-  it('clears refresh error alert when user becomes unauthenticated', async () => {
-    const service = await setupTest()
-    await authenticate(service, AuthenticationStatus.kAuthenticated)
-
-    const errorText = 'Could not load your email aliases.'
-    await act(() => {
-      service.notifyObserverAliasesLoadError(errorText)
-    })
+    await updateAliasLimit(service, mockAliases.length + 1)
     await waitFor(() => {
-      expect(screen.getByText(errorText)).toBeInTheDocument()
+      expect(createButton).toHaveAttribute('isdisabled', 'false')
     })
-
-    await authenticate(service, AuthenticationStatus.kUnauthenticated, '')
-
-    await waitFor(() => {
-      expect(screen.queryByText(errorText)).not.toBeInTheDocument()
-    })
-  })
-
-  it('does not show refresh error when not authenticated', async () => {
-    const service = await setupTest()
-    await authenticate(service, AuthenticationStatus.kUnauthenticated, '')
-
-    const errorText = 'Could not load your email aliases.'
-    await act(() => {
-      service.notifyObserverAliasesLoadError(errorText)
-    })
-
-    expect(screen.queryByText(errorText)).not.toBeInTheDocument()
-  })
-
-  it('does not display refresh errors or aliases when not authenticated', async () => {
-    const service = await setupTest()
-
-    const errorText = 'Could not load your email aliases.'
-    await act(() => {
-      service.notifyObserverAliasesLoadError(errorText)
-    })
-    await updateAliases(service, [
-      {
-        email: 'alias1@brave.com',
-        note: 'Test Alias 1',
-        domains: undefined,
-      },
-    ])
-
-    expect(screen.queryByText(errorText)).not.toBeInTheDocument()
-    await expectAliasesNotVisible()
   })
 })

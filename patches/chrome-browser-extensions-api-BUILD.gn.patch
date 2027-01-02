@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/extensions/api/BUILD.gn b/chrome/browser/extensions/api/BUILD.gn
+index 3178cc7061fcf98e61dcab02c3f1dc91ec6d23f5..6da74d88f2bbef521a66305df4dc55b7d1754ae3 100644
+--- a/chrome/browser/extensions/api/BUILD.gn
++++ b/chrome/browser/extensions/api/BUILD.gn
+@@ -62,7 +62,7 @@ group("api_implementations") {
+     "//chrome/browser/extensions/api/webrtc_logging_private",
+   ]
+ 
+-  if (enable_service_discovery) {
++  if (enable_service_discovery && (!is_android || is_desktop_android)) {
+     public_deps += [ "//chrome/browser/extensions/api/mdns" ]
+   }
+ 

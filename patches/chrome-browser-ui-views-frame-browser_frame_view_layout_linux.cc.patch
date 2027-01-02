@@ -1,0 +1,11 @@
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_layout_linux.cc b/chrome/browser/ui/views/frame/browser_frame_view_layout_linux.cc
+index ff33d202a1943cfaa2d6f6aa8f8ef0c002e1c433..bd9e777503eca69ed1dad705dcd459faffa569a6 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_layout_linux.cc
++++ b/chrome/browser/ui/views/frame/browser_frame_view_layout_linux.cc
+@@ -74,5 +74,6 @@ gfx::Insets BrowserFrameViewLayoutLinux::RestoredFrameEdgeInsets() const {
+ }
+ 
+ int BrowserFrameViewLayoutLinux::NonClientExtraTopThickness() const {
++  if (delegate_->IsToolbarVisible()) return 0;
+   return delegate_->IsTabStripVisible() ? 0 : kExtraTopBorder;
+ }

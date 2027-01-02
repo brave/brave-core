@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/notifications/BUILD.gn b/chrome/browser/notifications/BUILD.gn
-index 2b3cfdf26a992b6441dc83d1db0387bcf53e1cbd..1049fd420ba54b5bd02357af1146e1b8cb1db578 100644
+index 7406a8e4bf995ad5c53b99a2272dc09288b489d1..e420e18d39c2f6cd555ae568cbde9687c19f0e2c 100644
 --- a/chrome/browser/notifications/BUILD.gn
 +++ b/chrome/browser/notifications/BUILD.gn
-@@ -464,6 +464,7 @@ if (is_android) {
-       "//third_party/jni_zero:jni_zero_java",
-       "//ui/android:ui_no_recycler_view_java",
-     ]
-+    deps += [ "//brave/browser/notifications/android:brave_java", ]
- 
-     srcjar_deps = [
-       ":jni_headers",
+@@ -683,6 +683,7 @@ if (is_android) {
+     deps = [
+       ":java_resources",
+       "//base:base_java",
++      "//brave/browser/notifications/android:brave_java",
+       "//build/android:build_java",
+       "//chrome/android:base_module_java",
+       "//chrome/browser/feature_engagement:java",

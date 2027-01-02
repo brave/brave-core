@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add the Brave content java sources.
+
+      They are compiled into content_full_java because they use its classes.
+    add_literal_to_list:
+      target: content_full_java
+      list_name: sources
+      literal: brave_content_full_java_sources
+      import: //brave/content/public/android/java_sources.gni

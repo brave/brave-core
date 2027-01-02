@@ -1,92 +1,122 @@
 diff --git a/chrome/installer/linux/BUILD.gn b/chrome/installer/linux/BUILD.gn
-index e1aca5fd6ecd1378283a1a05b662b44a19c740a9..dde32f0621328bf5bbbf752badf2163c88f78068 100644
+index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb817c3b9d 100644
 --- a/chrome/installer/linux/BUILD.gn
 +++ b/chrome/installer/linux/BUILD.gn
-@@ -18,6 +18,7 @@ import("//third_party/angle/gni/angle.gni")
- import("//third_party/widevine/cdm/widevine.gni")
- import("//ui/gl/features.gni")
- import("//ui/qt/qt.gni")
-+import("//brave/build/config.gni")
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
- if (bundle_widevine_cdm) {
-   import("//media/cdm/library_cdm/cdm_paths.gni")
-@@ -93,6 +94,7 @@ if (build_with_internal_optimization_guide) {
-       [ "$root_out_dir/liboptimization_guide_internal.so" ]
++import("//brave/build/config.gni")
+ import("//build/config/c++/c++.gni")
+ import("//build/config/chrome_build.gni")
+ import("//build/config/gclient_args.gni")
+@@ -117,6 +118,9 @@ if (build_with_internal_optimization_guide) {
+   }
  }
  
-+packaging_files_executables -= excluded_packaging_files_executables packaging_files_executables += brave_packaging_files_executables
++packaging_files_executables -= excluded_packaging_files_executables
++packaging_files_executables += brave_packaging_files_executables
++
  packaging_files_binaries = packaging_files_executables + packaging_files_shlibs
  
  # TODO(mmoss) Any convenient way to get all the relevant build files?
-@@ -200,6 +202,7 @@ action("merge_rpm_dependencies") {
+@@ -222,6 +226,10 @@ action("merge_rpm_dependencies") {
  strip_binary("strip_chrome_binary") {
    binary_input = "$root_out_dir/chrome"
    deps = [ "//chrome" ]
-+  binary_input = "$root_out_dir/brave" symbol_output = "$root_out_dir/brave.debug" stripped_binary_output = "$root_out_dir/brave.stripped" deps += strip_chrome_binary_deps
++  deps += strip_chrome_binary_deps
++  binary_input = "$root_out_dir/brave"
++  symbol_output = "$root_out_dir/brave.debug"
++  stripped_binary_output = "$root_out_dir/brave.stripped"
  }
  
  strip_binary("strip_chrome_crashpad_handler") {
-@@ -215,6 +218,7 @@ strip_binary("strip_chrome_management_service") {
+@@ -237,6 +245,10 @@ strip_binary("strip_chrome_management_service") {
  strip_binary("strip_chrome_sandbox") {
    binary_input = "$root_out_dir/chrome_sandbox"
    deps = [ "//sandbox/linux:chrome_sandbox" ]
-+  binary_input = "$root_out_dir/brave_sandbox" symbol_output = "$root_out_dir/brave_sandbox.debug" stripped_binary_output = "$root_out_dir/brave_sandbox.stripped" deps += strip_chrome_sandbox_deps
++  deps += strip_chrome_sandbox_deps
++  binary_input = "$root_out_dir/brave_sandbox"
++  symbol_output = "$root_out_dir/brave_sandbox.debug"
++  stripped_binary_output = "$root_out_dir/brave_sandbox.stripped"
  }
  
- strip_binary("strip_libEGL_shlib") {
-@@ -350,6 +354,7 @@ copy("common_packaging_files") {
+ # On ChromeOS, system services depend on real ANGLE libraries rather than dummy
+@@ -400,6 +412,8 @@ copy("common_packaging_files") {
    }
  
    outputs = [ "$root_out_dir/installer/common/{{source_file_part}}" ]
-+  sources -= common_packaging_files_excluded_sources sources += common_packaging_files_sources
++  sources -= common_packaging_files_excluded_sources
++  sources += common_packaging_files_sources
  }
  
  copy("deb_packaging_files") {
-@@ -450,6 +455,7 @@ group("installer_deps") {
-     "//components/privacy_sandbox/privacy_sandbox_attestations/preload:component",
-     "//sandbox/linux:chrome_sandbox",
+@@ -506,6 +520,7 @@ group("installer_deps") {
+     ":theme_files",
+     "//chrome",
    ]
 +  public_deps += brave_installer_deps
-   if (bundle_widevine_cdm) {
-     public_deps += [ "//third_party/widevine/cdm" ]
-   }
-@@ -504,11 +510,14 @@ group("installer_deps") {
+   public_deps += [
+     "//chrome:packed_resources",
+     "//chrome/browser/enterprise/connectors/device_trust/key_management/installer/management_service:chrome_management_service",
+@@ -592,11 +607,18 @@ group("installer_deps") {
  template("linux_package") {
    assert(defined(invoker.channel))
    channel = invoker.channel
-+  if (channel == "unstable" ) {
++  if (channel == "unstable") {
 +    channel = "dev"
 +  }
  
    if (is_chrome_branded) {
      package = "google-chrome"
    } else {
--    package = "chromium-browser"
-+    package = brave_linux_package_name chrome_version_full = brave_version
+     package = "chromium-browser"
++    package = brave_linux_package_name
++    if (is_official_build) {
++      chrome_version_full = brave_version
++    }
    }
  
    deb_target_name = "${target_name}_deb"
-@@ -517,7 +526,7 @@ template("linux_package") {
-     script = "debian/build.py"
- 
+@@ -608,8 +630,18 @@ template("linux_package") {
      inputs = packaging_files
--    outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${deb_arch}.deb" ]
-+    if (channel == "stable") { outputs = [ "$root_out_dir/${package}_${chrome_version_full}_${deb_arch}.deb" ] } else { outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}_${deb_arch}.deb" ] }
+     if (is_official_build) {
+       outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${deb_arch}.deb" ]
++      outputs = []
++      if (channel == "stable") {
++        outputs = [ "$root_out_dir/${package}_${chrome_version_full}_${deb_arch}.deb" ]
++      } else {
++        outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}_${deb_arch}.deb" ]
++      }
+     } else {
+       outputs = [ "$root_out_dir/${package}-${channel}_${deb_arch}.deb" ]
++      if (channel == "stable") {
++        outputs = []
++        outputs = [ "$root_out_dir/${package}_${deb_arch}.deb" ]
++      }
+     }
  
      args = [
-       "-a",
-@@ -553,7 +562,7 @@ template("linux_package") {
-       script = "rpm/build.py"
- 
+@@ -650,8 +682,16 @@ template("linux_package") {
        inputs = packaging_files
--      outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
-+      if (channel == "stable") { outputs = [ "$root_out_dir/${package}-${chrome_version_full}-1.${rpm_arch}.rpm" ] } else { outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ] }
+       if (is_official_build) {
+         outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
++        if (channel == "stable") {
++          outputs = []
++          outputs = [ "$root_out_dir/${package}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
++        }
+       } else {
+         outputs = [ "$root_out_dir/${package}-${channel}.${rpm_arch}.rpm" ]
++        if (channel == "stable") {
++          outputs = []
++          outputs = [ "$root_out_dir/${package}.${rpm_arch}.rpm" ]
++        }
+       }
  
        args = [
-         "-a",
-@@ -600,3 +609,6 @@ linux_package("unstable") {
- linux_package("canary") {
-   channel = "canary"
+@@ -834,3 +874,6 @@ if (!is_chromeos) {
+     }
+   }
  }
 +linux_package("nightly") {
 +  channel = "nightly"

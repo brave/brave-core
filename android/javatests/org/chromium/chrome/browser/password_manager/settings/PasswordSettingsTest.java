@@ -17,7 +17,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import static org.chromium.ui.test.util.ViewUtils.onViewWaiting;
+import static org.chromium.base.test.transit.ViewFinder.waitForView;
 
 import android.os.Bundle;
 
@@ -38,7 +38,7 @@ import org.chromium.chrome.browser.flags.ChromeSwitches;
 import org.chromium.chrome.browser.password_manager.BravePasswordManagerHelper;
 import org.chromium.chrome.browser.password_manager.ManagePasswordsReferrer;
 import org.chromium.chrome.browser.preferences.Pref;
-import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.SettingsActivityTestRule;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.chrome.test.OverrideContextWrapperTestRule;
@@ -67,6 +67,8 @@ public class PasswordSettingsTest {
 
     private final PasswordSettingsTestHelper mTestHelper = new PasswordSettingsTestHelper();
 
+    private Profile mProfile;
+
     @Before
     public void setUp() {
         // This initializes the browser, so some tests can do setup before PasswordSettings is
@@ -79,6 +81,7 @@ public class PasswordSettingsTest {
                 BravePasswordManagerHelper.MANAGE_PASSWORDS_REFERRER,
                 ManagePasswordsReferrer.CHROME_SETTINGS);
         mPasswordSettingsActivityTestRule.startSettingsActivity(fragmentArgs);
+        mProfile = mPasswordSettingsActivityTestRule.getFragment().getProfile();
         mPasswordSettingsActivityTestRule.finishActivity();
     }
 
@@ -94,7 +97,7 @@ public class PasswordSettingsTest {
     public void testResetListEmpty() {
         // Load the preferences, they should show the empty list.
         mTestHelper.startPasswordSettingsFromMainSettings(mPasswordSettingsActivityTestRule);
-        onViewWaiting(allOf(withText(R.string.password_manager_settings_title), isDisplayed()));
+        waitForView(allOf(withText(R.string.password_manager_settings_title), isDisplayed()));
 
         ThreadUtils.runOnUiThreadBlocking(
                 () -> {
@@ -119,7 +122,7 @@ public class PasswordSettingsTest {
                 });
 
         mTestHelper.startPasswordSettingsFromMainSettings(mPasswordSettingsActivityTestRule);
-        onViewWaiting(allOf(withText(R.string.password_manager_settings_title), isDisplayed()));
+        waitForView(allOf(withText(R.string.password_manager_settings_title), isDisplayed()));
 
         ThreadUtils.runOnUiThreadBlocking(
                 () -> {
@@ -146,7 +149,7 @@ public class PasswordSettingsTest {
                 });
 
         mTestHelper.startPasswordSettingsFromMainSettings(mPasswordSettingsActivityTestRule);
-        onViewWaiting(allOf(withText(R.string.password_manager_settings_title), isDisplayed()));
+        waitForView(allOf(withText(R.string.password_manager_settings_title), isDisplayed()));
         ThreadUtils.runOnUiThreadBlocking(
                 () -> {
                     PasswordSettings savedPasswordPrefs =
@@ -260,7 +263,7 @@ public class PasswordSettingsTest {
                 });
     }
 
-    private static PrefService getPrefService() {
-        return UserPrefs.get(ProfileManager.getLastUsedRegularProfile());
+    private PrefService getPrefService() {
+        return UserPrefs.get(mProfile);
     }
 }

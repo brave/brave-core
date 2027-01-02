@@ -5,9 +5,13 @@
 
 #include "chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.h"
 
-#include "brave/app/vector_icons/vector_icons.h"
 #include "brave/components/vector_icons/vector_icons.h"
 #include "chrome/browser/profiles/profile.h"
+
+namespace profiles {
+// Defined in //brave/browser/profiles:chromium_impl.
+const gfx::VectorIcon& GetBraveGuestAvatarIcon();
+}  // namespace profiles
 
 namespace {
 
@@ -19,8 +23,8 @@ std::unique_ptr<StateProvider> CreateBraveStateProvider(
 
 }  // namespace
 
-// Overrides profile->IsRegularProfile() in CreateStatesAndListeners() to
-// customize state provider for Tor, Incognito, and Guest profiles.
+// CreateStatesAndListeners() calls CreateBraveStateProvider() for Tor,
+// Incognito, and Guest profiles (see the plaster rewrite for this file).
 // StateProvider provides data to visualize the avatar toolbar button's state
 // according to various situations. But Brave has specific requirements for
 // Tor, Incognito, and Guest profiles to show different icons for these. So
@@ -30,17 +34,7 @@ std::unique_ptr<StateProvider> CreateBraveStateProvider(
 // Brave-specific ones. This is because we don't show any other state in those
 // profiles. i.e., we don't have special avatar button for "signed-in", "sync
 // error", and etc for these profiles.
-#define IsRegularProfile()                                                 \
-  IsTor() || profile->IsIncognitoProfile() || profile->IsGuestSession()) { \
-    states_[ButtonState::kNormal] =                                        \
-        CreateBraveStateProvider(profile, /*state_observer=*/this);        \
-    return;                                                                \
-  }                                                                        \
-  if (profile->IsRegularProfile()
-
 #include <chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc>
-
-#undef IsRegularProfile
 
 namespace {
 
@@ -99,8 +93,8 @@ class BraveGuestStateProvider : public GuestStateProvider {
       int icon_size,
       SkColor icon_color,
       const ui::ColorProvider& color_provider) const override {
-    return {ui::ImageModel::FromVectorIcon(kUserMenuGuestIcon, icon_color,
-                                           icon_size),
+    return {ui::ImageModel::FromVectorIcon(profiles::GetBraveGuestAvatarIcon(),
+                                           icon_color, icon_size),
             AvatarIconType::kNonPlaceholder};
   }
 };

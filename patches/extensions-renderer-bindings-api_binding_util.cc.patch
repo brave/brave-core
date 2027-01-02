@@ -1,0 +1,13 @@
+diff --git a/extensions/renderer/bindings/api_binding_util.cc b/extensions/renderer/bindings/api_binding_util.cc
+index f6ac0ec34c74c71e14c947724c0ad7478f052519..8c419a80cfddfa06fd36806cd571c6bfcb3be4b5 100644
+--- a/extensions/renderer/bindings/api_binding_util.cc
++++ b/extensions/renderer/bindings/api_binding_util.cc
+@@ -190,7 +190,7 @@ std::string_view GetPlatformString() {
+   return "mac";
+ #elif BUILDFLAG(IS_WIN)
+   return "win";
+-#elif BUILDFLAG(IS_DESKTOP_ANDROID)
++#elif BUILDFLAG(IS_ANDROID)
+   return "desktop_android";
+ #else
+   NOTREACHED();

@@ -1,0 +1,15 @@
+diff --git a/extensions/browser/extensions_browser_client.h b/extensions/browser/extensions_browser_client.h
+index acab3151895f140477b9f78ca04b7fc21a79d781..fd4d3a667752f0208334a87a6a26d4b11bf5b654 100644
+--- a/extensions/browser/extensions_browser_client.h
++++ b/extensions/browser/extensions_browser_client.h
+@@ -745,6 +745,10 @@ class ExtensionsBrowserClient {
+   // extension API resource manager and dispatcher services.
+   virtual bool IsLazyChromeOSResourceKeyedServiceInstantiationEnabled() const;
+ 
++  // Returns true if the embedder's own blocklist considers
++  // `extension_id` to be malware. Consulted alongside Safe Browsing.
++  virtual bool IsMalwareBlocklisted(const ExtensionId& extension_id) const;
++
+  protected:
+   std::unique_ptr<ExtensionAssetsManager> assets_manager_;
+ 

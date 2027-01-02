@@ -1,0 +1,733 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+#include "brave/components/ai_chat/core/browser/sync/ai_chat_sync_bridge.h"
+
+#include <algorithm>
+#include <memory>
+#include <optional>
+#include <ranges>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "base/containers/flat_map.h"
+#include "base/containers/flat_set.h"
+#include "base/containers/map_util.h"
+#include "base/containers/to_vector.h"
+#include "base/functional/bind.h"
+#include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
+#include "base/time/time.h"
+#include "base/types/optional_util.h"
+#include "brave/components/ai_chat/core/browser/ai_chat_database.h"
+#include "brave/components/ai_chat/core/browser/sync/ai_chat_sync_conversions.h"
+#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
+#include "brave/components/sync/protocol/ai_chat_specifics.pb.h"
+#include "components/sync/base/deletion_origin.h"
+#include "components/sync/model/data_type_local_change_processor.h"
+#include "components/sync/model/metadata_batch.h"
+#include "components/sync/model/model_error.h"
+#include "components/sync/model/mutable_data_batch.h"
+#include "components/sync/model/sync_metadata_store_change_list.h"
+#include "components/sync/protocol/entity_data.h"
+#include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
+
+namespace ai_chat {
+
+namespace {
+
+// Looks up a conversation by UUID. Returns nullptr if it does not exist or is
+// temporary.
+mojom::ConversationPtr FindSyncableConversation(AIChatDatabase& database,
+                                                std::string_view uuid) {
+  for (auto& conversation : database.GetAllConversations()) {
+    if (conversation->uuid == uuid) {
+      if (conversation->temporary) {
+        return nullptr;
+      }
+      return std::move(conversation);
+    }
+  }
+  return nullptr;
+}
+
+// Maps each stored content row's UUID to its extracted text, so
+// EntryToSpecifics can serialize the associated page text (which the archive
+// keeps in |associated_content| as ContentArchive rows, separate from the
+// per-turn associated-content metadata).
+base::flat_map<std::string, std::string> ContentTextsFromArchive(
+    const mojom::ConversationArchive& archive) {
+  return base::MakeFlatMap<std::string, std::string>(
+      archive.associated_content, {},
+      [](const mojom::ContentArchivePtr& content) {
+        return std::pair(content->content_uuid, content->content);
+      });
+}
+
+// Serializes |entry| (with its associated content and page texts) and omits
+// oversized fields to fit the per-record sync budget. Returns nullopt when the
+// record is too large even after omission, in which case it must not be
+// committed.
+std::optional<sync_pb::AIChatConversationSpecifics> BuildCommittableEntry(
+    const std::string& conversation_uuid,
+    const mojom::ConversationTurn& entry,
+    base::Time modified_time,
+    const std::vector<mojom::AssociatedContentPtr>& associated_content,
+    const base::flat_map<std::string, std::string>& content_texts) {
+  auto specifics = EntryToSpecifics(conversation_uuid, entry, modified_time,
+                                    associated_content, content_texts);
+  if (!FitEntryWithinSyncBudget(specifics.mutable_entry())) {
+    return std::nullopt;
+  }
+  return specifics;
+}
+
+// Returns the modified time to send with a local record. A failed read sends
+// none, which means the oldest, as for a record whose time was never recorded.
+base::Time TimeToSend(std::optional<base::Time> modified_time) {
+  return modified_time.value_or(base::Time());
+}
+
+// Whether any of |associated_content| belongs to a conversation other than
+// |conversation_uuid|. An associated content uuid is unique across
+// conversations, but AIChatDatabase::AddOrUpdateAssociatedContent() updates
+// only a row in the same conversation, so a uuid another conversation holds
+// would collide on insert. A failed lookup reads as no owner, which leaves the
+// write to report any collision.
+bool WouldAssociatedContentCollide(
+    AIChatDatabase& database,
+    std::string_view conversation_uuid,
+    const std::vector<mojom::AssociatedContentPtr>& associated_content) {
+  return std::ranges::any_of(associated_content, [&](const auto& content) {
+    const auto owner =
+        database.GetConversationUuidForAssociatedContent(content->uuid);
+    return owner && *owner != conversation_uuid;
+  });
+}
+
+}  // namespace
+
+AIChatSyncBridge::AIChatSyncBridge(
+    std::unique_ptr<syncer::DataTypeLocalChangeProcessor> change_processor,
+    RemoteChangesAppliedCallback on_remote_changes_applied)
+    : syncer::DataTypeSyncBridge(std::move(change_processor)),
+      on_remote_changes_applied_(std::move(on_remote_changes_applied)) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+}
+
+AIChatSyncBridge::~AIChatSyncBridge() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+}
+
+void AIChatSyncBridge::SetDatabase(AIChatDatabase* database) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  database_ = database;
+
+  // The initial metadata load + ModelReadyToSync() happens once, on the first
+  // attached database. A later re-attach (storage toggled off then on) just
+  // re-points |database_|: the change processor keeps its in-memory metadata,
+  // and ModelReadyToSync() must not be called a second time.
+  if (model_ready_to_sync_) {
+    return;
+  }
+
+  // Load metadata synchronously (we're on the database sequence).
+  auto batch = std::make_unique<syncer::MetadataBatch>();
+  if (!database_->GetAllSyncMetadata(batch.get())) {
+    ReportError(
+        {FROM_HERE, syncer::ModelError::Type::kAIChatFailedToLoadMetadata});
+    return;
+  }
+  model_ready_to_sync_ = true;
+  change_processor()->ModelReadyToSync(std::move(batch));
+}
+
+void AIChatSyncBridge::ClearDatabase() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  database_ = nullptr;
+  // Deliberately does NOT reset |model_ready_to_sync_| or otherwise poke the
+  // change processor: the change processor stays "model ready" across a sync
+  // stop (ClientTagBasedDataTypeProcessor::OnSyncStopping CHECKs
+  // model_ready_to_sync_ is still set), so re-firing ModelReadyToSync() on a
+  // later SetDatabase() would hit its CHECK(!model_ready_to_sync_) and crash.
+  //
+  // Detaching alone therefore leaves sync tracking untouched: after a storage
+  // off->on toggle the processor still believes the (now-empty) model is fully
+  // synced, so it will not re-download conversations from the server until the
+  // next browser start clears the metadata. Making the toggle perform a fresh
+  // initial sync is coordinated at the sync-service layer, not here: the AI
+  // Chat sync DataTypeController reports kMustStopAndClearData while on-disk
+  // storage is off, so the engine stops and clears the type on disable and
+  // re-runs initial sync on re-enable. See
+  // https://github.com/brave/brave-browser/issues/53978.
+}
+
+void AIChatSyncBridge::ReportError(const syncer::ModelError& error) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  change_processor()->ReportError(error);
+}
+
+void AIChatSyncBridge::ForEachLocalEntity(
+    base::FunctionRef<bool(const std::string&)> should_include,
+    base::FunctionRef<void(std::string, std::unique_ptr<syncer::EntityData>)>
+        emit) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  CHECK(database_);
+
+  for (const auto& conversation : database_->GetAllConversations()) {
+    if (conversation->temporary) {
+      continue;
+    }
+
+    std::string conversation_key =
+        base::StrCat({kConversationStorageKeyPrefix, conversation->uuid});
+
+    if (should_include(conversation_key)) {
+      emit(std::move(conversation_key),
+           CreateEntityDataFromSpecifics(ConversationMetadataToSpecifics(
+               *conversation, TimeToSend(database_->GetConversationModifiedTime(
+                                  conversation->uuid)))));
+    }
+
+    auto archive = database_->GetConversationData(conversation->uuid);
+    if (!archive) {
+      continue;
+    }
+
+    const auto content_texts = ContentTextsFromArchive(*archive);
+
+    for (const auto& entry : archive->entries) {
+      if (!entry->uuid) {
+        continue;
+      }
+
+      std::string entry_key =
+          base::StrCat({kEntryStorageKeyPrefix, *entry->uuid});
+
+      // Ask whether the entry is wanted before serializing it — building the
+      // specifics gzips every compressible field, which is wasted on a
+      // re-merge where the predicate rejects everything already downloaded.
+      if (!should_include(entry_key)) {
+        continue;
+      }
+
+      auto specifics = BuildCommittableEntry(
+          conversation->uuid, *entry,
+          TimeToSend(database_->GetEntryModifiedTime(*entry->uuid)),
+          conversation->associated_content, content_texts);
+      if (!specifics) {
+        continue;
+      }
+
+      emit(std::move(entry_key), CreateEntityDataFromSpecifics(*specifics));
+    }
+  }
+}
+
+std::unique_ptr<syncer::SyncMetadataStoreChangeList>
+AIChatSyncBridge::CreateMetadataStoreChangeList() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  CHECK(database_);
+  return std::make_unique<syncer::SyncMetadataStoreChangeList>(
+      database_, syncer::AI_CHAT_CONVERSATION,
+      base::BindRepeating(&AIChatSyncBridge::ReportError,
+                          weak_ptr_factory_.GetWeakPtr()));
+}
+
+void AIChatSyncBridge::ApplyMetadataChanges(
+    std::unique_ptr<syncer::MetadataChangeList> metadata_change_list) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  metadata_change_list->TransferChangesTo(
+      CreateMetadataStoreChangeList().get());
+}
+
+std::optional<syncer::ModelError> AIChatSyncBridge::MergeFullSyncData(
+    std::unique_ptr<syncer::MetadataChangeList> metadata_change_list,
+    syncer::EntityChangeList entity_data) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!database_) {
+    // Nothing is stored, so neither is the metadata, and the records download
+    // again on the next start.
+    metadata_change_list->DropAllChanges();
+    return std::nullopt;
+  }
+
+  if (!ApplyRemoteChanges(entity_data, *metadata_change_list)) {
+    // First sync runs again on the next start and applies the server's records
+    // over this device's, so no local update is sent this session.
+    skip_all_local_puts_ = true;
+    return syncer::ModelError(
+        FROM_HERE, syncer::ModelError::Type::kAIChatFailedToApplyRemoteChange);
+  }
+
+  // Track which storage keys we already have from remote so we don't
+  // re-upload them.
+  absl::flat_hash_set<std::string> remote_storage_keys;
+  for (const auto& change : entity_data) {
+    if (change->type() != syncer::EntityChange::ACTION_DELETE) {
+      remote_storage_keys.insert(change->storage_key());
+    }
+  }
+
+  // Upload every non-temporary local conversation: its metadata plus each of
+  // its entries that aren't already present remotely.
+  ForEachLocalEntity(
+      [&](const std::string& storage_key) {
+        return !remote_storage_keys.contains(storage_key);
+      },
+      [&](std::string storage_key,
+          std::unique_ptr<syncer::EntityData> entity_data) {
+        change_processor()->Put(std::move(storage_key), std::move(entity_data),
+                                metadata_change_list.get());
+      });
+
+  ApplyMetadataChanges(std::move(metadata_change_list));
+  return std::nullopt;
+}
+
+std::optional<syncer::ModelError> AIChatSyncBridge::ApplyIncrementalSyncChanges(
+    std::unique_ptr<syncer::MetadataChangeList> metadata_change_list,
+    syncer::EntityChangeList entity_changes) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!database_) {
+    // Nothing is stored, so neither is the metadata, and the changes download
+    // again on the next start.
+    metadata_change_list->DropAllChanges();
+    return std::nullopt;
+  }
+
+  // The processor also calls this with metadata changes alone, for example
+  // after every commit. Those are saved like any other batch's.
+  if (!ApplyRemoteChanges(entity_changes, *metadata_change_list)) {
+    return syncer::ModelError(
+        FROM_HERE, syncer::ModelError::Type::kAIChatFailedToApplyRemoteChange);
+  }
+
+  ApplyMetadataChanges(std::move(metadata_change_list));
+  return std::nullopt;
+}
+
+std::unique_ptr<syncer::DataBatch> AIChatSyncBridge::GetDataForCommit(
+    StorageKeyList storage_keys) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  auto batch = std::make_unique<syncer::MutableDataBatch>();
+  if (!database_) {
+    return batch;
+  }
+  for (const auto& key : storage_keys) {
+    if (key.starts_with(kConversationStorageKeyPrefix)) {
+      const std::string uuid = key.substr(kConversationStorageKeyPrefix.size());
+      auto conversation = FindSyncableConversation(*database_, uuid);
+      if (!conversation) {
+        continue;
+      }
+      auto specifics = ConversationMetadataToSpecifics(
+          *conversation,
+          TimeToSend(database_->GetConversationModifiedTime(uuid)));
+      batch->Put(key, CreateEntityDataFromSpecifics(specifics));
+    } else if (key.starts_with(kEntryStorageKeyPrefix)) {
+      const std::string entry_uuid = key.substr(kEntryStorageKeyPrefix.size());
+      auto conversation_uuid =
+          database_->GetConversationUuidForEntry(entry_uuid);
+      if (!conversation_uuid) {
+        continue;
+      }
+      auto conversation =
+          FindSyncableConversation(*database_, *conversation_uuid);
+      if (!conversation) {
+        continue;
+      }
+      auto archive = database_->GetConversationData(*conversation_uuid);
+      if (!archive) {
+        continue;
+      }
+      auto it = std::ranges::find(archive->entries, entry_uuid,
+                                  &mojom::ConversationTurn::uuid);
+      if (it == archive->entries.end()) {
+        continue;
+      }
+      auto specifics = BuildCommittableEntry(
+          *conversation_uuid, **it,
+          TimeToSend(database_->GetEntryModifiedTime(entry_uuid)),
+          conversation->associated_content, ContentTextsFromArchive(*archive));
+      if (!specifics) {
+        // The entry cannot be made to fit the per-record budget, so there is
+        // nothing to commit. Untrack it explicitly rather than leave it out of
+        // the batch, which the processor reports as a bridge bug
+        // (Sync.DataTypeOrphanMetadata.GetData). Untracking only forgets the
+        // entity in memory, so the persisted metadata is cleared too.
+        database_->ClearEntityMetadata(syncer::AI_CHAT_CONVERSATION, key);
+        change_processor()->UntrackEntityForStorageKey(key);
+        continue;
+      }
+      batch->Put(key, CreateEntityDataFromSpecifics(*specifics));
+    }
+  }
+  return batch;
+}
+
+std::unique_ptr<syncer::DataBatch> AIChatSyncBridge::GetAllDataForDebugging() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  auto batch = std::make_unique<syncer::MutableDataBatch>();
+  if (!database_) {
+    return batch;
+  }
+
+  ForEachLocalEntity([](const std::string&) { return true; },
+                     [&](std::string storage_key,
+                         std::unique_ptr<syncer::EntityData> entity_data) {
+                       batch->Put(std::move(storage_key),
+                                  std::move(entity_data));
+                     });
+
+  return batch;
+}
+
+std::string AIChatSyncBridge::GetClientTag(
+    const syncer::EntityData& entity_data) const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return GetClientTagFromSpecifics(
+      entity_data.specifics.ai_chat_conversation());
+}
+
+std::string AIChatSyncBridge::GetStorageKey(
+    const syncer::EntityData& entity_data) const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return GetStorageKeyFromSpecifics(
+      entity_data.specifics.ai_chat_conversation());
+}
+
+bool AIChatSyncBridge::IsEntityDataValid(
+    const syncer::EntityData& entity_data) const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!entity_data.specifics.has_ai_chat_conversation()) {
+    return false;
+  }
+  const auto& specifics = entity_data.specifics.ai_chat_conversation();
+  if (specifics.has_conversation()) {
+    return !specifics.conversation().uuid().empty();
+  }
+  if (specifics.has_entry()) {
+    return !specifics.entry().uuid().empty() &&
+           !specifics.entry().conversation_uuid().empty();
+  }
+  return false;
+}
+
+sync_pb::EntitySpecifics
+AIChatSyncBridge::TrimAllSupportedFieldsFromRemoteSpecifics(
+    const sync_pb::EntitySpecifics& entity_specifics) const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // The bridge actively uses every field in AIChatConversationSpecifics, so
+  // there is nothing to preserve for older clients. Returning an empty
+  // EntitySpecifics avoids the I/O cost of caching a copy.
+  return sync_pb::EntitySpecifics();
+}
+
+void AIChatSyncBridge::ApplyDisableSyncChanges(
+    std::unique_ptr<syncer::MetadataChangeList> delete_metadata_change_list) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // Clearing every row covers each change the list holds.
+  delete_metadata_change_list->DropAllChanges();
+  if (!database_) {
+    return;
+  }
+  database_->ClearAllEntityMetadata();
+  database_->ClearDataTypeState(syncer::AI_CHAT_CONVERSATION);
+}
+
+void AIChatSyncBridge::OnConversationAdded(const std::string& uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!change_processor()->IsTrackingMetadata()) {
+    return;
+  }
+  PutConversationMetadata(uuid);
+}
+
+void AIChatSyncBridge::OnConversationModified(const std::string& uuid) {
+  OnConversationAdded(uuid);
+}
+
+void AIChatSyncBridge::OnConversationDeleted(const std::string& uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!database_ || !change_processor()->IsTrackingMetadata()) {
+    return;
+  }
+  auto metadata_change_list = CreateMetadataStoreChangeList();
+
+  // Emit a Delete for every entry of the conversation BEFORE deleting the
+  // conversation itself. This must run while the entries still exist in the
+  // database.
+  if (auto archive = database_->GetConversationData(uuid)) {
+    for (const auto& entry : archive->entries) {
+      if (!entry->uuid) {
+        continue;
+      }
+      change_processor()->Delete(
+          base::StrCat({kEntryStorageKeyPrefix, *entry->uuid}),
+          syncer::DeletionOrigin::Unspecified(), metadata_change_list.get());
+    }
+  }
+
+  change_processor()->Delete(
+      base::StrCat({kConversationStorageKeyPrefix, uuid}),
+      syncer::DeletionOrigin::Unspecified(), metadata_change_list.get());
+}
+
+void AIChatSyncBridge::OnConversationEntryAdded(
+    const std::string& conversation_uuid,
+    const std::string& entry_uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!change_processor()->IsTrackingMetadata()) {
+    return;
+  }
+  PutEntry(conversation_uuid, entry_uuid);
+}
+
+void AIChatSyncBridge::OnConversationEntryModified(
+    const std::string& conversation_uuid,
+    const std::string& entry_uuid) {
+  OnConversationEntryAdded(conversation_uuid, entry_uuid);
+}
+
+void AIChatSyncBridge::OnConversationEntryDeleted(
+    const std::string& entry_uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!database_ || !change_processor()->IsTrackingMetadata()) {
+    return;
+  }
+  auto metadata_change_list = CreateMetadataStoreChangeList();
+  change_processor()->Delete(base::StrCat({kEntryStorageKeyPrefix, entry_uuid}),
+                             syncer::DeletionOrigin::Unspecified(),
+                             metadata_change_list.get());
+}
+
+bool AIChatSyncBridge::ApplyRemoteChanges(
+    const syncer::EntityChangeList& changes,
+    syncer::MetadataChangeList& metadata_change_list) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  base::flat_set<std::string> affected_conversation_uuids;
+
+  // Writes the changes in order, stopping at the first that fails.
+  // Not std::ranges::find_if_not(): its predicate must give the same result for
+  // the same change, and this one writes to the database.
+  const auto first_unapplied =
+      std::find_if_not(changes.begin(), changes.end(), [&](const auto& change) {
+        return ApplyRemoteChange(*change, metadata_change_list)
+            .transform([&](std::string uuid) {
+              if (!uuid.empty()) {
+                affected_conversation_uuids.insert(std::move(uuid));
+              }
+              return true;
+            })
+            .value_or(false);
+      });
+
+  const bool all_applied = first_unapplied == changes.end();
+  if (!all_applied) {
+    // Leave the batch unsaved, so it downloads again on the next start.
+    // The records from the failed one on weren't written, so a local update
+    // must not save their new versions either.
+    metadata_change_list.DropAllChanges();
+    for (const auto& change :
+         std::ranges::subrange(first_unapplied, changes.end())) {
+      storage_keys_skipping_local_puts_.insert(change->storage_key());
+    }
+  }
+
+  NotifyRemoteChangesApplied(std::move(affected_conversation_uuids));
+
+  return all_applied;
+}
+
+std::optional<std::string> AIChatSyncBridge::ApplyRemoteChange(
+    const syncer::EntityChange& change,
+    syncer::MetadataChangeList& metadata_change_list) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (change.type() == syncer::EntityChange::ACTION_DELETE) {
+    return ApplyRemoteTombstone(change.storage_key(), metadata_change_list);
+  }
+  const auto& specifics = change.data().specifics.ai_chat_conversation();
+  return specifics.has_conversation()
+             ? ApplyRemoteConversationMetadataRecord(specifics)
+             : ApplyRemoteEntryRecord(specifics);
+}
+
+bool AIChatSyncBridge::ShouldSkipLocalPut(
+    const std::string& storage_key) const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return skip_all_local_puts_ ||
+         storage_keys_skipping_local_puts_.contains(storage_key);
+}
+
+std::optional<std::string>
+AIChatSyncBridge::ApplyRemoteConversationMetadataRecord(
+    const sync_pb::AIChatConversationSpecifics& specifics) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  auto conversation = SpecificsToConversationMetadata(specifics);
+  if (!conversation) {
+    return "";
+  }
+
+  std::string uuid = conversation->uuid;
+  // Stored as the record's own time, not the time it arrived. Otherwise this
+  // device's copy would look newer than the server's.
+  if (!database_->ApplyRemoteConversationMetadata(
+          std::move(conversation), GetModifiedTimeFromSpecifics(specifics))) {
+    return std::nullopt;
+  }
+  return uuid;
+}
+
+std::optional<std::string> AIChatSyncBridge::ApplyRemoteEntryRecord(
+    const sync_pb::AIChatConversationSpecifics& specifics) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  std::vector<mojom::AssociatedContentPtr> associated_content;
+  base::flat_map<std::string, std::string> associated_content_texts;
+  auto entry = SpecificsToEntry(specifics, associated_content,
+                                &associated_content_texts);
+  if (!entry) {
+    return "";
+  }
+
+  const std::string& conversation_uuid = specifics.entry().conversation_uuid();
+  if (WouldAssociatedContentCollide(*database_, conversation_uuid,
+                                    associated_content)) {
+    return "";
+  }
+
+  // TODO(https://github.com/brave/brave-browser/issues/53978): carry this
+  // device's edit revisions, and the values the sender omitted for size, over
+  // from the local entry. The write replaces the whole entry, so until then
+  // both are lost.
+  auto contents = base::ToVector(associated_content, [&](const auto& content) {
+    return base::OptionalFromPtr(
+               base::FindOrNull(associated_content_texts, content->uuid))
+        .value_or("");
+  });
+  // Stored as the record's own time, not the time it arrived. Otherwise this
+  // device's copy would look newer than the server's.
+  if (!database_->ApplyRemoteEntry(conversation_uuid, std::move(entry),
+                                   GetModifiedTimeFromSpecifics(specifics),
+                                   std::move(associated_content),
+                                   std::move(contents))) {
+    return std::nullopt;
+  }
+  return conversation_uuid;
+}
+
+std::optional<std::string> AIChatSyncBridge::ApplyRemoteTombstone(
+    std::string_view storage_key,
+    syncer::MetadataChangeList& metadata_change_list) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // Tombstones bypass IsEntityDataValid(), so the uuid taken from the storage
+  // key isn't validated. Skip an empty one rather than pass it to the
+  // database, which requires a non-empty uuid.
+  if (auto uuid =
+          base::RemovePrefix(storage_key, kConversationStorageKeyPrefix)) {
+    if (uuid->empty()) {
+      return "";
+    }
+    // The device that deleted the conversation sent tombstones only for the
+    // entries it had. An entry it never received would stay on the server and
+    // reach other devices as part of a hidden stub conversation, so delete
+    // this device's entries from sync too. The processor has already stopped
+    // tracking any entry whose tombstone is in this batch, and ignores its
+    // Delete(). The entries are read before the rows go, and the processor is
+    // told only once they're gone.
+    auto entry_uuids = database_->GetConversationEntryUuids(*uuid);
+    if (!entry_uuids || !database_->DeleteConversation(*uuid)) {
+      return std::nullopt;
+    }
+    for (const auto& entry_uuid : *entry_uuids) {
+      change_processor()->Delete(
+          base::StrCat({kEntryStorageKeyPrefix, entry_uuid}),
+          syncer::DeletionOrigin::Unspecified(), &metadata_change_list);
+    }
+    return std::string(*uuid);
+  }
+  if (auto uuid = base::RemovePrefix(storage_key, kEntryStorageKeyPrefix)) {
+    if (uuid->empty()) {
+      return "";
+    }
+    // A tombstone carries only the entry's uuid, so look up its conversation
+    // while the row is still there.
+    auto conversation_uuid = database_->GetConversationUuidForEntry(*uuid);
+    if (!database_->DeleteConversationEntry(*uuid)) {
+      return std::nullopt;
+    }
+    return std::move(conversation_uuid).value_or("");
+  }
+  return "";
+}
+
+void AIChatSyncBridge::NotifyRemoteChangesApplied(
+    base::flat_set<std::string> affected_conversation_uuids) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!affected_conversation_uuids.empty()) {
+    on_remote_changes_applied_.Run(
+        std::move(affected_conversation_uuids).extract());
+  }
+}
+
+void AIChatSyncBridge::PutConversationMetadata(const std::string& uuid) {
+  std::string storage_key = base::StrCat({kConversationStorageKeyPrefix, uuid});
+  if (!database_ || ShouldSkipLocalPut(storage_key)) {
+    return;
+  }
+  auto conversation = FindSyncableConversation(*database_, uuid);
+  if (!conversation) {
+    return;
+  }
+  auto specifics = ConversationMetadataToSpecifics(
+      *conversation, TimeToSend(database_->GetConversationModifiedTime(uuid)));
+  auto metadata_change_list = CreateMetadataStoreChangeList();
+  change_processor()->Put(storage_key, CreateEntityDataFromSpecifics(specifics),
+                          metadata_change_list.get());
+}
+
+void AIChatSyncBridge::PutEntry(const std::string& conversation_uuid,
+                                const std::string& entry_uuid) {
+  std::string storage_key = base::StrCat({kEntryStorageKeyPrefix, entry_uuid});
+  if (!database_ || ShouldSkipLocalPut(storage_key)) {
+    return;
+  }
+  auto conversation = FindSyncableConversation(*database_, conversation_uuid);
+  if (!conversation) {
+    return;
+  }
+  auto archive = database_->GetConversationData(conversation_uuid);
+  if (!archive) {
+    return;
+  }
+  auto it = std::ranges::find(archive->entries, entry_uuid,
+                              &mojom::ConversationTurn::uuid);
+  if (it == archive->entries.end()) {
+    return;
+  }
+  auto specifics = BuildCommittableEntry(
+      conversation_uuid, **it,
+      TimeToSend(database_->GetEntryModifiedTime(entry_uuid)),
+      conversation->associated_content, ContentTextsFromArchive(*archive));
+  if (!specifics) {
+    // Too large to commit even after omitting every omittable field, so there
+    // is nothing to Put. Leave the entity tracked: untracking one committed
+    // earlier would turn a later local delete into a no-op and strand the
+    // server's copy. GetDataForCommit() untracks it if a commit asks for it.
+    return;
+  }
+  auto metadata_change_list = CreateMetadataStoreChangeList();
+  change_processor()->Put(storage_key,
+                          CreateEntityDataFromSpecifics(*specifics),
+                          metadata_change_list.get());
+}
+
+}  // namespace ai_chat

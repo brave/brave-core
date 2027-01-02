@@ -32,7 +32,7 @@ private struct AutocompleteTextFieldUX {
 }
 
 public class AutocompleteTextField: UITextField, UITextFieldDelegate {
-  var autocompleteDelegate: AutocompleteTextFieldDelegate?
+  weak var autocompleteDelegate: AutocompleteTextFieldDelegate?
 
   // AutocompleteTextLabel repersents the actual autocomplete text.
   // The textfields "text" property only contains the entered text, while this label holds the autocomplete text
@@ -40,13 +40,15 @@ public class AutocompleteTextField: UITextField, UITextFieldDelegate {
   private var autocompleteTextLabel: UILabel?
   private var hideCursor: Bool = false
   private let privateBrowsingManager: PrivateBrowsingManager
+  private let autocompleteClassifier: (any AutocompleteClassifier)?
+  private let urlSanitizerService: (any URLSanitizerService)?
 
   var isSelectionActive: Bool {
     return autocompleteTextLabel != nil
   }
 
   // This variable is a solution to get the right behavior for refocusing
-  // the AutocompleteTextField. The initial transition into Overlay Mode
+  // the AutocompleteTextField. The initial transition into the search container
   // doesn't involve the user interacting with AutocompleteTextField.
   // Thus, we update shouldApplyCompletion in touchesBegin() to reflect whether
   // the highlight is active and then the text field is updated accordingly
@@ -83,9 +85,17 @@ public class AutocompleteTextField: UITextField, UITextFieldDelegate {
     }
   }
 
-  init(privateBrowsingManager: PrivateBrowsingManager) {
+  init(
+    privateBrowsingManager: PrivateBrowsingManager,
+    autocompleteClassifier: (any AutocompleteClassifier)?,
+    urlSanitizerService: (any URLSanitizerService)?
+  ) {
     self.privateBrowsingManager = privateBrowsingManager
+    self.autocompleteClassifier = autocompleteClassifier
+    self.urlSanitizerService = urlSanitizerService
+
     super.init(frame: .zero)
+
     self.semanticContentAttribute = .forceLeftToRight
     self.textAlignment = .left
 
@@ -101,7 +111,8 @@ public class AutocompleteTextField: UITextField, UITextFieldDelegate {
         if self.isEditing {
           self.autocompleteDelegate?.autocompleteTextField(
             self,
-            didEnterText: self.text?.preferredSearchSuggestionText ?? ""
+            didEnterText: self.text?.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
+              ?? ""
           )
           self.isPasting = false
         }
@@ -118,7 +129,9 @@ public class AutocompleteTextField: UITextField, UITextFieldDelegate {
           }
           self.autocompleteDelegate?.autocompleteTextField(
             self,
-            didDeleteAutoSelectedText: text?.preferredSearchSuggestionText ?? ""
+            didDeleteAutoSelectedText: text?.trimmingCharacters(
+              in: CharacterSet.whitespacesAndNewlines
+            ) ?? ""
           )
         }
       }
@@ -338,13 +351,17 @@ public class AutocompleteTextField: UITextField, UITextFieldDelegate {
     else {
       return nil
     }
-    if let match = AutocompleteClassifier.classify(text),
+    if let match = autocompleteClassifier?.classify(
+      text,
+      inKeywordMode: false,
+      allowExactKeywordMatch: false,
+      pageClassification: .other
+    )?.match,
       match.type != .searchWhatYouTyped,
-      let service = URLSanitizerServiceFactory.get(
-        privateMode: privateBrowsingManager.isPrivateBrowsing
-      )
+      let urlSanitizerService,
+      let destinationURL = match.destinationURL
     {
-      let cleanedURL = service.sanitize(url: match.destinationURL) ?? match.destinationURL
+      let cleanedURL = urlSanitizerService.sanitize(url: destinationURL) ?? destinationURL
       let copyCleanLinkAction = UIAction(
         title: Strings.copyCleanLink,
         image: UIImage(braveSystemNamed: "leo.copy.clean"),

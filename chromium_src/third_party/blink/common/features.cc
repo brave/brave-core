@@ -3,36 +3,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-#include "base/feature_override.h"
-
 #include <third_party/blink/common/features.cc>
 
 namespace blink::features {
-
-OVERRIDE_FEATURE_DEFAULT_STATES({{
-    // Upgrade all mixed content
-    {kMixedContentAutoupgrade, base::FEATURE_ENABLED_BY_DEFAULT},
-    {kReducedReferrerGranularity, base::FEATURE_ENABLED_BY_DEFAULT},
-    {kUACHOverrideBlank, base::FEATURE_ENABLED_BY_DEFAULT},
-
-    {kAdInterestGroupAPI, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kAllowURNsInIframes, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kBackgroundResourceFetch, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kControlledFrame, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kFencedFrames, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kFledge, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kFledgeBiddingAndAuctionServer, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kFledgeConsiderKAnonymity, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kFledgeEnforceKAnonymity, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kParakeet, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kPreloadingEagerViewportHeuristics, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kPrerender2, base::FEATURE_DISABLED_BY_DEFAULT},
-    {kPrivateAggregationApi, base::FEATURE_DISABLED_BY_DEFAULT},
-    // This feature uses shared memory to reduce IPCs to access cookies, but
-    // Ephemeral Storage can switch cookie storage backend at runtime, so we
-    // can't use it.
-    {kReduceUserAgentMinorVersion, base::FEATURE_ENABLED_BY_DEFAULT},
-}});
 
 BASE_FEATURE(kFileSystemAccessAPI, base::FEATURE_DISABLED_BY_DEFAULT);
 
@@ -55,13 +28,15 @@ BASE_FEATURE(kBraveBlockScreenFingerprinting,
 #endif
 );
 
+// Controls whether the Chromium Reporting API is enabled.
+//
+// This is here for expert users, NOT for enablement by default or via Griffin.
+// Specifically, the decision to skip the Background Sync check for Reporting
+// API is based on this flag change being a user-initiated decision.
+BASE_FEATURE(kBraveReportingAPI, base::FEATURE_DISABLED_BY_DEFAULT);
+
 // Enables protection against fingerprinting via high-resolution time stamps.
 BASE_FEATURE(kBraveRoundTimeStamps, base::FEATURE_DISABLED_BY_DEFAULT);
-
-// Enables protection against WebGL debug info fingerprinting on balanced
-// farbling.
-BASE_FEATURE(kWebGLBalancedFingerprintingProtection,
-             base::FEATURE_DISABLED_BY_DEFAULT);
 
 // Enables the Global Privacy Control header and navigator APIs.
 BASE_FEATURE(kBraveGlobalPrivacyControl, base::FEATURE_ENABLED_BY_DEFAULT);
@@ -74,12 +49,6 @@ BASE_FEATURE(kRestrictEventSourcePool,
              base::FEATURE_ENABLED_BY_DEFAULT
 #endif
 );
-
-#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-BASE_FEATURE(kMiddleButtonClickAutoscroll,
-             "MiddelButtonClickAutoscroll",
-             base::FEATURE_DISABLED_BY_DEFAULT);
-#endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC)
 BASE_FEATURE(kForceContextMenuOnShiftRightClick,

@@ -1,0 +1,55 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/ExclusiveAccessBubble.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/ExclusiveAccessBubble.java
+index 01472b82ad7fad9cd6eeb91cecd380dc8c624d07..3f4b505ba45c7de84c86afcb605805a38ae864a5 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ui/ExclusiveAccessBubble.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ui/ExclusiveAccessBubble.java
+@@ -24,6 +24,7 @@ import org.chromium.ui.base.DeviceInput;
+  */
+ @NullMarked
+ public class ExclusiveAccessBubble {
++    private final BraveExclusiveAccessNotice mBraveNotice;
+     private static final int EXCLUSIVE_ACCESS_SNACKBAR_DURATION_MS = 3800;
+ 
+     private final ExclusiveAccessContext mParentContext;
+@@ -40,6 +41,7 @@ public class ExclusiveAccessBubble {
+     private boolean mIsBrowserFullscreenSnackbar;
+ 
+     private ExclusiveAccessBubble(ExclusiveAccessContext parentContext) {
++        mBraveNotice = new BraveExclusiveAccessNotice(parentContext);
+         mParentContext = parentContext;
+     }
+ 
+@@ -50,6 +52,7 @@ public class ExclusiveAccessBubble {
+ 
+     @CalledByNative
+     public void show() {
++        if (mBraveNotice.show(mText)) return;
+         if (mText == null || mSnackbar != null) {
+             return;
+         }
+@@ -85,6 +88,10 @@ public class ExclusiveAccessBubble {
+     public void update(
+             @JniType("std::u16string") String text, boolean isBrowserFullscreenSnackbar) {
+         mIsBrowserFullscreenSnackbar = isBrowserFullscreenSnackbar;
++        if (mBraveNotice.update(text)) {
++            mText = text;
++            return;
++        }
+         SnackbarManager snackbarManager = mParentContext.getSnackbarManager();
+         if (snackbarManager == null || !snackbarManager.canShowSnackbar()) {
+             mText = text;
+@@ -112,6 +119,7 @@ public class ExclusiveAccessBubble {
+ 
+     @CalledByNative
+     public void hide() {
++        mBraveNotice.hide();
+         SnackbarManager snackbarManager = mParentContext.getSnackbarManager();
+         if (snackbarManager != null && mSnackbar != null) {
+             snackbarManager.dismissSnackbars(mSnackbarController);
+@@ -121,6 +129,7 @@ public class ExclusiveAccessBubble {
+ 
+     @CalledByNative
+     public boolean isVisible() {
++        if (mBraveNotice.isVisible()) return true;
+         return mSnackbar != null;
+     }
+ 

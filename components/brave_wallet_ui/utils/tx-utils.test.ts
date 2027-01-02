@@ -8,6 +8,7 @@ import {
   mockAccount,
   mockCardanoAccount,
   mockNetwork,
+  mockPolkadotMainnetNetwork,
   mockSolanaAccount,
 } from '../common/constants/mocks'
 import { NATIVE_EVM_ASSET_CONTRACT_ADDRESS } from '../common/constants/magics'
@@ -26,6 +27,7 @@ import {
 } from '../stories/mock-data/mock-asset-options'
 import {
   NetworksRegistry,
+  getNetworkId,
   networkEntityAdapter,
 } from '../common/slices/entities/network.entity'
 import {
@@ -39,8 +41,12 @@ import {
   mockZecSendTransaction,
 } from '../stories/mock-data/mock-transaction-info'
 import { mockCardanoMainnetNetwork } from '../stories/mock-data/mock-networks'
-import { mockEthAccount } from '../stories/mock-data/mock-wallet-accounts'
+import {
+  mockEthAccount,
+  mockPolkadotAccount,
+} from '../stories/mock-data/mock-wallet-accounts'
 import Amount from './amount'
+import { bigIntToUint128 } from './polkadot-utils'
 import {
   accountHasInsufficientFundsForGas,
   accountHasInsufficientFundsForTransaction,
@@ -56,6 +62,9 @@ import {
   getTransactionTransferredValue,
   getTransactionTypeName,
   isCancelTransaction,
+  getSetApprovalForAllOperator,
+  isSetApprovalForAllTransaction,
+  isSwapTransaction,
   parseSwapInfo,
 } from './tx-utils'
 
@@ -78,7 +87,7 @@ const mockCardanoMinswapToken = {
   splTokenProgram: BraveWallet.SPLTokenProgram.kUnsupported,
   isNft: false,
   isSpam: false,
-  isShielded: false,
+  zcashTokenType: BraveWallet.ZCashTokenType.kNone,
   logo: '',
 } as BraveWallet.BlockchainToken
 
@@ -91,10 +100,10 @@ const mockCardanoSendTokenTransaction: SerializableTransactionInfo = {
   txType: BraveWallet.TransactionType.CardanoSendToken,
   txParams: [],
   txArgs: [],
-  createdTime: { microseconds: 0 },
-  submittedTime: { microseconds: 0 },
-  confirmedTime: { microseconds: 0 },
-  originInfo: undefined,
+  createdTime: { msec: 0 },
+  submittedTime: { msec: 0 },
+  confirmedTime: { msec: 0 },
+  dappOriginInfo: undefined,
   effectiveRecipient: '',
   isRetriable: false,
   swapInfo: undefined,
@@ -121,51 +130,149 @@ const mockCardanoSendTokenTransaction: SerializableTransactionInfo = {
   },
 }
 
+const mockPolkadotAssetId = 1984
+
+const mockPolkadotAssetToken = {
+  // DOT asset tokens are keyed by their (decimal) asset id.
+  contractAddress: String(mockPolkadotAssetId),
+  name: 'Brave Bucks',
+  symbol: 'XBBC',
+  // Deliberately different from the network's 10 decimals.
+  decimals: 12,
+  visible: true,
+  tokenId: '',
+  coingeckoId: '',
+  chainId: mockPolkadotMainnetNetwork.chainId,
+  coin: BraveWallet.CoinType.DOT,
+  isCompressed: false,
+  isErc20: false,
+  isErc721: false,
+  isErc1155: false,
+  splTokenProgram: BraveWallet.SPLTokenProgram.kUnsupported,
+  isNft: false,
+  isSpam: false,
+  zcashTokenType: BraveWallet.ZCashTokenType.kNone,
+  logo: '',
+} as BraveWallet.BlockchainToken
+
+const mockPolkadotNativeToken = {
+  ...mockPolkadotAssetToken,
+  contractAddress: '',
+  name: 'Polkadot',
+  symbol: 'DOT',
+  decimals: mockPolkadotMainnetNetwork.decimals,
+} as BraveWallet.BlockchainToken
+
+/**
+ * Polkadot has no dedicated token txType — both a native send and a
+ * `pallet_assets` transfer are `Other`, discriminated only by `assetId`.
+ */
+const makePolkadotTransaction = ({
+  amount,
+  fee,
+  assetId,
+  sendingMaxAmount = false,
+  chainId = mockPolkadotMainnetNetwork.chainId,
+}: {
+  amount: bigint
+  fee: bigint
+  assetId?: number
+  sendingMaxAmount?: boolean
+  chainId?: string
+}): SerializableTransactionInfo => ({
+  id: 'polkadot-send-tx',
+  chainId,
+  fromAccountId: mockPolkadotAccount.accountId,
+  txHash: '',
+  txStatus: BraveWallet.TransactionStatus.Unapproved,
+  txType: BraveWallet.TransactionType.Other,
+  txParams: [],
+  txArgs: [],
+  createdTime: { msec: 0 },
+  submittedTime: { msec: 0 },
+  confirmedTime: { msec: 0 },
+  dappOriginInfo: undefined,
+  effectiveRecipient: '',
+  isRetriable: false,
+  swapInfo: undefined,
+  swapInfoDeprecated: undefined,
+  txDataUnion: {
+    ethTxData1559: undefined,
+    ethTxData: undefined,
+    solanaTxData: undefined,
+    filTxData: undefined,
+    btcTxData: undefined,
+    zecTxData: undefined,
+    cardanoTxData: undefined,
+    polkadotTxData: {
+      to: 'mockPolkadotRecipient',
+      amount: bigIntToUint128(amount),
+      fee: bigIntToUint128(fee),
+      sendingMaxAmount,
+      assetId: assetId === undefined ? undefined : { id: assetId },
+      signaturePayload: undefined,
+    },
+  },
+})
+
+/** 1 XBBC @ 12 decimals. */
+const mockPolkadotAssetSendTransaction = makePolkadotTransaction({
+  amount: BigInt(1_000_000_000_000),
+  fee: BigInt(1_000_000),
+  assetId: mockPolkadotAssetId,
+})
+
+/** 1 DOT @ 10 decimals. */
+const mockPolkadotSendTransaction = makePolkadotTransaction({
+  amount: BigInt(10_000_000_000),
+  fee: BigInt(1_000_000),
+})
+
 describe('Check Transaction Status Strings Value', () => {
   test('Transaction ID 0 should return Unapproved', () => {
     expect(getTransactionStatusString(0)).toEqual(
-      'braveWalletTransactionStatusUnapproved',
+      S.BRAVE_WALLET_TRANSACTION_STATUS_UNAPPROVED,
     )
   })
   test('Transaction ID 1 should return Approved', () => {
     expect(getTransactionStatusString(1)).toEqual(
-      'braveWalletTransactionStatusApproved',
+      S.BRAVE_WALLET_TRANSACTION_STATUS_APPROVED,
     )
   })
 
   test('Transaction ID 2 should return Rejected', () => {
     expect(getTransactionStatusString(2)).toEqual(
-      'braveWalletTransactionStatusRejected',
+      S.BRAVE_WALLET_TRANSACTION_STATUS_REJECTED,
     )
   })
 
   test('Transaction ID 3 should return Submitted', () => {
     expect(getTransactionStatusString(3)).toEqual(
-      'braveWalletTransactionStatusSubmitted',
+      S.BRAVE_WALLET_TRANSACTION_STATUS_SUBMITTED,
     )
   })
 
   test('Transaction ID 4 should return Confirmed', () => {
     expect(getTransactionStatusString(4)).toEqual(
-      'braveWalletTransactionStatusConfirmed',
+      S.BRAVE_WALLET_TRANSACTION_STATUS_CONFIRMED,
     )
   })
 
   test('Transaction ID 5 should return Error', () => {
     expect(getTransactionStatusString(5)).toEqual(
-      'braveWalletTransactionStatusError',
+      S.BRAVE_WALLET_TRANSACTION_STATUS_ERROR,
     )
   })
 
   test('Transaction ID 6 should return Dropped', () => {
     expect(getTransactionStatusString(6)).toEqual(
-      'braveWalletTransactionStatusDropped',
+      S.BRAVE_WALLET_TRANSACTION_STATUS_DROPPED,
     )
   })
 
   test('Transaction ID 7 should return Signed', () => {
     expect(getTransactionStatusString(7)).toEqual(
-      'braveWalletTransactionStatusSigned',
+      S.BRAVE_WALLET_TRANSACTION_STATUS_SIGNED,
     )
   })
 
@@ -205,14 +312,12 @@ describe('getTransactionGas()', () => {
 
 describe('parseSwapInfo', () => {
   const createMockNetworksRegistry = (): NetworksRegistry => {
-    const sourceNetworkId = networkEntityAdapter.selectId({
+    const sourceNetworkId = getNetworkId({
       chainId: mockBasicAttentionToken.chainId,
-      coin: mockBasicAttentionToken.coin,
-    }) as string
-    const destinationNetworkId = networkEntityAdapter.selectId({
+    })
+    const destinationNetworkId = getNetworkId({
       chainId: mockBitcoinErc20Token.chainId,
-      coin: mockBitcoinErc20Token.coin,
-    }) as string
+    })
 
     return {
       ...networkEntityAdapter.getInitialState(),
@@ -222,12 +327,8 @@ describe('parseSwapInfo', () => {
       },
       ids: [sourceNetworkId, destinationNetworkId],
       hiddenIds: [],
-      hiddenIdsByCoinType: {},
-      visibleIdsByCoinType: {},
-      mainnetIds: [],
-      testnetIds: [],
-      offRampIds: [],
-      visibleIds: [sourceNetworkId, destinationNetworkId],
+      ankrChainIds: [],
+      swapChainIds: [],
     }
   }
 
@@ -278,6 +379,47 @@ describe('parseSwapInfo', () => {
       '0x1234567890123456789012345678901234567890',
     )
     expect(provider).toBe(BraveWallet.SwapProvider.kZeroEx)
+  })
+
+  it('should ignore a same-address token from another chain', () => {
+    const networksRegistry = createMockNetworksRegistry()
+    const baseBat = {
+      ...mockBasicAttentionToken,
+      chainId: BraveWallet.BASE_MAINNET_CHAIN_ID,
+      decimals: 6,
+      symbol: 'NOTBAT',
+    }
+    const baseBtc = {
+      ...mockBitcoinErc20Token,
+      chainId: BraveWallet.BASE_MAINNET_CHAIN_ID,
+      decimals: 18,
+      symbol: 'NOTBTC',
+    }
+    const { sourceToken, destinationToken } = parseSwapInfo({
+      tokensList: [
+        baseBat,
+        baseBtc,
+        mockBasicAttentionToken,
+        mockBitcoinErc20Token,
+      ],
+      swapInfo: {
+        sourceCoin: mockBasicAttentionToken.coin,
+        sourceChainId: mockBasicAttentionToken.chainId,
+        sourceTokenAddress: mockBasicAttentionToken.contractAddress,
+        sourceAmount: '1000000000000000000',
+        destinationCoin: mockBitcoinErc20Token.coin,
+        destinationChainId: mockBitcoinErc20Token.chainId,
+        destinationTokenAddress: mockBitcoinErc20Token.contractAddress,
+        destinationAmount: '2000000000000000000',
+        destinationAmountMin: '1900000000000000000',
+        recipient: '0x1234567890123456789012345678901234567890',
+        provider: BraveWallet.SwapProvider.kZeroEx,
+      },
+      networksRegistry,
+    })
+
+    expect(sourceToken).toBe(mockBasicAttentionToken)
+    expect(destinationToken).toBe(mockBitcoinErc20Token)
   })
 
   it('should handle undefined swapInfo', () => {
@@ -733,6 +875,124 @@ describe('check for insufficient funds errors', () => {
       expect(insufficientFundsForGasError).toBeFalsy()
     })
   })
+
+  describe('Polkadot', () => {
+    it(
+      'should be false for a max-amount asset send even when the asset '
+        + 'balance exceeds the native balance',
+      () => {
+        // A max asset send: amount equals the full asset balance. The native
+        // fee is paid in DOT and must NOT be added to the asset amount, nor
+        // compared against the (smaller) native balance. This reproduces the
+        // reported bug where max asset sends were wrongly blocked.
+        const assetBalance = BigInt(5_000_000_000_000) // 5 XBBC @ 12 decimals
+        const tx = makePolkadotTransaction({
+          amount: assetBalance,
+          fee: BigInt(1_000_000),
+          assetId: mockPolkadotAssetId,
+          sendingMaxAmount: true,
+        })
+
+        const insufficientFundsError =
+          accountHasInsufficientFundsForTransaction({
+            // 0.01 DOT — smaller in raw units than the asset balance
+            accountNativeBalance: '100000000',
+            accountTokenBalance: assetBalance.toString(),
+            gasFee: '1000000',
+            sourceAmount: Amount.empty(),
+            sourceTokenBalance: '',
+            tx,
+            txAccount: mockPolkadotAccount,
+          })
+
+        expect(insufficientFundsError).toBeFalsy()
+      },
+    )
+
+    it('should be true when the asset send amount exceeds the asset balance', () => {
+      const tx = makePolkadotTransaction({
+        amount: BigInt(6_000_000_000_000), // 6 XBBC
+        fee: BigInt(1_000_000),
+        assetId: mockPolkadotAssetId,
+      })
+
+      const insufficientFundsError = accountHasInsufficientFundsForTransaction({
+        accountNativeBalance: '100000000000',
+        accountTokenBalance: '5000000000000', // only 5 XBBC
+        gasFee: '1000000',
+        sourceAmount: Amount.empty(),
+        sourceTokenBalance: '',
+        tx,
+        txAccount: mockPolkadotAccount,
+      })
+
+      expect(insufficientFundsError).toBeTruthy()
+    })
+
+    it('should treat asset id 0 as an asset send', () => {
+      // 0 is a valid `pallet_assets` id and must not be mistaken for a native
+      // send, which would compare the amount against the native balance.
+      const tx = makePolkadotTransaction({
+        amount: BigInt(5_000_000_000_000),
+        fee: BigInt(1_000_000),
+        assetId: 0,
+      })
+
+      const insufficientFundsError = accountHasInsufficientFundsForTransaction({
+        accountNativeBalance: '100000000', // far less than the amount
+        accountTokenBalance: '5000000000000',
+        gasFee: '1000000',
+        sourceAmount: Amount.empty(),
+        sourceTokenBalance: '',
+        tx,
+        txAccount: mockPolkadotAccount,
+      })
+
+      expect(insufficientFundsError).toBeFalsy()
+    })
+
+    it('should compare a native DOT send against the native balance + fee', () => {
+      // No asset_id: falls through to the native balance + gasFee check. For a
+      // max native send the backend subtracts the fee, so amount + fee equals
+      // the balance exactly and is not insufficient.
+      const tx = makePolkadotTransaction({
+        amount: BigInt(9_999_000_000), // balance (10000000000) - fee (1000000)
+        fee: BigInt(1_000_000),
+        sendingMaxAmount: true,
+      })
+
+      const insufficientFundsError = accountHasInsufficientFundsForTransaction({
+        accountNativeBalance: '10000000000', // 1 DOT @ 10 decimals
+        accountTokenBalance: '10000000000',
+        gasFee: '1000000',
+        sourceAmount: Amount.empty(),
+        sourceTokenBalance: '',
+        tx,
+        txAccount: mockPolkadotAccount,
+      })
+
+      expect(insufficientFundsError).toBeFalsy()
+    })
+
+    it('should be true when a native DOT send exceeds the balance', () => {
+      const tx = makePolkadotTransaction({
+        amount: BigInt(10_000_000_000),
+        fee: BigInt(1_000_000),
+      })
+
+      const insufficientFundsError = accountHasInsufficientFundsForTransaction({
+        accountNativeBalance: '10000000000', // amount + fee overruns this
+        accountTokenBalance: '10000000000',
+        gasFee: '1000000',
+        sourceAmount: Amount.empty(),
+        sourceTokenBalance: '',
+        tx,
+        txAccount: mockPolkadotAccount,
+      })
+
+      expect(insufficientFundsError).toBeTruthy()
+    })
+  })
 })
 
 describe('getIsRevokeApprovalTx', () => {
@@ -759,6 +1019,27 @@ describe('getIsRevokeApprovalTx', () => {
         ],
       }),
     ).toBe(false)
+  })
+})
+
+describe('isSwapTransaction', () => {
+  test('does not treat a call to the 0x v1 Exchange Proxy as a swap', () => {
+    expect(
+      isSwapTransaction({
+        ...getMockedTransactionInfo(),
+        txType: BraveWallet.TransactionType.Other,
+        effectiveRecipient: '0xdef1c0ded9bec7f1a1670819833240f027b25eff',
+      }),
+    ).toBeFalsy()
+  })
+
+  test('treats ETHSwap transactions as swaps', () => {
+    expect(
+      isSwapTransaction({
+        ...getMockedTransactionInfo(),
+        txType: BraveWallet.TransactionType.ETHSwap,
+      }),
+    ).toBe(true)
   })
 })
 
@@ -794,9 +1075,68 @@ describe('findTransactionToken', () => {
     })
 
     it('should detect ZEC as the token for ZCash transactions', () => {
+      const transparentToken = {
+        ...mockZecToken,
+        zcashTokenType: BraveWallet.ZCashTokenType.kTransparent,
+      }
+      const transparentTransaction = {
+        ...mockZecSendTransaction,
+        txDataUnion: {
+          zecTxData: {
+            ...mockZecSendTransaction.txDataUnion.zecTxData,
+            zcashTokenType: BraveWallet.ZCashTokenType.kTransparent,
+          },
+        },
+      }
       expect(
-        findTransactionToken(mockZecSendTransaction, [mockZecToken])?.symbol,
+        findTransactionToken(transparentTransaction, [transparentToken])
+          ?.symbol,
       ).toBe('ZEC')
+    })
+
+    it('should detect the exact ZCash token type for ZCash transactions', () => {
+      const transparentToken = {
+        ...mockZecToken,
+        zcashTokenType: BraveWallet.ZCashTokenType.kTransparent,
+      }
+      const orchardToken = {
+        ...mockZecToken,
+        zcashTokenType: BraveWallet.ZCashTokenType.kOrchard,
+      }
+      const ironwoodToken = {
+        ...mockZecToken,
+        zcashTokenType: BraveWallet.ZCashTokenType.kIronwood,
+      }
+      const transactionWithTokenType = (
+        zcashTokenType: BraveWallet.ZCashTokenType,
+      ) => ({
+        ...mockZecSendTransaction,
+        txDataUnion: {
+          zecTxData: {
+            ...mockZecSendTransaction.txDataUnion.zecTxData,
+            zcashTokenType,
+          },
+        },
+      })
+
+      expect(
+        findTransactionToken(
+          transactionWithTokenType(BraveWallet.ZCashTokenType.kTransparent),
+          [transparentToken, orchardToken, ironwoodToken],
+        ),
+      ).toBe(transparentToken)
+      expect(
+        findTransactionToken(
+          transactionWithTokenType(BraveWallet.ZCashTokenType.kOrchard),
+          [transparentToken, orchardToken, ironwoodToken],
+        ),
+      ).toBe(orchardToken)
+      expect(
+        findTransactionToken(
+          transactionWithTokenType(BraveWallet.ZCashTokenType.kIronwood),
+          [transparentToken, orchardToken, ironwoodToken],
+        ),
+      ).toBe(ironwoodToken)
     })
   })
 
@@ -817,6 +1157,31 @@ describe('findTransactionToken', () => {
           [mockEthToken, mockBasicAttentionToken],
         )?.symbol,
       ).toBe('BAT')
+    })
+
+    it('should ignore a same-address token from another chain', () => {
+      const baseShadow = {
+        ...mockBasicAttentionToken,
+        chainId: BraveWallet.BASE_MAINNET_CHAIN_ID,
+        decimals: 6,
+        symbol: 'NOTBAT',
+      }
+      const token = findTransactionToken(
+        createMockTransactionInfo({
+          chainId: BraveWallet.MAINNET_CHAIN_ID,
+          coinType: BraveWallet.CoinType.ETH,
+          fromAccount: mockEthAccount,
+          sendApproveOrSellAmount: '1000',
+          sendApproveOrSellAssetContractAddress:
+            mockBasicAttentionToken.contractAddress,
+          toAddress: mockAccount.address,
+          isERC20Send: true,
+        }),
+        [baseShadow, mockBasicAttentionToken],
+      )
+
+      expect(token).toBe(mockBasicAttentionToken)
+      expect(token?.decimals).toBe(18)
     })
 
     it('should detect sent ERC721 tokens', () => {
@@ -887,6 +1252,24 @@ describe('Cardano send token transfer formatting', () => {
     expect(normalized.format(6)).toBe('1')
   })
 
+  it('getTransactionTransferredValue returns empty normalized for an unknown ERC20 token', () => {
+    // An unlisted token has no verifiable decimals; assuming 18 lets a dApp
+    // understate an approve/transfer amount by orders of magnitude.
+    const { normalized, wei } = getTransactionTransferredValue({
+      tx: {
+        ...mockTransactionInfo,
+        txType: BraveWallet.TransactionType.ERC20Approve,
+        txArgs: [mockEthAccount.address, '1000000000000'],
+      },
+      token: undefined,
+      sourceToken: undefined,
+      txAccount: mockEthAccount,
+      txNetwork: mockNetwork,
+    })
+    expect(wei.format()).toBe('1000000000000')
+    expect(normalized.format()).toBe('')
+  })
+
   it('getTransactionFormattedSendCurrencyTotal uses the token symbol', () => {
     expect(
       getTransactionFormattedSendCurrencyTotal({
@@ -911,45 +1294,230 @@ describe('Cardano send token transfer formatting', () => {
   })
 })
 
+describe('Polkadot send transfer formatting', () => {
+  it('findTransactionToken resolves the asset by its id', () => {
+    expect(
+      findTransactionToken(mockPolkadotAssetSendTransaction, [
+        mockPolkadotNativeToken,
+        mockPolkadotAssetToken,
+      ]),
+    ).toBe(mockPolkadotAssetToken)
+  })
+
+  it('findTransactionToken resolves asset id 0', () => {
+    // 0 is a valid `pallet_assets` id and must not read as "no asset".
+    const zeroIdToken = {
+      ...mockPolkadotAssetToken,
+      contractAddress: '0',
+      symbol: 'XZERO',
+    } as BraveWallet.BlockchainToken
+
+    expect(
+      findTransactionToken(
+        makePolkadotTransaction({
+          amount: BigInt(1),
+          fee: BigInt(1),
+          assetId: 0,
+        }),
+        [mockPolkadotNativeToken, zeroIdToken],
+      ),
+    ).toBe(zeroIdToken)
+  })
+
+  it('findTransactionToken does not match an asset id on another chain', () => {
+    // Unlike every other coin's contract address, an asset id is a small
+    // integer that is only unique within a chain, so an identically numbered
+    // asset on a different Polkadot chain must not be picked up.
+    const otherChainAssetToken = {
+      ...mockPolkadotAssetToken,
+      chainId: BraveWallet.POLKADOT_TESTNET,
+      symbol: 'NOTMINE',
+    } as BraveWallet.BlockchainToken
+
+    expect(
+      findTransactionToken(mockPolkadotAssetSendTransaction, [
+        otherChainAssetToken,
+        mockPolkadotAssetToken,
+      ]),
+    ).toBe(mockPolkadotAssetToken)
+
+    expect(
+      findTransactionToken(mockPolkadotAssetSendTransaction, [
+        otherChainAssetToken,
+      ]),
+    ).toBeUndefined()
+  })
+
+  it('findTransactionToken resolves the native asset for a native send', () => {
+    expect(
+      findTransactionToken(mockPolkadotSendTransaction, [
+        mockPolkadotAssetToken,
+        mockPolkadotNativeToken,
+      ]),
+    ).toBe(mockPolkadotNativeToken)
+  })
+
+  it('findTransactionToken treats a null assetId as a native send', () => {
+    // Optional Mojo fields are `null` when unset (not `undefined`).
+    const tx = {
+      ...mockPolkadotSendTransaction,
+      txDataUnion: {
+        ...mockPolkadotSendTransaction.txDataUnion,
+        polkadotTxData: {
+          ...mockPolkadotSendTransaction.txDataUnion.polkadotTxData,
+          assetId: null,
+        },
+      },
+    } as unknown as SerializableTransactionInfo
+
+    expect(
+      findTransactionToken(tx, [
+        mockPolkadotAssetToken,
+        mockPolkadotNativeToken,
+      ]),
+    ).toBe(mockPolkadotNativeToken)
+  })
+
+  it('getTransactionTransferredToken returns the asset, not native DOT', () => {
+    expect(
+      getTransactionTransferredToken({
+        tx: mockPolkadotAssetSendTransaction,
+        txNetwork: mockPolkadotMainnetNetwork,
+        token: mockPolkadotAssetToken,
+        sourceToken: undefined,
+      }),
+    ).toBe(mockPolkadotAssetToken)
+  })
+
+  it('getTransactionTransferredValue uses the asset decimals', () => {
+    // The asset has 12 decimals while the network has 10, so falling back to
+    // the network decimals would overstate the amount by 100x.
+    const { normalized, wei } = getTransactionTransferredValue({
+      tx: mockPolkadotAssetSendTransaction,
+      token: mockPolkadotAssetToken,
+      sourceToken: undefined,
+      txAccount: mockPolkadotAccount,
+      txNetwork: mockPolkadotMainnetNetwork,
+    })
+    expect(wei.format()).toBe('1000000000000')
+    expect(normalized.format(6)).toBe('1')
+  })
+
+  it('getTransactionTransferredValue uses network decimals for a native send', () => {
+    const { normalized, wei } = getTransactionTransferredValue({
+      tx: mockPolkadotSendTransaction,
+      token: mockPolkadotNativeToken,
+      sourceToken: undefined,
+      txAccount: mockPolkadotAccount,
+      txNetwork: mockPolkadotMainnetNetwork,
+    })
+    expect(wei.format()).toBe('10000000000')
+    expect(normalized.format(6)).toBe('1')
+  })
+
+  it('getTransactionTransferredValue handles amounts above 64 bits', () => {
+    // uint128 is carried as a { high, low } pair; anything that only reads
+    // `low` silently truncates here.
+    const amount = (BigInt(1) << BigInt(64)) + BigInt(5)
+    const { wei } = getTransactionTransferredValue({
+      tx: makePolkadotTransaction({
+        amount,
+        fee: BigInt(1_000_000),
+        assetId: mockPolkadotAssetId,
+      }),
+      token: mockPolkadotAssetToken,
+      sourceToken: undefined,
+      txAccount: mockPolkadotAccount,
+      txNetwork: mockPolkadotMainnetNetwork,
+    })
+    expect(wei.format()).toBe(amount.toString())
+  })
+
+  it('getTransactionFormattedSendCurrencyTotal uses the asset symbol', () => {
+    expect(
+      getTransactionFormattedSendCurrencyTotal({
+        normalizedTransferredValue: '1',
+        tx: mockPolkadotAssetSendTransaction,
+        token: mockPolkadotAssetToken,
+        sourceToken: undefined,
+        txNetwork: mockPolkadotMainnetNetwork,
+      }),
+    ).toBe('1 XBBC')
+  })
+
+  it('getTransactionTokenSymbol returns the asset ticker', () => {
+    // A DOT asset transfer has txType === Other and no dedicated token txType,
+    // so the symbol must come from the resolved asset rather than falling
+    // through to the native network symbol.
+    expect(
+      getTransactionTokenSymbol({
+        tx: mockPolkadotAssetSendTransaction,
+        token: mockPolkadotAssetToken,
+        sourceToken: undefined,
+        txNetwork: mockPolkadotMainnetNetwork,
+      }),
+    ).toBe('XBBC')
+  })
+
+  it('getTransactionTokenSymbol returns the network symbol for a native send', () => {
+    expect(
+      getTransactionTokenSymbol({
+        tx: mockPolkadotSendTransaction,
+        token: undefined,
+        sourceToken: undefined,
+        txNetwork: mockPolkadotMainnetNetwork,
+      }),
+    ).toBe('DOT')
+  })
+})
+
 describe('getTransactionTypeName', () => {
   test.each([
     {
       txType: BraveWallet.TransactionType.ERC1155SafeTransferFrom,
       expectedString: getLocale(
-        'braveWalletTransactionTypeNameSafeTransferFrom',
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_SAFE_TRANSFER_FROM,
       ),
     },
 
     {
       txType: BraveWallet.TransactionType.ERC20Approve,
-      expectedString: getLocale('braveWalletTransactionTypeNameErc20Approve'),
+      expectedString: getLocale(
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_ERC_20_APPROVE,
+      ),
     },
 
     {
       txType: BraveWallet.TransactionType.ERC20Transfer,
-      expectedString: getLocale('braveWalletTransactionTypeNameTokenTransfer'),
+      expectedString: getLocale(
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_TOKEN_TRANSFER,
+      ),
     },
 
     {
       txType: BraveWallet.TransactionType.ERC721SafeTransferFrom,
       expectedString: getLocale(
-        'braveWalletTransactionTypeNameSafeTransferFrom',
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_SAFE_TRANSFER_FROM,
       ),
     },
 
     {
       txType: BraveWallet.TransactionType.ERC721TransferFrom,
-      expectedString: getLocale('braveWalletTransactionTypeNameNftTransfer'),
+      expectedString: getLocale(
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_NFT_TRANSFER,
+      ),
     },
 
     {
       txType: BraveWallet.TransactionType.ETHFilForwarderTransfer,
-      expectedString: getLocale('braveWalletTransactionTypeNameForwardFil'),
+      expectedString: getLocale(
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_FORWARD_FIL,
+      ),
     },
 
     {
       txType: BraveWallet.TransactionType.ETHSend,
-      expectedString: getLocale('braveWalletTransactionIntentSend').replace(
+      expectedString: getLocale(S.BRAVE_WALLET_TRANSACTION_INTENT_SEND).replace(
         '$1',
         'ETH',
       ),
@@ -957,38 +1525,40 @@ describe('getTransactionTypeName', () => {
 
     {
       txType: BraveWallet.TransactionType.ETHSwap,
-      expectedString: getLocale('braveWalletSwap'),
+      expectedString: getLocale(S.BRAVE_WALLET_SWAP),
     },
 
     {
       txType: BraveWallet.TransactionType.Other,
-      expectedString: getLocale('braveWalletTransactionTypeNameOther'),
+      expectedString: getLocale(S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_OTHER),
     },
 
     {
       txType: BraveWallet.TransactionType.SolanaCompressedNftTransfer,
       expectedString: getLocale(
-        'braveWalletTransactionTypeNameCompressedNftTransfer',
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_COMPRESSED_NFT_TRANSFER,
       ),
     },
 
     {
       txType: BraveWallet.TransactionType.SolanaDappSignAndSendTransaction,
       expectedString: getLocale(
-        'braveWalletTransactionTypeNameSignAndSendDappTransaction',
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_SIGN_AND_SEND_DAPP_TRANSACTION,
       ),
     },
 
     {
       txType: BraveWallet.TransactionType.SolanaDappSignTransaction,
       expectedString: getLocale(
-        'braveWalletTransactionTypeNameSignDappTransaction',
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_SIGN_DAPP_TRANSACTION,
       ),
     },
 
     {
       txType: BraveWallet.TransactionType.SolanaSPLTokenTransfer,
-      expectedString: getLocale('braveWalletTransactionTypeNameTokenTransfer'),
+      expectedString: getLocale(
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_TOKEN_TRANSFER,
+      ),
     },
 
     {
@@ -996,18 +1566,18 @@ describe('getTransactionTypeName', () => {
         BraveWallet.TransactionType
           .SolanaSPLTokenTransferWithAssociatedTokenAccountCreation,
       expectedString: getLocale(
-        'braveWalletTransactionTypeNameSplTokenTransferWithAssociatedTokenAccountCreation',
+        S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_SPL_TOKEN_TRANSFER_WITH_ASSOCIATED_TOKEN_ACCOUNT_CREATION,
       ),
     },
 
     {
       txType: BraveWallet.TransactionType.SolanaSwap,
-      expectedString: getLocale('braveWalletSwap'),
+      expectedString: getLocale(S.BRAVE_WALLET_SWAP),
     },
 
     {
       txType: BraveWallet.TransactionType.SolanaSystemTransfer,
-      expectedString: getLocale('braveWalletTransactionIntentSend').replace(
+      expectedString: getLocale(S.BRAVE_WALLET_TRANSACTION_INTENT_SEND).replace(
         '$1',
         'SOL',
       ),
@@ -1021,7 +1591,7 @@ describe('getTransactionTypeName', () => {
 
   test('should return "Other" for unknown tx type', () => {
     expect(getTransactionTypeName(999)).toBe(
-      getLocale('braveWalletTransactionTypeNameOther'),
+      getLocale(S.BRAVE_WALLET_TRANSACTION_TYPE_NAME_OTHER),
     )
   })
 })
@@ -1382,6 +1952,40 @@ describe('isCancelTransaction', () => {
       id: 'submitted-tx',
     }
     expect(isCancelTransaction(cancelTx, [submittedTx])).toBe(true)
+  })
+})
+
+describe('isSetApprovalForAllTransaction', () => {
+  const mockOperatorAddress = '0x1234567890123456789012345678901234567890'
+
+  const makeSetApprovalForAllTx = (operator: string, approved: boolean) => ({
+    ...mockEthSendTransaction,
+    txType: BraveWallet.TransactionType.ERC721SetApprovalForAll,
+    txArgs: [operator, approved ? '0x1' : '0x0'],
+  })
+
+  test('should return true for setApprovalForAll with approved=true', () => {
+    const tx = makeSetApprovalForAllTx(mockOperatorAddress, true)
+    expect(isSetApprovalForAllTransaction(tx)).toBe(true)
+  })
+
+  test('should return false for setApprovalForAll with approved=false', () => {
+    const tx = makeSetApprovalForAllTx(mockOperatorAddress, false)
+    expect(isSetApprovalForAllTransaction(tx)).toBe(false)
+  })
+
+  test('should return false for other transaction types', () => {
+    const tx = {
+      ...mockEthSendTransaction,
+      txType: BraveWallet.TransactionType.Other,
+      txArgs: [],
+    }
+    expect(isSetApprovalForAllTransaction(tx)).toBe(false)
+  })
+
+  test('should expose the operator address as the granted spender', () => {
+    const tx = makeSetApprovalForAllTx(mockOperatorAddress, true)
+    expect(getSetApprovalForAllOperator(tx)).toBe(mockOperatorAddress)
   })
 })
 

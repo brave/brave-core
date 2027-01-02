@@ -4,10 +4,8 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import ProgressRing from '@brave/leo/react/progressRing'
-
-// constants
-import { BraveWallet } from '../constants/types'
+import ProgressRing from '@brave/nala/react/progressRing'
+import { skipToken } from '@reduxjs/toolkit/query/react'
 
 // Components
 import {
@@ -25,36 +23,32 @@ import {
   AddSuggestedTokenPanel, //
 } from '../components/extension/add_suggested_token_panel/add_suggested_token_panel'
 import {
-  ProvidePublicEncryptionKeyPanel, //
-} from '../components/extension/public_encryption_key_panels/provide_public_encryption_key_panel'
-import {
-  DecryptMessageRequestPanel, //
-} from '../components/extension/public_encryption_key_panels/decrypt_message_request_panel'
-
-import { LongWrapper, ConnectWithSiteWrapper } from '../stories/style'
-import { PanelWrapper, WelcomePanelWrapper } from './style'
+  OcclusionGate, //
+} from '../components/extension/occlusion_confirmation/occlusion_confirmation'
+import { ConnectWithSiteWrapper } from '../stories/style'
+import { PanelWrapper } from './panel_wrapper/panel_wrapper'
 import { FullScreenWrapper } from '../page/screens/page-screen.styles'
 
 import { TransactionStatus } from '../components/extension/post-confirmation'
 import {
   useSafePanelSelector,
+  useSafeUISelector,
   useSafeWalletSelector,
-  useUnsafePanelSelector,
+  useUnsafeUISelector,
 } from '../common/hooks/use-safe-selector'
-import { WalletSelectors } from '../common/selectors'
+import { UISelectors, WalletSelectors } from '../common/selectors'
 import { PanelSelectors } from './selectors'
 import {
   useGetPendingAddChainRequestQuery,
-  useGetPendingDecryptRequestQuery,
-  useGetPendingGetEncryptionPublicKeyRequestQuery,
+  useGetPendingPermissionRequestQuery,
   useGetPendingSignMessageErrorsQuery,
   useGetPendingSignMessageRequestsQuery,
   useGetPendingSwitchChainRequestQuery,
   useGetPendingSignSolTransactionsRequestsQuery,
   useGetPendingSignCardanoTransactionRequestsQuery,
+  useGetPendingSignPolkadotTransactionRequestsQuery,
   useGetPendingTokenSuggestionRequestsQuery,
 } from '../common/slices/api.slice'
-import { useAccountsQuery } from '../common/slices/api.slice.extra'
 import {
   useSelectedPendingTransaction, //
 } from '../common/hooks/use-pending-transaction'
@@ -74,17 +68,21 @@ import {
 import {
   PendingSignCardanoTransactionRequestsPanel, //
 } from '../components/extension/pending_sign_cardano_tx_requests_panel/pending_sign_cardano_tx_requests_panel'
+import {
+  PendingSignPolkadotTransactionRequestsPanel, //
+} from '$wallet/components/extension/pending_sign_polkadot_tx_requests_panel/pending_sign_polkadot_tx_requests_panel'
 
 // Allow BigInts to be stringified
 ;(BigInt.prototype as any).toJSON = function () {
   return this.toString()
 }
 
-function Container() {
+function ContainerContent() {
   // wallet selectors (safe)
   const hasInitialized = useSafeWalletSelector(WalletSelectors.hasInitialized)
   const isWalletCreated = useSafeWalletSelector(WalletSelectors.isWalletCreated)
   const isWalletLocked = useSafeWalletSelector(WalletSelectors.isWalletLocked)
+  const isSidePanel = useSafeUISelector(UISelectors.isSidePanel)
 
   // panel selectors (safe)
   const selectedPanel = useSafePanelSelector(PanelSelectors.selectedPanel)
@@ -92,29 +90,21 @@ function Container() {
     PanelSelectors.hardwareWalletCode,
   )
 
-  // panel selectors (unsafe)
-  const selectedTransactionId = useUnsafePanelSelector(
-    PanelSelectors.selectedTransactionId,
+  // ui selectors (unsafe) — shared confirm/status state with Desktop page
+  const selectedTransactionId = useUnsafeUISelector(
+    UISelectors.selectedTransactionId,
   )
-  const submittingTransaction = useUnsafePanelSelector(
-    PanelSelectors.submittingTransaction,
-  )
-  const connectToSiteOrigin = useUnsafePanelSelector(
-    PanelSelectors.connectToSiteOrigin,
-  )
-  const connectingAccounts = useUnsafePanelSelector(
-    PanelSelectors.connectingAccounts,
+  const submittingTransaction = useUnsafeUISelector(
+    UISelectors.submittingTransaction,
   )
 
   // queries
-  const { accounts } = useAccountsQuery()
+  const {
+    data: pendingPermissionRequest,
+    isLoading: isLoadingPendingPermissionRequest,
+  } = useGetPendingPermissionRequestQuery(isSidePanel ? skipToken : undefined)
   const { data: addChainRequest } = useGetPendingAddChainRequestQuery()
   const { data: switchChainRequest } = useGetPendingSwitchChainRequestQuery()
-  const { data: decryptRequest } = useGetPendingDecryptRequestQuery()
-  const {
-    data: getEncryptionPublicKeyRequest,
-    isLoading: isLoadingPendingPublicKeyRequest,
-  } = useGetPendingGetEncryptionPublicKeyRequestQuery()
   const {
     data: signSolTransactionsRequests,
     isLoading: isLoadingSignSolTransactionsRequests,
@@ -123,6 +113,10 @@ function Container() {
     data: signCardanoTransactionRequests,
     isLoading: isLoadingSignCardanoTransactionRequests,
   } = useGetPendingSignCardanoTransactionRequestsQuery()
+  const {
+    data: signPolkadotTransactionRequests,
+    isLoading: isLoadingSignPolkadotTransactionRequests,
+  } = useGetPendingSignPolkadotTransactionRequestsQuery()
   const { data: signMessageData, isLoading: isLoadingSignMessageData } =
     useGetPendingSignMessageRequestsQuery()
   const {
@@ -139,20 +133,21 @@ function Container() {
   // computed
   const isLoadingPendingActions =
     isLoadingPendingTransactions
-    || isLoadingPendingPublicKeyRequest
+    || isLoadingPendingPermissionRequest
     || isLoadingSignSolTransactionsRequests
     || isLoadingSignCardanoTransactionRequests
+    || isLoadingSignPolkadotTransactionRequests
     || isLoadingSignMessageData
     || isLoadingSignMessageErrorData
     || isLoadingAddTokenRequests
 
+  const pendingOrConfirmingTransaction =
+    selectedPendingTransaction ?? submittingTransaction
+
   // render
-  if (!hasInitialized || isLoadingPendingActions) {
+  if (!hasInitialized || (isLoadingPendingActions && !isSidePanel)) {
     return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
+      <PanelWrapper>
         <FullScreenWrapper>
           <ProgressRing mode='indeterminate' />
         </FullScreenWrapper>
@@ -162,217 +157,163 @@ function Container() {
 
   if (!isWalletCreated) {
     return (
-      <WelcomePanelWrapper>
-        <LongWrapper>
-          <WelcomePanel />
-        </LongWrapper>
-      </WelcomePanelWrapper>
+      <PanelWrapper>
+        <WelcomePanel />
+      </PanelWrapper>
     )
   }
 
   if (isWalletLocked) {
     return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
+      <PanelWrapper>
         <PageContainer />
       </PanelWrapper>
     )
   }
 
-  if (selectedPanel === 'connectWithSite') {
-    const accountsToConnect = accounts.filter((account) => {
-      if (account.accountId.coin === BraveWallet.CoinType.ADA) {
-        return connectingAccounts.includes(account.accountId.uniqueKey)
-      } else {
-        return connectingAccounts.includes(account.address.toLowerCase())
-      }
-    })
-    return (
-      <PanelWrapper
-        width={390}
-        height={600}
-      >
-        <ConnectWithSiteWrapper>
-          <ConnectWithSite
-            originInfo={connectToSiteOrigin}
-            accountsToConnect={accountsToConnect}
-          />
-        </ConnectWithSiteWrapper>
-      </PanelWrapper>
-    )
-  }
+  // Sidebar does not support DApp interaction UI yet.
+  if (!isSidePanel) {
+    if (pendingPermissionRequest) {
+      return (
+        <PanelWrapper>
+          <ConnectWithSiteWrapper>
+            <ConnectWithSite
+              originInfo={pendingPermissionRequest.originInfo}
+              accountIdsToConnect={pendingPermissionRequest.accounts}
+            />
+          </ConnectWithSiteWrapper>
+        </PanelWrapper>
+      )
+    }
 
-  if (
-    selectedPanel === 'connectHardwareWallet'
-    && (selectedPendingTransaction
-      || signMessageData?.length
-      || signSolTransactionsRequests?.length)
-  ) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <ConnectHardwareWalletPanel hardwareWalletCode={hardwareWalletCode} />
-      </PanelWrapper>
-    )
-  }
+    if (
+      selectedPanel === 'connectHardwareWallet'
+      && (selectedPendingTransaction
+        || signMessageData?.length
+        || signSolTransactionsRequests?.length)
+    ) {
+      return (
+        <PanelWrapper>
+          <ConnectHardwareWalletPanel hardwareWalletCode={hardwareWalletCode} />
+        </PanelWrapper>
+      )
+    }
 
-  if (addChainRequest) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <AllowAddChangeNetworkPanel addChainRequest={addChainRequest} />
-      </PanelWrapper>
-    )
-  }
+    if (addChainRequest) {
+      return (
+        <PanelWrapper>
+          <AllowAddChangeNetworkPanel addChainRequest={addChainRequest} />
+        </PanelWrapper>
+      )
+    }
 
-  if (switchChainRequest) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <AllowAddChangeNetworkPanel switchChainRequest={switchChainRequest} />
-      </PanelWrapper>
-    )
-  }
+    if (switchChainRequest) {
+      return (
+        <PanelWrapper>
+          <AllowAddChangeNetworkPanel switchChainRequest={switchChainRequest} />
+        </PanelWrapper>
+      )
+    }
 
-  if (signMessageErrorData?.length) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <SignInWithEthereumError />
-      </PanelWrapper>
-    )
-  }
+    if (signMessageErrorData?.length) {
+      return (
+        <PanelWrapper>
+          <SignInWithEthereumError />
+        </PanelWrapper>
+      )
+    }
 
-  if (signMessageData?.length && signMessageData[0].signData.ethSiweData) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <SignInWithEthereum data={signMessageData[0]} />
-      </PanelWrapper>
-    )
-  }
+    if (signMessageData?.length && signMessageData[0].signData.ethSiweData) {
+      return (
+        <PanelWrapper>
+          <SignInWithEthereum data={signMessageData[0]} />
+        </PanelWrapper>
+      )
+    }
 
-  if (getEncryptionPublicKeyRequest) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <ProvidePublicEncryptionKeyPanel
-          payload={getEncryptionPublicKeyRequest}
-        />
-      </PanelWrapper>
-    )
-  }
-
-  if (decryptRequest) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <DecryptMessageRequestPanel payload={decryptRequest} />
-      </PanelWrapper>
-    )
-  }
-
-  if (signMessageData?.length) {
-    return (
-      <PanelWrapper isLonger={true}>
-        <LongWrapper>
+    if (signMessageData?.length) {
+      return (
+        <PanelWrapper>
           <SignPanel
             signMessageData={signMessageData}
             // Pass a boolean here if the signing method is risky
             showWarning={false}
           />
-        </LongWrapper>
-      </PanelWrapper>
-    )
-  }
+        </PanelWrapper>
+      )
+    }
 
-  if (addTokenRequests.length) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <AddSuggestedTokenPanel />
-      </PanelWrapper>
-    )
-  }
+    if (addTokenRequests.length) {
+      return (
+        <PanelWrapper>
+          <AddSuggestedTokenPanel
+            suggestToken={addTokenRequests[0]}
+            requestsLength={addTokenRequests.length}
+          />
+        </PanelWrapper>
+      )
+    }
 
-  if (
-    selectedPanel === 'transactionStatus'
-    && selectedTransactionId
-    && !submittingTransaction
-  ) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <LongWrapper padding='0px'>
+    if (
+      selectedPanel === 'transactionStatus'
+      && selectedTransactionId
+      && !submittingTransaction
+    ) {
+      return (
+        <PanelWrapper>
           <TransactionStatus transactionLookup={selectedTransactionId} />
-        </LongWrapper>
-      </PanelWrapper>
-    )
-  }
+        </PanelWrapper>
+      )
+    }
 
-  const pendingOrConfirmingTransaction =
-    selectedPendingTransaction ?? submittingTransaction
+    if (pendingOrConfirmingTransaction) {
+      return (
+        <PanelWrapper>
+          <PendingTransactionPanel
+            selectedPendingTransaction={pendingOrConfirmingTransaction}
+          />
+        </PanelWrapper>
+      )
+    }
 
-  if (pendingOrConfirmingTransaction) {
-    return (
-      <PanelWrapper
-        width={390}
-        height={650}
-      >
-        <PendingTransactionPanel
-          selectedPendingTransaction={pendingOrConfirmingTransaction}
-        />
-      </PanelWrapper>
-    )
-  }
-
-  if (signSolTransactionsRequests?.length) {
-    return (
-      <PanelWrapper isLonger={true}>
-        <LongWrapper padding='0px'>
+    if (signSolTransactionsRequests?.length) {
+      return (
+        <PanelWrapper>
           <PendingSignSolanaTransactionsRequestsPanel />
-        </LongWrapper>
-      </PanelWrapper>
-    )
-  }
+        </PanelWrapper>
+      )
+    }
 
-  if (signCardanoTransactionRequests?.length) {
-    return (
-      <PanelWrapper isLonger={true}>
-        <LongWrapper padding='0px'>
+    if (signCardanoTransactionRequests?.length) {
+      return (
+        <PanelWrapper>
           <PendingSignCardanoTransactionRequestsPanel />
-        </LongWrapper>
-      </PanelWrapper>
-    )
+        </PanelWrapper>
+      )
+    }
+
+    if (signPolkadotTransactionRequests?.length) {
+      return (
+        <PanelWrapper>
+          <PendingSignPolkadotTransactionRequestsPanel />
+        </PanelWrapper>
+      )
+    }
   }
 
   return (
-    <PanelWrapper
-      width={390}
-      height={650}
-    >
+    <PanelWrapper>
       <PageContainer />
     </PanelWrapper>
+  )
+}
+
+// Every screen goes through the gate, not only the ones that approve something.
+function Container() {
+  return (
+    <OcclusionGate>
+      <ContainerContent />
+    </OcclusionGate>
   )
 }
 

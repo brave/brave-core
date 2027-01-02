@@ -5,14 +5,20 @@
 
 import * as React from 'react'
 import { useHistory, useLocation } from 'react-router'
+import Checkbox from '@brave/nala/react/checkbox'
+import Button from '@brave/nala/react/button'
+import Input, { type InputEventDetail } from '@brave/nala/react/input'
 
 // Types
 import { WalletRoutes } from '../../../constants/types'
 
 // Utils
-import { getLocale } from '../../../../common/locale'
+import { formatLocale, getLocale } from '../../../../common/locale'
 import { copyToClipboard } from '../../../utils/copy-to-clipboard'
-import { useRestoreWalletMutation } from '../../../common/slices/api.slice'
+import {
+  useRecoverWalletMutation,
+  useRestoreWalletMutation,
+} from '../../../common/slices/api.slice'
 import { WalletSelectors } from '../../../common/selectors'
 import { useSafeWalletSelector } from '../../../common/hooks/use-safe-selector'
 
@@ -20,7 +26,7 @@ import { useSafeWalletSelector } from '../../../common/hooks/use-safe-selector'
 import { BackButton } from '../../../components/shared/back-button'
 import { PasswordInput } from '../../../components/shared/password-input'
 import { NavButton } from '../../../components/extension/buttons/nav-button/index'
-import { Checkbox } from 'brave-ui'
+import { PopupModal } from '../../../components/desktop/popup-modals'
 
 // Styles
 import {
@@ -29,12 +35,13 @@ import {
   Description,
   RecoveryPhraseInput,
   ErrorText,
-  CheckboxRow,
-  LegacyCheckboxRow,
   FormWrapper,
   InputColumn,
   FormText,
+  WarningModalButtons,
+  WarningModalContent,
 } from './restore-wallet.style'
+import { Column, Row, Text } from '../../../components/shared/style'
 
 // hooks
 import { usePasswordStrength } from '../../../common/hooks/use-password-strength'
@@ -46,28 +53,40 @@ export const RestoreWallet = () => {
 
   // redux
   const isWalletLocked = useSafeWalletSelector(WalletSelectors.isWalletLocked)
+  const isWalletCreated = useSafeWalletSelector(WalletSelectors.isWalletCreated)
 
   // custom hooks
   const {
     hasConfirmedPasswordError,
     hasPasswordError,
     password,
-    onPasswordChanged: handlePasswordChanged,
-    setConfirmedPassword: handleConfirmPasswordChanged,
+    onPasswordChanged,
+    setConfirmedPassword,
     isValid: isPasswordValid,
   } = usePasswordStrength()
 
   // mutations
-  const [restoreWallet, { data: restoreWalletResults }] =
-    useRestoreWalletMutation()
-  const { invalidMnemonic, success: isWalletCreated } =
-    restoreWalletResults || {}
-
+  const [
+    restoreWallet,
+    { data: restoreWalletResults, reset: resetRestoreWallet },
+  ] = useRestoreWalletMutation()
+  const [
+    recoverWallet,
+    { data: recoverWalletResults, reset: resetRecoverWallet },
+  ] = useRecoverWalletMutation()
+  const invalidMnemonic =
+    restoreWalletResults?.invalidMnemonic
+    || recoverWalletResults?.invalidMnemonic
+  const mnemonicMismatch = recoverWalletResults?.mnemonicMismatch
   // state
   const [showRecoveryPhrase, setShowRecoveryPhrase] =
     React.useState<boolean>(false)
   const [isLegacyWallet, setIsLegacyWallet] = React.useState<boolean>(false)
   const [recoveryPhrase, setRecoveryPhrase] = React.useState<string>('')
+  const [showImportedAccountsWarning, setShowImportedAccountsWarning] =
+    React.useState<boolean>(false)
+  const [importedAccountsConfirmation, setImportedAccountsConfirmation] =
+    React.useState<string>('')
 
   // memos
   const isValidRecoveryPhrase = React.useMemo(() => {
@@ -80,6 +99,7 @@ export const RestoreWallet = () => {
 
   // computed
   const isDisabled = !isValidRecoveryPhrase || !isPasswordValid
+  const isRecoveringLockedWallet = isWalletCreated && isWalletLocked
 
   // methods
   const toggleShowRestore = React.useCallback(() => {
@@ -105,7 +125,52 @@ export const RestoreWallet = () => {
     setRecoveryPhrase('')
   }, [toggleShowRestore])
 
+  const clearSubmitResults = React.useCallback(() => {
+    resetRestoreWallet()
+    resetRecoverWallet()
+  }, [resetRestoreWallet, resetRecoverWallet])
+
+  const handlePasswordChanged = React.useCallback(
+    (value: string) => {
+      clearSubmitResults()
+      onPasswordChanged(value)
+    },
+    [clearSubmitResults, onPasswordChanged],
+  )
+
+  const handleConfirmPasswordChanged = React.useCallback(
+    (value: string) => {
+      clearSubmitResults()
+      setConfirmedPassword(value)
+    },
+    [clearSubmitResults, setConfirmedPassword],
+  )
+
+  const performRecover = React.useCallback(
+    async (allowImportedAccountRemoval: boolean) => {
+      const { success, importedAccountsPresent } = await recoverWallet({
+        mnemonic: recoveryPhrase.trimEnd(),
+        password,
+        isLegacy: isLegacyWallet,
+        allowImportedAccountRemoval,
+      }).unwrap()
+      if (importedAccountsPresent) {
+        setShowImportedAccountsWarning(true)
+        return
+      }
+      if (success) {
+        history.push(WalletRoutes.PortfolioAssets)
+      }
+    },
+    [recoverWallet, recoveryPhrase, password, isLegacyWallet, history],
+  )
+
   const onSubmitRestore = React.useCallback(async () => {
+    if (isRecoveringLockedWallet) {
+      await performRecover(false)
+      return
+    }
+
     const { success } = await restoreWallet({
       // added an additional trim here in case the phrase length is
       // 12, 15, 18 or 21 long and has a space at the end.
@@ -118,10 +183,39 @@ export const RestoreWallet = () => {
     if (success) {
       history.push(WalletRoutes.PortfolioAssets)
     }
-  }, [restoreWallet, recoveryPhrase, password, isLegacyWallet, history])
+  }, [
+    isRecoveringLockedWallet,
+    performRecover,
+    restoreWallet,
+    recoveryPhrase,
+    password,
+    isLegacyWallet,
+    history,
+  ])
+
+  const importedAccountsConfirmationPhrase = getLocale(
+    S.BRAVE_WALLET_RECOVERY_IMPORTED_ACCOUNTS_CONFIRMATION_PHRASE,
+  )
+  const hasConfirmedImportedAccountsRemoval =
+    importedAccountsConfirmation === importedAccountsConfirmationPhrase
+
+  const onConfirmImportedAccountsWarning = React.useCallback(() => {
+    if (!hasConfirmedImportedAccountsRemoval) {
+      return
+    }
+    setShowImportedAccountsWarning(false)
+    setImportedAccountsConfirmation('')
+    performRecover(true)
+  }, [hasConfirmedImportedAccountsRemoval, performRecover])
+
+  const onCloseImportedAccountsWarning = React.useCallback(() => {
+    setShowImportedAccountsWarning(false)
+    setImportedAccountsConfirmation('')
+  }, [])
 
   const handleRecoveryPhraseChanged = React.useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
+      clearSubmitResults()
       const value = event.target.value
 
       // This prevents there from being a space at the begining of the phrase.
@@ -145,7 +239,7 @@ export const RestoreWallet = () => {
         setRecoveryPhrase(removePeriod)
       }
     },
-    [recoveryPhrase],
+    [recoveryPhrase, clearSubmitResults],
   )
 
   const handleKeyDown = React.useCallback(
@@ -157,31 +251,18 @@ export const RestoreWallet = () => {
     [onSubmitRestore, isDisabled],
   )
 
-  const onShowRecoveryPhrase = React.useCallback(
-    (key: string, selected: boolean) => {
-      if (key === 'showPhrase') {
-        setShowRecoveryPhrase(selected)
-      }
-    },
-    [],
-  )
-
-  const onSetIsLegacyWallet = React.useCallback(
-    (key: string, selected: boolean) => {
-      if (key === 'isLegacy') {
-        setIsLegacyWallet(selected)
-      }
-    },
-    [],
-  )
-
   const onClearClipboard = React.useCallback(() => {
     copyToClipboard('')
   }, [])
 
   // render
   return (
-    <>
+    <Column
+      padding='24px'
+      justifyContent='flex-start'
+      alignItems='flex-start'
+      fullWidth
+    >
       <BackButton onSubmit={onBack} />
 
       <StyledWrapper>
@@ -189,19 +270,19 @@ export const RestoreWallet = () => {
           textColor='primary'
           variant='heading.h3'
         >
-          {getLocale('braveWalletRestoreTite')}
+          {getLocale(S.BRAVE_WALLET_RESTORE_TITE)}
         </Title>
         <Description
           textColor='secondary'
           variant='default.regular'
         >
-          {getLocale('braveWalletRestoreDescription')}
+          {getLocale(S.BRAVE_WALLET_RESTORE_DESCRIPTION)}
         </Description>
 
         <FormWrapper>
           <RecoveryPhraseInput
             autoFocus={true}
-            placeholder={getLocale('braveWalletRestorePlaceholder')}
+            placeholder={getLocale(S.BRAVE_WALLET_RESTORE_PLACEHOLDER)}
             onChange={handleRecoveryPhraseChanged}
             value={recoveryPhrase}
             type={showRecoveryPhrase ? 'text' : 'password'}
@@ -214,60 +295,83 @@ export const RestoreWallet = () => {
               textColor='error'
               variant='small.regular'
             >
-              {getLocale('braveWalletRestoreError')}
+              {getLocale(S.BRAVE_WALLET_RESTORE_ERROR)}
             </ErrorText>
           )}
-
-          {recoveryPhrase.split(' ').length === 24 && (
-            <LegacyCheckboxRow>
-              <Checkbox
-                value={{ isLegacy: isLegacyWallet }}
-                onChange={onSetIsLegacyWallet}
-              >
-                <div data-key='isLegacy'>
-                  {getLocale('braveWalletRestoreLegacyCheckBox')}
-                </div>
-              </Checkbox>
-            </LegacyCheckboxRow>
-          )}
-
-          <CheckboxRow>
-            <Checkbox
-              value={{ showPhrase: showRecoveryPhrase }}
-              onChange={onShowRecoveryPhrase}
+          {mnemonicMismatch && (
+            <ErrorText
+              textColor='error'
+              variant='small.regular'
             >
-              <div data-key='showPhrase'>
-                {getLocale('braveWalletRestoreShowPhrase')}
-              </div>
-            </Checkbox>
-          </CheckboxRow>
+              {getLocale(S.BRAVE_WALLET_RECOVERY_PHRASE_MISMATCH_ERROR)}
+            </ErrorText>
+          )}
+          <Column
+            gap='10px'
+            margin='0px 0px 50px 0px'
+            alignItems='flex-start'
+            justifyContent='flex-start'
+          >
+            {recoveryPhrase.split(' ').length === 24 && (
+              <Row justifyContent='flex-start'>
+                <Checkbox
+                  checked={isLegacyWallet}
+                  onChange={(e) => {
+                    clearSubmitResults()
+                    setIsLegacyWallet(e.checked)
+                  }}
+                >
+                  <Text
+                    textColor='secondary'
+                    variant='default.regular'
+                  >
+                    {getLocale(S.BRAVE_WALLET_RESTORE_LEGACY_CHECK_BOX)}
+                  </Text>
+                </Checkbox>
+              </Row>
+            )}
+
+            <Row justifyContent='flex-start'>
+              <Checkbox
+                checked={showRecoveryPhrase}
+                onChange={(e) => setShowRecoveryPhrase(e.checked)}
+              >
+                <Text
+                  textColor='secondary'
+                  variant='default.regular'
+                >
+                  {getLocale(S.BRAVE_WALLET_RESTORE_SHOW_PHRASE)}
+                </Text>
+              </Checkbox>
+            </Row>
+          </Column>
 
           <FormText
             textColor='primary'
             isBold={true}
           >
-            {getLocale('braveWalletRestoreFormText')}
+            {getLocale(S.BRAVE_WALLET_RESTORE_FORM_TEXT)}
           </FormText>
           <Description
             textAlign='left'
             textColor='secondary'
             variant='default.regular'
           >
-            {getLocale('braveWalletCreatePasswordDescription')}
+            {getLocale(S.BRAVE_WALLET_CREATE_PASSWORD_DESCRIPTION)}
           </Description>
           <InputColumn>
             <PasswordInput
-              placeholder={getLocale('braveWalletCreatePasswordInput')}
+              placeholder={getLocale(S.BRAVE_WALLET_CREATE_PASSWORD_INPUT)}
               onChange={handlePasswordChanged}
               hasError={hasPasswordError}
-              error={getLocale('braveWalletCreatePasswordError')}
+              error={getLocale(S.BRAVE_WALLET_CREATE_PASSWORD_ERROR)}
               onKeyDown={handleKeyDown}
             />
             <PasswordInput
-              placeholder={getLocale('braveWalletConfirmPasswordInput')}
+              placeholder={getLocale(S.BRAVE_WALLET_CONFIRM_PASSWORD_INPUT)}
               onChange={handleConfirmPasswordChanged}
               hasError={hasConfirmedPasswordError}
-              error={getLocale('braveWalletConfirmPasswordError')}
+              error={getLocale(S.BRAVE_WALLET_CONFIRM_PASSWORD_ERROR)}
               onKeyDown={handleKeyDown}
             />
           </InputColumn>
@@ -276,11 +380,62 @@ export const RestoreWallet = () => {
         <NavButton
           disabled={isDisabled}
           buttonType='primary'
-          text={getLocale('braveWalletWelcomeRestoreButton')}
+          text={getLocale(S.BRAVE_WALLET_WELCOME_RESTORE_BUTTON)}
           onSubmit={onSubmitRestore}
         />
       </StyledWrapper>
-    </>
+
+      {showImportedAccountsWarning && (
+        <PopupModal
+          title={getLocale(
+            S.BRAVE_WALLET_RECOVERY_IMPORTED_ACCOUNTS_WARNING_TITLE,
+          )}
+          width='480px'
+          onClose={onCloseImportedAccountsWarning}
+        >
+          <WarningModalContent>
+            <Text
+              textColor='secondary'
+              textAlign='left'
+              variant='default.regular'
+            >
+              {getLocale(
+                S.BRAVE_WALLET_RECOVERY_IMPORTED_ACCOUNTS_WARNING_DESCRIPTION,
+              )}
+            </Text>
+            <Input
+              value={importedAccountsConfirmation}
+              placeholder={importedAccountsConfirmationPhrase}
+              onInput={(detail: InputEventDetail) =>
+                setImportedAccountsConfirmation(detail.value)
+              }
+              size='large'
+            >
+              {formatLocale(
+                S.BRAVE_WALLET_RECOVERY_IMPORTED_ACCOUNTS_CONFIRMATION,
+                { $1: importedAccountsConfirmationPhrase },
+              )}
+            </Input>
+            <WarningModalButtons>
+              <Button
+                kind='plain-faint'
+                onClick={onCloseImportedAccountsWarning}
+              >
+                {getLocale(S.BRAVE_WALLET_BUTTON_CANCEL)}
+              </Button>
+              <Button
+                isDisabled={!hasConfirmedImportedAccountsRemoval}
+                onClick={onConfirmImportedAccountsWarning}
+              >
+                {getLocale(
+                  S.BRAVE_WALLET_RECOVERY_IMPORTED_ACCOUNTS_WARNING_CONFIRM,
+                )}
+              </Button>
+            </WarningModalButtons>
+          </WarningModalContent>
+        </PopupModal>
+      )}
+    </Column>
   )
 }
 

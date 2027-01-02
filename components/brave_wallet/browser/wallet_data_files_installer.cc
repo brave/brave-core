@@ -12,7 +12,6 @@
 #include <vector>
 
 #include "base/check.h"
-#include "base/compiler_specific.h"
 #include "base/containers/to_vector.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
@@ -21,12 +20,10 @@
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
-#include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
-#include "brave/components/brave_wallet/common/common_utils.h"
 #include "components/component_updater/component_installer.h"
 #include "components/prefs/pref_service.h"
 #include "components/update_client/crx_update_item.h"
-#include "crypto/sha2.h"
+#include "crypto/hash.h"
 
 namespace brave_wallet {
 
@@ -45,7 +42,7 @@ const uint8_t kWalletDataFilesSha2Hash[] = {
 constexpr char kWalletDataFilesDisplayName[] = "Brave Wallet data files";
 constexpr char kComponentId[] = "bbckkcdiepaecefgfnibemejliemjnio";
 
-static_assert(std::size(kWalletDataFilesSha2Hash) == crypto::kSHA256Length,
+static_assert(std::size(kWalletDataFilesSha2Hash) == crypto::hash::kSha256Size,
               "Wrong hash length");
 
 // TODO(https://github.com/brave/brave-browser/issues/48713): This is a case of
@@ -202,8 +199,11 @@ void WalletDataFilesInstaller::MaybeRegisterWalletDataFilesComponent(
 
 void WalletDataFilesInstaller::MaybeRegisterWalletDataFilesComponentOnDemand(
     InstallCallback install_callback) {
+  // Create/restore/import need the lists now
+  parsing_allowed_ = true;
+
   if (registered_ || !delegate_) {  // delegate_ can be nullptr in tests.
-    std::move(install_callback).Run();
+    MaybeParseLists(std::move(install_callback));
     return;
   }
 
@@ -220,9 +220,30 @@ void WalletDataFilesInstaller::MaybeRegisterWalletDataFilesComponentOnDemand(
 }
 
 void WalletDataFilesInstaller::OnComponentReady(const base::FilePath& path) {
-  auto callback =
-      install_callback_ ? std::move(install_callback_) : base::DoNothing();
+  install_dir_ = path;
+  MaybeParseLists(TakeInstallCallback());
+}
+
+void WalletDataFilesInstaller::OnWalletUnlocked() {
+  parsing_allowed_ = true;
+  MaybeParseLists(TakeInstallCallback());
+}
+
+void WalletDataFilesInstaller::MaybeParseLists(InstallCallback callback) {
+  if (!parsing_allowed_ || !install_dir_.has_value()) {
+    std::move(callback).Run();
+    return;
+  }
+
+  const base::FilePath path = std::move(*install_dir_);
+  install_dir_.reset();
+
   BlockchainRegistry::GetInstance()->ParseLists(path, std::move(callback));
+}
+
+WalletDataFilesInstaller::InstallCallback
+WalletDataFilesInstaller::TakeInstallCallback() {
+  return install_callback_ ? std::move(install_callback_) : base::DoNothing();
 }
 
 void WalletDataFilesInstaller::OnEvent(
@@ -232,9 +253,7 @@ void WalletDataFilesInstaller::OnEvent(
   }
 
   if (item.state == update_client::ComponentState::kUpdateError) {
-    if (install_callback_) {
-      std::move(install_callback_).Run();
-    }
+    TakeInstallCallback().Run();
   }
 }
 
@@ -242,6 +261,8 @@ void WalletDataFilesInstaller::Reset() {
   component_updater_observation_.Reset();
   delegate_.reset();
   registered_ = false;
+  parsing_allowed_ = false;
+  install_dir_.reset();
   install_callback_.Reset();
 }
 

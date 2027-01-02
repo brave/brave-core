@@ -14,9 +14,7 @@
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
 
-#define TabSearchUI TabSearchUI_ChromiumImpl
 #include <chrome/browser/ui/webui/tab_search/tab_search_ui.cc>
-#undef TabSearchUI
 
 TabSearchUI::TabSearchUI(content::WebUI* web_ui)
     : TabSearchUI_ChromiumImpl(web_ui) {
@@ -74,6 +72,10 @@ TabSearchUI::TabSearchUI(content::WebUI* web_ui)
   update_data.Set(
       "tabOrganizationWindowCreatedMessage",
       l10n_util::GetStringUTF16(IDS_BRAVE_ORGANIZE_TAB_WINDOW_CREATED_MESSAGE));
+
+  update_data.Set("tabOrganizationNoMatchingTabsMessage",
+                  l10n_util::GetStringUTF16(
+                      IDS_BRAVE_ORGANIZE_TAB_NO_MATCHING_TABS_MESSAGE));
 
   update_data.Set(
       "tabOrganizationSendTabDataMessage",

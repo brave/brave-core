@@ -4,13 +4,17 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description:
-      'Moving `PermissionContextBase` into `chromium_impl` as in the header.'
-    pattern: 'namespace permissions'
-    count: 2
-    replace: 'namespace permissions::chromium_impl'
+  - description: |
+      Rename PermissionContextBase to PermissionContextBase_ChromiumImpl.
+    rename_class:
+      class_name: PermissionContextBase
+      rename: PermissionContextBase_ChromiumImpl
 
-  - description: 'Calls BraveCanBypassEmbeddingOriginCheck for wallet handling'
-    pattern: 'CanBypassEmbeddingOriginCheck('
+  - description: |
+      Pass the content settings type to `CanBypassEmbeddingOriginCheck`, so
+      Brave Wallet permissions can bypass the check.
+    regex:
+      pattern: 'CanBypassEmbeddingOriginCheck('
+      replace: 'CanBypassEmbeddingOriginCheck(content_settings_type_,'
+
     count: 2
-    replace: 'BraveCanBypassEmbeddingOriginCheck(content_settings_type_, '

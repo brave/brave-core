@@ -16,19 +16,20 @@
 #include "cc/paint/paint_flags.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
+#include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
-#include "chrome/browser/ui/views/location_bar/icon_label_bubble_view.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/events/event_constants.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/image/canvas_image_source.h"
 #include "ui/gfx/paint_vector_icon.h"
+#include "ui/views/bubble/bubble_anchor.h"
 #include "ui/views/controls/menu/menu_item_view.h"
+#include "ui/views/view.h"
 
 namespace {
 
-constexpr int kIconSize = 16;
 constexpr float kBadgeRadius = 3.0f;
 
 class PsstIconImageSource : public gfx::CanvasImageSource {
@@ -61,13 +62,21 @@ class PsstIconImageSource : public gfx::CanvasImageSource {
 
 namespace page_actions {
 
+DEFINE_USER_DATA(PsstActionController);
+
+// static
+PsstActionController* PsstActionController::From(tabs::TabInterface* tab) {
+  return tab ? Get(tab->GetUnownedUserDataHost()) : nullptr;
+}
+
 PsstActionController::PsstActionController(
     tabs::TabInterface& tab,
     page_actions::PageActionController& page_action_controller)
     : tab_(tab),
       page_action_controller_(
           static_cast<page_actions::PageActionControllerImpl&>(
-              page_action_controller)) {
+              page_action_controller)),
+      scoped_unowned_user_data_(tab.GetUnownedUserDataHost(), *this) {
   CHECK(base::FeatureList::IsEnabled(psst::features::kEnablePsst));
 }
 
@@ -117,8 +126,9 @@ void PsstActionController::ExecuteAction(
     return;
   }
 
-  IconLabelBubbleView* const anchor_view =
-      toolbar_button_provider->GetPageActionView(kActionShowPsstIcon);
+  views::View* const anchor_view =
+      toolbar_button_provider->GetPageActionBubbleAnchor(kActionShowPsstIcon)
+          .GetIfView();
   if (!anchor_view || !anchor_view->GetWidget()) {
     return;
   }
@@ -182,8 +192,7 @@ void PsstActionController::UpdatePageAction() {
   if (!show_badge_) {
     page_action_controller_->OverrideImage(
         kActionShowPsstIcon,
-        ui::ImageModel::FromVectorIcon(kLeoPsstIcon, kColorToolbarButtonIcon,
-                                       kIconSize));
+        ui::ImageModel::FromVectorIcon(kLeoPsstIcon, kColorToolbarButtonIcon));
     return;
   }
   content::WebContents* const contents = tab_->GetContents();
@@ -192,7 +201,11 @@ void PsstActionController::UpdatePageAction() {
   }
   const SkColor color =
       contents->GetColorProvider().GetColor(kColorToolbarButtonIcon);
-  gfx::IconDescription icon_description(kLeoPsstIcon, kIconSize, color);
+  // Badged images are drawn as-is, so build them at the size PageActionView
+  // uses for vector icons.
+  gfx::IconDescription icon_description(
+      kLeoPsstIcon,
+      GetLayoutConstant(LayoutConstant::kLocationBarTrailingIconSize), color);
   gfx::ImageSkia icon_image(
       std::make_unique<PsstIconImageSource>(icon_description),
       gfx::Size(icon_description.dip_size, icon_description.dip_size));

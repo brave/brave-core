@@ -1,0 +1,79 @@
+## AUTO-GENERATED FILE -- DO NOT EDIT.
+##
+## Upstream base_unittests tests with a flake rate >= 1.0% on
+## linux bots over the past 30 days per Chromium LUCI Analysis.
+## Regenerate with:
+##   vpython3 tools/chromium_tests_analysis/update-upstream-flake-filters.py
+
+# 100.0% flake rate over 30 days per LUCI Analysis (0 passed, 89 failed, 0 flaky).
+-All/ThreadPoolImplTest.IdentifiableStacks/0
+-All/ThreadPoolImplTest.IdentifiableStacks/1
+-All/ThreadPoolImplTest.IdentifiableStacks/2
+-All/ThreadPoolImplTest.IdentifiableStacks/3
+-All/ThreadPoolImplTest.IdentifiableStacks/4
+-All/ThreadPoolImplTest.IdentifiableStacks/5
+-All/ThreadPoolImplTest.IdentifiableStacks/6
+-All/ThreadPoolImplTest.IdentifiableStacks/7
+-AlternateTestParams/PartitionAllocDeathTest.RepeatedAllocReturnNull/0
+-AlternateTestParams/PartitionAllocDeathTest.RepeatedAllocReturnNull/1
+-AlternateTestParams/PartitionAllocDeathTest.RepeatedReallocReturnNull/0
+-AlternateTestParams/PartitionAllocDeathTest.RepeatedReallocReturnNull/1
+-GetThreadStackBaseAddressTest.CurrentThread
+-MockUnitTests.CrashTest
+-MockUnitTests.FailTest
+-RustGTestInteropTest.WithError
+-SecurityTest.NewOverflow
+-StackCopierSignalTest.CopyStack
+-StackCopierSignalTest.CopyStackDelegateInvoked
+-StackCopierSignalTest.CopyStackFromOtherThread
+-StackCopierSignalTest.CopyStackTimestamp
+-StackSamplingProfilerTest.AddAuxUnwinder_AfterStart
+-StackSamplingProfilerTest.AddAuxUnwinder_AfterStop
+-StackSamplingProfilerTest.AddAuxUnwinder_BeforeStart
+-StackSamplingProfilerTest.AddProfileMetadata_PassedToProfileBuilder
+-StackSamplingProfilerTest.AddProfileMetadata_PassedToProfileBuilder_MultipleCollections
+-StackSamplingProfilerTest.ApplyMetadataToPastSamples_PassedToProfileBuilder
+-StackSamplingProfilerTest.ApplyMetadataToPastSamples_PassedToProfileBuilder_MultipleCollections
+-StackSamplingProfilerTest.CanRunMultipleProfilers
+-StackSamplingProfilerTest.ConcurrentProfiling_InSync
+-StackSamplingProfilerTest.ConcurrentProfiling_Mixed
+-StackSamplingProfilerTest.IdleShutdownAbort
+-StackSamplingProfilerTest.MAYBE_Alloca
+-StackSamplingProfilerTest.MAYBE_Basic
+-StackSamplingProfilerTest.MAYBE_OtherLibrary
+-StackSamplingProfilerTest.MAYBE_UnloadedLibrary
+-StackSamplingProfilerTest.MAYBE_UnloadingLibrary
+-StackSamplingProfilerTest.MultipleProfilerThreads
+-StackSamplingProfilerTest.MultipleSampledThreads
+-StackSamplingProfilerTest.MultipleStart
+-StackSamplingProfilerTest.ProfileBeforeAndAfterSamplingThreadRunning
+-StackSamplingProfilerTest.ProfileGeneralInfo
+-StackSamplingProfilerTest.SamplerIdleShutdown
+-StackSamplingProfilerTest.StopAfterIdleShutdown
+-StackSamplingProfilerTest.StopDuringInitialDelay
+-StackSamplingProfilerTest.StopDuringInterSampleInterval
+-StackSamplingProfilerTest.StopSafely
+-StackSamplingProfilerTest.WillRestartSamplerAfterIdleShutdown
+-ThreadDelegatePosixTest.CurrentThreadBase
+-ThreadTest.DestroyWhileRunningNonJoinableIsSafe
+-ToolsSanityTest.AddressSanitizerGlobalOOBCrashTest
+-ToolsSanityTest.AddressSanitizerNullDerefCrashTest
+
+# 3.4% flake rate over 30 days per LUCI Analysis (86 passed, 1 failed, 2 flaky).
+-AlternateBucketDistributionAndPartitionFreeList/PartitionAllocThreadCacheTest.PeriodicPurgeSumsOverAllThreads/0
+
+# 2.2% flake rate over 30 days per LUCI Analysis (87 passed, 0 failed, 2 flaky).
+-AlternateBucketDistributionAndPartitionFreeList/PartitionAllocThreadCacheTest.PeriodicPurgeSumsOverAllThreads/1
+-FileTest.TouchGetInfo
+
+# 77.5% flake rate over 30 days per LUCI Analysis (20 passed, 0 failed, 69 flaky).
+-SamplingHeapProfilerTest.SequentialLargeSmallStats
+
+# 51.7% flake rate over 30 days per LUCI Analysis (43 passed, 6 failed, 40 flaky).
+-StreamingUtf8ValidatorThoroughTest.TestEverything
+
+# 1.1% flake rate over 30 days per LUCI Analysis (88 passed, 0 failed, 1 flaky).
+-TaskEnvironmentTest.ParallelExecutionFence
+
+# 83.9% flake rate over 30 days per LUCI Analysis (2377 passed, 1 failed, 12351 flaky).
+-TraceSessionObserverListTest.CompileTimeDetection

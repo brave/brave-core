@@ -161,7 +161,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
      *     incognito toggle tab layout.
      * @param incognitoStateProvider Notifies components when incognito mode is entered or exited.
      * @param topToolbarRoot The root {@link ViewGroup} of the top toolbar.
-     * @param closeAllTabsAction The runnable that closes all tabs in the current tab model.
+     * @param closeAllTabsAction The runnable that asks to close all tabs, or all private tabs.
      */
     @Initializer
     void initializeWithNative(
@@ -205,7 +205,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
         try {
             activity = BraveActivity.getBraveActivity();
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "initializeWithNative " + e);
+            Log.e(TAG, "initializeWithNative", e);
         }
         // Do not change bottom bar if HomePage is not customized.
         if (BottomToolbarVariationManager.shouldBottomControlsBeVisibleInOverviewMode()) {
@@ -213,7 +213,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
                     new LayoutStateProvider.LayoutStateObserver() {
                         @Override
                         public void onStartedShowing(@LayoutType int layoutType) {
-                            if (layoutType != LayoutType.TAB_SWITCHER) return;
+                            if (layoutType != LayoutType.HUB) return;
                             mIsInTabSwitcherMode = true;
                             BrowsingModeBottomToolbarCoordinator browsingModeCoordinator =
                                     (BrowsingModeBottomToolbarCoordinator) mBrowsingModeCoordinator;
@@ -244,7 +244,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
 
                         @Override
                         public void onStartedHiding(@LayoutType int layoutType) {
-                            if (layoutType != LayoutType.TAB_SWITCHER) return;
+                            if (layoutType != LayoutType.HUB) return;
                             mIsInTabSwitcherMode = false;
                             BrowsingModeBottomToolbarCoordinator browsingModeCoordinator =
                                     (BrowsingModeBottomToolbarCoordinator) mBrowsingModeCoordinator;
@@ -290,7 +290,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
                             try {
                                 BraveActivity.getBraveActivity().setComesFromNewTab(true);
                             } catch (BraveActivity.BraveActivityNotFoundException e) {
-                                Log.e(TAG, "HomeButton click " + e);
+                                Log.e(TAG, "HomeButton click", e);
                             }
                             mOriginalHomeButtonRunnable.run();
                         } else {
@@ -382,8 +382,8 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
             }
 
         } else if (v == mBookmarksButton) {
-            TabUtils.showBookmarkTabPopupMenu(
-                    mContext, v, mBookmarkModelSupplier, mLocationBarModel, mBookmarkManagerOpener);
+            BottomToolbarBookmarksMenu.show(
+                    v, mBookmarkModelSupplier, mLocationBarModel, mBookmarkManagerOpener);
             return true;
         } else if (v == mNewTabButton) {
             TabUtils.showTabPopupMenu(mContext, v);
@@ -401,7 +401,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
             mHomeButton.setEnabled(true);
         } else {
             mHomeButton.setImageDrawable(
-                    ContextCompat.getDrawable(mContext, R.drawable.btn_toolbar_home));
+                    ContextCompat.getDrawable(mContext, R.drawable.ic_browser_home));
         }
     }
 

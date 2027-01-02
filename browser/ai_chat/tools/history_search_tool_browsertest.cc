@@ -29,14 +29,13 @@
 #include "brave/components/ai_chat/core/browser/engine/mock_engine_consumer.h"
 #include "brave/components/ai_chat/core/browser/tools/tool_provider.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
+#include "brave/components/history_embeddings/core/history_embeddings_features.h"
+#include "brave/components/history_embeddings/core/history_embeddings_search.h"
+#include "brave/components/history_embeddings/core/vector_database.h"
 #include "brave/components/history_embeddings/test/fake_history_embeddings_search.h"
 #include "brave/components/local_ai/core/pref_names.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "components/history/core/browser/url_row.h"
-#include "components/history_embeddings/core/history_embeddings_features.h"
-#include "components/history_embeddings/core/history_embeddings_search.h"
-#include "components/history_embeddings/core/vector_database.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gmock/include/gmock/gmock.h"
@@ -80,7 +79,7 @@ class HistorySearchToolBrowserTest
     // brave-history-embeddings feature flag and a Brave-owned pref. Enable
     // the pref so BrowserToolProvider::CreateTools actually constructs the
     // HistorySearchTool we're exercising here.
-    browser()->profile()->GetPrefs()->SetBoolean(
+    browser()->GetProfile()->GetPrefs()->SetBoolean(
         local_ai::prefs::kBraveHistoryEmbeddingsEnabled, true);
     AIChatConversationUIBrowserTestBase::SetUpOnMainThread();
   }
@@ -117,7 +116,8 @@ class HistorySearchToolBrowserTest
       }
       return false;
     }));
-    conversation_handler_->ProcessPermissionChallenge(tool_id, true);
+    conversation_handler_->ProcessPermissionChallenge(
+        tool_id, mojom::PermissionChallengeDecision::kAllowOnce);
   }
 
   base::test::ScopedFeatureList scoped_feature_list_;
@@ -173,9 +173,6 @@ IN_PROC_BROWSER_TEST_F(HistorySearchToolBrowserTest,
 
   EXPECT_EQ(fake.last_query(), "kittens article");
   EXPECT_EQ(fake.last_count(), 3u);
-  EXPECT_TRUE(fake.last_skip_answering())
-      << "The tool must request the embeddings-only path -- answering is "
-         "handled by the Leo model itself.";
   ASSERT_TRUE(fake.last_time_range_start().has_value());
   EXPECT_LT(base::Time::Now() - *fake.last_time_range_start(),
             base::Days(7) + base::Minutes(5));

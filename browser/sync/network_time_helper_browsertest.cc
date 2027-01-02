@@ -10,7 +10,7 @@
 #include "base/test/bind.h"
 #include "base/test/gtest_util.h"
 #include "brave/components/brave_sync/brave_sync_prefs.h"
-#include "build/build_config.h"
+#include "brave/components/brave_sync/test/test_sync_code.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/platform_browser_test.h"
@@ -22,15 +22,6 @@
 #include "content/public/browser/browser_context.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
-
-namespace {
-
-constexpr char kValidSyncCode[] =
-    "fringe digital begin feed equal output proof cheap "
-    "exotic ill sure question trial squirrel glove celery "
-    "awkward push jelly logic broccoli almost grocery drift";
-
-}  // namespace
 
 // This test ensures that the browser doesn't crashes as it is described at
 // https://github.com/brave/brave-browser/issues/43727
@@ -69,7 +60,7 @@ class BraveSyncNetworkTimeHelperBrowserTest : public PlatformBrowserTest {
     g_browser_process->os_crypt_async()->GetInstance(base::BindLambdaForTesting(
         [context](scoped_refptr<os_crypt_async::Encryptor> e) {
           std::string encrypted_seed;
-          if (e->EncryptString(kValidSyncCode, &encrypted_seed)) {
+          if (e->EncryptString(brave_sync::kValidSyncCode, &encrypted_seed)) {
             static_cast<Profile*>(context)->GetPrefs()->SetString(
                 brave_sync::Prefs::GetSeedPath(),
                 base::Base64Encode(encrypted_seed));
@@ -94,18 +85,27 @@ IN_PROC_BROWSER_TEST_F(BraveSyncNetworkTimeHelperBrowserTest, DidntCrash) {
   EXPECT_TRUE(true);
 }
 
-using BraveSyncNetworkTimeHelperBrowserDeathTest =
-    BraveSyncNetworkTimeHelperBrowserTest;
+// Deliberately does NOT derive from BraveSyncNetworkTimeHelperBrowserTest: the
+// death test only needs `NetworkTimeHelper`, which is owned by the browser
+// process and is initialized independently of sync, in
+// BraveBrowserProcessImpl::PreMainMessageLoopRun(). Configuring a sync chain
+// here would start the sync engine, whose
+// `HttpBridge::MakeSynchronousPost()` blocks one `MayBlock()` ThreadPool
+// sequence until a second ThreadPool sequence completes the request. Death
+// tests run in the "threadsafe" style, so `EXPECT_DEATH` re-executes the test
+// binary and blocks until that second browser process dies; while it starts
+// up, the sequence that would complete the request can be starved for tens of
+// seconds (~33s in the reported runs). That is long enough for the blocked
+// sync task to exceed `TaskEnvironment`'s 30s `action_max_timeout()` per-task
+// watchdog, which fails this test with "RunTask took more than 30 seconds.
+// Posted from TrySyncCycleJob". The request itself is never slow: browser
+// tests already fail external DNS instantly via content::TestHostResolver.
+// See https://github.com/brave/brave-browser/issues/50706 and
+// https://github.com/brave/brave-browser/issues/57184
+using BraveSyncNetworkTimeHelperBrowserDeathTest = PlatformBrowserTest;
 
-// There is a CI report about this test failure on Windows x64,
-// See https://github.com/brave/brave-browser/issues/50706
-#if BUILDFLAG(IS_WIN) && defined(ARCH_CPU_X86_64)
-#define MAYBE_CrashNoUiTaskRunner DISABLED_CrashNoUiTaskRunner
-#else
-#define MAYBE_CrashNoUiTaskRunner CrashNoUiTaskRunner
-#endif
 IN_PROC_BROWSER_TEST_F(BraveSyncNetworkTimeHelperBrowserDeathTest,
-                       MAYBE_CrashNoUiTaskRunner) {
+                       CrashNoUiTaskRunner) {
   brave_sync::NetworkTimeHelper::GetInstance()->SetNetworkTimeTracker(
       g_browser_process->network_time_tracker(), nullptr);
 

@@ -1,29 +1,29 @@
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
-index 51af5ee843a842c7855bc3492e996362b29fac35..e2feae30b000093ac589ad5e3528699c31271a37 100644
+index 6fc01d20aa44c72e34b6d7a73c554c2bdbb66d14..040894835ec4aadb4a33a291ea502a4f14df747e 100644
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -9,6 +9,7 @@ import {pageVisibility} from './page_visibility.js';
- import type {SettingsRoutes} from './router.js';
- import {Route, Router} from './router.js';
+@@ -2,6 +2,7 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
  
 +import addBraveRoutes from './brave_routes.js'
- /**
-  * Add all of the child routes that originate from the privacy route,
-  * regardless of whether the privacy section under basic or advanced.
-@@ -327,6 +328,7 @@ function createRoutes(): SettingsRoutes {
-         loadTimeData.getString('performancePageTitle'));
+ import {assert, assertNotReachedCase} from 'chrome://resources/js/assert.js';
+ 
+ import {loadTimeData} from './i18n_setup.js';
+@@ -434,6 +435,7 @@ function createRoutes(): SettingsRoutes {
+         loadTimeData.getString('performancePageTitle'), 'settings:speed');
    }
  
 +  addBraveRoutes(r);
    return r as unknown as SettingsRoutes;
  }
  
-@@ -360,7 +362,7 @@ export let routes: SettingsRoutes = Router.getInstance().getRoutes();
- // Returns the "effective" route when at chrome://settings/.
+@@ -468,7 +470,7 @@ export let routes: SettingsRoutes = Router.getInstance().getRoutes();
  export function getTopLevelRoute(): Route {
    if (!loadTimeData.getBoolean('isGuest')) {
--    return routes.PEOPLE;
-+    return routes.GET_STARTED;
+     return loadTimeData.getString('settingsRefresh2026') !== '' ? routes.BASIC :
+-                                                                  routes.PEOPLE;
++                                                                  routes.GET_STARTED;
    }
  
    let guestTopLevelRoute = routes.SEARCH;

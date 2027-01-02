@@ -1,0 +1,21 @@
+diff --git a/chrome/common/scoped_chrome_extensions_client.cc b/chrome/common/scoped_chrome_extensions_client.cc
+index 870882ca1afd1795e7f4761a7ba23a95513656f0..dca3918a397b1e0c21ae81db45ffa537a0d47818 100644
+--- a/chrome/common/scoped_chrome_extensions_client.cc
++++ b/chrome/common/scoped_chrome_extensions_client.cc
+@@ -8,6 +8,7 @@
+ #include <memory>
+ 
+ #include "base/check.h"
++#include "brave/common/extensions/brave_extensions_client.h"
+ #include "build/build_config.h"
+ #include "chrome/common/controlled_frame/controlled_frame.h"
+ #include "chrome/common/extensions/chrome_extensions_client.h"
+@@ -61,7 +62,7 @@ CombineAllAvailabilityCheckMaps() {
+ }  // namespace
+ 
+ ScopedChromeExtensionsClient::ScopedChromeExtensionsClient()
+-    : client_(std::make_unique<ChromeExtensionsClient>()) {
++    : client_(std::make_unique<BraveExtensionsClient>()) {
+   client_->SetFeatureDelegatedAvailabilityCheckMap(
+       CombineAllAvailabilityCheckMaps());
+ #if BUILDFLAG(ENABLE_PLATFORM_APPS)

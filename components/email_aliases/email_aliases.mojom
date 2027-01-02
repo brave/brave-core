@@ -7,19 +7,7 @@ module email_aliases.mojom;
 
 import "mojo/public/mojom/base/empty.mojom";
 
-const uint8 kMaxAliases = 5;
-
-enum AuthenticationStatus {
-  kStartup,
-  kUnauthenticated,
-  kAuthenticated,
-};
-
-struct AuthState {
-  AuthenticationStatus status;
-  // The authentication email address for this current account
-  string email;
-};
+const uint8 kDefaultMaxAliases = 5;
 
 struct Alias {
   // The alias email address for this alias
@@ -44,15 +32,18 @@ union AliasesUpdate {
   string error;
 };
 
+struct AliasesAccountUpdate {
+  uint32 max_aliases_count;
+};
+
 // Observer for change in email aliases state
 interface EmailAliasesServiceObserver {
-
-  // Called when the user's authentication state changes.
-  OnAuthStateChanged(AuthState state);
-
   // Called when aliases have been updated for the currently authenticated
   // account, or when loading them failed.
   OnAliasesUpdated(AliasesUpdate update);
+
+  // Called when the account's email aliases information has been updated.
+  OnAliasesAccountUpdated(AliasesAccountUpdate update);
 };
 
 // Interface for managing email aliases
@@ -95,5 +86,8 @@ interface EmailAliasesPanelHandler {
 interface EmailAliasesPromoHandler {
   // Notify promo closed (the bubble can close). Fire and forget.
   OnPromoClosed();
+
+  // Notify the "Get started" button was clicked. Fire and forget.
+  OnGetStarted();
 };
 

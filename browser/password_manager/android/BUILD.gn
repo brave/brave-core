@@ -5,15 +5,107 @@
 
 import("//build/config/android/rules.gni")
 
-source_set("unit_tests") {
-  testonly = true
-  sources = [ "password_ui_view_android_unittest.cc" ]
+source_set("android") {
+  sources = [
+    "password_ui_view_android.cc",
+    "password_ui_view_android.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/browser/password_entry_edit/android",
+    "//chrome/browser/affiliations",
+    "//chrome/browser/password_manager/factories",
+    "//chrome/browser/signin",
+    "//components/password_manager/core/browser",
+    "//components/password_manager/core/browser/ui",
+  ]
+
+  deps = [
+    "//chrome/app:generated_resources",
+    "//chrome/browser/password_manager/android:password_manager_android",
+    "//chrome/browser/profiles:profile_manager",
+    "//chrome/common",
+    "//components/password_manager/core/browser/export",
+    "//components/password_manager/core/browser/form_parsing",
+    "//components/password_manager/core/browser/import:importer",
+    "//components/password_manager/core/browser/leak_detection",
+    "//components/password_manager/core/common",
+    "//content/public/browser",
+    "//third_party/jni_zero",
+    "//ui/base",
+    "//url",
+  ]
+}
+
+source_set("wipe_model_upon_sync_disabled_behavior") {
+  sources = [
+    "brave_wipe_model_upon_sync_disabled_behavior.cc",
+    "brave_wipe_model_upon_sync_disabled_behavior.h",
+  ]
+
+  # Both types appear in the header.
+  public_deps = [
+    "//components/password_manager/core/browser/password_store:password_store_interface",
+    "//components/sync/model",
+  ]
 
   deps = [
     "//base",
+    "//brave/components/brave_sync:features",
+  ]
+}
+
+source_set("password_migration") {
+  sources = [
+    "brave_account_to_profile_password_migration.cc",
+    "brave_account_to_profile_password_migration.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/components/brave_sync:features",
+    "//chrome/browser/password_manager/factories",
+    "//chrome/browser/profiles:profile",
+    "//components/keyed_service/core",
+    "//components/password_manager/core/browser:password_form",
+    "//components/password_manager/core/browser/password_store:password_store_interface",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "brave_account_to_profile_password_migration_unittest.cc",
+    "brave_password_store_backend_factory_unittest.cc",
+    "brave_wipe_model_upon_sync_disabled_behavior_unittest.cc",
+    "password_ui_view_android_unittest.cc",
+  ]
+
+  deps = [
+    ":android",
+    ":password_migration",
+    ":wipe_model_upon_sync_disabled_behavior",
+    "//base",
     "//base/test:test_support",
+    "//brave/components/brave_sync:features",
+    "//chrome/browser/password_manager:test_support",
+    "//chrome/browser/password_manager/factories",
+    "//chrome/browser/password_manager/factories:backend_factory",
     "//chrome/test:test_support",
+    "//chrome/test/base:testing_browser_process",
+    "//components/affiliations/core/browser:test_support",
+    "//components/os_crypt/async/browser",
+    "//components/os_crypt/async/browser:test_support",
+    "//components/os_crypt/async/common",
+    "//components/password_manager/core/browser",
+    "//components/password_manager/core/browser:test_support",
     "//components/password_manager/core/browser/export",
+    "//components/password_manager/core/browser/password_store:password_store_impl",
+    "//components/prefs:test_support",
+    "//components/sync/base",
+    "//components/sync/model",
+    "//components/sync/protocol",
     "//testing/gmock",
     "//testing/gtest",
   ]

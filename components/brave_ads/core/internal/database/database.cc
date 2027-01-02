@@ -14,6 +14,7 @@
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
+#include "base/memory_coordinator/traits.h"
 #include "base/notreached.h"
 #include "base/sequence_checker.h"
 #include "base/trace_event/trace_event.h"
@@ -31,6 +32,16 @@
 namespace brave_ads {
 
 namespace {
+
+// `OnReleaseMemory()` trims SQLite's caches once per call, which the database
+// refills from disk as needed.
+constexpr base::MemoryConsumerTraits kMemoryConsumerTraits(
+    base::MemoryConsumerTraits::EstimatedMemoryUsage::kSmall,
+    base::MemoryConsumerTraits::ReleaseMemoryDataAccess::kNone,
+    base::MemoryConsumerTraits::InformationRetention::kLossless,
+    base::MemoryConsumerTraits::ExecutionType::kAsynchronous,
+    base::MemoryConsumerTraits::RecreateMemoryCost::kCheap,
+    base::MemoryConsumerTraits::IsStateful::kNo);
 
 // Returns true for OS/filesystem error families that reflect environmental
 // conditions rather than code bugs.
@@ -82,6 +93,7 @@ mojom::DBTransactionResultInfoPtr Database::RunTransaction(
   if (!db_.is_open() && !db_.Open(db_path_)) {
     mojom_db_transaction_result->status_code =
         mojom::DBTransactionResultInfo::StatusCode::kFailedToOpenDatabase;
+    SetSqliteResult(mojom_db_transaction_result);
     return mojom_db_transaction_result;
   }
 
@@ -92,6 +104,7 @@ mojom::DBTransactionResultInfoPtr Database::RunTransaction(
       MaybeRaze(mojom_db_transaction, trace_id);
   if (!database::IsTransactionSuccessful(mojom_db_transaction_result)) {
     VLOG(0) << "Failed to raze database";
+    SetSqliteResult(mojom_db_transaction_result);
     return mojom_db_transaction_result;
   }
 
@@ -101,18 +114,16 @@ mojom::DBTransactionResultInfoPtr Database::RunTransaction(
       RunActions(mojom_db_transaction, mojom_db_transaction_result, trace_id);
   if (!database::IsTransactionSuccessful(mojom_db_transaction_result)) {
     VLOG(0) << "Failed run database actions";
+    SetSqliteResult(mojom_db_transaction_result);
     return mojom_db_transaction_result;
   }
 
   // Maybe vacuum the database. This must be done after any other actions are
   // run. The database is configured to auto-vacuum with some limitations, but
-  // it is good practice to run this action manually.
+  // it is good practice to run this action manually. `MaybeVacuum` never fails
+  // the transaction, so there is no failure branch here.
   mojom_db_transaction_result->status_code =
       MaybeVacuum(mojom_db_transaction, trace_id);
-  if (!database::IsTransactionSuccessful(mojom_db_transaction_result)) {
-    VLOG(0) << "Failed to vacuum database";
-    return mojom_db_transaction_result;
-  }
 
   return mojom_db_transaction_result;
 }
@@ -179,8 +190,11 @@ mojom::DBTransactionResultInfo::StatusCode Database::RunActions(
       }
     }
 
-    // Rollback the transaction if the action failed.
+    // Rollback the transaction if the action failed. Capture the SQLite result
+    // before rolling back, since the rollback itself runs a SQL statement that
+    // would otherwise overwrite it.
     if (result_code != mojom::DBTransactionResultInfo::StatusCode::kSuccess) {
+      SetSqliteResult(mojom_db_transaction_result);
       transaction.Rollback();
       return result_code;
     }
@@ -257,9 +271,11 @@ mojom::DBTransactionResultInfo::StatusCode Database::Initialize(
           kFailedToInitializeMetaTable;
     }
 
-    memory_pressure_listener_registration_ =
-        std::make_unique<base::AsyncMemoryPressureListenerRegistration>(
-            FROM_HERE, base::MemoryPressureListenerTag::kAdsDatabase, this);
+    // Destroyed on a `BLOCK_SHUTDOWN` sequence, which can outlive the registry.
+    memory_consumer_registration_ =
+        std::make_unique<base::AsyncMemoryConsumerRegistration>(
+            "AdsDatabase", kMemoryConsumerTraits, this,
+            base::AsyncMemoryConsumerRegistration::CheckUnregister::kDisabled);
 
     is_initialized_ = true;
   }
@@ -436,9 +452,29 @@ void Database::ErrorCallback(int extended_error,
   }
 }
 
-void Database::OnMemoryPressure(base::MemoryPressureLevel /*level*/) {
-  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+void Database::SetSqliteResult(
+    const mojom::DBTransactionResultInfoPtr& mojom_db_transaction_result) {
+  CHECK(mojom_db_transaction_result);
 
+  if (mojom_db_transaction_result->sqlite_result) {
+    // Already captured at the point of failure, before a later operation (e.g.
+    // a transaction rollback) could overwrite SQLite's last-error state. This
+    // guards against this one transaction's own redundant, later call
+    // overwriting that early capture, not against reused state from an earlier
+    // transaction: `RunTransaction` constructs a brand new
+    // `mojom_db_transaction_result` on every call.
+    return;
+  }
+
+  const int result_code = db_.GetErrorCode();
+  mojom_db_transaction_result->sqlite_result = mojom::DBSqliteResultInfo::New(
+      result_code, db_.GetDiagnosticInfo(result_code, /*statement=*/nullptr));
+}
+
+void Database::OnUpdateMemoryLimit() {}
+
+void Database::OnReleaseMemory() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   db_.TrimMemory();
 }
 

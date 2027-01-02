@@ -1,0 +1,16 @@
+diff --git a/components/sync/service/sync_auth_manager.cc b/components/sync/service/sync_auth_manager.cc
+index 801ac90d770bb2331fd9522be8f036054ec70a9b..386b273605ccc474128cdc3c80ec5aa49950762e 100644
+--- a/components/sync/service/sync_auth_manager.cc
++++ b/components/sync/service/sync_auth_manager.cc
+@@ -97,6 +97,11 @@ const SyncAccountInfo& SyncAuthManager::ActiveAccount::Get() const {
+ }
+ 
+ void SyncAuthManager::ActiveAccount::StartDeterminingAccountType() {
++  if (!account_info_.account_info.account_id.empty()) {
++    account_info_.managed_status =
++        signin::AccountManagedStatusFinderOutcome::kConsumerWellKnown;
++    return;
++  }
+   if (account_info_.account_info.account_id.empty()) {
+     managed_status_finder_.reset();
+     return;

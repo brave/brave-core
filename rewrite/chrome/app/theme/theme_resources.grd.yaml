@@ -1,0 +1,31 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Ship the web store icons wherever extensions are built.
+
+      Brave builds extensions on all of Android, not only desktop Android.
+    count: 2 # One block per branding.
+    regex:
+      pattern: 'not is_android or is_desktop_android'
+      replace: 'not is_android or enable_extensions_core'
+
+  - description: |-
+      Add the Brave channel logos on Android.
+
+      Desktop gets them from brave_theme_resources.grd, which Android doesn't
+      build. WebUI pages such as brave://extensions show them.
+    add_after_line:
+      line:
+        '<structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_32"
+        file="${branding_path_component}/product_logo_32.png" />'
+      code: |2-
+              <if expr="is_android and not _google_chrome">
+                <structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_32_BETA" file="${branding_path_component}/product_logo_32_beta.png" />
+                <structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_32_CANARY" file="${branding_path_component}/product_logo_32_nightly.png" />
+                <structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_32_DEV" file="${branding_path_component}/product_logo_32_dev.png" />
+                <structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_32_DEVELOPMENT" file="${branding_path_component}/product_logo_32_development.png" />
+              </if>

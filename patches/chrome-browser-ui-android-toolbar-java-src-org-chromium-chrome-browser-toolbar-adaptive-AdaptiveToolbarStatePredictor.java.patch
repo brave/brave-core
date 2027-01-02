@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java
+index cc4878ef62cf71b07df98d76d58d260aca802a9d..49ad44c0a33bad2943d49733aa6c9683415e44da 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarStatePredictor.java
+@@ -252,7 +252,7 @@ public class AdaptiveToolbarStatePredictor {
+         return AdaptiveToolbarButtonVariant.UNKNOWN;
+     }
+ 
+-    private boolean isVariantEnabled(@AdaptiveToolbarButtonVariant int variant) {
++    protected boolean isVariantEnabled(@AdaptiveToolbarButtonVariant int variant) {
+         switch (variant) {
+             case AdaptiveToolbarButtonVariant.NEW_TAB:
+                 return !isBottomBarEnabled();

@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/side_panel/customize_chrome/side_panel_controller_views.h b/chrome/browser/ui/views/side_panel/customize_chrome/side_panel_controller_views.h
+index b97a65a5eefc50d0e51fc1522e8ce95caa8bfb15..b7350f3ba41f8979259a6f519cf2b2dfd10f7d9d 100644
+--- a/chrome/browser/ui/views/side_panel/customize_chrome/side_panel_controller_views.h
++++ b/chrome/browser/ui/views/side_panel/customize_chrome/side_panel_controller_views.h
+@@ -51,6 +51,7 @@ class SidePanelControllerViews : public SidePanelControllerBase {
+   // Caches a request to scroll to a section in case the request happens before
+   // the front-end is ready to receive the request.
+   std::optional<CustomizeChromeSection> section_;
++  base::WeakPtrFactory<SidePanelControllerViews> weak_ptr_factory_{this};
+ };
+ 
+ }  // namespace customize_chrome

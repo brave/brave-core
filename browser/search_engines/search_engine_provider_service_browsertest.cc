@@ -8,6 +8,7 @@
 
 #include "base/check.h"
 #include "base/path_service.h"
+#include "base/test/run_until.h"
 #include "brave/browser/profile_resetter/brave_profile_resetter.h"
 #include "brave/browser/profiles/brave_profile_manager.h"
 #include "brave/browser/profiles/profile_util.h"
@@ -26,7 +27,6 @@
 #include "chrome/browser/profiles/profile_window.h"
 #include "chrome/browser/regional_capabilities/regional_capabilities_service_factory.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/common/chrome_paths.h"
 #include "chrome/common/chrome_switches.h"
 #include "chrome/common/pref_names.h"
@@ -97,7 +97,7 @@ std::string GetBraveSearchProviderSyncGUID(Profile* profile) {
 
 IN_PROC_BROWSER_TEST_F(SearchEngineProviderServiceTest,
                        PRE_InvalidPrivateSearchProviderRestoreTest) {
-  auto* profile = browser()->profile();
+  auto* profile = browser()->GetProfile();
   auto* service = TemplateURLServiceFactory::GetForProfile(profile);
   EXPECT_TRUE(VerifyTemplateURLServiceLoad(service));
   profile->GetPrefs()->SetString(prefs::kSyncedDefaultPrivateSearchProviderGUID,
@@ -106,7 +106,7 @@ IN_PROC_BROWSER_TEST_F(SearchEngineProviderServiceTest,
 
 IN_PROC_BROWSER_TEST_F(SearchEngineProviderServiceTest,
                        InvalidPrivateSearchProviderRestoreTest) {
-  auto* profile = browser()->profile();
+  auto* profile = browser()->GetProfile();
   auto* service = TemplateURLServiceFactory::GetForProfile(profile);
   EXPECT_TRUE(VerifyTemplateURLServiceLoad(service));
 
@@ -119,24 +119,27 @@ IN_PROC_BROWSER_TEST_F(SearchEngineProviderServiceTest,
 // https://github.com/brave/brave-browser/issues/1452
 IN_PROC_BROWSER_TEST_F(SearchEngineProviderServiceTest,
                        MultiplePrivateWindowTest) {
-  Browser* private_window_1 = CreateIncognitoBrowser();
+  BrowserWindowInterface* private_window_1 = CreateIncognitoBrowser();
   CloseBrowserSynchronously(private_window_1);
 
-  Browser* private_window_2 = CreateIncognitoBrowser();
+  BrowserWindowInterface* private_window_2 = CreateIncognitoBrowser();
   CloseBrowserSynchronously(private_window_2);
 }
 
 // Check default search provider in private/tor window.
 IN_PROC_BROWSER_TEST_F(SearchEngineProviderServiceTest,
                        CheckDefaultSearchProviderTest) {
-  Profile* profile = browser()->profile();
+  Profile* profile = browser()->GetProfile();
   Profile* incognito_profile =
       profile->GetPrimaryOTRProfile(/*create_if_needed=*/true);
 
   // Need to wait as
   // PrivateWindowSearchEngineProviderServiceBase::Initialize() is
-  // run as posted task.
-  base::RunLoop().RunUntilIdle();
+  // run as posted task. It sets kDefaultSearchProviderByExtension.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return incognito_profile->GetPrefs()->HasPrefPath(
+        prefs::kDefaultSearchProviderByExtension);
+  }));
 
   auto* service = TemplateURLServiceFactory::GetForProfile(profile);
   EXPECT_TRUE(VerifyTemplateURLServiceLoad(service));
@@ -208,13 +211,17 @@ IN_PROC_BROWSER_TEST_F(SearchEngineProviderServiceTest,
             incognito_service->GetDefaultSearchProvider()->prepopulate_id());
 
 #if BUILDFLAG(ENABLE_TOR)
-  Browser* tor_browser =
-      TorProfileManager::SwitchToTorProfile(browser()->profile());
-  Profile* tor_profile = tor_browser->profile();
+  BrowserWindowInterface* tor_browser =
+      TorProfileManager::SwitchToTorProfile(browser()->GetProfile());
+  Profile* tor_profile = tor_browser->GetProfile();
   EXPECT_TRUE(tor_profile->IsTor());
 
-  // Wait for the search provider to initialize.
-  base::RunLoop().RunUntilIdle();
+  // Wait for the search provider to initialize. Initialize() sets
+  // kDefaultSearchProviderByExtension.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return tor_profile->GetPrefs()->HasPrefPath(
+        prefs::kDefaultSearchProviderByExtension);
+  }));
 
   const int default_provider_id =
       TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE_TOR;
@@ -246,9 +253,9 @@ class SearchSuggestionsEnabledTest : public InProcessBrowserTest,
 
 IN_PROC_BROWSER_TEST_P(SearchSuggestionsEnabledTest,
                        DefaultSearchSuggestEnabledTest) {
-  auto* prefs = browser()->profile()->GetPrefs();
+  auto* prefs = browser()->GetProfile()->GetPrefs();
   auto* service =
-      TemplateURLServiceFactory::GetForProfile(browser()->profile());
+      TemplateURLServiceFactory::GetForProfile(browser()->GetProfile());
   auto brave_search_data = TemplateURLDataFromPrepopulatedEngine(
       TemplateURLPrepopulateData::brave_search);
   TemplateURL brave_template_url(*brave_search_data);
@@ -295,10 +302,10 @@ class MigrateSearchEnginePrefsInJPTest : public InProcessBrowserTest {
   }
 
   TemplateURLService* service() {
-    return TemplateURLServiceFactory::GetForProfile(browser()->profile());
+    return TemplateURLServiceFactory::GetForProfile(browser()->GetProfile());
   }
 
-  PrefService* prefs() { return browser()->profile()->GetPrefs(); }
+  PrefService* prefs() { return browser()->GetProfile()->GetPrefs(); }
 
  private:
   const brave_l10n::test::ScopedDefaultLocale default_locale{"ja_JP"};
@@ -373,14 +380,13 @@ constexpr int kTestExtensionPrepopulatedId = 83;
 // TemplateURLData with search engines settings from test extension manifest.
 // chrome/test/data/extensions/settings_override/manifest.json
 std::unique_ptr<TemplateURLData> TestExtensionSearchEngine(Profile* profile) {
-  PrefService* prefs = profile->GetPrefs();
   // Enforcing that `kTestExtensionPrepopulatedId` is not part of the
   // prepopulated set for the current profile's country.
-  for (auto& data : TemplateURLPrepopulateData::GetPrepopulatedEngines(
-           *prefs, regional_capabilities::RegionalCapabilitiesServiceFactory::
-                       GetForProfile(profile)
-                           ->GetRegionalPrepopulatedEngines())) {
-    EXPECT_NE(data->prepopulate_id, kTestExtensionPrepopulatedId);
+  for (const TemplateURLPrepopulateData::PrepopulatedEngine* engine :
+       regional_capabilities::RegionalCapabilitiesServiceFactory::GetForProfile(
+           profile)
+           ->GetRegionalPrepopulatedEngines()) {
+    EXPECT_NE(engine->id, kTestExtensionPrepopulatedId);
   }
 
   auto result = std::make_unique<TemplateURLData>();
@@ -399,11 +405,11 @@ std::unique_ptr<TemplateURLData> TestExtensionSearchEngine(Profile* profile) {
 
   std::unique_ptr<TemplateURLData> prepopulated =
       TemplateURLPrepopulateData::GetPrepopulatedEngineFromFullList(
-          *prefs,
+          *profile->GetPrefs(),
           regional_capabilities::RegionalCapabilitiesServiceFactory::
               GetForProfile(profile)
                   ->GetRegionalPrepopulatedEngines(),
-          kTestExtensionPrepopulatedId);
+          /*regional_variants=*/{}, kTestExtensionPrepopulatedId);
   CHECK(prepopulated);
   // Values below do not exist in extension manifest and are taken from
   // prepopulated engine with prepopulated_id set in extension manifest.
@@ -415,7 +421,7 @@ std::unique_ptr<TemplateURLData> TestExtensionSearchEngine(Profile* profile) {
 IN_PROC_BROWSER_TEST_F(ExtensionBrowserTest,
                        ExtensionSearchProviderWithPrivateWindow) {
   TemplateURLService* url_service =
-      TemplateURLServiceFactory::GetForProfile(profile());
+      TemplateURLServiceFactory::GetForProfile(GetProfile());
   ASSERT_TRUE(url_service);
   EXPECT_TRUE(VerifyTemplateURLServiceLoad(url_service));
   const TemplateURL* default_provider = url_service->GetDefaultSearchProvider();
@@ -437,8 +443,11 @@ IN_PROC_BROWSER_TEST_F(ExtensionBrowserTest,
 
   // Need to wait as
   // PrivateWindowSearchEngineProviderServiceBase::Initialize() is
-  // run as posted task.
-  base::RunLoop().RunUntilIdle();
+  // run as posted task. It sets kDefaultSearchProviderByExtension.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return incognito_profile->GetPrefs()->HasPrefPath(
+        prefs::kDefaultSearchProviderByExtension);
+  }));
 
   auto* incognito_url_service =
       TemplateURLServiceFactory::GetForProfile(incognito_profile);

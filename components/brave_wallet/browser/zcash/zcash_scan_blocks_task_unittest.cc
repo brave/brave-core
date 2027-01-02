@@ -6,15 +6,19 @@
 #include "brave/components/brave_wallet/browser/zcash/zcash_scan_blocks_task.h"
 
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
 #include "base/files/scoped_temp_dir.h"
+#include "base/functional/callback_helpers.h"
 #include "base/notreached.h"
+#include "base/run_loop.h"
 #include "base/task/thread_pool.h"
 #include "base/test/bind.h"
 #include "base/test/mock_callback.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "brave/components/brave_wallet/browser/internal/orchard_test_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_rpc.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_test_utils.h"
@@ -35,6 +39,9 @@ namespace {
 
 constexpr uint32_t kExpectedBatchSize = 1024;
 constexpr uint32_t kChainTipHeight = kNu5BlockUpdate + 10000;
+
+using ScanResult = base::expected<ZCashShieldSyncService::ScanRangeResult,
+                                  ZCashShieldSyncService::Error>;
 
 class MockZCashRPC : public ZCashRpc {
  public:
@@ -73,14 +80,15 @@ class ZCashScanBlocksTaskTest : public testing::Test {
     account_id_ = MakeIndexBasedAccountId(mojom::CoinType::ZEC,
                                           mojom::KeyringId::kZCashMainnet,
                                           mojom::AccountKind::kDerived, 0);
-    auto lambda = base::BindLambdaForTesting(
-        [&](base::expected<OrchardStorage::Result, OrchardStorage::Error>
-                result) {
-          EXPECT_EQ(OrchardStorage::Result::kSuccess, result.value());
-        });
+    base::test::TestFuture<
+        base::expected<OrchardStorage::Result, OrchardStorage::Error>>
+        register_future;
     sync_state_.AsyncCall(&OrchardSyncState::RegisterAccount)
         .WithArgs(account_id_.Clone(), kNu5BlockUpdate + 1)
-        .Then(std::move(lambda));
+        .Then(register_future.GetCallback());
+    auto register_result = register_future.Take();
+    ASSERT_TRUE(register_result.has_value());
+    EXPECT_EQ(OrchardStorage::Result::kSuccess, register_result.value());
 
     InitZCashRpc();
   }
@@ -103,7 +111,7 @@ class ZCashScanBlocksTaskTest : public testing::Test {
           EXPECT_EQ(chain_id, mojom::kZCashMainnet);
           // Valid tree state
           auto tree_state = zcash::mojom::TreeState::New(
-              chain_id, block->height, "aabb", 0, "", "");
+              chain_id, block->height, "aabb", 0, "", "", "");
           std::move(callback).Run(std::move(tree_state));
         });
 
@@ -135,20 +143,27 @@ class ZCashScanBlocksTaskTest : public testing::Test {
 
   base::test::TaskEnvironment& task_environment() { return task_environment_; }
 
-  base::expected<std::optional<OrchardSyncState::SpendableNotesBundle>,
-                 OrchardStorage::Error>
-  GetSpendableNotes() {
-    std::optional<
+  // Returns std::nullopt (after recording a failure) if the storage returned an
+  // error or has no notes bundle. May be called from inside an observer
+  // callback, hence the nestable wait.
+  std::optional<OrchardSyncState::SpendableNotesBundle> GetSpendableNotes() {
+    base::test::TestFuture<
         base::expected<std::optional<OrchardSyncState::SpendableNotesBundle>,
                        OrchardStorage::Error>>
-        result;
+        future;
     sync_state_.AsyncCall(&OrchardSyncState::GetSpendableNotes)
-        .WithArgs(account_id_.Clone(), OrchardAddrRawPart({}))
-        .Then(base::BindLambdaForTesting(
-            [&](base::expected<
-                std::optional<OrchardSyncState::SpendableNotesBundle>,
-                OrchardStorage::Error> r) { result = std::move(r); }));
-    task_environment().RunUntilIdle();
+        .WithArgs(OrchardPool::kOrchard, account_id_.Clone(),
+                  OrchardAddrRawPart({}))
+        .Then(future.GetCallback());
+    if (!future.Wait(base::RunLoop::Type::kNestableTasksAllowed)) {
+      ADD_FAILURE() << "Timed out waiting for spendable notes";
+      return std::nullopt;
+    }
+    auto result = future.Take();
+    if (!result.has_value() || !result.value().has_value()) {
+      ADD_FAILURE() << "Failed to get spendable notes";
+      return std::nullopt;
+    }
     return std::move(result.value());
   }
 
@@ -156,6 +171,7 @@ class ZCashScanBlocksTaskTest : public testing::Test {
   CreateMockOrchardBlockScannerProxy() {
     return std::make_unique<MockOrchardBlockScannerProxy>(base::BindRepeating(
         [](OrchardTreeState tree_state,
+           std::optional<OrchardTreeState> ironwood_tree_state,
            std::vector<zcash::mojom::CompactBlockPtr> blocks,
            base::OnceCallback<void(
                base::expected<OrchardBlockScanner::Result,
@@ -170,45 +186,45 @@ class ZCashScanBlocksTaskTest : public testing::Test {
           for (const auto& block : blocks) {
             // 3 notes in the blockchain found in the first batch
             if (block->height == kNu5BlockUpdate + 105) {
-              result.discovered_notes.push_back(
+              result.orchard.discovered_notes.push_back(
                   GenerateMockOrchardNote(account_id, block->height, 1));
             } else if (block->height == kNu5BlockUpdate + 205) {
-              result.discovered_notes.push_back(
+              result.orchard.discovered_notes.push_back(
                   GenerateMockOrchardNote(account_id, block->height, 2));
             } else if (block->height == kNu5BlockUpdate + 305) {
-              result.discovered_notes.push_back(
+              result.orchard.discovered_notes.push_back(
                   GenerateMockOrchardNote(account_id, block->height, 3));
             }
 
             // First 2 notes are spent in the second batch
             if (block->height == kNu5BlockUpdate + kExpectedBatchSize + 255) {
-              result.found_spends.push_back(OrchardNoteSpend(
+              result.orchard.found_spends.push_back(OrchardNoteSpend(
                   block->height, {GenerateMockNullifier(account_id, 1)}));
             } else if (block->height ==
                        kNu5BlockUpdate + kExpectedBatchSize + 265) {
-              result.found_spends.push_back(OrchardNoteSpend(
+              result.orchard.found_spends.push_back(OrchardNoteSpend(
                   block->height, {GenerateMockNullifier(account_id, 2)}));
             }
 
             // Another 2 additional notes found in the third batch
             if (block->height ==
                 kNu5BlockUpdate + kExpectedBatchSize * 2 + 105) {
-              result.discovered_notes.push_back(
+              result.orchard.discovered_notes.push_back(
                   GenerateMockOrchardNote(account_id, block->height, 4));
             } else if (block->height ==
                        kNu5BlockUpdate + kExpectedBatchSize * 2 + 205) {
-              result.discovered_notes.push_back(
+              result.orchard.discovered_notes.push_back(
                   GenerateMockOrchardNote(account_id, block->height, 5));
             }
 
             // Another 2 additional notes found far away from 3 previous batches
             if (block->height ==
                 kNu5BlockUpdate + kExpectedBatchSize * 7 + 105) {
-              result.discovered_notes.push_back(
+              result.orchard.discovered_notes.push_back(
                   GenerateMockOrchardNote(account_id, block->height, 6));
             } else if (block->height ==
                        kNu5BlockUpdate + kExpectedBatchSize * 7 + 205) {
-              result.discovered_notes.push_back(
+              result.orchard.discovered_notes.push_back(
                   GenerateMockOrchardNote(account_id, block->height, 7));
             }
           }
@@ -229,6 +245,7 @@ TEST_F(ZCashScanBlocksTaskTest, ScanRanges) {
   auto block_scanner =
       std::make_unique<MockOrchardBlockScannerProxy>(base::BindRepeating(
           [](OrchardTreeState tree_state,
+             std::optional<OrchardTreeState> ironwood_tree_state,
              std::vector<zcash::mojom::CompactBlockPtr> blocks,
              base::OnceCallback<void(
                  base::expected<OrchardBlockScanner::Result,
@@ -264,36 +281,38 @@ TEST_F(ZCashScanBlocksTaskTest, ScanRanges) {
 
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   testing::Sequence seq;
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 0u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 1u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 2u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 3u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        base::ScopedClosureRunner quit(run_loop.QuitClosure());
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 4u);
       });
 
@@ -302,13 +321,14 @@ TEST_F(ZCashScanBlocksTaskTest, ScanRanges) {
                           kNu5BlockUpdate + kExpectedBatchSize * 3 + 15);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 TEST_F(ZCashScanBlocksTaskTest, ScanSingle) {
   auto block_scanner =
       std::make_unique<MockOrchardBlockScannerProxy>(base::BindRepeating(
           [](OrchardTreeState tree_state,
+             std::optional<OrchardTreeState> ironwood_tree_state,
              std::vector<zcash::mojom::CompactBlockPtr> blocks,
              base::OnceCallback<void(
                  base::expected<OrchardBlockScanner::Result,
@@ -322,159 +342,173 @@ TEST_F(ZCashScanBlocksTaskTest, ScanSingle) {
                 ToHex(blocks[blocks.size() - 1]->hash));
             EXPECT_EQ(blocks.size(), 1u);
             EXPECT_EQ(blocks[0]->height, kNu5BlockUpdate + 1u);
-            result.discovered_notes.push_back(
+            result.orchard.discovered_notes.push_back(
                 GenerateMockOrchardNote(account_id, blocks[0]->height, 1));
             std::move(callback).Run(std::move(result));
           }));
 
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   testing::Sequence seq;
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 0u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        base::ScopedClosureRunner quit(run_loop.QuitClosure());
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 1u);
         auto notes1 = GetSpendableNotes();
-        EXPECT_EQ(1u, notes1.value()->all_notes.size());
+        ASSERT_TRUE(notes1.has_value());
+        EXPECT_EQ(1u, notes1->all_notes.size());
       });
 
   auto task = ZCashScanBlocksTask(context, *block_scanner, callback.Get(),
                                   kNu5BlockUpdate + 1);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 TEST_F(ZCashScanBlocksTaskTest, ScanLimited) {
   auto block_scanner = CreateMockOrchardBlockScannerProxy();
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   testing::Sequence seq;
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 0u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 1u);
         auto notes1 = GetSpendableNotes();
-        EXPECT_EQ(3u, notes1.value()->all_notes.size());
+        ASSERT_TRUE(notes1.has_value());
+        EXPECT_EQ(3u, notes1->all_notes.size());
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 2u);
         auto notes2 = GetSpendableNotes();
-        EXPECT_EQ(1u, notes2.value()->all_notes.size());
+        ASSERT_TRUE(notes2.has_value());
+        EXPECT_EQ(1u, notes2->all_notes.size());
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        base::ScopedClosureRunner quit(run_loop.QuitClosure());
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 3u);
         auto notes3 = GetSpendableNotes();
-        EXPECT_EQ(3u, notes3.value()->all_notes.size());
+        ASSERT_TRUE(notes3.has_value());
+        EXPECT_EQ(3u, notes3->all_notes.size());
       });
 
   auto task = ZCashScanBlocksTask(context, *block_scanner, callback.Get(),
                                   kNu5BlockUpdate + kExpectedBatchSize * 3);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 TEST_F(ZCashScanBlocksTaskTest, ScanUnlimited) {
   auto block_scanner = CreateMockOrchardBlockScannerProxy();
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   testing::Sequence seq;
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 0u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 1u);
         auto notes1 = GetSpendableNotes();
-        EXPECT_EQ(3u, notes1.value()->all_notes.size());
+        ASSERT_TRUE(notes1.has_value());
+        EXPECT_EQ(3u, notes1->all_notes.size());
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 2u);
         auto notes2 = GetSpendableNotes();
-        EXPECT_EQ(1u, notes2.value()->all_notes.size());
+        ASSERT_TRUE(notes2.has_value());
+        EXPECT_EQ(1u, notes2->all_notes.size());
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 3u);
         auto notes3 = GetSpendableNotes();
-        EXPECT_EQ(3u, notes3.value()->all_notes.size());
+        ASSERT_TRUE(notes3.has_value());
+        EXPECT_EQ(3u, notes3->all_notes.size());
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 4u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 5u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 6u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 7u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 8u);
         auto notes8 = GetSpendableNotes();
-        EXPECT_EQ(5u, notes8.value()->all_notes.size());
+        ASSERT_TRUE(notes8.has_value());
+        EXPECT_EQ(5u, notes8->all_notes.size());
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 9u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        base::ScopedClosureRunner quit(run_loop.QuitClosure());
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 10u);
       });
 
@@ -483,7 +517,7 @@ TEST_F(ZCashScanBlocksTaskTest, ScanUnlimited) {
                                   std::nullopt);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 TEST_F(ZCashScanBlocksTaskTest, PartialScanningDueError) {
@@ -513,26 +547,28 @@ TEST_F(ZCashScanBlocksTaskTest, PartialScanningDueError) {
   auto block_scanner = CreateMockOrchardBlockScannerProxy();
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   testing::Sequence seq;
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 0u);
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        ASSERT_TRUE(result.has_value());
         EXPECT_EQ(result->ready_ranges, 1u);
         auto notes1 = GetSpendableNotes();
-        EXPECT_EQ(3u, notes1.value()->all_notes.size());
+        ASSERT_TRUE(notes1.has_value());
+        EXPECT_EQ(3u, notes1->all_notes.size());
       });
   EXPECT_CALL(callback, Run(testing::_))
       .InSequence(seq)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        base::ScopedClosureRunner quit(run_loop.QuitClosure());
         EXPECT_FALSE(result.has_value());
       });
 
@@ -542,7 +578,7 @@ TEST_F(ZCashScanBlocksTaskTest, PartialScanningDueError) {
   task.set_max_tasks_in_progress(1);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 TEST_F(ZCashScanBlocksTaskTest, ChainTipMismatch) {
@@ -557,11 +593,12 @@ TEST_F(ZCashScanBlocksTaskTest, ChainTipMismatch) {
   auto block_scanner = CreateMockOrchardBlockScannerProxy();
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   EXPECT_CALL(callback, Run(testing::_))
       .Times(1)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        base::ScopedClosureRunner quit(run_loop.QuitClosure());
         EXPECT_TRUE(!result.has_value());
       });
 
@@ -570,7 +607,7 @@ TEST_F(ZCashScanBlocksTaskTest, ChainTipMismatch) {
                                   kChainTipHeight);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 TEST_F(ZCashScanBlocksTaskTest, NetworkError_LatestBlock) {
@@ -584,11 +621,12 @@ TEST_F(ZCashScanBlocksTaskTest, NetworkError_LatestBlock) {
   auto block_scanner = CreateMockOrchardBlockScannerProxy();
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   EXPECT_CALL(callback, Run(testing::_))
       .Times(1)
-      .WillOnce([&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                                   ZCashShieldSyncService::Error> result) {
+      .WillOnce([&](ScanResult result) {
+        base::ScopedClosureRunner quit(run_loop.QuitClosure());
         EXPECT_TRUE(!result.has_value());
       });
 
@@ -597,7 +635,7 @@ TEST_F(ZCashScanBlocksTaskTest, NetworkError_LatestBlock) {
                                   std::nullopt);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 TEST_F(ZCashScanBlocksTaskTest, NetworkError_CompactBlocks) {
@@ -611,22 +649,24 @@ TEST_F(ZCashScanBlocksTaskTest, NetworkError_CompactBlocks) {
   auto block_scanner = CreateMockOrchardBlockScannerProxy();
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
+  int calls = 0;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   EXPECT_CALL(callback, Run(testing::_))
       .Times(2)
-      .WillRepeatedly(
-          [&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                             ZCashShieldSyncService::Error> result) {
-            EXPECT_TRUE(!result.has_value() ||
-                        result.value().ready_ranges == 0u);
-          });
+      .WillRepeatedly([&](ScanResult result) {
+        EXPECT_TRUE(!result.has_value() || result.value().ready_ranges == 0u);
+        if (++calls == 2) {
+          run_loop.Quit();
+        }
+      });
 
   // Scan without right border
   auto task = ZCashScanBlocksTask(context, *block_scanner, callback.Get(),
                                   std::nullopt);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 TEST_F(ZCashScanBlocksTaskTest, NetworkError_TreeState) {
@@ -641,28 +681,31 @@ TEST_F(ZCashScanBlocksTaskTest, NetworkError_TreeState) {
   auto block_scanner = CreateMockOrchardBlockScannerProxy();
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
+  int calls = 0;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   EXPECT_CALL(callback, Run(testing::_))
       .Times(2)
-      .WillRepeatedly(
-          [&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                             ZCashShieldSyncService::Error> result) {
-            EXPECT_TRUE(!result.has_value() ||
-                        result.value().ready_ranges == 0u);
-          });
+      .WillRepeatedly([&](ScanResult result) {
+        EXPECT_TRUE(!result.has_value() || result.value().ready_ranges == 0u);
+        if (++calls == 2) {
+          run_loop.Quit();
+        }
+      });
 
   // Scan without right border
   auto task = ZCashScanBlocksTask(context, *block_scanner, callback.Get(),
                                   std::nullopt);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 TEST_F(ZCashScanBlocksTaskTest, DecodingError) {
   auto block_scanner =
       std::make_unique<MockOrchardBlockScannerProxy>(base::BindRepeating(
           [](OrchardTreeState tree_state,
+             std::optional<OrchardTreeState> ironwood_tree_state,
              std::vector<zcash::mojom::CompactBlockPtr> blocks,
              base::OnceCallback<void(
                  base::expected<OrchardBlockScanner::Result,
@@ -672,22 +715,24 @@ TEST_F(ZCashScanBlocksTaskTest, DecodingError) {
           }));
   ZCashActionContext context = CreateContext();
 
+  base::RunLoop run_loop;
+  int calls = 0;
   base::MockCallback<ZCashScanBlocksTask::ZCashScanBlocksTaskObserver> callback;
   EXPECT_CALL(callback, Run(testing::_))
       .Times(2)
-      .WillRepeatedly(
-          [&](base::expected<ZCashShieldSyncService::ScanRangeResult,
-                             ZCashShieldSyncService::Error> result) {
-            EXPECT_TRUE(!result.has_value() ||
-                        result.value().ready_ranges == 0u);
-          });
+      .WillRepeatedly([&](ScanResult result) {
+        EXPECT_TRUE(!result.has_value() || result.value().ready_ranges == 0u);
+        if (++calls == 2) {
+          run_loop.Quit();
+        }
+      });
 
   // Scan without right border
   auto task = ZCashScanBlocksTask(context, *block_scanner, callback.Get(),
                                   std::nullopt);
   task.Start();
 
-  task_environment().RunUntilIdle();
+  run_loop.Run();
 }
 
 }  // namespace brave_wallet

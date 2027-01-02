@@ -124,19 +124,19 @@ No BUILD.gn changes are needed for this.
 ### Patch the Chromium files
 
 When other options are exhausted, you can patch the code directly in `src/`.
-After making the changes, you can run the npm command `npm run update_patches`.
+After making the changes, you can run the npm command `pnpm run update_patches`.
 This will update the patches which are stored in `src/brave/patches`. Please
 note that removed changes in `src` currently will not update the patches, so you
 will have to do that manually.
 
 .patchinfo files are git-ignored metadata files to track which patches have been
-applied. They are created during `npm run apply_patches`. Run that command
+applied. They are created during `pnpm run apply_patches`. Run that command
 whenever switching branches where .patch files are added, modified, or removed
 so that chromium files get updated. Sync will also run that command, so you
 don't have to yourself if performing that.
 
 _Tip: Directly after generating new patches and when changing branches where
-patches are modified, ensure you run `npm run apply_patches` to generate the
+patches are modified, ensure you run `pnpm run apply_patches` to generate the
 metadata and remove your patched changes when changing to a branch no longer
 containing the patches._
 
@@ -246,15 +246,25 @@ helpers from
 [`override_utils`](https://github.com/brave/brave-core/blob/master/script/override_utils.py).
 
 If a patched file has `if __name__ == '__main__'` line, then you should inline
-`brave/chromium_src/...` file right before it:
+`brave/chromium_src/...` file right before it, otherwise the inline call should
+be the last line in the file. Prefer the `inline_chromium_src_override`
+[plaster](plaster.md) rewriter, which adds `brave/script` to `sys.path` and
+inserts the override call in the right location automatically:
 
+```yaml
+substitutions:
+  - description: Load the Brave chromium_src override.
+    inline_chromium_src_override: {}
 ```
+
+which produces:
+
+```python
+import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
 if __name__ == '__main__':
   sys.exit(main())
 ```
-
-otherwise the inline call should be the last line in the file.
 
 You can fully replace functions/variables/classes in the inlined file with a
 help of `override_utils` helpers. These helpers will fail if an object to

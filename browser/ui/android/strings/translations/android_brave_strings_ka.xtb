@@ -9,7 +9,6 @@
 <translation id="2524310205387880526">შეაფასეთ Brave</translation>
 <translation id="4104400246019119780">გმადლობთ!</translation>
 <translation id="5202255382948179481">დაამატეთ თქვენი შემოთავაზებები</translation>
-<translation id="7759809451544302770">არასავალდებულო</translation>
 <translation id="4748689412569009273">აირჩიეთ emoji, რომელიც საუკეთესოდ აღწერს   თქვენს გამოცდილებას Brave-თან</translation>
 <translation id="7335142069363686805">შეაფასეთ</translation>
 <translation id="6681362094306959654">მოგწონთ Brave?</translation>
@@ -17,7 +16,11 @@
 <translation id="6826743502395386800">სევდიანი</translation>
 <translation id="5488843227043643519">დატოვეთ შეფასება Play Store-ში</translation>
 <translation id="5867854497245948308">დიადი გამოხმაურებისთვის დიდი მადლობა!</translation>
-<translation id="4935400164159327304">გვითხარით, როგორ შეგვიძლია Brave-ის გაუმჯობესება.</translation>
+<translation id="5578122562331038807">გვითხარით, როგორ შეგვიძლია Brave-ის გაუმჯობესება</translation>
+<translation id="1483493594462132177">გაგზავნა</translation>
+<translation id="3889034478061064651">დაამატეთ თქვენი შემოთავაზებები (არასავალდებულო)</translation>
+<translation id="1769154760586570836">უკუკავშირი გაიგზავნა. გმადლობთ!</translation>
+<translation id="4450893287417543264">აღარ გაეშვას</translation>
 <translation id="8966035543003363155">Brave-ის შეტყობინებებს ხელს გიორიერთებთ</translation>
 <translation id="7662771815233894695">მართეთ ჩამოტვირთვები, მიიღეთ ტოკენები, ნახეთ ყოველკვირეული გამოყენების სტატისტიკა და მეტი.</translation>
 <translation id="4265429476391459783">თქვენ არ იღებთ Privacy Reports ან Brave Rewards-ს</translation>
@@ -41,7 +44,7 @@
 <translation id="5197219128592971597">ყოველთვის ეწვიეთ საწყის (არაჩქარებული) გვერდის URL-ებს, ნაცვლად Google's Accelerated Mobile Page ვერსიების</translation>
 <translation id="920638232916443453">URL-ების ავტომატურად გადამისამართება</translation>
 <translation id="1118970888826017401">მხარდაჭერის ჩართვა უმაღლესი დონის გადამისამართების URL-ებისთვის.</translation>
-<translation id="94154759592465111">სკრიპტების დაბლოკვა</translation>
+<translation id="4824468494729001999">სკრიპტების დაბლოკვა</translation>
 <translation id="7714773920987474116">ბლოკავს JavaScript-ს (შეიძლება საიტებს გაუშალობას)</translation>
 <translation id="2233004324252915283">YouTube-ის რეკომენდაციების დაბლოკვა</translation>
 <translation id="1005372663692637999">ბლოკავს ''მომდევნო ვიდეოს" შეთავაზებებს youtube.com-ზე.</translation>
@@ -77,6 +80,7 @@
 <translation id="8982438328166986164">აჩვენებს ვებსაიტის შეთავაზებებს თქვენი სანიშნების და ბრაუზერისტორიის მიხედვით.</translation>
 <translation id="924029461438529367">აჩვენე ძიების შემოთავაზებები</translation>
 <translation id="9148058034647219655">გამოსვლა</translation>
+<translation id="2139186145475833000">მთავარ ეკრანზე დამატება</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">კონტენტის ფილტრაცია</translation>
 <translation id="2398817776566547893">გაააქტიურეთ საკუთარი ფილტრები, რომ დაბლოკოთ საერო და ენობრივი სპეციფიკური ტრეკერები</translation>
@@ -109,10 +113,9 @@
 <translation id="4176463684765177261">გამორთული</translation>
 <translation id="59174027418879706">ჩართული</translation>
 <translation id="6920492760024499150">დღევანდელი მთავარი სიახლეები თქვენს პირად კონფიდენციალურ ფიდში.</translation>
-<translation id="8300751939969131609">შემოუერთდით Brave სიახლეებს, რათა არ გამოგრჩეთ არაფერი</translation>
+<translation id="3803728444598576153">შემოუერთდით Brave სიახლეებს, რათა არასდროს გამოტოვოთ ამბავი</translation>
 <translation id="7627131190984957214">Brave სიახლეებში რეკლამები ნაჩვენებია თქვენი კონფიდენციალურობის გათვალისწინებით და მორგებულია თქვენს მოწყობილობაზე.</translation>
-<translation id="7699565323725789472">მოჰყევით თქვენს საყვარელ წყაროებს, ერთ ფიდში. უბრალოდ გახსენით ტაბ Brave-ში, გადაიჭირეთ და... ვუალა!
-Brave News უზრუნველყოფს პირადი, ანონიმური რეკლამებით.</translation>
+<translation id="7897050360583141319">მიჰყევით თქვენს საყვარელ წყაროებს ერთ არხში. უბრალოდ გახსენით ჩანართი Brave-ში, ჩამოსქროლეთ და… მზადაა!</translation>
 <translation id="1765217911817124376">Brave სიახლეების ჩართვა</translation>
 <translation id="8981973962043893066">საიტის, თემის ან RSS-ის ძებნა</translation>
 <translation id="3225021799163709119">პოპულარული</translation>
@@ -154,7 +157,39 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="6975864539539353406">შლის ქუქებს და სხვა საიტის მონაცემებს, როდესაც კავშრი იხურება</translation>
 <translation id="7740929262043547697">ელემენტების დაბლოკვის დაშვება private window-ებში</translation>
 <translation id="1260864846935682371">Shields-ის ელემენტების დაბლოკვის ფუნქციის ჩართვა private window-ებისთვის. გაითვალისწინეთ, რომ ელემენტები, რომლებიც დაბლოკილია private window-ებში, ასევე დაიბლოკება არაპრივატულ ფანჯრებშიც.</translation>
+<translation id="4021136205151368133">შენიშვნა: შესაძლოა ამან Brave-ის კონფიდენციალურობის დაცვის ხარისხი შეამციროს.</translation>
+<translation id="2876155735620608356">Shields ჩართულია ამ საიტისთვის</translation>
+<translation id="8605306630462821888">Shields გამორთულია ამ საიტისთვის</translation>
+<translation id="1574700443447059851">ტრეკერები, რეკლამები და სხვა დაბლოკილია.</translation>
+<translation id="4039014515785210563">აირჩიეთ, თუ როგორ იმუშაოთ tracker-ებთან და რეკლამებთან</translation>
+<translation id="8423733350479881051">აირჩიეთ, თუ როგორ იმუშაოთ cookie-ებთან</translation>
+<translation id="9064628362799094520">წაიშალოს საიტის მონაცემები</translation>
+<translation id="2862348905922940916">ამ საიტის ჩამოყრა Shields-ის ნაგულისხმევ პარამეტრებზე</translation>
+<translation id="269939061709857874">საიტი ჩამოყრილია Shields-ის ნაგულისხმევ პარამეტრებზე</translation>
+<translation id="3623708006387030755">Shields-ის გლობალური პარამეტრები</translation>
+<translation id="2387532482048804818">დაგვიკავშირდით, თუ საიტი Shields-ით არ მუშაობს სწორად</translation>
+<translation id="5412004902081180614">დაკანიკება</translation>
+<translation id="1209739344687072997">შეტყობინება ხარვეზის შესახებ</translation>
+<translation id="2606165159306988240">შეატყობინეთ Brave-ის დეველოპერებს, რომ ეს საიტი სათანადოდ არ მუშაობს.</translation>
+<translation id="6806248680442980382">გმადლობთ, რომ ბრევის გაუმჯობესებაში დაგვეხმარეთ. ეს რეპორტი შეიტანს მხოლოდ საჭირო ინფორმაციას, რათა ჩვენ შევძლოთ ამ საიტის გამოსწორება.</translation>
+<translation id="7549123865054511884">რა არ მუშაობს ამ საიტზე?</translation>
+<translation id="9094461910562981998">კონტაქტი: (არასავალდებულო)</translation>
+<translation id="7645128170699559106">ელფოსტა, X-ის მომხმარებლის სახელი და სხვა</translation>
+<translation id="446579367766109694">თუ დაამატებთ საკონტაქტო ინფორმაციას, იგი შეინახება მომავალი ანგარიშებისთვის</translation>
+<translation id="2653659639078652383">დადასტურება</translation>
+<translation id="8459191579769999214">სურათის ნახვა</translation>
+<translation id="4530541918195747729">ანგარიში გაიგზავნა. გმადლობთ!</translation>
+<translation id="5528772406060281700">წაიშალოს საიტის მონაცემები</translation>
+<translation id="6795622376590884449">ავტომატური განადგურება</translation>
+<translation id="3520341243738311408">საიტის ჩანართების დახურვისას</translation>
+<translation id="3559735673608367395">აპლიკაციიდან გასვლისას</translation>
+<translation id="9140049656798805345">წაიშალოს საიტის მონაცემები ახლავე</translation>
 <translation id="1680858055899097121">რომლებსზე შეცვლის რეზერვზე განაცხადების გარეშე</translation>
+<translation id="3640032588085310280">ბრაუზერის ჩაკეტვა</translation>
+<translation id="6801669043381499140">პირადი ტაბები ჩაკეტილია</translation>
+<translation id="3923670775625289769">პირადი ტაბების განბლოკვა</translation>
+<translation id="1898641817963032998">ჩვეულებრივი ტაბების გახსნა</translation>
+<translation id="7948624720465979899">ჩაკეტეთ პირადი ტაბები ან მთელი Brave აპი თქვენი მოწყობილობის ეკრანის დაბლოკვით</translation>
 <translation id="7142548388914389999">კონფიდენციალურობის შემანარჩუნებელი ანალიტიკის (P3A) დაშვება</translation>
 <translation id="5254037869598726291">ანონიმური P3A ინფორმაცია ეხმარება Brave-ს დაიწერს სრულად მომხმარებლების გამოყენების დონიდან.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -163,9 +198,9 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="5987838417172370108">დაეხმარეთ Brave-ის პროდუქტების სტაბილურობის გაუმჯობესებაში დიაგნოსტიკური რეპორტების ავტომატური გაგზავნით, როდესაც Brave ბრაუზერი გაითიშება ან გაიყინება.</translation>
 <translation id="7977176350719484850">მონაცემები\nარ ჩამოიტვირთა</translation>
 <translation id="9008534313521214777">შენახულია \nდრო</translation>
-<translation id="8347743943525229984">Brave-ის გამოკითხვის დაშვება</translation>
-<translation id="6022939994702081659">ეს პარამეტრი Brave-ს საშუალებას აძლევს, ახალ ტაბზე პირადი გამოკითხვის ბმულები გვაჩვენოს. გამოკითხვები გვეხმარება მომხმარებელთა საჭიროებების უკეთ გაცნობაში, ფუნქციონალის გაუმჯობესებასა და ბრაუზერზე დაფუძნებული სარეკლამო კამპანიების ეფექტიანობის შეფასებაში.</translation>
-<translation id="7746496306508543965">გაიგეთ მეტი Brave-ის გამოკითხვის შესახებ</translation>
+<translation id="5668852698659986622">სპონსორული რეკლამების ჩართვა</translation>
+<translation id="431194936581466649">დაეხმარეთ Brave-ს დამოუკიდებელი, მომხმარებელზე ორიენტირებული ვების შექმნის მისიაში სპონსორული რეკლამებით. რეკლამის ეფექტურობას კონფიდენციალურად ვზომავთ, თქვენი იდენტიფიცირების გარეშე.</translation>
+<translation id="1939813747486101115">გაიგეთ მეტი რეკლამების სპონსორობის შესახებ</translation>
 <translation id="410351446219883937">Autoplay</translation>
 <translation id="7445411102860286510">ვებსაიტების დაშვება ავტომატურად გააქტიურებული ვიდეოების გარეშე (რეკომენდირებული)</translation>
 <translation id="7837721118676387834">დაეხმარეთ ვიდეოების ავტომატური დაკვრის შესახებ კონკრეტული საიტისთვის.</translation>
@@ -178,6 +213,7 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="8026334261755873520">სათავის მონაცემების გადაწერისას ჩამოშალა</translation>
 <translation id="1690924763769415936">ფონური დაკვრა</translation>
 <translation id="6332924730165919598">ყველა ჩანართის დახურვით ასევე დაიხურება Brave</translation>
+<translation id="2557725907027944082">ჯგუფები</translation>
 <translation id="8308305244351876417">გაძლევთ აუდიო დაკვრის გაგრძელების საშუალებას, როდესაც გადახვალთ სხვა ტაბზე Brave-ში, სხვა აპლიკაციაში ან როცა თქვენი მოწყობილობის ეკრანი გათიშულია.</translation>
 <translation id="49147335255967913">YouTube-ის ბმულების გახსნა Brave-ში</translation>
 <translation id="4150201353443180367">ეკრანი</translation>
@@ -188,9 +224,12 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="4736073408974888559"><ph name="BEGIN_LINK"/>Widevine-ის შესახებ მეტი <ph name="END_LINK"/></translation>
 <translation id="6961369821791548622">დაშვება (გადატვირთვა ახლა)</translation>
 <translation id="2433507940547922241">გარეგნული იერსახე</translation>
+<translation id="316542773973815724">ნავიგაცია</translation>
 <translation id="9040069796107003510">Brave Rewards ხატულა</translation>
 <translation id="6333347122924254968">Brave Rewards ხატულა მისამართის ზოლში დახატვა</translation>
-<translation id="1215433243238902715">ქვედა ნავიგაციის ხელსაწყოების ზოლის გააქტიურება</translation>
+<translation id="4393974575368329991">ქვედა ნავიგაციის ხელსაწყოების ზოლი</translation>
+<translation id="1834226716203076292">აჩვენე ქვედა ზოლი მთავარ გვერდზე, სანიშნეებზე და ძიებაზე სწრაფი წვდომისთვის</translation>
+<translation id="4710427589850912983">ქვედა ხელსაწყოთა პანელი</translation>
 <translation id="1422686363939271829">ეს პარამეტრი გათიშულია, როდესაც ქვედა მისამართის ზოლის პოზიციაა შერჩეული</translation>
 <translation id="6587448235155023666">თქვენი ცვლილებები ძალაში შევა მომდევნო ჯერ Brave-ის გადატვირთვისას</translation>
 <translation id="8701563696941209024">გადატვირთვა ახლა</translation>
@@ -201,42 +240,37 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="7198716519700700181">დაბლოკეთ შეფერხებები სტრიმინგის დროს</translation>
 <translation id="7095369065154683007">შეუერთდით Web Discovery Project-ს ინდექსის ზრდასა და საძიებო შედეგების გაუმჯობესებაში დასახმარებლად. <ph name="LEARN_MORE_START"/>გაიგეთ მეტი<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave ლოგო</translation>
-<translation id="4767173360729868049">დაეხმარეთ Brave ძიებას ილუსტრაცია</translation>
-<translation id="8241918461631453498">დაბლოკეთ შეფერხებები ილუსტრაცია</translation>
-<translation id="8213310572767907663">გააკეთეთ Brave უკეთესი ილუსტრაცია</translation>
 <translation id="2427917529469438577">დაბლოკეთ დამ烦 შეფერხებები თქვენი საყვარელი სტრიმინგ საიტებზე.</translation>
+<translation id="4449306641116952869">გახადეთ Brave თქვენებური</translation>
+<translation id="6277590914988156928">მოარგეთ ბრაუზერი თქვენს გემოვნებას: თემა, მისამართების ზოლის მდებარეობა, მალსახმობები და სხვა.</translation>
+<translation id="7180865173735832675">დარეგულირება</translation>
+<translation id="4485415417734000333">ნაგულისხმევის გამოყენება</translation>
+<translation id="142389341645668510">Brave-ის მორგება</translation>
+<translation id="157768355422369573">შემდეგი: პანელის მალსახმობი</translation>
+<translation id="3267408532523306551">შემდეგი: მენიუს მორგება</translation>
+<translation id="7192842096576108479">შემდეგი: თემა</translation>
+<translation id="2453860139492968684">დასრულება</translation>
+<translation id="4869146460927742717">მისამართის ზოლის პოზიცია</translation>
+<translation id="8595331512840078460">ქვედა პანელის ჩვენება</translation>
 <translation id="7818938154803162778">რა თქმა უნდა</translation>
 <translation id="5298784657468199167">დიაგნოსტიკური რეპორტების გაგზავნა</translation>
 <translation id="6188781052835527980">დიაგნოსტიკური რეპორტების გაგზავნა რაიმე ხარვეზის წარმოშობის დროს.</translation>
 <translation id="4780647518983772446">გაგვიზიარეთ პირადი და ანონიმური მონაცემები იმის შესახებ, თუ რა Brave ფუნქციებია პოპულარული.</translation>
 <translation id="5109496672133133896">პირადი პროდუქტის ინფორმაცია</translation>
-<translation id="3545804467215833536">დააწკაპუნეთ Brave Shields-ის სანახავად</translation>
-<translation id="1724327820822194498">ნახეთ ყველა ცუდი რამ, რასაც Brave ბლოკავს, თითოეულ გვერდზე, Shields-ზე.</translation>
-<translation id="5386259141409498372"><ph name="BIG_TECH"/> და <ph name="TRACKER"/> სხვა რეკლამები &amp; ტრეკერები დაბლოკილია</translation>
-<translation id="7256200875155794202"><ph name="BIG_TECH"/> და სხვა რეკლამები &amp; ტრეკერები დაბლოკილია</translation>
+<translation id="4340039903315468568">ნახეთ ყველა ცუდი რამ, რასაც Brave ბლოკავს, თითოეულ გვერდზე, Shields-ით. შეეხეთ სანახავად</translation>
 <translation id="3092683655478890840">დაბლოკილი რეკლამები<ph name="TRACKER_COUNT"/> &amp; ტრეკერები</translation>
 <translation id="8281886186245836920">გამოტოვება</translation>
-<translation id="986879628471635371">ტრაბლშუტინგის დრონინგი</translation>
 <translation id="5806601733251372221">Brave-ის დაცვის სისტემა</translation>
-<translation id="8537217141725709400">დააგროვეთ <ph name="TOKEN"/>ები</translation>
-<translation id="3333887201479867589">Brave Rewards</translation>
-<translation id="5870330605209713397">პრაივესის დაცვითი რეკლამების ნახვის და თქვენი საყვარელი საიტებისა და კრეატორების მხარდაჭერის საშუალებით.</translation>
-<translation id="5302488867897327287">დააჭირეთ Brave Rewards-ის გამოყენების დაწყებას, რითაც ეთანხმებით</translation>
 <translation id="4281844954008187215">მომსახურების პირობები</translation>
 <translation id="6871397658902960384">დაიწყეთ ძებნა</translation>
-<translation id="454386012157232640">არ მინახავს რეკლამა</translation>
-<translation id="1448877943847791441">Brave მალე გაჩვენებთ პირველ რეკლამას</translation>
-<translation id="4410793187232041318">ახლა შეგიძლიათ დააგროვოთ ტოკენები Brave რეკლამებისგან.</translation>
 <translation id="6511854390690723657">ეს არის თქვენი პირველი Brave რეკლამა. დაწკაპეთ მეტი ინფორმაციისათვის.</translation>
-<translation id="2070991379950719711">დაიწყეთ Brave Rewards-ის გამოყენება</translation>
-<translation id="48520986898237073">გაგრძელება საფულისკენ</translation>
 <translation id="6213254277250932867">მაქვს 12- სიტყვის აღდგენადი ფრაზა</translation>
 <translation id="4225265925807365011">მაქვს 24-სიტყვის აღდგენადი ფრაზა</translation>
 <translation id="3570367516044491911">ნაგულისხმევ ბრაუზერად დაყენება</translation>
-<translation id="6800338374677644736">ნაგულისხმევ ბრაუზერად დაყენება</translation>
 <translation id="1545749641540134597">QR კოდის დასკანერება</translation>
 <translation id="5317781812114905957">ინსტრუქციები</translation>
 <translation id="8515319483805157233">QR კოდით ძიებისთვის, დააფიქსირეთ QR კოდი ჩარჩოს ცენტრში.</translation>
+<translation id="3333887201479867589">Brave Rewards</translation>
 <translation id="7658239707568436148">გაუქმება</translation>
 <translation id="1201402288615127009">შემდეგი</translation>
 <translation id="8481779960444041069">პრაივესის გაუმჯობესებისთვის, დააყენეთ Brave ნაგულისხმევ ბრაუზერად</translation>
@@ -264,8 +298,6 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="5582839680698949063">მთავარი მენიუ</translation>
 <translation id="7002271985859760052">გვერდის ქმედებები</translation>
 <translation id="7104487676473617844">შემდეგი ელემენტები მენიუში მხოლოდ მაშინ გამოჩნდება, თუ მათი მხარდაჭერა აქვს გვერდს, რომელსაც თქვენ ხსნით.</translation>
-<translation id="4159764849281393303">ვებ-აპი</translation>
-<translation id="8428213095426709021">პარამეტრები</translation>
 <translation id="8038539967102225446">Brave რეკლამები უკვე აქაა!</translation>
 <translation id="222883304157347087">(ეს მოწყობილობა)</translation>
 <translation id="4157741509680155021">მოწყობილობები სინქრონიზაციის ჯაჭვზე</translation>
@@ -274,7 +306,7 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="2569646144216067185">სიტყვების რაოდენობა: <ph name="WORD_COUNT"/></translation>
 <translation id="7507533586185621084">არასწორი სინქრონიზაციის კოდი</translation>
 <translation id="8284063834901328650">არასწორი სინქრონიზაციის QR კოდი</translation>
-<translation id="859506441384380749">ეს კოდი შექმნილია Brave-ის ძველი ვერსიით — გთხოვთ, ჯერ განაახლეთ თქვენი მეორე მოწყობილობა</translation>
+<translation id="4002014583969312635">როგორც ჩანს, ეს კოდი Brave-ის უფრო ძველ ვერსიაზე მომუშავე მოწყობილობაზე შეიქმნა. გთხოვთ, განაახლოთ Brave უახლეს ვერსიამდე თქვენს სხვა მოწყობილობაზე და შემდეგ შექმნათ ახალი სინქრონიზაციის კოდი.</translation>
 <translation id="3132642509209154999">ეს კოდი ვადაგასულია. გთხოვთ შექმენით ახალი კოდი თქვენს სხვა მოწყობილობაზე და სცადეთ ხელახლა.</translation>
 <translation id="2859229680945501779">ეს კოდი არასწორია. გთხოვთ, შეამოწმოთ რომ დრო და დროის ზონა სწორად არის მითითებული თქვენს მოწყობილობაზე.</translation>
 <translation id="3149880132460839085">Brave სინქრონიზაცია</translation>
@@ -327,8 +359,6 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="8185825081026121627">მიიღეთ ძირითადი ყურადღების ტოკენი კერძო Brave Rewards რეკლამების სანახავად.</translation>
 <translation id="5321518976657560663">აღდგენის შეცდომა</translation>
 <translation id="4114170343590425996">შეცდომა მოხდა Brave Rewards-ის აღდგენისას. გთხოვთ, განაახლეთ Brave და სცადეთ ხელახლა.</translation>
-<translation id="6417420737057016607">Brave Ads</translation>
-<translation id="5611966874859284786">Brave-ის არგამოყენებისას აჩვენეთ შეტყობინების რეკლამები</translation>
 <translation id="5717636703619499822"><ph name="BEGIN_LINK1"/>Brave Rewards მონაცემების აღდგენა…<ph name="END_LINK1"/></translation>
 <translation id="1830919318137227284"><ph name="BEGIN_LINK1"/>Brave რეკლამების მონაცემების გასუფთავება…<ph name="END_LINK1"/></translation>
 <translation id="8293206222192510085">სანიშნის დამატება</translation>
@@ -349,10 +379,11 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="2803313416453193357">ფოლდერის გახსნა</translation>
 <translation id="8985635554450124959">სინქრონიზაცია ვერ შეიქმნა</translation>
 <translation id="7173114856073700355">გახსენით პარამეტრები</translation>
-<translation id="496896260395129787">ეს Brave Sync-ის ანგარიში სხვა მოწყობილობიდან წაიშალა. თუ სინქრონიზაციის დარღვევას არ გულისხმობდით, <ph name="LINK_TEXT"/></translation>
-<translation id="4353815407425635948"><ph name="INFOBAR_TEXT"/>ანგარიშის აღდგენა</translation>
+<translation id="674078455841038219">ეს Brave Sync-ის ანგარიში სხვა მოწყობილობიდან წაიშალა. თუ სინქრონიზაციის დარღვევას არ გულისხმობდით, ხელახლა შექმენით ანგარიში.</translation>
+<translation id="8913415701676265311">ხელახლა შექმნა</translation>
 <translation id="4094590686212463338">ვერ შეუერთდა ამ სინქრონიზაციის ჯაჭვს. სინქრონიზაციის ჯაჭვი წაიშალა.</translation>
 <translation id="4908081302669157000">ტელეფონის ნომრები, ელ. ფოსტები და მისამართები</translation>
+<translation id="1571419474754278280">Leo AI საუბრები</translation>
 <translation id="1056898198331236512">გაფრთხილება</translation>
 <translation id="1426410128494586442">დიახ</translation>
 <translation id="7811264919113243207">ეს გაგიზიარებთ Brave-ის მონაცემებს, მათ შორის თქვენი პაროლების შესაძლებლობით, იმ მოწყობილობასთან, რომელმაც ეს QR კოდი შექმნა.
@@ -376,10 +407,9 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="1413177583895309156">Brave VPN შიფრავს და იცავს ყველაფერს, რასაც აკეთებთ ინტერნეტში, მიუხედავად იმისა, იყენებთ თუ არა Brave ბრაუზერს.</translation>
 <translation id="3974348661685061050">სცადეთ უფასოდ 7 დღის განმავლობაში</translation>
 <translation id="5789441016350810005">Brave რეკლამები გეოგრაფილ სარქვლებში</translation>
-<translation id="1486343603936278248">ტოკენი</translation>
 <translation id="7781069478569868053">ახალი ტაბის გვერდი</translation>
-<translation id="5927196110206824867">დაფინანსებული ფონური სურათები ეხმარება Brave-ს მისიის განხორციელებაში — მომხმარებელზე ორიენტირებული, უსაფრთხო ვების შექმნაში. ჩვენი რეკლამების შედეგებს ვზომავთ ანონიმურად, თქვენი კონფიდენციალობის სრული დაცვით, Big Tech-ისგან განსხვავებით.</translation>
-<translation id="8748471354357836070">გაიგეთ მეტი / არჩევის შესაძლებლობა</translation>
+<translation id="1368293912421988271">სპონსორირებული</translation>
+<translation id="4087245663782762873">დაეხმარეთ Brave-ს დამოუკიდებელი, მომხმარებელზე ორიენტირებული ვების შექმნის მისიაში სპონსორული რეკლამებით. რეკლამის ეფექტურობას კონფიდენციალურად ვზომავთ, თქვენი იდენტიფიცირების გარეშე. <ph name="BEGIN_LINK"/>გაიგეთ მეტი/გამორთვის არჩევანი<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">ფონური სურათები</translation>
 <translation id="8522669544471808198">ფონური გამოსახულების ჩვენება</translation>
 <translation id="6258554626602400736">ახალი ტაბების გვერდის რეკლამების ჩვენება</translation>
@@ -387,6 +417,14 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="8793108040181436796">ვიჯეტები</translation>
 <translation id="8643377320501056697">საუკეთესო საიტების ჩვენება</translation>
 <translation id="7275773481201277457">Brave სტატისტიკის ჩვენება</translation>
+<translation id="8516804522688861636">ხშირად მონახულებული საიტების ჩვენება</translation>
+<translation id="4546260624932151782">ფავორიტების ჩვენება</translation>
+<translation id="5313967007315987356">საიტის დამატება</translation>
+<translation id="1773147648972887693">ხშირად მონახულებულთა ჩვენება</translation>
+<translation id="7241895942170201367">ხანგრძლივად დააჭირეთ ხატულას, რომ გადაერთოთ რჩეულებსა და ხშირად მონახულებულ საიტებს შორის</translation>
+<translation id="7134741506051403308">ვიჯეტის დამალვა</translation>
+<translation id="1247759249260562308">ფავორიტის ჩასწორება</translation>
+<translation id="7461924472993315131">დამაგრება</translation>
 <translation id="7462178177755090262">საწყისი ეკრანი</translation>
 <translation id="5365434987337264071">ბოლო გახსნილი ჩანართი</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {ახალი ჩანართი იქმნება <ph name="HOURS_ONE"/>-საათიანი უმოქმედობის შემდეგ} other {ახალი ჩანართი იქმნება <ph name="HOURS_MANY"/> საათიანი უმოქმედობის შემდეგ}}</translation>
@@ -407,7 +445,7 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="7151914815476509258">ტრეკერების &amp; რეკლამების დაბლოკვა (სტანდარტული)</translation>
 <translation id="7384778069178817075">ყველა ტრეკერისა და რეკლამის დაშვება</translation>
 <translation id="1173312143376149085"><ph name="BEGIN_LINK_0"/>"ყველა ქუქის დაბლოკვა" ოფცია არქაივირებულად არის. რომ გსურთ ამ ოფციის იძულებითი გააქტიურება, ეწვიეთ<ph name="END_LINK_0"/> <ph name="BEGIN_LINK_1"/>ჩვენს დახმარების გვერდს<ph name="END_LINK_1"/></translation>
-<translation id="3763681089644577874">ქუქების დაბლოკვა</translation>
+<translation id="8823559166155093873">ქუქების დაბლოკვა</translation>
 <translation id="614747795780742163">გამოიყენება იმის უზრუნველყოფისთვის, რომ საიტებმა არ შეინახონ ინფორმაცია თქვენი წინა ვიზიტების შესახებ</translation>
 <translation id="6883611015375728278">ყველა ქუქის დაბლოკვა</translation>
 <translation id="6196640612572343990">მესამე მხარის ქუქების დაბლოკვა</translation>
@@ -418,7 +456,7 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="1876882294512858963">ყოველთვის ავტომობილური მოთხოვნები</translation>
 <translation id="554464532999080267">სტანდარტულად ავტომობილურ მოთხოვნამდე გკითხოთ</translation>
 <translation id="926857659063503456">ავტომობილური მოთხოვნები არასდროს</translation>
-<translation id="3895527457258986253">ფინგერპრინტინგის დაბლოკვა</translation>
+<translation id="6531019308847917584">ფინგერპრინტინგის დაბლოკვა</translation>
 <translation id="7854108565842971747">ეს არის Shields-ის ნაგულისხმევი პარამეტრები ახალი საიტებისთვის. მათი შეცვლა არ აისახება თქვენი არსებული საიტის პარამეტრებზე.</translation>
 <translation id="218587021686734263">ენების პარამეტრებით ფინგერპრინტინგის პრევენცია</translation>
 <translation id="1706099589708266367">ამცირებს იმ რაოდენობას, რამდენიც საიტებს შეუძლიათ თქვენზე შეიტყონ თქვენი ბრაუზერის ენის პარამეტრებით.</translation>
@@ -428,22 +466,13 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="7445306466605902444">ფინგერპრინტინგი დაბლოკილია (მკაცრი, შესაძლოა ხარვეზები შექმნას საიტებზე)</translation>
 <translation id="5582686930349810484">ფინგერპრინტინგი დაბლოკილია (სტანდარტული)</translation>
 <translation id="769702552748212954">ყველა ფინგერპრინტინგის დაშვება</translation>
-<translation id="876424292214881779">რეკლამა და არასასურველი ელემენტები დაბლოკილია</translation>
-<translation id="6849027612978668678">საიტები ხშირად შეიცავს ქუქებსა და სკრიპტებს, რომლებიც ცდილობენ თქვენი და თქვენი მოწყობილობის იდენტიფიცირებას. მათი მიზანია დაადგინონ, ვინ ხართ და გამომჭერთ გამოკვებას მთელ ინტერნეტში, თქვენი ყოველ ნაბიჯზე თვალყურის ადევნებით. Brave ამ ყველაფერს ბლოკავს, რის შედეგადაც შეგიძლიათ გამოიყენოთ ინტერნეტი თვალყურის ადევნების გარეშე.</translation>
-<translation id="8553998445606452168">Brave Shields-ის შესახებ</translation>
-<translation id="8912304686498704084">ჩართვა</translation>
-<translation id="4963218453264888510">გამორთვა</translation>
-<translation id="7474113515179313724">თქვენ ათვალიერებთ ამ საიტს Brave-ის კონფიდენციალურობის დაცვის გარეშე. დარწმუნდით, რომ დაცვა სწორად არის ჩართული?</translation>
 <translation id="4226543734057230801">Ethereum-ის ქსელები</translation>
 <translation id="3504157706952484145">Filecoin-ის ქსელები</translation>
 <translation id="1561541094377237745">Solana-ს ქსელები</translation>
 <translation id="7141438739990875547">ბიტკოინის ქსელები</translation>
 <translation id="9055546041146396417">თუ საიტი არ მუშაობს სწორად, სცადეთ გამორთოთ კონფიდენციალურობის დაცვა.</translation>
 <translation id="7898672232170410330">ელემენტის დაბლოკვა</translation>
-<translation id="9064628362799094520">წაიშალოს საიტის მონაცემები</translation>
-<translation id="8949611615512336262">Auto shred: <ph name="AUTO_SHRED_MODE_TEXT"/></translation>
-<translation id="9140049656798805345">წაიშალოს საიტის მონაცემები ახლავე</translation>
-<translation id="6795622376590884449">Auto shred</translation>
+<translation id="7205939464631857223">ბლოკირებული ელემენტების გასუფთავება</translation>
 <translation id="7961015016161918242">არასდროს</translation>
 <translation id="3200744626782631683">სათვალთვალო მონაცემები არასდროს იშლება ავტომატურად</translation>
 <translation id="1991004083507807299">Site tab closed</translation>
@@ -454,23 +483,11 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="2997451887458851244">Auto Shred-ის განახლება და იმის რეგულირება, თუ რომელი მონაცემები იშლება</translation>
 <translation id="363903976200491771">დათვალიერების მონაცემების ავტომატური წაშლა</translation>
 <translation id="1028873002018537235">ისტორიის დაწმენდა</translation>
-<translation id="1209739344687072997">შეტყობინება ხარვეზის შესახებ</translation>
-<translation id="8510478288840333677">შეატყობინეთ Brave-ის დეველოპერებს, რომ ამ საიტის Shields სათანადოდ არ მუშაობს:</translation>
-<translation id="1653405824851871276">გმადლობთ, რომ ეხმარებით Brave-ს სცადილი გახდეს უკეთესი ყველა ადამიანისთვის. ეს რეპორტი შეიცავს მხოლოდ იმ ინფორმაციას, რომელიც საჭიროა ამ საიტის სარემონტოდ. <ph name="LEARN_MORE"/></translation>
-<translation id="8759753423332885148">გაიგეთ მეტი.</translation>
-<translation id="8740275226259417070">ეს არის შეცდომის გვერდი და არ შეიძლება მისი შეყვანა როგორც დაზიანებული საიტი.</translation>
 <translation id="721949491455392748">მიმდინარე გვერდის ეკრანის სურათის დამატება</translation>
-<translation id="8459191579769999214">სურათის ნახვა</translation>
 <translation id="6476216365964140603">დამატებითი დეტალები (არასავალდებულო)</translation>
-<translation id="6145852496180774737">კონტაქტი: (არასავალდებულო)</translation>
-<translation id="6367576083705149078">თუ მიუთითებთ საკონტაქტო ინფორმაციას, ის შეინახება მომავალი ანგარიშებისთვის.</translation>
-<translation id="7616645803364270729">Email, Twitter და სხვა</translation>
-<translation id="5299848999918506028">გმადლობთ!</translation>
-<translation id="76550953340008122">მადლობა, რომ აცნობეთ Brave-ის დეველოპერებს ამ საიტთან არსებული პრობლემა. ვეცდებით, რაც შეიძლება მალე გამოვასწოროთ!</translation>
 <translation id="3037432377946455872">რა არის მთავარი პრობლემა, რასაც ხედავთ?</translation>
 <translation id="8731661215617360873">ერთი ოფციის არჩევა</translation>
 <translation id="650318023204990401">გაფართოებული კონტროლი</translation>
-<translation id="7205939464631857223">ბლოკირებული ელემენტების გასუფთავება</translation>
 <translation id="5370478469168390143">დატოვეთ ონლაინ მონაცემები</translation>
 <translation id="1118508688433541158">დაუმშვიდდით სწრაფად და დაბლოკეთ რეკლამები Brave-ით</translation>
 <translation id="7427391215172269363">ყოველ დღე ვზოგავ მონაცემებს, როდესაც ვიყენებ ინტერნეტს Brave-ით.</translation>
@@ -487,7 +504,6 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="8903462729414407077">მიიღეთ ყოველკვირეული განახლებები</translation>
 <translation id="7450323860390658083">გაიგეთ, რომელი საიტები შეიძლება არღვევდეს თქვენს კონფიდენციალურობას.\n\n ეს სტატისტიკა მხოლოდ თქვენთვის არის ხელმისაწვდომი. ყველა პერსონალური მონაცემი და დათვალიერების ისტორია ინახება მხოლოდ Brave-ში, თქვენს მოწყობილობაზე და არსად სხვაგან.</translation>
 <translation id="6170159749517116894">კონფიდენციალურობის გააქტიურება</translation>
-<translation id="1669047024429367828">ხილვადობა</translation>
 <translation id="5966707198760109579">კვირა</translation>
 <translation id="8987927404178983737">თვე</translation>
 <translation id="4302754476737420523">3 თვე</translation>
@@ -519,19 +535,29 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="3980704343258720102">წაშლის ყველა ბრაუზერის მონაცემს</translation>
 <translation id="8089997572759938512">დაარესტარტებს თქვენს კონფიდენციალურობის რეპორტებს ნულზე</translation>
 <translation id="2718046830255553131">კონფიდენციალურობის რეპორტის მონაცემები წაშლილია.</translation>
-<translation id="8376263745431603066">"ღამის რეჟიმი" (ექსპერიმენტალური) ჩართეთ</translation>
+<translation id="3623948252408240879">ღამის რეჟიმი</translation>
+<translation id="1257950165130031194">ვებ-შიგთავსისთვის მუქი რეჟიმის ჩართვა</translation>
+<translation id="8710601165725654801">დინამიკური ფერები</translation>
+<translation id="7865194971711852999">აპლიკაციის თემა ემთხვევა ფონის ფერებს</translation>
 <translation id="1383876407941801731">ძიება</translation>
 <translation id="6165508094623778733">გაიგეთ მეტი</translation>
 <translation id="13296465911709339">თქვენი ტექსტი კლიპბორდზე დაკოპირებულია.</translation>
 <translation id="2735834606413553397">საჯარო მისამართი კლიპბორდზე დაკოპირებულია.</translation>
 <translation id="2977461003134694205">კონფიდენციალურობის სტატისტიკა</translation>
+<translation id="5596627076506792578">მეტი პარამეტრი</translation>
+<translation id="3679710115586761518">კონფიდენციალურობის რეპორტი</translation>
+<translation id="1339885674700561397">Brave-ის რეკაპის გახსნა</translation>
+<translation id="8967142489858814610">კონფიდენციალურობის სტატისტიკის დამალვა</translation>
+<translation id="2600529277811550000">თქვენი Shields-ის რეკაპი მზადაა</translation>
+<translation id="8429031532928230614">Brave თქვენთვის ცუდ კონტენტს ბლოკავდა! <ph name="BEGIN_LINK"/>იხილეთ თქვენი რეკაპი<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">კონფიდენციალურობის პოლიტიკა</translation>
 <translation id="5705882733397021510">დაბრუნება</translation>
+<translation id="8450375131309292971">განახლებისთვის ჩამოწიეთ</translation>
+<translation id="880475987868032564">ჩართავს განახლების ჩამოწევის ჟესტს. გვერდის ზემოდან ქვევით გადაფურცვლა განაახლებს გვერდს.</translation>
 <translation id="7889432931837317731">ავტომატურად გავხსნათ, როდესაც შესაძლებელია</translation>
 <translation id="1029304566263314007">გადმოწერის პროცესის შეტყობინებების ჩვენება</translation>
 <translation id="2977501775944575564">პარალელური გადმოწერა</translation>
 <translation id="6224180438946945617">პარალელური გადმოწერა გადმოწერის სიჩქარის გასაზრდელად</translation>
-<translation id="8967385052772844086">ხედეთ სრული კონფიდენციალურობის ანგარიში</translation>
 <translation id="3479552764303398839">ამჟამად არა</translation>
 <translation id="7138272885617540195">დაუშვით აპლიკაციებსი ბმულები Brave-ს გარეთ გასახსნელად</translation>
 <translation id="4954512758656527938">ეთერიუმის სტანდარტული საფულე</translation>
@@ -543,7 +569,6 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="1822560017823072927">ნაგულისხმევი საჯარო და კერძო ინტერფეისები</translation>
 <translation id="5825943197137337319">ნაგულისხმევი საჯარო ინტერფეისი</translation>
 <translation id="1689062823386843231">არაპროქსირებული UDP-ის გამორთვა</translation>
-<translation id="1483493594462132177">გაგზავნა</translation>
 <translation id="538450413584738399">შეცვლა</translation>
 <translation id="4556086616242530072">ბრაუზერის მორგებული.
 თვით-კონტროლი.
@@ -621,7 +646,6 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="569068482611873351">იმპორტი...</translation>
 <translation id="4522570452068850558">დეტალები</translation>
 <translation id="3114681061018999547">შილდების გამოყენება</translation>
-<translation id="3784455785234192852">დაბლოკვა</translation>
 <translation id="4412698727486357573">დახმარების ცენტრი</translation>
 <translation id="8239147115686034860">Brave საფულის ავტომატურად დაბლოკვა</translation>
 <translation id="414639769490080648">წუთების რაოდენობა, რომლის შემდეგაც Brave საფულე ავტომატურად დაიბლოკება</translation>
@@ -737,6 +761,8 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="1634828734222219955">ჯამი</translation>
 <translation id="7995708795274219641">თანხა + გაზი</translation>
 <translation id="2186011161688824046">თანხა + საკომისიო</translation>
+<translation id="1118876217803190221">არასაკმარისი ბალანსი</translation>
+<translation id="275990379543116961">არის არასაკმარისი სახსრები გაზისთვის</translation>
 <translation id="1950052789869821983">ტრანზაქცია</translation>
 <translation id="2304783958703511257">დამატებითი პარამეტრები</translation>
 <translation id="4220062530885628403">ნონსი</translation>
@@ -745,7 +771,7 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="4979796155378508955">ტრანზაქცია შეიძლება არ გავრცელდეს ქსელში, თუ კასტომ ნონსის მნიშვნელობა არ არის თანმიმდევრული ან აქვს სხვა შეცდომები.</translation>
 <translation id="750843150060816463">გაზის ფასი (Gwei)</translation>
 <translation id="1426320910664514906">გაზის ლიმიტი</translation>
-<translation id="6389441740143786465">გაზიარების ჰაბის გამორთვა</translation>
+<translation id="1784950057929740513">გაზიარების ჰაბი</translation>
 <translation id="473775607612524610">განახლება</translation>
 <translation id="479795390141144417">ანგარიშის განახლება ვერ მოხერხდა.</translation>
 <translation id="8084782383392198011">ანგარიშის სახელი ცარიელი არ შეიძლება იყოს.</translation>
@@ -801,13 +827,9 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="2156993118928861787">მცდარი მისამართი</translation>
 <translation id="7791543448312431591">დამატება</translation>
 <translation id="6889920539620318793">გააქტიურება</translation>
-<translation id="2653659639078652383">გაგზავნა</translation>
 <translation id="4945690646623486292">ქსელის შერჩევა</translation>
 <translation id="8006088103295786154">Brave საფულეს წვდომა</translation>
 <translation id="5308380583665731573">დაკავშირება</translation>
-<translation id="8030169304546394654">გათიშული</translation>
-<translation id="3423275441470187644">ნდობა</translation>
-<translation id="2391762656119864333">გაუქმება</translation>
 <translation id="3432029672560911238">მომხმარებლის ანგარიში</translation>
 <translation id="5753378322046059140">ანგარიშის გადართვა</translation>
 <translation id="3897092660631435901">მენიუ</translation>
@@ -821,10 +843,19 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="1060221736464994328">დავუშვათ ამ საიტის ქსელის შეცვლა?</translation>
 <translation id="2478788592457735063">ეს ქსელს გადართავს წინასწარ დამატებულ ქსელზე.</translation>
 <translation id="8756686998207163764">ქსელის გადართვა</translation>
+<translation id="8905793906896555159">ჩანართების ჯგუფების ჩართვა</translation>
+<translation id="6735749683447943955">გამოვრთოთ ჩანართების ჯგუფები?</translation>
+<translation id="4616687974503500682">ნებისმიერი არსებული ჯგუფი წაიშლება, ხოლო ამ ჯგუფებში არსებული ჩანართები გახდება ღია, დაუჯგუფებელი ჩანართები თქვენს ბრაუზერის ფანჯარაში. დარწმუნებული ხართ, რომ გსურთ გაგრძელება?</translation>
+<translation id="4394049700291259645">გამორთვა</translation>
+<translation id="3859027502409073633">დასინქრონებული ჩანართების ჯგუფების ჩვენება</translation>
+<translation id="7632160823264702523">ჩანართების ჯგუფების ზოლი</translation>
+<translation id="2477807195394450274">აჩვენე ქვედა ზოლი მიმდინარე გახსნილ ჩანართების ჯგუფში ჩანართებზე სწრაფი წვდომისთვის</translation>
+<translation id="8374720587111523381">ბმულების გახსნა მიმდინარე ჩანართების ჯგუფში</translation>
 <translation id="5324095733417835490">მხოლოდ მიმდინარე ტაბ ჯგუფში ბმულების გახსნა</translation>
-<translation id="2620277345862119868">ავტომატურად გახსნა ყველა ბმული მიმდინარე ტაბ ჯგუფში</translation>
+<translation id="1227658541937938697">ავტომატურად გახსენი ყველა ბმული მიმდინარე ჩანართების ჯგუფში</translation>
 <translation id="5242300593039211344">საფულის დაბლოკვა</translation>
 <translation id="1108298724135935307">დაკავშირებული საიტები</translation>
+<translation id="8428213095426709021">პარამეტრები</translation>
 <translation id="4255623233927788178">ბლოკის გამკვლევში ნახვა</translation>
 <translation id="8274201358637112807">ეს გვერდი სურს ინტერაქცია Brave საფულესთან</translation>
 <translation id="3355936511340229503">კავშირის შეცდომა</translation>
@@ -842,9 +873,6 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="4305817255990598646">გადართვა</translation>
 <translation id="4804818685124855865">გათიშვა</translation>
 <translation id="8009571545960303544">თქვენი ხელმოწერა მოთხოვნილია</translation>
-<translation id="3484981968509595506">DApp-ს სჭირდება თქვენი საჯარო შიფვრის გასაღები</translation>
-<translation id="2300240008330189182"><ph name="URL"/> ითხოვს თქვენი საფულის საჯარო დაშიფვრის გასაღების მიწოდებას. თუ დაეთანხმებით, საიტს ექნება საშუალება გამოგიგზავნოთ დაშიფრული შეტყობინებები.</translation>
-<translation id="3340247553212049934">მიწოდება</translation>
 <translation id="1982257600591932657">ქსელის სახელი</translation>
 <translation id="5052727830821470769">ქსელის URL</translation>
 <translation id="4822132585477111396">ჯაჭვის ID</translation>
@@ -852,9 +880,6 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="7982789257301363584">ქსელი</translation>
 <translation id="6936860995365507185">ეს საშუალებას მისცემს ამ ქსელს გამოიყენოს Brave საფულე. <ph name="CLICK_START"/>გაიგეთ მეტი<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">დავუშვათ ამ საიტის მიერ ქსელის დამატება?</translation>
-<translation id="4857321293515555666">ეს DApp სურს წაიკითხოს ეს შეტყობინება თქვენი მოთხოვნის დასრულებისთვის.</translation>
-<translation id="714506544401754321">შეტყობინების გაშიფრვა</translation>
-<translation id="5039804452771397117">დაშვება</translation>
 <translation id="3378339846292573874">შემოთავაზებული ტოკენის დამატება</translation>
 <translation id="2322227405137827074">გსურთ ამ ტოკენის იმპორტი?</translation>
 <translation id="1324417023773393937">Brave ბრაუზერი</translation>
@@ -866,7 +891,6 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="6458565248779152483">Brave VPN-ის გათიშვა</translation>
 <translation id="9080536793704001825">გაჩერება 15 წთ-ით</translation>
 <translation id="803706420145725977">გაჩერება 1 სთ-ით</translation>
-<translation id="4394049700291259645">გამორთვა</translation>
 <translation id="7733890291091968191">ვებ3 შეტყობინებების ჩვენება</translation>
 <translation id="1371627247679035769">#### Brave არ გითვალთვალებთ და არ იცის, როგორ იყენებთ ჩვენს აპლიკაციას, ამრიგად ჩვენ არ ვიცით როგორ გააკონფიგურირეთ VPN. გთხოვთ, გაგვიზიაროთ ინფორმაცია იმ პრობლემის შესახებ, რომელსაც წააწყდით და ჩვენ მაქსიმალურად გავწელვებთ მის გადაჭრას ####</translation>
 <translation id="3367162038532116157">VPN ჰოსტნეიმი
@@ -932,6 +956,7 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="616021855350068202">მინტის ინიცირება</translation>
 <translation id="4377316227435786423">ანგარიშის ინიცირება</translation>
 <translation id="7474306790151660826">მულტისიგის ინიცირება</translation>
+<translation id="2391762656119864333">გაუქმება</translation>
 <translation id="363258595406850968">უფლებამოსილების დაყენება</translation>
 <translation id="2091563464450586155">მინთისთვის</translation>
 <translation id="1252941298291625577">დაწვა</translation>
@@ -964,7 +989,7 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="7751715172931488388">ვიჯეტის დამატება</translation>
 <translation id="7285167584112910782">Brave სწრაფი ქმედების ძიება</translation>
 <translation id="2326703104633309781">გამოიყენეთ Brave თარგმნა</translation>
-<translation id="5802752138057422257">НЕ-ASCII სიმბოლოები აღმოჩენილია!</translation>
+<translation id="6980520267116175375">აღმოჩენილია მოულოდნელი სიმბოლოები</translation>
 <translation id="442709594176931966">ორიგინალური გზავნილის ნახვა</translation>
 <translation id="2239252396088484499">დააკვირდით გზავნილს ASCII კოდირებით</translation>
 <translation id="4530494379350999373">წარმომავლობა</translation>
@@ -982,6 +1007,7 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="6365389672683343144">თქვენი Brave VPN გამოწერით შეგიძლიათ დაიცვათ 5-მდე მოწყობილობა, Android, iOS და დესკტოპზე. უბრალოდ დააკავშირეთ თქვენი Google Play გამოწერა Brave ანგარიშთან.</translation>
 <translation id="6610899852831463073">Can't enable Safe Browsing</translation>
 <translation id="7954263306665462056">Safe Browsing has been disabled on your device. To enable it, ensure that Google Play Services is installed and that it's up to date.</translation>
+<translation id="6417420737057016607">Brave Ads</translation>
 <translation id="7748944510530490017">პირველადი ქსელები</translation>
 <translation id="2781668117338732220">მეორეული ქსელები</translation>
 <translation id="282560918037172384">ტესტის ქსელები</translation>
@@ -1008,6 +1034,13 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="7530313002494358590">Brave-ის ფუნქციის ჩართვა ან გამორთვა მოითხოვს ბრაუზერის ხელახლა გაშვებას ცვლილებების ასახვისთვის. გთხოვთ შეეხოთ <ph name="BEGIN_BOLD"/>ხელახლა გაშვება ახლა<ph name="END_BOLD"/>, როდესაც Brave Origin დაასრულებს განახლებას.</translation>
 <translation id="1028940738207645746">დარწმუნებული ხართ, რომ გსურთ ყველა პარამეტრი მნიშვნელობაზე დაბრუნება?</translation>
 <translation id="5939518447894949180">განახლება</translation>
+<translation id="3222790865318305905">აქტივაციების ლიმიტი ამოწურულია</translation>
+<translation id="3787857711016546034">თაღლითობის თავიდან ასაცილებლად Origin-ის აქტივაციები შეზღუდულია. თუმცა, ყოველთვის შეგიძლიათ მოითხოვოთ მეტი აქტივაცია, რათა Origin-ის ლიცენზია მეტ მოწყობილობაზე გამოიყენოთ. უბრალოდ დააწკაპუნეთ „მეტი აქტივაციის მოთხოვნის“ პარამეტრზე ან <ph name="CONTACT_SUPPORT"/> დახმარებისთვის.</translation>
+<translation id="6760819753412779585">დაგვიკავშირდით მხარდაჭერასთან</translation>
+<translation id="571697836019670200">მეტი აქტივაციის მოთხოვნა</translation>
+<translation id="9019545131475425538">მუშავდება…</translation>
+<translation id="7242700630179071243">მზადაა გასააქტიურებლად</translation>
+<translation id="5463918917265356202">Brave Origin ახლა ამ მოწყობილობაზე აქტიურია. ფუნქციის გამოყენების დასაწყებად საჭიროა ბრაუზერის გადატვირთვა. გსურთ ახლა გადატვირთვა?</translation>
 <translation id="8554205386170195281">ყიდვა</translation>
 <translation id="8613144770663526433">Brave Wallet-ით შესვლა</translation>
 <translation id="3696514931437952995">თქვენ შედიხართ <ph name="ORIGIN"/>-ში. Brave საფულე გააზიარებს თქვენს საფულის მისამართს <ph name="ORIGIN"/>-თან.</translation>
@@ -1104,7 +1137,7 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="6393423486818299209">გამოიყენეთ თქვენი მიმდინარე სერვის პროვაიდერი ან Wikimedia DNS</translation>
 <translation id="3401384982562827787">გამოიყენეთ თქვენი მიმდინარე სერვის პროვაიდერი ან Cloudflare</translation>
 <translation id="8812367543786936496">თუ თქვენი მიმდინარე სერვის პროვაიდერი არასწრაფულია, Brave იყენებს უსაფრთხო ალტერნატიულ DNS პროვაიდერს</translation>
-<translation id="1381108437654541567">მრავალი ფანჯრის ჩართვა</translation>
+<translation id="750538469281113679">მრავალი ფანჯარა</translation>
 <translation id="6167344249617630304">ერთდროულად გახსენით 5 ფანჯრამდე და გადაამატეთ ტაბები ერთი ფანჯრიდან მეორეში</translation>
 <translation id="1063948063403254568">მრავალი ფანჯარა გამოვლენილია</translation>
 <translation id="4661882208707630158">გთხოვთ, გადაეცით ტაბები სხვა Brave ფანჯარაში, ან დახურეთ სხვა Brave ფანჯრები, სანამ გამორთავთ მრავალი ფანჯრის ფუნქციას.</translation>
@@ -1125,12 +1158,18 @@ Brave News უზრუნველყოფს პირადი, ანონ
 <translation id="1336494649091412226">დარწმუნებული ხართ, რომ გსურთ Brave-ის დახურვა?</translation>
 <translation id="6061635824229591714">წაიშალოს საიტის მონაცემები?</translation>
 <translation id="1265051174491933207">გასუფთავება წაშლის საიტის მონაცემებს და დახურავს ყველა '<ph name="SITE_NAME"/>' ჩანართს. ეს დაუბრუნებელი ქმედებაა.</translation>
-<translation id="5528772406060281700">წაიშალოს საიტის მონაცემები</translation>
+<translation id="6723018374385654082">გაფართოებები შიდა გვერდებზე მიუწვდომელია</translation>
+<translation id="7139930474949607640">დაყენებული გაფართოებები</translation>
+<translation id="5734827796031203983">გაფართოებების პარამეტრები</translation>
+<translation id="4477067049793511066">გაფართოების პარამეტრები</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> ვერ მუშაობს ამ გვერდზე</translation>
+<translation id="2695943520968279338">გაფართოებების აღმოჩენა</translation>
+<translation id="5600670687554041027">გაფართოებების მხარდაჭერა ჯერ კიდევ ექსპერიმენტულია. ზოგი გაფართოება მობილურისთვის არ არის შექმნილი, ამიტომ შესაძლოა ისე არ იმუშაოს, როგორც მოსალოდნელია.</translation>
+<translation id="8429928917752180743">მეტი პარამეტრი: <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">ჩამაგრებულია</translation>
 <translation id="4426990318287827331">მონაცემების გასუფთავება</translation>
 <translation id="7942415993090181327">ჩატის ისტორია</translation>
 <translation id="6859935199732075666">უსაფრთხო ბროუზინგის შეცდომების ჩვენება</translation>
-<translation id="2735247450315842119">სკრინშოტების დაშვება პირად ტაბებში</translation>
-<translation id="8420414929552321089">დაშვების შემთხვევაში, პირად ტაბები ჩანს, როდესაც რამდენიმე აპლიკაცია გახსნილია.</translation>
 <translation id="7956713633345437162">მობილური სანიშნები</translation>
 <translation id="7984508421152399880">ახლავე ყიდვა</translation>
 <translation id="6261139507111008244">მხარი დაუჭირეთ ჩვენს მისია და ღია კოდის მქონე მუშაობას</translation>

@@ -6,16 +6,9 @@
 #ifndef BRAVE_CHROMIUM_SRC_CHROME_BROWSER_UI_WEBUI_PRINT_PREVIEW_PRINT_PREVIEW_UI_H_
 #define BRAVE_CHROMIUM_SRC_CHROME_BROWSER_UI_WEBUI_PRINT_PREVIEW_PRINT_PREVIEW_UI_H_
 
-#include "base/containers/id_map.h"
-
-#define ClearPreviewUIId                                                \
-  ClearPreviewUIId_Unused();                                            \
-  static base::IDMap<mojom::PrintPreviewUI*>& GetPrintPreviewUIIdMap(); \
-  static base::flat_map<int, int>& GetPrintPreviewUIRequestIdMap();     \
-  void ClearPreviewUIId
+#include "base/containers/flat_map.h"
+#include "base/unguessable_token.h"
 
 #include <chrome/browser/ui/webui/print_preview/print_preview_ui.h>  // IWYU pragma: export
-
-#undef ClearPreviewUIId
 
 #endif  // BRAVE_CHROMIUM_SRC_CHROME_BROWSER_UI_WEBUI_PRINT_PREVIEW_PRINT_PREVIEW_UI_H_

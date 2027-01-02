@@ -26,6 +26,7 @@ component("browser") {
   # All components should have their own InstallerPolicy and be
   # registered in RegisterComponentsForUpdate
   visibility = [
+    "//brave/browser:core",
     "//brave/browser/ephemeral_storage:browser_tests",
     "//brave/browser/extensions:component_loader",
     "//brave/browser/extensions:test_support",
@@ -37,9 +38,10 @@ component("browser") {
     "//brave/components/brave_ads/browser:unit_tests",
     "//brave/components/brave_component_updater/browser:test_support",
     "//brave/components/brave_shields/content/browser",
-    "//brave/components/brave_shields/content/test:test_support",
     "//brave/components/brave_shields/core/browser",
+    "//brave/components/brave_shields/core/test:test_support",
     "//brave/components/debounce/core/browser",
+    "//brave/components/extension_malware_blocklist/browser",
     "//brave/components/https_upgrade_exceptions/browser",
     "//brave/components/request_otr/browser",
     "//brave/components/tor",
@@ -48,7 +50,6 @@ component("browser") {
     "//brave/ios/app",
     "//brave/ios/browser/application_context",
     "//brave/test:*",
-    "//chrome/browser",
   ]
 
   sources = [

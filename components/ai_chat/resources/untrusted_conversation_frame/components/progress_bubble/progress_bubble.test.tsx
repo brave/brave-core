@@ -27,6 +27,11 @@ function getBubble() {
   return document.querySelector<HTMLElement>('.bubble')
 }
 
+// The status circle holds either the spinner or the state's icon.
+function getStatusIcon() {
+  return screen.getByTestId('progress-bubble-status').firstElementChild
+}
+
 function makeAssistantTurn(events: Mojom.ConversationEntryEvent[]) {
   return createConversationTurnWithDefaults({
     characterType: Mojom.CharacterType.ASSISTANT,
@@ -76,6 +81,7 @@ describe('ProgressBubble in-progress display', () => {
     expect(screen.getByText(S.CHAT_UI_TOOL_LABEL_THINKING)).toBeInTheDocument()
     expect(getBubble()?.className).toContain('isActive')
     expect(getBubble()?.className).not.toContain('isExpandable')
+    expect(getStatusIcon()?.tagName).toBe('LEO-PROGRESSRING')
   })
 
   test('shows "Thinking" for a non-task (no tool use) last group while generating', () => {
@@ -374,6 +380,7 @@ describe('ProgressBubble completed state', () => {
 
     expect(screen.getByText(S.CHAT_UI_TOOL_LABEL_COMPLETE)).toBeInTheDocument()
     expect(getBubble()?.className).not.toContain('isInterrupted')
+    expect(getStatusIcon()).toHaveAttribute('name', 'check-circle-outline')
   })
 
   test('is expandable: clicking the bubble toggles the ProgressBubbleContext', () => {
@@ -461,6 +468,131 @@ describe('ProgressBubble interrupted state', () => {
       screen.getByText(S.CHAT_UI_TASK_STATE_STOPPED_LABEL),
     ).toBeInTheDocument()
     expect(getBubble()?.className).toContain('isInterrupted')
+    expect(getStatusIcon()).toHaveAttribute('name', 'close-circle')
+  })
+
+  test('shows "Waiting for your approval" when the latest task is stopped on a permission challenge', () => {
+    render(
+      <MockContext
+        initialState={{
+          conversationEntriesState: {
+            isGenerating: false,
+            isToolExecuting: false,
+            toolUseTaskState: Mojom.TaskState.kRunning,
+          },
+        }}
+      >
+        <ProgressBubble
+          responseGroup={[
+            makeAssistantTurn([
+              getToolUseEvent({
+                toolName: Mojom.NAVIGATE_TOOL_NAME,
+                id: '1',
+                argumentsJson: '{"website_url":"https://example.com"}',
+                output: undefined,
+                permissionChallenge: {
+                  plan: 'plan',
+                } as Mojom.PermissionChallenge,
+              }),
+            ]),
+          ]}
+          isLastGroup={true}
+        />
+      </MockContext>,
+    )
+
+    expect(
+      screen.getByText(S.CHAT_UI_TASK_STATE_AWAITING_APPROVAL_LABEL),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(S.CHAT_UI_TOOL_LABEL_COMPLETE),
+    ).not.toBeInTheDocument()
+    // Waiting isn't a failure, so it gets warning, not error, styling.
+    expect(getBubble()?.className).not.toContain('isInterrupted')
+    expect(getBubble()?.className).toContain('isAwaitingApproval')
+    expect(getStatusIcon()).toHaveAttribute('name', 'warning-triangle-outline')
+  })
+
+  test('shows "Waiting for your approval" when an earlier tool use in the turn has the challenge', () => {
+    render(
+      <MockContext
+        initialState={{
+          conversationEntriesState: {
+            isGenerating: false,
+            isToolExecuting: false,
+            toolUseTaskState: Mojom.TaskState.kRunning,
+          },
+        }}
+      >
+        <ProgressBubble
+          responseGroup={[
+            makeAssistantTurn([
+              getToolUseEvent({
+                toolName: Mojom.NAVIGATE_TOOL_NAME,
+                id: '1',
+                argumentsJson: '{"website_url":"https://example.com"}',
+                output: undefined,
+                permissionChallenge: {
+                  plan: 'plan',
+                } as Mojom.PermissionChallenge,
+              }),
+              getToolUseEvent({
+                toolName: Mojom.NAVIGATE_TOOL_NAME,
+                id: '2',
+                argumentsJson: '{"website_url":"https://example.org"}',
+                output: undefined,
+              }),
+            ]),
+          ]}
+          isLastGroup={true}
+        />
+      </MockContext>,
+    )
+
+    expect(
+      screen.getByText(S.CHAT_UI_TASK_STATE_AWAITING_APPROVAL_LABEL),
+    ).toBeInTheDocument()
+  })
+
+  test('keeps the working style while a tool runs and a later tool use awaits approval', () => {
+    render(
+      <MockContext
+        initialState={{
+          conversationEntriesState: {
+            isGenerating: false,
+            isToolExecuting: true,
+            toolUseTaskState: Mojom.TaskState.kRunning,
+          },
+        }}
+      >
+        <ProgressBubble
+          responseGroup={[
+            makeAssistantTurn([
+              getToolUseEvent({
+                toolName: Mojom.NAVIGATE_TOOL_NAME,
+                id: '1',
+                argumentsJson: '{"website_url":"https://example.com"}',
+                output: undefined,
+              }),
+              getToolUseEvent({
+                toolName: Mojom.NAVIGATE_TOOL_NAME,
+                id: '2',
+                argumentsJson: '{"website_url":"https://example.org"}',
+                output: undefined,
+                permissionChallenge: {
+                  plan: 'plan',
+                } as Mojom.PermissionChallenge,
+              }),
+            ]),
+          ]}
+          isLastGroup={true}
+        />
+      </MockContext>,
+    )
+
+    expect(getBubble()?.className).toContain('isActive')
+    expect(getBubble()?.className).not.toContain('isAwaitingApproval')
+    expect(getStatusIcon()?.tagName).toBe('LEO-PROGRESSRING')
   })
 
   test('does not show interrupted state on non-latest task groups (state belongs to the active task)', () => {

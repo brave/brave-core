@@ -16,7 +16,9 @@
 #include "base/test/gmock_callback_support.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/task_environment.h"
-#include "brave/components/api_request_helper/api_request_helper.h"
+#include "base/test/test_future.h"
+#include "base/test/values_test_util.h"
+#include "base/values.h"
 #include "brave/components/brave_wallet/browser/account_resolver_delegate_impl.h"
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
@@ -36,11 +38,12 @@
 #include "brave/components/brave_wallet/common/features.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
-#include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
 #include "services/network/test/test_url_loader_factory.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "url/origin.h"
 
 namespace brave_wallet {
 
@@ -57,11 +60,35 @@ inline constexpr const char kBob[] =
 inline constexpr const char kBobSS58[] =
     "14E5nqKAp3oAJcmzgZhUD2RcptBeUBScxKHgJKU4HPNcKVf3";
 
+// BOB's raw public key, as stored in the transaction's `recipient`.
+inline constexpr char kBobPublicKeyHex[] =
+    "8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48";
+
 inline constexpr char kExpectedExtrinsic[] =
-    R"(3502840014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e011a847b30e2d9a658d52234e673056933258552bb107e533788a072663624d002ba2e25b63be097d31acd35eb49a09994f09a4450e94559f380ea7f787e30d98255014400000403008eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a484913)";
+    "3502840014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e01"
+    "1a847b30e2d9a658d52234e673056933258552bb107e533788a072663624d002ba2e25b63b"
+    "e097d31acd35eb49a09994f09a4450e94559f380ea7f787e30d98255014400000403008eaf"
+    "04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a484913";
 
 inline constexpr char kExpectedTransferAllExtrinsic[] =
-    R"(3102840014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e01f2d65eab394c3e92d3c670bd9b745dbb70dfb6985ebf6b510bdf2783adbd3f5c51c953efc75b02aa3e3d80d632fb5e924d817699b2af139c89ac59cf9f092b8c55014400000404008eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a4800)";
+    "3102840014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e01"
+    "f2d65eab394c3e92d3c670bd9b745dbb70dfb6985ebf6b510bdf2783adbd3f5c51c953efc7"
+    "5b02aa3e3d80d632fb5e924d817699b2af139c89ac59cf9f092b8c55014400000404008eaf"
+    "04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a4800";
+
+inline constexpr char kExpectedAssetIdExtrinsic[] =
+    "5502840014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e01"
+    "6417a9bd286eb1edaf7c605e9f98f972d3b3db02cd50a90da571e386c0bc1619474c8039dd"
+    "46738402217d8f7e696f92d9f7f96b174becde368c7be8fe0e888500000055014400000032"
+    "09cad1eb0b008eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a"
+    "484913";
+
+inline constexpr char kExpectedTransferAllAssetIdExtrinsic[] =
+    "5102840014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e01"
+    "42fa51f4e95bece97d24a5fa408fa9646285b1fbd3a67b7cb42218bd063b912a759cc6fe7c"
+    "1664c833a7b276f482b1905541ee01fe87b083a56e4d23f3068c8e00000055014400000032"
+    "20cad1eb0b008eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a"
+    "4800";
 
 class MockTxStateManagerObserver : public TxStateManager::Observer {
  public:
@@ -115,9 +142,13 @@ void SetUpMockRpcForFoundExtrinsic(PolkadotMockRpc* polkadot_mock_rpc,
         R"(054241424501016a387fefdcb284dae1726dbe937c8d869d68cabbda431d91ad78297c2ea06e0675b899c27604f5fe312e248ab5dad601b17fcb584a82bba8b8ad908f6937678b)",
         &block.header.encoded_logs));
 
-    block.extrinsics = {R"(0x1234)", R"(0xabcd)",
-                        base::StrCat({"0x", kExpectedExtrinsic}),
-                        base::StrCat({"0x", kExpectedTransferAllExtrinsic})};
+    block.extrinsics = {
+        R"(0x1234)",
+        R"(0xabcd)",
+        base::StrCat({"0x", kExpectedExtrinsic}),
+        base::StrCat({"0x", kExpectedTransferAllExtrinsic}),
+        base::StrCat({"0x", kExpectedAssetIdExtrinsic}),
+        base::StrCat({"0x", kExpectedTransferAllAssetIdExtrinsic})};
 
     base::flat_map<std::string, PolkadotBlock> block_map;
     block_map.emplace(
@@ -131,8 +162,11 @@ void SetUpMockRpcForFoundExtrinsic(PolkadotMockRpc* polkadot_mock_rpc,
   if (was_successful && !use_invalid_events) {
     events_map.emplace(
         "24eb72acd6d597132debd29d2212abf4f635fcce5d4490fe72137b88ae6f42b1",
-        R"(0b080000000e000000000001000000000007d41643ad0b99700200000002000000040814bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71edc8df1b5130000000000000000000000000002000000040214bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48a866140000000000000000000000000000000200000004076d6f646c6461702f7361746c0000000000000000000000000000000000000000dc8df1b51300000000000000000000000000020000001a0014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71edc8df1b5130000000000000000000000000000000000000000000000000000000000020000000000823798916da8000000)"
-        R"(0200000003000000040814bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e2a6502a4030000000000000000000000000003000000000414bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e000003000000040214bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e52707850d9298f5dfb0a3e5b23fcca39ea286c6def2db5716c996fb39db6477ce8e50ea520040000000000000000000000000300000004076d6f646c6461702f7361746c00000000000000000000000000000000000000002a6502a40300000000000000000000000000030000001a0014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e2a6502a403000000000000000000000000000000000000000000000000000000000003000000000022c15a916da8000000)");
+        R"(0b080000000e000000000001000000000007d41643ad0b9970020000)"
+        R"(0002000000040814bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71edc8df1b5130000000000000000000000000002000000040214bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48a866140000000000000000000000000000000200000004076d6f646c6461702f7361746c0000000000000000000000000000000000000000dc8df1b51300000000000000000000000000020000001a0014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71edc8df1b5130000000000000000000000000000000000000000000000000000000000020000000000823798916da8000000020000)"
+        R"(0003000000040814bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e2a6502a4030000000000000000000000000003000000000414bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e000003000000040214bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e52707850d9298f5dfb0a3e5b23fcca39ea286c6def2db5716c996fb39db6477ce8e50ea520040000000000000000000000000300000004076d6f646c6461702f7361746c00000000000000000000000000000000000000002a6502a40300000000000000000000000000030000001a0014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e2a6502a403000000000000000000000000000000000000000000000000000000000003000000000022c15a916da8000000)"
+        R"(00040000000a0814bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71edc8df1b5130000000000000000000000000004000000040214bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48a866140000000000000000000000000000000400000004076d6f646c6461702f7361746c0000000000000000000000000000000000000000dc8df1b51300000000000000000000000000040000000b0014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71edc8df1b5130000000000000000000000000000000000000000000000000000000000040000000000823798916da8000000020000)"
+        R"(00050000000a0814bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71edc8df1b5130000000000000000000000000005000000040214bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48a866140000000000000000000000000000000500000004076d6f646c6461702f7361746c0000000000000000000000000000000000000000dc8df1b51300000000000000000000000000050000000b0014bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71edc8df1b5130000000000000000000000000000000000000000000000000000000000050000000000823798916da8000000020000)");
 
   } else if (!use_invalid_events) {
     events_map.emplace(
@@ -178,14 +212,18 @@ class PolkadotTxManagerUnitTest : public testing::Test {
 
     polkadot_wallet_service_ = std::make_unique<PolkadotWalletService>(
         *keyring_service_, *network_manager_, profile_prefs_,
-        url_loader_factory_.GetSafeWeakWrapper());
+        url_loader_factory_.GetSafeWeakWrapper(), NoParachainUrlMap(),
+        NoOriginPermissionChecking());
 
     auto tx_storage = CreateTxStorageForTest(temp_dir_.GetPath());
     tx_storage_ptr_ = tx_storage.get();
     tx_service_ = std::make_unique<TxService>(
         json_rpc_service_.get(), nullptr, nullptr, nullptr,
         polkadot_wallet_service_.get(), *keyring_service_, &profile_prefs_,
-        std::move(tx_storage));
+        std::move(tx_storage),
+        base::BindRepeating([](const url::Origin&, const mojom::AccountIdPtr&) {
+          return true;
+        }));
 
     account_resolver_delegate_ =
         std::make_unique<AccountResolverDelegateImpl>(*keyring_service_);
@@ -217,16 +255,9 @@ class PolkadotTxManagerUnitTest : public testing::Test {
   }
 
   void UnlockWallet() {
-    keyring_service_->Unlock(
-        kTestWalletPassword,
-        base::BindOnce(
-            [](base::RepeatingClosure quit_closure, bool unlocked) {
-              EXPECT_TRUE(unlocked);
-              quit_closure.Run();
-            },
-            task_environment_.QuitClosure()));
-
-    task_environment_.RunUntilQuit();
+    base::test::TestFuture<bool> unlock_future;
+    keyring_service_->Unlock(kTestWalletPassword, unlock_future.GetCallback());
+    ASSERT_TRUE(unlock_future.Take());
 
     keyring_service_->polkadot_mainnet_keyring_->SetMockRndSeedForTesting();
     keyring_service_->polkadot_testnet_keyring_->SetMockRndSeedForTesting();
@@ -248,7 +279,7 @@ class PolkadotTxManagerUnitTest : public testing::Test {
 
     auto transaction_params = mojom::NewPolkadotTransactionParams::New(
         chain_id, polkadot_testnet_account_->account_id->Clone(), kBob,
-        mojom::uint128::New(0, 1234), false, nullptr);
+        mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
     base::test::TestFuture<bool, const std::string&, const std::string&>
         unapproved_future;
@@ -277,6 +308,7 @@ class PolkadotTxManagerUnitTest : public testing::Test {
     EXPECT_EQ(base::HexEncodeLower(
                   polkadot_tx->tx()->extrinsic_metadata()->extrinsic()),
               kExpectedExtrinsic);
+    EXPECT_FALSE(polkadot_tx->tx()->signature_payload().empty());
   }
 
  protected:
@@ -323,7 +355,7 @@ TEST_F(PolkadotTxManagerUnitTest, AddUnapprovedPolkadotTransaction) {
 
     auto transaction_params = mojom::NewPolkadotTransactionParams::New(
         chain_id, polkadot_mainnet_account_->account_id->Clone(), kBobSS58,
-        mojom::uint128::New(0, 1234), false, nullptr);
+        mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
     base::test::TestFuture<bool, const std::string&, const std::string&>
         unapproved_future;
@@ -337,23 +369,24 @@ TEST_F(PolkadotTxManagerUnitTest, AddUnapprovedPolkadotTransaction) {
 
     const auto& txs = tx_storage_ptr_->GetTxs();
     const auto* tx = txs.FindDict(tx_meta_id);
-    EXPECT_TRUE(tx);
+    ASSERT_TRUE(tx);
 
     const auto* polkadot_tx = tx->FindDict("tx");
+    ASSERT_TRUE(polkadot_tx);
 
-    EXPECT_EQ(
-        *polkadot_tx->FindString("recipient"),
-        R"(8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48)");
-    EXPECT_EQ(*polkadot_tx->FindString("amount"),
-              "d2040000000000000000000000000000");
-    EXPECT_EQ(*polkadot_tx->FindString("fee"),
-              "dc8df1b5030000000000000000000000");
-    EXPECT_EQ(*polkadot_tx->FindBool("transfer_all"), false);
-    EXPECT_EQ(*polkadot_tx->FindInt("ss58_prefix"), 0);
+    EXPECT_THAT(*polkadot_tx,
+                base::test::DictionaryHasValues(
+                    base::DictValue()
+                        .Set("recipient", kBobPublicKeyHex)
+                        .Set("amount", "d2040000000000000000000000000000")
+                        .Set("fee", "dc8df1b5030000000000000000000000")
+                        .Set("transfer_all", false)
+                        .Set("ss58_prefix", 0)));
 
+    const auto* fee_hex = polkadot_tx->FindString("fee");
+    ASSERT_TRUE(fee_hex);
     uint128_t fee = 0;
-    EXPECT_TRUE(base::HexStringToSpan(*polkadot_tx->FindString("fee"),
-                                      base::byte_span_from_ref(fee)));
+    EXPECT_TRUE(base::HexStringToSpan(*fee_hex, base::byte_span_from_ref(fee)));
 
     EXPECT_EQ(fee, 15937408476ull);
   }
@@ -366,7 +399,7 @@ TEST_F(PolkadotTxManagerUnitTest, AddUnapprovedPolkadotTransaction) {
     auto transaction_params = mojom::NewPolkadotTransactionParams::New(
         chain_id, polkadot_mainnet_account_->account_id->Clone(), kBobSS58,
         mojom::uint128::New(0xffffffffffffffff, 0xffffffffffffffff), false,
-        nullptr);
+        nullptr, nullptr);
 
     base::test::TestFuture<bool, const std::string&, const std::string&>
         unapproved_future;
@@ -380,23 +413,24 @@ TEST_F(PolkadotTxManagerUnitTest, AddUnapprovedPolkadotTransaction) {
 
     const auto& txs = tx_storage_ptr_->GetTxs();
     const auto* tx = txs.FindDict(tx_meta_id);
-    EXPECT_TRUE(tx);
+    ASSERT_TRUE(tx);
 
     const auto* polkadot_tx = tx->FindDict("tx");
+    ASSERT_TRUE(polkadot_tx);
 
-    EXPECT_EQ(
-        *polkadot_tx->FindString("recipient"),
-        R"(8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48)");
-    EXPECT_EQ(*polkadot_tx->FindString("amount"),
-              "ffffffffffffffffffffffffffffffff");
-    EXPECT_EQ(*polkadot_tx->FindString("fee"),
-              "dc8df1b5030000000000000000000000");
-    EXPECT_EQ(*polkadot_tx->FindBool("transfer_all"), false);
-    EXPECT_EQ(*polkadot_tx->FindInt("ss58_prefix"), 0);
+    EXPECT_THAT(*polkadot_tx,
+                base::test::DictionaryHasValues(
+                    base::DictValue()
+                        .Set("recipient", kBobPublicKeyHex)
+                        .Set("amount", "ffffffffffffffffffffffffffffffff")
+                        .Set("fee", "dc8df1b5030000000000000000000000")
+                        .Set("transfer_all", false)
+                        .Set("ss58_prefix", 0)));
 
+    const auto* fee_hex = polkadot_tx->FindString("fee");
+    ASSERT_TRUE(fee_hex);
     uint128_t fee = 0;
-    EXPECT_TRUE(base::HexStringToSpan(*polkadot_tx->FindString("fee"),
-                                      base::byte_span_from_ref(fee)));
+    EXPECT_TRUE(base::HexStringToSpan(*fee_hex, base::byte_span_from_ref(fee)));
 
     EXPECT_EQ(fee, 15937408476ull);
   }
@@ -410,7 +444,7 @@ TEST_F(PolkadotTxManagerUnitTest, AddUnapprovedPolkadotTransaction) {
     auto transaction_params = mojom::NewPolkadotTransactionParams::New(
         chain_id, polkadot_mainnet_account_->account_id->Clone(),
         "0x8eaf04151687736326c9fea17e25fc5287613693c912909cb226aa4794f26a48",
-        mojom::uint128::New(0, 1234), false, nullptr);
+        mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
     base::test::TestFuture<bool, const std::string&, const std::string&>
         unapproved_future;
@@ -431,7 +465,7 @@ TEST_F(PolkadotTxManagerUnitTest, AddUnapprovedPolkadotTransaction) {
     auto transaction_params = mojom::NewPolkadotTransactionParams::New(
         chain_id, polkadot_mainnet_account_->account_id->Clone(),
         "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
-        mojom::uint128::New(0, 1234), false, nullptr);
+        mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
     base::test::TestFuture<bool, const std::string&, const std::string&>
         unapproved_future;
@@ -451,7 +485,7 @@ TEST_F(PolkadotTxManagerUnitTest, AddUnapprovedPolkadotTransaction) {
 
     auto transaction_params = mojom::NewPolkadotTransactionParams::New(
         chain_id, polkadot_mainnet_account_->account_id->Clone(), kBob,
-        mojom::uint128::New(0, 1234), false, nullptr);
+        mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
     base::test::TestFuture<bool, const std::string&, const std::string&>
         unapproved_future;
@@ -474,7 +508,7 @@ TEST_F(PolkadotTxManagerUnitTest, AddUnapprovedPolkadotTransaction) {
 
     auto transaction_params = mojom::NewPolkadotTransactionParams::New(
         chain_id, std::move(account_id), kBob, mojom::uint128::New(0, 1234),
-        false, nullptr);
+        false, nullptr, nullptr);
 
     base::test::TestFuture<bool, const std::string&, const std::string&>
         unapproved_future;
@@ -493,7 +527,7 @@ TEST_F(PolkadotTxManagerUnitTest, AddUnapprovedPolkadotTransaction) {
     std::string chain_id = mojom::kPolkadotMainnet;
     auto transaction_params = mojom::NewPolkadotTransactionParams::New(
         chain_id, polkadot_testnet_account_->account_id->Clone(), kBob,
-        mojom::uint128::New(0, 1234), false, nullptr);
+        mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
     base::test::TestFuture<bool, const std::string&, const std::string&>
         unapproved_future;
@@ -520,7 +554,7 @@ TEST_F(PolkadotTxManagerUnitTest,
 
   auto transaction_params = mojom::NewPolkadotTransactionParams::New(
       chain_id, polkadot_mainnet_account_->account_id.Clone(), kBob,
-      mojom::uint128::New(0, 1234), false, nullptr);
+      mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
   base::test::TestFuture<bool, const std::string&, const std::string&>
       unapproved_future;
@@ -586,6 +620,260 @@ TEST_F(PolkadotTxManagerUnitTest, ApproveTransaction_Confirmed) {
   ASSERT_TRUE(GetPolkadotBlockTracker()->IsRunning(mojom::kPolkadotTestnet));
   GetPolkadotTxManager()->UpdatePendingTransactions(chain_id);
   EXPECT_FALSE(GetPolkadotBlockTracker()->IsRunning(mojom::kPolkadotTestnet));
+}
+
+TEST_F(PolkadotTxManagerUnitTest, SignaturePayloadStoredWhileUnapproved) {
+  // The blob the user would be signing is stored with the unapproved
+  // transaction so the confirmation UI can display it before approval.
+
+  SetUpMockRpcForFoundExtrinsic(polkadot_mock_rpc_.get(), true, false);
+
+  polkadot_mock_rpc_->AddReqResPairs();
+  polkadot_mock_rpc_->FinalizeSetup();
+
+  std::string chain_id = mojom::kPolkadotTestnet;
+
+  auto tx_meta_id = SetUpUnapprovedTx(chain_id);
+
+  std::vector<uint8_t> unapproved_payload;
+  {
+    auto polkadot_tx = GetPolkadotTxManager()->GetPolkadotTx(tx_meta_id);
+    ASSERT_TRUE(polkadot_tx);
+
+    EXPECT_EQ(polkadot_tx->status(), mojom::TransactionStatus::Unapproved);
+    unapproved_payload = polkadot_tx->tx()->signature_payload();
+    EXPECT_FALSE(unapproved_payload.empty());
+
+    // It's surfaced to the front-end as 0x-prefixed hex.
+    auto tx_info = polkadot_tx->ToTransactionInfo();
+    const auto& tx_data = tx_info->tx_data_union->get_polkadot_tx_data();
+    ASSERT_TRUE(!tx_data.is_null());
+    ASSERT_TRUE(tx_data->signature_payload);
+    EXPECT_EQ(*tx_data->signature_payload,
+              "0x" + base::HexEncodeLower(unapproved_payload));
+  }
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approved_future;
+
+  GetPolkadotTxManager()->ApproveTransaction(tx_meta_id,
+                                             approved_future.GetCallback());
+
+  auto [success, error, msg] = approved_future.Take();
+  ASSERT_TRUE(success);
+
+  {
+    auto polkadot_tx = GetPolkadotTxManager()->GetPolkadotTx(tx_meta_id);
+    ASSERT_TRUE(polkadot_tx);
+
+    // Note that in production, new blocks can be minted so what was presented
+    // isn't necessarily what the user originally saw. But things like pallet
+    // indices all stay the same.
+    EXPECT_EQ(polkadot_tx->tx()->signature_payload(), unapproved_payload);
+  }
+}
+
+TEST_F(PolkadotTxManagerUnitTest, ApproveTransaction_AssetId_Confirmed) {
+  // Prove that our ideal happy flow works for approving transactions, this time
+  // with an asset id.
+
+  SetUpMockRpcForFoundExtrinsic(polkadot_mock_rpc_.get(), true, false);
+
+  polkadot_mock_rpc_->AddReqResPairs();
+  polkadot_mock_rpc_->FinalizeSetup();
+
+  std::string chain_id = mojom::kPolkadotPaseoAssetHub;
+
+  auto pubkey = base::HexEncodeLower(
+      keyring_service_->GetPolkadotPubKey(polkadot_testnet_account_->account_id)
+          .value());
+
+  EXPECT_EQ(pubkey,
+            "14bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e");
+
+  const uint32_t asset_id = 50001010;
+
+  auto transaction_params = mojom::NewPolkadotTransactionParams::New(
+      chain_id, polkadot_testnet_account_->account_id->Clone(), kBob,
+      mojom::uint128::New(0, 1234), false, nullptr,
+      mojom::PolkadotAssetId::New(asset_id));
+
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      unapproved_future;
+
+  GetPolkadotTxManager()->AddUnapprovedPolkadotTransaction(
+      std::move(transaction_params), unapproved_future.GetCallback());
+
+  auto [success, tx_meta_id, err_str] = unapproved_future.Take();
+  ASSERT_TRUE(success);
+  EXPECT_FALSE(tx_meta_id.empty());
+  EXPECT_EQ(err_str, "");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approved_future;
+
+  GetPolkadotTxManager()->ApproveTransaction(tx_meta_id,
+                                             approved_future.GetCallback());
+
+  auto [success2, error, msg] = approved_future.Take();
+  ASSERT_TRUE(success2);
+
+  {
+    const auto& txs = tx_storage_ptr_->GetTxs();
+    const auto* tx = txs.FindDict(tx_meta_id);
+    ASSERT_TRUE(tx);
+
+    auto polkadot_tx = GetPolkadotTxManager()->GetPolkadotTx(tx_meta_id);
+    ASSERT_TRUE(polkadot_tx);
+    EXPECT_EQ(polkadot_tx->status(), mojom::TransactionStatus::Submitted);
+
+    auto recipient = polkadot_tx->tx()->recipient().ToString().value();
+    EXPECT_EQ(recipient, kBob);
+    EXPECT_EQ(polkadot_tx->tx()->amount(), uint128_t{1234});
+    EXPECT_EQ(polkadot_tx->tx()->fee(), uint128_t{15937408476ull});
+    EXPECT_EQ(polkadot_tx->tx()->transfer_all(), false);
+    EXPECT_EQ(polkadot_tx->tx()->extrinsic_metadata()->block_num(), 29385557u);
+    ASSERT_TRUE(polkadot_tx->tx()->asset_id().has_value());
+    EXPECT_EQ(polkadot_tx->tx()->asset_id().value(), asset_id);
+    EXPECT_EQ(base::HexEncodeLower(
+                  polkadot_tx->tx()->extrinsic_metadata()->extrinsic()),
+              kExpectedAssetIdExtrinsic);
+  }
+
+  MockTxStateManagerObserver observer(*GetPolkadotTxStateManager());
+  EXPECT_CALL(observer, OnTransactionStatusChanged(testing::_))
+      .Times(1)
+      .WillOnce(base::test::RunOnceClosure(task_environment_.QuitClosure()));
+
+  task_environment_.RunUntilQuit();
+
+  {
+    auto polkadot_tx = GetPolkadotTxManager()->GetPolkadotTx(tx_meta_id);
+    ASSERT_TRUE(polkadot_tx);
+
+    EXPECT_EQ(polkadot_tx->status(), mojom::TransactionStatus::Confirmed);
+    EXPECT_EQ(polkadot_tx->tx()->recipient().ToString().value(), kBob);
+    EXPECT_EQ(polkadot_tx->tx()->amount(), uint128_t{1234});
+    // Note, our events blob manually changes the fee for the sake of testing.
+    EXPECT_EQ(polkadot_tx->tx()->fee(), uint128_t{84656885212ull});
+    EXPECT_EQ(polkadot_tx->tx()->transfer_all(), false);
+    EXPECT_EQ(polkadot_tx->tx()->extrinsic_metadata()->block_num(), 29385557u);
+    ASSERT_TRUE(polkadot_tx->tx()->asset_id().has_value());
+    EXPECT_EQ(polkadot_tx->tx()->asset_id().value(), asset_id);
+    EXPECT_EQ(base::HexEncodeLower(
+                  polkadot_tx->tx()->extrinsic_metadata()->extrinsic()),
+              kExpectedAssetIdExtrinsic);
+  }
+
+  ASSERT_TRUE(
+      GetPolkadotBlockTracker()->IsRunning(mojom::kPolkadotPaseoAssetHub));
+  GetPolkadotTxManager()->UpdatePendingTransactions(chain_id);
+  EXPECT_FALSE(
+      GetPolkadotBlockTracker()->IsRunning(mojom::kPolkadotPaseoAssetHub));
+}
+
+TEST_F(PolkadotTxManagerUnitTest,
+       ApproveTransactionTransferAll_AssetId_Confirmed) {
+  // Prove that our ideal happy flow works for approving transactions, this time
+  // with an asset id and a transfer_all extrinsic.
+
+  SetUpMockRpcForFoundExtrinsic(polkadot_mock_rpc_.get(), true, false);
+
+  polkadot_mock_rpc_->AddReqResPairs();
+  polkadot_mock_rpc_->FinalizeSetup();
+
+  std::string chain_id = mojom::kPolkadotPaseoAssetHub;
+
+  auto pubkey = base::HexEncodeLower(
+      keyring_service_->GetPolkadotPubKey(polkadot_testnet_account_->account_id)
+          .value());
+
+  EXPECT_EQ(pubkey,
+            "14bccfbad15c6327408e833d162271f93a51fa3a6bc67d3eacc384bb9704d71e");
+
+  const uint32_t asset_id = 50001010;
+
+  auto transaction_params = mojom::NewPolkadotTransactionParams::New(
+      chain_id, polkadot_testnet_account_->account_id->Clone(), kBob,
+      mojom::uint128::New(0, 1234), true, nullptr,
+      mojom::PolkadotAssetId::New(asset_id));
+
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      unapproved_future;
+
+  GetPolkadotTxManager()->AddUnapprovedPolkadotTransaction(
+      std::move(transaction_params), unapproved_future.GetCallback());
+
+  auto [success, tx_meta_id, err_str] = unapproved_future.Take();
+  ASSERT_TRUE(success);
+  EXPECT_FALSE(tx_meta_id.empty());
+  EXPECT_EQ(err_str, "");
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approved_future;
+
+  GetPolkadotTxManager()->ApproveTransaction(tx_meta_id,
+                                             approved_future.GetCallback());
+
+  auto [success2, error, msg] = approved_future.Take();
+  ASSERT_TRUE(success2);
+
+  {
+    const auto& txs = tx_storage_ptr_->GetTxs();
+    const auto* tx = txs.FindDict(tx_meta_id);
+    ASSERT_TRUE(tx);
+
+    auto polkadot_tx = GetPolkadotTxManager()->GetPolkadotTx(tx_meta_id);
+    ASSERT_TRUE(polkadot_tx);
+    EXPECT_EQ(polkadot_tx->status(), mojom::TransactionStatus::Submitted);
+
+    auto recipient = polkadot_tx->tx()->recipient().ToString().value();
+    EXPECT_EQ(recipient, kBob);
+    // Note that the send amount is unadajusted here, because we pay fees using
+    // the native coin.
+    EXPECT_EQ(polkadot_tx->tx()->amount(), uint128_t{1234});
+    EXPECT_EQ(polkadot_tx->tx()->fee(), uint128_t{15937408476ull});
+    EXPECT_EQ(polkadot_tx->tx()->transfer_all(), true);
+    EXPECT_EQ(polkadot_tx->tx()->extrinsic_metadata()->block_num(), 29385557u);
+    ASSERT_TRUE(polkadot_tx->tx()->asset_id().has_value());
+    EXPECT_EQ(polkadot_tx->tx()->asset_id().value(), asset_id);
+    EXPECT_EQ(base::HexEncodeLower(
+                  polkadot_tx->tx()->extrinsic_metadata()->extrinsic()),
+              kExpectedTransferAllAssetIdExtrinsic);
+  }
+
+  MockTxStateManagerObserver observer(*GetPolkadotTxStateManager());
+  EXPECT_CALL(observer, OnTransactionStatusChanged(testing::_))
+      .Times(1)
+      .WillOnce(base::test::RunOnceClosure(task_environment_.QuitClosure()));
+
+  task_environment_.RunUntilQuit();
+
+  {
+    auto polkadot_tx = GetPolkadotTxManager()->GetPolkadotTx(tx_meta_id);
+    ASSERT_TRUE(polkadot_tx);
+
+    EXPECT_EQ(polkadot_tx->status(), mojom::TransactionStatus::Confirmed);
+    EXPECT_EQ(polkadot_tx->tx()->recipient().ToString().value(), kBob);
+    // Note that the send amount is unadajusted here, because we pay fees using
+    // the native coin.
+    EXPECT_EQ(polkadot_tx->tx()->amount(), uint128_t{1234});
+    // Note, our events blob manually changes the fee for the sake of testing.
+    EXPECT_EQ(polkadot_tx->tx()->fee(), uint128_t{84656885212ull});
+    EXPECT_EQ(polkadot_tx->tx()->transfer_all(), true);
+    EXPECT_EQ(polkadot_tx->tx()->extrinsic_metadata()->block_num(), 29385557u);
+    ASSERT_TRUE(polkadot_tx->tx()->asset_id().has_value());
+    EXPECT_EQ(polkadot_tx->tx()->asset_id().value(), asset_id);
+    EXPECT_EQ(base::HexEncodeLower(
+                  polkadot_tx->tx()->extrinsic_metadata()->extrinsic()),
+              kExpectedTransferAllAssetIdExtrinsic);
+  }
+
+  ASSERT_TRUE(
+      GetPolkadotBlockTracker()->IsRunning(mojom::kPolkadotPaseoAssetHub));
+  GetPolkadotTxManager()->UpdatePendingTransactions(chain_id);
+  EXPECT_FALSE(
+      GetPolkadotBlockTracker()->IsRunning(mojom::kPolkadotPaseoAssetHub));
 }
 
 TEST_F(PolkadotTxManagerUnitTest, ApproveTransaction_Failed) {
@@ -715,7 +1003,7 @@ TEST_F(PolkadotTxManagerUnitTest, ApproveTransaction_NotFound) {
 
   auto transaction_params = mojom::NewPolkadotTransactionParams::New(
       chain_id, polkadot_testnet_account_->account_id->Clone(), kBob,
-      mojom::uint128::New(0, 1234), false, nullptr);
+      mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
   base::test::TestFuture<bool, const std::string&, const std::string&>
       unapproved_future;
@@ -823,7 +1111,7 @@ TEST_F(PolkadotTxManagerUnitTest, ApproveTransaction_TransferAll) {
 
   auto transaction_params = mojom::NewPolkadotTransactionParams::New(
       chain_id, polkadot_testnet_account_->account_id->Clone(), kBob,
-      Uint128ToMojom(amount), true, nullptr);
+      Uint128ToMojom(amount), true, nullptr, nullptr);
 
   base::test::TestFuture<bool, const std::string&, const std::string&>
       unapproved_future;
@@ -902,7 +1190,7 @@ TEST_F(PolkadotTxManagerUnitTest, TransferAll_InsufficientAmount) {
 
   auto transaction_params = mojom::NewPolkadotTransactionParams::New(
       chain_id, polkadot_testnet_account_->account_id->Clone(), kBob,
-      mojom::uint128::New(0, 1234), true, nullptr);
+      mojom::uint128::New(0, 1234), true, nullptr, nullptr);
 
   base::test::TestFuture<bool, const std::string&, const std::string&>
       unapproved_future;
@@ -953,7 +1241,7 @@ TEST_F(PolkadotTxManagerUnitTest, ApproveTransaction_RejectedExtrinsic) {
 
   auto transaction_params = mojom::NewPolkadotTransactionParams::New(
       chain_id, polkadot_testnet_account_->account_id->Clone(), kBob,
-      mojom::uint128::New(0, 1234), false, nullptr);
+      mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
   base::test::TestFuture<bool, const std::string&, const std::string&>
       unapproved_future;
@@ -1007,7 +1295,7 @@ TEST_F(PolkadotTxManagerUnitTest, ApproveTransaction_NetworkFailure) {
 
   auto transaction_params = mojom::NewPolkadotTransactionParams::New(
       chain_id, polkadot_testnet_account_->account_id->Clone(), kBob,
-      mojom::uint128::New(0, 1234), false, nullptr);
+      mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
   base::test::TestFuture<bool, const std::string&, const std::string&>
       unapproved_future;
@@ -1073,7 +1361,7 @@ TEST_F(PolkadotTxManagerUnitTest, RestrictedFromAddress) {
 
   auto transaction_params = mojom::NewPolkadotTransactionParams::New(
       mojom::kPolkadotMainnet, polkadot_mainnet_account_->account_id->Clone(),
-      kBobSS58, mojom::uint128::New(0, 1234), false, nullptr);
+      kBobSS58, mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
   base::test::TestFuture<bool, const std::string&, const std::string&>
       unapproved_future;
@@ -1098,7 +1386,7 @@ TEST_F(PolkadotTxManagerUnitTest, UpdatePendingTransactions_BlockTracker) {
 
   auto transaction_params = mojom::NewPolkadotTransactionParams::New(
       mojom::kPolkadotTestnet, polkadot_testnet_account_->account_id->Clone(),
-      kBob, mojom::uint128::New(0, 1234), false, nullptr);
+      kBob, mojom::uint128::New(0, 1234), false, nullptr, nullptr);
 
   base::test::TestFuture<bool, const std::string&, const std::string&>
       unapproved_future;
@@ -1122,6 +1410,47 @@ TEST_F(PolkadotTxManagerUnitTest, UpdatePendingTransactions_BlockTracker) {
 
   GetPolkadotTxManager()->UpdatePendingTransactions(mojom::kPolkadotMainnet);
   EXPECT_TRUE(GetPolkadotBlockTracker()->IsRunning(mojom::kPolkadotTestnet));
+}
+
+TEST_F(PolkadotTxManagerUnitTest,
+       UpdatePendingTransactions_DedupesStatusTasks) {
+  // Calling UpdatePendingTransactions() shouldn't spawn more than one task for
+  // a given transaction. Each status task issues exactly one chain_getBlock
+  // for the block containing the extrinsic, so extra tasks would show up as
+  // extra chain_getBlock requests.
+
+  SetUpMockRpcForFoundExtrinsic(polkadot_mock_rpc_.get(), true, false);
+  polkadot_mock_rpc_->AddReqResPairs();
+  polkadot_mock_rpc_->FinalizeSetup();
+
+  std::string chain_id = mojom::kPolkadotTestnet;
+
+  auto tx_meta_id = SetUpUnapprovedTx(chain_id);
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approved_future;
+  GetPolkadotTxManager()->ApproveTransaction(tx_meta_id,
+                                             approved_future.GetCallback());
+  auto [success, error, msg] = approved_future.Take();
+  ASSERT_TRUE(success);
+
+  ExpectSubmittedTxState(tx_meta_id);
+
+  for (int i = 0; i < 5; ++i) {
+    GetPolkadotTxManager()->UpdatePendingTransactions(chain_id);
+  }
+
+  MockTxStateManagerObserver observer(*GetPolkadotTxStateManager());
+  EXPECT_CALL(observer, OnTransactionStatusChanged(testing::_))
+      .Times(1)
+      .WillOnce(base::test::RunOnceClosure(task_environment_.QuitClosure()));
+
+  task_environment_.RunUntilQuit();
+
+  auto polkadot_tx = GetPolkadotTxManager()->GetPolkadotTx(tx_meta_id);
+  ASSERT_TRUE(polkadot_tx);
+  EXPECT_EQ(polkadot_tx->status(), mojom::TransactionStatus::Confirmed);
+  EXPECT_EQ(polkadot_mock_rpc_->GetRequestCount("chain_getBlock"), 1u);
 }
 
 }  // namespace brave_wallet

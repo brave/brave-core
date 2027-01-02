@@ -6,6 +6,7 @@
 #include "brave/components/ai_chat/core/browser/ai_chat_database.h"
 
 #include <algorithm>
+#include <array>
 #include <map>
 #include <numeric>
 #include <optional>
@@ -15,6 +16,7 @@
 
 #include "base/check.h"
 #include "base/check_op.h"
+#include "base/containers/flat_set.h"
 #include "base/logging.h"
 #include "base/sequence_checker.h"
 #include "base/strings/string_split.h"
@@ -34,12 +36,39 @@
 #include "sql/statement.h"
 #include "sql/statement_id.h"
 #include "sql/transaction.h"
+#include "third_party/abseil-cpp/absl/strings/str_format.h"
 
 namespace ai_chat {
 
 namespace {
 
+// Workspace content is not web content, so it is never cleared along with
+// browsing history.
+constexpr int kWorkspaceContentType =
+    std::to_underlying(mojom::ContentType::Workspace);
+
 constexpr char kSearchQueriesSeparator[] = "|||";
+
+// Tables whose rows are keyed by - and only reachable through - the uuid of a
+// single conversation_entry row.
+constexpr auto kEntryEventTables = std::to_array<const char*>({
+    "conversation_entry_event_completion",
+    "conversation_entry_event_search_queries",
+    "conversation_entry_event_web_sources",
+    "conversation_entry_event_inline_search",
+    "conversation_entry_event_tool_use",
+    "conversation_entry_uploaded_files",
+});
+
+constexpr char kConversationEntriesQueryTemplate[] =
+    "SELECT uuid, thread_uuid, date, entry_text, prompt, character_type, "
+    "editing_entry_uuid, action_type, selected_text, model_key, "
+    // Note: Column name kept as 'smart_mode_data' for backward compatibility
+    // (feature is now called 'skills').
+    "smart_mode_data, is_near_verified"
+    " FROM conversation_entry"
+    " WHERE %s"
+    " ORDER BY date ASC";
 
 std::optional<std::string> GetOptionalString(sql::Statement& statement,
                                              int index) {
@@ -57,6 +86,29 @@ void BindOptionalString(sql::Statement& statement,
   } else {
     statement.BindNull(index);
   }
+}
+
+// Binds a modified_time column, keeping NULL as the only stored form of an
+// unknown time.
+void BindModifiedTime(sql::Statement& statement, int index, base::Time time) {
+  if (time.is_null()) {
+    statement.BindNull(index);
+  } else {
+    statement.BindTime(index, time);
+  }
+}
+
+// Reads the result of a query for one row's modified_time. Returns nullopt
+// when the query fails, and the null time when there is no such row.
+std::optional<base::Time> ReadModifiedTime(sql::Statement& statement) {
+  if (statement.Step()) {
+    // A NULL column reads as 0, which is the null time.
+    return statement.ColumnTime(0);
+  }
+  if (!statement.Succeeded()) {
+    return std::nullopt;
+  }
+  return base::Time();
 }
 
 bool MigrateFrom1To2(sql::Database* db) {
@@ -180,6 +232,51 @@ bool MigrateFrom9to10(sql::Database* db) {
   return statement.is_valid() && statement.Run();
 }
 
+bool MigrateFrom10to11(sql::Database* db) {
+  static constexpr char kAddThreadUuidColumnQuery[] =
+      "ALTER TABLE conversation_entry ADD COLUMN thread_uuid TEXT DEFAULT "
+      "NULL";
+  sql::Statement statement(db->GetUniqueStatement(kAddThreadUuidColumnQuery));
+  return statement.is_valid() && statement.Run();
+}
+
+// Removes child rows that earlier versions left behind: the delete paths did
+// not recurse into an entry's edits, which are conversation_entry rows owning
+// their own child rows, and did not cover every event table.
+bool MigrateFrom11to12(sql::Database* db) {
+  for (const char* table : kEntryEventTables) {
+    sql::Statement statement(db->GetUniqueStatement(
+        absl::StrFormat("DELETE FROM %s WHERE conversation_entry_uuid NOT IN"
+                        " (SELECT uuid FROM conversation_entry)",
+                        table)));
+    if (!statement.is_valid() || !statement.Run()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool MigrateFrom12to13(sql::Database* db) {
+  static constexpr char kAddIsSyncStubColumnQuery[] =
+      "ALTER TABLE conversation ADD COLUMN is_sync_stub INTEGER NOT NULL "
+      "DEFAULT 0";
+  sql::Statement statement(db->GetUniqueStatement(kAddIsSyncStubColumnQuery));
+  return statement.is_valid() && statement.Run();
+}
+
+// Existing rows keep a NULL modified_time, which reads as unknown: sync treats
+// those as older than any copy that has a time.
+bool MigrateFrom13to14(sql::Database* db) {
+  for (const char* table : {"conversation", "conversation_entry"}) {
+    sql::Statement statement(db->GetUniqueStatement(absl::StrFormat(
+        "ALTER TABLE %s ADD COLUMN modified_time INTEGER", table)));
+    if (!statement.is_valid() || !statement.Run()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 // Key in sql::MetaTable for the serialized DataTypeState.
 const char kAIChatDataTypeStateKey[] = "ai_chat_data_type_state";
 
@@ -195,7 +292,7 @@ constexpr int kLowestSupportedDatabaseVersion = 1;
 constexpr int kCompatibleDatabaseVersionNumber = 7;
 
 // Current version of the database. Increase if breaking changes are made.
-constexpr int kCurrentDatabaseVersion = 10;
+constexpr int kCurrentDatabaseVersion = 14;
 
 AIChatDatabase::AIChatDatabase(
     const base::FilePath& db_file_path,
@@ -341,6 +438,42 @@ sql::InitStatus AIChatDatabase::InitInternal() {
       }
       current_version = 10;
     }
+    if (migration_success && current_version == 10) {
+      migration_success = MigrateFrom10to11(&GetDB());
+      if (migration_success) {
+        migration_success = meta_table.SetCompatibleVersionNumber(
+                                kCompatibleDatabaseVersionNumber) &&
+                            meta_table.SetVersionNumber(11);
+      }
+      current_version = 11;
+    }
+    if (migration_success && current_version == 11) {
+      migration_success = MigrateFrom11to12(&GetDB());
+      if (migration_success) {
+        migration_success = meta_table.SetCompatibleVersionNumber(
+                                kCompatibleDatabaseVersionNumber) &&
+                            meta_table.SetVersionNumber(12);
+      }
+      current_version = 12;
+    }
+    if (migration_success && current_version == 12) {
+      migration_success = MigrateFrom12to13(&GetDB());
+      if (migration_success) {
+        migration_success = meta_table.SetCompatibleVersionNumber(
+                                kCompatibleDatabaseVersionNumber) &&
+                            meta_table.SetVersionNumber(13);
+      }
+      current_version = 13;
+    }
+    if (migration_success && current_version == 13) {
+      migration_success = MigrateFrom13to14(&GetDB());
+      if (migration_success) {
+        migration_success = meta_table.SetCompatibleVersionNumber(
+                                kCompatibleDatabaseVersionNumber) &&
+                            meta_table.SetVersionNumber(14);
+      }
+      current_version = 14;
+    }
     // Migration unsuccessful, raze the database and re-init
     if (!migration_success) {
       transaction.Rollback();
@@ -387,6 +520,7 @@ std::vector<mojom::ConversationPtr> AIChatDatabase::GetAllConversations() {
       "  ORDER BY conversation_entry.date desc) "
       " AS last_activity_date"
       " ON last_activity_date.conversation_uuid = conversation.uuid"
+      " WHERE NOT conversation.is_sync_stub"
       " ORDER BY conversation.uuid ASC";
   sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
   CHECK(statement.is_valid());
@@ -454,31 +588,141 @@ mojom::ConversationArchivePtr AIChatDatabase::GetConversationData(
     return nullptr;
   }
 
+  sql::Statement statement(GetDB().GetCachedStatement(
+      SQL_FROM_HERE,
+      absl::StrFormat(kConversationEntriesQueryTemplate,
+                      "conversation_uuid=? AND thread_uuid IS NULL")));
+  CHECK(statement.is_valid());
+  statement.BindString(0, conversation_uuid);
+
+  auto entries = GetConversationEntries(statement);
+
+  // Attach thread UUIDs to their originating conversation entries.
+  auto threads = GetConversationThreads(conversation_uuid);
+  for (auto& thread : threads) {
+    auto entry_it =
+        std::ranges::find(entries, thread->origin_conversation_entry_uuid,
+                          &mojom::ConversationTurn::uuid);
+    if (entry_it == entries.end()) {
+      continue;
+    }
+    (*entry_it)->child_thread_uuids.emplace_back(thread->uuid);
+  }
+
   return mojom::ConversationArchive::New(
-      GetConversationEntries(conversation_uuid),
+      std::move(entries), std::move(threads),
       GetArchiveContentsForConversation(conversation_uuid));
 }
 
-std::vector<mojom::ConversationTurnPtr> AIChatDatabase::GetConversationEntries(
+std::optional<std::string> AIChatDatabase::GetConversationUuidForEntry(
+    std::string_view conversation_entry_uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return std::nullopt;
+  }
+
+  static constexpr char kQuery[] =
+      "SELECT conversation_uuid FROM conversation_entry WHERE uuid=?";
+  sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
+  CHECK(statement.is_valid());
+  statement.BindString(0, conversation_entry_uuid);
+  if (!statement.Step()) {
+    return std::nullopt;
+  }
+  return statement.ColumnString(0);
+}
+
+std::optional<std::string>
+AIChatDatabase::GetConversationUuidForAssociatedContent(
+    std::string_view content_uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return std::nullopt;
+  }
+
+  static constexpr char kQuery[] =
+      "SELECT conversation_uuid FROM associated_content WHERE uuid=?";
+  sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
+  CHECK(statement.is_valid());
+  statement.BindString(0, content_uuid);
+  if (!statement.Step()) {
+    return std::nullopt;
+  }
+  return statement.ColumnString(0);
+}
+
+std::optional<std::vector<std::string>>
+AIChatDatabase::GetConversationEntryUuids(std::string_view conversation_uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return std::nullopt;
+  }
+
+  static constexpr char kQuery[] =
+      "SELECT uuid FROM conversation_entry WHERE conversation_uuid=? AND "
+      "editing_entry_uuid IS NULL AND thread_uuid IS NULL";
+  sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
+  CHECK(statement.is_valid());
+  statement.BindString(0, conversation_uuid);
+  std::vector<std::string> entry_uuids;
+  while (statement.Step()) {
+    entry_uuids.push_back(statement.ColumnString(0));
+  }
+  if (!statement.Succeeded()) {
+    return std::nullopt;
+  }
+  return entry_uuids;
+}
+
+std::optional<base::Time> AIChatDatabase::GetConversationModifiedTime(
     std::string_view conversation_uuid) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return std::nullopt;
+  }
 
-  static constexpr char kEntriesQuery[] =
-      "SELECT uuid, date, entry_text, prompt, character_type, "
-      "editing_entry_uuid, "
-      // Note: Column name kept as 'smart_mode_data' for backward compatibility
-      // (feature is now called 'skills').
-      "action_type, selected_text, model_key, smart_mode_data, is_near_verified"
-      " FROM conversation_entry"
-      " WHERE conversation_uuid=?"
-      " ORDER BY date ASC";
-  sql::Statement statement(
-      GetDB().GetCachedStatement(SQL_FROM_HERE, kEntriesQuery));
+  static constexpr char kQuery[] =
+      "SELECT modified_time FROM conversation WHERE uuid=?";
+  sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
   CHECK(statement.is_valid());
-
   statement.BindString(0, conversation_uuid);
+  return ReadModifiedTime(statement);
+}
 
-  DVLOG(4) << __func__ << " for " << conversation_uuid;
+std::optional<base::Time> AIChatDatabase::GetEntryModifiedTime(
+    std::string_view conversation_entry_uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return std::nullopt;
+  }
+
+  static constexpr char kQuery[] =
+      "SELECT modified_time FROM conversation_entry WHERE uuid=?";
+  sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
+  CHECK(statement.is_valid());
+  statement.BindString(0, conversation_entry_uuid);
+  return ReadModifiedTime(statement);
+}
+
+std::vector<mojom::ConversationTurnPtr>
+AIChatDatabase::GetConversationThreadEntries(std::string_view thread_uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return {};
+  }
+
+  sql::Statement statement(GetDB().GetCachedStatement(
+      SQL_FROM_HERE,
+      absl::StrFormat(kConversationEntriesQueryTemplate, "thread_uuid=?")));
+  CHECK(statement.is_valid());
+  statement.BindString(0, thread_uuid);
+
+  return GetConversationEntries(statement);
+}
+
+std::vector<mojom::ConversationTurnPtr> AIChatDatabase::GetConversationEntries(
+    sql::Statement& statement) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   std::vector<mojom::ConversationTurnPtr> history;
   // Map of editing entry id to the edit entry
@@ -487,9 +731,9 @@ std::vector<mojom::ConversationTurnPtr> AIChatDatabase::GetConversationEntries(
   while (statement.Step()) {
     // basic metadata
     std::string entry_uuid = statement.ColumnString(0);
-    DVLOG(4) << "Found entry row for conversation " << conversation_uuid
-             << " with id " << entry_uuid;
+    DVLOG(4) << "Found entry row with id " << entry_uuid;
     int index = 1;
+    auto thread_uuid = GetOptionalString(statement, index++);
     auto date = statement.ColumnTime(index++);
     auto text = DecryptOptionalColumnToString(statement, index++).value_or("");
     auto prompt = DecryptOptionalColumnToString(statement, index++);
@@ -520,9 +764,10 @@ std::vector<mojom::ConversationTurnPtr> AIChatDatabase::GetConversationEntries(
     index++;
 
     auto entry = mojom::ConversationTurn::New(
-        entry_uuid, character_type, action_type, text, prompt, selected_text,
-        std::nullopt, date, std::nullopt, std::nullopt, std::move(skill), false,
-        model_key, std::move(near_verification_status));
+        entry_uuid, thread_uuid, character_type, action_type, text, prompt,
+        selected_text, std::nullopt, date, std::nullopt, std::nullopt,
+        std::move(skill), false, model_key, std::move(near_verification_status),
+        std::vector<std::string>{} /* child_thread_uuids */);
 
     // events
     struct Event {
@@ -722,6 +967,49 @@ std::vector<mojom::ConversationTurnPtr> AIChatDatabase::GetConversationEntries(
   return history;
 }
 
+std::vector<mojom::ThreadPtr> AIChatDatabase::GetConversationThreads(
+    std::string_view conversation_uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  // Join the thread table against per-thread entry stats (count), inferred
+  // from conversation entries tagged with the thread's uuid.
+  static constexpr char kQuery[] =
+      "SELECT thread.uuid,"
+      " thread.conversation_uuid,"
+      " thread.origin_conversation_entry_uuid,"
+      " thread.total_tokens,"
+      " thread.trimmed_tokens,"
+      " COALESCE(entry_stats.entry_count, 0)"
+      " FROM thread"
+      " LEFT JOIN ("
+      "  SELECT thread_uuid,"
+      "   COUNT(*) AS entry_count"
+      "  FROM conversation_entry"
+      "  WHERE conversation_uuid=? AND thread_uuid IS NOT NULL"
+      "  GROUP BY thread_uuid) AS entry_stats"
+      " ON entry_stats.thread_uuid = thread.uuid"
+      " WHERE thread.conversation_uuid=?";
+  sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
+  CHECK(statement.is_valid());
+  statement.BindString(0, conversation_uuid);
+  statement.BindString(1, conversation_uuid);
+
+  std::vector<mojom::ThreadPtr> threads;
+  while (statement.Step()) {
+    int index = 0;
+    auto thread = mojom::Thread::New();
+    thread->uuid = statement.ColumnString(index++);
+    thread->conversation_uuid = statement.ColumnString(index++);
+    thread->origin_conversation_entry_uuid = statement.ColumnString(index++);
+    thread->total_tokens = statement.ColumnInt64(index++);
+    thread->trimmed_tokens = statement.ColumnInt64(index++);
+    thread->entry_count = static_cast<uint32_t>(statement.ColumnInt(index++));
+    threads.emplace_back(std::move(thread));
+  }
+
+  return threads;
+}
+
 std::vector<mojom::ContentArchivePtr>
 AIChatDatabase::GetArchiveContentsForConversation(
     std::string_view conversation_uuid) {
@@ -731,7 +1019,7 @@ AIChatDatabase::GetArchiveContentsForConversation(
       "SELECT uuid, last_contents, conversation_entry_uuid"
       " FROM associated_content"
       " WHERE conversation_uuid=?"
-      " AND last_contents IS NOT NULL"
+      " AND (last_contents IS NOT NULL OR content_type = 2)"
       " ORDER BY uuid ASC";
   sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
   CHECK(statement.is_valid());
@@ -767,8 +1055,8 @@ bool AIChatDatabase::AddConversation(mojom::ConversationPtr conversation,
 
   static constexpr char kInsertConversationQuery[] =
       "INSERT INTO conversation(uuid, title, model_key, total_tokens, "
-      "trimmed_tokens) "
-      "VALUES(?, ?, ?, ?, ?)";
+      "trimmed_tokens, modified_time) "
+      "VALUES(?, ?, ?, ?, ?, ?)";
   sql::Statement statement(
       GetDB().GetUniqueStatement(kInsertConversationQuery));
   CHECK(statement.is_valid());
@@ -779,6 +1067,7 @@ bool AIChatDatabase::AddConversation(mojom::ConversationPtr conversation,
   BindOptionalString(statement, 2, conversation->model_key);
   statement.BindInt64(3, conversation->total_tokens);
   statement.BindInt64(4, conversation->trimmed_tokens);
+  statement.BindTime(5, base::Time::Now());
 
   if (!statement.Run()) {
     DVLOG(0) << "Failed to execute 'conversation' insert statement: "
@@ -855,6 +1144,7 @@ bool AIChatDatabase::AddOrUpdateAssociatedContent(
     existing_ids_set = existing_ids;
   }
 
+  const base::Time now = base::Time::Now();
   for (size_t i = 0; i < associated_content.size(); ++i) {
     auto& content = associated_content[i];
 
@@ -869,6 +1159,12 @@ bool AIChatDatabase::AddOrUpdateAssociatedContent(
 
     sql::Statement insert_or_update_statement;
     bool exists = existing_ids_set.contains(content->uuid);
+    // Each new entry saves every content of the conversation again, mostly
+    // unchanged, so only a change moves the modified time of the entry that
+    // the content belongs to.
+    const bool changed =
+        !exists ||
+        IsAssociatedContentChanged(conversation_uuid, *content, content_text);
     if (exists) {
       DVLOG(4) << "Updating associated content for conversation "
                << conversation_uuid << " with id " << content->uuid;
@@ -923,6 +1219,12 @@ bool AIChatDatabase::AddOrUpdateAssociatedContent(
       transaction.Rollback();
       return false;
     }
+
+    if (changed &&
+        !SetEntryModifiedTime(*content->conversation_turn_uuid, now)) {
+      transaction.Rollback();
+      return false;
+    }
   }
 
   if (!transaction.Commit()) {
@@ -932,6 +1234,36 @@ bool AIChatDatabase::AddOrUpdateAssociatedContent(
   }
 
   return true;
+}
+
+bool AIChatDatabase::IsAssociatedContentChanged(
+    std::string_view conversation_uuid,
+    const mojom::AssociatedContent& content,
+    std::string_view content_text) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  static constexpr char kQuery[] =
+      "SELECT content_type, content_used_percentage, conversation_entry_uuid,"
+      " title, url, last_contents"
+      " FROM associated_content WHERE uuid=? AND conversation_uuid=?";
+  sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
+  CHECK(statement.is_valid());
+  statement.BindString(0, content.uuid);
+  statement.BindString(1, conversation_uuid);
+  if (!statement.Step()) {
+    return true;
+  }
+  // Empty strings are stored as NULL. The page text is compared last as it's
+  // the largest.
+  return statement.ColumnInt(0) != std::to_underlying(content.content_type) ||
+         statement.ColumnInt(1) != content.content_used_percentage ||
+         statement.ColumnString(2) !=
+             content.conversation_turn_uuid.value_or("") ||
+         DecryptOptionalColumnToString(statement, 3).value_or("") !=
+             content.title ||
+         DecryptOptionalColumnToString(statement, 4).value_or("") !=
+             content.url.spec() ||
+         DecryptOptionalColumnToString(statement, 5).value_or("") !=
+             content_text;
 }
 
 bool AIChatDatabase::AddConversationEntry(
@@ -971,22 +1303,23 @@ bool AIChatDatabase::AddConversationEntry(
   if (editing_id.has_value()) {
     static constexpr char kInsertEditingConversationEntryQuery[] =
         "INSERT INTO conversation_entry(editing_entry_uuid, uuid,"
-        " conversation_uuid, date, entry_text, prompt,"
+        " conversation_uuid, thread_uuid, date, entry_text, prompt,"
         " character_type, action_type, selected_text, model_key,"
         // Note: Column name kept as 'smart_mode_data' for backward
         // compatibility (feature is now called 'skills').
         " smart_mode_data, is_near_verified)"
-        " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     insert_conversation_entry_statement.Assign(
         GetDB().GetUniqueStatement(kInsertEditingConversationEntryQuery));
   } else {
     static constexpr char kInsertConversationEntryQuery[] =
-        "INSERT INTO conversation_entry(uuid, conversation_uuid, date,"
-        " entry_text, prompt, character_type, action_type, selected_text,"
+        "INSERT INTO conversation_entry(uuid, conversation_uuid, thread_uuid,"
+        " date, entry_text, prompt, character_type, action_type,"
+        " selected_text,"
         // Note: Column name kept as 'smart_mode_data' for backward
         // compatibility (feature is now called 'skills').
         " model_key, smart_mode_data, is_near_verified)"
-        " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     insert_conversation_entry_statement.Assign(
         GetDB().GetUniqueStatement(kInsertConversationEntryQuery));
   }
@@ -998,6 +1331,8 @@ bool AIChatDatabase::AddConversationEntry(
   }
   insert_conversation_entry_statement.BindString(index++, entry->uuid.value());
   insert_conversation_entry_statement.BindString(index++, conversation_uuid);
+  BindOptionalString(insert_conversation_entry_statement, index++,
+                     entry->thread_uuid);
   insert_conversation_entry_statement.BindTime(index++, entry->created_time);
   BindAndEncryptOptionalString(insert_conversation_entry_statement, index++,
                                entry->text);
@@ -1038,6 +1373,11 @@ bool AIChatDatabase::AddConversationEntry(
     return false;
   }
 
+  // For an edit, this moves the time of the entry being edited.
+  if (!SetEntryModifiedTime(entry->uuid.value(), base::Time::Now())) {
+    return false;
+  }
+
   if (entry->events.has_value()) {
     for (size_t i = 0; i < entry->events->size(); i++) {
       const mojom::ConversationEntryEventPtr& event = entry->events->at(i);
@@ -1056,7 +1396,9 @@ bool AIChatDatabase::AddConversationEntry(
             return false;
           }
           event_statement.BindString(2, entry->uuid.value());
-          event_statement.Run();
+          if (!event_statement.Run()) {
+            return false;
+          }
           break;
         }
         case mojom::ConversationEntryEvent::Tag::kSearchQueriesEvent: {
@@ -1076,7 +1418,9 @@ bool AIChatDatabase::AddConversationEntry(
             return false;
           }
           event_statement.BindString(2, entry->uuid.value());
-          event_statement.Run();
+          if (!event_statement.Run()) {
+            return false;
+          }
           break;
         }
         case mojom::ConversationEntryEvent::Tag::kSourcesEvent: {
@@ -1099,7 +1443,9 @@ bool AIChatDatabase::AddConversationEntry(
             return false;
           }
           event_statement.BindString(2, entry->uuid.value());
-          event_statement.Run();
+          if (!event_statement.Run()) {
+            return false;
+          }
           break;
         }
         case mojom::ConversationEntryEvent::Tag::kInlineSearchEvent: {
@@ -1123,7 +1469,9 @@ bool AIChatDatabase::AddConversationEntry(
             return false;
           }
           event_statement.BindString(2, entry->uuid.value());
-          event_statement.Run();
+          if (!event_statement.Run()) {
+            return false;
+          }
           break;
         }
         case mojom::ConversationEntryEvent::Tag::kToolUseEvent: {
@@ -1149,7 +1497,9 @@ bool AIChatDatabase::AddConversationEntry(
             return false;
           }
           event_statement.BindString(2, entry->uuid.value());
-          event_statement.Run();
+          if (!event_statement.Run()) {
+            return false;
+          }
           break;
         }
         default: {
@@ -1168,38 +1518,129 @@ bool AIChatDatabase::AddConversationEntry(
     }
   }
 
-  if (entry->uploaded_files.has_value()) {
-    for (size_t i = 0; i < entry->uploaded_files->size(); ++i) {
-      const mojom::UploadedFilePtr& uploaded_file =
-          entry->uploaded_files->at(i);
-      sql::Statement uploaded_file_statement(GetDB().GetCachedStatement(
-          SQL_FROM_HERE,
-          "INSERT INTO conversation_entry_uploaded_files"
-          "(file_order, filename, filesize, data, type,"
-          " extracted_text, conversation_entry_uuid)"
-          " VALUES(?, ?, ?, ?, ?, ?, ?)"));
-      CHECK(uploaded_file_statement.is_valid());
-      uploaded_file_statement.BindInt(0, static_cast<int>(i));
-      if (!BindAndEncryptString(uploaded_file_statement, 1,
-                                uploaded_file->filename)) {
-        return false;
-      }
-      uploaded_file_statement.BindInt64(2, uploaded_file->filesize);
-      if (!BindAndEncryptString(
-              uploaded_file_statement, 3,
-              base::as_string_view(base::span(uploaded_file->data)))) {
-        return false;
-      }
-      uploaded_file_statement.BindInt(4, static_cast<int>(uploaded_file->type));
-      BindAndEncryptOptionalString(uploaded_file_statement, 5,
-                                   uploaded_file->extracted_text);
-      uploaded_file_statement.BindString(6, entry->uuid.value());
-      uploaded_file_statement.Run();
-    }
+  if (entry->uploaded_files.has_value() &&
+      !AddUploadedFiles(entry->uuid.value(), *entry->uploaded_files)) {
+    return false;
   }
 
   if (!transaction.Commit()) {
     DVLOG(0) << "Transaction commit failed with reason: "
+             << db_.GetErrorMessage();
+    return false;
+  }
+
+  return true;
+}
+
+bool AIChatDatabase::UpdateUploadedFiles(
+    std::string_view entry_uuid,
+    std::vector<mojom::UploadedFilePtr> uploaded_files) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  DVLOG(4) << __func__ << " for entry_uuid " << entry_uuid;
+  if (!LazyInit()) {
+    return false;
+  }
+
+  sql::Transaction transaction(&GetDB());
+  if (!transaction.Begin()) {
+    DVLOG(0) << "Transaction cannot begin";
+    return false;
+  }
+
+  static constexpr char kDeleteUploadedFilesQuery[] =
+      "DELETE FROM conversation_entry_uploaded_files"
+      " WHERE conversation_entry_uuid=?";
+  sql::Statement delete_statement(
+      GetDB().GetCachedStatement(SQL_FROM_HERE, kDeleteUploadedFilesQuery));
+  CHECK(delete_statement.is_valid());
+  delete_statement.BindString(0, entry_uuid);
+  if (!delete_statement.Run() ||
+      !AddUploadedFiles(entry_uuid, uploaded_files) ||
+      !SetEntryModifiedTime(entry_uuid, base::Time::Now())) {
+    return false;
+  }
+
+  return transaction.Commit();
+}
+
+bool AIChatDatabase::AddUploadedFiles(
+    std::string_view entry_uuid,
+    base::span<const mojom::UploadedFilePtr> uploaded_files) {
+  for (size_t i = 0; i < uploaded_files.size(); ++i) {
+    const mojom::UploadedFilePtr& uploaded_file = uploaded_files[i];
+    sql::Statement uploaded_file_statement(GetDB().GetCachedStatement(
+        SQL_FROM_HERE,
+        "INSERT INTO conversation_entry_uploaded_files"
+        "(file_order, filename, filesize, data, type,"
+        " extracted_text, conversation_entry_uuid)"
+        " VALUES(?, ?, ?, ?, ?, ?, ?)"));
+    CHECK(uploaded_file_statement.is_valid());
+    uploaded_file_statement.BindInt(0, static_cast<int>(i));
+    if (!BindAndEncryptString(uploaded_file_statement, 1,
+                              uploaded_file->filename)) {
+      return false;
+    }
+    uploaded_file_statement.BindInt64(2, uploaded_file->filesize);
+    if (!BindAndEncryptString(
+            uploaded_file_statement, 3,
+            base::as_string_view(base::span(uploaded_file->data)))) {
+      return false;
+    }
+    uploaded_file_statement.BindInt(4, static_cast<int>(uploaded_file->type));
+    BindAndEncryptOptionalString(uploaded_file_statement, 5,
+                                 uploaded_file->extracted_text);
+    uploaded_file_statement.BindString(6, entry_uuid);
+    if (!uploaded_file_statement.Run()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool AIChatDatabase::AddConversationThread(mojom::ThreadPtr thread) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  CHECK(!thread->uuid.empty());
+  CHECK(!thread->conversation_uuid.empty());
+  CHECK(!thread->origin_conversation_entry_uuid.empty());
+  if (!LazyInit()) {
+    return false;
+  }
+
+  // Verify the conversation and the origin conversation entry both exist
+  // (and that the entry belongs to the conversation), in a single query.
+  // We don't want to add orphan threads otherwise.
+  static constexpr char kGetConversationAndEntryQuery[] =
+      "SELECT conversation_entry.uuid FROM conversation_entry"
+      " JOIN conversation ON conversation.uuid ="
+      " conversation_entry.conversation_uuid"
+      " WHERE conversation_entry.uuid=? AND conversation.uuid=?";
+  sql::Statement get_conversation_and_entry_statement(
+      GetDB().GetCachedStatement(SQL_FROM_HERE, kGetConversationAndEntryQuery));
+  CHECK(get_conversation_and_entry_statement.is_valid());
+  get_conversation_and_entry_statement.BindString(
+      0, thread->origin_conversation_entry_uuid);
+  get_conversation_and_entry_statement.BindString(1, thread->conversation_uuid);
+  if (!get_conversation_and_entry_statement.Step()) {
+    DVLOG(0) << "Conversation or conversation entry not found";
+    return false;
+  }
+
+  static constexpr char kInsertThreadQuery[] =
+      "INSERT OR IGNORE INTO thread(uuid, conversation_uuid,"
+      " origin_conversation_entry_uuid, total_tokens, trimmed_tokens)"
+      " VALUES(?, ?, ?, ?, ?)";
+  sql::Statement statement(GetDB().GetUniqueStatement(kInsertThreadQuery));
+  CHECK(statement.is_valid());
+
+  int index = 0;
+  statement.BindString(index++, thread->uuid);
+  statement.BindString(index++, thread->conversation_uuid);
+  statement.BindString(index++, thread->origin_conversation_entry_uuid);
+  statement.BindInt64(index++, thread->total_tokens);
+  statement.BindInt64(index++, thread->trimmed_tokens);
+
+  if (!statement.Run()) {
+    DVLOG(0) << "Failed to execute 'thread' insert statement: "
              << db_.GetErrorMessage();
     return false;
   }
@@ -1215,6 +1656,12 @@ bool AIChatDatabase::UpdateToolUseEvent(std::string_view entry_uuid,
            << " and event_order " << event_order << " and tool_use_event "
            << tool_use_event->id;
   if (!LazyInit()) {
+    return false;
+  }
+
+  sql::Transaction transaction(&GetDB());
+  if (!transaction.Begin()) {
+    DVLOG(0) << "Transaction cannot begin";
     return false;
   }
 
@@ -1240,7 +1687,14 @@ bool AIChatDatabase::UpdateToolUseEvent(std::string_view entry_uuid,
   }
   statement.BindString(1, entry_uuid);
   statement.BindInt(2, static_cast<int>(event_order));
-  return statement.Run();
+  if (!statement.Run()) {
+    return false;
+  }
+  if (GetDB().GetLastChangeCount() > 0 &&
+      !SetEntryModifiedTime(entry_uuid, base::Time::Now())) {
+    return false;
+  }
+  return transaction.Commit();
 }
 
 bool AIChatDatabase::UpdateConversationTitle(std::string_view conversation_uuid,
@@ -1253,7 +1707,7 @@ bool AIChatDatabase::UpdateConversationTitle(std::string_view conversation_uuid,
   }
 
   static constexpr char kUpdateConversationTitleQuery[] =
-      "UPDATE conversation SET title=? WHERE uuid=?";
+      "UPDATE conversation SET title=?, modified_time=? WHERE uuid=?";
   sql::Statement statement(
       GetDB().GetCachedStatement(SQL_FROM_HERE, kUpdateConversationTitleQuery));
   CHECK(statement.is_valid());
@@ -1261,7 +1715,8 @@ bool AIChatDatabase::UpdateConversationTitle(std::string_view conversation_uuid,
   if (!BindAndEncryptString(statement, 0, title)) {
     return false;
   }
-  statement.BindString(1, conversation_uuid);
+  statement.BindTime(1, base::Time::Now());
+  statement.BindString(2, conversation_uuid);
 
   return statement.Run();
 }
@@ -1276,14 +1731,19 @@ bool AIChatDatabase::UpdateConversationModelKey(
     return false;
   }
 
-  static constexpr char kUpdateConversationTitleQuery[] =
-      "UPDATE conversation SET model_key=? WHERE uuid=?";
-  sql::Statement statement(
-      GetDB().GetCachedStatement(SQL_FROM_HERE, kUpdateConversationTitleQuery));
+  // Called for every new entry, mostly with an unchanged model, so only a
+  // change is written and moves the modified time.
+  static constexpr char kUpdateConversationModelKeyQuery[] =
+      "UPDATE conversation SET model_key=?, modified_time=?"
+      " WHERE uuid=? AND model_key IS NOT ?";
+  sql::Statement statement(GetDB().GetCachedStatement(
+      SQL_FROM_HERE, kUpdateConversationModelKeyQuery));
   CHECK(statement.is_valid());
 
   BindOptionalString(statement, 0, model_key);
-  statement.BindString(1, conversation_uuid);
+  statement.BindTime(1, base::Time::Now());
+  statement.BindString(2, conversation_uuid);
+  BindOptionalString(statement, 3, model_key);
 
   return statement.Run();
 }
@@ -1312,6 +1772,27 @@ bool AIChatDatabase::UpdateConversationTokenInfo(
   return statement.Run();
 }
 
+bool AIChatDatabase::UpdateThreadTokenInfo(std::string_view thread_uuid,
+                                           uint64_t total_tokens,
+                                           uint64_t trimmed_tokens) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return false;
+  }
+
+  static constexpr char kUpdateThreadTokenInfoQuery[] =
+      "UPDATE thread SET total_tokens=?, trimmed_tokens=? WHERE uuid=?";
+  sql::Statement statement(
+      GetDB().GetCachedStatement(SQL_FROM_HERE, kUpdateThreadTokenInfoQuery));
+  CHECK(statement.is_valid());
+
+  statement.BindInt64(0, total_tokens);
+  statement.BindInt64(1, trimmed_tokens);
+  statement.BindString(2, thread_uuid);
+
+  return statement.Run();
+}
+
 bool AIChatDatabase::DeleteConversation(std::string_view conversation_uuid) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (!LazyInit()) {
@@ -1324,69 +1805,29 @@ bool AIChatDatabase::DeleteConversation(std::string_view conversation_uuid) {
     return false;
   }
 
-  // Delete all conversation entries
-  static constexpr char kSelectConversationEntryQuery[] =
-      "SELECT uuid FROM conversation_entry WHERE conversation_uuid=?";
-  sql::Statement select_conversation_entry_statement(
-      GetDB().GetUniqueStatement(kSelectConversationEntryQuery));
-  CHECK(select_conversation_entry_statement.is_valid());
-  select_conversation_entry_statement.BindString(0, conversation_uuid);
-
-  // Delete all conversation entry events
-  while (select_conversation_entry_statement.Step()) {
-    std::string conversation_entry_uuid =
-        select_conversation_entry_statement.ColumnString(0);
-    static constexpr char kDeleteCompletionEventQuery[] =
-        "DELETE FROM conversation_entry_event_completion"
-        " WHERE conversation_entry_uuid=?";
-    sql::Statement delete_completion_event_statement(
-        GetDB().GetUniqueStatement(kDeleteCompletionEventQuery));
-    CHECK(delete_completion_event_statement.is_valid());
-    delete_completion_event_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_completion_event_statement.Run()) {
+  // Collect every entry uuid before deleting any of them, so that the
+  // statement isn't stepped while its rows are being removed. Edits are
+  // included here as well as being reached through the entry they edit, in
+  // case an edit's parent row is missing.
+  std::vector<std::string> entry_uuids;
+  {
+    static constexpr char kQuery[] =
+        "SELECT uuid FROM conversation_entry WHERE conversation_uuid=?";
+    sql::Statement statement(GetDB().GetUniqueStatement(kQuery));
+    CHECK(statement.is_valid());
+    statement.BindString(0, conversation_uuid);
+    while (statement.Step()) {
+      entry_uuids.push_back(statement.ColumnString(0));
+    }
+    if (!statement.Succeeded()) {
       return false;
     }
+  }
 
-    static constexpr char kDeleteSearchQueriesEventQuery[] =
-        "DELETE FROM conversation_entry_event_search_queries "
-        " WHERE conversation_entry_uuid=?";
-    sql::Statement delete_queries_event_statement(
-        GetDB().GetUniqueStatement(kDeleteSearchQueriesEventQuery));
-    CHECK(delete_queries_event_statement.is_valid());
-    delete_queries_event_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_queries_event_statement.Run()) {
-      return false;
-    }
-
-    static constexpr char kDeleteWebSourcesEventQuery[] =
-        "DELETE FROM conversation_entry_event_web_sources "
-        " WHERE conversation_entry_uuid=?";
-    sql::Statement delete_web_sources_event_statement(
-        GetDB().GetUniqueStatement(kDeleteWebSourcesEventQuery));
-    CHECK(delete_web_sources_event_statement.is_valid());
-    delete_web_sources_event_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_web_sources_event_statement.Run()) {
-      return false;
-    }
-
-    static constexpr char kDeleteEntryQuery[] =
-        "DELETE FROM conversation_entry WHERE uuid=?";
-    sql::Statement delete_conversation_entry_statement(
-        GetDB().GetUniqueStatement(kDeleteEntryQuery));
-    CHECK(delete_conversation_entry_statement.is_valid());
-    delete_conversation_entry_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_conversation_entry_statement.Run()) {
-      return false;
-    }
-
-    static constexpr char kDeleteUploadedFilesQuery[] =
-        "DELETE FROM conversation_entry_uploaded_files "
-        " WHERE conversation_entry_uuid=?";
-    sql::Statement delete_uploaded_images_statement(
-        GetDB().GetUniqueStatement(kDeleteUploadedFilesQuery));
-    CHECK(delete_uploaded_images_statement.is_valid());
-    delete_uploaded_images_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_uploaded_images_statement.Run()) {
+  for (const auto& entry_uuid : entry_uuids) {
+    if (!DeleteEntryAndOwnedRows(entry_uuid,
+                                 /*keep_workspace_content=*/false,
+                                 /*keep_threads=*/false)) {
       return false;
     }
   }
@@ -1399,6 +1840,16 @@ bool AIChatDatabase::DeleteConversation(std::string_view conversation_uuid) {
   CHECK(delete_associated_content_statement.is_valid());
   delete_associated_content_statement.BindString(0, conversation_uuid);
   if (!delete_associated_content_statement.Run()) {
+    return false;
+  }
+
+  static constexpr char kDeleteThreadsQuery[] =
+      "DELETE FROM thread WHERE conversation_uuid=?";
+  sql::Statement delete_threads_statement(
+      GetDB().GetUniqueStatement(kDeleteThreadsQuery));
+  CHECK(delete_threads_statement.is_valid());
+  delete_threads_statement.BindString(0, conversation_uuid);
+  if (!delete_threads_statement.Run()) {
     return false;
   }
 
@@ -1434,112 +1885,10 @@ bool AIChatDatabase::DeleteConversationEntry(
     return false;
   }
 
-  // Delete from associated_content
-  {
-    sql::Statement delete_statement(GetDB().GetUniqueStatement(
-        "DELETE FROM associated_content WHERE conversation_entry_uuid=?"));
-    CHECK(delete_statement.is_valid());
-    delete_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_statement.Run()) {
-      DLOG(ERROR) << "Failed to delete from associated_content for turn uuid: "
-                  << conversation_entry_uuid;
-      return false;
-    }
-  }
-
-  // Delete from conversation_entry_event_completion
-  {
-    sql::Statement delete_statement(GetDB().GetUniqueStatement(
-        "DELETE FROM conversation_entry_event_completion WHERE "
-        "conversation_entry_uuid=?"));
-    delete_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_statement.Run()) {
-      DLOG(ERROR)
-          << "Failed to delete from conversation_entry_event_completion "
-             "for id: "
-          << conversation_entry_uuid;
-      return false;
-    }
-  }
-
-  // Delete from conversation_entry_event_search_queries
-  {
-    static constexpr char kQuery[] =
-        "DELETE FROM conversation_entry_event_search_queries WHERE "
-        "conversation_entry_uuid=?";
-    sql::Statement delete_statement(GetDB().GetUniqueStatement(kQuery));
-    CHECK(delete_statement.is_valid());
-    delete_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_statement.Run()) {
-      DLOG(ERROR) << "Failed to delete from "
-                     "conversation_entry_event_search_queries for conversation "
-                     "entry uuid: "
-                  << conversation_entry_uuid;
-      return false;
-    }
-  }
-
-  // Delete from conversation_entry_event_web_sources
-  {
-    static constexpr char kQuery[] =
-        "DELETE FROM conversation_entry_event_web_sources WHERE "
-        "conversation_entry_uuid=?";
-    sql::Statement delete_statement(GetDB().GetUniqueStatement(kQuery));
-    CHECK(delete_statement.is_valid());
-    delete_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_statement.Run()) {
-      DLOG(ERROR) << "Failed to delete from "
-                     "conversation_entry_event_web_sources for conversation "
-                     "entry uuid: "
-                  << conversation_entry_uuid;
-      return false;
-    }
-  }
-
-  // Delete edits
-  {
-    static constexpr char kQuery[] =
-        "DELETE FROM conversation_entry WHERE editing_entry_uuid = ?";
-    sql::Statement delete_statement(GetDB().GetUniqueStatement(kQuery));
-    CHECK(delete_statement.is_valid());
-    delete_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_statement.Run()) {
-      DLOG(ERROR) << "Failed to delete from conversation_entry for "
-                     "conversation entry uuid: "
-                  << conversation_entry_uuid;
-      return false;
-    }
-  }
-
-  // Delete from conversation_entry_uploaded_files
-  {
-    static constexpr char kQuery[] =
-        "DELETE FROM conversation_entry_uploaded_files WHERE "
-        "conversation_entry_uuid=?";
-    sql::Statement delete_statement(GetDB().GetUniqueStatement(kQuery));
-    CHECK(delete_statement.is_valid());
-    delete_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_statement.Run()) {
-      DLOG(ERROR) << "Failed to delete from "
-                     "conversation_entry_uploaded_files for conversation "
-                     "entry uuid: "
-                  << conversation_entry_uuid;
-      return false;
-    }
-  }
-
-  // Delete from conversation_entry
-  {
-    static constexpr char kQuery[] =
-        "DELETE FROM conversation_entry WHERE uuid=?";
-    sql::Statement delete_statement(GetDB().GetUniqueStatement(kQuery));
-    CHECK(delete_statement.is_valid());
-    delete_statement.BindString(0, conversation_entry_uuid);
-    if (!delete_statement.Run()) {
-      DLOG(ERROR) << "Failed to delete from conversation_entry for id: "
-                  << conversation_entry_uuid;
-      return false;
-    }
+  if (!DeleteEntryAndOwnedRows(conversation_entry_uuid,
+                               /*keep_workspace_content=*/false,
+                               /*keep_threads=*/false)) {
+    return false;
   }
 
   if (!transaction.Commit()) {
@@ -1548,6 +1897,168 @@ bool AIChatDatabase::DeleteConversationEntry(
     return false;
   }
   return true;
+}
+
+bool AIChatDatabase::DeleteEntryAndOwnedRows(
+    std::string_view conversation_entry_uuid,
+    bool keep_workspace_content,
+    bool keep_threads) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+
+  // An edit is a conversation_entry row of its own which owns its own child
+  // rows, so it has to be deleted the same way. Walked iteratively with a set
+  // of visited uuids because entry uuids come from the caller, so a cycle of
+  // editing_entry_uuid references can't be ruled out.
+  std::vector<std::string> pending = {std::string(conversation_entry_uuid)};
+  base::flat_set<std::string> visited;
+  while (!pending.empty()) {
+    std::string entry_uuid = std::move(pending.back());
+    pending.pop_back();
+    if (!visited.insert(entry_uuid).second) {
+      continue;
+    }
+
+    {
+      static constexpr char kQuery[] =
+          "SELECT uuid FROM conversation_entry WHERE editing_entry_uuid=?";
+      sql::Statement statement(GetDB().GetUniqueStatement(kQuery));
+      CHECK(statement.is_valid());
+      statement.BindString(0, entry_uuid);
+      while (statement.Step()) {
+        pending.push_back(statement.ColumnString(0));
+      }
+      if (!statement.Succeeded()) {
+        return false;
+      }
+    }
+
+    // Unless |keep_threads|, threads originating from this entry are removed
+    // along with it, and so are their entries (which are processed through
+    // the same worklist, along with their own edits and owned rows). Thread
+    // uuids are collected before deleting so the statements aren't stepped
+    // while their rows are removed.
+    if (!keep_threads) {
+      static constexpr char kThreadUuidsQuery[] =
+          "SELECT uuid FROM thread WHERE origin_conversation_entry_uuid=?";
+      sql::Statement statement(GetDB().GetUniqueStatement(kThreadUuidsQuery));
+      CHECK(statement.is_valid());
+      statement.BindString(0, entry_uuid);
+      std::vector<std::string> thread_uuids;
+      while (statement.Step()) {
+        thread_uuids.push_back(statement.ColumnString(0));
+      }
+      if (!statement.Succeeded()) {
+        return false;
+      }
+
+      for (const std::string& thread_uuid : thread_uuids) {
+        static constexpr char kThreadEntryUuidsQuery[] =
+            "SELECT uuid FROM conversation_entry WHERE thread_uuid=?";
+        sql::Statement entry_statement(
+            GetDB().GetUniqueStatement(kThreadEntryUuidsQuery));
+        CHECK(entry_statement.is_valid());
+        entry_statement.BindString(0, thread_uuid);
+        while (entry_statement.Step()) {
+          pending.push_back(entry_statement.ColumnString(0));
+        }
+        if (!entry_statement.Succeeded()) {
+          return false;
+        }
+
+        static constexpr char kDeleteThreadQuery[] =
+            "DELETE FROM thread WHERE uuid=?";
+        sql::Statement delete_statement(
+            GetDB().GetUniqueStatement(kDeleteThreadQuery));
+        CHECK(delete_statement.is_valid());
+        delete_statement.BindString(0, thread_uuid);
+        if (!delete_statement.Run()) {
+          DVLOG(0) << "Failed to delete thread with uuid: " << thread_uuid;
+          return false;
+        }
+      }
+    }
+
+    // associated_content is keyed by conversation_entry_uuid but is also
+    // scoped by conversation, so it isn't one of kEntryEventTables.
+    {
+      static constexpr char kDeleteAllQuery[] =
+          "DELETE FROM associated_content WHERE conversation_entry_uuid=?";
+      static constexpr char kDeleteNonWorkspaceQuery[] =
+          "DELETE FROM associated_content WHERE conversation_entry_uuid=?"
+          " AND content_type != 2";
+      sql::Statement statement;
+      if (keep_workspace_content) {
+        statement.Assign(GetDB().GetUniqueStatement(kDeleteNonWorkspaceQuery));
+      } else {
+        statement.Assign(GetDB().GetUniqueStatement(kDeleteAllQuery));
+      }
+      CHECK(statement.is_valid());
+      statement.BindString(0, entry_uuid);
+      if (!statement.Run()) {
+        DVLOG(0) << "Failed to delete from associated_content for entry uuid: "
+                 << entry_uuid;
+        return false;
+      }
+    }
+
+    for (const char* table : kEntryEventTables) {
+      sql::Statement statement(GetDB().GetUniqueStatement(absl::StrFormat(
+          "DELETE FROM %s WHERE conversation_entry_uuid=?", table)));
+      CHECK(statement.is_valid());
+      statement.BindString(0, entry_uuid);
+      if (!statement.Run()) {
+        DVLOG(0) << "Failed to delete from " << table
+                 << " for entry uuid: " << entry_uuid;
+        return false;
+      }
+    }
+
+    static constexpr char kDeleteEntryQuery[] =
+        "DELETE FROM conversation_entry WHERE uuid=?";
+    sql::Statement statement(GetDB().GetUniqueStatement(kDeleteEntryQuery));
+    CHECK(statement.is_valid());
+    statement.BindString(0, entry_uuid);
+    if (!statement.Run()) {
+      DVLOG(0) << "Failed to delete from conversation_entry for uuid: "
+               << entry_uuid;
+      return false;
+    }
+  }
+  return true;
+}
+
+std::optional<base::flat_set<GURL>> AIChatDatabase::GetWorkspaceUrls() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return std::nullopt;
+  }
+
+  // The url is encrypted, so it can't be made distinct by the query.
+  static constexpr char kQuery[] =
+      "SELECT url FROM associated_content"
+      " WHERE content_type = ? AND url IS NOT NULL";
+  sql::Statement statement(GetDB().GetUniqueStatement(kQuery));
+  CHECK(statement.is_valid());
+  statement.BindInt(0, kWorkspaceContentType);
+
+  std::vector<GURL> urls;
+  while (statement.Step()) {
+    std::optional<std::string> url =
+        DecryptOptionalColumnToString(statement, 0);
+    // A workspace whose url can't be read is still referenced, so the set
+    // would be incomplete.
+    if (!url.has_value()) {
+      return std::nullopt;
+    }
+    GURL gurl(*url);
+    if (gurl.is_valid()) {
+      urls.push_back(std::move(gurl));
+    }
+  }
+  if (!statement.Succeeded()) {
+    return std::nullopt;
+  }
+  return base::flat_set<GURL>(std::move(urls));
 }
 
 bool AIChatDatabase::DeleteAllData() {
@@ -1568,37 +2079,100 @@ bool AIChatDatabase::DeleteAllData() {
   return LazyInit(true);
 }
 
-bool AIChatDatabase::DeleteAssociatedWebContent(
-    std::optional<base::Time> begin_time,
-    std::optional<base::Time> end_time) {
+std::optional<base::flat_set<GURL>>
+AIChatDatabase::DeleteAllDataAndGetWorkspaceUrls() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // Collected first, as nothing references them once the data is gone. Those
+  // that can't be read are left for the cleanup at startup, which finds the
+  // workspaces with stored data that nothing references.
+  std::optional<base::flat_set<GURL>> workspace_urls = GetWorkspaceUrls();
+  if (!DeleteAllData()) {
+    return std::nullopt;
+  }
+  return std::move(workspace_urls).value_or(base::flat_set<GURL>());
+}
+
+std::optional<std::vector<ClearedAssociatedContentEntry>>
+AIChatDatabase::DeleteAssociatedWebContent(std::optional<base::Time> begin_time,
+                                           std::optional<base::Time> end_time) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (!LazyInit()) {
-    return false;
+    return std::nullopt;
   }
   DVLOG(4) << "Deleting associated web content for time range "
            << begin_time.value_or(base::Time()) << " to "
            << end_time.value_or(base::Time::Max());
 
-  // Set any associated content url, title and content to NULL where
-  // conversation had any entry between begin_time and end_time.
+  sql::Transaction transaction(&GetDB());
+  if (!transaction.Begin()) {
+    DVLOG(0) << "Transaction cannot begin";
+    return std::nullopt;
+  }
+
+  // Collect the entries whose associated content is about to be cleared (only
+  // rows that actually still hold content), so the caller can propagate the
+  // change. This must run before the UPDATE below.
+  std::vector<ClearedAssociatedContentEntry> cleared;
+  static constexpr char kSelectQuery[] =
+      "SELECT conversation_uuid, conversation_entry_uuid"
+      " FROM associated_content"
+      " WHERE (url IS NOT NULL OR title IS NOT NULL OR last_contents IS NOT "
+      "NULL)"
+      "  AND content_type != ?"
+      "  AND conversation_uuid IN ("
+      "   SELECT conversation_uuid"
+      "   FROM conversation_entry"
+      "   WHERE date >= ? AND date <= ?)";
+  sql::Statement select_statement(GetDB().GetUniqueStatement(kSelectQuery));
+  CHECK(select_statement.is_valid());
+  select_statement.BindInt(0, kWorkspaceContentType);
+  select_statement.BindTime(1, begin_time.value_or(base::Time()));
+  select_statement.BindTime(2, end_time.value_or(base::Time::Max()));
+  while (select_statement.Step()) {
+    cleared.emplace_back(select_statement.ColumnString(0),
+                         select_statement.ColumnString(1));
+  }
+  if (!select_statement.Succeeded()) {
+    DVLOG(0) << "Failed to read affected rows for DeleteAssociatedWebContent: "
+             << db_.GetErrorMessage();
+    return std::nullopt;
+  }
+
+  // Set any non-workspace associated content url, title and content to NULL
+  // where conversation had any entry between begin_time and end_time.
   static constexpr char kQuery[] =
       "UPDATE associated_content"
       " SET url=NULL, title=NULL, last_contents=NULL"
-      " WHERE conversation_uuid IN ("
+      " WHERE content_type != ?"
+      " AND conversation_uuid IN ("
       "  SELECT conversation_uuid"
       "  FROM conversation_entry"
       "  WHERE date >= ? AND date <= ?)";
   sql::Statement statement(GetDB().GetUniqueStatement(kQuery));
   CHECK(statement.is_valid());
-  statement.BindTime(0, begin_time.value_or(base::Time()));
-  statement.BindTime(1, end_time.value_or(base::Time::Max()));
+  statement.BindInt(0, kWorkspaceContentType);
+  statement.BindTime(1, begin_time.value_or(base::Time()));
+  statement.BindTime(2, end_time.value_or(base::Time::Max()));
   if (!statement.Run()) {
     DVLOG(0) << "Failed to execute 'associated_content' update statement for "
                 "DeleteAssociatedWebContent: "
              << db_.GetErrorMessage();
-    return false;
+    return std::nullopt;
   }
-  return true;
+
+  const base::Time now = base::Time::Now();
+  for (const auto& entry : cleared) {
+    if (!SetEntryModifiedTime(entry.entry_uuid, now)) {
+      return std::nullopt;
+    }
+  }
+
+  if (!transaction.Commit()) {
+    DVLOG(0) << "Transaction commit failed with reason: "
+             << db_.GetErrorMessage();
+    return std::nullopt;
+  }
+  return cleared;
 }
 
 sql::Database& AIChatDatabase::GetDB() {
@@ -1674,9 +2248,33 @@ bool AIChatDatabase::CreateSchema() {
       "title BLOB,"
       "model_key TEXT,"
       "total_tokens INTEGER NOT NULL,"
-      "trimmed_tokens INTEGER NOT NULL)";
+      "trimmed_tokens INTEGER NOT NULL,"
+      // Set while the row only holds synced entries whose conversation
+      // metadata record hasn't arrived. GetAllConversations() skips these.
+      "is_sync_stub INTEGER NOT NULL DEFAULT 0,"
+      // When the title or model last changed, on whichever device changed it.
+      // NULL when unknown. See GetConversationModifiedTime().
+      "modified_time INTEGER)";
   CHECK(GetDB().IsSQLValid(kCreateConversationTableQuery));
   if (!GetDB().Execute(kCreateConversationTableQuery)) {
+    return false;
+  }
+
+  // A thread is a sub-conversation that branches off a conversation entry.
+  // Mirrors the conversation table (minus model_key) but is scoped to a single
+  // conversation and originates from a specific conversation entry.
+  static constexpr char kCreateThreadTableQuery[] =
+      "CREATE TABLE IF NOT EXISTS thread("
+      "uuid TEXT PRIMARY KEY NOT NULL,"
+      "conversation_uuid TEXT NOT NULL,"
+      "origin_conversation_entry_uuid TEXT NOT NULL,"
+      "type TEXT NOT NULL DEFAULT 'normal',"
+      // Encrypted thread title string
+      "title BLOB,"
+      "total_tokens INTEGER NOT NULL,"
+      "trimmed_tokens INTEGER NOT NULL)";
+  CHECK(GetDB().IsSQLValid(kCreateThreadTableQuery));
+  if (!GetDB().Execute(kCreateThreadTableQuery)) {
     return false;
   }
 
@@ -1712,6 +2310,8 @@ bool AIChatDatabase::CreateSchema() {
       "CREATE TABLE IF NOT EXISTS conversation_entry("
       "uuid TEXT PRIMARY KEY NOT NULL,"
       "conversation_uuid STRING NOT NULL,"
+      // The thread this entry belongs to, if any. NULL for root entries.
+      "thread_uuid TEXT,"
       "date INTEGER NOT NULL,"
       // Encrypted text string
       // TODO(petemill): move to event only
@@ -1729,7 +2329,11 @@ bool AIChatDatabase::CreateSchema() {
       // Encrypted skill data
       // Note: Column name kept as 'smart_mode_data' for backward compatibility
       "smart_mode_data BLOB,"
-      "is_near_verified INTEGER)";
+      "is_near_verified INTEGER,"
+      // When this entry or one of its edits last changed, on whichever device
+      // changed it. NULL when unknown, and on edit rows. See
+      // GetEntryModifiedTime().
+      "modified_time INTEGER)";
   // TODO(petemill): Forking can be achieved by associating each
   // ConversationEntry with a parent ConversationEntry.
   // TODO(petemill): Store a model name with each entry to know when
@@ -1841,6 +2445,169 @@ bool AIChatDatabase::CreateSchema() {
   }
 
   return true;
+}
+
+bool AIChatDatabase::ApplyRemoteConversationMetadata(
+    mojom::ConversationPtr conversation,
+    base::Time modified_time) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  CHECK(conversation);
+  CHECK(!conversation->uuid.empty());
+  if (!LazyInit()) {
+    return false;
+  }
+
+  // Upsert by uuid: update the row in place, and insert only when there is
+  // none. Chromium builds SQLite with SQLITE_OMIT_UPSERT, and INSERT OR REPLACE
+  // would reset every column it doesn't name, whereas UPDATE keeps them.
+  // Neither touches the entry or associated content rows, which sync as their
+  // own records. Clearing is_sync_stub lists a stub that ApplyRemoteEntry
+  // created ahead of this record.
+  static constexpr char kUpdateConversationQuery[] =
+      "UPDATE conversation SET title=?, model_key=?, total_tokens=?,"
+      " trimmed_tokens=?, modified_time=?, is_sync_stub=0 WHERE uuid=?";
+  static constexpr char kInsertConversationQuery[] =
+      "INSERT INTO conversation"
+      "  (title, model_key, total_tokens, trimmed_tokens, modified_time, uuid)"
+      "  VALUES(?, ?, ?, ?, ?, ?)";
+  // Both statements take the same parameters in the same order.
+  auto bind = [&](sql::Statement& statement) {
+    // Fail on an encryption error rather than bind NULL over the stored title.
+    if (conversation->title.empty()) {
+      statement.BindNull(0);
+    } else if (!BindAndEncryptString(statement, 0, conversation->title)) {
+      return false;
+    }
+    BindOptionalString(statement, 1, conversation->model_key);
+    statement.BindInt64(2, conversation->total_tokens);
+    statement.BindInt64(3, conversation->trimmed_tokens);
+    BindModifiedTime(statement, 4, modified_time);
+    statement.BindString(5, conversation->uuid);
+    return true;
+  };
+
+  sql::Statement update_statement(
+      GetDB().GetCachedStatement(SQL_FROM_HERE, kUpdateConversationQuery));
+  CHECK(update_statement.is_valid());
+  if (!bind(update_statement)) {
+    return false;
+  }
+  if (!update_statement.Run()) {
+    DVLOG(0) << "Failed to update remote conversation: "
+             << db_.GetErrorMessage();
+    return false;
+  }
+  if (GetDB().GetLastChangeCount() > 0) {
+    return true;
+  }
+
+  sql::Statement insert_statement(
+      GetDB().GetCachedStatement(SQL_FROM_HERE, kInsertConversationQuery));
+  CHECK(insert_statement.is_valid());
+  if (!bind(insert_statement)) {
+    return false;
+  }
+  if (!insert_statement.Run()) {
+    DVLOG(0) << "Failed to insert remote conversation: "
+             << db_.GetErrorMessage();
+    return false;
+  }
+  return true;
+}
+
+bool AIChatDatabase::ApplyRemoteEntry(
+    std::string_view conversation_uuid,
+    mojom::ConversationTurnPtr entry,
+    base::Time modified_time,
+    std::vector<mojom::AssociatedContentPtr> associated_content,
+    std::vector<std::string> contents) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  CHECK(!conversation_uuid.empty());
+  CHECK(entry);
+  CHECK(entry->uuid.has_value() && !entry->uuid->empty());
+  CHECK_EQ(associated_content.size(), contents.size());
+  if (!LazyInit()) {
+    return false;
+  }
+
+  sql::Transaction transaction(&GetDB());
+  if (!transaction.Begin()) {
+    DVLOG(0) << "Transaction cannot begin";
+    return false;
+  }
+
+  // AddConversationEntry refuses to create an orphan entry, so make sure the
+  // parent row exists first. An entry and its conversation metadata are
+  // separate sync records and can arrive in either order: OR IGNORE leaves an
+  // existing conversation untouched, and otherwise holds the entry in a stub
+  // row that ApplyRemoteConversationMetadata fills in when the metadata
+  // record arrives. Until then the stub is hidden from GetAllConversations(),
+  // so it can't be shown, replied to, or uploaded with placeholder metadata.
+  static constexpr char kInsertStubConversationQuery[] =
+      "INSERT OR IGNORE INTO conversation"
+      "  (uuid, title, model_key, total_tokens, trimmed_tokens, is_sync_stub)"
+      "  VALUES(?, NULL, NULL, 0, 0, 1)";
+  sql::Statement stub_statement(
+      GetDB().GetCachedStatement(SQL_FROM_HERE, kInsertStubConversationQuery));
+  CHECK(stub_statement.is_valid());
+  stub_statement.BindString(0, conversation_uuid);
+  if (!stub_statement.Run()) {
+    DVLOG(0) << "Failed to insert stub conversation: " << db_.GetErrorMessage();
+    return false;
+  }
+
+  // Full-replace the entry: delete the existing row along with its event,
+  // uploaded file, associated content and edit rows, then re-insert. Sync does
+  // not carry edit revisions, so the only ones written back are those the
+  // caller passes in |entry->edits|. Workspace content is device-local and
+  // never synced, so its rows stay attached to the re-inserted entry. Threads
+  // originating from the entry are preserved as well: a trivial remote
+  // modification of the entry shouldn't clobber them, and when a
+  // clobber-worthy remote edit does, the remote deletes the thread sync
+  // entities, which removes them separately from this invocation.
+  const std::string entry_uuid = *entry->uuid;
+  if (!DeleteEntryAndOwnedRows(entry_uuid,
+                               /*keep_workspace_content=*/true,
+                               /*keep_threads=*/true)) {
+    return false;
+  }
+  if (!AddConversationEntry(conversation_uuid, std::move(entry))) {
+    return false;
+  }
+
+  // Re-add the synced associated content removed above, with the
+  // caller-supplied texts. An empty list means the remote entry has none, and
+  // the rows stay deleted.
+  if (!associated_content.empty() &&
+      !AddOrUpdateAssociatedContent(conversation_uuid,
+                                    std::move(associated_content),
+                                    std::move(contents))) {
+    return false;
+  }
+
+  // AddConversationEntry() and AddOrUpdateAssociatedContent() are local write
+  // paths that stamp the current time; replace it with the record's own time.
+  if (!SetEntryModifiedTime(entry_uuid, modified_time)) {
+    return false;
+  }
+
+  return transaction.Commit();
+}
+
+bool AIChatDatabase::SetEntryModifiedTime(
+    std::string_view conversation_entry_uuid,
+    base::Time modified_time) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  static constexpr char kQuery[] =
+      "UPDATE conversation_entry SET modified_time=?"
+      " WHERE uuid=COALESCE("
+      "  (SELECT editing_entry_uuid FROM conversation_entry WHERE uuid=?), ?)";
+  sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
+  CHECK(statement.is_valid());
+  BindModifiedTime(statement, 0, modified_time);
+  statement.BindString(1, conversation_entry_uuid);
+  statement.BindString(2, conversation_entry_uuid);
+  return statement.Run();
 }
 
 bool AIChatDatabase::GetAllSyncMetadata(syncer::MetadataBatch* metadata_batch) {

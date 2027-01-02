@@ -8,7 +8,7 @@ import Shared
 import UIKit
 
 /// Structure representing a Favicon
-public class Favicon: Codable {
+public final class Favicon: Codable, Sendable {
   public let image: UIImage?
   public let isMonogramImage: Bool
   public let backgroundColor: UIColor
@@ -21,6 +21,12 @@ public class Favicon: Codable {
 
   public static let `default` = Favicon(
     image: Favicon.defaultImage,
+    isMonogramImage: false,
+    backgroundColor: .clear
+  )
+
+  package static let brave = Favicon(
+    image: UIImage(named: "braveWebUIFavicon", in: .module, compatibleWith: nil),
     isMonogramImage: false,
     backgroundColor: .clear
   )

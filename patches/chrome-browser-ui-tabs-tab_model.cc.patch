@@ -1,13 +1,31 @@
 diff --git a/chrome/browser/ui/tabs/tab_model.cc b/chrome/browser/ui/tabs/tab_model.cc
-index cc4bc16ff02486ecf7f141fcdf48c97effdaaeae..7517438e233e729c8dd79c8d77a19768cf92614e 100644
+index 0d532356d2c6e16118fda81f41d020e888b9c053..f95ff53c72a9775c8ae22c54862292f3e74dcaea 100644
 --- a/chrome/browser/ui/tabs/tab_model.cc
 +++ b/chrome/browser/ui/tabs/tab_model.cc
-@@ -57,7 +57,7 @@ TabModel::TabModel(std::unique_ptr<content::WebContents> contents,
-   // TODO(https://crbug.com/362038317): Tab-helpers should be created in exactly
-   // one place, which is here.
-   TabHelpers::AttachTabHelpers(contents_);
+@@ -11,6 +11,7 @@
+ #include "base/check.h"
+ #include "base/check_op.h"
+ #include "base/memory/ptr_util.h"
++#include "brave/browser/ui/tabs/public/brave_tab_features.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/sessions/session_tab_helper_factory.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+@@ -59,7 +60,7 @@ TabModel::TabModel(std::unique_ptr<content::WebContents> contents,
+   tabs::TabLookupFromWebContents::CreateForWebContents(contents_, this);
+ 
+   CreateSessionServiceTabHelper(contents_);
 -  tab_features_ = std::make_unique<TabFeatures>();
 +  tab_features_ = std::make_unique<BraveTabFeatures>();
    const SessionID session_id = sessions::SessionTabHelper::IdForTab(contents_);
    CHECK(session_id.is_valid());
    SetSessionId(session_id.id());
+@@ -437,6 +438,9 @@ void TabModel::UpdateProperties() {
+         break;
+       case TabCollection::Type::TABSTRIP:
+       case TabCollection::Type::UNPINNED:
++#if BUILDFLAG(ENABLE_BRAVE_TREE_TABS)
++      case TabCollection::Type::TREE_NODE:
++#endif  // BUILDFLAG(ENABLE_BRAVE_TREE_TABS)
+         break;
+     }
+     ancestor = ancestor->GetParentCollection();

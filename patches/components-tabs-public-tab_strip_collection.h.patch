@@ -1,0 +1,118 @@
+diff --git a/components/tabs/public/tab_strip_collection.h b/components/tabs/public/tab_strip_collection.h
+index f46cbf48000853a6fb7da6eb9f07fcf59550945b..051c7c4d7962a9fd4a36240a1a8919024e479ad7 100644
+--- a/components/tabs/public/tab_strip_collection.h
++++ b/components/tabs/public/tab_strip_collection.h
+@@ -16,6 +16,13 @@
+ #include "components/tabs/public/split_tab_data.h"
+ #include "components/tabs/public/tab_collection.h"
+ 
++namespace tree_tab {
++class TreeTabNodeId;
++}  // namespace tree_tab
++namespace tabs {
++class TreeTabNodeTabCollection;
++}  // namespace tabs
++
+ class TabStripModel;
+ 
+ namespace tabs {
+@@ -55,11 +62,11 @@ class TabStripCollection : public TabCollection {
+                     new_pinned_state);
+   }
+ 
+-  void MoveTabRecursive(size_t initial_index,
++  virtual void MoveTabRecursive(size_t initial_index,
+                         size_t final_index,
+                         std::optional<tab_groups::TabGroupId> new_group_id,
+                         bool new_pinned_state);
+-  void MoveTabsRecursive(
++  virtual void MoveTabsRecursive(
+       const std::vector<int>& tab_indices,
+       size_t destination_index,
+       std::optional<tab_groups::TabGroupId> new_group_id,
+@@ -70,7 +77,7 @@ class TabStripCollection : public TabCollection {
+   // returns the `ScopedTab`. `remove_for_detach` is true when the tab is
+   // removed to be moved to another window rather than closed. If `tab` is null
+   // or has no parent collection due to bad input then CHECK.
+-  ScopedTab RemoveTab(TabInterface* tab, bool remove_for_detach = false);
++  virtual ScopedTab RemoveTab(TabInterface* tab, bool remove_for_detach = false);
+ 
+   // TabCollection:
+   // Tabs and Collections are not allowed to be removed from TabStripCollection.
+@@ -79,7 +86,7 @@ class TabStripCollection : public TabCollection {
+   std::unique_ptr<TabCollection> MaybeRemoveCollection(
+       TabCollection* collection) override;
+ 
+-  void InsertTabCollectionAt(
++  virtual void InsertTabCollectionAt(
+       std::unique_ptr<TabCollection> collection,
+       int index,
+       bool pinned,
+@@ -89,7 +96,7 @@ class TabStripCollection : public TabCollection {
+   // send the appropriate notifications.
+   // TODO(crbug.com/585180639): Consolidate naming conventions between
+   // TabStripModel, here, and TabCollectionNode.
+-  std::unique_ptr<TabCollection> RemoveTabCollection(TabCollection* collection);
++  virtual std::unique_ptr<TabCollection> RemoveTabCollection(TabCollection* collection);
+ 
+   // Adds the `tab_group_collection` to `detached_group_collections_`
+   // so that it can be used when inserting a tab to a group.
+@@ -116,11 +123,11 @@ class TabStripCollection : public TabCollection {
+ 
+   // Split tab operations.
+   SplitTabCollection* GetSplitTabCollection(split_tabs::SplitTabId split_id);
+-  void CreateSplit(split_tabs::SplitTabId split_id,
++  virtual void CreateSplit(split_tabs::SplitTabId split_id,
+                    const std::vector<TabInterface*>& tabs,
+                    split_tabs::SplitTabVisualData visual_data);
+   void ReverseSplit(split_tabs::SplitTabId split_id);
+-  void Unsplit(split_tabs::SplitTabId split_id);
++  virtual void Unsplit(split_tabs::SplitTabId split_id);
+   std::set<split_tabs::SplitTabId> ListSplits() const;
+ 
+   void ValidateData() const;
+@@ -129,7 +136,33 @@ class TabStripCollection : public TabCollection {
+       const tabs::TabCollection::Handle& collection_handle,
+       base::PassKey<TabStripModel>) const;
+ 
++  virtual void AddTabRecursive(
++      ScopedTab tab,
++      size_t index,
++      std::optional<tab_groups::TabGroupId> new_group_id,
++      bool new_pinned_state,
++      TabInterface* opener);
++
++  void AddTabCollectionAtPosition(
++      std::unique_ptr<TabCollection> collection,
++      const TabCollection::Position& position);
++  virtual void PrepareTreeTabNodesForBatchDetach(
++      const std::vector<TabInterface*>& moving_tabs) {}
++  virtual bool ShouldDetachAsTreeSubtreeRoot(
++      TabInterface* tab, const std::vector<TabInterface*>& moving_tabs);
++  virtual void WillDetachTreeTabNodeSubtree(
++      tabs::TreeTabNodeTabCollection& subtree_root) {}
++  virtual void DidAttachTreeTabNodeSubtree(
++      tabs::TreeTabNodeTabCollection& subtree_root) {}
++  virtual void InsertDetachedTreeTabNode(
++      std::unique_ptr<TabCollection> collection, int index);
++
++ protected:
++  virtual const tree_tab::TreeTabNodeId* GetTreeTabNodeIdForGroup(
++      tab_groups::TabGroupId group_id) const;
++
+  private:
++  friend class BraveTabStripCollection;
+   // Removes the group collection with `group_id` from
+   // `detached_group_collections_`.
+   std::unique_ptr<tabs::TabGroupTabCollection> PopDetachedGroupCollection(
+@@ -156,8 +189,8 @@ class TabStripCollection : public TabCollection {
+   // Helper to centralize updates to `group_mapping_` and `split_mapping_`. If
+   // `root_collection` is a group, the appropriate splits need to group need to
+   // be updated in the `split_mapping_`.
+-  void AddCollectionMapping(TabCollection* root_collection);
+-  void RemoveCollectionMapping(TabCollection* root_collection);
++  virtual void AddCollectionMapping(TabCollection* root_collection);
++  virtual void RemoveCollectionMapping(TabCollection* root_collection);
+ 
+   // Adds a tab or collection to the collection specified by 'position'.
+   // This is the final step for node addition, responsible for:

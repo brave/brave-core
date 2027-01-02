@@ -1,12 +1,20 @@
 diff --git a/chrome/browser/sessions/BUILD.gn b/chrome/browser/sessions/BUILD.gn
-index 651b3dc2887cc75ee9599a45e768e1120734ec65..713a4e4f0879811ec1460652fb4564e5df2334a2 100644
+index 0314f32cc625f1ce3dcd5d5927d0092ab776d42b..0fcd49553fc76ed290c2e9e6c1c8486882d1eb11 100644
 --- a/chrome/browser/sessions/BUILD.gn
 +++ b/chrome/browser/sessions/BUILD.gn
-@@ -164,6 +164,7 @@ source_set("impl") {
-         "//chromeos/components/kiosk",
-       ]
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/chromium_src/chrome/browser/sessions/sources.gni")
+ import("//build/config/features.gni")
+ import("//build/config/ozone.gni")
+ import("//chrome/common/features.gni")
+@@ -195,6 +196,7 @@ source_set("impl") {
+     } else {
+       sources += [ "profile_diff_after_restart_recorder.cc" ]
      }
-+    import("//brave/chromium_src/chrome/browser/sessions/sources.gni") deps += brave_chromium_src_chrome_browser_sessions_deps
++    deps += brave_chromium_src_chrome_browser_sessions_deps
    }
  }
  

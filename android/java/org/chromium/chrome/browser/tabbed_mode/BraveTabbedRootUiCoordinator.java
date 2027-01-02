@@ -39,8 +39,11 @@ import org.chromium.chrome.browser.keyboard_accessory.ManualFillingComponent;
 import org.chromium.chrome.browser.layouts.LayoutStateProvider;
 import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcher;
 import org.chromium.chrome.browser.multiwindow.MultiInstanceManager;
+import org.chromium.chrome.browser.multiwindow.MultiWindowModeStateDispatcher;
+import org.chromium.chrome.browser.privacy.BraveBrowserLockManager;
 import org.chromium.chrome.browser.privacy.settings.BravePrivacySettings;
 import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.safe_browsing.AdvancedProtectionCoordinator;
 import org.chromium.chrome.browser.share.ShareDelegate;
 import org.chromium.chrome.browser.tab.Tab;
@@ -48,8 +51,11 @@ import org.chromium.chrome.browser.tab_ui.TabContentManager;
 import org.chromium.chrome.browser.tab_ui.TabSwitcher;
 import org.chromium.chrome.browser.tabmodel.TabCreatorManager;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
+import org.chromium.chrome.browser.tasks.tab_management.TabSwitcherBackPressHandlerManager;
+import org.chromium.chrome.browser.tasks.tab_management.vertical_tabs.VerticalTabsActionDelegate;
 import org.chromium.chrome.browser.toolbar.ToolbarHairlineView;
 import org.chromium.chrome.browser.toolbar.ToolbarIntentMetadata;
+import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 import org.chromium.chrome.browser.ui.BraveAdaptiveToolbarUiCoordinator;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuBlocker;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuDelegate;
@@ -72,6 +78,7 @@ import org.chromium.ui.modaldialog.ModalDialogManager;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
@@ -102,6 +109,7 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
             ActivityResultTracker activityResultTracker,
             OneshotSupplier<ChromeAndroidTask> chromeAndroidTaskSupplier,
             ActivityLifecycleDispatcher activityLifecycleDispatcher,
+            MultiWindowModeStateDispatcher multiWindowModeStateDispatcher,
             MonotonicObservableSupplier<LayoutManagerImpl> layoutManagerSupplier,
             MenuOrKeyboardActionController menuOrKeyboardActionController,
             Supplier<Integer> activityThemeColorSupplier,
@@ -116,6 +124,7 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
             SettableMonotonicObservableSupplier<EdgeToEdgeController> edgeToEdgeSupplier,
             TopInsetProvider topInsetProvider,
             OneshotSupplierImpl<SystemBarColorHelper> systemBarColorHelperSupplier,
+            OneshotSupplierImpl<SystemBarColorHelper> topScalpColorHelperSupplier,
             @ActivityType int activityType,
             Supplier<Boolean> isInOverviewModeSupplier,
             AppMenuDelegate appMenuDelegate,
@@ -128,16 +137,21 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
             Callback<Tab> sendToBackground,
             boolean initializeUiWithIncognitoColors,
             BackPressManager backPressManager,
+            TabSwitcherBackPressHandlerManager dragHandlerManager,
             @Nullable Bundle savedInstanceState,
             @Nullable PersistableBundle persistentState,
             @Nullable MultiInstanceManager multiInstanceManager,
-            NonNullObservableSupplier<Integer> overviewColorSupplier,
             MonotonicObservableSupplier<ManualFillingComponent> manualFillingComponentSupplier,
             EdgeToEdgeManager edgeToEdgeManager,
             MonotonicObservableSupplier<BookmarkManagerOpener> bookmarkManagerOpenerSupplier,
             NonNullObservableSupplier<Boolean> xrSpaceModeObservableSupplier,
             OneshotSupplier<ChromeInactivityTracker> inactivityTrackerSupplier,
-            @Nullable BottomBarHostManager bottomBarHostManager) {
+            @Nullable BottomBarHostManager bottomBarHostManager,
+            VerticalTabsActionDelegate verticalTabsActionDelegate,
+            Supplier<Boolean> urlBarVisibleSupplier,
+            Runnable onTabLayoutAvailable,
+            BooleanSupplier isWarmOnResumeSupplier,
+            IntSupplier launchCauseSupplier) {
         super(
                 activity,
                 onOmniboxFocusChangedListener,
@@ -157,6 +171,7 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
                 activityResultTracker,
                 chromeAndroidTaskSupplier,
                 activityLifecycleDispatcher,
+                multiWindowModeStateDispatcher,
                 layoutManagerSupplier,
                 menuOrKeyboardActionController,
                 activityThemeColorSupplier,
@@ -171,6 +186,7 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
                 edgeToEdgeSupplier,
                 topInsetProvider,
                 systemBarColorHelperSupplier,
+                topScalpColorHelperSupplier,
                 activityType,
                 isInOverviewModeSupplier,
                 appMenuDelegate,
@@ -182,16 +198,21 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
                 sendToBackground,
                 initializeUiWithIncognitoColors,
                 backPressManager,
+                dragHandlerManager,
                 savedInstanceState,
                 persistentState,
                 multiInstanceManager,
-                overviewColorSupplier,
                 manualFillingComponentSupplier,
                 edgeToEdgeManager,
                 bookmarkManagerOpenerSupplier,
                 xrSpaceModeObservableSupplier,
                 inactivityTrackerSupplier,
-                bottomBarHostManager);
+                bottomBarHostManager,
+                verticalTabsActionDelegate,
+                urlBarVisibleSupplier,
+                onTabLayoutAvailable,
+                isWarmOnResumeSupplier,
+                launchCauseSupplier);
 
         mBraveActivity = activity;
         mHubManagerSupplier = hubManagerSupplier;
@@ -209,6 +230,11 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
         }
         mAdvancedProtectionCoordinator =
                 new AdvancedProtectionCoordinator(mWindowAndroid, BravePrivacySettings.class);
+
+        BraveBrowserLockManager lockManager = BraveBrowserLockManager.getInstance();
+        if (lockManager != null && ProfileManager.isInitialized()) {
+            lockManager.onNativeInitialized();
+        }
     }
 
     @Override
@@ -228,6 +254,11 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
     protected void onLayoutManagerAvailable(LayoutManagerImpl layoutManager) {
         super.onLayoutManagerAvailable(layoutManager);
 
+        if (!BottomToolbarConfiguration.isBraveBottomControlsEnabled()) {
+            // Nothing to make room for at the bottom of the hub.
+            return;
+        }
+
         mHubManagerSupplier.onAvailable(
                 hubManager -> {
                     // Make it negative to indicate that we adjust the bottom margin.
@@ -237,7 +268,7 @@ public class BraveTabbedRootUiCoordinator extends TabbedRootUiCoordinator {
                                             .getDimensionPixelSize(
                                                     R.dimen.brave_bottom_toolbar_height)
                                     * -1;
-                    if (EdgeToEdgeUtils.isEdgeToEdgeBottomChinEnabled(mBraveActivity)
+                    if (EdgeToEdgeUtils.isEdgeToEdgeBottomChinSupportedByDevice(mBraveActivity)
                             && mBraveEdgeToEdgeControllerSupplier.get() != null) {
                         bottomToolbarHeight -=
                                 mBraveEdgeToEdgeControllerSupplier.get().getBottomInsetPx();

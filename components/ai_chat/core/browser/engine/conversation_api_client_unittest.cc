@@ -9,13 +9,13 @@
 #include <string>
 #include <vector>
 
+#include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
-#include "base/json/json_writer.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/run_loop.h"
-#include "base/test/scoped_feature_list.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/values.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_credential_manager.h"
@@ -24,11 +24,9 @@
 #include "brave/components/ai_chat/core/browser/engine/oai_message_utils.h"
 #include "brave/components/ai_chat/core/browser/engine/test_utils.h"
 #include "brave/components/ai_chat/core/browser/model_service.h"
-#include "brave/components/ai_chat/core/common/features.h"
-#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
+#include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
-#include "brave/components/ai_chat/core/common/prefs.h"
 #include "brave/components/ai_chat/core/common/test_utils.h"
 #include "brave/components/api_request_helper/api_request_helper.h"
 #include "brave/components/api_request_helper/mock_api_request_helper.h"
@@ -36,11 +34,11 @@
 #include "components/os_crypt/async/browser/os_crypt_async.h"
 #include "components/os_crypt/async/browser/test_utils.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "net/base/net_errors.h"
 #include "net/http/http_request_headers.h"
 #include "net/http/http_status_code.h"
 #include "net/traffic_annotation/network_traffic_annotation_test_helper.h"
 #include "services/network/public/cpp/network_context_getter.h"
-#include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
@@ -236,6 +234,7 @@ class MockAIChatCredentialManager : public AIChatCredentialManager {
               FetchPremiumCredential,
               (base::OnceCallback<void(std::optional<CredentialCacheEntry>)>),
               (override));
+  MOCK_METHOD(void, PutCredentialInCache, (CredentialCacheEntry), (override));
 };
 
 // Create a version of the ConversationAPIClient that contains our mocks
@@ -256,6 +255,8 @@ class TestConversationAPIClient : public ConversationAPIClient {
   MockAPIRequestHelper* GetMockAPIRequestHelper() {
     return static_cast<MockAPIRequestHelper*>(GetAPIRequestHelperForTesting());
   }
+
+  using ConversationAPIClient::CreateJSONRequestBody;
 };
 
 class ConversationAPIClientUnitTest : public testing::Test {
@@ -269,7 +270,8 @@ class ConversationAPIClientUnitTest : public testing::Test {
     credential_manager_ = std::make_unique<MockAIChatCredentialManager>(
         base::NullCallback(), &prefs_);
     model_service_ = std::make_unique<ModelService>(
-        &prefs_, os_crypt_async_.get(), network::NetworkContextGetter());
+        &prefs_, os_crypt_async_.get(), network::NetworkContextGetter(),
+        /*url_loader_factory=*/nullptr, base::FilePath());
 
     client_ = std::make_unique<TestConversationAPIClient>(
         credential_manager_.get(), model_service_.get());
@@ -283,16 +285,6 @@ class ConversationAPIClientUnitTest : public testing::Test {
 
   void TearDown() override {}
 
-  // Returns a pair of system_language and selected_langauge
-  // The system language is the OS locale.
-  // The system language is the browser language
-  std::string GetSystemLanguage(const base::DictValue& body) {
-    const std::string* system_language = body.FindString("system_language");
-    // The system language should always be present
-    EXPECT_TRUE(system_language != nullptr);
-    return *system_language;
-  }
-
  protected:
   base::test::TaskEnvironment task_environment_;
   std::unique_ptr<os_crypt_async::OSCryptAsync> os_crypt_async_ =
@@ -304,6 +296,40 @@ class ConversationAPIClientUnitTest : public testing::Test {
   sync_preferences::TestingPrefServiceSyncable prefs_;
   std::optional<CredentialCacheEntry> credential_ = std::nullopt;
 };
+
+TEST_F(ConversationAPIClientUnitTest, CreateJSONRequestBody_Capabilities) {
+  // CreateJSONRequestBody CHECKs on a capability missing from
+  // kCapabilityStringMap.
+  std::string body = client_->CreateJSONRequestBody(
+      {}, std::nullopt /* oai_tool_definitions */,
+      std::nullopt /* preferred_tool_name */,
+      {mojom::ConversationCapability::CONTENT_AGENT,
+       mojom::ConversationCapability::DEEP_RESEARCH,
+       mojom::ConversationCapability::MATH_ML},
+      std::nullopt /* model_name */, /*is_sse_enabled=*/true);
+
+  auto dict = base::test::ParseJsonDict(body);
+  const base::ListValue* capabilities = dict.FindList("brave_capability");
+  ASSERT_TRUE(capabilities);
+  EXPECT_EQ(capabilities->size(), 3u);
+  EXPECT_TRUE(capabilities->contains("content_agent"));
+  EXPECT_TRUE(capabilities->contains("deep_research"));
+  EXPECT_TRUE(capabilities->contains("math_ml"));
+}
+
+TEST_F(ConversationAPIClientUnitTest, CreateJSONRequestBody_NoCapabilities) {
+  // A conversation that opts in to nothing still sends the field, as an empty
+  // list rather than omitting it.
+  std::string body = client_->CreateJSONRequestBody(
+      {}, std::nullopt /* oai_tool_definitions */,
+      std::nullopt /* preferred_tool_name */, {}, std::nullopt /* model_name */,
+      /*is_sse_enabled=*/true);
+
+  auto dict = base::test::ParseJsonDict(body);
+  const base::ListValue* capabilities = dict.FindList("brave_capability");
+  ASSERT_TRUE(capabilities);
+  EXPECT_TRUE(capabilities->empty());
+}
 
 class ConversationAPIClientUnitTest_ContentBlocks
     : public ConversationAPIClientUnitTest,
@@ -623,10 +649,9 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_PremiumHeaders) {
         EXPECT_EQ(net::HttpRequestHeaders::kPostMethod, method);
 
         // Verify premium Cookie header is present
-        EXPECT_TRUE(headers.contains("Cookie"));
-        const auto& cookie = headers.at("Cookie");
-        EXPECT_EQ(cookie,
-                  "__Secure-sku#brave-leo-premium=" + expected_credential);
+        EXPECT_THAT(headers, testing::Contains(testing::Pair(
+                                 "Cookie", "__Secure-sku#brave-leo-premium=" +
+                                               expected_credential)));
 
         // Verify other headers still present
         EXPECT_TRUE(headers.contains("x-brave-key"));
@@ -638,26 +663,26 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_PremiumHeaders) {
         EXPECT_TRUE(!body_dict.empty());
 
         // Verify body contains the system language
-        auto system_language = GetSystemLanguage(body_dict);
-        EXPECT_EQ(system_language, expected_system_language);
+        EXPECT_THAT(body_dict, base::test::DictionaryHasValue(
+                                   "system_language",
+                                   base::Value(expected_system_language)));
 
-        // Verify body contains the brave_capability list with chat capability.
-        const base::ListValue* capability_list =
-            body_dict.FindList("brave_capability");
-        EXPECT_TRUE(capability_list);
-        if (capability_list) {
-          EXPECT_EQ(*capability_list, base::ListValue().Append("chat"));
-        }
+        // Verify body contains the brave_capability list.
+        EXPECT_THAT(
+            body_dict,
+            base::test::DictionaryHasValue(
+                "brave_capability",
+                base::Value(base::ListValue().Append("deep_research"))));
 
         // Verify body contains the stream
-        std::optional<bool> stream = body_dict.FindBool("stream");
-        EXPECT_TRUE(stream);
-        EXPECT_TRUE(*stream);
+        EXPECT_THAT(body_dict, base::test::DictionaryHasValue(
+                                   "stream", base::Value(true)));
 
         // Verify messages content matches expected
-        const base::ListValue* messages_list = body_dict.FindList("messages");
-        EXPECT_TRUE(messages_list);
-        EXPECT_EQ(*messages_list, expected_messages_json);
+        EXPECT_THAT(
+            body_dict,
+            base::test::DictionaryHasValue(
+                "messages", base::Value(expected_messages_json.Clone())));
 
         // Simulate streaming chunk
         auto chunk_dict = base::test::ParseJsonDict(R"({
@@ -700,8 +725,8 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_PremiumHeaders) {
   EXPECT_CALL(mock_callbacks, OnCompleted(_))
       .WillOnce([&](EngineConsumer::GenerationResult result) {
         ASSERT_TRUE(result.has_value());
-        EXPECT_TRUE(result->event);
-        EXPECT_TRUE(result->event->is_completion_event());
+        ASSERT_TRUE(result->event);
+        ASSERT_TRUE(result->event->is_completion_event());
         EXPECT_EQ(result->event->get_completion_event()->completion,
                   expected_completion_response);
         EXPECT_FALSE(result->is_near_verified.has_value());
@@ -711,7 +736,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_PremiumHeaders) {
   client_->PerformRequest(
       std::move(messages), std::nullopt,
       /* oai_tool_definitions */ std::nullopt, /* preferred_tool_name */
-      {mojom::ConversationCapability::CHAT},
+      {mojom::ConversationCapability::DEEP_RESEARCH},
       base::BindRepeating(&MockCallbacks::OnDataReceived,
                           base::Unretained(&mock_callbacks)),
       base::BindOnce(&MockCallbacks::OnCompleted,
@@ -766,28 +791,24 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_NonPremium) {
         EXPECT_TRUE(!dict.empty());
 
         // Verify body contains the system language
-        auto system_language = GetSystemLanguage(dict);
-        EXPECT_EQ(system_language, expected_system_language);
+        EXPECT_THAT(dict, base::test::DictionaryHasValue(
+                              "system_language",
+                              base::Value(expected_system_language)));
 
         // Verify body contains the brave_capability list
-        const base::ListValue* capability_list =
-            dict.FindList("brave_capability");
-        EXPECT_TRUE(capability_list);
-        if (capability_list) {
-          EXPECT_EQ(capability_list->size(), 2u);
-          EXPECT_TRUE(capability_list->contains("chat"));
-          EXPECT_TRUE(capability_list->contains("content_agent"));
-        }
+        EXPECT_THAT(
+            dict, base::test::DictionaryHasValue(
+                      "brave_capability",
+                      base::Value(base::ListValue().Append("content_agent"))));
 
         // Verify body contains the stream
-        std::optional<bool> stream = dict.FindBool("stream");
-        EXPECT_TRUE(stream.has_value());
-        EXPECT_TRUE(*stream);
+        EXPECT_THAT(
+            dict, base::test::DictionaryHasValue("stream", base::Value(true)));
 
         // Verify messages content matches expected
-        const base::ListValue* messages_list = dict.FindList("messages");
-        EXPECT_TRUE(messages_list);
-        EXPECT_EQ(*messages_list, expected_messages_json);
+        EXPECT_THAT(
+            dict, base::test::DictionaryHasValue(
+                      "messages", base::Value(expected_messages_json.Clone())));
 
         // Simulate streaming chunk
         auto chunk_dict = base::test::ParseJsonDict(R"({
@@ -827,8 +848,8 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_NonPremium) {
   EXPECT_CALL(mock_callbacks, OnCompleted(_))
       .WillOnce([&](EngineConsumer::GenerationResult result) {
         ASSERT_TRUE(result.has_value());
-        EXPECT_TRUE(result->event);
-        EXPECT_TRUE(result->event->is_completion_event());
+        ASSERT_TRUE(result->event);
+        ASSERT_TRUE(result->event->is_completion_event());
         EXPECT_EQ(result->event->get_completion_event()->completion,
                   expected_completion_response);
       });
@@ -837,8 +858,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_NonPremium) {
   client_->PerformRequest(
       std::move(messages), std::nullopt, /* oai_tool_definitions */
       std::nullopt,                      /* preferred_tool_name */
-      {mojom::ConversationCapability::CHAT,
-       mojom::ConversationCapability::CONTENT_AGENT},
+      {mojom::ConversationCapability::CONTENT_AGENT},
       base::BindRepeating(&MockCallbacks::OnDataReceived,
                           base::Unretained(&mock_callbacks)),
       base::BindOnce(&MockCallbacks::OnCompleted,
@@ -875,7 +895,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_WithToolUseResponse) {
           // Send response with both content and tool calls
           auto chunk = base::test::ParseJsonDict(R"({
             "object": "chat.completion.chunk",
-            "model": "llama-3-8b-instruct",
+            "model": "automatic",
             "choices": [{
               "delta": {
                 "content": "This is a test completion",
@@ -919,7 +939,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_WithToolUseResponse) {
         EXPECT_TRUE(result.event->is_completion_event());
         EXPECT_EQ(result.event->get_completion_event()->completion,
                   "This is a test completion");
-        EXPECT_EQ(result.model_key, "chat-basic");
+        EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
       });
 
   EXPECT_CALL(mock_callbacks, OnDataReceived)
@@ -932,7 +952,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_WithToolUseResponse) {
                                                  "{\"location\":\"New York\"}",
                                                  std::nullopt, std::nullopt,
                                                  nullptr, false));
-        EXPECT_EQ(result.model_key, "chat-basic");
+        EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
       });
 
   EXPECT_CALL(mock_callbacks, OnDataReceived)
@@ -945,7 +965,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_WithToolUseResponse) {
             mojom::ToolUseEvent::New(
                 "search_web", "call_456", "{\"query\":\"Hello, world!\"}",
                 std::nullopt, std::nullopt, nullptr, false));
-        EXPECT_EQ(result.model_key, "chat-basic");
+        EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
       });
 
   EXPECT_CALL(mock_callbacks, OnCompleted(_))
@@ -959,7 +979,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_WithToolUseResponse) {
   client_->PerformRequest(
       std::move(messages), std::nullopt, /* oai_tool_definitions */
       std::nullopt,                      /* preferred_tool_name */
-      {mojom::ConversationCapability::CHAT},
+      {},
       base::BindRepeating(&MockCallbacks::OnDataReceived,
                           base::Unretained(&mock_callbacks)),
       base::BindOnce(&MockCallbacks::OnCompleted,
@@ -1082,7 +1102,9 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_PermissionChallenge) {
           "search_web", "call_123", "{\"query\":\"Hello, world!\"}",
           std::nullopt, std::nullopt,
           mojom::PermissionChallenge::New(
-              "Server determined this tool use is off", std::nullopt),
+              "Server determined this tool use is off", std::nullopt,
+              /*title=*/std::nullopt, std::nullopt, std::nullopt,
+              /*supports_allow_session=*/false),
           false));
   {
     SCOPED_TRACE(
@@ -1115,7 +1137,9 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_PermissionChallenge) {
           "read_file", "call_789", "{\"path\":\"/etc/passwd\"}", std::nullopt,
           std::nullopt,
           mojom::PermissionChallenge::New("This tool is also off-topic",
-                                          std::nullopt),
+                                          std::nullopt, /*title=*/std::nullopt,
+                                          std::nullopt, std::nullopt,
+                                          /*supports_allow_session=*/false),
           false));
   {
     SCOPED_TRACE(
@@ -1161,7 +1185,11 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_PermissionChallenge) {
   auto expected_tool_use_event_6 =
       mojom::ConversationEntryEvent::NewToolUseEvent(mojom::ToolUseEvent::New(
           "missing_reasoning", "call_303", "{}", std::nullopt, std::nullopt,
-          mojom::PermissionChallenge::New(std::nullopt, std::nullopt), false));
+          mojom::PermissionChallenge::New(std::nullopt, std::nullopt,
+                                          /*title=*/std::nullopt, std::nullopt,
+                                          std::nullopt,
+                                          /*supports_allow_session=*/false),
+          false));
   {
     SCOPED_TRACE(
         "Expected missing_reasoning (call_303) to have PermissionChallenge "
@@ -1176,8 +1204,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_PermissionChallenge) {
 
   client_->PerformRequest(
       std::move(messages), std::nullopt /* oai_tool_definitions */,
-      std::nullopt /* preferred_tool_name */,
-      {mojom::ConversationCapability::CHAT},
+      std::nullopt /* preferred_tool_name */, {},
       base::BindRepeating(&MockCallbacks::OnDataReceived,
                           base::Unretained(&mock_callbacks)),
       base::BindOnce(&MockCallbacks::OnCompleted,
@@ -1218,14 +1245,13 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_NonStreaming) {
 
             // Verify body has stream: false
             auto dict = base::test::ParseJsonDict(body);
-            std::optional<bool> stream = dict.FindBool("stream");
-            EXPECT_TRUE(stream.has_value());
-            EXPECT_FALSE(*stream);
+            EXPECT_THAT(dict, base::test::DictionaryHasValue(
+                                  "stream", base::Value(false)));
 
             // Verify messages content matches expected
-            const base::ListValue* messages_list = dict.FindList("messages");
-            EXPECT_TRUE(messages_list);
-            EXPECT_EQ(*messages_list, expected_messages_json);
+            EXPECT_THAT(dict, base::test::DictionaryHasValue(
+                                  "messages",
+                                  base::Value(expected_messages_json.Clone())));
 
             // Simulate non-streaming completion
             auto completion_dict = base::test::ParseJsonDict(R"({
@@ -1246,15 +1272,14 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_NonStreaming) {
   EXPECT_CALL(mock_callbacks, OnCompleted(_))
       .WillOnce([&](EngineConsumer::GenerationResult result) {
         ASSERT_TRUE(result.has_value());
-        EXPECT_TRUE(result->event);
-        EXPECT_TRUE(result->event->is_completion_event());
+        ASSERT_TRUE(result->event);
+        ASSERT_TRUE(result->event->is_completion_event());
         EXPECT_EQ(result->event->get_completion_event()->completion,
                   expected_completion_response);
       });
 
   client_->PerformRequest(
-      std::move(messages), std::nullopt, std::nullopt,
-      {mojom::ConversationCapability::CHAT},
+      std::move(messages), std::nullopt, std::nullopt, {},
       base::NullCallback(),  // No data_received_callback (non-streaming)
       base::BindOnce(&MockCallbacks::OnCompleted,
                      base::Unretained(&mock_callbacks)));
@@ -1270,7 +1295,7 @@ TEST_F(ConversationAPIClientUnitTest,
   // Tests that the model name override is correctly passed to the API
   auto [messages, expected_messages_json] =
       GetMockMessagesAndExpectedMessagesJson();
-  std::string override_model_name = "llama-3-8b-instruct";
+  std::string override_model_name = "automatic";
 
   MockAPIRequestHelper* mock_request_helper =
       client_->GetMockAPIRequestHelper();
@@ -1287,14 +1312,13 @@ TEST_F(ConversationAPIClientUnitTest,
                     const api_request_helper::APIRequestOptions& options) {
         // Verify the model name was overridden in the request
         auto dict = base::test::ParseJsonDict(body);
-        const std::string* model = dict.FindString("model");
-        EXPECT_TRUE(model);
-        EXPECT_EQ(*model, override_model_name);
+        EXPECT_THAT(dict, base::test::DictionaryHasValue(
+                              "model", base::Value(override_model_name)));
 
         // Simulate streaming chunk
         auto chunk_dict = base::test::ParseJsonDict(R"({
           "object": "chat.completion.chunk",
-          "model": "llama-3-8b-instruct",
+          "model": "automatic",
           "choices": [{
             "delta": {"content": "This is a test completion"}
           }]
@@ -1316,7 +1340,7 @@ TEST_F(ConversationAPIClientUnitTest,
         EXPECT_TRUE(result.event->is_completion_event());
         EXPECT_EQ(result.event->get_completion_event()->completion,
                   "This is a test completion");
-        EXPECT_EQ(result.model_key, "chat-basic");
+        EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
       });
 
   EXPECT_CALL(mock_callbacks, OnCompleted(_))
@@ -1330,7 +1354,7 @@ TEST_F(ConversationAPIClientUnitTest,
   client_->PerformRequest(
       std::move(messages), std::nullopt, /* oai_tool_definitions */
       std::nullopt,                      /* preferred_tool_name */
-      {mojom::ConversationCapability::CHAT},
+      {},
       base::BindRepeating(&MockCallbacks::OnDataReceived,
                           base::Unretained(&mock_callbacks)),
       base::BindOnce(&MockCallbacks::OnCompleted,
@@ -1348,7 +1372,7 @@ TEST_F(ConversationAPIClientUnitTest,
   // Tests that the non-streaming version (Request) is called with null
   // callback
   auto messages = GetMockMessagesAndExpectedMessagesJson().first;
-  std::string override_model_name = "llama-3-8b-instruct";
+  std::string override_model_name = "automatic";
 
   MockAPIRequestHelper* mock_request_helper =
       client_->GetMockAPIRequestHelper();
@@ -1371,13 +1395,12 @@ TEST_F(ConversationAPIClientUnitTest,
                   response_conversion_callback) {
             // Verify the model name was overridden in the request
             auto dict = base::test::ParseJsonDict(body);
-            const std::string* model = dict.FindString("model");
-            EXPECT_TRUE(model);
-            EXPECT_EQ(*model, override_model_name);
+            EXPECT_THAT(dict, base::test::DictionaryHasValue(
+                                  "model", base::Value(override_model_name)));
 
             // Create a response with both completion and model information
             auto response_dict = base::test::ParseJsonDict(R"({
-          "model": "llama-3-8b-instruct",
+          "model": "automatic",
           "choices": [{
             "message": {"content": "This is a test completion"}
           }]
@@ -1399,17 +1422,17 @@ TEST_F(ConversationAPIClientUnitTest,
         ASSERT_TRUE(result->event->is_completion_event());
         EXPECT_EQ(result->event->get_completion_event()->completion,
                   "This is a test completion");
-        EXPECT_EQ(result->model_key, "chat-basic");
+        EXPECT_EQ(result->model_key, kChatAutomaticModelKey);
       });
 
   // Begin request with model override but NULL data_received_callback
-  client_->PerformRequest(
-      std::move(messages), std::nullopt, /* oai_tool_definitions */
-      std::nullopt,                      /* preferred_tool_name */
-      {mojom::ConversationCapability::CHAT}, base::NullCallback(),
-      base::BindOnce(&MockCallbacks::OnCompleted,
-                     base::Unretained(&mock_callbacks)),
-      override_model_name);
+  client_->PerformRequest(std::move(messages),
+                          std::nullopt, /* oai_tool_definitions */
+                          std::nullopt, /* preferred_tool_name */
+                          {}, base::NullCallback(),
+                          base::BindOnce(&MockCallbacks::OnCompleted,
+                                         base::Unretained(&mock_callbacks)),
+                          override_model_name);
 
   run_loop.Run();
   testing::Mock::VerifyAndClearExpectations(client_.get());
@@ -1437,7 +1460,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_NEARVerification) {
         // Simulate completion
         auto completion_dict = base::test::ParseJsonDict(R"({
           "object": "chat.completion.chunk",
-          "model": "llama-3-8b-instruct",
+          "model": "automatic",
           "choices": [{
             "delta": {"content": "Verified response"}
           }]
@@ -1466,15 +1489,13 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_NEARVerification) {
   EXPECT_CALL(mock_callbacks, OnCompleted(_))
       .WillOnce([](EngineConsumer::GenerationResult result) {
         ASSERT_TRUE(result.has_value());
-        EXPECT_TRUE(result->is_near_verified.has_value());
-        EXPECT_TRUE(result->is_near_verified.value());
+        EXPECT_THAT(result->is_near_verified, testing::Optional(true));
       });
 
   client_->PerformRequest(
       std::move(messages), std::nullopt, /* oai_tool_definitions */
       std::nullopt,                      /* preferred_tool_name */
-      {mojom::ConversationCapability::CHAT,
-       mojom::ConversationCapability::CONTENT_AGENT},
+      {mojom::ConversationCapability::CONTENT_AGENT},
       base::BindRepeating(&MockCallbacks::OnDataReceived,
                           base::Unretained(&mock_callbacks)),
       base::BindOnce(&MockCallbacks::OnCompleted,
@@ -1508,7 +1529,7 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_FailWithEmptyMessages) {
   client_->PerformRequest(
       std::move(messages), std::nullopt, /* oai_tool_definitions */
       std::nullopt,                      /* preferred_tool_name */
-      {mojom::ConversationCapability::CHAT},
+      {},
       base::BindRepeating(&MockCallbacks::OnDataReceived,
                           base::Unretained(&mock_callbacks)),
       base::BindOnce(&MockCallbacks::OnCompleted,
@@ -1558,12 +1579,12 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_NullEventUponBadResponse) {
                   EngineConsumer::GenerationResultData(nullptr, std::nullopt));
       });
 
-  client_->PerformRequest(
-      std::move(messages), std::nullopt, /* oai_tool_definitions */
-      std::nullopt,                      /* preferred_tool_name */
-      {mojom::ConversationCapability::CHAT}, base::NullCallback(),
-      base::BindOnce(&MockCallbacks::OnCompleted,
-                     base::Unretained(&mock_callbacks)));
+  client_->PerformRequest(std::move(messages),
+                          std::nullopt, /* oai_tool_definitions */
+                          std::nullopt, /* preferred_tool_name */
+                          {}, base::NullCallback(),
+                          base::BindOnce(&MockCallbacks::OnCompleted,
+                                         base::Unretained(&mock_callbacks)));
 
   run_loop.Run();
   testing::Mock::VerifyAndClearExpectations(client_.get());
@@ -1606,17 +1627,55 @@ TEST_F(ConversationAPIClientUnitTest, PerformRequest_ServerErrorResponse) {
         EXPECT_EQ(result.error(), mojom::APIError::RateLimitReached);
       });
 
-  client_->PerformRequest(
-      std::move(messages), std::nullopt, /* oai_tool_definitions */
-      std::nullopt,                      /* preferred_tool_name */
-      {mojom::ConversationCapability::CHAT}, base::NullCallback(),
-      base::BindOnce(&MockCallbacks::OnCompleted,
-                     base::Unretained(&mock_callbacks)));
+  client_->PerformRequest(std::move(messages),
+                          std::nullopt, /* oai_tool_definitions */
+                          std::nullopt, /* preferred_tool_name */
+                          {}, base::NullCallback(),
+                          base::BindOnce(&MockCallbacks::OnCompleted,
+                                         base::Unretained(&mock_callbacks)));
 
   run_loop.Run();
   testing::Mock::VerifyAndClearExpectations(client_.get());
   testing::Mock::VerifyAndClearExpectations(mock_request_helper);
   testing::Mock::VerifyAndClearExpectations(credential_manager_.get());
+}
+
+// A response over the size limit keeps its HTTP status, and fails with an error
+// that isn't retried. The server accepted the request, so its credential isn't
+// put back.
+TEST_F(ConversationAPIClientUnitTest, PerformRequest_StreamOverSizeLimitFails) {
+  credential_ =
+      CredentialCacheEntry{"credential", base::Time::Now() + base::Hours(1)};
+  EXPECT_CALL(*credential_manager_, PutCredentialInCache(_)).Times(0);
+  EXPECT_CALL(*client_->GetMockAPIRequestHelper(),
+              RequestSSE(_, _, _, _, _, _, _, _))
+      .WillOnce([](const std::string& method, const GURL& url,
+                   const std::string& body, const std::string& content_type,
+                   DataReceivedCallback data_received_callback,
+                   ResultCallback result_callback,
+                   const base::flat_map<std::string, std::string>& headers,
+                   const api_request_helper::APIRequestOptions& options) {
+        EXPECT_EQ(options.max_body_size, kMaxStreamedResponseBytes);
+        std::move(result_callback)
+            .Run(api_request_helper::APIRequestResult(
+                net::HTTP_OK, base::Value(), {},
+                net::ERR_INSUFFICIENT_RESOURCES, GURL()));
+        return Ticket();
+      });
+
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
+  // With a data callback, the response is streamed.
+  client_->PerformRequest(GetMockMessagesAndExpectedMessagesJson().first,
+                          std::nullopt, /* oai_tool_definitions */
+                          std::nullopt, /* preferred_tool_name */
+                          {}, base::DoNothing(), future.GetCallback());
+
+  EngineConsumer::GenerationResult result = future.Take();
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error(), mojom::APIError::InternalError);
+  ASSERT_TRUE(result.error().details);
+  EXPECT_EQ(result.error().details->status_code,
+            net::ERR_INSUFFICIENT_RESOURCES);
 }
 
 TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
@@ -1628,7 +1687,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
     SCOPED_TRACE("Both total_tokens and trimmed_tokens present");
     auto content_receipt = base::test::ParseJsonDict(R"({
       "object": "brave-chat.contentReceipt",
-      "model": "llama-3-8b-instruct",
+      "model": "automatic",
       "total_tokens": 1234567890,
       "trimmed_tokens": 987654321
     })");
@@ -1641,7 +1700,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
                     1234567890u);
           EXPECT_EQ(result.event->get_content_receipt_event()->trimmed_tokens,
                     987654321u);
-          EXPECT_EQ(result.model_key, "chat-basic");
+          EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
         });
 
     client_->OnQueryDataReceived(
@@ -1657,7 +1716,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
     SCOPED_TRACE("Both total_tokens and trimmed_tokens missing");
     auto content_receipt = base::test::ParseJsonDict(R"({
       "object": "brave-chat.contentReceipt",
-      "model": "llama-3-8b-instruct"
+      "model": "automatic"
     })");
 
     EXPECT_CALL(mock_callbacks, OnDataReceived(_))
@@ -1668,7 +1727,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
                     0u);
           EXPECT_EQ(result.event->get_content_receipt_event()->trimmed_tokens,
                     0u);
-          EXPECT_EQ(result.model_key, "chat-basic");
+          EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
         });
 
     client_->OnQueryDataReceived(
@@ -1684,7 +1743,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
     SCOPED_TRACE("Only total_tokens present");
     auto content_receipt = base::test::ParseJsonDict(R"({
       "object": "brave-chat.contentReceipt",
-      "model": "llama-3-8b-instruct",
+      "model": "automatic",
       "total_tokens": 5000
     })");
 
@@ -1696,7 +1755,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
                     5000u);
           EXPECT_EQ(result.event->get_content_receipt_event()->trimmed_tokens,
                     0u);
-          EXPECT_EQ(result.model_key, "chat-basic");
+          EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
         });
 
     client_->OnQueryDataReceived(
@@ -1712,7 +1771,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
     SCOPED_TRACE("Only trimmed_tokens present");
     auto content_receipt = base::test::ParseJsonDict(R"({
       "object": "brave-chat.contentReceipt",
-      "model": "llama-3-8b-instruct",
+      "model": "automatic",
       "trimmed_tokens": 3000
     })");
 
@@ -1724,7 +1783,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
                     0u);
           EXPECT_EQ(result.event->get_content_receipt_event()->trimmed_tokens,
                     3000u);
-          EXPECT_EQ(result.model_key, "chat-basic");
+          EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
         });
 
     client_->OnQueryDataReceived(
@@ -1740,7 +1799,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
     SCOPED_TRACE("Negative values default to 0");
     auto content_receipt = base::test::ParseJsonDict(R"({
       "object": "brave-chat.contentReceipt",
-      "model": "llama-3-8b-instruct",
+      "model": "automatic",
       "total_tokens": -100,
       "trimmed_tokens": -50
     })");
@@ -1753,7 +1812,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
                     0u);
           EXPECT_EQ(result.event->get_content_receipt_event()->trimmed_tokens,
                     0u);
-          EXPECT_EQ(result.model_key, "chat-basic");
+          EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
         });
 
     client_->OnQueryDataReceived(
@@ -1769,7 +1828,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
     SCOPED_TRACE("Mixed values - positive total, negative trimmed");
     auto content_receipt = base::test::ParseJsonDict(R"({
       "object": "brave-chat.contentReceipt",
-      "model": "llama-3-8b-instruct",
+      "model": "automatic",
       "total_tokens": 8000,
       "trimmed_tokens": -200
     })");
@@ -1782,7 +1841,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_ContentReceipt) {
                     8000u);
           EXPECT_EQ(result.event->get_content_receipt_event()->trimmed_tokens,
                     0u);
-          EXPECT_EQ(result.model_key, "chat-basic");
+          EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
         });
 
     client_->OnQueryDataReceived(
@@ -1908,7 +1967,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_InlineSearch) {
     SCOPED_TRACE("Both query and results present");
     auto inline_search = base::test::ParseJsonDict(R"({
       "object": "brave-chat.inlineSearch",
-      "model": "llama-3-8b-instruct",
+      "model": "automatic",
       "query": "weather today",
       "results": [
         {"title": "Weather.com", "url": "https://weather.com"},
@@ -1923,7 +1982,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_InlineSearch) {
           const auto* event = result.event->get_inline_search_event().get();
           EXPECT_EQ(event->query, "weather today");
           EXPECT_FALSE(event->results_json.empty());
-          EXPECT_EQ(result.model_key, "chat-basic");
+          EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
         });
 
     client_->OnQueryDataReceived(
@@ -2027,7 +2086,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_CompletionChunk) {
       "id": "chatcmpl-123",
       "object": "chat.completion.chunk",
       "created": 1677652288,
-      "model": "llama-3-8b-instruct",
+      "model": "automatic",
       "choices": [{
         "index": 0,
         "delta": {
@@ -2044,7 +2103,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_CompletionChunk) {
           ASSERT_TRUE(result.event->is_completion_event());
           EXPECT_EQ(result.event->get_completion_event()->completion,
                     "This is a chunk.");
-          EXPECT_EQ(result.model_key, "chat-basic");
+          EXPECT_EQ(result.model_key, kChatAutomaticModelKey);
         });
 
     client_->OnQueryDataReceived(
@@ -2062,7 +2121,7 @@ TEST_F(ConversationAPIClientUnitTest, OnQueryDataReceived_CompletionChunk) {
       "id": "chatcmpl-456",
       "object": "chat.completion.chunk",
       "created": 1677652288,
-      "model": "llama-3-8b-instruct",
+      "model": "automatic",
       "choices": [{
         "index": 0,
         "delta": {
@@ -2155,41 +2214,69 @@ TEST_F(ConversationAPIClientUnitTest, ErrorParsing_SSE) {
       client_->GetMockAPIRequestHelper();
   testing::StrictMock<MockCallbacks> mock_callbacks;
   base::RunLoop run_loop;
+  int request_count = 0;
+  int completed_count = 0;
 
   EXPECT_CALL(*mock_request_helper, RequestSSE(_, _, _, _, _, _, _, _))
-      .WillOnce([&](const std::string& method, const GURL& url,
-                    const std::string& body, const std::string& content_type,
-                    DataReceivedCallback data_received_callback,
-                    ResultCallback result_callback,
-                    const base::flat_map<std::string, std::string>& headers,
-                    const api_request_helper::APIRequestOptions& options) {
-        // Error body arrives via value_body() in the terminal APIRequestResult,
-        // populated by APIRequestHelper from the non-2xx SSE response body.
-        auto error_dict = base::test::ParseJsonDict(
-            R"({"error":{"type":"1234","message":"bad request"}})");
-        std::move(result_callback)
-            .Run(api_request_helper::APIRequestResult(
-                400, base::Value(std::move(error_dict)), {}, net::OK, GURL()));
-        return Ticket();
-      });
+      .Times(2)
+      .WillRepeatedly(
+          [&](const std::string& method, const GURL& url,
+              const std::string& body, const std::string& content_type,
+              DataReceivedCallback data_received_callback,
+              ResultCallback result_callback,
+              const base::flat_map<std::string, std::string>& headers,
+              const api_request_helper::APIRequestOptions& options) {
+            // Error body arrives via value_body() in the terminal
+            // APIRequestResult, populated by APIRequestHelper from the non-2xx
+            // SSE response body. First request hits the general rate limit,
+            // second hits the model-specific one.
+            auto error_dict = base::test::ParseJsonDict(
+                request_count++ == 0
+                    ? R"({"error":{"type":"1234","message":"rate limited"}})"
+                    : R"({"error":{"type":"42904","message":"rate limited",)"
+                      R"("rate_limit_expires_at":"2026-10-02T15:45:00Z"}})");
+            std::move(result_callback)
+                .Run(api_request_helper::APIRequestResult(
+                    net::HTTP_TOO_MANY_REQUESTS,
+                    base::Value(std::move(error_dict)), {}, net::OK, GURL()));
+            return Ticket();
+          });
 
   EXPECT_CALL(mock_callbacks, OnCompleted(_))
-      .WillOnce([&](EngineConsumer::GenerationResult result) {
+      .Times(2)
+      .WillRepeatedly([&](EngineConsumer::GenerationResult result) {
         ASSERT_FALSE(result.has_value());
-        EXPECT_EQ(result.error().api_error, mojom::APIError::ConnectionIssue);
         ASSERT_TRUE(result.error().details);
-        EXPECT_EQ(result.error().details->status_code, 400);
-        EXPECT_EQ(result.error().details->error_type, "1234");
+        EXPECT_EQ(result.error().details->status_code,
+                  net::HTTP_TOO_MANY_REQUESTS);
+        if (completed_count++ == 0) {
+          EXPECT_EQ(result.error().api_error,
+                    mojom::APIError::RateLimitReached);
+          EXPECT_EQ(result.error().details->error_type, "1234");
+          EXPECT_EQ(result.error().details->rate_limit_expires_at,
+                    std::nullopt);
+          return;
+        }
+        EXPECT_EQ(result.error().api_error,
+                  mojom::APIError::ModelRateLimitReached);
+        EXPECT_EQ(result.error().details->error_type, "42904");
+        base::Time expected_expires_at;
+        ASSERT_TRUE(base::Time::FromUTCString("2026-10-02T15:45:00Z",
+                                              &expected_expires_at));
+        EXPECT_EQ(result.error().details->rate_limit_expires_at,
+                  expected_expires_at);
         run_loop.Quit();
       });
 
-  client_->PerformRequest(
-      GetMockMessagesAndExpectedMessagesJson().first, std::nullopt,
-      std::nullopt, {mojom::ConversationCapability::CHAT},
-      base::BindRepeating(&MockCallbacks::OnDataReceived,
-                          base::Unretained(&mock_callbacks)),
-      base::BindOnce(&MockCallbacks::OnCompleted,
-                     base::Unretained(&mock_callbacks)));
+  for (int i = 0; i < 2; ++i) {
+    client_->PerformRequest(
+        GetMockMessagesAndExpectedMessagesJson().first, std::nullopt,
+        std::nullopt, {},
+        base::BindRepeating(&MockCallbacks::OnDataReceived,
+                            base::Unretained(&mock_callbacks)),
+        base::BindOnce(&MockCallbacks::OnCompleted,
+                       base::Unretained(&mock_callbacks)));
+  }
 
   run_loop.Run();
 }
@@ -2197,8 +2284,7 @@ TEST_F(ConversationAPIClientUnitTest, ErrorParsing_SSE) {
 TEST_F(ConversationAPIClientUnitTest, ErrorParsing_NonSSE) {
   MockAPIRequestHelper* mock_request_helper =
       client_->GetMockAPIRequestHelper();
-  testing::StrictMock<MockCallbacks> mock_callbacks;
-  base::RunLoop run_loop;
+  base::test::TestFuture<EngineConsumer::GenerationResult> future;
 
   EXPECT_CALL(*mock_request_helper, Request(_, _, _, _, _, _, _, _))
       .WillOnce(
@@ -2218,23 +2304,16 @@ TEST_F(ConversationAPIClientUnitTest, ErrorParsing_NonSSE) {
             return Ticket();
           });
 
-  EXPECT_CALL(mock_callbacks, OnCompleted(_))
-      .WillOnce([&](EngineConsumer::GenerationResult result) {
-        ASSERT_FALSE(result.has_value());
-        EXPECT_EQ(result.error().api_error, mojom::APIError::RateLimitReached);
-        ASSERT_TRUE(result.error().details);
-        EXPECT_EQ(result.error().details->status_code, 429);
-        EXPECT_EQ(result.error().details->error_type, "5678");
-        run_loop.Quit();
-      });
+  client_->PerformRequest(GetMockMessagesAndExpectedMessagesJson().first,
+                          std::nullopt, std::nullopt, {}, base::NullCallback(),
+                          future.GetCallback());
 
-  client_->PerformRequest(
-      GetMockMessagesAndExpectedMessagesJson().first, std::nullopt,
-      std::nullopt, {mojom::ConversationCapability::CHAT}, base::NullCallback(),
-      base::BindOnce(&MockCallbacks::OnCompleted,
-                     base::Unretained(&mock_callbacks)));
-
-  run_loop.Run();
+  auto result = future.Take();
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error().api_error, mojom::APIError::RateLimitReached);
+  ASSERT_TRUE(result.error().details);
+  EXPECT_EQ(result.error().details->status_code, 429);
+  EXPECT_EQ(result.error().details->error_type, "5678");
 }
 
 }  // namespace ai_chat

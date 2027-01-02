@@ -4,9 +4,9 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 import styled from 'styled-components'
-import Alert from '@brave/leo/react/alert'
-import Icon from '@brave/leo/react/icon'
-import { color, effect, gradient, font, radius, spacing } from '@brave/leo/tokens/css/variables'
+import Alert from '@brave/nala/react/alert'
+import Icon from '@brave/nala/react/icon'
+import { color, effect, gradient, font, radius, spacing } from '@brave/nala/tokens/css/variables'
 
 export const PanelContent = styled.section`
   display: flex;
@@ -24,7 +24,7 @@ export const StyledIcon = styled(Icon)`
 
 export const VpnLogo = styled(Icon)`
   --leo-icon-size: 20px;
-  --leo-icon-color: ${gradient.iconsActive};
+  --leo-icon-color: ${gradient.hero};
 `
 
 export const SettingsButton = styled.button`

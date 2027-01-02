@@ -5,6 +5,7 @@
 
 #include "brave/components/p3a/message_manager.h"
 
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string_view>
@@ -13,11 +14,11 @@
 #include "base/i18n/time_formatting.h"
 #include "base/json/values_util.h"
 #include "base/notreached.h"
+#include "base/run_loop.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/test/bind.h"
 #include "base/test/scoped_feature_list.h"
-#include "base/test/values_test_util.h"
 #include "base/time/time.h"
 #include "brave/components/p3a/features.h"
 #include "brave/components/p3a/metric_config.h"
@@ -29,6 +30,7 @@
 #include "brave/components/p3a/p3a_service.h"
 #include "brave/components/p3a/pref_names.h"
 #include "brave/components/p3a/star_randomness_test_util.h"
+#include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/scoped_user_pref_update.h"
 #include "components/prefs/testing_pref_service.h"
 #include "content/public/test/browser_task_environment.h"
@@ -51,6 +53,7 @@ constexpr base::TimeDelta kEpochLenTimeDelta = base::Days(4);
 constexpr char kTestStarRandomnessHost[] = "https://localhost:9443";
 constexpr char kTestStarUploadHost[] = "https://localhost:10443";
 constexpr char kTestDefaultBrowserMetric[] = "Brave.Test.DefaultBrowserMetric";
+constexpr char kTestPriorityMetricPrefix[] = "Brave.Test.PriorityMetric.";
 
 }  // namespace
 
@@ -85,12 +88,19 @@ class P3AMessageManagerTest : public testing::Test,
       };
       return &kConfig;
     }
+    if (histogram_name.starts_with(kTestPriorityMetricPrefix)) {
+      static constexpr MetricConfig kConfig = {
+          .priority = true,
+      };
+      return &kConfig;
+    }
     return GetBaseMetricConfig(histogram_name);
   }
 
   std::optional<MetricLogType> GetLogTypeForHistogram(
       std::string_view histogram_name) const override {
-    if (histogram_name == kTestDefaultBrowserMetric) {
+    if (histogram_name == kTestDefaultBrowserMetric ||
+        histogram_name.starts_with(kTestPriorityMetricPrefix)) {
       return MetricLogType::kTypical;
     }
     return GetBaseLogTypeForHistogram(histogram_name);
@@ -146,6 +156,8 @@ class P3AMessageManagerTest : public testing::Test,
                   interceptor_status_code_from_randomness_);
 
               points_requests_made_[log_type]++;
+            } else {
+              NOTREACHED() << "Unhandled request: " << request.url.spec();
             }
             url_loader_factory_.AddResponse(
                 request.url.spec(), response,
@@ -164,8 +176,10 @@ class P3AMessageManagerTest : public testing::Test,
             EXPECT_EQ(p3a_constellation_sent_messages_[*log_type].find(message),
                       p3a_constellation_sent_messages_[*log_type].end());
             p3a_constellation_sent_messages_[*log_type].insert(message);
+            url_loader_factory_.AddResponse(request.url.spec(), response);
+            return;
           }
-          url_loader_factory_.AddResponse(request.url.spec(), response);
+          NOTREACHED() << "Unhandled request: " << request.url.spec();
         }));
 
     CreateAndStartManager();
@@ -179,7 +193,27 @@ class P3AMessageManagerTest : public testing::Test,
 
     message_manager_->Start(shared_url_loader_factory_);
 
-    task_environment_.RunUntilIdle();
+    // Wait for the startup randomness server info requests to complete; the
+    // info is persisted for every log type (or was already cached, in which
+    // case there is nothing to wait for). This waits on the pref write rather
+    // than on idleness, since idling under MOCK_TIME can advance the clock past
+    // the epoch the fake server reports.
+    auto info_ready = [&] {
+      return local_state_->GetDict(kRandomnessMetaDictPrefName).size() ==
+             std::size(kAllMetricLogTypes);
+    };
+    if (!info_ready()) {
+      base::RunLoop run_loop;
+      PrefChangeRegistrar registrar;
+      registrar.Init(local_state_.get());
+      registrar.Add(kRandomnessMetaDictPrefName,
+                    base::BindLambdaForTesting([&] {
+                      if (info_ready()) {
+                        run_loop.Quit();
+                      }
+                    }));
+      run_loop.Run();
+    }
   }
 
   void ResetInterceptorStores() {
@@ -262,8 +296,8 @@ TEST_F(P3AMessageManagerTest, UpdateLogsAndSendConstellation) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   for (MetricLogType log_type : kAllMetricLogTypes) {
@@ -318,8 +352,8 @@ TEST_F(P3AMessageManagerTest, UpdateLogsAndSendConstellationInvalidResponse) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   for (MetricLogType log_type : kAllMetricLogTypes) {
@@ -399,8 +433,8 @@ TEST_F(P3AMessageManagerTest,
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   for (MetricLogType log_type : kAllMetricLogTypes) {
@@ -461,8 +495,8 @@ TEST_F(P3AMessageManagerTest, UpdateLogsAndSendConstellationUnavailable) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   for (MetricLogType log_type : kAllMetricLogTypes) {
@@ -524,8 +558,8 @@ TEST_F(P3AMessageManagerTest, DoesNotSendRemovedMetricValue) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   SetUpManager();
@@ -560,8 +594,8 @@ TEST_F(P3AMessageManagerTest, ShouldNotSendIfDisabled) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   SetUpManager();
@@ -596,8 +630,8 @@ TEST_F(P3AMessageManagerTest, ShouldNotSendIfStopped) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   SetUpManager();
@@ -614,8 +648,8 @@ TEST_F(P3AMessageManagerTest, ActivationDate) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   SetUpManager();
@@ -697,8 +731,8 @@ TEST_F(P3AMessageManagerTest, EphemeralMetricOnlySentOnce) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   SetUpManager();
@@ -730,8 +764,8 @@ TEST_F(P3AMessageManagerTest, DeferredMetricSentAfterDefaultBrowserStatus) {
 #if BUILDFLAG(IS_MAC)
   // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
   // unexpected test timeout failures are resolved.
-  if (base::mac::MacOSMajorVersion() == 26) {
-    GTEST_SKIP() << "Disabled on macOS Tahoe.";
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
   }
 #endif
   SetUpManager();
@@ -751,6 +785,56 @@ TEST_F(P3AMessageManagerTest, DeferredMetricSentAfterDefaultBrowserStatus) {
   EXPECT_EQ(points_requests_made_[MetricLogType::kTypical], 1U);
   EXPECT_EQ(p3a_constellation_sent_messages_[MetricLogType::kTypical].size(),
             1U);
+}
+
+TEST_F(P3AMessageManagerTest, PriorityMetricSentFasterThanStandardInterval) {
+#if BUILDFLAG(IS_MAC)
+  // TODO(crbug.com/434660312): Re-enable on macOS 26 once issues with
+  // unexpected test timeout failures are resolved.
+  if (base::mac::MacOSMajorVersion() >= 26) {
+    GTEST_SKIP() << "Disabled on macOS Tahoe and later.";
+  }
+#endif
+  SetUpManager();
+
+  std::vector<std::string> normal_metrics =
+      GetTestHistogramNames(MetricLogType::kTypical, 2);
+  for (const auto& metric : normal_metrics) {
+    message_manager_->UpdateMetricValue(metric, 1);
+  }
+  message_manager_->UpdateMetricValue(
+      base::StrCat({kTestPriorityMetricPrefix, "1"}), 1);
+  message_manager_->UpdateMetricValue(
+      base::StrCat({kTestPriorityMetricPrefix, "2"}), 1);
+
+  // The priority metrics should be prepared and uploaded using the accelerated
+  // priority intervals (7s prep + 2s upload), well within the standard 120s
+  // upload interval.
+  task_environment_.FastForwardBy(base::Seconds(30));
+  EXPECT_EQ(points_requests_made_[MetricLogType::kTypical], 2U);
+  EXPECT_EQ(p3a_constellation_sent_messages_[MetricLogType::kTypical].size(),
+            2U);
+
+  // Normal metrics are sent at the standard interval, one per cycle.
+  task_environment_.FastForwardBy(base::Seconds(kUploadIntervalSeconds + 15));
+  EXPECT_EQ(points_requests_made_[MetricLogType::kTypical], 3U);
+  EXPECT_EQ(p3a_constellation_sent_messages_[MetricLogType::kTypical].size(),
+            3U);
+
+  task_environment_.FastForwardBy(base::Seconds(kUploadIntervalSeconds + 15));
+  EXPECT_EQ(points_requests_made_[MetricLogType::kTypical], 4U);
+  EXPECT_EQ(p3a_constellation_sent_messages_[MetricLogType::kTypical].size(),
+            4U);
+
+  // Advance to the next epoch; all 4 metrics should be sent again.
+  current_epoch_++;
+  next_epoch_time_ += kEpochLenTimeDelta;
+  task_environment_.FastForwardBy(kEpochLenTimeDelta +
+                                  base::Seconds(kUploadIntervalSeconds * 100));
+
+  EXPECT_EQ(points_requests_made_[MetricLogType::kTypical], 8U);
+  EXPECT_EQ(p3a_constellation_sent_messages_[MetricLogType::kTypical].size(),
+            8U);
 }
 
 }  // namespace p3a

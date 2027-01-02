@@ -6,10 +6,16 @@
 #ifndef BRAVE_BROWSER_UI_TABS_BRAVE_TREE_TAB_STRIP_COLLECTION_DELEGATE_H_
 #define BRAVE_BROWSER_UI_TABS_BRAVE_TREE_TAB_STRIP_COLLECTION_DELEGATE_H_
 
+#include <memory>
+#include <optional>
 #include <set>
+#include <utility>
+#include <vector>
 
+#include "base/auto_reset.h"
 #include "base/containers/flat_set.h"
 #include "base/types/expected.h"
+#include "brave/browser/ui/tabs/tree_tab_drag_hint.h"
 #include "brave/components/tabs/public/brave_tab_strip_collection_delegate.h"
 
 class TreeTabModel;
@@ -33,13 +39,12 @@ class BraveTreeTabStripCollectionDelegate
 
   // tabs::BraveTabStripCollectionDelegate:
   bool ShouldHandleTabManipulation() const override;
-  void AddTabRecursive(std::unique_ptr<tabs::TabInterface> tab,
+  void AddTabRecursive(tabs::ScopedTab tab,
                        size_t index,
                        std::optional<tab_groups::TabGroupId> new_group_id,
                        bool new_pinned_state,
                        tabs::TabInterface* opener) const override;
-  std::unique_ptr<tabs::TabInterface> RemoveTabAtIndexRecursive(
-      size_t index) const override;
+  tabs::ScopedTab RemoveTabAtIndexRecursive(size_t index) const override;
   void MoveTabsRecursive(
       const std::vector<int>& tab_indices,
       size_t destination_index,
@@ -61,17 +66,37 @@ class BraveTreeTabStripCollectionDelegate
       tabs::TabCollection* root_collection) override;
   const tree_tab::TreeTabNodeId* GetTreeTabNodeIdForGroup(
       tab_groups::TabGroupId group_id) const override;
+  void PrepareTreeTabNodesForBatchDetach(
+      const std::vector<tabs::TabInterface*>& moving_tabs) override;
+  bool ShouldDetachAsTreeSubtreeRoot(
+      tabs::TabInterface* tab,
+      const std::vector<tabs::TabInterface*>& moving_tabs) override;
+  void WillDetachTreeTabNodeSubtree(
+      tabs::TreeTabNodeTabCollection& subtree_root) override;
+  void DidAttachTreeTabNodeSubtree(
+      tabs::TreeTabNodeTabCollection& subtree_root) override;
+
+  // Sets the nesting hint consumed by MoveTabsRecursive() calls while the
+  // returned object is alive. The hint is reset when it goes out of scope.
+  [[nodiscard]] base::AutoReset<std::optional<TreeTabDragTarget>>
+  SetPendingDragTargetForScope(TreeTabDragTarget target);
 
  private:
+  // Tries to insert |moving_collections| according to |pending_drag_target_|.
+  // Returns false without touching |moving_collections| if there's no pending
+  // drag target. |destination_index| is an index after the moving tabs were
+  // removed.
+  bool MaybeInsertWithDragTarget(
+      std::vector<std::unique_ptr<tabs::TabCollection>>& moving_collections,
+      size_t destination_index);
+
   // Tries to add the tab to the same tree as the opener. Returns base::ok(void)
-  // if successful, base::unexpected(std::unique_ptr<tabs::TabInterface>) so
-  // that the tab can be reused from the caller
-  using AddTabResult =
-      base::expected<void, std::unique_ptr<tabs::TabInterface>>;
-  AddTabResult TryAddTabToSameTreeAsOpener(
-      std::unique_ptr<tabs::TabInterface> tab,
-      size_t index,
-      tabs::TabInterface* opener) const;
+  // if successful, base::unexpected(tabs::ScopedTab) so that the tab can be
+  // reused from the caller
+  using AddTabResult = base::expected<void, tabs::ScopedTab>;
+  AddTabResult TryAddTabToSameTreeAsOpener(tabs::ScopedTab tab,
+                                           size_t index,
+                                           tabs::TabInterface* opener) const;
 
   // Checks if opener and previous tab collections are in the same tree
   // hierarchy.
@@ -86,7 +111,7 @@ class BraveTreeTabStripCollectionDelegate
       size_t recursive_index) const;
 
   // Adds a tab as a tree node to the specified collection at the given index.
-  void AddTabAsTreeNodeToCollection(std::unique_ptr<tabs::TabInterface> tab,
+  void AddTabAsTreeNodeToCollection(tabs::ScopedTab tab,
                                     tabs::TabCollection* target_collection,
                                     size_t target_index,
                                     size_t expected_recursive_index) const;
@@ -95,7 +120,7 @@ class BraveTreeTabStripCollectionDelegate
   void AddTabToUnpinnedCollectionAsTreeNode(
       size_t index,
       std::optional<tab_groups::TabGroupId> new_group_id,
-      std::unique_ptr<tabs::TabInterface> tab) const;
+      tabs::ScopedTab tab) const;
 
   // Inserts a tree-node wrapper (callbacks + model registration) for detached
   // split/group collections; used by InsertTabCollectionAt.
@@ -133,6 +158,16 @@ class BraveTreeTabStripCollectionDelegate
       tabs::TabCollection* target_collection,
       size_t target_index) const;
 
+  // Like MoveChildrenOfTreeTabNodeToParent(), but a child is left nested
+  // under |tree_tab_node_collection| when every tab it contains is also in
+  // |moving_tabs| - i.e. the child is a connected subtree moving together
+  // with its parent, so the hierarchy should be preserved instead of
+  // flattened. Children that aren't fully part of the move are hoisted to
+  // the parent as before.
+  void MoveNonSelectedChildrenOfTreeTabNodeToParent(
+      tabs::TreeTabNodeTabCollection* tree_tab_node_collection,
+      const base::flat_set<tabs::TabInterface*>& moving_tabs) const;
+
   // Groups where every tab in the group is in |moving_tabs|, so the move should
   // relocate the whole group collection. Empty when whole-group detection does
   // not apply (e.g. moving into a group or pinning).
@@ -149,6 +184,15 @@ class BraveTreeTabStripCollectionDelegate
   CompactMovingTabs(
       const std::vector<tabs::TabInterface*>& moving_tabs,
       const tabs::TabCollection::TypeEnumSet& types_to_compact) const;
+
+  // Returns true if an ancestor of |tree_node| (walking up while still under
+  // TreeTabNodeTabCollections) is itself one of |moving_tabs| - i.e.
+  // |tree_node| (whether it holds a bare tab, or wraps a group/split) will
+  // already be carried along nested when that ancestor is detached as a
+  // whole, so it should not be compacted/detached separately.
+  bool IsTreeNodeCoveredByMovingAncestor(
+      tabs::TreeTabNodeTabCollection* tree_node,
+      const base::flat_set<tabs::TabInterface*>& moving_tabs) const;
 
   // Returns the tab's parent collection in the strip; if the direct parent is
   // a split or group, returns the split/group's parent (e.g. group). This is
@@ -190,8 +234,7 @@ class BraveTreeTabStripCollectionDelegate
 
   // Detaches a single tab from its parent and returns it. Handles cases where
   // the parent is group or tree node.
-  std::unique_ptr<tabs::TabInterface> DetachTabFromParent(
-      tabs::TabInterface* tab) const;
+  tabs::ScopedTab DetachTabFromParent(tabs::TabInterface* tab) const;
 
   // Detaches a single split from its parent and returns it. Handles cases where
   // the parent is group or tree node.
@@ -201,8 +244,7 @@ class BraveTreeTabStripCollectionDelegate
   // Detaches a single tab from its group and returns it. If the group becomes
   // empty, removes the group collection and its tree node wrapper. The tab's
   // parent must be a TabGroupTabCollection.
-  std::unique_ptr<tabs::TabInterface> DetachTabOutOfGroup(
-      tabs::TabInterface* tab) const;
+  tabs::ScopedTab DetachTabOutOfGroup(tabs::TabInterface* tab) const;
 
   // Handles moving tabs out of a group: remove from group, wrap each in a tree
   // node, insert at destination, remove empty group.
@@ -226,6 +268,13 @@ class BraveTreeTabStripCollectionDelegate
                 const std::set<tabs::TabInterface*>& split_tab_set,
                 size_t destination_index);
 
+  // Returns the collection and the index in it to insert the moving tabs at
+  // for |drag_target|. |destination_index| is the same as in
+  // MaybeInsertWithDragTarget().
+  std::pair<tabs::TabCollection*, size_t> GetDragTargetInsertionPoint(
+      const TreeTabDragTarget& drag_target,
+      size_t destination_index);
+
   // Unpins a split from pinned: wraps the split in a tree node and attaches to
   // the unpinned collection at index 0 for a later MoveTabsRecursive pass.
   void UnpinSplit(tabs::TabInterface* moving_tab) const;
@@ -237,8 +286,36 @@ class BraveTreeTabStripCollectionDelegate
       std::optional<tab_groups::TabGroupId> new_group_id,
       const tabs::TabCollection::TypeEnumSet retain_collection_types);
 
+  // Helpers that manipulate the direct children of |parent|. Observers are
+  // notified of the changes by BraveTabStripCollection when the operation is
+  // done, in terms of the hierarchy without tree tab node collections.
+  void AddTabAndNotify(tabs::TabCollection* parent,
+                       tabs::ScopedTab tab,
+                       size_t index) const;
+  void AddCollectionAndNotify(tabs::TabCollection* parent,
+                              std::unique_ptr<tabs::TabCollection> collection,
+                              size_t index) const;
+  tabs::ScopedTab RemoveTabAndNotify(tabs::TabCollection* parent,
+                                     tabs::TabInterface* tab) const;
+  std::unique_ptr<tabs::TabCollection> RemoveCollectionAndNotify(
+      tabs::TabCollection* parent,
+      tabs::TabCollection* collection) const;
+
+  // Moves a direct child of |src_parent| to |dst_parent|, which is an ancestor
+  // of |src_parent|. Observers are notified as for AddTabAndNotify().
+  void MoveTabToAncestorAndNotify(tabs::TabCollection* src_parent,
+                                  tabs::TabInterface* tab,
+                                  tabs::TabCollection* dst_parent,
+                                  size_t dst_index) const;
+  void MoveCollectionToAncestorAndNotify(tabs::TabCollection* src_parent,
+                                         tabs::TabCollection* collection,
+                                         tabs::TabCollection* dst_parent,
+                                         size_t dst_index) const;
+
   bool in_destruction_ = false;
   bool handling_pinned_state_inconsistency_ = false;
+
+  std::optional<TreeTabDragTarget> pending_drag_target_;
 
   base::WeakPtr<TreeTabModel> tree_tab_model_;
 };

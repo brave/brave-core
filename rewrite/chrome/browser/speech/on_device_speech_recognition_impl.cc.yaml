@@ -1,0 +1,34 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Both function bodies open with a BUILDFLAG(IS_ANDROID) conditional that
+# tree-sitter cannot parse, so blank parse-blocking macros before AST matching.
+blank_macros_for_ast_parsing: true
+
+substitutions:
+  - description: |-
+      Let a Brave hook answer `available()` first.
+
+      Brave serves on-device speech recognition with its own models and
+      rules. `MaybeHandleBraveOnDeviceSpeechAvailable` is declared in this
+      file's chromium_src override and defined in //brave/browser/speech.
+    preempt_function_impl:
+      function_name: OnDeviceSpeechRecognitionImpl::Available
+      return_if: |-
+        MaybeHandleBraveOnDeviceSpeechAvailable(
+                weak_ptr_factory_.GetWeakPtr(), languages, quality, callback)
+
+  - description: |-
+      Let a Brave hook handle `install()` first.
+
+      Brave serves on-device speech recognition with its own models and
+      rules. `MaybeHandleBraveOnDeviceSpeechInstall` is declared in this
+      file's chromium_src override and defined in //brave/browser/speech.
+    preempt_function_impl:
+      function_name: OnDeviceSpeechRecognitionImpl::Install
+      return_if: |-
+        MaybeHandleBraveOnDeviceSpeechInstall(
+                CanRenderFrameHostUseOnDeviceSpeechRecognition(),
+                weak_ptr_factory_.GetWeakPtr(), languages, quality, callback)

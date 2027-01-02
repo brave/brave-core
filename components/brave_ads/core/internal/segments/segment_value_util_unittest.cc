@@ -11,7 +11,7 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
 
@@ -55,6 +55,24 @@ TEST(BraveAdsSegmentValueUtilTest, SegmentsFromList) {
 TEST(BraveAdsSegmentValueUtilTest, NoSegmentsFromEmptyList) {
   // Act & Assert
   EXPECT_THAT(SegmentsFromList({}), ::testing::IsEmpty());
+}
+
+TEST(BraveAdsSegmentValueUtilTest, NoSegmentsFromListWithNonStringElement) {
+  // Arrange
+  const base::ListValue list =
+      base::test::ParseJsonList(R"JSON(["technology & computing", 1])JSON");
+
+  // Act & Assert
+  EXPECT_THAT(SegmentsFromList(list), ::testing::IsEmpty());
+}
+
+TEST(BraveAdsSegmentValueUtilTest, NoSegmentsFromListWithEmptyStringElement) {
+  // Arrange
+  const base::ListValue list =
+      base::test::ParseJsonList(R"JSON(["technology & computing", ""])JSON");
+
+  // Act & Assert
+  EXPECT_THAT(SegmentsFromList(list), ::testing::IsEmpty());
 }
 
 }  // namespace brave_ads

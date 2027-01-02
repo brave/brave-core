@@ -1,0 +1,13 @@
+diff --git a/base/i18n/win/embedded_i18n/generate_embedded_i18n.gni b/base/i18n/win/embedded_i18n/generate_embedded_i18n.gni
+index a0e29dd65aa2e138722dde862a35db84e4c39fcc..db48fce0488bebcaa59e6b149e0767e97da75b93 100644
+--- a/base/i18n/win/embedded_i18n/generate_embedded_i18n.gni
++++ b/base/i18n/win/embedded_i18n/generate_embedded_i18n.gni
+@@ -154,5 +154,8 @@ template("generate_embedded_i18n") {
+ 
+     forward_variables_from(invoker, [ "deps" ])
+     forward_variables_from(invoker, [ "visibility" ])
++    if (defined(invoker.sources)) {
++      sources = invoker.sources
++    }
+   }
+ }

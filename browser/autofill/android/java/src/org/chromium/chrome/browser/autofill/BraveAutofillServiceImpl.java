@@ -7,6 +7,7 @@ package org.chromium.chrome.browser.autofill;
 
 import android.app.assist.AssistStructure;
 import android.app.assist.AssistStructure.ViewNode;
+import android.content.res.XmlResourceParser;
 import android.os.CancellationSignal;
 import android.service.autofill.Dataset;
 import android.service.autofill.FillCallback;
@@ -24,6 +25,9 @@ import android.widget.RemoteViews;
 
 import androidx.annotation.VisibleForTesting;
 
+import org.xmlpull.v1.XmlPullParser;
+import org.xmlpull.v1.XmlPullParserException;
+
 import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
 import org.chromium.build.annotations.NullMarked;
@@ -35,10 +39,13 @@ import org.chromium.components.autofill.AutofillProfile;
 import org.chromium.components.autofill.FieldType;
 import org.chromium.components.autofill.RecordType;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Implementation of the Brave autofill service for filling address data in third-party apps.
@@ -113,11 +120,142 @@ public class BraveAutofillServiceImpl extends SplitCompatAutofillService.Impl {
             return;
         }
 
+        ViewNode focusedNode = BraveAutofillViewStructureParser.findFocusedNode(structure);
+        fields =
+                restrictToFocusedOrigin(
+                        fields, nodesMap, focusedNode, packageName, getCompatModeRiskPackages());
+        if (fields.isEmpty()) {
+            callback.onSuccess(null);
+            return;
+        }
+
         if (BraveAutofillViewStructureParser.hasAddressFields(fields)) {
             fillAddressAutofill(fields, nodesMap, callback);
         } else {
             callback.onSuccess(null);
         }
+    }
+
+    // Lazily parsed from autofill_service_configuration.xml by getCompatModeRiskPackages() below
+    // — never hand-edit this; it mirrors whatever that file currently declares.
+    private static @Nullable Set<String> sCompatModeRiskPackages;
+
+    /**
+     * Returns the {@code compatibility-package} names declared in {@code
+     * autofill_service_configuration.xml} — the same resource {@code AndroidManifest.xml} points
+     * Android's autofill framework at — read from that resource directly so this can never drift
+     * from what's actually declared there. Android may route these packages through an
+     * accessibility-based "compat mode" bridge whose resulting structure has no concept of frame or
+     * origin boundaries, unlike Chromium's native autofill bridge. See restrictToFocusedOrigin.
+     */
+    private static Set<String> getCompatModeRiskPackages() {
+        if (sCompatModeRiskPackages != null) {
+            return sCompatModeRiskPackages;
+        }
+        Set<String> packages = new HashSet<>();
+        try (XmlResourceParser parser =
+                ContextUtils.getApplicationContext()
+                        .getResources()
+                        .getXml(R.xml.autofill_service_configuration)) {
+            int eventType = parser.getEventType();
+            while (eventType != XmlPullParser.END_DOCUMENT) {
+                if (eventType == XmlPullParser.START_TAG
+                        && "compatibility-package".equals(parser.getName())) {
+                    // AAPT2 compiles android: attributes on plain res/xml/ resources (unlike
+                    // layouts) without preserving the android: namespace URI, so match by local
+                    // attribute name instead of namespace + name.
+                    for (int i = 0; i < parser.getAttributeCount(); i++) {
+                        if ("name".equals(parser.getAttributeName(i))) {
+                            String name = parser.getAttributeValue(i);
+                            if (name != null) {
+                                packages.add(name);
+                            }
+                            break;
+                        }
+                    }
+                }
+                eventType = parser.next();
+            }
+        } catch (IOException | XmlPullParserException | RuntimeException e) {
+            Log.e(TAG, "Failed to parse autofill_service_configuration.xml", e);
+        }
+        sCompatModeRiskPackages = packages;
+        return packages;
+    }
+
+    /**
+     * Restricts {@code fields} to those that share the currently focused field's web origin, so a
+     * cross-origin iframe's fields (e.g. a third-party ad) never get bundled into the same dataset
+     * as the field the user is actually filling.
+     *
+     * <p>Chromium's native autofill bridge scopes one request to a single HTML form and stamps
+     * every field — including ones in the page's own cross-origin iframes — with its real origin
+     * via {@link ViewNode#getWebDomain}, so for that path this is a same-origin check that's a
+     * no-op: every field in the one form already shares the main frame's origin.
+     *
+     * <p>Android's accessibility-based "compat mode" (used for browsers listed in {@code
+     * autofill_service_configuration.xml} that the OS also compat-allowlists) has no per-field
+     * origin info at all — {@code getWebDomain()} is null for every node. For a package that could
+     * be running in compat mode, fail closed in that case: keep only the field the user is actually
+     * filling rather than risk bundling unrelated, possibly cross-origin content.
+     *
+     * <p>{@code focusedNode} must come from {@link
+     * BraveAutofillViewStructureParser#findFocusedNode}, which searches the raw structure — not
+     * from looking up which classified field has {@code isFocused() == true} in {@code nodesMap}. A
+     * node can be the real, currently-focused field and still fail classification (e.g. a
+     * cross-origin field that happens to share a hint with an earlier-seen node loses that hint,
+     * see {@link BraveAutofillViewStructureParser#getHint}), so it would never appear in {@code
+     * nodesMap} at all. Searching {@code nodesMap} for focus would then find nothing and return
+     * {@code fields} unrestricted — defeating this method's entire purpose for exactly the
+     * adversarial case it exists to catch.
+     *
+     * @param compatModeRiskPackages Packages that could be running in compat mode — see {@link
+     *     #getCompatModeRiskPackages}, which is what production code passes here.
+     * @return A new map restricted as above, or {@code fields} unchanged if no node anywhere in the
+     *     structure is focused, or if the focused field has no web origin and the requesting
+     *     package isn't a known browser (e.g. a native, non-WebView app, where {@code
+     *     getWebDomain()} is null for everything and that's expected, not a missing signal). If the
+     *     focused field has no web origin and the package could be in compat mode, but the focused
+     *     field itself isn't one of the classified {@code fields} (the adversarial case above),
+     *     returns an empty map rather than any of the classified fields.
+     */
+    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    static Map<String, AutofillId> restrictToFocusedOrigin(
+            Map<String, AutofillId> fields,
+            Map<AutofillId, ViewNode> nodesMap,
+            @Nullable ViewNode focusedNode,
+            String packageName,
+            Set<String> compatModeRiskPackages) {
+        if (focusedNode == null) {
+            return fields;
+        }
+
+        String trustedDomain = focusedNode.getWebDomain();
+        if (trustedDomain == null) {
+            if (!compatModeRiskPackages.contains(packageName)) {
+                return fields;
+            }
+            AutofillId focusedId = focusedNode.getAutofillId();
+            Map<String, AutofillId> restricted = new HashMap<>();
+            if (focusedId == null) {
+                return restricted;
+            }
+            for (Map.Entry<String, AutofillId> entry : fields.entrySet()) {
+                if (focusedId.equals(entry.getValue())) {
+                    restricted.put(entry.getKey(), entry.getValue());
+                }
+            }
+            return restricted;
+        }
+
+        Map<String, AutofillId> restricted = new HashMap<>();
+        for (Map.Entry<String, AutofillId> entry : fields.entrySet()) {
+            ViewNode node = nodesMap.get(entry.getValue());
+            if (node != null && trustedDomain.equals(node.getWebDomain())) {
+                restricted.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return restricted;
     }
 
     /**
@@ -183,8 +321,10 @@ public class BraveAutofillServiceImpl extends SplitCompatAutofillService.Impl {
      * etc.). Each field in the dataset gets an appropriate {@link AutofillValue}: {@code forText()}
      * for text inputs or {@code forList(index)} for dropdowns/selects.
      *
-     * <p>The response also includes {@link SaveInfo} so the system prompts "Save to Brave?" when
-     * the user fills a form manually — even if we had no profiles to suggest.
+     * <p>The response also includes {@link SaveInfo} so the system prompts "Save address to Brave?"
+     * when the user fills a form manually — but only for forms that look like a real address form,
+     * and only keyed on a field that has to hold an address for the prompt to make sense. See
+     * {@link BraveAutofillViewStructureParser#isSaveableAddressForm}.
      *
      * @param fields Map of hint key → AutofillId from the view structure parser.
      * @param nodesMap Map of AutofillId → ViewNode for determining field types.
@@ -199,7 +339,7 @@ public class BraveAutofillServiceImpl extends SplitCompatAutofillService.Impl {
                         // This is a top-level entry point (AutofillService) with no
                         // Profile passed in from the framework.
                         ProfileManager.getLastUsedRegularProfile());
-        ArrayList<AutofillProfile> profileList = personalDataManager.getProfilesToSuggest();
+        List<AutofillProfile> profileList = personalDataManager.getProfilesToSuggest();
 
         FillResponse.Builder fillResponse = new FillResponse.Builder();
         String appPackageName = ContextUtils.getApplicationContext().getPackageName();
@@ -210,6 +350,7 @@ public class BraveAutofillServiceImpl extends SplitCompatAutofillService.Impl {
 
         // Build one Dataset per saved profile. Each dataset fills all matching fields at once
         // when the user taps the suggestion.
+        boolean addedDataset = false;
         for (AutofillProfile profile : profileList) {
             // Map detected field hints to profile data values. Only fields that exist in
             // both the form and the profile (non-empty) get included.
@@ -290,6 +431,7 @@ public class BraveAutofillServiceImpl extends SplitCompatAutofillService.Impl {
 
             if (!autofillDataMap.isEmpty()) {
                 Dataset.Builder dataset = new Dataset.Builder();
+                boolean hasValues = false;
                 for (Map.Entry<AutofillId, String> entry : autofillDataMap.entrySet()) {
                     AutofillId fieldId = entry.getKey();
                     String value = entry.getValue();
@@ -326,31 +468,47 @@ public class BraveAutofillServiceImpl extends SplitCompatAutofillService.Impl {
                         presentation.setTextViewText(R.id.subtitle, subtitle);
                     }
                     dataset.setValue(fieldId, autofillValue, presentation);
+                    hasValues = true;
                 }
-                fillResponse.addDataset(dataset.build());
+                // Dataset.Builder.build() throws IllegalStateException unless at least one
+                // value was set, and every field may have been skipped above (e.g. all
+                // matched fields are dropdowns with no matching option).
+                if (hasValues) {
+                    fillResponse.addDataset(dataset.build());
+                    addedDataset = true;
+                }
             }
         }
 
         try {
-            // Set up SaveInfo so Android shows "Save to Brave?" after form submission.
-            // We require just one key field (name, email, etc.) to be filled — the rest are
-            // optional. This way the save prompt appears even if the user skips some fields.
-            AutofillId requiredId = pickRequiredSaveField(fields);
-            SaveInfo.Builder saveInfoBuilder =
-                    new SaveInfo.Builder(
-                            SaveInfo.SAVE_DATA_TYPE_ADDRESS, new AutofillId[] {requiredId});
-            List<AutofillId> optionalIds = new ArrayList<>();
-            for (AutofillId id : fields.values()) {
-                if (!id.equals(requiredId)) {
-                    optionalIds.add(id);
+            // Arm the system "Save address to Brave?" prompt only for forms that actually look
+            // like an address form, and only on a field that must hold an address for the prompt
+            // to be correct — Android shows it when the activity finishes, not on submit, so a
+            // required field like "email" produces address prompts for forms with no address.
+            AutofillId requiredId =
+                    BraveAutofillViewStructureParser.isSaveableAddressForm(fields)
+                            ? pickRequiredSaveField(fields)
+                            : null;
+            if (requiredId != null) {
+                SaveInfo.Builder saveInfoBuilder =
+                        new SaveInfo.Builder(
+                                SaveInfo.SAVE_DATA_TYPE_ADDRESS, new AutofillId[] {requiredId});
+                List<AutofillId> optionalIds = new ArrayList<>();
+                for (AutofillId id : fields.values()) {
+                    if (!id.equals(requiredId)) {
+                        optionalIds.add(id);
+                    }
                 }
+                if (!optionalIds.isEmpty()) {
+                    saveInfoBuilder.setOptionalIds(optionalIds.toArray(new AutofillId[0]));
+                }
+                fillResponse.setSaveInfo(saveInfoBuilder.build());
+            } else if (!addedDataset) {
+                // Builder.build() throws unless the response offers a dataset or save info.
+                callback.onSuccess(null);
+                return;
             }
-            if (!optionalIds.isEmpty()) {
-                saveInfoBuilder.setOptionalIds(optionalIds.toArray(new AutofillId[0]));
-            }
-            fillResponse.setSaveInfo(saveInfoBuilder.build());
-            FillResponse response = fillResponse.build();
-            callback.onSuccess(response);
+            callback.onSuccess(fillResponse.build());
         } catch (Exception e) {
             Log.e(TAG, "Error sending FillResponse", e);
             callback.onSuccess(null);
@@ -418,24 +576,31 @@ public class BraveAutofillServiceImpl extends SplitCompatAutofillService.Impl {
     }
 
     /**
-     * Picks the most likely-to-be-filled field as the single required {@link SaveInfo} field.
-     * Android only shows the "Save?" prompt if ALL required fields are filled, so we require just
-     * one common field and make everything else optional.
+     * Picks the single required {@link SaveInfo} field. Android only shows the save prompt when
+     * every required field has a value, so this must be a field whose value makes the form an
+     * address: requiring a name or an email prompts for forms that contain no address at all.
+     *
+     * <p>Country is excluded because it is usually a dropdown with a preselected value, which would
+     * satisfy the requirement without the user entering anything, and address line 2 is excluded
+     * because it is routinely left empty on genuine address forms.
+     *
+     * @return The field to require, or null if the form has no address component — in which case no
+     *     save info should be attached at all.
      */
-    private static AutofillId pickRequiredSaveField(Map<String, AutofillId> fields) {
+    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    static @Nullable AutofillId pickRequiredSaveField(Map<String, AutofillId> fields) {
         String[] preferred = {
-            View.AUTOFILL_HINT_NAME,
-            BraveAutofillViewStructureParser.HINT_FIRST_NAME,
-            View.AUTOFILL_HINT_EMAIL_ADDRESS,
             View.AUTOFILL_HINT_POSTAL_ADDRESS,
-            View.AUTOFILL_HINT_PHONE,
+            View.AUTOFILL_HINT_POSTAL_CODE,
+            BraveAutofillViewStructureParser.HINT_CITY,
+            BraveAutofillViewStructureParser.HINT_STATE,
         };
         for (String key : preferred) {
             if (fields.containsKey(key)) {
                 return fields.get(key);
             }
         }
-        return fields.values().iterator().next();
+        return null;
     }
 
     /**

@@ -28,7 +28,9 @@ import {
   makeTxServiceObserver,
   makeBraveWalletServiceObserver,
   makeBraveWalletServiceTokenObserver,
+  makePanelHandlerObserver,
 } from '../common/wallet_api_proxy_observers'
+import { resolveIsSidePanel } from '../utils/is_side_panel'
 
 const store = configureStore({
   reducer: {
@@ -43,6 +45,10 @@ const store = configureStore({
     ui: {
       ...defaultUIState,
       isPanel: true,
+      // Bubble and side panel share the same WebUI host. Side panel boots with
+      // ?isSidePanel=true; persist via sessionStorage so SPA navigations and
+      // walletReset reloads do not drop the marker.
+      isSidePanel: resolveIsSidePanel(),
     },
   },
   middleware: (getDefaultMiddleware) =>
@@ -58,6 +64,9 @@ proxy.addJsonRpcServiceObserver(makeJsonRpcServiceObserver(store))
 proxy.addKeyringServiceObserver(makeKeyringServiceObserver(store))
 proxy.addTxServiceObserver(makeTxServiceObserver(store))
 proxy.addBraveWalletServiceObserver(makeBraveWalletServiceObserver(store))
+proxy.panelHandler.addObserver(
+  makePanelHandlerObserver(store).$.bindNewPipeAndPassRemote(),
+)
 proxy.addBraveWalletServiceTokenObserver(
   makeBraveWalletServiceTokenObserver(store),
 )

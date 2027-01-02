@@ -31,7 +31,6 @@
 #include "brave/components/ai_chat/core/browser/engine/oai_message_utils.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_parsing.h"
 #include "brave/components/ai_chat/core/browser/engine/oblivious_http_api_client.h"
-#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "components/grit/brave_components_strings.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -178,7 +177,7 @@ void EngineConsumerOAIRemote::OnGenerateQuestionSuggestionsResponse(
 
 void EngineConsumerOAIRemote::GenerateConversationTitle(
     const PageContentsMap& page_contents,
-    const ConversationHistory& conversation_history,
+    const ConversationHistoryView& conversation_history,
     GenerationCompletedCallback completed_callback) {
   auto messages = BuildOAIGenerateConversationTitleMessages(
       page_contents, conversation_history, max_associated_content_length_,
@@ -204,7 +203,7 @@ void EngineConsumerOAIRemote::GenerateConversationTitle(
 
 void EngineConsumerOAIRemote::GenerateAssistantResponse(
     PageContentsMap&& page_contents,
-    const ConversationHistory& conversation_history,
+    const ConversationHistoryView& conversation_history,
     bool is_temporary_chat,
     const std::vector<base::WeakPtr<Tool>>& tools,
     std::optional<std::string_view> preferred_tool_name,
@@ -301,7 +300,8 @@ void EngineConsumerOAIRemote::DedupeTopics(
 void EngineConsumerOAIRemote::GetSuggestedTopics(
     const std::vector<Tab>& tabs,
     GetSuggestedTopicsCallback callback) {
-  auto chunked_messages = BuildChunkedTabFocusMessages(tabs, "");
+  auto chunked_messages =
+      BuildChunkedTabFocusMessages(tabs, "", /*sanitize_passages=*/true);
   if (chunked_messages.empty()) {
     std::move(callback).Run(base::unexpected(mojom::APIError::InternalError));
     return;
@@ -321,7 +321,8 @@ void EngineConsumerOAIRemote::GetSuggestedTopics(
 void EngineConsumerOAIRemote::GetFocusTabs(const std::vector<Tab>& tabs,
                                            const std::string& topic,
                                            GetFocusTabsCallback callback) {
-  auto chunked_messages = BuildChunkedTabFocusMessages(tabs, topic);
+  auto chunked_messages =
+      BuildChunkedTabFocusMessages(tabs, topic, /*sanitize_passages=*/true);
   if (chunked_messages.empty()) {
     std::move(callback).Run(base::unexpected(mojom::APIError::InternalError));
     return;
@@ -333,8 +334,10 @@ void EngineConsumerOAIRemote::GetFocusTabs(const std::vector<Tab>& tabs,
           [](GetFocusTabsCallback callback,
              std::vector<GenerationResult> results) {
             // Merge the results and call callback with tab IDs or error.
+            // No tab matching the topic is a valid answer, not a failure.
             std::move(callback).Run(
-                EngineConsumer::GetStrArrFromTabOrganizationResponses(results));
+                EngineConsumer::GetStrArrFromTabOrganizationResponses(
+                    results, EmptyResult::kIsValid));
           },
           std::move(callback)));
 

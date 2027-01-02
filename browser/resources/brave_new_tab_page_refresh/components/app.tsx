@@ -4,7 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import Icon from '@brave/leo/react/icon'
+import Icon from '@brave/nala/react/icon'
 
 import { SearchBox } from './search/search_box'
 import { Background } from './background/background'
@@ -64,10 +64,10 @@ export function App() {
         >
           <Icon name='settings' />
         </button>
-        <div className='topsites-container'>
+        <div className='topsites-container allow-background-pointer-events'>
           <TopSites />
         </div>
-        <div className='searchbox-container'>
+        <div className='searchbox-container allow-background-pointer-events'>
           {searchLayoutReady && (
             <Search showSearchSettings={() => setSettingsView('search')} />
           )}
@@ -80,10 +80,10 @@ export function App() {
         >
           <BackgroundClickRegion />
         </div>
-        <div className='caption-container'>
+        <div className='caption-container allow-background-pointer-events'>
           <BackgroundCaption />
         </div>
-        <div className='widget-container'>
+        <div className='widget-container allow-background-pointer-events'>
           {widgetLayoutReady && (
             <>
               {threeColumnWidth ? (

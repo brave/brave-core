@@ -7,7 +7,11 @@ import { EntityId } from '@reduxjs/toolkit'
 
 // types
 import type { BaseQueryCache } from '../../async/base-query-cache'
-import { BraveWallet, WalletState } from '../../../constants/types'
+import {
+  BraveWallet,
+  RecoveryPhraseLengths,
+  WalletState,
+} from '../../../constants/types'
 import { WalletApiEndpointBuilderParams } from '../api-base.slice'
 import {
   ImportFromExternalWalletPayloadType,
@@ -27,7 +31,7 @@ import {
 import { suggestNewAccountName } from '../../../utils/address-utils'
 import { getEntitiesListFromEntityState } from '../../../utils/entities.utils'
 import { AddAccountArgs } from 'gen/brave/components/brave_wallet/common/brave_wallet.mojom.m'
-import { networkEntityAdapter } from '../entities/network.entity'
+import { getNetworkId, networkSelectors } from '../entities/network.entity'
 
 type ImportWalletResults = {
   errorMessage?: string
@@ -122,28 +126,32 @@ export const walletEndpoints = ({
       providesTags: ['IsMetaMaskInstalled'],
     }),
 
-    getActiveOrigin: query<BraveWallet.OriginInfo, void>({
+    getActivePanelOrigin: query<BraveWallet.OriginInfo, void>({
       queryFn: async (arg, { endpoint }, extraOptions, baseQuery) => {
         try {
           const { data: api } = baseQuery(undefined)
-          const { braveWalletService } = api
-
-          const { originInfo } = await braveWalletService.getActiveOrigin()
+          if (!api.panelHandler) {
+            throw new Error('Panel handler is unavailable')
+          }
+          const { originInfo } = await api.panelHandler.getActivePanelOrigin()
           return {
             data: originInfo,
           }
         } catch (error) {
           return handleEndpointError(
             endpoint,
-            'unable to get active origin',
+            'Unable to get active panel origin',
             error,
           )
         }
       },
-      providesTags: ['ActiveOrigin'],
+      providesTags: ['ActivePanelOrigin'],
     }),
 
-    createWallet: mutation<true, { password: string }>({
+    createWallet: mutation<
+      true,
+      { password: string; recoveryPhraseLength?: RecoveryPhraseLengths }
+    >({
       queryFn: async (
         arg,
         { endpoint, dispatch, getState },
@@ -154,36 +162,115 @@ export const walletEndpoints = ({
           const { data: api, cache } = baseQuery(undefined)
           const { keyringService } = api
 
-          const result = await keyringService.createWallet(arg.password)
-          if (!result.mnemonic) {
-            throw new Error('Unable to create wallet')
-          }
+          let mnemonic: string | null = null
+          try {
+            if (arg.recoveryPhraseLength) {
+              const { mnemonic: generatedMnemonic } =
+                await keyringService.generateMnemonic(
+                  Number(arg.recoveryPhraseLength),
+                )
+              if (!generatedMnemonic) {
+                throw new Error('Unable to generate mnemonic')
+              }
+              const { mnemonic: createdMnemonic } =
+                await keyringService.createWalletWithMnemonic(
+                  generatedMnemonic,
+                  arg.password,
+                )
+              mnemonic = createdMnemonic
+            } else {
+              const { mnemonic: createdMnemonic } =
+                await keyringService.createWallet(arg.password)
+              mnemonic = createdMnemonic
+            }
 
-          dispatch(
-            WalletPageActions.walletCreated({ mnemonic: result.mnemonic }),
-          )
+            if (!mnemonic) {
+              throw new Error('Unable to create wallet')
+            }
 
-          const { allowedNewWalletAccountTypeNetworkIds } = (
-            getState() as { wallet: WalletState }
-          ).wallet
+            dispatch(WalletPageActions.walletCreated({ mnemonic }))
 
-          const accounts = await createDefaultAccounts({
-            allowedNewWalletAccountTypeNetworkIds,
-            keyringService,
-            cache,
-          })
+            const { allowedNewWalletAccountTypeNetworkIds } = (
+              getState() as { wallet: WalletState }
+            ).wallet
 
-          if (!accounts) {
-            throw new Error('Unable to create wallet')
-          }
+            const accounts = await createDefaultAccounts({
+              allowedNewWalletAccountTypeNetworkIds,
+              keyringService,
+              cache,
+            })
 
-          return {
-            data: true,
+            if (!accounts) {
+              throw new Error('Unable to create wallet')
+            }
+
+            return {
+              data: true,
+            }
+          } finally {
+            mnemonic = null
           }
         } catch (error) {
           return handleEndpointError(endpoint, 'Unable to create wallet', error)
         }
       },
+    }),
+
+    recoverWallet: mutation<
+      {
+        success: boolean
+        invalidMnemonic: boolean
+        mnemonicMismatch: boolean
+        importedAccountsPresent: boolean
+      },
+      {
+        mnemonic: string
+        password: string
+        isLegacy: boolean
+        allowImportedAccountRemoval: boolean
+      }
+    >({
+      queryFn: async (arg, { endpoint }, extraOptions, baseQuery) => {
+        try {
+          const {
+            data: { keyringService },
+          } = baseQuery(undefined)
+          const { result } = await keyringService.recoverWallet(
+            arg.mnemonic,
+            arg.password,
+            arg.isLegacy,
+            arg.allowImportedAccountRemoval,
+          )
+          if (result === BraveWallet.RecoverWalletResult.kInternalError) {
+            throw new Error('Unable to recover wallet from seed phrase')
+          }
+
+          return {
+            data: {
+              success: result === BraveWallet.RecoverWalletResult.kSuccess,
+              invalidMnemonic:
+                result === BraveWallet.RecoverWalletResult.kInvalidMnemonic,
+              mnemonicMismatch:
+                result === BraveWallet.RecoverWalletResult.kMnemonicMismatch,
+              importedAccountsPresent:
+                result
+                === BraveWallet.RecoverWalletResult.kImportedAccountsPresent,
+            },
+          }
+        } catch (error) {
+          return handleEndpointError(
+            endpoint,
+            'Unable to recover wallet from seed phrase',
+            error,
+          )
+        }
+      },
+      invalidatesTags: [
+        'AccountInfos',
+        'TokenBalances',
+        'TokenBalancesForChainId',
+        'AccountTokenCurrentBalance',
+      ],
     }),
 
     restoreWallet: mutation<
@@ -349,7 +436,7 @@ export const walletEndpoints = ({
 
           // was the provided import password correct?
           const checkExistingPasswordError =
-            errorMessage === getLocale('braveWalletImportPasswordError')
+            errorMessage === getLocale(S.BRAVE_WALLET_IMPORT_PASSWORD_ERROR)
               ? errorMessage || undefined
               : undefined
 
@@ -585,10 +672,8 @@ async function createDefaultAccounts({
   const accountsRegistry = await cache.getAccountsRegistry()
   const { accounts: hiddenAccounts } = await keyringService.getHiddenAccounts()
 
-  const visibleNetworks = getEntitiesListFromEntityState(
-    networksRegistry,
-    networksRegistry.visibleIds,
-  )
+  const visibleNetworks =
+    networkSelectors.selectVisibleNetworks(networksRegistry)
 
   const networkKeyrings: number[] = []
   const networksWithUniqueKeyrings = []
@@ -614,9 +699,7 @@ async function createDefaultAccounts({
   const addAccountArgs = networksWithUniqueKeyrings
     .filter(
       (net) =>
-        allowedNewWalletAccountTypeNetworkIds.includes(
-          networkEntityAdapter.selectId(net),
-        )
+        allowedNewWalletAccountTypeNetworkIds.includes(getNetworkId(net))
         && net.coin !== BraveWallet.CoinType.ETH
         && net.coin !== BraveWallet.CoinType.SOL,
     )

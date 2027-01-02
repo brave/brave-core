@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, font } from '@brave/leo/tokens/css/variables'
+import { color, font } from '@brave/nala/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 export const style = scoped.css`
@@ -28,7 +28,7 @@ export const style = scoped.css`
 
     padding: 16px;
     border-radius: 50%;
-    background: ${color.systemfeedback.warningVibrant};
+    background: var(--leo-color-primitive-yellow-80);
   }
 
   h3 {

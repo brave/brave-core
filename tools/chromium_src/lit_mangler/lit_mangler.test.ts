@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { utilsForTest, HTMLTemplateTags } from './lit_mangler'
+import { utilsForTest, type HTMLTemplateTags } from './lit_mangler.ts'
 import ts from 'typescript'
 
 const loadTextForTesting = (text: string) => {
@@ -255,12 +255,9 @@ describe('Property handling', () => {
     const original = `<div .fooBar="\${this.foo}" .baz="1" .hElLo="2">Hello</div>`
     const template = loadTextForTesting(original)
 
-    utilsForTest.mangleAll(
-      (e) => {
-        // don't do anything, we're just checking the output is sane
-      },
-      () => true,
-    )
+    utilsForTest.mangle((e) => {
+      // don't do anything, we're just checking the output is sane
+    }, template)
 
     expect(getOutputForTesting(template)).toBe(
       `<div .fooBar="\${this.foo}" .baz="1" .hElLo="2">Hello</div>`,
@@ -271,14 +268,13 @@ describe('Property handling', () => {
     const original = `<div .fooBar="\${this.foo}" .baz="1" .hElLo="2" BAZ="7" ?hiDDen="true">Hello</div>`
     const template = loadTextForTesting(original)
 
-    utilsForTest.mangleAll(
-      (e) => {
-        // don't do anything, we're just checking the output is sane
-      },
-      () => true,
-    )
+    utilsForTest.mangle((e) => {
+      // don't do anything, we're just checking the output is sane
+    }, template)
 
-    expect(getOutputForTesting(template)).toBe(original)
+    expect(getOutputForTesting(template)).toBe(
+      `<div .fooBar="\${this.foo}" .baz="1" .hElLo="2" baz="7" ?hidden="true">Hello</div>`,
+    )
   })
 
   it('should handle camelCase properties in children', () => {
@@ -307,6 +303,18 @@ describe('Property handling', () => {
       () => true,
     )
 
+    expect(getOutputForTesting(template)).toBe(original)
+  })
+
+  it('mangleAll should throw when no template matches', () => {
+    const original = `<div>Hello</div>`
+    const template = loadTextForTesting(original)
+    const mangler = jest.fn()
+
+    expect(() =>
+      utilsForTest.mangleAll(mangler, (t) => t.text.includes('missing')),
+    ).toThrow('Failed to find any template matching')
+    expect(mangler).not.toHaveBeenCalled()
     expect(getOutputForTesting(template)).toBe(original)
   })
 

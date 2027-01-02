@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/browsing_data/BUILD.gn b/chrome/browser/browsing_data/BUILD.gn
-index 3985fac6fee891e9b05d64024164640019de59b8..5f8e5613745fbb8556f13fb8909ccacd506c493b 100644
+index 5fd679939a0c17b2b6e139c5a1871cb9958645e8..70775932fd3b3b69fa6241316628ca489a40b783 100644
 --- a/chrome/browser/browsing_data/BUILD.gn
 +++ b/chrome/browser/browsing_data/BUILD.gn
-@@ -12,6 +12,7 @@ source_set("constants") {
-     "//content/public/browser",
-     "//extensions/buildflags",
-   ]
-+  public_deps = [ "//brave/components/ai_chat/core/common/buildflags" ]
- }
+@@ -7,6 +7,7 @@ import("//ui/webui/webui_features.gni")
  
- source_set("browsing_data") {
+ source_set("constants") {
+   sources = [ "chrome_browsing_data_remover_constants.h" ]
++  public_deps = [ "//brave/components/ai_chat/core/common/buildflags" ]
+   deps = [
+     "//chrome/common:buildflags",
+     "//content/public/browser",

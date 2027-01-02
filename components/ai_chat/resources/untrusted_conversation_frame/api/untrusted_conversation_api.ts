@@ -51,11 +51,11 @@ type UIHandlerActions = Pick<
   | 'hasMemory'
   | 'deleteMemory'
   | 'openAIChatCustomizationSettings'
-  | 'openURLFromResponse'
   | 'goPremium'
   | 'refreshPremiumSession'
   | 'openModelSupportUrl'
   | 'openStorageSupportUrl'
+  | 'switchToTab'
 >
 
 // State that comes from ConversationEntriesState plus additional UI state
@@ -71,6 +71,7 @@ export type ConversationEntriesUIState = Mojom.ConversationEntriesState & {
 
 export default function createUntrustedConversationApi(
   conversationHandler: Closable<Mojom.UntrustedConversationHandlerInterface>,
+  userActions: Closable<Mojom.UntrustedConversationUserActionsInterface>,
   uiHandler: Mojom.UntrustedUIHandlerInterface,
   parentUIFrame: Closable<Mojom.ParentUIFrameInterface>,
   service: Closable<Mojom.UntrustedServiceInterface>,
@@ -83,7 +84,15 @@ export default function createUntrustedConversationApi(
     actions: {
       conversationHandler: conversationHandler as Pick<
         Mojom.UntrustedConversationHandlerInterface,
-        VoidMethodKeys<Mojom.UntrustedConversationHandlerInterface>
+        | VoidMethodKeys<Mojom.UntrustedConversationHandlerInterface>
+        // Returns the new thread id; opted in so it can be awaited.
+        | 'createConversationThread'
+      >,
+      // The browser rejects anything sent here that didn't follow a user
+      // gesture, and closes the pipe.
+      userActions: userActions as Pick<
+        Mojom.UntrustedConversationUserActionsInterface,
+        VoidMethodKeys<Mojom.UntrustedConversationUserActionsInterface>
       >,
       uiHandler: uiHandler as UIHandlerActions,
       parentUIFrame: parentUIFrame as Pick<
@@ -102,30 +111,48 @@ export default function createUntrustedConversationApi(
         hasMemory: {
           response: (result) => result.exists,
         },
+        // Null when on-device tab search isn't available, which the caller
+        // renders differently to "no tabs matched".
+        searchForTabs: {
+          response: (result) => result.tabs,
+        },
+        getPluralString: {
+          response: (result) => result.pluralString,
+        },
       }),
 
       // Conversation data
       ...endpointsFor(conversationHandler, {
         getConversationHistory: {
           response: (result) => result.conversationHistory,
-          prefetchWithArgs: [],
+          prefetchWithArgs: [null],
           placeholderData: [] as Mojom.ConversationTurn[],
+        },
+
+        // Thread metadata for the conversation. Prefetched so the thread
+        // indicator can be rendered on entries with child threads.
+        getConversationThreads: {
+          response: (result) => result.threads,
+          prefetchWithArgs: [],
+          placeholderData: [] as Mojom.Thread[],
         },
       }),
 
       state: state<Mojom.ConversationEntriesState>({
         isGenerating: false,
         isToolExecuting: false,
+        threadUuidInProgress: undefined,
         toolUseTaskState: Mojom.TaskState.kNone,
         isLeoModel: true,
         allModels: [],
         currentModelKey: '',
+        defaultModelKey: '',
         contentUsedPercentage: undefined,
         visualContentUsedPercentage: undefined,
         trimmedTokens: BigInt(0),
         totalTokens: BigInt(0),
         canSubmitUserEntries: false,
-        conversationCapabilities: [Mojom.ConversationCapability.CHAT],
+        conversationCapabilities: [],
         suggestedQuestions: [],
         suggestionStatus: Mojom.SuggestionGenerationStatus.None,
         currentError: Mojom.APIError.None,
@@ -133,12 +160,17 @@ export default function createUntrustedConversationApi(
         isTemporary: false,
       }),
 
+      // Duplicate the result of the `associatedContentChanged` event so that
+      // we can optionally provide favicon URLs.
+      associatedContent: state<Mojom.AssociatedContentWithFavicon[]>([]),
+
       // Service state (profile-level) - updated via UntrustedServiceObserver
       serviceState: state<Mojom.ServiceState>({
         hasAcceptedAgreement: false,
         isStoragePrefEnabled: false,
         isStorageNoticeDismissed: false,
         canShowPremiumPrompt: false,
+        isContentAgentUserSelectable: false,
       }),
 
       // Premium status - fetched from service
@@ -181,23 +213,42 @@ export default function createUntrustedConversationApi(
         {
           onConversationHistoryUpdate(entry) {
             if (!entry) {
-              api.getConversationHistory.invalidate()
+              api.getConversationHistory.invalidate(null)
             } else {
-              api.getConversationHistory.update((old) =>
+              api.getConversationHistory.update(null, (old) =>
                 updateConversationHistory(old, entry),
               )
             }
           },
 
+          onConversationThreadUpdate(thread) {
+            api.getConversationThreads.update((old) => {
+              const threads = (old ?? []).slice()
+              const index = threads.findIndex((t) => t.uuid === thread.uuid)
+              if (index === -1) {
+                threads.push(thread)
+              } else {
+                threads[index] = thread
+              }
+              return threads
+            })
+          },
+
+          onConversationThreadRemoved(threadUuid) {
+            api.getConversationThreads.update((old) =>
+              (old ?? []).filter((thread) => thread.uuid !== threadUuid),
+            )
+          },
+
           onToolUseEventOutput(entryUuid, toolUse) {
-            const currentHistory = api.getConversationHistory.current()
+            const currentHistory = api.getConversationHistory.current(null)
             const updatedHistory = updateToolUseEventInHistory(
               currentHistory,
               entryUuid,
               toolUse,
             )
             if (updatedHistory) {
-              api.getConversationHistory.update(updatedHistory)
+              api.getConversationHistory.update(null, updatedHistory)
             }
           },
 
@@ -216,7 +267,10 @@ export default function createUntrustedConversationApi(
             api.state.update(state)
           },
 
-          associatedContentChanged(content) {},
+          associatedContentChanged(content) {
+            // Provide to our wrapper
+            api.associatedContent.update(content)
+          },
         },
         (observer) => {
           conversationObserver = observer
@@ -248,6 +302,7 @@ export default function createUntrustedConversationApi(
     close: () => {
       api.close()
       conversationHandler.$.close()
+      userActions.$.close()
       parentUIFrame.$.close()
       service.$.close()
     },

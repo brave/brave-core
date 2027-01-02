@@ -1,3 +1,8 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
 import("//brave/components/tor/buildflags/buildflags.gni")
 import("//chrome/common/features.gni")
 
@@ -12,6 +17,8 @@ source_set("constants") {
   deps = [
     "//base",
     "//components/component_updater:component_updater_paths",
+    "//components/crx_file",
+    "//crypto",
   ]
 }
 
@@ -19,6 +26,7 @@ static_library("tor") {
   public_deps = [
     ":common",
     "//brave/components/tor/buildflags",
+    "//ui/base/unowned_user_data",
   ]
 
   sources = [ "tor_launcher_observer.h" ]
@@ -33,6 +41,8 @@ static_library("tor") {
     "brave_tor_client_updater.h",
     "brave_tor_pluggable_transport_updater.cc",
     "brave_tor_pluggable_transport_updater.h",
+    "custom_proxy_checker.cc",
+    "custom_proxy_checker.h",
     "onion_location_navigation_throttle.cc",
     "onion_location_navigation_throttle.h",
     "onion_location_tab_helper.cc",
@@ -61,10 +71,13 @@ static_library("tor") {
     "//brave/components/brave_component_updater/browser",
     "//brave/components/resources:strings",
     "//brave/components/services/tor/public/interfaces",
+    "//components/crx_file",
     "//components/pref_registry",
     "//components/prefs",
+    "//components/tabs:public",
     "//components/user_prefs",
     "//content/public/browser",
+    "//crypto",
     "//net",
     "//services/data_decoder/public/cpp",
     "//services/service_manager",
@@ -86,9 +99,13 @@ source_set("common") {
   ]
 
   deps = [
+    ":pref_names",
     "//base",
     "//chrome/common:constants",
     "//components/prefs",
+    "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom:url_loader_base",
   ]
 }
 
@@ -100,16 +117,30 @@ source_set("tor_unit_tests") {
   testonly = true
 
   sources = [
+    "custom_proxy_checker_unittest.cc",
     "tor_control_unittest.cc",
     "tor_file_watcher_unittest.cc",
+    "tor_navigation_throttle_unittest.cc",
+    "tor_profile_service_unittest.cc",
+    "tor_utils_unittest.cc",
   ]
 
   deps = [
     "//base/test:test_support",
     "//brave/components/tor",
+    "//brave/components/tor:common",
+    "//brave/components/tor:pref_names",
+    "//brave/components/tor:test_support",
+    "//components/prefs:test_support",
     "//content/public/browser",
     "//content/test:test_support",
+    "//net",
+    "//net:test_support",
+    "//net/traffic_annotation:test_support",
+    "//testing/gmock",
     "//testing/gtest",
+    "//third_party/abseil-cpp:absl",
+    "//url",
   ]
 }
 

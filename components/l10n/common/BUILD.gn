@@ -8,7 +8,11 @@ static_library("common") {
   # unless no equivalent is available.
   visibility = [
     ":*",
+    "//brave/browser:core",
+    "//brave/browser/search_engines",
     "//brave/browser/ui",
+    "//brave/browser/ui/webui/brave_rewards:rewards_page_handler",
+    "//brave/browser/ui/whats_new",
     "//brave/components/ai_chat/core/browser",
     "//brave/components/brave_ads/browser",
     "//brave/components/brave_ads/core/internal",
@@ -17,12 +21,10 @@ static_library("common") {
     "//brave/components/brave_news/common",
     "//brave/components/brave_rewards/core",
     "//brave/components/p3a",
-    "//brave/components/sidebar/browser",
     "//brave/components/text_recognition/browser",
     "//brave/ios/browser/api/ads",
     "//brave/ios/browser/shared/prefs",
     "//brave/test:*",
-    "//chrome/browser",
   ]
 
   friend = [

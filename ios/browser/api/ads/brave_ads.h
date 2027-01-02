@@ -10,11 +10,12 @@
 #import <UserNotifications/UserNotifications.h>
 #import "brave_ads.mojom.objc.h"
 
+@protocol ProfileBridge;
+
 NS_ASSUME_NONNULL_BEGIN
 
 OBJC_EXPORT NSString* const kBraveAdsFirstRunAtPrefName;
-
-@class NotificationAdIOS, NewTabPageAdIOS;
+OBJC_EXPORT NSString* const kBraveAdsSponsoredEnabledPrefName;
 
 OBJC_EXPORT
 @protocol BraveAdsNotificationHandler
@@ -22,7 +23,7 @@ OBJC_EXPORT
 /// Returns `true` if notification ads can be shown.
 - (BOOL)canShowNotificationAds;
 /// Show notification `ad`.
-- (void)showNotificationAd:(NotificationAdIOS*)ad;
+- (void)showNotificationAd:(BraveAdsNotificationAdInfo*)ad;
 /// Close the notification ad for the specified `placement_id`.
 - (void)closeNotificationAd:(NSString*)placementId;
 @end
@@ -58,13 +59,6 @@ OBJC_EXPORT
 /// Returns `true` if the ads service is running otherwise returns `false`.
 - (BOOL)isServiceRunning;
 
-/// Returns `true` if should show Sponsored Images & Videos option in settings.
-/// This function will be deprecated once Sponsored Video is available globally.
-- (BOOL)shouldShowSponsoredImagesAndVideosSetting;
-
-/// Returns `true` if the user opted-in to search result ads.
-- (BOOL)isOptedInToSearchResultAds;
-
 /// Returns `true` if the privacy notice infobar should be displayed when a user
 /// clicks on a search result ad. This should be called before calling
 /// `triggerSearchResultAdClickedEvent`.
@@ -85,17 +79,10 @@ OBJC_EXPORT
 /// Brave News.
 - (void)notifyBraveNewsIsEnabledPreferenceDidChange:(BOOL)isEnabled;
 
-/// Used to notify the ads service that the user has opted-in/opted-out to
-/// sponsored images.
-- (void)notifySponsoredImagesIsEnabledPreferenceDidChange:(BOOL)isEnabled;
-
-/// Indicates if the user has opted-in to survey panelist.
-@property(nonatomic) BOOL isSurveyPanelistEnabled;
-
-/// Whether or not Brave Ads is enabled and the user should receive
-/// notification-style ads and be rewarded for it
-@property(nonatomic, assign, getter=isEnabled)
-    BOOL enabled NS_SWIFT_NAME(isEnabled);
+/// Whether or not the user should receive notification-style ads and be
+/// rewarded for it
+@property(nonatomic, assign, getter=isNotificationsEnabled)
+    BOOL notificationsEnabled NS_SWIFT_NAME(isNotificationsEnabled);
 
 #pragma mark - Initialization / Shutdown
 
@@ -116,7 +103,8 @@ OBJC_EXPORT
               double estimatedEarnings,
               NSDate* _Nullable nextPaymentDate))completion;
 
-- (void)maybeServeNewTabPageAd:(void (^)(NewTabPageAdIOS* _Nullable))completion;
+- (void)maybeServeNewTabPageAd:
+    (void (^)(BraveAdsNewTabPageAdInfo* _Nullable))completion;
 
 - (void)triggerNewTabPageAdEvent:(NSString*)wallpaperId
               creativeInstanceId:(NSString*)creativeInstanceId
@@ -125,8 +113,8 @@ OBJC_EXPORT
                       completion:(void (^)(BOOL success))completion;
 
 - (void)maybeGetNotificationAd:(NSString*)identifier
-                    completion:
-                        (void (^)(NotificationAdIOS* _Nullable))completion;
+                    completion:(void (^)(BraveAdsNotificationAdInfo* _Nullable))
+                                   completion;
 
 - (void)triggerNotificationAdEvent:(NSString*)placementId
                          eventType:(BraveAdsNotificationAdEventType)eventType
@@ -173,7 +161,8 @@ OBJC_EXPORT
 #pragma mark -
 
 - (instancetype)init NS_UNAVAILABLE;
-- (instancetype)initWithStateStoragePath:(NSString*)path;
+- (instancetype)initWithStateStoragePath:(NSString*)path
+                                 profile:(id<ProfileBridge>)profile;
 
 @end
 

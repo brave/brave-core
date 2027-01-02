@@ -67,15 +67,12 @@ public class WalletStore {
     rpcService: BraveWalletJsonRpcService,
     walletService: BraveWalletBraveWalletService,
     assetRatioService: BraveWalletAssetRatioService,
-    swapService: BraveWalletSwapService,
     blockchainRegistry: BraveWalletBlockchainRegistry,
     txService: BraveWalletTxService,
     ethTxManagerProxy: BraveWalletEthTxManagerProxy,
     solTxManagerProxy: BraveWalletSolanaTxManagerProxy,
-    ipfsApi: IpfsAPI,
     bitcoinWalletService: BraveWalletBitcoinWalletService,
     zcashWalletService: BraveWalletZCashWalletService,
-    meldIntegrationService: BraveWalletMeldIntegrationService,
     cardanoWalletService: BraveWalletCardanoWalletService
   ) {
     self.keyringStore = .init(
@@ -88,15 +85,12 @@ public class WalletStore {
       rpcService: rpcService,
       walletService: walletService,
       assetRatioService: assetRatioService,
-      swapService: swapService,
       blockchainRegistry: blockchainRegistry,
       txService: txService,
       ethTxManagerProxy: ethTxManagerProxy,
       solTxManagerProxy: solTxManagerProxy,
-      ipfsApi: ipfsApi,
       bitcoinWalletService: bitcoinWalletService,
       zcashWalletService: zcashWalletService,
-      meldIntegrationService: meldIntegrationService,
       cardanoWalletService: cardanoWalletService
     )
   }
@@ -116,15 +110,12 @@ public class WalletStore {
     rpcService: BraveWalletJsonRpcService,
     walletService: BraveWalletBraveWalletService,
     assetRatioService: BraveWalletAssetRatioService,
-    swapService: BraveWalletSwapService,
     blockchainRegistry: BraveWalletBlockchainRegistry,
     txService: BraveWalletTxService,
     ethTxManagerProxy: BraveWalletEthTxManagerProxy,
     solTxManagerProxy: BraveWalletSolanaTxManagerProxy,
-    ipfsApi: IpfsAPI,
     bitcoinWalletService: BraveWalletBitcoinWalletService,
     zcashWalletService: BraveWalletZCashWalletService,
-    meldIntegrationService: BraveWalletMeldIntegrationService,
     cardanoWalletService: BraveWalletCardanoWalletService
   ) {
     self.cancellable = self.keyringStore.$isWalletCreated
@@ -142,15 +133,12 @@ public class WalletStore {
             rpcService: rpcService,
             walletService: walletService,
             assetRatioService: assetRatioService,
-            swapService: swapService,
             blockchainRegistry: blockchainRegistry,
             txService: txService,
             ethTxManagerProxy: ethTxManagerProxy,
             solTxManagerProxy: solTxManagerProxy,
-            ipfsApi: ipfsApi,
             bitcoinWalletService: bitcoinWalletService,
             zcashWalletService: zcashWalletService,
-            meldIntegrationService: meldIntegrationService,
             cardanoWalletService: cardanoWalletService,
             origin: self.origin
           )

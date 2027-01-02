@@ -1,12 +1,22 @@
 diff --git a/chrome/browser/prefs/chrome_pref_service_factory.cc b/chrome/browser/prefs/chrome_pref_service_factory.cc
-index 42a34955aa8417ae803db6ee8685086a127ede31..9c2c47653edfed59a7f9bebaca3a3e69a84e7008 100644
+index acae8a3714a4305bad7a025b292a55a4146dde84..623fd06c40b377ab76874116d29d71206972091e 100644
 --- a/chrome/browser/prefs/chrome_pref_service_factory.cc
 +++ b/chrome/browser/prefs/chrome_pref_service_factory.cc
-@@ -191,6 +191,7 @@ const auto kTrackedPrefs = std::to_array<prefs::TrackedPreferenceMetadata>({
+@@ -25,6 +25,7 @@
+ #include "base/task/single_thread_task_runner.h"
+ #include "base/time/time.h"
+ #include "base/trace_event/trace_event.h"
++#include "brave/components/brave_shields/core/common/pref_names.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+@@ -230,6 +231,9 @@ const auto kTrackedPrefs = std::to_array<prefs::TrackedPreferenceMetadata>({
  
      // See note at top, new items added here also need to be added to
      // histograms.xml's TrackedPreference enum.
-+    BRAVE_TRACKED_PREFS_EXTEND
++    {90, brave_shields::prefs::kAdBlockDeveloperMode,
++     EnforcementLevel::ENFORCE_ON_LOAD, PrefTrackingStrategy::ATOMIC,
++     ValueType::IMPERSONAL},
  });
  
  // One more than the last tracked preferences ID above.

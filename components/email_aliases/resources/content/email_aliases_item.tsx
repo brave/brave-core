@@ -3,22 +3,23 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { Alias } from 'gen/brave/components/email_aliases/email_aliases.mojom.m'
-import { color, font, spacing } from '@brave/leo/tokens/css/variables'
+import { Alias } from 'gen/brave/components/email_aliases/email_aliases.mojom-webui.js'
+import { color, font, spacing } from '@brave/nala/tokens/css/variables'
 import { formatLocale, getLocale } from '$web-common/locale'
 import { onEnterKeyForDiv } from './on_enter_key'
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
-import ButtonMenu from '@brave/leo/react/buttonMenu'
+import Button from '@brave/nala/react/button'
+import ButtonMenu from '@brave/nala/react/buttonMenu'
 import Col from './styles/Col'
-import Icon from '@brave/leo/react/icon'
+import Icon from '@brave/nala/react/icon'
 import Row from './styles/Row'
 import styled from 'styled-components'
-import Tooltip from '@brave/leo/react/tooltip'
+import Tooltip from '@brave/nala/react/tooltip'
 
 const AliasItemRow = styled(Row)`
   font: ${font.default.regular};
-  padding: ${spacing.l} ${spacing['2Xl']};
+  padding: ${spacing.l}
+    var(--email-aliases-item-padding-inline, ${spacing['2Xl']});
   border-top: ${color.divider.subtle} 1px solid;
   justify-content: space-between;
 
@@ -27,17 +28,26 @@ const AliasItemRow = styled(Row)`
   }
 `
 
+const AliasDetails = styled(Col)`
+  flex: 1 1 auto;
+  min-width: 0;
+`
+
 const AliasAnnotation = styled.div`
   font: ${font.small.regular};
   color: ${color.text.secondary};
+  overflow-wrap: anywhere;
 `
 
 const EmailContainer = styled.div`
   cursor: pointer;
   font: ${font.default.regular};
+  overflow-wrap: anywhere;
 `
 
 const AliasControls = styled(Row)`
+  flex: 0 0 auto;
+  margin-inline-start: ${spacing.m};
   user-select: none;
   column-gap: ${spacing.m};
   * {
@@ -118,7 +128,7 @@ export const AliasItem = ({
   onDelete: () => void
 }) => (
   <AliasItemRow>
-    <Col>
+    <AliasDetails>
       <CopyToast
         text={alias.email}
         onCopy={onCopy}
@@ -139,7 +149,7 @@ export const AliasItem = ({
             })}
         </AliasAnnotation>
       )}
-    </Col>
+    </AliasDetails>
     <AliasControls>
       <CopyToast
         text={alias.email}

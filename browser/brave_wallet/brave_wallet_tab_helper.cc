@@ -7,34 +7,25 @@
 
 #include <string>
 #include <utility>
-#include <vector>
 
-#include "base/check.h"
 #include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/cardano/cardano_provider_impl.h"
 #include "brave/components/brave_wallet/browser/ethereum_provider_impl.h"
-#include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/browser/polkadot/polkadot_provider_impl.h"
 #include "brave/components/brave_wallet/browser/solana_provider_impl.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
-#include "components/permissions/permission_request.h"
-#include "components/permissions/permission_request_manager.h"
-#include "components/permissions/request_type.h"
+#include "components/tabs/public/tab_interface.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/web_contents.h"
 #include "url/gurl.h"
 
-// TODO(https://github.com/brave/brave-browser/issues/55073): Fix nogncheck by
-// splitting this tab helper.
 #if !BUILDFLAG(IS_ANDROID)
 #include "brave/browser/ui/brave_wallet/wallet_bubble_manager_delegate.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"  // nogncheck
-#include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"  // nogncheck
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #endif
 
 namespace brave_wallet {
@@ -48,19 +39,18 @@ std::unique_ptr<BraveWalletProviderDelegate> CreateDelegate(
                                                            host_id);
 }
 
-#if !BUILDFLAG(IS_ANDROID)
-bool IsWebContentsActive(content::WebContents& web_contents) {
-  if (auto* bwi = GetLastActiveBrowserWindowInterfaceWithAnyProfile()) {
-    return bwi->GetTabStripModel()->GetActiveWebContents() == &web_contents;
-  }
-  return false;
-}
-#endif
-
 }  // namespace
 
-BraveWalletTabHelper::BraveWalletTabHelper(content::WebContents* web_contents)
-    : content::WebContentsUserData<BraveWalletTabHelper>(*web_contents) {}
+DEFINE_USER_DATA(BraveWalletTabHelper);
+
+// static
+BraveWalletTabHelper* BraveWalletTabHelper::From(tabs::TabInterface* tab) {
+  return tab ? Get(tab->GetUnownedUserDataHost()) : nullptr;
+}
+
+BraveWalletTabHelper::BraveWalletTabHelper(tabs::TabInterface& tab)
+    : tabs::ContentsObservingTabFeature(tab),
+      scoped_unowned_user_data_(tab.GetUnownedUserDataHost(), *this) {}
 
 BraveWalletTabHelper::~BraveWalletTabHelper() {
 #if !BUILDFLAG(IS_ANDROID)
@@ -94,11 +84,16 @@ void BraveWalletTabHelper::BindEthereumProvider(
     return;
   }
 
-  auto* tab_helper = BraveWalletTabHelper::FromWebContents(web_contents);
+  auto* tab_helper = BraveWalletTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(web_contents));
   if (!tab_helper) {
     return;
   }
   url::Origin origin = frame_host->GetLastCommittedOrigin();
+  if (!IsValidDappOrigin(origin)) {
+    return;
+  }
+
   tab_helper->ethereum_provider_receivers_.Add(
       std::make_unique<EthereumProviderImpl>(
           host_content_settings_map, brave_wallet_service,
@@ -126,12 +121,17 @@ void BraveWalletTabHelper::BindSolanaProvider(
   content::WebContents* web_contents =
       content::WebContents::FromRenderFrameHost(frame_host);
 
-  auto* tab_helper = BraveWalletTabHelper::FromWebContents(web_contents);
+  auto* tab_helper = BraveWalletTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(web_contents));
   if (!tab_helper) {
     return;
   }
 
   url::Origin origin = frame_host->GetLastCommittedOrigin();
+  if (!IsValidDappOrigin(origin)) {
+    return;
+  }
+
   tab_helper->solana_provider_receivers_.Add(
       std::make_unique<SolanaProviderImpl>(
           *host_content_settings_map, brave_wallet_service,
@@ -162,12 +162,17 @@ void BraveWalletTabHelper::BindCardanoProvider(
   content::WebContents* web_contents =
       content::WebContents::FromRenderFrameHost(frame_host);
 
-  auto* tab_helper = BraveWalletTabHelper::FromWebContents(web_contents);
+  auto* tab_helper = BraveWalletTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(web_contents));
   if (!tab_helper) {
     return;
   }
 
   url::Origin origin = frame_host->GetLastCommittedOrigin();
+  if (!IsValidDappOrigin(origin)) {
+    return;
+  }
+
   tab_helper->cardano_provider_receivers_.Add(
       std::make_unique<CardanoProviderImpl>(
           *brave_wallet_service,
@@ -177,44 +182,71 @@ void BraveWalletTabHelper::BindCardanoProvider(
       std::move(receiver));
 }
 
-void BraveWalletTabHelper::AddSolanaConnectedAccount(
-    const content::GlobalRenderFrameHostId& id,
-    const std::string& account) {
-  solana_connected_accounts_[id].insert(account);
-}
-
-void BraveWalletTabHelper::RemoveSolanaConnectedAccount(
-    const content::GlobalRenderFrameHostId& id,
-    const std::string& account) {
-  auto it = solana_connected_accounts_.find(id);
-  if (it == solana_connected_accounts_.end()) {
+// static
+void BraveWalletTabHelper::BindPolkadotProvider(
+    content::RenderFrameHost* const frame_host,
+    mojo::PendingReceiver<mojom::PolkadotProvider> receiver) {
+  if (!IsPolkadotDAppSupportEnabled()) {
     return;
   }
-  it->second.erase(account);
+  auto* brave_wallet_service = BraveWalletServiceFactory::GetServiceForContext(
+      frame_host->GetBrowserContext());
+  if (!brave_wallet_service) {
+    return;
+  }
+  content::WebContents* web_contents =
+      content::WebContents::FromRenderFrameHost(frame_host);
+
+  auto* tab_helper = BraveWalletTabHelper::From(
+      tabs::TabInterface::MaybeGetFromContents(web_contents));
+  if (!tab_helper) {
+    return;
+  }
+
+  url::Origin origin = frame_host->GetLastCommittedOrigin();
+  if (!IsValidDappOrigin(origin)) {
+    return;
+  }
+
+  tab_helper->polkadot_provider_receivers_.Add(
+      std::make_unique<PolkadotProviderImpl>(
+          *brave_wallet_service->keyring_service(),
+          *brave_wallet_service->GetPolkadotWalletService(),
+          base::BindRepeating(&CreateDelegate, web_contents,
+                              frame_host->GetGlobalId()),
+          origin),
+      std::move(receiver));
 }
 
-bool BraveWalletTabHelper::IsSolanaAccountConnected(
-    const content::GlobalRenderFrameHostId& id,
-    const std::string& account) {
-  auto it = solana_connected_accounts_.find(id);
-  return it == solana_connected_accounts_.end() ? false
-                                                : it->second.contains(account);
-}
-
-void BraveWalletTabHelper::ClearSolanaConnectedAccounts(
-    const content::GlobalRenderFrameHostId& id) {
-  solana_connected_accounts_.erase(id);
+void BraveWalletTabHelper::OnDiscardContents(
+    tabs::TabInterface* tab,
+    content::WebContents* old_contents,
+    content::WebContents* new_contents) {
+  // The providers, connections and bubble belong to the old contents' frames.
+#if !BUILDFLAG(IS_ANDROID)
+  if (IsShowingBubble()) {
+    CloseBubble();
+  }
+  wallet_bubble_manager_delegate_.reset();
+#endif  // !BUILDFLAG(IS_ANDROID)
+  ethereum_provider_receivers_.Clear();
+  solana_provider_receivers_.Clear();
+  cardano_provider_receivers_.Clear();
+  polkadot_provider_receivers_.Clear();
+  tabs::ContentsObservingTabFeature::OnDiscardContents(tab, old_contents,
+                                                       new_contents);
 }
 
 #if !BUILDFLAG(IS_ANDROID)
 void BraveWalletTabHelper::ShowBubbleImpl(GURL url) {
+  // Dapp requests always use the bubble for this PoC. Contextual side panel
+  // hosting is limited to the base wallet panel URL (no in-panel navigation).
   wallet_bubble_manager_delegate_ =
-      WalletBubbleManagerDelegate::MaybeCreate(&GetWebContents(), url);
+      WalletBubbleManagerDelegate::MaybeCreate(web_contents(), url);
   if (!wallet_bubble_manager_delegate_) {
     return;
   }
-  // Suppress request if not from active web_contents.
-  if (!IsWebContentsActive(GetWebContents())) {
+  if (!tab().IsActivated()) {
     return;
   }
   wallet_bubble_manager_delegate_->ShowBubble();
@@ -228,12 +260,8 @@ void BraveWalletTabHelper::ShowBubble() {
     is_showing_bubble_for_testing_ = true;
     return;
   }
-  auto bubble_url = GetBubbleURL();
-  if (!bubble_url.is_valid()) {
-    return;
-  }
 
-  ShowBubbleImpl(bubble_url);
+  ShowBubbleImpl(GURL(kBraveUIWalletPanelURL));
 }
 
 void BraveWalletTabHelper::ShowApproveWalletBubble() {
@@ -270,52 +298,13 @@ bool BraveWalletTabHelper::IsBubbleClosedForTesting() {
          wallet_bubble_manager_delegate_->IsBubbleClosedForTesting();
 }
 
-GURL BraveWalletTabHelper::GetBubbleURL() {
-  auto* manager =
-      permissions::PermissionRequestManager::FromWebContents(&GetWebContents());
-  if (!manager) {
-    return GURL();
-  }
-
-  GURL webui_url = GURL(kBraveUIWalletPanelURL);
-
-  // General panel UI if no pending ethereum permission request.
-  // Only check the first entry because it will not be grouped with other
-  // types.
-  if (manager->Requests().empty() ||
-      (manager->Requests()[0]->request_type() !=
-           permissions::RequestType::kBraveEthereum &&
-       manager->Requests()[0]->request_type() !=
-           permissions::RequestType::kBraveSolana &&
-       manager->Requests()[0]->request_type() !=
-           permissions::RequestType::kBraveCardano)) {
-    return webui_url;
-  }
-
-  // Handle ConnectWithSite (ethereum permission) request.
-  std::vector<std::string> accounts;
-  url::Origin requesting_origin;
-  for (const auto& request : manager->Requests()) {
-    std::string account;
-    if (!ParseRequestingOriginFromSubRequest(
-            request->request_type(),
-            url::Origin::Create(request->requesting_origin()),
-            &requesting_origin, &account)) {
-      continue;
-    }
-    accounts.push_back(account);
-  }
-  DCHECK(!accounts.empty());
-
-  webui_url =
-      GetConnectWithSiteWebUIURL(webui_url, accounts, requesting_origin);
-  DCHECK(webui_url.is_valid());
-
-  return webui_url;
-}
-
 content::WebContents* BraveWalletTabHelper::GetBubbleWebContentsForTesting() {
   return wallet_bubble_manager_delegate_->GetWebContentsForTesting();
+}
+
+views::Widget* BraveWalletTabHelper::GetBubbleWidgetForTesting() {
+  return wallet_bubble_manager_delegate_
+      ->GetBubbleWidgetForTesting();  // IN-TEST
 }
 
 GURL BraveWalletTabHelper::GetApproveBubbleURL() {
@@ -327,7 +316,5 @@ GURL BraveWalletTabHelper::GetApproveBubbleURL() {
 }
 
 #endif  // !BUILDFLAG(IS_ANDROID)
-
-WEB_CONTENTS_USER_DATA_KEY_IMPL(BraveWalletTabHelper);
 
 }  // namespace brave_wallet

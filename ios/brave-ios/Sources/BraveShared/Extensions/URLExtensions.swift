@@ -247,6 +247,13 @@ extension URL {
     return baseDomain.replacingOccurrences(of: ".\(publicSuffix)", with: "")
   }
 
+  /// Checks if the URL is a YouTube URL.
+  public var isYouTubeURL: Bool {
+    guard let baseDomain else { return false }
+    let youTubeDomains: Set<String> = ["youtube.com", "youtu.be"]
+    return youTubeDomains.contains(baseDomain)
+  }
+
   // Check if the website is supporting showing Add To playlist toast
   public var isPlaylistSupportedSiteURL: Bool {
     let urlHost = self.host ?? self.hostSLD
@@ -308,11 +315,7 @@ extension URL {
       // Data is not stored for other schemes (`data`, `brave` / `chrome`, etc)
       return nil
     }
-    // Use `domainURL` to align with `Domain.getOrCreateInternal` storage
-    if FeatureList.kBraveShieldsContentSettings.enabled {
-      return self
-    }
-    return domainURL
+    return self
   }
 
   // Returns true if a string is a valid URL, with the specified optional scheme,
@@ -377,6 +380,25 @@ extension URL {
     guard scheme == nil else { return self }
     let urlWithScheme = "https://" + absoluteString
     return URL(string: urlWithScheme) ?? self
+  }
+
+  /// Return true if url's scheme is either `chrome` or `brave` and host is `wallet`
+  public var isWalletWebUIURL: Bool {
+    ["chrome", "brave"].contains(scheme?.lowercased() ?? "") && host?.lowercased() == "wallet"
+  }
+
+  /// Return true if the url is a Brave application page: the new tab page or an `internal`,
+  /// `brave` or `chrome` scheme url.
+  ///
+  /// Reader mode is excluded, since it displays the favicon of the page being read.
+  public var isBraveApplicationURL: Bool {
+    if isNewTabURL {
+      return true
+    }
+    guard let scheme = scheme?.lowercased(),
+      [InternalURL.scheme, "brave", "chrome"].contains(scheme)
+    else { return false }
+    return !isInternalURL(for: .readermode)
   }
 }
 

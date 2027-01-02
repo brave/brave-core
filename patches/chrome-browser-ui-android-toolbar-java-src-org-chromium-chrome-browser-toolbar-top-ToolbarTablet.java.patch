@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java
-index 53f5b09245b90472d8311855bf199ebe6a4a4477..1f095e724860439822641aa46564a0906be9610e 100644
+index e250961091322f74bb0e4e4edb3c006b2e16a461..f275a748f75c1a4a135dcb6a00746b9878678244 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarTablet.java
-@@ -291,6 +291,7 @@ public class ToolbarTablet extends ToolbarLayout {
-         mLocationBar.getTabletCoordinator().tintBackground(textBoxColor);
+@@ -330,6 +330,7 @@ public class ToolbarTablet extends ToolbarLayout {
+         mFixedHeightBackground.setBackgroundColor(color);
          mLocationBar.updateVisualsForState();
          setToolbarHairlineColor(color);
 +        super.onThemeColorChanged(color, shouldAnimate);

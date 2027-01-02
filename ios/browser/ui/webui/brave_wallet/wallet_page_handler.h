@@ -33,6 +33,9 @@ class WalletPageHandler : public brave_wallet::mojom::PageHandler {
   void UnlockWalletUI() override;
   void ShowOnboarding(bool is_new_wallet) override;
   void OpenWalletHome() override;
+  void ScanQRCode(ScanQRCodeCallback callback) override;
+  void OpenTab(const GURL& url) override;
+  void OpenCrossSiteUrl(const GURL& url) override;
 
  private:
   raw_ptr<web::WebState> web_state_;

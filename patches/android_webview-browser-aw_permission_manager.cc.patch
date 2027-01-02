@@ -1,0 +1,101 @@
+diff --git a/android_webview/browser/aw_permission_manager.cc b/android_webview/browser/aw_permission_manager.cc
+index bbf277b77505d035efef1146a7fb6f3eb1f22aac..9fd48e58eb91499e3bb317bbb8432e8ea6a85cea 100644
+--- a/android_webview/browser/aw_permission_manager.cc
++++ b/android_webview/browser/aw_permission_manager.cc
+@@ -22,6 +22,7 @@
+ #include "base/notreached.h"
+ #include "base/sequence_checker.h"
+ #include "base/task/thread_pool.h"
++#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+ #include "components/content_settings/core/browser/permission_settings_info.h"
+ #include "components/content_settings/core/browser/permission_settings_registry.h"
+ #include "components/content_settings/core/common/content_settings_utils.h"
+@@ -454,6 +455,22 @@ void AwPermissionManager::RequestPermissionsFromCurrentDocument(
+             permissions[i],
+             content::PermissionResult(PermissionStatus::DENIED));
+         break;
++      case PermissionType::BRAVE_ADS:
++      case PermissionType::BRAVE_TRACKERS:
++      case PermissionType::BRAVE_HTTP_UPGRADABLE_RESOURCES:
++      case PermissionType::BRAVE_FINGERPRINTING_V2:
++      case PermissionType::BRAVE_SHIELDS:
++      case PermissionType::BRAVE_REFERRERS:
++      case PermissionType::BRAVE_COOKIES:
++      case PermissionType::BRAVE_SPEEDREADER:
++#if BUILDFLAG(ENABLE_BRAVE_WALLET)
++      case PermissionType::BRAVE_ETHEREUM:
++      case PermissionType::BRAVE_SOLANA:
++      case PermissionType::BRAVE_CARDANO:
++      case PermissionType::BRAVE_POLKADOT:
++#endif
++      case PermissionType::BRAVE_GOOGLE_SIGN_IN:
++      case PermissionType::BRAVE_OPEN_AI_CHAT:
+       case PermissionType::NUM:
+         NOTREACHED() << "PermissionType::NUM was not expected here.";
+     }
+@@ -591,6 +608,22 @@ PermissionStatus AwPermissionManager::GetPermissionStatusInternal(
+     case blink::PermissionType::LOCAL_FONTS:
+     case blink::PermissionType::NFC:
+     case blink::PermissionType::NOTIFICATIONS:
++    case PermissionType::BRAVE_ADS:
++    case PermissionType::BRAVE_TRACKERS:
++    case PermissionType::BRAVE_HTTP_UPGRADABLE_RESOURCES:
++    case PermissionType::BRAVE_FINGERPRINTING_V2:
++    case PermissionType::BRAVE_SHIELDS:
++    case PermissionType::BRAVE_REFERRERS:
++    case PermissionType::BRAVE_COOKIES:
++    case PermissionType::BRAVE_SPEEDREADER:
++#if BUILDFLAG(ENABLE_BRAVE_WALLET)
++    case PermissionType::BRAVE_ETHEREUM:
++    case PermissionType::BRAVE_SOLANA:
++    case PermissionType::BRAVE_CARDANO:
++    case PermissionType::BRAVE_POLKADOT:
++#endif
++    case PermissionType::BRAVE_GOOGLE_SIGN_IN:
++    case PermissionType::BRAVE_OPEN_AI_CHAT:
+     case blink::PermissionType::NUM:
+     case blink::PermissionType::PAYMENT_HANDLER:
+     case blink::PermissionType::PERIODIC_BACKGROUND_SYNC:
+@@ -766,6 +799,22 @@ void AwPermissionManager::CancelPermissionRequest(int request_id) {
+       case PermissionType::LOOPBACK_NETWORK:
+         // There is nothing to cancel so this is simply ignored.
+         break;
++      case PermissionType::BRAVE_ADS:
++      case PermissionType::BRAVE_TRACKERS:
++      case PermissionType::BRAVE_HTTP_UPGRADABLE_RESOURCES:
++      case PermissionType::BRAVE_FINGERPRINTING_V2:
++      case PermissionType::BRAVE_SHIELDS:
++      case PermissionType::BRAVE_REFERRERS:
++      case PermissionType::BRAVE_COOKIES:
++      case PermissionType::BRAVE_SPEEDREADER:
++#if BUILDFLAG(ENABLE_BRAVE_WALLET)
++      case PermissionType::BRAVE_ETHEREUM:
++      case PermissionType::BRAVE_SOLANA:
++      case PermissionType::BRAVE_CARDANO:
++      case PermissionType::BRAVE_POLKADOT:
++#endif
++      case PermissionType::BRAVE_GOOGLE_SIGN_IN:
++      case PermissionType::BRAVE_OPEN_AI_CHAT:
+       case PermissionType::NUM:
+         NOTREACHED() << "PermissionType::NUM was not expected here.";
+     }
+@@ -794,6 +843,9 @@ void AwPermissionManager::CancelPermissionRequests() {
+ void AwPermissionManager::SetOriginCanReadEnumerateDevicesAudioLabels(
+     const url::Origin& origin,
+     bool audio) {
++  if ((true)) {
++    return;
++  }
+   auto it = enumerate_devices_labels_cache_.find(origin);
+   if (it == enumerate_devices_labels_cache_.end()) {
+     enumerate_devices_labels_cache_[origin] = std::make_pair(audio, false);
+@@ -805,6 +857,9 @@ void AwPermissionManager::SetOriginCanReadEnumerateDevicesAudioLabels(
+ void AwPermissionManager::SetOriginCanReadEnumerateDevicesVideoLabels(
+     const url::Origin& origin,
+     bool video) {
++  if ((true)) {
++    return;
++  }
+   auto it = enumerate_devices_labels_cache_.find(origin);
+   if (it == enumerate_devices_labels_cache_.end())
+     enumerate_devices_labels_cache_[origin] = std::make_pair(false, video);

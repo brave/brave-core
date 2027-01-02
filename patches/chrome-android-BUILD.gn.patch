@@ -1,8 +1,8 @@
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
-index 6f1aa2dcd282279bc8135735fb10d514476a0ac4..15f129aa8a01de3baed13140e8c017cfa3f58729 100644
+index 33a1301e5329432e8579ee6f945a2faa0bf2c288..bd8b8b2f1a2665a76053149dcdac178899b85cfd 100644
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -164,6 +164,7 @@ if (_is_default_toolchain) {
+@@ -138,10 +138,12 @@ if (_is_default_toolchain) {
        "java/res_chromium_base/mipmap-xxxhdpi/layered_app_icon_background.png",
        "java/res_chromium_base/values/channel_constants.xml",
      ]
@@ -10,23 +10,36 @@ index 6f1aa2dcd282279bc8135735fb10d514476a0ac4..15f129aa8a01de3baed13140e8c017cf
    }
  
    android_resources("chrome_app_java_resources") {
-@@ -277,6 +278,7 @@ if (_is_default_toolchain) {
+     sources = chrome_java_resources
++    sources += brave_java_resources
+     sources += [
+       "//chrome/android/java/res_app/layout/main.xml",
+       "//chrome/android/java/res_app/layout/main_forked_with_secondary_ui_container.xml",
+@@ -232,6 +234,7 @@ if (_is_default_toolchain) {
+       "//third_party/androidx:androidx_gridlayout_gridlayout_java",
+       "//third_party/androidx:androidx_preference_preference_java",
+     ]
++    deps += brave_chrome_app_java_resources_deps
+ 
+     if (autofill_use_internal_android_resources) {
+       deps += [ "//clank/components/autofill:java_resources" ]
+@@ -244,6 +247,7 @@ if (_is_default_toolchain) {
      if (enable_extensions_core) {
        deps += [ "//chrome/browser/ui/android/extensions:java_resources" ]
      }
-+    deps += brave_chrome_app_java_resources_deps sources += brave_java_resources resource_overlay = true
++    resource_overlay = true
    }
  
    android_resources("java_overlay_resources") {
-@@ -864,6 +866,7 @@ if (_is_default_toolchain) {
+@@ -872,6 +876,7 @@ if (_is_default_toolchain) {
+       "//url/mojom:url_mojom_gurl_java",
+       "//url/mojom:url_mojom_origin_java",
      ]
- 
-     deps += feed_deps
 +    deps += brave_chrome_java_deps
  
-     srcjar_deps = [
-       ":chrome_android_java_enums_srcjar",
-@@ -882,6 +885,7 @@ if (_is_default_toolchain) {
+     deps += feed_deps
+ 
+@@ -892,6 +897,7 @@ if (_is_default_toolchain) {
        "//components/supervised_user/core/browser:supervised_user_utils_enum_javagen",
        "//components/touch_to_search/core/browser:quick_action_category_enum_javagen",
      ]
@@ -34,15 +47,15 @@ index 6f1aa2dcd282279bc8135735fb10d514476a0ac4..15f129aa8a01de3baed13140e8c017cf
  
      # From java_sources.gni.
      sources = chrome_java_sources
-@@ -1027,6 +1031,7 @@ if (_is_default_toolchain) {
-       # TODO(crbug.com/434123514): see if we can remove these stub targets.
-       deps += [ "//chrome/browser/ui/android/extensions/windowing/stub:java" ]
-     }
+@@ -1047,6 +1053,7 @@ if (_is_default_toolchain) {
+       "//components/segmentation_platform/internal:internal_java",
+       "//components/visited_url_ranking/internal:internal_java",
+     ]
 +    deps += brave_chrome_all_java_deps
-   }
  
-   action_with_pydeps("chrome_android_java_google_api_keys_srcjar") {
-@@ -1792,6 +1797,7 @@ if (_is_default_toolchain) {
+     if (enable_extensions_core) {
+       deps += [
+@@ -1849,6 +1856,7 @@ if (_is_default_toolchain) {
        "java/res_chromium_base/mipmap-xxxhdpi/layered_app_icon_background.png",
        "java/res_chromium_base/values/channel_constants.xml",
      ]
@@ -50,7 +63,7 @@ index 6f1aa2dcd282279bc8135735fb10d514476a0ac4..15f129aa8a01de3baed13140e8c017cf
  
      # Dep needed to ensure override works properly.
      deps = [ ":chrome_base_module_resources" ]
-@@ -1944,6 +1950,7 @@ if (_is_default_toolchain) {
+@@ -1957,6 +1965,7 @@ if (_is_default_toolchain) {
          ":${_variant}_locale_pak_assets",
          ":${_variant}_paks",
        ]
@@ -58,19 +71,35 @@ index 6f1aa2dcd282279bc8135735fb10d514476a0ac4..15f129aa8a01de3baed13140e8c017cf
      }
    }
  
-@@ -2208,6 +2215,7 @@ if (_is_default_toolchain) {
+@@ -1995,6 +2004,7 @@ if (_is_default_toolchain) {
+       ":chrome_apk_paks",
+       ":chrome_test_apk_locale_pak_assets",
+     ]
++    deps += [ "//brave:brave_pak_assets" ]
+   }
+ 
+   # Exists separately from chrome_public_base_module_java_for_test to allow
+@@ -2230,6 +2240,7 @@ if (_is_default_toolchain) {
+       "java/src/org/chromium/chrome/browser/services/gcm/InvalidationGcmUpstreamSender.java",
+       "java/src/org/chromium/chrome/browser/tracing/TracingNotificationService.java",
+     ]
++    sources += brave_java_base_module_sources
+     deps = [
+       ":chrome_base_module_resources",
+       "$google_play_services_package:google_firebase_firebase_messaging_java",
+@@ -2288,6 +2299,7 @@ if (_is_default_toolchain) {
        "//third_party/androidx:androidx_annotation_annotation_experimental_java",
        "//third_party/androidx:androidx_browser_browser_java",
      ]
-+    sources += brave_java_base_module_sources deps += brave_java_base_module_deps
++    deps += brave_java_base_module_deps
  
      # More deps for DFMs.
      if (enable_chrome_android_internal) {
-@@ -3157,6 +3165,7 @@ if (_is_default_toolchain) {
+@@ -2972,6 +2984,7 @@ if (_is_default_toolchain) {
        "java/src/org/chromium/chrome/browser/webapps/WebappRegistry.java",
        "java/src/org/chromium/chrome/browser/xr/scenecore/XrModuleBridge.java",
      ]
 +    sources += brave_jni_headers_sources
  
-     if (enable_screen_capture) {
-       sources += [ "java/src/org/chromium/chrome/browser/media/MediaCapturePickerManagerBridge.java" ]
+     if (enable_printing) {
+       sources += [

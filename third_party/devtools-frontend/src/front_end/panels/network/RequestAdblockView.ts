@@ -5,43 +5,66 @@
 
 import * as SDK from '../../core/sdk/sdk.js'
 import * as Lit from '../../ui/lit/lit.js'
-import * as RenderCoordinator from '../../ui/components/render_coordinator/render_coordinator.js';
-import * as LegacyWrapper from '../../ui/components/legacy_wrapper/legacy_wrapper.js'
+import * as UI from '../../ui/legacy/legacy.js'
 
 const { render, html } = Lit
 
-export class RequestAdblockView extends LegacyWrapper.LegacyWrapper
-  .WrappableComponent {
-  static readonly litTagName = Lit.StaticHtml.literal`devtools-request-adblock-info`
-  readonly #shadow = this.attachShadow({ mode: 'open' })
-  readonly #request: SDK.NetworkRequest.NetworkRequest
-  #manager: SDK.NetworkManager.NetworkManager | null
+export class RequestAdblockView extends UI.Widget.VBox {
+  #request?: SDK.NetworkRequest.NetworkRequest
+  #manager: SDK.NetworkManager.NetworkManager | null = null
 
-  constructor(request: SDK.NetworkRequest.NetworkRequest) {
-    super()
-    this.#request = request
-    this.#manager = SDK.NetworkManager.NetworkManager.forRequest(this.#request)
+  constructor(element?: HTMLElement) {
+    super(element)
   }
 
-  override async render(): Promise<void> {
-    return RenderCoordinator.write(() => {
-      if (!this.#manager) {
-        render(html``, this.#shadow, { host: this })
-      } else {
-        const adblockInfo = (this.#manager.dispatcher as any).adblockInfoForId(
-          this.#request.requestId()
-        )
-        render(
-          html` ${Object.entries(adblockInfo ? adblockInfo : {}).map(
-            ([key, value]) => {
-              return this.#renderRow(key, `${value}`)
-            }
-          )}`,
-          this.#shadow,
-          { host: this }
-        )
-      }
-    })
+  get request(): SDK.NetworkRequest.NetworkRequest | undefined {
+    return this.#request
+  }
+
+  set request(request: SDK.NetworkRequest.NetworkRequest) {
+    if (this.#request === request) {
+      return
+    }
+    if (this.isShowing()) {
+      this.#request?.removeEventListener(
+        SDK.NetworkRequest.Events.FINISHED_LOADING,
+        this.#refresh,
+        this
+      )
+    }
+    this.#request = request
+    this.#manager = SDK.NetworkManager.NetworkManager.forRequest(request)
+    if (this.isShowing()) {
+      request.addEventListener(
+        SDK.NetworkRequest.Events.FINISHED_LOADING,
+        this.#refresh,
+        this
+      )
+      this.requestUpdate()
+    }
+  }
+
+  override performUpdate(): void {
+    if (!this.#manager || !this.#request) {
+      render(html``, this.contentElement, { host: this })
+      return
+    }
+    const adblockInfo = (this.#manager.dispatcher as any).adblockInfoForId(
+      this.#request.requestId()
+    )
+    render(
+      html` ${Object.entries(adblockInfo ? adblockInfo : {}).map(
+        ([key, value]) => {
+          const displayValue =
+            value && typeof value === 'object'
+              ? JSON.stringify(value)
+              : `${value}`
+          return this.#renderRow(key, displayValue)
+        }
+      )}`,
+      this.contentElement,
+      { host: this }
+    )
   }
 
   #renderRow(title: string, value: string): Lit.LitTemplate {
@@ -72,30 +95,26 @@ export class RequestAdblockView extends LegacyWrapper.LegacyWrapper
   }
 
   #refresh(): void {
-    void this.render()
+    this.requestUpdate()
   }
 
   override wasShown(): void {
-    this.#request.addEventListener(
+    super.wasShown()
+    this.#request?.addEventListener(
       SDK.NetworkRequest.Events.FINISHED_LOADING,
       this.#refresh,
       this
     )
+    // Widget doesn't render on show.
+    this.requestUpdate()
   }
 
   override willHide(): void {
-    this.#request.removeEventListener(
+    super.willHide()
+    this.#request?.removeEventListener(
       SDK.NetworkRequest.Events.FINISHED_LOADING,
       this.#refresh,
       this
     )
-  }
-}
-
-customElements.define('devtools-request-adblock-info', RequestAdblockView)
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'devtools-request-adblock-info': RequestAdblockView
   }
 }

@@ -14,8 +14,12 @@
 
 #include "base/barrier_callback.h"
 #include "base/check.h"
+#include "base/containers/span.h"
+#include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_forward.h"
+#include "base/memory/self_deleting.h"
+#include "base/strings/string_view_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
@@ -23,12 +27,16 @@
 #include "brave/browser/misc_metrics/profile_misc_metrics_service.h"
 #include "brave/browser/misc_metrics/profile_misc_metrics_service_factory.h"
 #include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
+#include "brave/browser/ui/webui/ai_chat/workspace_folder_chooser.h"
 #include "brave/components/ai_chat/content/browser/associated_url_content.h"
+#include "brave/components/ai_chat/content/browser/workspace_associated_content.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
+#include "brave/components/ai_chat/core/browser/associated_content_manager.h"
 #include "brave/components/ai_chat/core/browser/constants.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
 #include "brave/components/ai_chat/core/common/ai_chat_urls.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
+#include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
@@ -39,7 +47,9 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/singleton_tabs.h"
 #include "components/favicon/core/favicon_service.h"
+#include "components/favicon_base/favicon_types.h"
 #include "components/grit/brave_components_webui_strings.h"
+#include "components/keyed_service/core/service_access_type.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
@@ -48,17 +58,22 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/common/url_constants.h"
+#include "net/base/mime_sniffer.h"
 #include "printing/printing_utils.h"
 #include "services/data_decoder/public/cpp/decode_image.h"
 #include "services/data_decoder/public/mojom/image_decoder.mojom.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
+#include "ui/base/webui/web_ui_util.h"
 #include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/geometry/size.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(IS_ANDROID)
 #include "base/notimplemented.h"
+#include "brave/browser/ai_chat/android/pdf_text_extractor_android.h"
 #include "brave/browser/ui/android/ai_chat/brave_leo_settings_launcher_helper.h"
 #include "chrome/browser/android/tab_android.h"
 #include "chrome/browser/ui/android/tab_model/tab_model.h"
@@ -90,13 +105,16 @@ namespace {
 // The lifetime of this class is tied to the WebContents it is observing - it
 // will be destroyed when |WebContentsDestroyed| is called, or when the
 // Navigation finishes, whichever happens first.
-class WaitForCommit : public content::WebContentsObserver {
+class WaitForCommit : public content::WebContentsObserver,
+                      public base::SelfDeleting {
  public:
   WaitForCommit(
       content::WebContents* contents,
-      base::OnceCallback<void(content::WebContents* contents)> on_loaded)
-      : WebContentsObserver(contents), on_loaded_(std::move(on_loaded)) {}
-  ~WaitForCommit() override = default;
+      base::OnceCallback<void(content::WebContents* contents)> on_loaded,
+      base::SelfDeletingPassKey key)
+      : WebContentsObserver(contents),
+        SelfDeleting(key),
+        on_loaded_(std::move(on_loaded)) {}
 
   void DidFinishNavigation(content::NavigationHandle* handle) override {
     if (handle->IsInMainFrame() && handle->HasCommitted()) {
@@ -108,6 +126,8 @@ class WaitForCommit : public content::WebContentsObserver {
   void WebContentsDestroyed() override { delete this; }
 
  private:
+  ~WaitForCommit() override = default;
+
   base::OnceCallback<void(content::WebContents* contents)> on_loaded_;
 };
 
@@ -122,23 +142,24 @@ void EnsureWebContentsLoaded(
   }
 
   // Deletes when the load completes or the WebContents is destroyed
-  new WaitForCommit(contents, std::move(on_loaded));
+  base::MakeSelfDeleting<WaitForCommit>(contents, std::move(on_loaded));
   contents->GetController().LoadIfNecessary();
 }
 
 content::WebContents* GetWebContentsFromTabId(int32_t tab_id) {
 #if BUILDFLAG(IS_ANDROID)
   TabAndroid* tab = nullptr;
-  for (TabModel* model : TabModelList::models()) {
+  TabModelList::ForEachAll([&](TabModel* model) {
     const size_t tab_count = model->GetTabCount();
     for (size_t index = 0; index < tab_count; index++) {
       auto* current_tab = model->GetTabAt(index);
       if (tab_id == current_tab->GetAndroidId()) {
         tab = current_tab;
-        break;
+        return false;
       }
     }
-  }
+    return true;
+  });
   if (!tab) {
     return nullptr;
   }
@@ -152,6 +173,19 @@ content::WebContents* GetWebContentsFromTabId(int32_t tab_id) {
   auto* contents = tab->GetContents();
 #endif
   return contents;
+}
+
+// Returns true if |file_data| looks like binary rather than text. Uses the same
+// heuristic Chromium applies when sniffing text/plain responses: a BOM means
+// text, while control bytes (other than common whitespace) mean binary.
+bool LooksLikeBinaryFile(base::span<const uint8_t> file_data) {
+  const auto sniff_data = file_data.first(
+      std::min(file_data.size(), static_cast<size_t>(net::kMaxBytesToSniff)));
+  std::string sniffed_mime_type;
+  net::SniffMimeType(base::as_string_view(sniff_data), GURL(), "text/plain",
+                     net::ForceSniffFileUrlsForHtml::kDisabled,
+                     &sniffed_mime_type);
+  return sniffed_mime_type != "text/plain";
 }
 
 void OnImageDecoded(
@@ -180,6 +214,18 @@ void ProcessImageData(
       data_decoder, image_data, data_decoder::mojom::ImageCodec::kDefault, true,
       data_decoder::kDefaultMaxSizeInBytes, gfx::Size(),
       base::BindOnce(&OnImageDecoded, std::move(callback)));
+}
+
+void OnFaviconRawBitmapAvailable(
+    mojom::AIChatUIHandler::GetFaviconDataURLCallback callback,
+    const favicon_base::FaviconRawBitmapResult& result) {
+  if (!result.is_valid()) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+  // Favicons are always stored as PNG (see FaviconSource::GetMimeType).
+  std::move(callback).Run(
+      webui::GetPngDataUrl(base::span<const uint8_t>(*result.bitmap_data)));
 }
 
 }  // namespace
@@ -225,8 +271,8 @@ AIChatUIPageHandler::AIChatUIPageHandler(
       ai_chat_metrics_->RecordSidebarUsage();
     }
 #endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
-    active_chat_tab_helper_ =
-        ai_chat::AIChatTabHelper::FromWebContents(chat_context_web_contents);
+    active_chat_tab_helper_ = ai_chat::AIChatTabHelper::From(
+        tabs::TabInterface::MaybeGetFromContents(chat_context_web_contents));
 
     associated_content_delegate_observation_.Observe(
         &active_chat_tab_helper_->web_contents_content());
@@ -280,28 +326,35 @@ void AIChatUIPageHandler::ProcessImageFile(
 void AIChatUIPageHandler::ProcessTextFile(const std::vector<uint8_t>& file_data,
                                           const std::string& filename,
                                           ProcessTextFileCallback callback) {
-#if !BUILDFLAG(IS_ANDROID)
-  const auto extension = base::FilePath::FromUTF8Unsafe(filename).Extension();
-  ExtractAndProcessFile(
-      std::make_unique<TextFileExtractor>(), file_data,
-      extension.size() > 1 ? extension.substr(1) : FILE_PATH_LITERAL("txt"),
-      filename, mojom::UploadedFileType::kText, std::move(callback));
-#else
-  // Android does not support background text extraction via view-source:.
-  std::move(callback).Run(nullptr);
-#endif
+  // Decide whether the file is text by its content, not its extension.
+  if (file_data.size() > mojom::MAX_TEXT_FILE_SIZE_BYTES ||
+      LooksLikeBinaryFile(file_data)) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+  // Always load the file as .txt. With the original extension, the MIME type
+  // comes from it, and many text formats (e.g. .csv, .bat, .ps1, .ics) map to
+  // MIME types Chromium downloads instead of rendering, so extraction fails.
+  ExtractAndProcessFile(std::make_unique<TextFileExtractor>(), file_data,
+                        FILE_PATH_LITERAL("txt"), filename,
+                        mojom::UploadedFileType::kText, std::move(callback));
 }
 
 void AIChatUIPageHandler::ProcessPdfFile(const std::vector<uint8_t>& file_data,
                                          const std::string& filename,
                                          ProcessPdfFileCallback callback) {
-#if BUILDFLAG(ENABLE_PDF)
+#if BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
   if (!printing::LooksLikePdf(file_data)) {
     std::move(callback).Run(nullptr);
     return;
   }
 
-  ExtractAndProcessFile(std::make_unique<PdfTextExtractor>(), file_data,
+#if BUILDFLAG(ENABLE_PDF)
+  auto extractor = std::make_unique<PdfTextExtractor>();
+#else
+  auto extractor = std::make_unique<PdfTextExtractorAndroid>();
+#endif  // BUILDFLAG(ENABLE_PDF)
+  ExtractAndProcessFile(std::move(extractor), file_data,
                         FILE_PATH_LITERAL("pdf"), filename,
                         mojom::UploadedFileType::kPdf, std::move(callback));
 #else
@@ -309,11 +362,11 @@ void AIChatUIPageHandler::ProcessPdfFile(const std::vector<uint8_t>& file_data,
       filename, file_data.size(), file_data,
       ai_chat::mojom::UploadedFileType::kPdf, std::nullopt);
   std::move(callback).Run(std::move(uploaded_file));
-#endif  // BUILDFLAG(ENABLE_PDF)
+#endif  // BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 }
 
 void AIChatUIPageHandler::ExtractAndProcessFile(
-    std::unique_ptr<FileTextExtractorBase> extractor,
+    std::unique_ptr<FileTextExtractor> extractor,
     const std::vector<uint8_t>& file_data,
     const base::FilePath::StringType& extension,
     const std::string& filename,
@@ -330,7 +383,7 @@ void AIChatUIPageHandler::ExtractAndProcessFile(
 }
 
 void AIChatUIPageHandler::OnFileExtracted(
-    FileTextExtractorBase* extractor_ptr,
+    FileTextExtractor* extractor_ptr,
     std::string filename,
     std::vector<uint8_t> file_data,
     mojom::UploadedFileType file_type,
@@ -362,6 +415,96 @@ void AIChatUIPageHandler::GetPluralString(const std::string& key,
   std::move(callback).Run(l10n_util::GetPluralStringFUTF8(iter->id, count));
 }
 
+void AIChatUIPageHandler::GetFaviconDataURL(
+    const GURL& page_url,
+    GetFaviconDataURLCallback callback) {
+  favicon::FaviconService* favicon_service =
+      FaviconServiceFactory::GetForProfile(profile_,
+                                           ServiceAccessType::EXPLICIT_ACCESS);
+  if (!favicon_service) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+
+  favicon_service->GetRawFaviconForPageURL(
+      page_url, {favicon_base::IconType::kFavicon}, kFaviconDataURLSizeInPixels,
+      // Matches what the UI displays, which comes from the local-storage-only
+      // path of FaviconSource (see FaviconSource::StartDataRequest).
+      /*fallback_to_host=*/true,
+      base::BindOnce(&OnFaviconRawBitmapAvailable, std::move(callback)),
+      &favicon_task_tracker_);
+}
+
+void AIChatUIPageHandler::ShowWorkspaceFolderPicker(
+    const std::string& conversation_uuid,
+    ShowWorkspaceFolderPickerCallback callback) {
+  if (!base::FeatureList::IsEnabled(features::kAIChatWorkspaceTools) ||
+      !owner_web_contents_ || !profile_) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+  workspace_folder_chooser_ =
+      std::make_unique<WorkspaceFolderChooser>(*owner_web_contents_, *profile_);
+  workspace_folder_chooser_->ShowDialog(base::BindOnce(
+      &AIChatUIPageHandler::OnWorkspaceFolderChosen,
+      weak_ptr_factory_.GetWeakPtr(), conversation_uuid, std::move(callback)));
+}
+
+void AIChatUIPageHandler::OnWorkspaceFolderChosen(
+    std::string conversation_uuid,
+    ShowWorkspaceFolderPickerCallback callback,
+    std::optional<base::FilePath> selected) {
+  workspace_folder_chooser_.reset();
+  if (!selected || !owner_web_contents_) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+  auto* context = owner_web_contents_->GetBrowserContext();
+  auto* service = AIChatServiceFactory::GetForBrowserContext(context);
+  auto* conversation =
+      service ? service->GetConversation(conversation_uuid) : nullptr;
+  if (!conversation) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+  // A workspace's workspace:// URL isn't in |kAllowedContentSchemes|, so attach
+  // it directly via the manager rather than
+  // AIChatService::AssociateOwnedContent (which would reject the scheme).
+  conversation->associated_content_manager()->AddOwnedContent(
+      std::make_unique<ai_chat::WorkspaceAssociatedContent>(
+          *selected, context,
+          base::BindOnce(&brave::AttachPrivacySensitiveTabHelpers)));
+  std::move(callback).Run(selected->AsUTF8Unsafe());
+}
+
+void AIChatUIPageHandler::OpenWorkspaceFile(const GURL& workspace_url,
+                                            const std::string& file_path) {
+  if (!base::FeatureList::IsEnabled(features::kAIChatWorkspaceTools)) {
+    return;
+  }
+  std::optional<GURL> file_url =
+      ai_chat::WorkspaceAssociatedContent::GetFileUrl(workspace_url, file_path);
+  if (!file_url) {
+    return;
+  }
+
+  // From the side panel, the current tab is the one the panel is alongside.
+  if (active_chat_tab_helper_) {
+    active_chat_tab_helper_->GetWebContents().OpenURL(
+        {*file_url, content::Referrer(),
+         ui::mojom::WindowOpenDisposition::kCurrentTab,
+         ui::PAGE_TRANSITION_LINK, false},
+        /*navigation_handle_callback=*/{});
+    return;
+  }
+
+  // AI Chat is itself the current tab, so don't navigate it away from the
+  // conversation. Move the conversation into the side panel (when supported)
+  // and open the file in a tab in its place, as for other links.
+  ai_chat::MaybeMoveFullPageChatToSidePanel(owner_web_contents_);
+  OpenURLInNewTab(*file_url);
+}
+
 void AIChatUIPageHandler::OpenAIChatSettings() {
 #if !BUILDFLAG(IS_ANDROID)
   const GURL url(kAIChatSettingsURL);
@@ -387,11 +530,26 @@ void AIChatUIPageHandler::OpenConversationFullPage(
   if (ai_chat_metrics_) {
     ai_chat_metrics_->RecordFullPageSwitch();
   }
+
+  // If this conversation is the live AI Chat hosted in the (global) side panel,
+  // move that live `WebContents` into a full-page tab, preserving its state,
+  // instead of navigating a fresh one. No-op unless the feature is enabled and
+  // the side panel is the standalone global AI Chat; otherwise fall through to
+  // the fresh full-page tab navigation.
+  if (ai_chat::MaybeMoveSidePanelChatToTab(owner_web_contents_)) {
+    return;
+  }
+
   NavigateParams params(profile_, ConversationUrl(conversation_uuid),
                         ui::PAGE_TRANSITION_TYPED);
-  params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.referrer = content::Referrer();
   Navigate(&params);
+
+  // The conversation is now shown in a full-page tab, so close the AI Chat side
+  // panel if it's the one currently open to avoid showing the same conversation
+  // in two places.
+  ai_chat::ClosePanelIfChatActive(owner_web_contents_);
 #endif
 }
 
@@ -408,45 +566,58 @@ void AIChatUIPageHandler::OpenURL(const GURL& url) {
     return;
   }
 
+  // A link in the AI Chat UI was clicked. If AI Chat is a full browser tab,
+  // move the live conversation into the side panel and open the link in a tab
+  // in its place. No-op unless the feature is enabled and AI Chat is a full
+  // tab. Neither the links AI Chat opens itself (`GoPremium` and friends, which
+  // use OpenURLInNewTab directly) nor the anchors a conversation renders (which
+  // the browser opens, and `AIChatFullPageLinkObserver` moves for) reach here.
+  ai_chat::MaybeMoveFullPageChatToSidePanel(owner_web_contents_);
+
+  OpenURLInNewTab(url);
+}
+
+void AIChatUIPageHandler::OpenURLInNewTab(const GURL& url) {
 #if BUILDFLAG(IS_ANDROID)
   owner_web_contents_->OpenURL(
-      {url, content::Referrer(), WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      {url, content::Referrer(),
+       ui::mojom::WindowOpenDisposition::kNewForegroundTab,
        ui::PAGE_TRANSITION_LINK, false},
       /*navigation_handle_callback=*/{});
 #else
   NavigateParams params(profile_, url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.referrer = content::Referrer();
   Navigate(&params);
 #endif  // !BUILDFLAG(IS_ANDROID)
 }
 
 void AIChatUIPageHandler::OpenStorageSupportUrl() {
-  OpenURL(GURL(kLeoStorageSupportUrl));
+  OpenURLInNewTab(GURL(kLeoStorageSupportUrl));
 }
 
 void AIChatUIPageHandler::GoPremium() {
 #if !BUILDFLAG(IS_ANDROID)
-  OpenURL(GURL(kLeoGoPremiumUrl));
+  OpenURLInNewTab(GURL(kLeoGoPremiumUrl));
 #else
   ai_chat::GoPremium(owner_web_contents_.get());
 #endif
 }
 
 void AIChatUIPageHandler::RefreshPremiumSession() {
-  OpenURL(GURL(kLeoRefreshPremiumSessionUrl));
+  OpenURLInNewTab(GURL(kLeoRefreshPremiumSessionUrl));
 }
 
 void AIChatUIPageHandler::ManagePremium() {
 #if !BUILDFLAG(IS_ANDROID)
-  OpenURL(GURL(kURLManagePremium));
+  OpenURLInNewTab(GURL(kURLManagePremium));
 #else
   ai_chat::ManagePremium(owner_web_contents_.get());
 #endif
 }
 
 void AIChatUIPageHandler::OpenModelSupportUrl() {
-  OpenURL(GURL(kLeoModelSupportUrl));
+  OpenURLInNewTab(GURL(kLeoModelSupportUrl));
 }
 
 void AIChatUIPageHandler::ChatContextObserver::WebContentsDestroyed() {
@@ -476,8 +647,8 @@ void AIChatUIPageHandler::OnTabStripModelChanged(
 
   auto* new_contents = selection.new_contents.get();
   if (new_contents) {
-    auto* active_chat_tab_helper =
-        ai_chat::AIChatTabHelper::FromWebContents(new_contents);
+    auto* active_chat_tab_helper = ai_chat::AIChatTabHelper::From(
+        tabs::TabInterface::MaybeGetFromContents(new_contents));
     if (active_chat_tab_helper) {
       active_chat_tab_helper_ = active_chat_tab_helper;
       associated_content_delegate_observation_.Observe(
@@ -495,6 +666,13 @@ void AIChatUIPageHandler::OnTabStripModelChanged(
   NotifyNewDefaultConversation();
 }
 #endif
+
+void AIChatUIPageHandler::OnDestroyed(AssociatedContentDelegate* delegate) {
+  // The content is owned by the tab helper, which is destroyed before its
+  // contents when the tab closes or its contents is replaced.
+  associated_content_delegate_observation_.Reset();
+  active_chat_tab_helper_ = nullptr;
+}
 
 void AIChatUIPageHandler::OnNewPage(AssociatedContentDelegate* delegate) {
   if (!features::IsAIChatGlobalSidePanelEverywhereEnabled() ||
@@ -602,8 +780,8 @@ void AIChatUIPageHandler::AssociateTab(mojom::TabDataPtr mojom_tab,
       contents, base::BindOnce(
                     [](const std::string& conversation_uuid,
                        content::WebContents* contents) {
-                      auto* tab_helper =
-                          ai_chat::AIChatTabHelper::FromWebContents(contents);
+                      auto* tab_helper = ai_chat::AIChatTabHelper::From(
+                          tabs::TabInterface::MaybeGetFromContents(contents));
                       if (!tab_helper) {
                         return;
                       }
@@ -638,7 +816,8 @@ void AIChatUIPageHandler::DisassociateContent(
 
 void AIChatUIPageHandler::NewConversation(
     mojo::PendingReceiver<mojom::ConversationHandler> receiver,
-    mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler) {
+    mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler,
+    const std::optional<GURL>& workspace_url) {
   ConversationHandler* conversation;
   if (active_chat_tab_helper_ && conversations_are_content_associated_) {
     conversation =
@@ -659,6 +838,18 @@ void AIChatUIPageHandler::NewConversation(
     }
   }
 
+  // Content uuids are unique across conversations, so the workspace gets a new
+  // one.
+  if (workspace_url &&
+      base::FeatureList::IsEnabled(features::kAIChatWorkspaceTools)) {
+    if (auto workspace = WorkspaceAssociatedContent::CreateFromUrl(
+            *workspace_url, /*content_uuid=*/std::nullopt, profile_,
+            base::BindOnce(&brave::AttachPrivacySensitiveTabHelpers))) {
+      conversation->associated_content_manager()->AddOwnedContent(
+          std::move(workspace));
+    }
+  }
+
   conversation->Bind(std::move(receiver), std::move(conversation_ui_handler));
 }
 
@@ -668,6 +859,13 @@ void AIChatUIPageHandler::BindParentUIFrameFromChildFrame(
     return;
   }
   chat_ui_->OnChildFrameBound(std::move(receiver));
+}
+
+void AIChatUIPageHandler::SetDisplayMode(bool is_standalone) {
+  if (!chat_ui_.is_bound()) {
+    return;
+  }
+  chat_ui_->OnDisplayModeChanged(is_standalone);
 }
 
 }  // namespace ai_chat

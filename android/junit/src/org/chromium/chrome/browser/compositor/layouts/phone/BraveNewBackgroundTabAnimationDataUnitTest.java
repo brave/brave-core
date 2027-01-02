@@ -7,15 +7,17 @@ package org.chromium.chrome.browser.compositor.layouts.phone;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import android.app.Activity;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.view.View;
+import android.widget.FrameLayout;
 
+import androidx.annotation.ColorInt;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 
 import org.junit.After;
@@ -36,6 +38,9 @@ import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.toolbar.ToolbarManager;
+import org.chromium.chrome.browser.toolbar.ToolbarPositionController.ToolbarPositionAndSource;
+import org.chromium.chrome.browser.toolbar.settings.AddressBarPreference;
+import org.chromium.components.browser_ui.styles.ChromeColors;
 import org.chromium.ui.base.TestActivity;
 
 /**
@@ -45,7 +50,10 @@ import org.chromium.ui.base.TestActivity;
  * button when the top toolbar button is GONE (isBraveBottomControlsEnabled() is true).
  */
 @RunWith(BaseRobolectricTestRunner.class)
-@DisableFeatures(ChromeFeatureList.ANDROID_BOTTOM_BAR)
+@DisableFeatures({
+    ChromeFeatureList.ANDROID_BOTTOM_BAR,
+    ChromeFeatureList.CROSS_DEVICE_PREF_TRACKER_EXTRA_LOGS
+})
 public class BraveNewBackgroundTabAnimationDataUnitTest {
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
@@ -55,14 +63,11 @@ public class BraveNewBackgroundTabAnimationDataUnitTest {
 
     @Mock private ToolbarManager mToolbarManager;
     @Mock private Tab mTab;
-    @Mock private View mAnimationHostView;
-    @Mock private View mToolbarContainer;
-    @Mock private View mToolbarTabSwitcherButton;
-    @Mock private View mBottomToolbar;
-    @Mock private View mBottomTabSwitcherButton;
 
     private BraveNewBackgroundTabAnimationData mData;
+    private Activity mActivity;
 
+    private static final int TOOLBAR_HEIGHT = 56;
     private static final int BOTTOM_BUTTON_LEFT = 0;
     private static final int BOTTOM_BUTTON_TOP = 1800;
     private static final int BOTTOM_BUTTON_RIGHT = 100;
@@ -83,41 +88,38 @@ public class BraveNewBackgroundTabAnimationDataUnitTest {
     }
 
     private void onActivity(Activity activity) {
-        when(mAnimationHostView.getContext()).thenReturn(activity);
-        when(mAnimationHostView.findViewById(R.id.toolbar)).thenReturn(mToolbarContainer);
-        when(mToolbarContainer.findViewById(R.id.tab_switcher_button))
-                .thenReturn(mToolbarTabSwitcherButton);
+        // Kept detached from the window so the activity's small default display does not clip the
+        // bottom button; getRootView() then resolves to the host itself.
+        FrameLayout animationHostView = new FrameLayout(activity);
 
-        // Top toolbar button is GONE: getGlobalVisibleRect returns false, rect stays empty.
-        when(mToolbarTabSwitcherButton.getGlobalVisibleRect(any(Rect.class))).thenReturn(false);
+        FrameLayout toolbarContainer = new FrameLayout(activity);
+        toolbarContainer.setId(R.id.toolbar);
+        // Top toolbar button is GONE and never laid out, so its rect stays empty.
+        View toolbarTabSwitcherButton = new View(activity);
+        toolbarTabSwitcherButton.setId(R.id.tab_switcher_button);
+        toolbarTabSwitcherButton.setVisibility(View.GONE);
+        toolbarContainer.addView(toolbarTabSwitcherButton);
+        animationHostView.addView(toolbarContainer);
 
-        // The following stubs are only exercised when Brave bottom controls are enabled;
-        // mark lenient to suppress unused-stub hints in the disabled-controls test.
-        // getRootView() returns itself so our code can call
-        // mBraveAnimationHostView.getRootView().findViewById(R.id.bottom_toolbar).
-        lenient().when(mAnimationHostView.getRootView()).thenReturn(mAnimationHostView);
-        lenient()
-                .when(mAnimationHostView.findViewById(R.id.bottom_toolbar))
-                .thenReturn(mBottomToolbar);
-        lenient()
-                .when(mBottomToolbar.findViewById(R.id.bottom_tab_switcher_button))
-                .thenReturn(mBottomTabSwitcherButton);
+        FrameLayout bottomToolbar = new FrameLayout(activity);
+        bottomToolbar.setId(R.id.bottom_toolbar);
+        View bottomTabSwitcherButton = new View(activity);
+        bottomTabSwitcherButton.setId(R.id.bottom_tab_switcher_button);
+        bottomToolbar.addView(bottomTabSwitcherButton);
+        animationHostView.addView(bottomToolbar);
 
-        // Bottom toolbar button is visible with known bounds.
-        lenient()
-                .when(mBottomTabSwitcherButton.getGlobalVisibleRect(any(Rect.class)))
-                .thenAnswer(
-                        invocation -> {
-                            Rect r = invocation.getArgument(0);
-                            r.set(
-                                    BOTTOM_BUTTON_LEFT,
-                                    BOTTOM_BUTTON_TOP,
-                                    BOTTOM_BUTTON_RIGHT,
-                                    BOTTOM_BUTTON_BOTTOM);
-                            return true;
-                        });
+        animationHostView.layout(0, 0, BOTTOM_BUTTON_RIGHT, BOTTOM_BUTTON_BOTTOM);
+        toolbarContainer.layout(0, 0, BOTTOM_BUTTON_RIGHT, TOOLBAR_HEIGHT);
+        bottomToolbar.layout(
+                BOTTOM_BUTTON_LEFT, BOTTOM_BUTTON_TOP, BOTTOM_BUTTON_RIGHT, BOTTOM_BUTTON_BOTTOM);
+        bottomTabSwitcherButton.layout(
+                0,
+                0,
+                BOTTOM_BUTTON_RIGHT - BOTTOM_BUTTON_LEFT,
+                BOTTOM_BUTTON_BOTTOM - BOTTOM_BUTTON_TOP);
 
-        mData = new BraveNewBackgroundTabAnimationData(mAnimationHostView, mToolbarManager);
+        mData = new BraveNewBackgroundTabAnimationData(animationHostView, mToolbarManager);
+        mActivity = activity;
     }
 
     private void enableBraveBottomControls() {
@@ -157,5 +159,49 @@ public class BraveNewBackgroundTabAnimationDataUnitTest {
 
         // Top button returns empty rect and Brave bottom controls are off — no fallback.
         assertTrue("Rect should be empty when Brave bottom toolbar is disabled", rect.isEmpty());
+    }
+
+    @Test
+    public void testGetPrimaryColor_braveBottomEnabled_addressbarTop_usesBottomToolbarColor() {
+        // The website / top-toolbar color that must NOT leak into the animation here.
+        when(mToolbarManager.getPrimaryColor()).thenReturn(Color.GREEN);
+        enableBraveBottomControls();
+        AddressBarPreference.setToolbarPositionAndSource(ToolbarPositionAndSource.TOP_SETTINGS);
+
+        mData.captureState(mTab, /* isRegularNtp= */ false, /* expectedToolbarTop= */ 0);
+
+        @ColorInt int color = mData.getPrimaryColor();
+
+        assertEquals(
+                "Should fill with the bottom toolbar's default theme color",
+                ChromeColors.getDefaultThemeColor(mActivity, /* isIncognito= */ false),
+                color);
+        assertEquals("Fill must be opaque to cover the real button", 0xFF, Color.alpha(color));
+        assertNotEquals("Fill must not use the website toolbar color", Color.GREEN, color);
+    }
+
+    @Test
+    public void testGetPrimaryColor_braveBottomDisabled_usesUpstreamToolbarColor() {
+        when(mToolbarManager.getPrimaryColor()).thenReturn(Color.GREEN);
+        disableBraveBottomControls();
+
+        mData.captureState(mTab, /* isRegularNtp= */ false, /* expectedToolbarTop= */ 0);
+
+        // Not the special config - falls back to the upstream (website/toolbar) primary color.
+        assertEquals(Color.GREEN, mData.getPrimaryColor());
+    }
+
+    @Test
+    public void testGetPrimaryColor_braveBottomEnabled_addressbarTop_incognito_usesUpstreamColor() {
+        when(mToolbarManager.getPrimaryColor()).thenReturn(Color.GREEN);
+        when(mTab.isIncognitoBranded()).thenReturn(true);
+        enableBraveBottomControls();
+        AddressBarPreference.setToolbarPositionAndSource(ToolbarPositionAndSource.TOP_SETTINGS);
+
+        mData.captureState(mTab, /* isRegularNtp= */ false, /* expectedToolbarTop= */ 0);
+
+        // In incognito the toolbar is not website-colored, so the override does not apply and the
+        // upstream (toolbar) primary color is used.
+        assertEquals(Color.GREEN, mData.getPrimaryColor());
     }
 }

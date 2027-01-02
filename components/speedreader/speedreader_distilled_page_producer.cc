@@ -16,20 +16,44 @@
 namespace speedreader {
 
 SpeedreaderDistilledPageProducer::SpeedreaderDistilledPageProducer(
+    const GURL& request_url,
+    int64_t navigation_id,
     base::WeakPtr<SpeedreaderDelegate> speedreader_delegate)
-    : speedreader_delegate_(std::move(speedreader_delegate)) {}
+    : request_url_(request_url),
+      navigation_id_(navigation_id),
+      speedreader_delegate_(std::move(speedreader_delegate)) {}
 
-SpeedreaderDistilledPageProducer::~SpeedreaderDistilledPageProducer() = default;
+SpeedreaderDistilledPageProducer::~SpeedreaderDistilledPageProducer() {
+  if (!TakeContent().empty()) {
+    // If throttle does not use the content (e.g., due to redirects), we should
+    // render the received content.
+    speedreader_delegate_->OnDistillComplete(DistillationResult::kFail);
+  }
+}
 
 // static
 std::unique_ptr<SpeedreaderDistilledPageProducer>
 SpeedreaderDistilledPageProducer::MaybeCreate(
+    const GURL& request_url,
+    std::optional<int64_t> navigation_id,
     base::WeakPtr<SpeedreaderDelegate> speedreader_delegate) {
-  if (!speedreader_delegate || !speedreader_delegate->IsPageContentPresent()) {
+  if (!speedreader_delegate || !navigation_id ||
+      !speedreader_delegate->IsPageContentFor(*navigation_id, request_url)) {
     return nullptr;
   }
-  return base::WrapUnique(
-      new SpeedreaderDistilledPageProducer(std::move(speedreader_delegate)));
+  return base::WrapUnique(new SpeedreaderDistilledPageProducer(
+      request_url, *navigation_id, std::move(speedreader_delegate)));
+}
+
+bool SpeedreaderDistilledPageProducer::ShouldProcess(
+    const GURL& response_url,
+    network::mojom::URLResponseHead* response_head) {
+  // The distilled content belongs to the navigation it was stored for and must
+  // never be sent as a body of any other navigation or URL. The URL of the
+  // response may differ from the URL the request was started with, and the
+  // content may have been dropped since the producer was created.
+  return speedreader_delegate_ &&
+         speedreader_delegate_->IsPageContentFor(navigation_id_, response_url);
 }
 
 void SpeedreaderDistilledPageProducer::UpdateResponseHead(
@@ -44,7 +68,8 @@ void SpeedreaderDistilledPageProducer::UpdateResponseHead(
 }
 
 std::string SpeedreaderDistilledPageProducer::TakeContent() {
-  if (speedreader_delegate_) {
+  if (speedreader_delegate_ &&
+      speedreader_delegate_->IsPageContentFor(navigation_id_, request_url_)) {
     return speedreader_delegate_->TakePageContent();
   }
   return {};

@@ -1,8 +1,19 @@
 diff --git a/chrome/browser/profiles/profile_attributes_entry.cc b/chrome/browser/profiles/profile_attributes_entry.cc
-index 671646070a10c335a316bac76555c01bed0718d1..1e596bdf73fc7805ee69e5ebcd4f1552914274f2 100644
+index 4039253c571054a82f8fc8733232f06349c24952..3893211fbb8ad2a33715b529c4f9ffe509dc6aa5 100644
 --- a/chrome/browser/profiles/profile_attributes_entry.cc
 +++ b/chrome/browser/profiles/profile_attributes_entry.cc
-@@ -1056,6 +1056,7 @@ bool ProfileAttributesEntry::ClearValue(const char* key) {
+@@ -431,6 +431,10 @@ const gfx::Image* ProfileAttributesEntry::GetGAIAPicture() const {
+ }
+ 
+ bool ProfileAttributesEntry::IsUsingGAIAPicture() const {
++  if (std::optional<bool> brave_result =
++          BraveIsUsingGAIAPicture(*this, GetBool(kUseGAIAPictureKey))) {
++    return *brave_result;
++  }
+   bool result = GetBool(kUseGAIAPictureKey);
+   if (!result) {
+     // Prefer the GAIA avatar over a non-customized avatar.
+@@ -1061,6 +1065,7 @@ bool ProfileAttributesEntry::ClearValue(const char* key) {
  
  // This method should be periodically pruned of year+ old migrations.
  void ProfileAttributesEntry::MigrateObsoleteProfileAttributes() {

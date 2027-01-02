@@ -9,7 +9,7 @@
 #include "base/metrics/histogram_macros.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
-#include "brave/components/ntp_background_images/common/pref_names.h"
+#include "brave/components/brave_rewards/core/rewards_util.h"
 #include "brave/components/p3a_utils/bucket.h"
 #include "brave/components/time_period_storage/monthly_storage.h"
 #include "components/prefs/pref_service.h"
@@ -57,7 +57,8 @@ void RecordRecurringTipConfigured(bool tip_configured) {
 }
 
 void RecordNoWalletCreatedForAllMetrics() {
-  UMA_HISTOGRAM_EXACT_LINEAR(kTipsSentHistogramName, INT_MAX - 1, 3);
+  UMA_HISTOGRAM_EXACT_LINEAR(kTipsSentHistogramName, INT_MAX - 1,
+                             std::size(kTipsSentBuckets) + 1);
   UMA_HISTOGRAM_EXACT_LINEAR(kAutoContributionsStateHistogramName, INT_MAX - 1,
                              2);
 }
@@ -84,21 +85,11 @@ void RecordAdTypesEnabled(PrefService* prefs) {
     UMA_HISTOGRAM_EXACT_LINEAR(kAdTypesEnabledHistogramName, INT_MAX - 1, 4);
     return;
   }
-  int ntp_enabled =
-      prefs->GetBoolean(ntp_background_images::prefs::
-                            kNewTabPageShowSponsoredImagesBackgroundImage);
+  int ntp_enabled = prefs->GetBoolean(brave_ads::prefs::kSponsoredEnabled);
   int notification_enabled =
-      prefs->GetBoolean(brave_ads::prefs::kOptedInToNotificationAds);
+      prefs->GetBoolean(brave_ads::prefs::kNotificationsEnabled);
   int answer = (notification_enabled << 1) | ntp_enabled;
   UMA_HISTOGRAM_EXACT_LINEAR(kAdTypesEnabledHistogramName, answer, 4);
-#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
-}
-
-void RecordSearchResultAdsOptinChange(PrefService* prefs) {
-#if BUILDFLAG(ENABLE_BRAVE_ADS)
-  if (prefs->GetBoolean(brave_ads::prefs::kOptedInToSearchResultAds)) {
-    UMA_HISTOGRAM_BOOLEAN(kSearchResultAdsOptinHistogramName, true);
-  }
 #endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 }
 
@@ -123,13 +114,32 @@ void RecordOfferClicks(PrefService* prefs, bool new_click) {
 }
 
 ConversionMonitor::ConversionMonitor(PrefService* prefs)
-    : prefs_(prefs), panel_trigger_count_(prefs, prefs::kP3APanelTriggerCount) {
-  ReportPeriodicMetrics();
-}
+    : prefs_(prefs),
+      panel_trigger_count_(prefs, prefs::kP3APanelTriggerCount) {}
 
 ConversionMonitor::~ConversionMonitor() = default;
 
+void ConversionMonitor::Start() {
+  if (!IsSupported(prefs_) || daily_timer_.IsRunning()) {
+    return;
+  }
+  ReportPeriodicMetrics();
+}
+
+void ConversionMonitor::Stop() {
+  daily_timer_.Stop();
+#if BUILDFLAG(IS_ANDROID)
+  mobile_trigger_timer_.Stop();
+#else
+  last_trigger_.reset();
+  last_trigger_time_ = base::Time();
+#endif
+}
+
 void ConversionMonitor::RecordPanelTrigger(PanelTrigger trigger) {
+  if (!IsSupported(prefs_)) {
+    return;
+  }
 #if !BUILDFLAG(IS_ANDROID)
   if (prefs_->GetBoolean(prefs::kEnabled)) {
     panel_trigger_count_.AddDelta(1u);
@@ -155,6 +165,9 @@ void ConversionMonitor::RecordPanelTrigger(PanelTrigger trigger) {
 }
 
 void ConversionMonitor::RecordRewardsEnable() {
+  if (!IsSupported(prefs_)) {
+    return;
+  }
 #if !BUILDFLAG(IS_ANDROID)
   // Suspend the other two metrics to prevent overlapping
   // data from being sent once the "rewards enabled source" metric is recorded.
@@ -178,12 +191,18 @@ void ConversionMonitor::RecordRewardsEnable() {
 
 #if BUILDFLAG(IS_ANDROID)
 void ConversionMonitor::OnMobileTriggerTimer() {
+  if (!IsSupported(prefs_)) {
+    return;
+  }
   UMA_HISTOGRAM_BOOLEAN(kMobileConversionHistogramName,
                         prefs_->GetBoolean(prefs::kEnabled));
 }
 #endif
 
 void ConversionMonitor::ReportPeriodicMetrics() {
+  if (!IsSupported(prefs_)) {
+    return;
+  }
   ReportPanelTriggerCount();
   daily_timer_.Start(FROM_HERE, base::Time::Now() + kReportInterval,
                      base::BindOnce(&ConversionMonitor::ReportPeriodicMetrics,

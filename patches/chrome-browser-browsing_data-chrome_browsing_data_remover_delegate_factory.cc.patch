@@ -1,0 +1,34 @@
+diff --git a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate_factory.cc b/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate_factory.cc
+index 64a4baac7b898317d2544388ade9570026d345ff..8c935825abd271e008f7631a5725f0ebf1cffe7d 100644
+--- a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate_factory.cc
++++ b/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate_factory.cc
+@@ -69,9 +69,9 @@ ChromeBrowsingDataRemoverDelegateFactory::GetInstance() {
+ }
+ 
+ // static
+-ChromeBrowsingDataRemoverDelegate*
++BraveBrowsingDataRemoverDelegate*
+ ChromeBrowsingDataRemoverDelegateFactory::GetForProfile(Profile* profile) {
+-  return static_cast<ChromeBrowsingDataRemoverDelegate*>(
++  return static_cast<BraveBrowsingDataRemoverDelegate*>(
+       GetInstance()->GetServiceForBrowserContext(profile, true));
+ }
+ 
+@@ -123,6 +123,10 @@ ChromeBrowsingDataRemoverDelegateFactory::
+   DependsOn(WebDataServiceFactory::GetInstance());
+   DependsOn(WebHistoryServiceFactory::GetInstance());
+   DependsOn(ZeroSuggestCacheServiceFactory::GetInstance());
++  for (auto* factory :
++       BraveBrowsingDataRemoverDelegate::GetServiceFactoryDependencies()) {
++    DependsOn(factory);
++  }
+ 
+ #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+   DependsOn(extensions::ActivityLog::GetFactoryInstance());
+@@ -154,5 +158,5 @@ ChromeBrowsingDataRemoverDelegateFactory::BuildServiceInstanceForBrowserContext(
+   Profile* profile = static_cast<Profile*>(context);
+   CHECK(!profile->IsGuestSession() || profile->IsOffTheRecord(),
+         base::NotFatalUntil::M161);
+-  return std::make_unique<ChromeBrowsingDataRemoverDelegate>(context);
++  return std::make_unique<BraveBrowsingDataRemoverDelegate>(context);
+ }

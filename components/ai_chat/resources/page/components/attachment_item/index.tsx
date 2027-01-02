@@ -4,10 +4,10 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
-import Icon from '@brave/leo/react/icon'
-import ProgressRing from '@brave/leo/react/progressRing'
-import Tooltip from '@brave/leo/react/tooltip'
+import Button from '@brave/nala/react/button'
+import Icon from '@brave/nala/react/icon'
+import ProgressRing from '@brave/nala/react/progressRing'
+import Tooltip from '@brave/nala/react/tooltip'
 import classnames from '$web-common/classnames'
 
 // Types
@@ -46,14 +46,25 @@ type Props = {
   // this component in the conversation thread where remove
   // is not needed.
   remove?: () => void
+
+  // When set, the whole item becomes a button that activates what it
+  // describes, e.g. switching to the tab it represents.
+  onClick?: () => void
 }
 
 const tooltipHideDelay = 0
 const tooltipShowDelay = 500
 
 export function AttachmentItem(props: Props) {
+  const Wrapper = props.onClick ? 'button' : 'div'
   return (
-    <div className={classnames(styles.itemWrapper, props.className)}>
+    <Wrapper
+      className={classnames(styles.itemWrapper, props.className, {
+        [styles.clickable]: !!props.onClick,
+      })}
+      onClick={props.onClick}
+      title={props.onClick ? props.title : undefined}
+    >
       <div className={styles.leftSide}>
         {props.icon}
         <div className={styles.info}>
@@ -80,7 +91,7 @@ export function AttachmentItem(props: Props) {
           <Icon name='close' />
         </Button>
       )}
-    </div>
+    </Wrapper>
   )
 }
 
@@ -105,7 +116,14 @@ export function AttachmentSpinnerItem(props: {
 export function AttachmentPageItem(props: {
   title: string
   url: string
+  /**
+   * Optional URL (probably a data URI) for the favicon image.
+   * Without being specified, the browser favicon service will be used
+   * to lookup via the url.
+   */
+  faviconUrl?: string
   remove?: () => void
+  onClick?: () => void
   className?: string
 }) {
   // We don't display the scheme in the subtitle.
@@ -116,7 +134,10 @@ export function AttachmentPageItem(props: {
       icon={
         <div className={styles.favicon}>
           <img
-            src={`//favicon2?size=256&pageUrl=${encodeURIComponent(props.url)}&allowGoogleServerFallback=0`}
+            src={
+              props.faviconUrl
+              ?? `//favicon2?size=256&pageUrl=${encodeURIComponent(props.url)}&allowGoogleServerFallback=0`
+            }
           />
         </div>
       }
@@ -128,6 +149,7 @@ export function AttachmentPageItem(props: {
               mode='mini'
               mouseleaveTimeout={tooltipHideDelay}
               mouseenterDelay={tooltipShowDelay}
+              positionStrategy='fixed'
             >
               <Icon name='info-outline' />
               <div
@@ -143,6 +165,7 @@ export function AttachmentPageItem(props: {
             mouseleaveTimeout={tooltipHideDelay}
             mouseenterDelay={tooltipShowDelay}
             className={styles.subtitleText}
+            positionStrategy='fixed'
           >
             <div>{sansSchemeUrl}</div>
             <div
@@ -155,6 +178,7 @@ export function AttachmentPageItem(props: {
         </>
       }
       remove={props.remove}
+      onClick={props.onClick}
       className={props.className}
     />
   )
@@ -164,11 +188,13 @@ function AttachmentUploadItem({
   file,
   index,
   remove,
+  onPreview,
   className,
 }: {
   file: Mojom.UploadedFile
   index: number
   remove?: (index: number) => void
+  onPreview: (file: Mojom.UploadedFile) => void
   className?: string
 }) {
   const isImage =
@@ -186,6 +212,14 @@ function AttachmentUploadItem({
     return URL.createObjectURL(blob)
   }, [file, isImage])
 
+  React.useEffect(() => {
+    return () => {
+      if (dataUrl) {
+        URL.revokeObjectURL(dataUrl)
+      }
+    }
+  }, [dataUrl])
+
   const filesize = React.useMemo(() => {
     return formatFileSize(Number(file.filesize))
   }, [file.filesize])
@@ -194,10 +228,20 @@ function AttachmentUploadItem({
     return (
       <AttachmentItem
         icon={
-          <img
-            className={styles.image}
-            src={dataUrl!}
-          />
+          <button
+            type='button'
+            className={styles.imageButton}
+            aria-label={getLocale(
+              S.CHAT_UI_IMAGE_LIGHTBOX_PREVIEW_BUTTON_LABEL,
+            )}
+            onClick={() => onPreview(file)}
+          >
+            <img
+              className={styles.image}
+              src={dataUrl!}
+              alt=''
+            />
+          </button>
         }
         title={
           isFileFullPageScreenshot
@@ -227,11 +271,22 @@ function AttachmentUploadItem({
 export function AttachmentUploadItems(props: {
   uploadedFiles: Mojom.UploadedFile[]
   remove?: (index: number) => void
+  onPreview: (file: Mojom.UploadedFile) => void
   chipClassName?: string
 }) {
-  // Calculate first full page screenshot index.
-  const firstFullPageScreenshotIndex =
-    props.uploadedFiles.findIndex(isFullPageScreenshot)
+  // We're only going to show 1 item for full-page screenshot,
+  // so find the index of the first one and sum the filesizes for accuracy
+  // of the context impact.
+  let firstFullPageScreenshotIndex = -1
+  let totalFullPageScreenshotFilesizes = 0
+  props.uploadedFiles.forEach((file, index) => {
+    if (isFullPageScreenshot(file)) {
+      if (firstFullPageScreenshotIndex === -1) {
+        firstFullPageScreenshotIndex = index
+      }
+      totalFullPageScreenshotFilesizes += file.filesize
+    }
+  })
 
   return (
     <>
@@ -243,9 +298,13 @@ export function AttachmentUploadItems(props: {
             || index === firstFullPageScreenshotIndex
           )
         })
-        .map((file, filteredIndex) => {
+        .map((file) => {
           // Find the original index in the unfiltered array
           const originalIndex = props.uploadedFiles.indexOf(file)
+
+          if (isFullPageScreenshot(file)) {
+            file = { ...file, filesize: totalFullPageScreenshotFilesizes }
+          }
 
           return (
             <AttachmentUploadItem
@@ -253,6 +312,7 @@ export function AttachmentUploadItems(props: {
               file={file}
               index={originalIndex}
               remove={props.remove}
+              onPreview={props.onPreview}
               className={props.chipClassName}
             />
           )

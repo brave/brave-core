@@ -105,13 +105,21 @@ package = "autocfg"
 path = "../../../../third_party/rust/chromium_crates_io/vendor/aho-corasick-v1"
 package = "aho-corasick"
 
-[patch.crates-io.base64_v0_22]
-path = "../../../../third_party/rust/chromium_crates_io/vendor/base64-v0_22"
-package = "base64"
-
 [patch.crates-io.bytes_v1]
 path = "../../../../third_party/rust/chromium_crates_io/vendor/bytes-v1"
 package = "bytes"
+
+[patch.crates-io.zeroize_v1]
+path = "../../../../third_party/rust/chromium_crates_io/vendor/zeroize-v1"
+package = "zeroize"
+
+[patch.crates-io.zeroize_derive_v1]
+path = "../../../../third_party/rust/chromium_crates_io/vendor/zeroize_derive-v1"
+package = "zeroize_derive"
+
+[patch.crates-io.base64_v0_23]
+path = "../../../../third_party/rust/chromium_crates_io/vendor/base64-v0_23"
+package = "base64"
 
 [patch.crates-io.bitflags_v2]
 path = "../../../../third_party/rust/chromium_crates_io/vendor/bitflags-v2"
@@ -181,13 +189,13 @@ package = "hex"
 path = "../../../../third_party/rust/chromium_crates_io/vendor/indexmap-v2"
 package = "indexmap"
 
+[patch.crates-io.itertools_v0_14]
+path = "../../../../third_party/rust/chromium_crates_io/vendor/itertools-v0_14"
+package = "itertools"
+
 [patch.crates-io.itoa_v1]
 path = "../../../../third_party/rust/chromium_crates_io/vendor/itoa-v1"
 package = "itoa"
-
-[patch.crates-io.hashbrown_v0_15]
-path = "../../../../third_party/rust/chromium_crates_io/vendor/hashbrown-v0_15"
-package = "hashbrown"
 
 [patch.crates-io.hashbrown_v0_17]
 path = "../../../../third_party/rust/chromium_crates_io/vendor/hashbrown-v0_17"
@@ -269,6 +277,10 @@ package = "strsim"
 path = "../../../../third_party/rust/chromium_crates_io/vendor/syn-v2"
 package = "syn"
 
+[patch.crates-io.syn_v3]
+path = "../../../../third_party/rust/chromium_crates_io/vendor/syn-v3"
+package = "syn"
+
 [patch.crates-io.termcolor]
 path = "../../../../third_party/rust/chromium_crates_io/vendor/termcolor-v1"
 package = "termcolor"
@@ -337,18 +349,7 @@ package = "windows-targets"
 path = "../../../components/brave_wallet/browser/zcash/rust"
 package = "zcash"
 
-# Shared with the upstream Chromium tree (pulled in by orchard 0.14's getset /
-# visibility proc-macro deps). Patch to Chromium's vendored copy so Brave does
-# not generate a duplicate proc-macro target (avoids a GN output collision).
-[patch.crates-io.proc_macro_error2_v2]
-path = "../../../../third_party/rust/chromium_crates_io/vendor/proc-macro-error2-v2"
-package = "proc-macro-error2"
-
-[patch.crates-io.proc_macro_error_attr2_v2]
-path = "../../../../third_party/rust/chromium_crates_io/vendor/proc-macro-error-attr2-v2"
-package = "proc-macro-error-attr2"
-
-[patch.crates-io.zcash_protocol_v0_9]
+[patch.crates-io.zcash_protocol_v0_10]
 path = "../../../components/brave_wallet/browser/zcash/rust/librustzcash/src/components/zcash_protocol"
 package = "zcash_protocol"
 
@@ -356,11 +357,11 @@ package = "zcash_protocol"
 path = "../../../components/brave_wallet/browser/zcash/rust/librustzcash/src/components/zcash_encoding"
 package = "zcash_encoding"
 
-[patch.crates-io.zcash_primitives_v0_28]
+[patch.crates-io.zcash_primitives_v0_29]
 path = "../../../components/brave_wallet/browser/zcash/rust/librustzcash/src/zcash_primitives"
 package = "zcash_primitives"
 
-[patch.crates-io.zcash_client_backend_v0_22]
+[patch.crates-io.zcash_client_backend_v0_24]
 path = "../../../components/brave_wallet/browser/zcash/rust/librustzcash/src/zcash_client_backend"
 package = "zcash_client_backend"
 

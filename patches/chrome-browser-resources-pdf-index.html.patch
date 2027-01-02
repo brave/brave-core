@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/pdf/index.html b/chrome/browser/resources/pdf/index.html
-index 649bf977298e80c3000d49488478c6458cfefd0a..220e79bdced405313055b03f32eabfb8b73f13ad 100644
+index 5618801085c99d3326d4497fe47e5a24d4f70ece..e1d24ca6699388fac8d7961e9b41cd3b3881ec67 100644
 --- a/chrome/browser/resources/pdf/index.html
 +++ b/chrome/browser/resources/pdf/index.html
 @@ -3,6 +3,7 @@

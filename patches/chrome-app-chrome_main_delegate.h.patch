@@ -1,0 +1,21 @@
+diff --git a/chrome/app/chrome_main_delegate.h b/chrome/app/chrome_main_delegate.h
+index 3eaad2e794f6f4aba61cbd3badf2510d0961ed29..0cae31ed84638c4b4da24d7a22c1215abab9d821 100644
+--- a/chrome/app/chrome_main_delegate.h
++++ b/chrome/app/chrome_main_delegate.h
+@@ -12,6 +12,7 @@
+ 
+ #include "base/containers/span.h"
+ #include "base/time/time.h"
++#include "brave/common/brave_content_client.h"
+ #include "build/build_config.h"
+ #include "chrome/app/startup_timestamps.h"
+ #include "chrome/common/chrome_content_client.h"
+@@ -121,7 +122,7 @@ class ChromeMainDelegate : public content::ContentMainDelegate {
+ #endif  // !defined(BUILDING_CHROME_RENDERER)
+   std::unique_ptr<tracing::TracingSamplerProfiler> tracing_sampler_profiler_;
+ 
+-  ChromeContentClient chrome_content_client_;
++  BraveContentClient chrome_content_client_;
+ 
+   memory_system::MemorySystem memory_system_;
+ 

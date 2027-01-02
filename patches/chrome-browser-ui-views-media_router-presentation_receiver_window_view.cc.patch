@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/views/media_router/presentation_receiver_window_view.cc b/chrome/browser/ui/views/media_router/presentation_receiver_window_view.cc
+index ba58e26db2adbf227b54f5b89f231925e27bb5f0..5820c8f9ada08446691017271312bf0885e46cde 100644
+--- a/chrome/browser/ui/views/media_router/presentation_receiver_window_view.cc
++++ b/chrome/browser/ui/views/media_router/presentation_receiver_window_view.cc
+@@ -139,6 +139,11 @@ PresentationReceiverWindowView::~PresentationReceiverWindowView() {
+ }
+ 
+ void PresentationReceiverWindowView::Init() {
++  {
++    auto* web_contents = GetWebContents();
++    CHECK(web_contents);
++    brave_shields::BraveShieldsWebContentsObserver::CreateForWebContents(web_contents);
++  }
+ #if BUILDFLAG(IS_MAC)
+   // On macOS, the mapping between accelerators and commands is dynamic and user
+   // configurable. We fetch and use the default mapping.

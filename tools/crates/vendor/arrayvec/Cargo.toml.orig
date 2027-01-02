@@ -1,6 +1,6 @@
 [package]
 name = "arrayvec"
-version = "0.7.6"
+version = "0.7.9"
 authors = ["bluss"]
 license = "MIT OR Apache-2.0"
 edition = "2018"
@@ -45,6 +45,10 @@ harness = false
 name = "arraystring"
 harness = false
 
+[[bench]]
+name = "clone"
+harness = false
+
 [features]
 default = ["std"]
 std = []
@@ -60,3 +64,6 @@ features = ["borsh", "serde", "zeroize"]
 [package.metadata.release]
 no-dev-version = true
 tag-name = "{{version}}"
+
+[lints.clippy]
+while_let_on_iterator = "allow"

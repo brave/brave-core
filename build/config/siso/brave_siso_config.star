@@ -5,19 +5,25 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 """Siso configuration adjustments for Brave browser."""
 
+load("@builtin//encoding.star", "json")
 load("@builtin//lib/gn.star", "gn")
+load("@builtin//path.star", "path")
 load("@builtin//runtime.star", "runtime")
 load("@builtin//struct.star", "module", "struct")
+load("./platform.star", "platform")
+load("./tsc.star", "tsc")
 
 __HOST_OS_IS_LINUX = runtime.os == "linux"
 __HOST_OS_IS_WINDOWS = runtime.os == "windows"
 
 # Rules to remove from handling.
 __RULES_TO_REMOVE = [
-    # We have chromium_src mangling which requires additional inputs/outputs
-    # handling. This is not trivial and require careful configuration. Can be
+    # We have chromium_src Lit mangling which requires additional inputs/outputs
+    # handling. This is not trivial and requires careful configuration. Can be
     # revisited when SISO becomes first class citizen in Brave.
     "typescript/ts_library",
+    "webui/eslint_ts",
+    "webui/minify_js",
 ]
 
 # Rules to remove when MSAN is enabled. In general, MSAN-enabled binaries can't
@@ -36,7 +42,7 @@ __LABELS_TO_REMOVE_FROM_PLATFORMS = [
 
 # Chromium_src overrides we support with the exception of c/c++/obj-c files
 # which are handled by redirect_cc. The list should be in sync with
-# `touchOverriddenFiles()` in //brave/build/commands/lib/util.js .
+# `touchOverriddenFiles()` in //brave/build/commands/lib/util.ts .
 __BRAVE_CHROMIUM_SRC_FILE_EXTENSIONS = (
     '.css',
     '.html',
@@ -48,11 +54,6 @@ __BRAVE_CHROMIUM_SRC_FILE_EXTENSIONS = (
     '.ts',
     '.xml',
 )
-
-# A python remote wrapper to add PYTHONPATH to the environment. Generated during
-# runhooks by //brave/third_party/reclient_configs/brave_custom/brave_custom.py.
-# The path should be relative to working directory which is `out/<config>`.
-__PYTHON_REMOTE_WRAPPER = "../../buildtools/reclient_cfgs/python/python_remote_wrapper"
 
 # A remote wrapper for clang to handle cross-compilation. Generated during
 # runhooks by //brave/third_party/reclient_configs/src/configure_reclient.py.
@@ -156,6 +157,12 @@ def __adjust_filegroups(step_config, filegroups):
 def __adjust_handlers(ctx, step_config, handlers):
     # Register the default redirect_cc handler.
     handlers["redirect_cc"] = __redirect_cc_handler
+
+    # Our `webui_eslint_ts` handler can read `--tsconfig` from the GN response
+    # file.
+    if "webui_eslint_ts" in handlers:
+        handlers["webui_eslint_ts"] = __webui_eslint_ts_handler
+
     found_clang_rule = False
 
     # Adjust rules.
@@ -172,6 +179,7 @@ def __adjust_handlers(ctx, step_config, handlers):
                 "blink",
                 "grit",
                 "mojo",
+                "webui",
         )):
             __set_rule_timeout(rule, "15m")
             __wrap_python_with_chromium_src_inputs_handler(ctx, rule, handlers)
@@ -222,11 +230,6 @@ def __wrap_with_redirect_cc_handler(ctx, rule, handlers):
     if not handler_name:
         rule["handler"] = "redirect_cc"
         return
-
-    # If the handler is rewrite_rewrapper_large, use the rewrite_rewrapper
-    # handler instead (EngFlow-specific).
-    if handler_name == "rewrite_rewrapper_large":
-        handler_name = "rewrite_rewrapper"
 
     # If the rule has a handler, create a new handler that wraps the original
     # handler with the redirect_cc handler.
@@ -310,11 +313,8 @@ def __redirect_cc_handler(ctx, cmd):
     return __evolve_struct(cmd, args=new_args, inputs=new_inputs)
 
 
-# Wraps Python rules with chromium_src inputs handler and sets up remote wrapper
-# for Python execution with proper PYTHONPATH configuration.
+# Wraps Python rules with chromium_src inputs handler.
 def __wrap_python_with_chromium_src_inputs_handler(ctx, rule, handlers):
-    __set_remote_wrapper(ctx, rule, __PYTHON_REMOTE_WRAPPER)
-
     # Create a new handler name by appending _chromium_src suffix.
     handler_name = rule.get("handler")
     if not handler_name:
@@ -347,6 +347,99 @@ def __wrap_python_with_chromium_src_inputs_handler(ctx, rule, handlers):
     rule["handler"] = new_handler_name
 
 
+# Splits GN response file contents into argument tokens (by newline, then space).
+def __tokenize_rspfile(rspfile_content):
+    tokens = []
+    for line in str(rspfile_content).split("\n"):
+        for token in line.split(" "):
+            if token:
+                tokens.append(token)
+    return tokens
+
+
+# Returns the value following `--tsconfig` in an argument list, or None.
+def __find_tsconfig_arg(argv):
+    for i, arg in enumerate(argv):
+        if arg == "--tsconfig" and i + 1 < len(argv):
+            return argv[i + 1]
+    return None
+
+
+# Our replacement for upstream `webui_eslint_ts`. We routes eslint_ts.py args
+# through a GN response file (eslint_ts.gni patch), hiding `--tsconfig` from the
+# upstream handler. Read it from the rspfile when absent from argv.
+def __webui_eslint_ts_handler(ctx, cmd):
+    tsconfig_path = __find_tsconfig_arg(cmd.args)
+    if not tsconfig_path:
+        tsconfig_path = __find_tsconfig_arg(
+            __tokenize_rspfile(cmd.rspfile_content))
+    if not tsconfig_path:
+        return cmd
+
+    tsconfig_path = ctx.fs.canonpath(tsconfig_path)
+    tsconfig = {}
+    if ctx.fs.exists(tsconfig_path):
+        tsconfig = json.decode(str(ctx.fs.read(tsconfig_path)))
+
+    # scandeps ships the tsconfig graph's source, not the referenced composite
+    # projects' compiled `.d.ts` outputs (resolved via `paths`, e.g.
+    # `//resources/cr_elements/*`). Upstream ships those via `indirect_inputs`,
+    # but we drop the `typescript/ts_library` rule (__RULES_TO_REMOVE), so
+    # let's add them explicitly.
+    deps = tsc.scandeps(ctx, tsconfig_path, tsconfig)
+    ref_dts = []
+    __collect_reference_dts(ctx, tsconfig_path, tsconfig, {}, ref_dts)
+
+    new_inputs = cmd.inputs + deps + ref_dts
+    ctx.actions.fix(inputs = new_inputs)
+    return __evolve_struct(cmd, inputs = new_inputs)
+
+
+# Maps a composite tsconfig's source `files` (under `rootDir`) to their `.d.ts`
+# outputs (under `outDir`). These build outputs aren't in any `files` array, so
+# scandeps misses them.
+def __declaration_outputs(tsconfig_path, tsconfig):
+    co = tsconfig.get("compilerOptions", {})
+    if not co.get("declaration"):
+        return []
+    out_dir = co.get("outDir")
+    if not out_dir:
+        return []
+    root_dir = co.get("rootDir", ".")
+    tsconfig_dir = path.dir(tsconfig_path)
+    outputs = []
+    for f in tsconfig.get("files", []):
+        # Skip declaration inputs (already shipped) and non-TS entries.
+        if not f.endswith(".ts") or f.endswith(".d.ts"):
+            continue
+        rel = f
+        if root_dir and root_dir != ".":
+            prefix = root_dir + "/"
+            if rel.startswith(prefix):
+                rel = rel[len(prefix):]
+            else:
+                # File lives outside rootDir and it has no output under outDir.
+                continue
+        outputs.append(path.join(tsconfig_dir, out_dir, rel[:-3] + ".d.ts"))
+    return outputs
+
+
+# Walks the tsconfig `references` graph and collects the declaration outputs of
+# every referenced composite project (transitively).
+def __collect_reference_dts(ctx, tsconfig_path, tsconfig, seen, outputs):
+    tsconfig_dir = path.dir(tsconfig_path)
+    for ref in tsconfig.get("references", []):
+        ref_path = path.join(tsconfig_dir, ref["path"])
+        if ref_path in seen:
+            continue
+        seen[ref_path] = True
+        if not ctx.fs.exists(ref_path):
+            continue
+        ref_tsconfig = json.decode(str(ctx.fs.read(ref_path)))
+        outputs.extend(__declaration_outputs(ref_path, ref_tsconfig))
+        __collect_reference_dts(ctx, ref_path, ref_tsconfig, seen, outputs)
+
+
 # Adds chromium_src override files as inputs to commands for supported file types
 # and ensures fixed inputs exist before processing.
 def __chromium_src_inputs_handler(ctx, cmd, fixed_inputs):
@@ -374,10 +467,6 @@ def __chromium_src_inputs_handler(ctx, cmd, fixed_inputs):
 def __set_rule_timeout(rule, duration):
     rule["timeout"] = duration
     rule["exec_timeout"] = duration
-    reproxy_config = rule.get("reproxy_config")
-    if reproxy_config:
-        reproxy_config["exec_timeout"] = duration
-        reproxy_config["reclient_timeout"] = duration
 
 
 # Sets the remote wrapper for a rule.
@@ -385,9 +474,6 @@ def __set_remote_wrapper(ctx, rule, wrapper):
     if __is_remote_disabled(rule):
         return
     rule["remote_wrapper"] = wrapper
-    reproxy_config = rule.get("reproxy_config")
-    if reproxy_config:
-        reproxy_config["remote_wrapper"] = wrapper
     __append_executables(rule, ctx.fs.canonpath(wrapper))
 
 
@@ -408,9 +494,10 @@ def __is_remote_disabled(rule):
 def __is_python_rule(rule):
     rule_command_prefix = rule.get("command_prefix")
     rule_remote_command = rule.get("remote_command")
-    return (rule_command_prefix and rule_command_prefix.startswith("python3")
+    return (rule_command_prefix
+            and rule_command_prefix.startswith(platform.python_bin)
             ) or (rule_remote_command
-                  and rule_remote_command.startswith("python3"))
+                  and rule_remote_command.startswith(platform.remote_python_bin))
 
 
 # Converts a path to the linux version of the llvm-build path.

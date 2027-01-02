@@ -1,28 +1,35 @@
 diff --git a/chrome/android/chrome_public_apk_tmpl.gni b/chrome/android/chrome_public_apk_tmpl.gni
-index 9bf07d2470457f64ca3790face114970a8d43488..1fd7bbd9cdf0a9e9ea869ffa249babda968aef85 100644
+index 1f3bd38b356c7e252c46aceebb8874e8e79c15b2..af4932ef1288fdf32b895dd4e9a8f7deb1d876ac 100644
 --- a/chrome/android/chrome_public_apk_tmpl.gni
 +++ b/chrome/android/chrome_public_apk_tmpl.gni
-@@ -296,6 +296,7 @@ template("chrome_common_apk_or_module_tmpl") {
-       "*ic_file_download_white*",  # Bottom edge seems misaligned.
-       "*ic_lock.*",  # Bottom edge seems misaligned.
-     ]
+@@ -275,6 +275,7 @@ template("chrome_common_apk_or_module_tmpl") {
+ 
+     resource_exclusion_regex = common_resource_exclusion_regex
+     resource_exclusion_exceptions = common_resource_exclusion_exceptions
 +    resource_exclusion_exceptions += brave_resources_exclusion_exceptions
  
-     # Most of these, with the exception of resource_exclusion_exceptions,
-     # are currently duplicated in system_webview_apk_tmpl.gni.
-@@ -318,6 +319,7 @@ template("chrome_common_apk_or_module_tmpl") {
- 
-       proguard_enabled = true
-       proguard_configs = [ "//chrome/android/proguard/main.flags" ]
-+      proguard_configs += [ "//brave/android/java/proguard.flags" ]
-       if (_is_test) {
-         proguard_configs += [ "//chrome/android/proguard/apk_for_test.flags" ]
+     # Exceptions (rationale in https://crbug.com/41301595):
+     resource_exclusion_exceptions += [
+@@ -312,6 +313,7 @@ template("chrome_common_apk_or_module_tmpl") {
+       if (!_is_bundle && !_is_test) {
+         disallowed_library_classes = chrome_disallowed_library_classes
        }
-@@ -680,6 +682,7 @@ template("chrome_common_apk_or_module_tmpl") {
++      proguard_configs += [ "//brave/android/java/proguard.flags" ]
+     }
+ 
+     # Java and native targets form two independent compile graphs. Deps from
+@@ -613,6 +615,14 @@ template("chrome_common_apk_or_module_tmpl") {
                                   "version_code",
                                   "version_name",
                                 ])
-+    _wireguard_target = "//brave/third_party/android_deps:com_wireguard_android_J__unpack_aar" deps += [ _wireguard_target] _libwireguard_dir = get_label_info("//brave/third_party/android_deps:com_wireguard_android($default_toolchain)","target_out_dir") + "/com_wireguard_android_java/jni" loadable_modules +=[ "$_libwireguard_dir/$android_app_abi/libwg-go.so" ]
++    _wireguard_target =
++        "//brave/third_party/android_deps:com_wireguard_android_J__unpack_aar"
++    deps += [ _wireguard_target ]
++    _libwireguard_dir =
++        get_label_info(
++            "//brave/third_party/android_deps:com_wireguard_android($default_toolchain)",
++            "target_out_dir") + "/com_wireguard_android_java/jni"
++    loadable_modules += [ "$_libwireguard_dir/$android_app_abi/libwg-go.so" ]
    }
  }
  

@@ -9,12 +9,14 @@
 #include <optional>
 
 #include "base/check_is_test.h"
+#include "base/strings/utf_string_conversions.h"
+#include "base/types/to_address.h"
 #include "brave/browser/ui/webui/email_aliases/email_aliases_panel_ui.h"
 #include "brave/browser/ui/webui/email_aliases/email_aliases_promo_ui.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "brave/components/email_aliases/constants.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/singleton_tabs.h"
-#include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/webui/constrained_web_dialog_ui.h"
 #include "components/autofill/content/browser/content_autofill_driver.h"
 #include "content/public/browser/context_menu_params.h"
@@ -131,11 +133,16 @@ class EmailAliasesDialogDelegate
     if (!autofill_driver) {
       return;
     }
-    autofill_driver->GetAutofillAgent()->ApplyFieldAction(
-        autofill::mojom::FieldActionType::kReplaceAll,
-        autofill::mojom::ActionPersistence::kFill,
-        autofill::FieldRendererId(field_renderer_id_),
-        base::UTF8ToUTF16(email));
+    // Casting to `AutofillDriver` to call `ApplyFieldAction()` through the
+    // public interface, as `ContentAutofillDriver` moves these functions to the
+    // private section.
+    static_cast<autofill::AutofillDriver*>(autofill_driver)
+        ->ApplyFieldAction(autofill::mojom::FieldActionType::kReplaceAll,
+                           autofill::mojom::ActionPersistence::kFill,
+                           autofill::FieldGlobalId{
+                               autofill_driver->GetFrameToken(),
+                               autofill::FieldRendererId(field_renderer_id_)},
+                           base::UTF8ToUTF16(email));
   }
 
   void OnManageAliases() override {
@@ -172,6 +179,11 @@ class EmailAliasesPromoDialogDelegate
   // email_aliases::mojom::EmailAliasesPromoHandler
   void OnPromoClosed() override { Close(); }
 
+  void OnGetStarted() override {
+    Close();
+    email_aliases_controller_->OpenSettingsPage();
+  }
+
   // ui::WebDialogDelegate:
   void OnDialogShown(content::WebUI* webui) override {
     if (auto* ui = webui->GetController()->GetAs<EmailAliasesPromoUI>()) {
@@ -183,17 +195,25 @@ class EmailAliasesPromoDialogDelegate
 
 }  // namespace
 
+DEFINE_USER_DATA(EmailAliasesController);
+
 EmailAliasesController::EmailAliasesController(
-    BrowserView* browser_view,
+    BrowserWindowInterface& browser,
     EmailAliasesService* email_aliases_service)
-    : browser_view_(browser_view),
-      email_aliases_service_(email_aliases_service) {
-  CHECK(browser_view_);
+    : browser_(browser),
+      email_aliases_service_(email_aliases_service),
+      scoped_unowned_user_data_(browser.GetUnownedUserDataHost(), *this) {
   CHECK(email_aliases_service_.get());
 }
 
 EmailAliasesController::~EmailAliasesController() {
   CloseBubble();
+}
+
+// static
+EmailAliasesController* EmailAliasesController::From(
+    BrowserWindowInterface* browser) {
+  return Get(browser->GetUnownedUserDataHost());
 }
 
 bool EmailAliasesController::IsAvailableFor(
@@ -247,7 +267,7 @@ void EmailAliasesController::OpenSettingsPage(
   if (email_aliases_service_->ShouldShowPromo() && initiator) {
     ShowPromoBubble(initiator);
   } else {
-    ShowSingletonTabOverwritingNTP(browser_view_->browser(),
+    ShowSingletonTabOverwritingNTP(base::to_address(browser_),
                                    GURL(kEmailAliasesSettingsURL));
   }
 }
@@ -274,15 +294,8 @@ void EmailAliasesController::ShowPromoBubble(content::WebContents* initiator) {
 
   bubble_ = EmailAliasesPromoDialogDelegate::ShowPromo(*this, initiator);
   bubble_->GetWebDialogDelegate()->RegisterOnDialogClosedCallback(
-      base::BindOnce(&EmailAliasesController::OnPromoBubbleClosed,
+      base::BindOnce(&EmailAliasesController::OnBubbleClosed,
                      weak_factory_.GetWeakPtr()));
-}
-
-void EmailAliasesController::OnPromoBubbleClosed(const std::string&) {
-  OnBubbleClosed({});
-  email_aliases_service_->MarkPromoShown();
-  ShowSingletonTabOverwritingNTP(browser_view_->browser(),
-                                 GURL(kEmailAliasesSettingsURL));
 }
 
 }  // namespace email_aliases

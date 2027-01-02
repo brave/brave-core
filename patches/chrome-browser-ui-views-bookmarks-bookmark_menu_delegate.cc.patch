@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc b/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc
+index 20023209d5e4a8544629b60aec330425a2a97617..30f4adcbbc3cc682794df01679d325c953832867 100644
+--- a/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc
++++ b/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc
+@@ -78,7 +78,7 @@ namespace {
+ 
+ // Max width of a menu. There does not appear to be an OS value for this, yet
+ // both IE and FF restrict the max width of a menu.
+-const int kMaxMenuWidth = 400;
++const int kMaxMenuWidth = 500;
+ 
+ ui::ImageModel GetFaviconForNode(BookmarkModel* model,
+                                  const BookmarkNode* node) {

@@ -1,20 +1,23 @@
 diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/browser/extensions/updater/extension_updater.cc
-index 05686804f06f079eb4fee3c938ddafbe7e053a60..e7ebca3139c87f841215f79048c9f405220e40b3 100644
+index 07ddb9203ef5a1d976f425eb64f3719cc3ba8f78..dbfcca61dd66e3fda2bb01ab8ac4ad36ff5c7f85 100644
 --- a/chrome/browser/extensions/updater/extension_updater.cc
 +++ b/chrome/browser/extensions/updater/extension_updater.cc
-@@ -232,6 +232,7 @@ void ExtensionUpdater::Start() {
+@@ -218,7 +218,8 @@ void ExtensionUpdater::Start() {
+   CHECK(registry_, base::NotFatalUntil::M161);
    alive_ = true;
    // Check soon, and set up the first delayed check.
-   if (!g_skip_scheduled_checks_for_tests) {
-+    BRAVE_EXTENSION_UPDATER_SCHEDULED_CHECK_GUARD
+-  if (!g_skip_scheduled_checks_for_tests) {
++  if (!g_skip_scheduled_checks_for_tests && base::FeatureList::IsEnabled(
++        extensions::features::kBraveAutoUpdateExtensions)) {
      CheckSoon();
      ScheduleNextCheck();
    }
-@@ -272,6 +273,7 @@ void ExtensionUpdater::NextCheck() {
+@@ -257,6 +258,8 @@ void ExtensionUpdater::ScheduleNextCheck() {
+ }
+ 
+ void ExtensionUpdater::NextCheck() {
++  if (!base::FeatureList::IsEnabled(
++      extensions::features::kBraveAutoUpdateExtensions)) return;
    if (!alive_) {
      return;
    }
-+  BRAVE_EXTENSION_UPDATER_SCHEDULED_CHECK_GUARD
-   CheckNow(CheckParams());
-   ScheduleNextCheck();
- }

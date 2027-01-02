@@ -4,6 +4,7 @@
 <translation id="1049697408958544531">{NUM_WEEKS,plural, =1{បានបង្កើត <ph name="NUM_WEEKS_ONE"/> សប្ដាហ៍មុន}other{បានបង្កើត <ph name="NUM_WEEKS_MANY"/> សប្ដាហ៍មុន}}</translation>
 <translation id="1063300264396686489">បើកក្រុមផ្ទាំងដោយស្វ័យប្រវត្តិពីឧបករណ៍ផ្សេងទៀត</translation>
 <translation id="1075622780330595106">ផ្ទាំង <ph name="NUMBER_OF_TABS"/> របស់អ្នក​មិនត្រូវបាន​ប្រើទេ​នាពេល​ថ្មីៗនេះ។ បិទផ្ទាំង​ទាំងនោះឬ?</translation>
+<translation id="1760197532822135980">ទទួលបានការណែនាំរបស់ Brave នៅក្នុងកម្មវិធីផ្សេងទៀត</translation>
 <translation id="1092908249939127748">{NUM_MONTHS,plural, =1{បានបង្កើត <ph name="NUM_YEARS_ONE"/> ឆ្នាំមុន}other{បានបង្កើត <ph name="NUM_YEARS_MANY"/> ឆ្នាំមុន}}</translation>
 <translation id="1137385688780024041">{DAY_COUNT,plural, =1{ផ្ទាំង និង​ក្រុម​ដែលអសកម្ម​នឹងត្រូវបាន​បិទ​ក្រោយពេល 1 ខែ}other{ផ្ទាំង និង​ក្រុម​ដែលអសកម្ម​នឹងត្រូវបាន​បិទ​ក្រោយពេល <ph name="MONTH_COUNT_MANY"/> ខែ}}</translation>
 <translation id="1173894706177603556">ប្តូរឈ្មោះ</translation>
@@ -20,14 +21,13 @@
 <translation id="1501480321619201731">លុបក្រុម</translation>
 <translation id="1553638665176794706">{TABS_COUNT,plural, =1{ធាតុ​អសកម្ម <ph name="TABS_COUNT_ONE"/>}other{ធាតុ​អសកម្ម <ph name="TABS_COUNT_MANY"/>}}</translation>
 <translation id="1568067597247500137">បិទសំឡេង​ទំព័រ</translation>
-<translation id="1645759014353344461">បានដាក់ <ph name="TABS_COUNT_MANY"/> ផ្ទាំងជាក្រុម</translation>
+<translation id="1639330215535800445">{TAB_COUNT,plural, =1{ផ្លាស់ទីផ្ទាំងចុះក្រោម}other{ផ្លាស់ទីផ្ទាំងចុះក្រោម}}</translation>
 <translation id="1657719826150349398">ផ្លាស់ទី​ផ្ទាំង​ចុះក្រោម</translation>
 <translation id="1670942869417022142">បានបិទ​សំឡេង</translation>
 <translation id="1697284962337958118">បញ្ចូល​ទៅ</translation>
-<translation id="1713541401465507417">បិទផ្ទាំង និងក្រុមទាំងអស់</translation>
 <translation id="1738346536511908887">{TAB_GROUPS_COUNT,plural, =1{លែង​អាចប្រើ​ក្រុមផ្ទាំង <ph name="TAB_GROUPS_COUNT_ONE"/> បាន​ទៀតហើយ}other{លែង​អាចប្រើ​ក្រុមផ្ទាំង <ph name="TAB_GROUPS_COUNT_MANY"/> បាន​ទៀតហើយ}}</translation>
+<translation id="1759122978835002237">ផ្លាស់ទីក្រុមផ្ទាំងឡើងលើ</translation>
 <translation id="176485176228926164"><ph name="BEGIN_LINK1"/>ស្វែងយល់បន្ថែម<ph name="END_LINK1"/></translation>
-<translation id="1828808367831369073">បានដាក់ <ph name="TABS_COUNT_ONE"/> ផ្ទាំងជាក្រុម</translation>
 <translation id="1844381456014878100">បន្ទាប់ពី​អសកម្ម​រយៈពេល 7 ថ្ងៃ</translation>
 <translation id="1869137256605757565">{TABS_COUNT,plural, =1{ផ្ទាំង <ph name="TABS_COUNT_ONE"/>}other{ផ្ទាំង <ph name="TABS_COUNT_MANY"/>}}</translation>
 <translation id="1894429470045525403">{TAB_COUNT,plural, =1{បញ្ចូលផ្ទាំងទៅក្នុងបញ្ជីអាន}other{បញ្ចូលផ្ទាំងទៅក្នុងបញ្ជីអាន}}</translation>
@@ -41,9 +41,11 @@
 <translation id="2118649612461486615">ព័ត៌មានអំពីហាង</translation>
 <translation id="2153899164605463849">{TAB_COUNT,plural, =1{បើកសំឡេង​គេហទំព័រ}other{បើកសំឡេង​គេហទំព័រ}}</translation>
 <translation id="2162620598375156287">ឥឡូវនេះ <ph name="CURRENT_PRICE"/> នៅលើ <ph name="SOURCE_WEBSITE"/></translation>
+<translation id="2164232689984783657">ផ្លាស់ទី​ក្រុមផ្ទាំង​ចុះក្រោម</translation>
 <translation id="22623456902492423">{TABS_COUNT,plural, =1{បំបែក​ក្រុម​ផ្ទាំង}other{បំបែក​ក្រុម​ផ្ទាំង}}</translation>
 <translation id="2271452184061378400">ក្រុមផ្ទាំងរបស់អ្នកត្រូវបានរក្សាទុកនៅទីនេះ</translation>
 <translation id="2277224997687551299">កែ​ឈ្មោះក្រុម</translation>
+<translation id="2289567621059034186">ផ្ទាំងថ្មី​ខាងក្រោម</translation>
 <translation id="2330212241471632770">{TABS_COUNT,plural, =1{ចំណាំ​ផ្ទាំង}other{ចំណាំ​ផ្ទាំង}}</translation>
 <translation id="2359808026110333948">បន្ត</translation>
 <translation id="2371084566192454134">ផ្ទាំង និង​ក្រុមផ្ទាំង</translation>
@@ -58,6 +60,7 @@
 <translation id="2662028055331606429">ការវាយតម្លៃដោយដាក់ផ្កាយ <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/></translation>
 <translation id="266935134738038806">ចូលមើលគេហទំព័រ</translation>
 <translation id="2671423594960767771">ចែករំលែកក្រុម</translation>
+<translation id="2729310339366257582">បង្រួមផ្ទាំង</translation>
 <translation id="2734252994837336591">{NUM_WEEKS,plural, =1{បានធ្វើបច្ចុប្បន្នភាព <ph name="NUM_WEEKS_ONE"/> សប្ដាហ៍មុន}other{បានធ្វើបច្ចុប្បន្នភាព <ph name="NUM_WEEKS_MANY"/> សប្ដាហ៍មុន}}</translation>
 <translation id="2753877351161418426">{NUM_HOURS,plural, =1{បានធ្វើ​បច្ចុប្បន្នភាព <ph name="NUM_HOURS_ONE"/> ម៉ោង​មុន}other{បានធ្វើ​បច្ចុប្បន្នភាព <ph name="NUM_HOURS_MANY"/> ម៉ោង​មុន}}</translation>
 <translation id="2755485474385016903">អ្នកគ្រប់គ្នា​នៅក្នុង​ក្រុម​មើលឃើញ​ការផ្លាស់ប្ដូរ​ដែលបានធ្វើ</translation>
@@ -74,10 +77,12 @@
 <translation id="3051031624272448591">អ្នក​តែងតែអាច​យក​ផ្ទាំង​ទាំង​នោះ​មកវិញ​នៅ​ក្នុង​ប្រវត្តិ</translation>
 <translation id="3052964831964880138">ធ្លាក់ថ្លៃ <ph name="PRICE_DROP"/> សម្រាប់ <ph name="PRODUCT_NAME"/></translation>
 <translation id="3078350928901129212">រូបពណ៌​ក្រុមផ្ទាំង<ph name="COLOR_NAME"/></translation>
+<translation id="3096105664636633011">ប្ដូរ​ទំហំ​របារផ្ទាំង​បញ្ឈរ</translation>
 <translation id="311432875115153175">បានបិទ​បញ្ជី​ក្រុមផ្ទាំង</translation>
 <translation id="3152596030350326139">បង្ហាញផ្ទាំងផ្ដេក</translation>
 <translation id="31806439105337256">បង្ហាញផ្ទាំងបញ្ឈរ</translation>
 <translation id="3194464645767632461">ការវាយតម្លៃដោយដាក់ផ្កាយ</translation>
+<translation id="3228962656492373217">បិទផ្ទាំង​ខាងក្រោម</translation>
 <translation id="3269930881809501915">{TABS_COUNT,plural, =1{បញ្ចូល <ph name="TABS_COUNT_ONE"/> ផ្ទាំងទៅក្រុម}other{បញ្ចូល <ph name="TABS_COUNT_MANY"/> ផ្ទាំងទៅក្រុម}}</translation>
 <translation id="3328308545011660196">ការណែនាំ៖ ផ្ទាំង <ph name="NUMBER_OF_TABS"/> ហាក់ដូចជាពាក់ព័ន្ធគ្នា។ បញ្ចូលផ្ទាំងទាំងនេះទៅក្នុងក្រុមឬ?</translation>
 <translation id="3330595302841061275">{DAY_COUNT,plural, =1{បន្ទាប់ពី​អសកម្ម​រយៈពេល 1 ថ្ងៃ}other{បន្ទាប់ពី​អសកម្ម​រយៈពេល <ph name="DAY_COUNT_MANY"/> ថ្ងៃ}}</translation>
@@ -93,6 +98,7 @@
 <translation id="3940195383040445971">តាមដានតម្លៃនៅក្នុងផ្ទាំង</translation>
 <translation id="3940717704786481856">{NUMBER_OF_TABS_ADDED,plural, =1{ផ្ទាំងថ្មី <ph name="ONE_ADDED"/> បានបិទ <ph name="ANY_CLOSED"/>}other{ផ្ទាំងថ្មីៗ <ph name="MANY_ADDED"/> បានបិទ <ph name="ANY_CLOSED"/>}}</translation>
 <translation id="3962134438902735041">{TABS_COUNT,plural, =1{ដកខ្ទាស់ <ph name="TABS_COUNT_ONE"/> ផ្ទាំង​ដែលបាន​ជ្រើសរើស}other{ដកខ្ទាស់ <ph name="TABS_COUNT_MANY"/> ផ្ទាំង​ដែលបាន​ជ្រើសរើស}}</translation>
+<translation id="3979765093124840698">{TABS_COUNT,plural, =1{+<ph name="TABS_COUNT_ONE"/> ទៀត}other{+<ph name="TABS_COUNT_MANY"/> ទៀត}}</translation>
 <translation id="4009732926939031387">{NUM_DAYS,plural, =1{បានបង្កើត <ph name="NUM_DAYS_ONE"/> ថ្ងៃមុន}other{បានបង្កើត <ph name="NUM_DAYS_MANY"/> ថ្ងៃមុន}}</translation>
 <translation id="4076226664360336092">បញ្ជី​ក្រុមផ្ទាំង បានបើក​ពេញអេក្រង់</translation>
 <translation id="4133493477912226187">ផ្ទាំង <ph name="NUMBER_OF_TABS"/> ហាក់ដូចជាពាក់ព័ន្ធគ្នា។ បញ្ចូលផ្ទាំងទាំងនេះទៅក្នុងក្រុមឬ?</translation>
@@ -104,6 +110,7 @@
 <translation id="4453940245650019914">{NUM_DAYS,plural, =1{បានធ្វើ​បច្ចុប្បន្នភាព <ph name="NUM_DAYS_ONE"/> ថ្ងៃ​មុន}other{បានធ្វើ​បច្ចុប្បន្នភាព <ph name="NUM_DAYS_MANY"/> ថ្ងៃ​មុន}}</translation>
 <translation id="4496868141611329150">ផ្លាស់ទី​ក្រុមផ្ទាំង​ទៅឆ្វេង</translation>
 <translation id="4653140634010630594">{TAB_COUNT,plural, =1{បិទសំឡេង​គេហទំព័រ}other{បិទសំឡេង​គេហទំព័រ}}</translation>
+<translation id="4657810666108475055">ការស្វែងរកផ្ទាំង</translation>
 <translation id="4686942373615810936">ទើប​បាន​បង្កើត​អម្បាញ់​មិញ</translation>
 <translation id="4783638485675352219">ចែករំលែក​ចំណងជើង និង URL របស់​ផ្ទាំងបើក​ពីឧបករណ៍នេះ​ជាមួយ​ប្រព័ន្ធ​ប្រតិបត្តិការ</translation>
 <translation id="4788280460033928884">{REVIEWS,plural, =1{(មតិវាយតម្លៃ <ph name="REVIEWS_COUNT_ONE"/>)}other{(មតិវាយតម្លៃ <ph name="REVIEWS_COUNT_MANY"/>)}}</translation>
@@ -111,7 +118,6 @@
 <translation id="4852605713297257667">{TABS_COUNT,plural, =1{បញ្ចូល <ph name="TABS_COUNT_ONE"/> ផ្ទាំងដែលបាន​ជ្រើសរើស​ទៅក្រុម}other{បញ្ចូល <ph name="TABS_COUNT_MANY"/> ផ្ទាំងដែលបាន​ជ្រើសរើស​ទៅក្រុម}}</translation>
 <translation id="4861611890274104875">ច្រានចោល​កាតនេះ។</translation>
 <translation id="4861953997778766866">អ្នក​គ្រប់គ្នា​អាច​ធ្វើការ​ផ្លាស់ប្ដូរ​ចំពោះ​ក្រុមផ្ទាំង​ដែលអ្នក​បានចែករំលែក</translation>
-<translation id="4870911314065352661">បិទផ្ទាំង​ទាំងអស់ឬ?</translation>
 <translation id="4871719318659334896">បិទក្រុម</translation>
 <translation id="4876860795942196286">{NUMBER_OF_TABS,plural, =1{ស្ដារ និងបើក​ក្រុមផ្ទាំង <ph name="TITLE_OF_GROUP"/> ដែលមាន <ph name="TABS_COUNT_ONE"/> ផ្ទាំង ពណ៌<ph name="COLOR_NAME"/>។}other{ស្ដារ និងបើក​ក្រុមផ្ទាំង <ph name="TITLE_OF_GROUP"/> ដែលមាន <ph name="TABS_COUNT_MANY"/> ផ្ទាំង ពណ៌<ph name="COLOR_NAME"/>។}}</translation>
 <translation id="4881695831933465202">បើក</translation>
@@ -179,14 +185,15 @@
 <translation id="709473454666962555">ជ្រើសរើស​ក្រុមផ្ទាំង</translation>
 <translation id="7100731960740376323">{TABS_COUNT,plural, =1{ចែករំលែក​ផ្ទាំង}other{ចែករំលែក​ផ្ទាំង}}</translation>
 <translation id="7129458170538955174">បានបើក​ព័ត៌មានអំពី​ហាងនេះ​ពាក់កណ្ដាល​អេក្រង់</translation>
+<translation id="7194343495483122559">ពង្រីកផ្ទាំង</translation>
 <translation id="7204204600596740190">មុខងារ​ជ្រើសរើសច្រើន</translation>
 <translation id="7211038039686180558">ក្រុមផ្ទាំងរបស់អ្នករក្សាទុក និងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិនៅលើគ្រប់ឧបករណ៍ដែល​ចូលគណនីរបស់អ្នក</translation>
-<translation id="731648547091221002">បាន​ជ្រើសរើសពណ៌<ph name="COLOR_NAME"/></translation>
 <translation id="7326879924029668159">មើលគោលការណ៍បញ្ជូនទំនិញមកវិញ និងអ្វីៗជាច្រើនទៀត</translation>
 <translation id="7352298686197644113">មើលថាតើ​ទំនិញមួយ​ណានៅក្នុងផ្ទាំងដែលអ្នក​កំពុង​បើក​មានតម្លៃ​ទាបជាងមុន</translation>
 <translation id="7369451074646620503">លែងអាច​ប្រើក្រុមផ្ទាំង "<ph name="TAB_GROUP_NAME"/>" បាន​ទៀតហើយ</translation>
 <translation id="7402375256128852434">បញ្ចូល​ផ្ទាំងថ្មីៗ</translation>
 <translation id="7452985128687107478">ក្រុមផ្ទាំងរក្សាទុក និងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិនៅលើគ្រប់ឧបករណ៍របស់អ្នក</translation>
+<translation id="746137824927359035">{TAB_COUNT,plural, =1{ផ្លាស់ទីផ្ទាំងឡើងលើ}other{ផ្លាស់ទីផ្ទាំងឡើងលើ}}</translation>
 <translation id="747459581954555080">ស្តារទាំងអស់</translation>
 <translation id="7489558427602531799">ផ្លាស់ទី​ក្រុមផ្ទាំង​ទៅស្ដាំ</translation>
 <translation id="7501728912575021674">{TABS_COUNT,plural, =1{ធាតុ <ph name="TABS_COUNT_ONE"/>}other{ធាតុ <ph name="TABS_COUNT_MANY"/>}}</translation>
@@ -207,7 +214,6 @@
 <translation id="7854360405711302755">{REVIEWS,plural, =1{ ការវាយតម្លៃដោយដាក់ផ្កាយ <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/>, មតិវាយតម្លៃ <ph name="REVIEWS_COUNT_ONE"/>}other{ការវាយតម្លៃដោយដាក់ផ្កាយ <ph name="CURRENT_RATING"/>/<ph name="RATING_BASELINE"/>, មតិវាយតម្លៃ <ph name="REVIEWS_COUNT_MANY"/>}}</translation>
 <translation id="7885132941432959125">ផ្លាស់ទី​ផ្ទាំង​ទៅ​ខាងស្ដាំ</translation>
 <translation id="7887334752153342268">ចម្លង</translation>
-<translation id="7939917283308035850">មិនបាន​ជ្រើសរើសពណ៌<ph name="COLOR_NAME"/>ទេ</translation>
 <translation id="7961015016161918242">មិនដែល</translation>
 <translation id="7966321538264951561">ច្រានចោល​ការណែនាំ​។</translation>
 <translation id="796696298310625748">{WINDOW_COUNT,plural, =1{ផ្លាស់ទី​ផ្ទាំង​ទៅ​វិនដូ​ថ្មី}other{ផ្លាស់ទី​ផ្ទាំងទៅ​វិនដូ​ផ្សេងទៀត}}</translation>
@@ -217,6 +223,7 @@
 <translation id="805809603610022708">{TABS_COUNT,plural, =1{បញ្ចូល​ផ្ទាំង​ទៅក្រុម}other{បញ្ចូល​ផ្ទាំង​ទៅក្រុម}}</translation>
 <translation id="8138067144082174140">បន្ទាប់ពី​អសកម្ម​រយៈពេល 14 ថ្ងៃ</translation>
 <translation id="8153873338998959464">{NUMBER_OF_TABS,plural, =1{ពង្រីក​ក្រុមផ្ទាំង <ph name="TITLE_OF_GROUP"/> ដែលមាន <ph name="TABS_COUNT_ONE"/> ផ្ទាំង ពណ៌<ph name="COLOR_NAME"/>។}other{ពង្រីក​ក្រុមផ្ទាំង <ph name="TITLE_OF_GROUP"/> ដែលមាន <ph name="TABS_COUNT_MANY"/> ផ្ទាំង ពណ៌<ph name="COLOR_NAME"/>។}}</translation>
+<translation id="8172214054247281626">ចែករំលែកទិន្នន័យរុករក ដូចជាប្រវត្តិ​រុករក​តាមអ៊ីនធឺណិតថ្មីៗរបស់អ្នក ដើម្បីទទួលបានការណែនាំនៅលើកម្មវិធីដែលបានជ្រើសរើស។ ទិន្នន័យនេះត្រូវបានដំណើរការដោយសុវត្ថិភាពនៅលើឧបករណ៍របស់អ្នក។</translation>
 <translation id="8195186926670288294">{TABS_COUNT,plural, =1{ដកខ្ទាស់​ផ្ទាំង}other{ដកខ្ទាស់​ផ្ទាំង}}</translation>
 <translation id="8205266828577616993">រំកិល​ផ្ទាំង​ឡើងលើ</translation>
 <translation id="8207688828622594111">{NUM_MINS,plural, =1{បានធ្វើបច្ចុប្បន្នភាព <ph name="NUM_MINS_ONE"/> នាទី​មុន}other{បានធ្វើបច្ចុប្បន្នភាព <ph name="NUM_MINS_MANY"/> នាទី​មុន}}</translation>
@@ -236,7 +243,6 @@
 <translation id="875848103419578654">{NUM_MONTHS,plural, =1{បានបង្កើត <ph name="NUM_MONTHS_ONE"/> ខែមុន}other{បានបង្កើត <ph name="NUM_MONTHS_MANY"/> ខែមុន}}</translation>
 <translation id="8813708480179818649">ដក​ផ្ទាំង​ចេញពី​ក្រុម</translation>
 <translation id="8820741577754260431">មើលការធ្លាក់ថ្លៃនៅក្នុងផ្ទាំងរបស់អ្នក</translation>
-<translation id="8887921976452567404">ផ្ទាំង និងក្រុមដែលអ្នកបានបិទអាចត្រូវបានបើកឡើងវិញពីផ្នែកផ្ទាំងថ្មីៗ និងផ្នែកក្រុមផ្ទាំង។</translation>
 <translation id="8915916167043355778">បិទ​ទាំងអស់</translation>
 <translation id="9090098097337832354">បានបិទ​ព័ត៌មាន​អំពីហាងនេះ</translation>
 <translation id="9114502155681725011">បើក​ម៉ឺនុយ​សកម្មភាព​ក្រុមផ្ទាំង​សម្រាប់​ក្រុមផ្ទាំង <ph name="TITLE_OF_GROUP"/> ដែលមានពណ៌<ph name="COLOR_NAME"/>។</translation>

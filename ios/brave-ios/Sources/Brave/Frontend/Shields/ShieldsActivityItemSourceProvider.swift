@@ -4,9 +4,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import BraveShared
+import BraveShields
 import BraveUI
 import LinkPresentation
 import Shared
+import SwiftUI
 
 // MARK: - ActivityTypeValue
 
@@ -23,7 +25,10 @@ final class ShieldsActivityItemSourceProvider {
 
   static let shared = ShieldsActivityItemSourceProvider()
 
-  func setupGlobalShieldsActivityController(isPrivateBrowsing: Bool) -> UIActivityViewController {
+  func setupGlobalShieldsActivityController(
+    isPrivateBrowsing: Bool,
+    shieldStats: BraveGlobalShieldStats
+  ) -> UIActivityViewController {
     let backgroundImage = UIImage(
       named: "share-activity-background",
       in: .module,
@@ -32,8 +37,17 @@ final class ShieldsActivityItemSourceProvider {
 
     let statsView = UIView(frame: CGRect(size: backgroundImage.size)).then {
       let backgroundImageView = UIImageView(image: backgroundImage)
-      let statsInfoView = BraveShieldStatsView()
-      statsInfoView.isPrivateBrowsing = isPrivateBrowsing
+      let statsInfoView = UIHostingController(
+        rootView: StatsNTPWidget(
+          isPrivateBrowsing: isPrivateBrowsing,
+          stats: shieldStats,
+          isBraveRecapEnabled: false,
+          showsMoreOptionsButton: false,
+          openPrivacyHubPressed: {},
+          hidePrivacyHubPressed: {},
+          openBraveRecapPressed: {}
+        )
+      ).view!
 
       $0.addSubview(backgroundImageView)
       $0.addSubview(statsInfoView)

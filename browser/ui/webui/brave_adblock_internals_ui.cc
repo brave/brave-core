@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-#include "base/byte_count.h"
+#include "base/byte_size.h"
 #include "base/check.h"
 #include "base/check_op.h"
 #include "base/functional/bind.h"
@@ -21,7 +21,7 @@
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/ui/webui/brave_webui_source.h"
 #include "brave/components/brave_adblock/adblock_internals/resources/grit/brave_adblock_internals_generated_map.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "components/grit/brave_components_resources.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
@@ -58,6 +58,14 @@ class BraveAdblockInternalsMessageHandler
     web_ui()->RegisterMessageCallback(
         "brave_adblock_internals.discardRegex",
         base::BindRepeating(&BraveAdblockInternalsMessageHandler::DiscardRegex,
+                            base::Unretained(this)));
+    web_ui()->RegisterMessageCallback(
+        "brave_adblock_internals.setDebugMode",
+        base::BindRepeating(&BraveAdblockInternalsMessageHandler::SetDebugMode,
+                            base::Unretained(this)));
+    web_ui()->RegisterMessageCallback(
+        "brave_adblock_internals.dropDATCache",
+        base::BindRepeating(&BraveAdblockInternalsMessageHandler::DropDATCache,
                             base::Unretained(this)));
   }
 
@@ -97,7 +105,7 @@ class BraveAdblockInternalsMessageHandler
       if (value) {
         mem_info.Set(
             std::string(metric.dump_name) + "/" + metric.metric + "_kb",
-            base::NumberToString(base::ByteCount(*value).InKiB()));
+            base::NumberToString(base::ByteSize(*value).InKiB()));
       }
     }
 
@@ -119,6 +127,18 @@ class BraveAdblockInternalsMessageHandler
     g_brave_browser_process->ad_block_service()->DiscardRegex(regex_id);
   }
 
+  void SetDebugMode(const base::ListValue& args) {
+    CHECK_EQ(1U, args.size());
+    const bool debug_mode = args[0].GetBool();
+    g_brave_browser_process->ad_block_service()->SetDebugMode(debug_mode);
+    g_brave_browser_process->ad_block_service()->DropDATCache();
+  }
+
+  void DropDATCache(const base::ListValue& args) {
+    CHECK_EQ(0U, args.size());
+    g_brave_browser_process->ad_block_service()->DropDATCache();
+  }
+
   void OnGetDebugInfo(const std::string& callback_id,
                       base::DictValue mem_info,
                       std::pair<base::DictValue, base::DictValue> debug_info) {
@@ -129,6 +149,8 @@ class BraveAdblockInternalsMessageHandler
     result.Set("default_engine", std::move(debug_info.first));
     result.Set("additional_engine", std::move(debug_info.second));
     result.Set("memory", std::move(mem_info));
+    result.Set("debug_mode",
+               g_brave_browser_process->ad_block_service()->IsDebugMode());
     ResolveJavascriptCallback(base::Value(callback_id), result);
   }
 

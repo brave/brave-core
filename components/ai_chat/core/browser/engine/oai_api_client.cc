@@ -5,14 +5,11 @@
 
 #include "brave/components/ai_chat/core/browser/engine/oai_api_client.h"
 
-#include <ios>
 #include <optional>
 #include <ostream>
 #include <string>
 #include <string_view>
-#include <type_traits>
 
-#include "base/containers/fixed_flat_map.h"
 #include "base/containers/flat_map.h"
 #include "base/functional/bind.h"
 #include "base/json/json_writer.h"
@@ -24,18 +21,20 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/types/expected.h"
+#include "brave/components/ai_chat/core/browser/constants.h"
 #include "brave/components/ai_chat/core/browser/engine/engine_consumer.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_message_utils.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_parsing.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_serialization_utils.h"
 #include "brave/components/ai_chat/core/common/features.h"
-#include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/constants/brave_services_key.h"
 #include "components/grit/brave_components_strings.h"
+#include "net/base/net_errors.h"
 #include "net/http/http_request_headers.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "services/network/public/cpp/simple_url_loader.h"
 #include "ui/base/l10n/l10n_util.h"
 
 namespace ai_chat {
@@ -79,7 +78,6 @@ base::DictValue OAIAPIClient::CreateJSONRequestBody(
 
   dict.Set("messages", std::move(messages));
   dict.Set("stream", is_sse_enabled);
-  dict.Set("temperature", 0.7);
   dict.Set("model", model_request_name);
 
   if (oai_tool_definitions.has_value() && !oai_tool_definitions->empty()) {
@@ -363,17 +361,22 @@ void OAIAPIClient::PerformRequest(
                                       weak_ptr_factory_.GetWeakPtr(),
                                       std::move(completed_callback));
 
+    api_request_helper::APIRequestOptions options;
+    options.max_body_size = kMaxStreamedResponseBytes;
     api_request_helper_->RequestSSE(net::HttpRequestHeaders::kPostMethod,
                                     opts.endpoint, request_body,
                                     "application/json", std::move(on_received),
-                                    std::move(on_complete), headers, {});
+                                    std::move(on_complete), headers, options);
   } else {
     auto on_complete = base::BindOnce(&OAIAPIClient::OnQueryCompleted,
                                       weak_ptr_factory_.GetWeakPtr(),
                                       std::move(completed_callback));
+    api_request_helper::APIRequestOptions options;
+    options.max_body_size =
+        network::SimpleURLLoader::kMaxBoundedStringDownloadSize;
     api_request_helper_->Request(
         net::HttpRequestHeaders::kPostMethod, opts.endpoint, request_body,
-        "application/json", std::move(on_complete), headers, {});
+        "application/json", std::move(on_complete), headers, options);
   }
 }
 
@@ -387,31 +390,46 @@ void OAIAPIClient::PerformRequest(
 void OAIAPIClient::OnQueryCompleted(
     GenerationCompletedCallback callback,
     api_request_helper::APIRequestResult result) {
-  const bool success = result.Is2XXResponseCode();
-  const int response_code = result.response_code();
+  // A response over the size limit keeps its HTTP status. It isn't a
+  // connection issue, as a retry would reach the limit again.
+  if (result.error_code() == net::ERR_INSUFFICIENT_RESOURCES) {
+    auto details =
+        mojom::APIErrorDetails::New(result.error_code(), /*error_type=*/"",
+                                    /*inner_status_code=*/0,
+                                    /*rate_limit_expires_at=*/std::nullopt);
+    std::move(callback).Run(base::unexpected(EngineConsumer::Error(
+        mojom::APIError::InternalError, std::move(details))));
+    return;
+  }
+
+  if (!result.Is2XXResponseCode()) {
+    const int status_code = result.IsResponseCodeValid()
+                                ? result.response_code()
+                                : result.error_code();
+    auto details =
+        mojom::APIErrorDetails::New(status_code, /*error_type=*/"",
+                                    /*inner_status_code=*/0,
+                                    /*rate_limit_expires_at=*/std::nullopt);
+    std::move(callback).Run(base::unexpected(EngineConsumer::Error(
+        MapResponseCodeToError(result.response_code()), std::move(details))));
+    return;
+  }
+
   base::Value body = std::move(result).TakeBody();
   std::optional<base::Value> value;
   if (body.is_dict()) {
     value = std::move(body);
   }
-  HandleCompletion(std::move(callback), success, response_code,
+  HandleCompletion(std::move(callback),
                    /*model_key=*/std::nullopt,
                    /*is_near_verified=*/std::nullopt, std::move(value));
 }
 
 // static
 void OAIAPIClient::HandleCompletion(GenerationCompletedCallback callback,
-                                    bool success,
-                                    int response_code,
                                     std::optional<std::string> model_key,
                                     std::optional<bool> is_near_verified,
                                     std::optional<base::Value> value) {
-  if (!success) {
-    std::move(callback).Run(
-        base::unexpected(MapResponseCodeToError(response_code)));
-    return;
-  }
-
   // We're checking for a value body in case for non-streaming API results.
   if (value && value->is_dict()) {
     if (auto result_data =
@@ -447,7 +465,7 @@ void OAIAPIClient::OnQueryDataReceived(
   }
 
   for (auto& tool_result :
-       ParseToolCallsFromOAIResponse(result_dict, std::nullopt)) {
+       ParseToolCallsFromOAIResponse(result_dict, model_key)) {
     callback.Run(std::move(tool_result));
   }
 }

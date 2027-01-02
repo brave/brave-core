@@ -9,8 +9,10 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/thread_test_helper.h"
+#include "base/token.h"
 #include "brave/browser/extensions/brave_base_local_data_files_browsertest.h"
 #include "brave/components/brave_component_updater/browser/local_data_files_service.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/brave_paths.h"
@@ -19,7 +21,6 @@
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/extensions/extension_browsertest.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/permissions/permission_request.h"
@@ -31,8 +32,13 @@
 
 using brave_shields::ControlType;
 
+namespace {
+
 constexpr char kHardwareConcurrencyScript[] = "navigator.hardwareConcurrency;";
 constexpr char kTitleScript[] = "document.title;";
+constexpr size_t kMinProcessorsForFarbling = 4;
+
+}  // namespace
 
 class BraveNavigatorHardwareConcurrencyFarblingBrowserTest
     : public InProcessBrowserTest {
@@ -65,7 +71,8 @@ class BraveNavigatorHardwareConcurrencyFarblingBrowserTest
   const GURL& farbling_url() { return farbling_url_; }
 
   HostContentSettingsMap* content_settings() {
-    return HostContentSettingsMapFactory::GetForProfile(browser()->profile());
+    return HostContentSettingsMapFactory::GetForProfile(
+        browser()->GetProfile());
   }
 
   void AllowFingerprinting() {
@@ -95,6 +102,8 @@ class BraveNavigatorHardwareConcurrencyFarblingBrowserTest
   }
 
  private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
   base::test::ScopedFeatureList scoped_feature_list_;
   GURL top_level_page_url_;
   GURL farbling_url_;
@@ -112,17 +121,20 @@ IN_PROC_BROWSER_TEST_F(BraveNavigatorHardwareConcurrencyFarblingBrowserTest,
   ASSERT_GE(real_value, 2);
 
   // Farbling level: balanced (default)
-  // navigator.hardwareConcurrency should be greater than or equal to 2
-  // and less than or equal to the real value
   SetFingerprintingDefault();
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), farbling_url()));
   int fake_value =
       content::EvalJs(contents(), kHardwareConcurrencyScript).ExtractInt();
-  EXPECT_GE(fake_value, 2);
-  EXPECT_LE(fake_value, real_value);
+
+  if (real_value < static_cast<int>(kMinProcessorsForFarbling)) {
+    EXPECT_EQ(real_value, fake_value);
+  } else {
+    EXPECT_GE(fake_value, static_cast<int>(kMinProcessorsForFarbling));
+    EXPECT_LE(fake_value, real_value);
+  }
 
   // Farbling level: maximum
-  // navigator.hardwareConcurrency should be greater than or equal to 2
+  // navigator.hardwareConcurrency should be greater than or equal to 4
   // and less than or equal to 8
   BlockFingerprinting();
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), farbling_url()));
@@ -130,7 +142,7 @@ IN_PROC_BROWSER_TEST_F(BraveNavigatorHardwareConcurrencyFarblingBrowserTest,
       content::EvalJs(contents(), kHardwareConcurrencyScript).ExtractInt();
   // For this domain (a.com) + the random seed (constant for browser tests),
   // the value will always be the same.
-  EXPECT_EQ(completely_fake_value, 8);
+  EXPECT_EQ(completely_fake_value, 7);
 
   // Farbling level: default, but with webcompat exception enabled
   SetFingerprintingDefault();
@@ -171,8 +183,13 @@ IN_PROC_BROWSER_TEST_F(BraveNavigatorHardwareConcurrencyFarblingBrowserTest,
   int fake_value;
   base::StringToInt(content::EvalJs(contents(), kTitleScript).ExtractString(),
                     &fake_value);
-  EXPECT_GE(fake_value, 2);
-  EXPECT_LE(fake_value, real_value);
+
+  if (real_value < static_cast<int>(kMinProcessorsForFarbling)) {
+    EXPECT_EQ(real_value, fake_value);
+  } else {
+    EXPECT_GE(fake_value, static_cast<int>(kMinProcessorsForFarbling));
+    EXPECT_LE(fake_value, real_value);
+  }
 
   // Farbling level: maximum
   BlockFingerprinting();
@@ -184,7 +201,7 @@ IN_PROC_BROWSER_TEST_F(BraveNavigatorHardwareConcurrencyFarblingBrowserTest,
                     &completely_fake_value);
   // For this domain (a.com) + the random seed (constant for browser tests),
   // the value will always be the same.
-  EXPECT_EQ(completely_fake_value, 8);
+  EXPECT_EQ(completely_fake_value, 7);
 
   // Farbling level: default, but with webcompat exception enabled
   // get real navigator.hardwareConcurrency

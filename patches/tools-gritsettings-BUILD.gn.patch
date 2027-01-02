@@ -1,12 +1,24 @@
 diff --git a/tools/gritsettings/BUILD.gn b/tools/gritsettings/BUILD.gn
-index c38ea0efb4474dae38b9d3a3a364aa816a9d5d70..f58ac2cc08765c0a146f7e86beba8476ad65a294 100644
+index ff908666b1bfde8f77284a524bd70d5faca8968b..d5c011618cd4f551ff6ad2f9c8e7360ac66e1505 100644
 --- a/tools/gritsettings/BUILD.gn
 +++ b/tools/gritsettings/BUILD.gn
-@@ -12,6 +12,7 @@ action("default_resource_ids") {
-   deps = [ "//tools/grit:grit_sources" ]
+@@ -2,16 +2,19 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/tools/gritsettings/filter_resource_ids.gni")
+ import("//build/config/compute_inputs_for_analyze.gni")
+ import("//build/config/python.gni")
+ import("//tools/grit/grit_rule.gni")
+ 
+ python_action("default_resource_ids") {
++  deps = brave_tools_gritsettings_deps
+   python_binary = "//tools/grit"
+   inputs = [ "resource_ids.spec" ]
+   outputs = [ grit_resource_id_file ]
    depfile = "$target_gen_dir/$target_name.d"
    _rebased_input = rebase_path(inputs[0], root_build_dir)
-+  import("//brave/tools/gritsettings/filter_resource_ids.gni") deps += brave_tools_gritsettings_deps _rebased_input = filtered_resource_id_file_path
++  _rebased_input = filtered_resource_id_file_path
    args = [
      "update_resource_ids",
      "-o",

@@ -9,26 +9,26 @@
 
 #include "base/check.h"
 #include "base/containers/extend.h"
-#include "base/containers/flat_set.h"
 #include "base/strings/string_util.h"
 #include "brave/components/brave_ads/core/internal/catalog/campaign/catalog_campaign_info.h"
 #include "brave/components/brave_ads/core/internal/catalog/campaign/creative_set/catalog_creative_set_info.h"
 #include "brave/components/brave_ads/core/internal/catalog/catalog_info.h"
 #include "brave/components/brave_ads/core/internal/common/logging_util.h"
 #include "brave/components/brave_ads/core/internal/common/operating_system/operating_system.h"
-#include "brave/components/brave_ads/core/internal/creatives/conversions/creative_set_conversion_info.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/creative_daypart_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/creatives_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/notification_ads/creative_notification_ad_info.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom-shared.h"
+#include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
 
 namespace brave_ads {
 
 namespace {
 
-base::flat_set<std::string> BuildGeoTargets(
+absl::flat_hash_set<std::string> BuildGeoTargets(
     const CatalogCampaignInfo& campaign) {
-  base::flat_set<std::string> geo_targets;
+  absl::flat_hash_set<std::string> geo_targets;
   for (const auto& geo_target : campaign.geo_targets) {
     geo_targets.insert(geo_target.code);
   }
@@ -49,7 +49,7 @@ CreativeDaypartSet BuildDayparts(const CatalogCampaignInfo& campaign) {
 CreativeNotificationAdList BuildNotificationAdsFromCreativeSet(
     const CatalogCreativeSetInfo& creative_set,
     const CatalogCampaignInfo& campaign,
-    const base::flat_set<std::string>& geo_targets,
+    const absl::flat_hash_set<std::string>& geo_targets,
     const CreativeDaypartSet& dayparts) {
   CreativeNotificationAdList notification_ads;
   for (const auto& creative : creative_set.creative_notification_ads) {
@@ -83,21 +83,25 @@ CreativeNotificationAdList BuildNotificationAdsFromCreativeSet(
   return notification_ads;
 }
 
-CreativeSetConversionList BuildConversionsFromCreativeSet(
-    const CatalogCreativeSetInfo& creative_set) {
-  CreativeSetConversionList conversions;
+CampaignConversionList BuildConversionsFromCreativeSet(
+    const CatalogCreativeSetInfo& creative_set,
+    const CatalogCampaignInfo& campaign) {
+  CampaignConversionList conversions;
   for (const auto& conversion : creative_set.conversions) {
-    CreativeSetConversionInfo creative_set_conversion;
-    creative_set_conversion.id = conversion.creative_set_id;
-    creative_set_conversion.url_pattern = conversion.url_pattern;
-    creative_set_conversion.observation_window = conversion.observation_window;
-    creative_set_conversion.expire_at = conversion.expire_at;
-    if (!creative_set_conversion.IsValid()) {
-      BLOG(1, "Creative set id " << creative_set.id
-                                 << " has an invalid conversion");
+    CampaignConversionInfo campaign_conversion;
+    campaign_conversion.id = campaign.id;
+    campaign_conversion.thank_you_url_pattern =
+        conversion.thank_you_url_pattern;
+    campaign_conversion.observation_window = conversion.observation_window;
+    campaign_conversion.expire_at = conversion.expire_at;
+    campaign_conversion.should_extract_id = conversion.extract_id;
+    campaign_conversion.should_extract_value = conversion.extract_value;
+    campaign_conversion.checkout_url_pattern = conversion.checkout_url_pattern;
+    if (!campaign_conversion.IsValid()) {
+      BLOG(1, "Campaign id " << campaign.id << " has an invalid conversion");
       continue;
     }
-    conversions.push_back(creative_set_conversion);
+    conversions.push_back(campaign_conversion);
   }
   return conversions;
 }
@@ -108,7 +112,8 @@ CreativesInfo BuildCreatives(const CatalogInfo& catalog) {
   CreativesInfo creatives;
 
   for (const auto& campaign : catalog.campaigns) {
-    const base::flat_set<std::string> geo_targets = BuildGeoTargets(campaign);
+    const absl::flat_hash_set<std::string> geo_targets =
+        BuildGeoTargets(campaign);
     const CreativeDaypartSet dayparts = BuildDayparts(campaign);
 
     for (const auto& creative_set : campaign.creative_sets) {
@@ -128,8 +133,8 @@ CreativesInfo BuildCreatives(const CatalogInfo& catalog) {
 
       base::Extend(creatives.notification_ads, std::move(notification_ads));
 
-      CreativeSetConversionList conversions =
-          BuildConversionsFromCreativeSet(creative_set);
+      CampaignConversionList conversions =
+          BuildConversionsFromCreativeSet(creative_set, campaign);
       base::Extend(creatives.conversions, std::move(conversions));
     }
   }

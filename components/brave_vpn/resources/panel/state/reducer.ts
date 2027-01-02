@@ -14,7 +14,10 @@ type RootState = {
   isSelectingRegion: boolean
   expired: boolean
   outOfCredentials: boolean
+  autoReconnectEnabled: boolean
   smartProxyRoutingEnabled: boolean
+  allowLanTrafficEnabled: boolean
+  isReconnectingToAgent: boolean
   connectionStatus: ConnectionState
   regions: Region[]
   currentRegion: Region
@@ -28,10 +31,24 @@ const defaultState: RootState = {
   isSelectingRegion: (window.location.pathname === '/select'),
   expired: false,
   outOfCredentials: false,
+  autoReconnectEnabled: false,
   smartProxyRoutingEnabled: false,
+  allowLanTrafficEnabled: false,
+  isReconnectingToAgent: false,
   connectionStatus: ConnectionState.DISCONNECTED,
   regions: [],
-  currentRegion: new Region(),
+  currentRegion: {
+    name: '',
+    namePretty: '',
+    country: '',
+    continent: '',
+    countryIsoCode: '',
+    regionPrecision: '',
+    cities: [],
+    serverCount: 0,
+    isAutomatic: false,
+    smartRoutingProxyState: '',
+  },
   currentView: ViewType.Loading
 }
 
@@ -86,11 +103,33 @@ reducer.on(Actions.toggleRegionSelector, (state, payload): RootState => {
   }
 })
 
+reducer.on(Actions.reconnectToAgent, (state): RootState => {
+  return {
+    ...state,
+    isReconnectingToAgent: true
+  }
+})
+
+reducer.on(Actions.agentFailure, (state): RootState => {
+  return {
+    ...state,
+    isReconnectingToAgent: false
+  }
+})
+
 reducer.on(Actions.connectionStateChanged, (state, payload): RootState => {
   return {
     ...state,
     hasError: payload.connectionStatus === ConnectionState.CONNECTED ? false : state.hasError,
-    connectionStatus: payload.connectionStatus
+    connectionStatus: payload.connectionStatus,
+    isReconnectingToAgent: false
+  }
+})
+
+reducer.on(Actions.autoReconnectStateChanged, (state, payload): RootState => {
+  return {
+    ...state,
+    autoReconnectEnabled: payload
   }
 })
 
@@ -98,6 +137,13 @@ reducer.on(Actions.smartProxyRoutingStateChanged, (state, payload): RootState =>
   return {
     ...state,
     smartProxyRoutingEnabled: payload
+  }
+})
+
+reducer.on(Actions.allowLanTrafficStateChanged, (state, payload): RootState => {
+  return {
+    ...state,
+    allowLanTrafficEnabled: payload
   }
 })
 

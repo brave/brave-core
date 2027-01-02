@@ -17,6 +17,7 @@ export function createNewTabStore() {
   store.update({
     newsFeatureEnabled: loadTimeData.getBoolean('newsFeatureEnabled'),
     talkFeatureEnabled,
+    recapFeatureEnabled: loadTimeData.getBoolean('recapFeatureEnabled'),
     aiChatInputEnabled: loadTimeData.getBoolean('aiChatInputEnabled'),
     centerNttCtaButtonFeatureEnabled: loadTimeData.getBoolean(
       'centerNttCtaButtonFeatureEnabled',
@@ -33,12 +34,14 @@ export function createNewTabStore() {
   }
 
   async function updateShieldsStats() {
-    const [{ showShieldsStats }, { shieldsStats }] = await Promise.all([
-      handler.getShowShieldsStats(),
-      handler.getShieldsStats(),
-    ])
+    const [{ showShieldsStats }, { shieldsStats }, { showRecapPromo }] =
+      await Promise.all([
+        handler.getShowShieldsStats(),
+        handler.getShieldsStats(),
+        handler.getShowRecapPromo(),
+      ])
 
-    store.update({ showShieldsStats, shieldsStats })
+    store.update({ showShieldsStats, shieldsStats, showRecapPromo })
   }
 
   async function updateTalkPrefs() {
@@ -89,6 +92,10 @@ export function createNewTabStore() {
 
     setShowShieldsStats(showShieldsStats) {
       handler.setShowShieldsStats(showShieldsStats)
+    },
+
+    dismissRecapPromo() {
+      handler.dismissRecapPromo()
     },
 
     setShowTalkWidget(showTalkWidget) {

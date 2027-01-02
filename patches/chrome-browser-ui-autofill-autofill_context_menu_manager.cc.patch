@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/autofill/autofill_context_menu_manager.cc b/chrome/browser/ui/autofill/autofill_context_menu_manager.cc
+index c206e6de0dd86375d08c5657d75ba67323a94655..13f60c4aa5f595d415297df6279307027ca57847 100644
+--- a/chrome/browser/ui/autofill/autofill_context_menu_manager.cc
++++ b/chrome/browser/ui/autofill/autofill_context_menu_manager.cc
+@@ -144,8 +144,11 @@ AutofillContextMenuManager::AutofillContextMenuManager(
+ AutofillContextMenuManager::~AutofillContextMenuManager() = default;
+ 
+ void AutofillContextMenuManager::AppendItems() {
++  [&]() -> void {
+   MaybeAddAutofillManualFallbackItems();
+   MaybeAddAutofillFeedbackItem();
++  }();
++  RemoveAutofillFeedbackMenuItem(menu_model_);
+ }
+ 
+ bool AutofillContextMenuManager::IsCommandIdSupported(int command_id) {

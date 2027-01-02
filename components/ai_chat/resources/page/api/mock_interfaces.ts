@@ -33,6 +33,7 @@ export const defaultServiceState: Mojom.ServiceState = {
   isStoragePrefEnabled: false,
   isStorageNoticeDismissed: false,
   canShowPremiumPrompt: false,
+  isContentAgentUserSelectable: false,
 }
 
 export const defaultConversationState: Mojom.ConversationState & {
@@ -66,11 +67,14 @@ export const defaultConversationState: Mojom.ConversationState & {
   errorDetails: undefined,
   temporary: false,
   toolUseTaskState: Mojom.TaskState.kNone,
-  capabilitiesEnabled: [Mojom.ConversationCapability.CHAT],
+  capabilitiesEnabled: [],
+  visionModelSwitchKey: undefined,
+  isContentAgentChosen: false,
 }
 
 const emptyTurn: Mojom.ConversationTurn = {
   uuid: '',
+  threadUuid: undefined,
   text: '',
   characterType: Mojom.CharacterType.HUMAN,
   actionType: Mojom.ActionType.UNSPECIFIED,
@@ -84,6 +88,7 @@ const emptyTurn: Mojom.ConversationTurn = {
   skill: undefined,
   modelKey: '',
   nearVerificationStatus: undefined,
+  childThreadUuids: [],
 }
 
 /**
@@ -115,6 +120,7 @@ export function createMockConversationHandler(
     getIsRequestInProgress: () =>
       Promise.resolve({ isRequestInProgress: false }),
     getAssociatedContentInfo: () => Promise.resolve({ associatedContent: [] }),
+    getContentTools: () => Promise.resolve({ tools: [] }),
 
     // Mutation methods - return empty/default results
     getScreenshots: () => Promise.resolve({ screenshots: [] }),
@@ -134,6 +140,10 @@ export function createMockConversationHandler(
     resumeTask: () => {},
     stopTask: () => {},
     setToolsAttached: () => {},
+    setContentToolPermission: () => {},
+    respondToVisionModelSwitch: () => {},
+    setContentAgentChosen: () => {},
+    reportConversationIsVisible: () => {},
 
     // Apply overrides - these will replace defaults
     ...overrides,
@@ -167,6 +177,15 @@ export function createMockService(
     deleteConversation: () => {},
     renameConversation: () => {},
     conversationExists: () => Promise.resolve({ exists: true }),
+    shareConversation: () =>
+      Promise.resolve({
+        sharedConversationUrl: {
+          url: 'https://leo-ai.brave.app/sharing/mock-share-id#mock-key',
+        },
+      }),
+    getConversationShares: () => Promise.resolve({ shares: [] }),
+    deleteConversationShare: () => Promise.resolve({ success: true }),
+    copyConversationShareLink: () => {},
     createSkill: () => {},
     updateSkill: () => {},
     deleteSkill: () => {},
@@ -176,6 +195,7 @@ export function createMockService(
           ...defaultServiceState,
           ...initialState,
         },
+        generationStates: {},
       }),
     bindMetrics: () => {},
 
@@ -227,7 +247,10 @@ export function createMockUIHandler(
         },
       }),
     getPluralString: () => Promise.resolve({ pluralString: '' }),
+    getFaviconDataURL: () => Promise.resolve({ dataUrl: null }),
     setChatUI: () => Promise.resolve({ isStandalone: false }),
+    showWorkspaceFolderPicker: () => Promise.resolve({ selectedPath: null }),
+    openWorkspaceFile: () => {},
 
     // Action methods - fire and forget stubs
     newConversation: () => {},
@@ -282,6 +305,30 @@ export function createMockHistoryService(
 ): Closable<Mojom.HistoryUIHandlerInterface> {
   return makeCloseable({
     getHistory: () => Promise.resolve({ history: [] }),
+
+    // Apply overrides
+    ...overrides,
+  })
+}
+
+/**
+ * Creates a mock DictationHandlerInterface for Storybook/tests. By default no
+ * locale is available.
+ *
+ * @param overrides - Partial implementation to override default behavior
+ */
+export function createMockDictationHandler(
+  overrides: Partial<Mojom.DictationHandlerInterface> = {},
+): Closable<Mojom.DictationHandlerInterface> {
+  return makeCloseable({
+    getDictationLocales: () =>
+      Promise.resolve({
+        locales: [],
+        selectedLocale: '',
+        canDownloadMoreLocales: false,
+      }),
+    setDictationLocale: () => {},
+    openDictationSettings: () => {},
 
     // Apply overrides
     ...overrides,

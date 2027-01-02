@@ -1,0 +1,44 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module brave_vpn.mojom;
+
+// Results of the handshake shared by every VPN host provider interface: one
+// Initialize() that verifies the calling process, then a call that binds the
+// authenticated host. The provider interfaces document their own calls.
+
+// Answer to a provider's Initialize(). Arrives once the verdict on the caller
+// is in; only kSuccess lets the connection bind a host.
+enum InitializeResult {
+  // The caller is verified and may bind a host on this connection.
+  kSuccess,
+  // The caller's protocol version is outside the range the server accepts.
+  // Only answered on interfaces whose Initialize() carries a version.
+  kVersionMismatch,
+  // The server has no usable capture of the calling process: it expired, or
+  // its pid now names another process. Not a verdict about the caller; only a
+  // new connection can produce a fresh capture.
+  kNotIdentified,
+  // The caller was verified as not the expected binary. A verdict about that
+  // binary, which does not change while it runs.
+  kRejected,
+  // Verification could not tell, e.g. the image was replaced mid-update or a
+  // signing cert rotated. Not a verdict; a new connection may succeed.
+  kInconclusive,
+  // An earlier Initialize() on this connection already went to verification,
+  // whatever its outcome.
+  kInvalidRequest,
+};
+
+// Answer to a provider's host binding call. Binding does not verify again:
+// it relies on the verdict from Initialize() on the same connection.
+enum BindHostResult {
+  // The host is bound to the pipe the caller passed in.
+  kSuccess,
+  // The connection has not completed Initialize() successfully.
+  kUninitialized,
+  // A host is already bound on this connection.
+  kAlreadyBound,
+};

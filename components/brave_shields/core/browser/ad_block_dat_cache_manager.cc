@@ -17,7 +17,6 @@
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/location.h"
-#include "base/memory/weak_ptr.h"
 #include "base/strings/string_view_util.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/task_traits.h"
@@ -71,6 +70,15 @@ void AdBlockDATCacheManager::WriteDATFile(bool is_default_engine,
           std::move(dat),
           cache_dir_.AppendASCII(is_default_engine ? kAdBlockEngine0DATCache
                                                    : kAdBlockEngine1DATCache)));
+}
+
+void AdBlockDATCacheManager::DropDATCache() {
+  task_runner_->PostTask(FROM_HERE,
+                         base::BindOnce(
+                             [](base::FilePath cache_dir) {
+                               base::DeletePathRecursively(cache_dir);
+                             },
+                             cache_dir_));
 }
 
 void AdBlockDATCacheManager::MaybeReadCachedDATFiles(

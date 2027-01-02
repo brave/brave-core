@@ -17,9 +17,10 @@
 #include "brave/browser/ui/toolbar/app_menu_icons.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/commander/common/buildflags/buildflags.h"
+#include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/toolbar/app_menu_model.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/grit/branded_strings.h"
@@ -33,6 +34,7 @@
 #if defined(TOOLKIT_VIEWS)
 #include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "chrome/browser/ui/views/frame/browser_view.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
@@ -41,6 +43,10 @@
 
 #if BUILDFLAG(ENABLE_COMMANDER)
 #include "brave/browser/ui/commander/commander_service.h"
+#endif
+
+#if BUILDFLAG(ENABLE_SPEEDREADER)
+#include "brave/components/speedreader/common/features.h"
 #endif
 
 namespace {
@@ -66,7 +72,7 @@ class BraveHelpMenuModel : public ui::SimpleMenuModel {
 }  // namespace
 BraveAppMenuModel::BraveAppMenuModel(
     ui::AcceleratorProvider* provider,
-    Browser* browser,
+    BrowserWindowInterface* browser,
     AppMenuIconController* app_menu_icon_controller,
     AlertMenuItem alert_item)
     : AppMenuModel(provider, browser, app_menu_icon_controller, alert_item) {}
@@ -105,6 +111,7 @@ void BraveAppMenuModel::Build() {
   BuildMoreToolsSubMenu();
   BuildPasswordsAndAutofillSubmenu();
   BuildHelpSubMenu();
+  BuildSaveAndShareSubmenu();
 
   ApplyLeoIcons(this);
   ApplyLeoIcons(bookmark_sub_menu_model());
@@ -121,7 +128,7 @@ void BraveAppMenuModel::Build() {
 
   if (const auto reading_list_submenu_index =
           bookmark_sub_menu_model()->GetIndexOfCommandId(
-              IDC_READING_LIST_MENU)) {
+              kReadingListMenuPlaceholder)) {
     auto* reading_list_submenu = bookmark_sub_menu_model()->GetSubmenuModelAt(
         *reading_list_submenu_index);
     CHECK(reading_list_submenu);
@@ -130,14 +137,25 @@ void BraveAppMenuModel::Build() {
 }
 
 void BraveAppMenuModel::BuildPasswordsAndAutofillSubmenu() {
-  if (!GetIndexOfCommandId(IDC_PASSWORDS_AND_AUTOFILL_MENU)) {
+  if (!GetIndexOfCommandId(kPasswordsAndAutofillMenuPlaceholder)) {
     return;
   }
 
   auto* autofill_menu_model =
       static_cast<ui::SimpleMenuModel*>(GetSubmenuModelAt(
-          GetIndexOfCommandId(IDC_PASSWORDS_AND_AUTOFILL_MENU).value()));
+          GetIndexOfCommandId(kPasswordsAndAutofillMenuPlaceholder).value()));
   CHECK(autofill_menu_model);
+
+  if (IsCommandIdEnabled(IDC_SHOW_IDENTITY_DOCS)) {
+    autofill_menu_model->RemoveItemAt(
+        autofill_menu_model->GetIndexOfCommandId(IDC_SHOW_IDENTITY_DOCS)
+            .value());
+  }
+
+  if (IsCommandIdEnabled(IDC_SHOW_TRAVEL)) {
+    autofill_menu_model->RemoveItemAt(
+        autofill_menu_model->GetIndexOfCommandId(IDC_SHOW_TRAVEL).value());
+  }
 
   if (IsCommandIdEnabled(IDC_SHOW_EMAIL_ALIASES)) {
     const auto index =
@@ -184,7 +202,7 @@ void BraveAppMenuModel::BuildBraveProductsSection() {
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   if (IsCommandIdEnabled(IDC_BRAVE_VPN_MENU)) {
     sub_menus().push_back(std::make_unique<BraveVPNMenuModel>(
-        browser(), browser()->profile()->GetPrefs()));
+        browser(), browser()->GetProfile()->GetPrefs()));
     InsertSubMenuWithStringIdAt(GetNextIndexOfBraveProductsSection(),
                                 IDC_BRAVE_VPN_MENU, IDS_BRAVE_VPN_MENU,
                                 sub_menus().back().get());
@@ -253,7 +271,7 @@ void BraveAppMenuModel::BuildBrowserSection() {
   // Downloads
   // Extensions
   std::optional<size_t> bookmark_item_index =
-      GetIndexOfCommandId(IDC_BOOKMARKS_MENU);
+      GetIndexOfCommandId(kBookmarksMenuPlaceholder);
 
   // If bookmark is not used, we don't need to adjust download item.
   if (bookmark_item_index.has_value()) {
@@ -267,8 +285,8 @@ void BraveAppMenuModel::BuildBrowserSection() {
 
 void BraveAppMenuModel::BuildMoreToolsSubMenu() {
   ui::SimpleMenuModel* more_tools_menu_model =
-      static_cast<ui::SimpleMenuModel*>(
-          GetSubmenuModelAt(GetIndexOfCommandId(IDC_MORE_TOOLS_MENU).value()));
+      static_cast<ui::SimpleMenuModel*>(GetSubmenuModelAt(
+          GetIndexOfCommandId(kMoreToolsMenuPlaceholder).value()));
   DCHECK(more_tools_menu_model);
 
   size_t next_target_index = 0;
@@ -307,7 +325,7 @@ void BraveAppMenuModel::BuildMoreToolsSubMenu() {
     need_separator = false;
   }
 
-  if (!browser()->profile()->IsOffTheRecord()) {
+  if (!browser()->GetProfile()->IsOffTheRecord()) {
     if (auto index =
             more_tools_menu_model->GetIndexOfCommandId(IDC_NAME_WINDOW)) {
       more_tools_menu_model->InsertItemWithStringIdAt(
@@ -336,20 +354,48 @@ void BraveAppMenuModel::BuildHelpSubMenu() {
   // Put help sub menu above the settings menu.
   if (const auto index = GetIndexOfCommandId(IDC_OPTIONS)) {
     sub_menus().push_back(std::make_unique<BraveHelpMenuModel>(this));
-    InsertSubMenuWithStringIdAt(*index, IDC_HELP_MENU, IDS_HELP_MENU,
+    InsertSubMenuWithStringIdAt(*index, kHelpMenuPlaceholder, IDS_HELP_MENU,
                                 sub_menus().back().get());
   }
 }
 
+void BraveAppMenuModel::BuildSaveAndShareSubmenu() {
+  ui::SimpleMenuModel* save_and_share_model =
+      static_cast<ui::SimpleMenuModel*>(GetSubmenuModelAt(
+          GetIndexOfCommandId(kSaveAndShareMenuPlaceholder).value()));
+  CHECK(save_and_share_model);
+
+  // Find the Save Page As... menu item.
+  auto save_page_index =
+      save_and_share_model->GetIndexOfCommandId(IDC_SAVE_PAGE);
+  if (!save_page_index.has_value()) {
+    return;
+  }
+
+  // Calculate the new insert index - right after Save Page As...
+  // Note: screenshot_index might have changed after removal, so we recalculate.
+  auto new_save_page_index =
+      save_and_share_model->GetIndexOfCommandId(IDC_SAVE_PAGE);
+  size_t insert_index = new_save_page_index.value_or(0) + 1;
+
+  // Re-add the Screenshot menu item with the SAME command ID
+  // (IDC_SHARING_HUB_SCREENSHOT) but it will be handled by our new logic in
+  // IsCommandIdEnabled and ExecuteCommand
+  save_and_share_model->InsertItemWithStringIdAt(
+      insert_index, IDC_SHARING_HUB_SCREENSHOT,
+      IDS_SHARING_HUB_SCREENSHOT_LABEL);
+}
+
 void BraveAppMenuModel::RemoveUpstreamMenus() {
-  ui::SimpleMenuModel* more_tools_model = static_cast<ui::SimpleMenuModel*>(
-      GetSubmenuModelAt(GetIndexOfCommandId(IDC_MORE_TOOLS_MENU).value()));
+  ui::SimpleMenuModel* more_tools_model =
+      static_cast<ui::SimpleMenuModel*>(GetSubmenuModelAt(
+          GetIndexOfCommandId(kMoreToolsMenuPlaceholder).value()));
   DCHECK(more_tools_model);
 
   {
     // Remove upstream's profile menu. "Add new profile" will be added into more
     // tools sub menu.
-    auto index = GetIndexOfCommandId(IDC_PROFILE_MENU_IN_APP_MENU);
+    auto index = GetIndexOfCommandId(kProfileMenuPlaceholder);
     CHECK(index);
     RemoveItemAt(*index);
 
@@ -370,7 +416,7 @@ void BraveAppMenuModel::RemoveUpstreamMenus() {
 
   // Remove upstream's "Tab groups" menu item, as this functionality is already
   // available in multiple other places
-  if (const auto index = GetIndexOfCommandId(IDC_SAVED_TAB_GROUPS_MENU)) {
+  if (const auto index = GetIndexOfCommandId(kSavedTabGroupsMenuPlaceholder)) {
     RemoveItemAt(*index);
   }
 
@@ -390,15 +436,20 @@ void BraveAppMenuModel::RemoveUpstreamMenus() {
     }
   }
 
-  // Remove upstream's `Reading Mode` item as we have our own `Speed reader`.
-  // Also remove associated separator.
-  if (const auto index = more_tools_model->GetIndexOfCommandId(
-          IDC_SHOW_READING_MODE_SIDE_PANEL)) {
-    CHECK_EQ(ui::MenuModel::TYPE_SEPARATOR,
-             more_tools_model->GetTypeAt(*index + 1));
-    more_tools_model->RemoveItemAt(*index + 1);
-    more_tools_model->RemoveItemAt(*index);
+#if BUILDFLAG(ENABLE_SPEEDREADER)
+  if (base::FeatureList::IsEnabled(
+          speedreader::features::kSpeedreaderFeature)) {
+    // Remove upstream's `Reading Mode` item as we have our own `Speed reader`.
+    // Also remove associated separator.
+    if (const auto index =
+            more_tools_model->GetIndexOfCommandId(IDC_SHOW_READING_MODE)) {
+      CHECK_EQ(ui::MenuModel::TYPE_SEPARATOR,
+               more_tools_model->GetTypeAt(*index + 1));
+      more_tools_model->RemoveItemAt(*index + 1);
+      more_tools_model->RemoveItemAt(*index);
+    }
   }
+#endif  // BUILDFLAG(ENABLE_SPEEDREADER)
 
   // Remove upstream's "Customize Chrome" menu item, as we plan to enhance this
   // feature before exposing it to users
@@ -411,6 +462,26 @@ void BraveAppMenuModel::RemoveUpstreamMenus() {
   if (const auto index = GetIndexOfCommandId(IDC_ABOUT)) {
     RemoveItemAt(*index);
   }
+
+  // Remove upstream's Chrome Enterprise release notes link shown for managed
+  // browsers on Linux, as it's not relevant to Brave.
+  if (const auto index =
+          GetIndexOfCommandId(IDC_CHROME_ENTERPRISE_RELEASE_NOTES)) {
+    RemoveItemAt(*index);
+  }
+
+  // Remove upstream's Screenshot menu from Save and share menu. We'll move it
+  // to appear after "Save Page As..." menu item.
+  ui::SimpleMenuModel* save_and_share_model =
+      static_cast<ui::SimpleMenuModel*>(GetSubmenuModelAt(
+          GetIndexOfCommandId(kSaveAndShareMenuPlaceholder).value()));
+  CHECK(save_and_share_model);
+
+  // Find the Screenshot menu item in the Save and Share submenu.
+  if (auto screenshot_index = save_and_share_model->GetIndexOfCommandId(
+          IDC_SHARING_HUB_SCREENSHOT)) {
+    save_and_share_model->RemoveItemAt(*screenshot_index);
+  }
 }
 
 void BraveAppMenuModel::ExecuteCommand(int id, int event_flags) {
@@ -419,7 +490,7 @@ void BraveAppMenuModel::ExecuteCommand(int id, int event_flags) {
       id == IDC_SIDEBAR_SHOW_OPTION_MOUSEOVER ||
       id == IDC_SIDEBAR_SHOW_OPTION_NEVER) {
     auto* service =
-        sidebar::SidebarServiceFactory::GetForProfile(browser()->profile());
+        sidebar::SidebarServiceFactory::GetForProfile(browser()->GetProfile());
     service->SetSidebarShowOption(ConvertIDCToSidebarShowOptions(id));
     return;
   }

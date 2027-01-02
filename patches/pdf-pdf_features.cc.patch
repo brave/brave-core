@@ -1,0 +1,17 @@
+diff --git a/pdf/pdf_features.cc b/pdf/pdf_features.cc
+index 0bc8e7861d55220103dd1320b157fe6901fd2dbc..b483bc077854a5c10596581b5875b3712a38d246 100644
+--- a/pdf/pdf_features.cc
++++ b/pdf/pdf_features.cc
+@@ -83,10 +83,10 @@ const base::FeatureParam<bool> kPdfInk2TextAnnotationsExtraStyles{
+ 
+ #if BUILDFLAG(ENABLE_PDF_SAVE_TO_DRIVE)
+ // Saves the PDF file to Google Drive.
+-BASE_FEATURE(kPdfSaveToDrive, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kPdfSaveToDrive, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // Enables the survey for saving PDF to Google Drive.
+-BASE_FEATURE(kPdfSaveToDriveSurvey, base::FEATURE_DISABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kPdfSaveToDriveSurvey, base::FEATURE_DISABLED_BY_DEFAULT);
+ // The consumer survey trigger ID.
+ const base::FeatureParam<std::string> kPdfSaveToDriveSurveyConsumerTriggerId{
+     &kPdfSaveToDriveSurvey, "consumer-trigger-id", ""};

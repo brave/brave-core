@@ -15,12 +15,14 @@
 <translation id="2017237562285586622">Configureu el tallafoc o l'antivirus per permetre que Brave accedeixi
           a la xarxa.</translation>
 <translation id="4949828774841497663">Ves a Aplicacions &gt; Configuració del sistema &gt; Xarxa, selecciona la xarxa activa, fes clic al botó Detalls... i desselecciona els servidors intermediaris que s'hagin seleccionat.</translation>
+<translation id="8478154085901340543">Recordatori: les millors funcions de seguretat de Brave a la butxaca</translation>
 <translation id="3269554930871094325">Ves al menú de Brave &gt; <ph name="SETTINGS_TITLE"/> &gt; <ph name="SYSTEM_TITLE"/> &gt; <ph name="PROXIES_TITLE"/> &gt; Xarxa i Internet &gt; Servidor intermediari i, tot seguit, desselecciona Detecta la configuració automàticament.</translation>
 <translation id="6159073403999048272">Aquestes pàgines estan pensades per a desenvolupadors de Brave i és possible que no es mantinguin ni es provin activament. Per activar-les, navega fins a <ph name="BEGIN_LINK"/>chrome://chrome-urls<ph name="LINK_END"/>, fes clic al botó per activar les pàgines de depuració i, a continuació, torna a aquesta pàgina.</translation>
 <translation id="2765022094254723779">Brave també és possible gràcies a un altre <ph name="BEGIN_LINK_OSS"/>programari lliure<ph name="END_LINK_OSS"/>.</translation>
 <translation id="9156965752763025780">Els canvis s'aplicaran la propera vegada que reinicieu Brave.</translation>
 <translation id="8828443087767259398">Brave necessita accedir al Bluetooth per continuar 
  amb la vinculació. <ph name="IDS_BLUETOOTH_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
+<translation id="6828757829023033545">Utilitza l'aplicació Brave per gaudir de la seguretat de Brave siguis on siguis</translation>
 <translation id="6477625882876869143">Brave és possible gràcies al projecte de codi obert de <ph name="BEGIN_LINK_CHROMIUM"/>Brave<ph name="END_LINK_CHROMIUM"/>.</translation>
 <translation id="4068928808254189629">Aneu al
         menú de Brave &gt;

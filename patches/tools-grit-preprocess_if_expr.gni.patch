@@ -1,11 +1,31 @@
 diff --git a/tools/grit/preprocess_if_expr.gni b/tools/grit/preprocess_if_expr.gni
-index 850bff9aa94b453b1959e4c96cc63cafd6c58a77..9278d24be8f10da457baa819dd0cd24b572b4362 100644
+index 0b6e4298cdb5ebc1a02fdeae201633d3d4c485e3..1cc8444dba264b3d0b4fbdc316ce359212f5a5e7 100644
 --- a/tools/grit/preprocess_if_expr.gni
 +++ b/tools/grit/preprocess_if_expr.gni
-@@ -76,5 +76,6 @@ template("preprocess_if_expr") {
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/tools/chromium_src/lit_mangler/sources.gni")
+ import("//build/config/python.gni")
+ import("//tools/grit/grit_args.gni")
+ 
+@@ -17,6 +18,7 @@ template("preprocess_if_expr") {
+                            ])
+ 
+     inputs = []
++    inputs += brave_lit_mangler_preprocess_if_expr_inputs
+     outputs = []
+ 
+     in_folder = "."
+@@ -71,5 +73,10 @@ template("preprocess_if_expr") {
          invoker.enable_removal_comments) {
        args += [ "--enable_removal_comments" ]
      }
-+    import("//brave/tools/chromium_src/lit_mangler/sources.gni") inputs += brave_lit_mangler_preprocess_if_expr_inputs
++    depfile = "$target_gen_dir/$target_name.d"
++    args += [
++      "--brave-depfile",
++      rebase_path(depfile, root_build_dir),
++    ]
    }
  }

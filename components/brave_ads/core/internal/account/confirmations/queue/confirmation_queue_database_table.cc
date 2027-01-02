@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <iterator>
 #include <limits>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -223,47 +224,27 @@ void Insert(const mojom::DBTransactionInfoPtr& mojom_db_transaction,
   mojom_db_transaction->actions.push_back(std::move(mojom_db_action));
 }
 
-void MigrateToV36(const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
+void MigrateToV63(const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
   CHECK(mojom_db_transaction);
 
+  // Optimize database query for `PurgeExpired`.
+  CreateTableIndex(mojom_db_transaction, /*table_name=*/"confirmation_queue",
+                   /*columns=*/{"created_at"});
+}
+
+void MigrateToV65(const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
+  CHECK(mojom_db_transaction);
+
+  // A legacy row may still carry linkable reward fields in its stored
+  // `user_data` JSON blob, with no easy way to strip them, so delete it.
   Execute(mojom_db_transaction, R"(
-      CREATE TABLE confirmation_queue (
-        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-        transaction_id TEXT NOT NULL,
-        creative_instance_id TEXT NOT NULL,
-        type TEXT NOT NULL,
-        ad_type TEXT NOT NULL,
-        created_at TIMESTAMP NOT NULL,
-        token TEXT,
-        blinded_token TEXT,
-        unblinded_token TEXT,
-        public_key TEXT,
-        signature TEXT,
-        credential_base64url TEXT,
-        user_data TEXT NOT NULL,
-        process_at TIMESTAMP NOT NULL,
-        retry_count INTEGER DEFAULT 0
-      ))");
-
-  // Optimize database query for `GetAll, and `GetNext`.
-  CreateTableIndex(mojom_db_transaction, /*table_name=*/"confirmation_queue",
-                   /*columns=*/{"process_at"});
-}
-
-void MigrateToV38(const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
-  CHECK(mojom_db_transaction);
-
-  // The conversion queue is deprecated since all confirmations are now being
-  // added to the confirmation queue.
-  DropTable(mojom_db_transaction, "conversion_queue");
-}
-
-void MigrateToV43(const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
-  CHECK(mojom_db_transaction);
-
-  // Optimize database query for `Delete`, and `Retry`.
-  CreateTableIndex(mojom_db_transaction, /*table_name=*/"confirmation_queue",
-                   /*columns=*/{"transaction_id"});
+      DELETE FROM
+        $1
+      WHERE
+        type = '$2'
+        AND token != '')",
+          {kTableName,
+           std::string(ToString(mojom::ConfirmationType::kConversion))});
 }
 
 }  // namespace
@@ -323,6 +304,22 @@ void ConfirmationQueue::Delete(const std::string& transaction_id,
                 transaction_id = '$2';
             )",
           {kTableName, transaction_id});
+
+  RunTransaction(FROM_HERE, std::move(mojom_db_transaction),
+                 std::move(callback));
+}
+
+void ConfirmationQueue::PurgeExpired(ResultCallback callback) const {
+  mojom::DBTransactionInfoPtr mojom_db_transaction =
+      mojom::DBTransactionInfo::New();
+  Execute(
+      mojom_db_transaction, R"(
+              DELETE FROM
+                $1
+              WHERE
+                created_at <= $2)",
+      {kTableName, TimeToSqlValueAsString(base::Time::Now() -
+                                          kRetainQueuedConfirmationFor.Get())});
 
   RunTransaction(FROM_HERE, std::move(mojom_db_transaction),
                  std::move(callback));
@@ -470,6 +467,10 @@ void ConfirmationQueue::Create(
   // Optimize database query for `Delete`, and `Retry` from schema 43.
   CreateTableIndex(mojom_db_transaction, /*table_name=*/"confirmation_queue",
                    /*columns=*/{"transaction_id"});
+
+  // Optimize database query for `PurgeExpired` from schema 63.
+  CreateTableIndex(mojom_db_transaction, /*table_name=*/"confirmation_queue",
+                   /*columns=*/{"created_at"});
 }
 
 void ConfirmationQueue::Migrate(
@@ -478,18 +479,13 @@ void ConfirmationQueue::Migrate(
   CHECK(mojom_db_transaction);
 
   switch (to_version) {
-    case 36: {
-      MigrateToV36(mojom_db_transaction);
+    case 63: {
+      MigrateToV63(mojom_db_transaction);
       break;
     }
 
-    case 38: {
-      MigrateToV38(mojom_db_transaction);
-      break;
-    }
-
-    case 43: {
-      MigrateToV43(mojom_db_transaction);
+    case 65: {
+      MigrateToV65(mojom_db_transaction);
       break;
     }
 

@@ -32,10 +32,12 @@ import java.util.function.Supplier;
 @NullMarked
 public class BraveFragmentDependencyProvider extends FragmentDependencyProvider {
     private final Profile mProfile;
+    private final OneshotSupplier<WindowAndroid> mWindowAndroidSupplier;
     private final MonotonicObservableSupplier<ModalDialogManager> mModalDialogManagerSupplier;
 
     public BraveFragmentDependencyProvider(
             Activity activity,
+            boolean shownInTab,
             Profile profile,
             OneshotSupplier<WindowAndroid> windowAndroidSupplier,
             ActivityResultTracker activityResultTracker,
@@ -45,6 +47,7 @@ public class BraveFragmentDependencyProvider extends FragmentDependencyProvider 
             Supplier<@Nullable SettingsSearchCoordinator> searchCoordinatorSupplier) {
         super(
                 activity,
+                shownInTab,
                 profile,
                 windowAndroidSupplier,
                 activityResultTracker,
@@ -53,6 +56,7 @@ public class BraveFragmentDependencyProvider extends FragmentDependencyProvider 
                 modalDialogManagerSupplier,
                 searchCoordinatorSupplier);
         mProfile = profile;
+        mWindowAndroidSupplier = windowAndroidSupplier;
         mModalDialogManagerSupplier = modalDialogManagerSupplier;
     }
 
@@ -62,6 +66,9 @@ public class BraveFragmentDependencyProvider extends FragmentDependencyProvider 
         if (fragment instanceof CredentialEntryFragmentViewBase credentialFragment) {
             CredentialEditUiFactory.create(
                     credentialFragment, mProfile, assertNonNull(mModalDialogManagerSupplier.get()));
+        }
+        if (fragment instanceof BraveExtensionsPreferences extensionsPreferences) {
+            extensionsPreferences.setWindowAndroidSupplier(mWindowAndroidSupplier);
         }
 
         super.onFragmentAttached(fragmentManager, fragment, unusedContext);

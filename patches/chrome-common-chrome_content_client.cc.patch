@@ -1,0 +1,21 @@
+diff --git a/chrome/common/chrome_content_client.cc b/chrome/common/chrome_content_client.cc
+index d5cec300ba749531fc19068c4c1ba981942693ae..5194ccf891a810a2722b5954fba97126638be02d 100644
+--- a/chrome/common/chrome_content_client.cc
++++ b/chrome/common/chrome_content_client.cc
+@@ -121,6 +121,7 @@ void ChromeContentClient::SetGpuInfo(const gpu::GPUInfo& gpu_info) {
+ 
+ void ChromeContentClient::AddPlugins(
+     std::vector<content::WebPluginInfo>* plugins) {
++  [&]() -> void {
+ #if BUILDFLAG(ENABLE_PDF)
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   static constexpr char16_t kPDFPluginName[] = u"Chrome PDF Plugin";
+@@ -146,6 +147,8 @@ void ChromeContentClient::AddPlugins(
+   pdf_info.type = content::WebPluginInfo::PLUGIN_TYPE_BROWSER_INTERNAL_PLUGIN;
+   plugins->push_back(pdf_info);
+ #endif  // BUILDFLAG(ENABLE_PDF)
++  }();
++  RenameChromiumPdfPluginToChrome(plugins);
+ }
+ 
+ void ChromeContentClient::AddContentDecryptionModules(

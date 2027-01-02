@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/page_info/chrome_page_info_delegate.h b/chrome/browser/ui/page_info/chrome_page_info_delegate.h
+index 4cd041b75908772e5ced1365f5f17f70365fe761..a8f77d32fba00c367073901fe84d7a7bc89d3773 100644
+--- a/chrome/browser/ui/page_info/chrome_page_info_delegate.h
++++ b/chrome/browser/ui/page_info/chrome_page_info_delegate.h
+@@ -132,6 +132,8 @@ class ChromePageInfoDelegate : public PageInfoDelegate {
+   void OnSuspiciousSiteBackToSafety() override;
+   void OnSuspiciousSiteMarkAsSafe() override;
+ 
++  bool BraveShouldShowPermission(ContentSettingsType type) override;
++
+  private:
+   Profile* GetProfile() const;
+ 

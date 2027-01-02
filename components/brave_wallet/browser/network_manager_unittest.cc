@@ -73,7 +73,7 @@ TEST_F(NetworkManagerUnitTest, KnownChainExists) {
   network_manager()->AddCustomNetwork(chain);
 
   auto known_chains = NetworkManager::GetAllKnownChains(mojom::CoinType::ETH);
-  EXPECT_EQ(known_chains.size(), 11u);
+  EXPECT_EQ(known_chains.size(), 10u);
   for (auto& known_chain : known_chains) {
     EXPECT_TRUE(network_manager()->KnownChainExists(known_chain->chain_id,
                                                     mojom::CoinType::ETH));
@@ -94,16 +94,12 @@ TEST_F(NetworkManagerUnitTest, KnownChainExists) {
                                                   mojom::CoinType::FIL));
   EXPECT_TRUE(network_manager()->KnownChainExists(mojom::kFilecoinTestnet,
                                                   mojom::CoinType::FIL));
-  EXPECT_TRUE(network_manager()->KnownChainExists(mojom::kLocalhostChainId,
-                                                  mojom::CoinType::FIL));
 
   EXPECT_TRUE(network_manager()->KnownChainExists(mojom::kSolanaMainnet,
                                                   mojom::CoinType::SOL));
   EXPECT_TRUE(network_manager()->KnownChainExists(mojom::kSolanaTestnet,
                                                   mojom::CoinType::SOL));
   EXPECT_TRUE(network_manager()->KnownChainExists(mojom::kSolanaDevnet,
-                                                  mojom::CoinType::SOL));
-  EXPECT_TRUE(network_manager()->KnownChainExists(mojom::kLocalhostChainId,
                                                   mojom::CoinType::SOL));
 
   EXPECT_TRUE(network_manager()->KnownChainExists(mojom::kBitcoinMainnet,
@@ -123,19 +119,6 @@ TEST_F(NetworkManagerUnitTest, KnownChainExists) {
 
   EXPECT_TRUE(network_manager()->KnownChainExists(mojom::kPolkadotMainnet,
                                                   mojom::CoinType::DOT));
-  EXPECT_FALSE(network_manager()->KnownChainExists(
-      mojom::kPolkadotMainnetAssetHub, mojom::CoinType::DOT));
-  EXPECT_TRUE(network_manager()->KnownChainExists(mojom::kPolkadotTestnet,
-                                                  mojom::CoinType::DOT));
-  EXPECT_FALSE(network_manager()->KnownChainExists(
-      mojom::kPolkadotTestnetAssetHub, mojom::CoinType::DOT));
-  EXPECT_FALSE(network_manager()->KnownChainExists(
-      mojom::kPolkadotPaseoAssetHub, mojom::CoinType::DOT));
-
-  base::test::ScopedFeatureList scoped_feature_list;
-  scoped_feature_list.InitAndEnableFeatureWithParameters(
-      features::kBraveWalletPolkadotFeature,
-      {{features::kPolkadotParachainsEnabled.name, "true"}});
   EXPECT_TRUE(network_manager()->KnownChainExists(
       mojom::kPolkadotMainnetAssetHub, mojom::CoinType::DOT));
   EXPECT_TRUE(network_manager()->KnownChainExists(
@@ -148,20 +131,9 @@ TEST_F(NetworkManagerUnitTest, KnownChainExists) {
 
 TEST_F(NetworkManagerUnitTest, IsPolkadotChain) {
   EXPECT_TRUE(network_manager()->IsPolkadotChain(mojom::kPolkadotMainnet));
-  EXPECT_FALSE(
-      network_manager()->IsPolkadotChain(mojom::kPolkadotMainnetAssetHub));
-  EXPECT_TRUE(network_manager()->IsPolkadotChain(mojom::kPolkadotTestnet));
-  EXPECT_FALSE(
-      network_manager()->IsPolkadotChain(mojom::kPolkadotTestnetAssetHub));
-  EXPECT_FALSE(
-      network_manager()->IsPolkadotChain(mojom::kPolkadotPaseoAssetHub));
-
-  base::test::ScopedFeatureList scoped_feature_list;
-  scoped_feature_list.InitAndEnableFeatureWithParameters(
-      features::kBraveWalletPolkadotFeature,
-      {{features::kPolkadotParachainsEnabled.name, "true"}});
   EXPECT_TRUE(
       network_manager()->IsPolkadotChain(mojom::kPolkadotMainnetAssetHub));
+  EXPECT_TRUE(network_manager()->IsPolkadotChain(mojom::kPolkadotTestnet));
   EXPECT_TRUE(
       network_manager()->IsPolkadotChain(mojom::kPolkadotTestnetAssetHub));
   EXPECT_TRUE(
@@ -179,16 +151,6 @@ TEST_F(NetworkManagerUnitTest, IsPolkadotChain) {
 }
 
 TEST_F(NetworkManagerUnitTest, GetAllKnownPolkadotChainsWithParachainsParam) {
-  auto relay_chains = NetworkManager::GetAllKnownChains(mojom::CoinType::DOT);
-  ASSERT_EQ(relay_chains.size(), 2u);
-  EXPECT_EQ(relay_chains[0]->chain_id, mojom::kPolkadotMainnet);
-  EXPECT_EQ(relay_chains[1]->chain_id, mojom::kPolkadotTestnet);
-
-  base::test::ScopedFeatureList scoped_feature_list;
-  scoped_feature_list.InitAndEnableFeatureWithParameters(
-      features::kBraveWalletPolkadotFeature,
-      {{features::kPolkadotParachainsEnabled.name, "true"}});
-
   auto parachain_chains =
       NetworkManager::GetAllKnownChains(mojom::CoinType::DOT);
   ASSERT_EQ(parachain_chains.size(), 5u);
@@ -282,7 +244,7 @@ TEST_F(NetworkManagerUnitTest, CustomChainsExist) {
   // returned
   std::vector<std::string> existing_chains =
       network_manager()->CustomChainsExist(chains, mojom::CoinType::ETH);
-  EXPECT_EQ(existing_chains.size(), 2u);
+  ASSERT_EQ(existing_chains.size(), 2u);
   EXPECT_EQ(existing_chains[0], chain1.chain_id);
   EXPECT_EQ(existing_chains[1], chain2.chain_id);
   EXPECT_EQ(std::find(existing_chains.begin(), existing_chains.end(),
@@ -292,14 +254,13 @@ TEST_F(NetworkManagerUnitTest, CustomChainsExist) {
 
 TEST_F(NetworkManagerUnitTest, GetAllChainsTest) {
   base::test::ScopedFeatureList scoped_feature_list;
-  scoped_feature_list.InitWithFeaturesAndParameters(
-      {{features::kBraveWalletZCashFeature, {}},
-       {features::kBraveWalletCardanoFeature, {}},
-       {features::kBraveWalletPolkadotFeature,
-        {{features::kPolkadotParachainsEnabled.name, "true"}}}},
+  scoped_feature_list.InitWithFeatures(
+      {features::kBraveWalletBitcoinFeature, features::kBraveWalletZCashFeature,
+       features::kBraveWalletCardanoFeature,
+       features::kBraveWalletPolkadotFeature},
       {});
 
-  EXPECT_EQ(network_manager()->GetAllChains().size(), 29u);
+  EXPECT_EQ(network_manager()->GetAllChains().size(), 26u);
   for (auto& chain : network_manager()->GetAllChains()) {
     EXPECT_TRUE(chain->rpc_endpoints[0].is_valid());
     EXPECT_EQ(chain->active_rpc_endpoint_index, 0);
@@ -324,19 +285,21 @@ TEST_F(NetworkManagerUnitTest, GetAllChainsTest) {
   auto known_chains = NetworkManager::GetAllKnownChains(mojom::CoinType::ETH);
   auto custom_chains =
       network_manager()->GetAllCustomChains(mojom::CoinType::ETH);
+  ASSERT_EQ(custom_chains.size(), 2u);
   EXPECT_EQ(*custom_chains[0], chain1);
   EXPECT_EQ(*custom_chains[1], chain2);
 
   // Custom Polygon chain takes place of known one.
   // Custom unknown chain becomes last.
   auto expected_chains = std::move(known_chains);
+  ASSERT_GT(expected_chains.size(), 2u);
   EXPECT_EQ(expected_chains[2]->chain_id, mojom::kPolygonMainnetChainId);
   expected_chains[2] = chain1.Clone();
   expected_chains.push_back(chain2.Clone());
 
   auto all_chains = get_all_chains_for_coin(mojom::CoinType::ETH);
 
-  EXPECT_EQ(expected_chains.size(), all_chains.size());
+  ASSERT_EQ(expected_chains.size(), all_chains.size());
   for (size_t i = 0; i < all_chains.size(); i++) {
     ASSERT_TRUE(all_chains.at(i).Equals(expected_chains.at(i)));
     EXPECT_THAT(all_chains.at(i)->supported_keyrings,
@@ -350,12 +313,11 @@ TEST_F(NetworkManagerUnitTest, GetAllChainsTest) {
   network_manager()->AddCustomNetwork(sol_main_custom);
 
   auto sol_chains = get_all_chains_for_coin(mojom::CoinType::SOL);
-  ASSERT_EQ(sol_chains.size(), 4u);
+  ASSERT_EQ(sol_chains.size(), 3u);
   EXPECT_EQ(sol_chains[0]->chain_id, mojom::kSolanaMainnet);
   EXPECT_EQ(sol_chains[0]->decimals, 123);
   EXPECT_EQ(sol_chains[1]->chain_id, mojom::kSolanaTestnet);
   EXPECT_EQ(sol_chains[2]->chain_id, mojom::kSolanaDevnet);
-  EXPECT_EQ(sol_chains[3]->chain_id, mojom::kLocalhostChainId);
 
   for (auto& sol_chain : sol_chains) {
     EXPECT_THAT(sol_chain->supported_keyrings,
@@ -369,16 +331,13 @@ TEST_F(NetworkManagerUnitTest, GetAllChainsTest) {
   network_manager()->AddCustomNetwork(fil_main_custom);
 
   auto fil_chains = get_all_chains_for_coin(mojom::CoinType::FIL);
-  ASSERT_EQ(fil_chains.size(), 3u);
+  ASSERT_EQ(fil_chains.size(), 2u);
   EXPECT_EQ(fil_chains[0]->chain_id, mojom::kFilecoinMainnet);
   EXPECT_EQ(fil_chains[0]->decimals, 123);
   EXPECT_EQ(fil_chains[1]->chain_id, mojom::kFilecoinTestnet);
-  EXPECT_EQ(fil_chains[2]->chain_id, mojom::kLocalhostChainId);
   EXPECT_THAT(fil_chains[0]->supported_keyrings,
               ElementsAreArray({mojom::KeyringId::kFilecoin}));
   EXPECT_THAT(fil_chains[1]->supported_keyrings,
-              ElementsAreArray({mojom::KeyringId::kFilecoinTestnet}));
-  EXPECT_THAT(fil_chains[2]->supported_keyrings,
               ElementsAreArray({mojom::KeyringId::kFilecoinTestnet}));
 
   // Bitcoin
@@ -465,7 +424,7 @@ TEST_F(NetworkManagerUnitTest, GetAllChainsTest) {
 
   static_assert(AllCoinsTested<7>());
 
-  static_assert(AllKeyringsTested<14>());
+  static_assert(AllKeyringsTested<18>());
 }
 
 TEST_F(NetworkManagerUnitTest, GetNetworkURLTest) {
@@ -568,9 +527,8 @@ TEST_F(NetworkManagerUnitTest, GetNetworkURLTest) {
                                              mojom::CoinType::DOT));
   {
     base::test::ScopedFeatureList scoped_feature_list;
-    scoped_feature_list.InitAndEnableFeatureWithParameters(
-        features::kBraveWalletPolkadotFeature,
-        {{features::kPolkadotParachainsEnabled.name, "true"}});
+    scoped_feature_list.InitAndEnableFeature(
+        features::kBraveWalletPolkadotFeature);
     EXPECT_EQ(GURL("https://polkadot-asset-hub.wallet.brave.com/"),
               network_manager()->GetNetworkURL(mojom::kPolkadotMainnetAssetHub,
                                                mojom::CoinType::DOT));
@@ -715,33 +673,33 @@ TEST_F(NetworkManagerUnitTest, GetChain) {
   // Polkadot (mainnet: HD + import keyrings; testnet: HD + import keyrings)
   mojom::NetworkInfo polkadot_mainnet(
       mojom::kPolkadotMainnet, "Polkadot Mainnet",
-      {"https://polkadot.subscan.io/"}, {}, 0,
+      {"https://polkadot.subscan.io"}, {}, 0,
       {GURL("https://polkadot-mainnet.wallet.brave.com/")}, "DOT", "Polkadot",
       10, mojom::CoinType::DOT,
       {mojom::KeyringId::kPolkadotMainnet, mojom::KeyringId::kPolkadotImport});
   mojom::NetworkInfo polkadot_mainnet_asset_hub(
       mojom::kPolkadotMainnetAssetHub, "Polkadot Asset Hub",
-      {"https://assethub-polkadot.subscan.io/"}, {}, 0,
+      {"https://assethub-polkadot.subscan.io"}, {}, 0,
       {GURL("https://polkadot-asset-hub.wallet.brave.com/")}, "DOT", "Polkadot",
       10, mojom::CoinType::DOT,
       {mojom::KeyringId::kPolkadotMainnet, mojom::KeyringId::kPolkadotImport});
   mojom::NetworkInfo polkadot_testnet(
       mojom::kPolkadotTestnet, "Polkadot Westend",
-      {"https://westend.subscan.io/"}, {}, 0,
+      {"https://westend.subscan.io"}, {}, 0,
       {GURL("https://polkadot-westend.wallet.brave.com/")}, "WND", "Westend",
       12, mojom::CoinType::DOT,
       {mojom::KeyringId::kPolkadotTestnet,
        mojom::KeyringId::kPolkadotImportTestnet});
   mojom::NetworkInfo polkadot_testnet_asset_hub(
       mojom::kPolkadotTestnetAssetHub, "Westend Asset Hub",
-      {"https://assethub-westend.subscan.io/"}, {}, 0,
+      {"https://assethub-westend.subscan.io"}, {}, 0,
       {GURL("https://westend-asset-hub.wallet.brave.com/")}, "WND", "Westend",
       12, mojom::CoinType::DOT,
       {mojom::KeyringId::kPolkadotTestnet,
        mojom::KeyringId::kPolkadotImportTestnet});
   mojom::NetworkInfo polkadot_paseo_asset_hub(
       mojom::kPolkadotPaseoAssetHub, "Paseo Asset Hub",
-      {"https://assethub-paseo.subscan.io/"}, {}, 0,
+      {"https://assethub-paseo.subscan.io"}, {}, 0,
       {GURL("https://paseo-asset-hub.wallet.brave.com/")}, "PAS", "Paseo", 10,
       mojom::CoinType::DOT,
       {mojom::KeyringId::kPolkadotTestnet,
@@ -753,17 +711,6 @@ TEST_F(NetworkManagerUnitTest, GetChain) {
   EXPECT_EQ(
       network_manager()->GetChain("polkadot_testnet", mojom::CoinType::DOT),
       polkadot_testnet.Clone());
-  EXPECT_FALSE(network_manager()->GetChain(mojom::kPolkadotMainnetAssetHub,
-                                           mojom::CoinType::DOT));
-  EXPECT_FALSE(network_manager()->GetChain(mojom::kPolkadotTestnetAssetHub,
-                                           mojom::CoinType::DOT));
-  EXPECT_FALSE(network_manager()->GetChain(mojom::kPolkadotPaseoAssetHub,
-                                           mojom::CoinType::DOT));
-
-  base::test::ScopedFeatureList scoped_feature_list;
-  scoped_feature_list.InitAndEnableFeatureWithParameters(
-      features::kBraveWalletPolkadotFeature,
-      {{features::kPolkadotParachainsEnabled.name, "true"}});
   EXPECT_EQ(network_manager()->GetChain(mojom::kPolkadotMainnetAssetHub,
                                         mojom::CoinType::DOT),
             polkadot_mainnet_asset_hub.Clone());
@@ -796,7 +743,7 @@ TEST_F(NetworkManagerUnitTest, Eip1559Chain) {
       {mojom::kBnbSmartChainMainnetChainId, false},
       {mojom::kBaseMainnetChainId, true},
       {mojom::kNeonEVMMainnetChainId, false},
-      {mojom::kLocalhostChainId, false}};
+  };
   for (auto& [chain_id, value] : known_states) {
     EXPECT_EQ(network_manager()->IsEip1559Chain(chain_id), value);
   }
@@ -807,13 +754,13 @@ TEST_F(NetworkManagerUnitTest, Eip1559Chain) {
 
   network_manager()->SetEip1559ForCustomChain(custom_chain_id, true);
   EXPECT_TRUE(network_manager()->IsEip1559Chain(custom_chain_id));
-  EXPECT_EQ(*dict().FindBool(custom_chain_id), true);
+  EXPECT_EQ(dict().FindBool(custom_chain_id), true);
 
   network_manager()->SetEip1559ForCustomChain(
       base::ToUpperASCII(custom_chain_id), false);
   EXPECT_FALSE(
       network_manager()->IsEip1559Chain(base::ToUpperASCII(custom_chain_id)));
-  EXPECT_EQ(*dict().FindBool(custom_chain_id), false);
+  EXPECT_EQ(dict().FindBool(custom_chain_id), false);
 
   network_manager()->SetEip1559ForCustomChain(custom_chain_id, std::nullopt);
   EXPECT_FALSE(network_manager()->IsEip1559Chain(custom_chain_id));
@@ -824,7 +771,7 @@ TEST_F(NetworkManagerUnitTest, Eip1559Chain) {
                                               false);
   EXPECT_FALSE(
       network_manager()->IsEip1559Chain(mojom::kPolygonMainnetChainId));
-  EXPECT_EQ(*dict().FindBool(mojom::kPolygonMainnetChainId), false);
+  EXPECT_EQ(dict().FindBool(mojom::kPolygonMainnetChainId), false);
 
   network_manager()->SetEip1559ForCustomChain(mojom::kPolygonMainnetChainId,
                                               std::nullopt);
@@ -980,17 +927,15 @@ TEST_F(NetworkManagerUnitTest, RemoveCustomNetworkRemovesEip1559) {
 }
 
 TEST_F(NetworkManagerUnitTest, HiddenNetworks) {
-  EXPECT_THAT(network_manager()->GetHiddenNetworks(mojom::CoinType::ETH),
-              ElementsAreArray<std::string>(
-                  {mojom::kSepoliaChainId, mojom::kLocalhostChainId,
-                   mojom::kFilecoinEthereumTestnetChainId}));
+  EXPECT_THAT(
+      network_manager()->GetHiddenNetworks(mojom::CoinType::ETH),
+      ElementsAreArray<std::string>(
+          {mojom::kSepoliaChainId, mojom::kFilecoinEthereumTestnetChainId}));
   EXPECT_THAT(network_manager()->GetHiddenNetworks(mojom::CoinType::FIL),
-              ElementsAreArray<std::string>(
-                  {mojom::kFilecoinTestnet, mojom::kLocalhostChainId}));
+              ElementsAreArray<std::string>({mojom::kFilecoinTestnet}));
   EXPECT_THAT(network_manager()->GetHiddenNetworks(mojom::CoinType::SOL),
-              ElementsAreArray<std::string>({mojom::kSolanaDevnet,
-                                             mojom::kSolanaTestnet,
-                                             mojom::kLocalhostChainId}));
+              ElementsAreArray<std::string>(
+                  {mojom::kSolanaDevnet, mojom::kSolanaTestnet}));
   EXPECT_THAT(network_manager()->GetHiddenNetworks(mojom::CoinType::BTC),
               ElementsAreArray<std::string>({mojom::kBitcoinTestnet}));
   EXPECT_THAT(network_manager()->GetHiddenNetworks(mojom::CoinType::ZEC),
@@ -1051,7 +996,6 @@ TEST_F(NetworkManagerUnitTest, GetAndSetCurrentChainId) {
   static_assert(AllCoinsTested<7>());
 
   for (const auto coin_type : kAllCoins) {
-    // TODO(apaymyshev): make this test working for BTC which has no localhost
     if (coin_type == mojom::CoinType::BTC ||
         coin_type == mojom::CoinType::ZEC ||
         coin_type == mojom::CoinType::ADA ||
@@ -1083,13 +1027,12 @@ TEST_F(NetworkManagerUnitTest, GetAndSetCurrentChainId) {
                                                       "0x5566"));
     EXPECT_EQ(network_manager()->GetCurrentChainId(coin_type, std::nullopt),
               default_chain_ids.at(coin_type));
-
     EXPECT_TRUE(network_manager()->SetCurrentChainId(
         coin_type, url::Origin::Create(GURL("https://a.com")),
-        mojom::kLocalhostChainId));
+        new_default_chain_ids.at(coin_type)));
     EXPECT_EQ(network_manager()->GetCurrentChainId(
                   coin_type, url::Origin::Create(GURL("https://a.com"))),
-              mojom::kLocalhostChainId);
+              new_default_chain_ids.at(coin_type));
     // other origin still use default
     EXPECT_EQ(network_manager()->GetCurrentChainId(
                   coin_type, url::Origin::Create(GURL("https://b.com"))),
@@ -1097,10 +1040,10 @@ TEST_F(NetworkManagerUnitTest, GetAndSetCurrentChainId) {
 
     // opaque cannot change the default
     EXPECT_FALSE(network_manager()->SetCurrentChainId(
-        coin_type, url::Origin(), mojom::kLocalhostChainId));
+        coin_type, url::Origin(), new_default_chain_ids.at(coin_type)));
     EXPECT_FALSE(network_manager()->SetCurrentChainId(
         coin_type, url::Origin::Create(GURL("about:blank")),
-        mojom::kLocalhostChainId));
+        new_default_chain_ids.at(coin_type)));
     EXPECT_EQ(network_manager()->GetCurrentChainId(coin_type, std::nullopt),
               default_chain_ids.at(coin_type));
 
@@ -1112,7 +1055,7 @@ TEST_F(NetworkManagerUnitTest, GetAndSetCurrentChainId) {
     // should not affect per origin pref
     EXPECT_EQ(network_manager()->GetCurrentChainId(
                   coin_type, url::Origin::Create(GURL("https://a.com"))),
-              mojom::kLocalhostChainId);
+              new_default_chain_ids.at(coin_type));
 
     // non http/https scheme will change the default
     EXPECT_TRUE(network_manager()->SetCurrentChainId(

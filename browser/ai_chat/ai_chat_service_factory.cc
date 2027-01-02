@@ -10,19 +10,25 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/feature_list.h"
+#include "base/functional/bind.h"
 #include "base/no_destructor.h"
 #include "brave/browser/ai_chat/ai_chat_utils.h"
 #include "brave/browser/ai_chat/browser_tool_provider_factory.h"
 #include "brave/browser/ai_chat/model_service_factory.h"
 #include "brave/browser/ai_chat/tab_tracker_service_factory.h"
 #include "brave/browser/brave_browser_process.h"
+#include "brave/browser/brave_tab_helpers.h"
 #include "brave/browser/misc_metrics/profile_misc_metrics_service.h"
 #include "brave/browser/misc_metrics/profile_misc_metrics_service_factory.h"
 #include "brave/browser/skus/skus_service_factory.h"
+#include "brave/components/ai_chat/content/browser/workspace_associated_content.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_credential_manager.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
+#include "brave/components/ai_chat/core/browser/workspace_data_deleter.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/ai_chat/core/common/features.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/channel_info.h"
@@ -30,6 +36,10 @@
 #include "components/user_prefs/user_prefs.h"
 #include "components/version_info/channel.h"
 #include "content/public/browser/storage_partition.h"
+
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
+#include "brave/browser/ai_chat/ai_chat_notification_helper.h"
+#endif
 
 #if BUILDFLAG(ENABLE_BRAVE_AI_CHAT_AGENT_PROFILE)
 #include "brave/browser/ai_chat/content_agent_tool_provider_factory.h"
@@ -94,11 +104,22 @@ AIChatServiceFactory::BuildServiceInstanceForBrowserContext(
   std::vector<std::unique_ptr<ToolProviderFactory>> tool_provider_factories;
 
 #if BUILDFLAG(ENABLE_BRAVE_AI_CHAT_AGENT_PROFILE)
-  bool is_actor_allowed =
+  // Whether the content agent's tools may be registered for this profile. Main
+  // profiles are excluded until the agent's browsing is isolated from the
+  // user's own storage.
+  const bool content_agent_tools_allowed =
       features::IsAIChatAgentProfileEnabled() && context->IsAIChatAgent();
 
+  // Whether the user decides, per conversation, if the content agent is used.
+  // Independent of tool registration, so the choice can exist in the main
+  // profile before the tools do. False in the dedicated agent profile, where
+  // the content agent is the profile's purpose and is always on.
+  const bool content_agent_user_selectable =
+      !context->IsAIChatAgent() &&
+      base::FeatureList::IsEnabled(features::kAIChatContentAgentMainProfiles);
+
   actor::ActorKeyedService* actor_service =
-      is_actor_allowed
+      content_agent_tools_allowed
           ? actor::ActorKeyedServiceFactory::GetActorKeyedService(context)
           : nullptr;
 
@@ -128,8 +149,29 @@ AIChatServiceFactory::BuildServiceInstanceForBrowserContext(
   // This configuration is not part of the AIChatService constructor because it
   // is experimental and might not always be per-profile and is not needed in
   // the AIChatService constructor.
-  service->SetIsContentAgentAllowed(is_actor_allowed);
+  service->set_content_agent_tools_allowed(content_agent_tools_allowed);
+  service->set_content_agent_user_selectable(content_agent_user_selectable);
 #endif
+
+  if (base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools)) {
+    service->SetWorkspaceContentRestorer(base::BindRepeating(
+        [](content::BrowserContext* context, GURL url, std::string content_uuid)
+            -> std::unique_ptr<AssociatedContentDelegate> {
+          return WorkspaceAssociatedContent::CreateFromUrl(
+              std::move(url), std::move(content_uuid), context,
+              base::BindOnce(&brave::AttachPrivacySensitiveTabHelpers));
+        },
+        context));
+    service->SetWorkspaceDataDeleter(std::make_unique<WorkspaceDataDeleter>(
+        *service, std::make_unique<WorkspaceDataDeleterDelegate>(*context)));
+  }
+
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
+  if (base::FeatureList::IsEnabled(features::kAIChatCompletionNotifications)) {
+    service->SetNotificationDelegate(std::make_unique<AIChatNotificationHelper>(
+        Profile::FromBrowserContext(context)));
+  }
+#endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
 
   return service;
 }

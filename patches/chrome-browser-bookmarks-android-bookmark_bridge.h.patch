@@ -1,0 +1,48 @@
+diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.h b/chrome/browser/bookmarks/android/bookmark_bridge.h
+index 4aef16fe95b0168ccc950efbf17d527b39b4b5da..b52acd04fc445fba7083c9fcb1c1694946d5747d 100644
+--- a/chrome/browser/bookmarks/android/bookmark_bridge.h
++++ b/chrome/browser/bookmarks/android/bookmark_bridge.h
+@@ -18,6 +18,7 @@
+ #include "base/scoped_observation.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/supports_user_data.h"
++#include "base/threading/sequence_bound.h"
+ #include "chrome/browser/partnerbookmarks/partner_bookmarks_shim.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/profiles/profile_observer.h"
+@@ -34,8 +35,13 @@
+ #include "components/reading_list/core/reading_list_model.h"
+ #include "components/reading_list/core/reading_list_model_observer.h"
+ #include "components/signin/public/identity_manager/identity_manager.h"
++#include "components/user_data_importer/utility/bookmark_parser.h"
+ #include "url/android/gurl_android.h"
+ 
++namespace user_data_importer {
++class ContentBookmarkParser;
++}  // namespace user_data_importer
++
+ class BookmarkBridgeTest;
+ 
+ // Values for a bitmask used to refer to a collection of bookmark nodes.
+@@ -292,6 +298,21 @@ class BookmarkBridge : public ProfileObserver,
+   reading_list::ReadingListManager*
+   GetAccountReadingListManagerIfAvailableForTesting();
+ 
++  void ImportBookmarks(
++      JNIEnv* env,
++      const base::android::JavaRef<jobject>& obj,
++      const base::android::JavaRef<jobject>& java_window,
++      const base::android::JavaRef<jstring>& import_file_path);
++  void OnParseFinished(
++      user_data_importer::BookmarkParser::BookmarkParsingResult result);
++  base::SequenceBound<user_data_importer::ContentBookmarkParser>
++      bookmark_parser_;
++  void ExportBookmarks(
++      JNIEnv* env,
++      const base::android::JavaRef<jobject>& obj,
++      const base::android::JavaRef<jobject>& java_window,
++      const base::android::JavaRef<jstring>& export_file_path);
++
+  private:
+   base::android::ScopedJavaLocalRef<jobject> CreateJavaBookmark(
+       const bookmarks::BookmarkNode* node);

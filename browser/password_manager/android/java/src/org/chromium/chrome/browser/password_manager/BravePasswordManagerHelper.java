@@ -16,7 +16,7 @@ import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileKeyedMap;
 import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
-import org.chromium.components.browser_ui.settings.SettingsCustomTabLauncher;
+import org.chromium.components.browser_ui.util.CustomTabLauncher;
 import org.chromium.ui.modaldialog.ModalDialogManager;
 
 @NullMarked
@@ -40,7 +40,7 @@ public class BravePasswordManagerHelper extends PasswordManagerHelper {
             ModalDialogManager modalDialogManager,
             boolean managePasskeys,
             @Nullable String account,
-            SettingsCustomTabLauncher settingsCustomTabLauncher) {
+            CustomTabLauncher customTabLauncher) {
         Bundle fragmentArgs = new Bundle();
         fragmentArgs.putInt(MANAGE_PASSWORDS_REFERRER, referrer);
 
@@ -53,9 +53,13 @@ public class BravePasswordManagerHelper extends PasswordManagerHelper {
                     Class.forName(
                                     "org.chromium.chrome.browser.password_manager.settings.PasswordSettings") // presubmit: ignore-long-line
                             .asSubclass(Fragment.class);
-            context.startActivity(
-                    SettingsNavigationFactory.createSettingsNavigation()
-                            .createSettingsIntent(context, passwordSettingsClass, fragmentArgs));
+            // Keep the back stack so back returns to the page that opened passwords.
+            SettingsNavigationFactory.createSettingsNavigation(context)
+                    .startSettings(
+                            context,
+                            passwordSettingsClass,
+                            fragmentArgs,
+                            /* addToBackStack= */ true);
         } catch (Exception e) {
             Log.e(TAG, "showPasswordSettings: ", e);
         }

@@ -1,10 +1,10 @@
 diff --git a/tools/perf/process_perf_results.py b/tools/perf/process_perf_results.py
-index c84cccff0fe53c2c9fad60e0660313f88b0174bf..3782d9e8e59ec2f7e34d46981d5ebc624d7ea7cf 100755
+index afdc8f3fd13756ab2ffa072ea44efae5a89e0994..8131d263f796bd34b61680ff77d69ea6bcb1eded 100755
 --- a/tools/perf/process_perf_results.py
 +++ b/tools/perf/process_perf_results.py
-@@ -48,7 +48,7 @@ except ImportError:
+@@ -50,7 +50,7 @@ try:
+ except ImportError:
    pass
- 
  
 -RESULTS_URL = 'https://chromeperf.appspot.com'
 +RESULTS_URL = 'https://brave-perf-dashboard.appspot.com'; sys.path.append(os.path.join(path_util.GetChromiumSrcDir(), 'brave', 'tools', 'perf', 'components')); import brave_logdog_helper as logdog_helper

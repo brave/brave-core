@@ -10,11 +10,12 @@ import os
 import shutil
 import sys
 
-from distutils.dir_util import copy_tree
-from brave_chromium_utils import wspath
+from brave_chromium_utils import wspath, sys_path
 from lib.config import PLATFORM, enable_verbose_mode, is_verbose_mode
-from lib.util import execute_stdout
 from pathlib import Path
+
+with sys_path("//third_party/node"):
+    import node
 
 
 def main():
@@ -31,21 +32,34 @@ def main():
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Bootstrap the iOS project')
-    parser.add_argument('-v',
-                        '--verbose',
-                        action='store_true',
-                        help='Prints the output of the subprocesses')
-    parser.add_argument('-f',
-                        '--force',
-                        action='store_true',
-                        help='Always rewrite the symlink/directory entirely')
+    parser.add_argument(
+        '-v',
+        '--verbose',
+        action='store_true',
+        help='Prints the output of the subprocesses',
+    )
+    parser.add_argument(
+        '-f',
+        '--force',
+        action='store_true',
+        help='Always rewrite the symlink/directory entirely',
+    )
     return parser.parse_args()
+
+
+def pack_javascript():
+    """Bundles the iOS user script JavaScript resources via webpack"""
+    webpack_cli = wspath("//brave/node_modules/webpack-cli/bin/cli.js")
+    webpack_config = wspath("//brave/ios/brave-ios/webpack.config.js")
+    stdout = node.RunNode([webpack_cli, '--config', webpack_config])
+    if is_verbose_mode():
+        print(stdout)
 
 
 def create_required_spm_resources(force=False):
     # Runs webpack on the JS files that are generated in iOS. This is so that
     # Package.swift/SPM resolves with the resources available
-    execute_stdout(['npm', 'run', 'ios_pack_js'])
+    pack_javascript()
     # Creates the expected out/ios_current_link directory and places placeholder
     # xcframeworks inside to ensure Package.swift/SPM validates the manifest
     # correctly.
@@ -73,8 +87,9 @@ def create_required_spm_resources(force=False):
             info_plist = wspath(
                 "//brave/ios/brave-ios/BraveCore/placeholders/xcframework.plist"
             )
-            shutil.copyfile(info_plist, os.path.join(framework_dir,
-                                                     'Info.plist'))
+            shutil.copyfile(
+                info_plist, os.path.join(framework_dir, 'Info.plist')
+            )
     # Creates an empty args.xcconfig due to a race in Xcode which seems to fail
     # to find the xcconfig after its generated during the build preaction script
     args_config_path = os.path.join(ios_current_link, 'args.xcconfig')
@@ -92,7 +107,7 @@ def generate_lldbinit(force=False):
     """)
     lldbinit_file = wspath("//brave/ios/brave-ios/App/Configuration/LLDBInit")
     if force or not os.path.exists(lldbinit_file):
-        with open(lldbinit_file, 'w') as f:
+        with open(lldbinit_file, 'w', encoding='utf-8') as f:
             f.write(contents)
 
 

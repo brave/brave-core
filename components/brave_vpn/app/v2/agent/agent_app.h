@@ -6,22 +6,19 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_AGENT_APP_H_
 #define BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_AGENT_AGENT_APP_H_
 
+#include "base/functional/callback.h"
+#include "brave/components/brave_vpn/app/v2/shared/app_base.h"
+
 namespace brave_vpn::v2 {
 
-// The AgentApp class encapsulates the main application logic for the Brave VPN
-// agent process. It provides a stub method for running the main event loop.
-
-class AgentApp final {
+// Main application logic for the Brave VPN agent process.
+class AgentApp final : public AppBase {
  public:
   AgentApp();
-  ~AgentApp();
+  ~AgentApp() override;
 
-  AgentApp(const AgentApp&) = delete;
-  AgentApp& operator=(const AgentApp&) = delete;
-
-  // Runs the main event loop of the application. The return value is the exit
-  // code of the application.
-  int Run();
+ private:
+  int RunMainLoop(base::OnceClosure run_until_shutdown) override;
 };
 
 }  // namespace brave_vpn::v2

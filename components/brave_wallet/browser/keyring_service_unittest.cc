@@ -12,7 +12,6 @@
 #include <utility>
 
 #include "base/base64.h"
-#include "base/check.h"
 #include "base/command_line.h"
 #include "base/containers/span.h"
 #include "base/containers/span_writer.h"
@@ -20,11 +19,13 @@
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/callback_helpers.h"
 #include "base/json/json_writer.h"
+#include "base/run_loop.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_split.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
+#include "base/test/metrics/histogram_tester.h"
 #include "base/test/mock_callback.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
@@ -39,12 +40,12 @@
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
-#include "brave/components/brave_wallet/browser/brave_wallet_service_delegate.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/ethereum_keyring.h"
 #include "brave/components/brave_wallet/browser/fil_transaction.h"
 #include "brave/components/brave_wallet/browser/filecoin_keyring.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
+#include "brave/components/brave_wallet/browser/json_rpc_service_test_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service_migrations.h"
 #include "brave/components/brave_wallet/browser/keyring_service_prefs.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_import_keyring.h"
@@ -59,9 +60,7 @@
 #include "brave/components/brave_wallet/common/encoding_utils.h"
 #include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
-#include "brave/components/brave_wallet/common/switches.h"
 #include "brave/components/brave_wallet/common/test_utils.h"  // IWYU pragma: keep
-#include "build/build_config.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
@@ -77,6 +76,7 @@ using base::test::ParseJsonDict;
 using base::test::TestFuture;
 using ::testing::_;
 using ::testing::AnyNumber;
+using ::testing::ByRef;
 using ::testing::ElementsAre;
 using ::testing::ElementsAreArray;
 using ::testing::Eq;
@@ -90,18 +90,15 @@ namespace {
 constexpr char kPasswordBrave[] = "brave";
 constexpr char kPasswordBrave123[] = "brave123";
 
-class MockBraveWalletServiceDelegate : public BraveWalletServiceDelegate {
+class MockBraveWalletServiceDelegate : public TestBraveWalletServiceDelegate {
  public:
   MockBraveWalletServiceDelegate() = default;
   ~MockBraveWalletServiceDelegate() override = default;
 
   MOCK_METHOD(void,
               ResetPermissionsForAccount,
-              (mojom::CoinType coin, const std::string& account),
+              (const mojom::AccountIdPtr& account_id),
               (override));
-  MOCK_METHOD(base::FilePath, GetWalletBaseDirectory, (), (override));
-  bool IsPrivateWindow() override { return false; }
-  bool IsAutolockEnabled() override { return false; }
 };
 
 struct ImportData {
@@ -152,9 +149,7 @@ void WaitForPostedTask() {
 
 class TestKeyringServiceObserver : public mojom::KeyringServiceObserver {
  public:
-  TestKeyringServiceObserver(KeyringService& service,
-                             base::test::TaskEnvironment& task_environment)
-      : task_environment_(&task_environment) {
+  explicit TestKeyringServiceObserver(KeyringService& service) {
     service.AddObserver(observer_receiver_.BindNewPipeAndPassRemote());
   }
   ~TestKeyringServiceObserver() override = default;
@@ -181,19 +176,26 @@ class TestKeyringServiceObserver : public mojom::KeyringServiceObserver {
               (override));
 
   void WaitAndVerify() {
-    task_environment_->RunUntilIdle();
+    // Delivers all observer messages already sent by the service.
+    observer_receiver_.FlushForTesting();
     testing::Mock::VerifyAndClearExpectations(this);
   }
 
  private:
   mojo::Receiver<mojom::KeyringServiceObserver> observer_receiver_{this};
-  raw_ptr<base::test::TaskEnvironment> task_environment_;
 };
 
 class KeyringServiceUnitTest : public testing::Test {
  public:
   KeyringServiceUnitTest()
-      : task_environment_(base::test::TaskEnvironment::TimeSource::MOCK_TIME) {}
+      : task_environment_(base::test::TaskEnvironment::TimeSource::MOCK_TIME) {
+    // Bitcoin HD, import and hardware keyrings are used throughout.
+    scoped_btc_features_.InitWithFeatures(
+        {features::kBraveWalletBitcoinFeature,
+         features::kBraveWalletBitcoinImportFeature,
+         features::kBraveWalletBitcoinLedgerFeature},
+        {});
+  }
   ~KeyringServiceUnitTest() override = default;
 
  protected:
@@ -249,56 +251,54 @@ class KeyringServiceUnitTest : public testing::Test {
   static std::optional<std::string> GetWalletMnemonic(
       const std::string& password,
       KeyringService* service) {
-    base::RunLoop run_loop;
-    std::optional<std::string> mnemonic;
-    service->GetWalletMnemonic(
-        password,
-        base::BindLambdaForTesting([&](const std::optional<std::string>& v) {
-          mnemonic = v;
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return mnemonic;
+    TestFuture<const std::optional<std::string>&> future;
+    service->GetWalletMnemonic(password, future.GetCallback());
+    return future.Take();
   }
 
   static bool ValidatePassword(KeyringService* service,
                                const std::string& password) {
-    base::RunLoop run_loop;
-    bool validation_result = false;
-    service->ValidatePassword(password,
-                              base::BindLambdaForTesting([&](bool result) {
-                                validation_result = result;
-                                run_loop.Quit();
-                              }));
-    run_loop.Run();
-    return validation_result;
+    TestFuture<bool> future;
+    service->ValidatePassword(password, future.GetCallback());
+    return future.Get();
+  }
+
+  static mojom::RecoverWalletResult VerifyMnemonicForRecovery(
+      KeyringService* service,
+      const std::string& mnemonic,
+      bool is_legacy_eth_seed_format) {
+    TestFuture<mojom::RecoverWalletResult> future;
+    service->VerifyMnemonicForRecovery(mnemonic, is_legacy_eth_seed_format,
+                                       future.GetCallback());
+    return future.Get();
+  }
+
+  static mojom::RecoverWalletResult RecoverWallet(
+      KeyringService* service,
+      const std::string& mnemonic,
+      const std::string& new_password,
+      bool is_legacy_eth_seed_format,
+      bool allow_imported_account_removal) {
+    TestFuture<mojom::RecoverWalletResult> future;
+    service->RecoverWallet(mnemonic, new_password, is_legacy_eth_seed_format,
+                           allow_imported_account_removal,
+                           future.GetCallback());
+    return future.Get();
   }
 
   static bool SetSelectedAccount(KeyringService* service,
                                  const mojom::AccountIdPtr& account_id) {
-    bool success = false;
-    base::RunLoop run_loop;
-    service->SetSelectedAccount(account_id.Clone(),
-                                base::BindLambdaForTesting([&](bool v) {
-                                  success = v;
-                                  run_loop.Quit();
-                                }));
-    run_loop.Run();
-    return success;
+    TestFuture<bool> future;
+    service->SetSelectedAccount(account_id.Clone(), future.GetCallback());
+    return future.Get();
   }
 
   static bool SetAccountName(KeyringService* service,
                              mojom::AccountIdPtr account_id,
                              const std::string& name) {
-    bool success = false;
-    base::RunLoop run_loop;
-    service->SetAccountName(std::move(account_id), name,
-                            base::BindLambdaForTesting([&](bool v) {
-                              success = v;
-                              run_loop.Quit();
-                            }));
-    run_loop.Run();
-    return success;
+    TestFuture<bool> future;
+    service->SetAccountName(std::move(account_id), name, future.GetCallback());
+    return future.Get();
   }
 
   static std::vector<std::string> GetHiddenAccounts(KeyringService* service) {
@@ -340,16 +340,10 @@ class KeyringServiceUnitTest : public testing::Test {
       KeyringService* service,
       mojom::AccountIdPtr account_id,
       const std::string& password = kPasswordBrave) {
-    std::optional<std::string> private_key;
-    base::RunLoop run_loop;
-    service->EncodePrivateKeyForExport(
-        std::move(account_id), password,
-        base::BindLambdaForTesting([&](const std::optional<std::string>& key) {
-          private_key = key;
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return private_key;
+    TestFuture<const std::optional<std::string>&> future;
+    service->EncodePrivateKeyForExport(std::move(account_id), password,
+                                       future.GetCallback());
+    return future.Take();
   }
 
   static mojom::AccountInfoPtr ImportFilecoinAccount(
@@ -357,48 +351,28 @@ class KeyringServiceUnitTest : public testing::Test {
       const std::string& account_name,
       const std::string& private_key_hex,
       const std::string& network) {
-    mojom::AccountInfoPtr result;
-    base::RunLoop run_loop;
-    service->ImportFilecoinAccount(
-        account_name, private_key_hex, network,
-        base::BindLambdaForTesting([&](mojom::AccountInfoPtr account) {
-          result = std::move(account);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return result;
+    TestFuture<mojom::AccountInfoPtr> future;
+    service->ImportFilecoinAccount(account_name, private_key_hex, network,
+                                   future.GetCallback());
+    return future.Take();
   }
 
   static mojom::AccountInfoPtr ImportEthereumAccount(
       KeyringService* service,
       const std::string& name,
       const std::string& private_key) {
-    mojom::AccountInfoPtr result;
-    base::RunLoop run_loop;
-    service->ImportEthereumAccount(
-        name, private_key,
-        base::BindLambdaForTesting([&](mojom::AccountInfoPtr account) {
-          result = std::move(account);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return result;
+    TestFuture<mojom::AccountInfoPtr> future;
+    service->ImportEthereumAccount(name, private_key, future.GetCallback());
+    return future.Take();
   }
 
   static mojom::AccountInfoPtr ImportSolanaAccount(
       KeyringService* service,
       const std::string& name,
       const std::string& private_key) {
-    mojom::AccountInfoPtr result;
-    base::RunLoop run_loop;
-    service->ImportSolanaAccount(
-        name, private_key,
-        base::BindLambdaForTesting([&](mojom::AccountInfoPtr account) {
-          result = std::move(account);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return result;
+    TestFuture<mojom::AccountInfoPtr> future;
+    service->ImportSolanaAccount(name, private_key, future.GetCallback());
+    return future.Take();
   }
 
   static mojom::AccountInfoPtr ImportPolkadotAccount(
@@ -418,31 +392,17 @@ class KeyringServiceUnitTest : public testing::Test {
       const std::string& name,
       const std::string& password,
       const std::string& json) {
-    mojom::AccountInfoPtr result;
-    base::RunLoop run_loop;
-    service->ImportEthereumAccountFromJson(
-        name, password, json,
-        base::BindLambdaForTesting([&](mojom::AccountInfoPtr account) {
-          result = std::move(account);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return result;
+    TestFuture<mojom::AccountInfoPtr> future;
+    service->ImportEthereumAccountFromJson(name, password, json,
+                                           future.GetCallback());
+    return future.Take();
   }
 
   static std::optional<std::string> CreateWallet(KeyringService* service,
                                                  const std::string& password) {
-    std::string mnemonic;
-    base::RunLoop run_loop;
-    service->CreateWallet(
-        password,
-        base::BindLambdaForTesting([&](const std::optional<std::string>& v) {
-          ASSERT_TRUE(v);
-          mnemonic = *v;
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return mnemonic;
+    TestFuture<const std::optional<std::string>&> future;
+    service->CreateWallet(password, future.GetCallback());
+    return future.Take();
   }
 
   static bool RestoreWallet(KeyringService* service,
@@ -478,7 +438,7 @@ class KeyringServiceUnitTest : public testing::Test {
           service, MakeAccountId(mojom::CoinType::FIL, keyring_id,
                                  mojom::AccountKind::kImported,
                                  imported_account.address));
-      EXPECT_TRUE(payload);
+      ASSERT_TRUE(payload);
       EXPECT_EQ(imported_account.import_payload, *payload);
 
       EXPECT_EQ(account, service->GetSelectedWalletAccount());
@@ -487,75 +447,42 @@ class KeyringServiceUnitTest : public testing::Test {
   }
 
   static bool IsWalletBackedUp(KeyringService* service) {
-    bool backed_up = false;
-    base::RunLoop run_loop;
-    service->IsWalletBackedUp(base::BindLambdaForTesting([&](bool v) {
-      backed_up = v;
-      run_loop.Quit();
-    }));
-    run_loop.Run();
-    return backed_up;
+    TestFuture<bool> future;
+    service->IsWalletBackedUp(future.GetCallback());
+    return future.Get();
   }
 
   static bool Unlock(KeyringService* service, const std::string& password) {
-    bool success = false;
-    base::RunLoop run_loop;
-    service->Unlock(password, base::BindLambdaForTesting([&](bool v) {
-                      success = v;
-                      run_loop.Quit();
-                    }));
-    run_loop.Run();
-    return success;
+    TestFuture<bool> future;
+    service->Unlock(password, future.GetCallback());
+    return future.Get();
   }
 
   static int32_t GetAutoLockMinutes(KeyringService* service) {
-    int32_t minutes;
-    base::RunLoop run_loop;
-    service->GetAutoLockMinutes(base::BindLambdaForTesting([&](int32_t v) {
-      minutes = v;
-      run_loop.Quit();
-    }));
-    run_loop.Run();
-    return minutes;
+    TestFuture<int32_t> future;
+    service->GetAutoLockMinutes(future.GetCallback());
+    return future.Get();
   }
 
   static bool SetAutoLockMinutes(KeyringService* service, int32_t minutes) {
-    bool success = false;
-    base::RunLoop run_loop;
-    service->SetAutoLockMinutes(minutes,
-                                base::BindLambdaForTesting([&](bool v) {
-                                  success = v;
-                                  run_loop.Quit();
-                                }));
-    run_loop.Run();
-    return success;
+    TestFuture<bool> future;
+    service->SetAutoLockMinutes(minutes, future.GetCallback());
+    return future.Get();
   }
 
   static bool IsStrongPassword(KeyringService* service,
                                const std::string& password) {
-    bool result;
-    base::RunLoop run_loop;
-    service->IsStrongPassword(password, base::BindLambdaForTesting([&](bool v) {
-                                result = v;
-                                run_loop.Quit();
-                              }));
-    run_loop.Run();
-    return result;
+    TestFuture<bool> future;
+    service->IsStrongPassword(password, future.GetCallback());
+    return future.Get();
   }
 
   static std::optional<std::string> GetChecksumEthAddress(
       KeyringService* service,
       const std::string& address) {
-    std::optional<std::string> checksum_address;
-    base::RunLoop run_loop;
-    service->GetChecksumEthAddress(
-        address,
-        base::BindLambdaForTesting([&](const std::optional<std::string>& v) {
-          checksum_address = v;
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return checksum_address;
+    TestFuture<const std::optional<std::string>&> future;
+    service->GetChecksumEthAddress(address, future.GetCallback());
+    return future.Take();
   }
 
   bool SetNetwork(const std::string& chain_id, mojom::CoinType coin) {
@@ -588,8 +515,7 @@ class KeyringServiceUnitTest : public testing::Test {
   base::test::TaskEnvironment task_environment_;
 
  private:
-  base::test::ScopedFeatureList scoped_btc_ledger_feature_{
-      features::kBraveWalletBitcoinLedgerFeature};
+  base::test::ScopedFeatureList scoped_btc_features_;
 
   sync_preferences::TestingPrefServiceSyncable prefs_;
   sync_preferences::TestingPrefServiceSyncable local_state_;
@@ -616,8 +542,7 @@ TEST_F(KeyringServiceUnitTest, CreateWallet_DoubleCall) {
   base::MockCallback<KeyringService::CreateWalletCallback> callback1;
   EXPECT_CALL(callback1,
               Run(Truly([](const std::optional<std::string>& mnemonic) {
-                EXPECT_TRUE(mnemonic);
-                return bip39::IsValidMnemonic(*mnemonic);
+                return mnemonic && bip39::IsValidMnemonic(*mnemonic);
               })));
   service.CreateWallet(kTestWalletPassword, callback1.Get());
 
@@ -625,7 +550,6 @@ TEST_F(KeyringServiceUnitTest, CreateWallet_DoubleCall) {
   // Does not DCHECK and fails with no mnemonic.
   EXPECT_CALL(callback2, Run(std::optional<std::string>()));
   service.CreateWallet(kTestWalletPassword, callback2.Get());
-  task_environment_.RunUntilIdle();
 }
 
 TEST_F(KeyringServiceUnitTest, SetPrefForKeyring) {
@@ -687,7 +611,7 @@ TEST_F(KeyringServiceUnitTest, UnlockResumesNewKeyring) {
     KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
     service.CreateWallet(kTestWalletPassword, base::DoNothing());
     auto all_sol_accounts = GetAccountUtils(&service).AllSolAccounts();
-    EXPECT_EQ(1u, all_sol_accounts.size());
+    ASSERT_EQ(1u, all_sol_accounts.size());
     first_sol_account_address = all_sol_accounts[0]->address;
   }
 
@@ -707,7 +631,7 @@ TEST_F(KeyringServiceUnitTest, UnlockResumesNewKeyring) {
     EXPECT_TRUE(GetAccountUtils(&service).EnsureSolAccount(0));
 
     auto all_sol_accounts = GetAccountUtils(&service).AllSolAccounts();
-    EXPECT_EQ(1u, all_sol_accounts.size());
+    ASSERT_EQ(1u, all_sol_accounts.size());
     // Created account matches default created account which means same mnemonic
     // is used for Solana keyring.
     EXPECT_EQ(first_sol_account_address, all_sol_accounts[0]->address);
@@ -719,7 +643,7 @@ TEST_F(KeyringServiceUnitTest, UnlockResumesNewKeyring) {
 
     // Still works after another restart.
     auto all_sol_accounts = GetAccountUtils(&service).AllSolAccounts();
-    EXPECT_EQ(1u, all_sol_accounts.size());
+    ASSERT_EQ(1u, all_sol_accounts.size());
     EXPECT_EQ(first_sol_account_address, all_sol_accounts[0]->address);
   }
 }
@@ -816,10 +740,10 @@ TEST_F(KeyringServiceUnitTest, LockAndUnlock) {
   }
   {
     KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-    NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
-    AccountUtils(&service).CreateWallet(
-        *bip39::GenerateMnemonic(crypto::RandBytesAsVector(16)),
-        kPasswordBrave);
+    NiceMock<TestKeyringServiceObserver> observer(service);
+    auto mnemonic = bip39::GenerateMnemonic(crypto::RandBytesAsVector(16));
+    ASSERT_TRUE(mnemonic);
+    AccountUtils(&service).CreateWallet(*mnemonic, kPasswordBrave);
     ASSERT_TRUE(AddAccount(&service, mojom::CoinType::ETH,
                            mojom::KeyringId::kDefault, "ETH Account 1"));
     EXPECT_FALSE(service.IsLockedSync());
@@ -851,10 +775,39 @@ TEST_F(KeyringServiceUnitTest, LockAndUnlock) {
   }
 }
 
+TEST_F(KeyringServiceUnitTest, RecordsUsageMetrics) {
+  base::HistogramTester histogram_tester;
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  histogram_tester.ExpectTotalCount(kWalletUsageDailyHistogramName, 0);
+  histogram_tester.ExpectTotalCount(kWalletUsageWeeklyHistogramName, 0);
+  histogram_tester.ExpectTotalCount(kWalletUsageMonthlyHistogramName, 0);
+
+  auto mnemonic = bip39::GenerateMnemonic(crypto::RandBytesAsVector(16));
+  ASSERT_TRUE(mnemonic);
+  AccountUtils(&service).CreateWallet(*mnemonic, kPasswordBrave);
+  histogram_tester.ExpectUniqueSample(kWalletUsageDailyHistogramName, 1, 1);
+  histogram_tester.ExpectUniqueSample(kWalletUsageWeeklyHistogramName, 1, 1);
+  histogram_tester.ExpectUniqueSample(kWalletUsageMonthlyHistogramName, 1, 1);
+
+  ASSERT_TRUE(Lock(&service));
+
+  // Failed unlock attempt doesn't record usage.
+  EXPECT_FALSE(Unlock(&service, kPasswordBrave123));
+  histogram_tester.ExpectUniqueSample(kWalletUsageDailyHistogramName, 1, 1);
+  histogram_tester.ExpectUniqueSample(kWalletUsageWeeklyHistogramName, 1, 1);
+  histogram_tester.ExpectUniqueSample(kWalletUsageMonthlyHistogramName, 1, 1);
+
+  EXPECT_TRUE(Unlock(&service, kPasswordBrave));
+  histogram_tester.ExpectUniqueSample(kWalletUsageDailyHistogramName, 1, 2);
+  histogram_tester.ExpectUniqueSample(kWalletUsageWeeklyHistogramName, 1, 2);
+  histogram_tester.ExpectUniqueSample(kWalletUsageMonthlyHistogramName, 1, 2);
+}
+
 TEST_F(KeyringServiceUnitTest, Reset) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   ASSERT_TRUE(CreateWallet(&service, "brave"));
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   ASSERT_TRUE(AddAccount(&service, mojom::CoinType::ETH,
                          mojom::KeyringId::kDefault, "Account 1"));
@@ -1118,7 +1071,7 @@ TEST_F(KeyringServiceUnitTest, MigrateDerivedAccountIndex) {
 
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   const auto& accounts = service.GetAllAccountInfos();
-  EXPECT_EQ(accounts.size(), 6u);
+  ASSERT_EQ(accounts.size(), 6u);
   EXPECT_EQ(accounts[0]->address, "0xf81229FE54D8a20fBc1e1e2a3451D1c7489437Db");
   EXPECT_EQ(accounts[1]->address, "0x00c0f72E601C31DEb7890612cB92Ac0Fb7090EB0");
   EXPECT_EQ(accounts[2]->address, "f1qjidlytseoouzfhsgzczf3ettbhuaezorczeava");
@@ -1132,7 +1085,7 @@ TEST_F(KeyringServiceUnitTest, MigrateDerivedAccountIndex) {
 TEST_F(KeyringServiceUnitTest, CreateAndRestoreWallet) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   EXPECT_CALL(observer, WalletRestored()).Times(0);
   EXPECT_CALL(observer, WalletCreated());
@@ -1145,9 +1098,9 @@ TEST_F(KeyringServiceUnitTest, CreateAndRestoreWallet) {
       service.GetAccountInfosForKeyring(mojom::KeyringId::kDefault);
   std::vector<mojom::AccountInfoPtr> solana_account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kSolana);
-  EXPECT_EQ(account_infos.size(), 1u);
+  ASSERT_EQ(account_infos.size(), 1u);
   EXPECT_EQ(account_infos[0], service.GetSelectedEthereumDappAccount());
-  EXPECT_EQ(solana_account_infos.size(), 1u);
+  ASSERT_EQ(solana_account_infos.size(), 1u);
   EXPECT_EQ(solana_account_infos[0], service.GetSelectedWalletAccount());
   EXPECT_EQ(solana_account_infos[0], service.GetSelectedSolanaDappAccount());
 
@@ -1164,7 +1117,7 @@ TEST_F(KeyringServiceUnitTest, CreateAndRestoreWallet) {
         {
           std::vector<mojom::AccountInfoPtr> account_infos =
               service.GetAccountInfosForKeyring(mojom::KeyringId::kDefault);
-          EXPECT_EQ(account_infos.size(), 1u);
+          ASSERT_EQ(account_infos.size(), 1u);
           EXPECT_EQ(account_infos[0], service.GetSelectedEthereumDappAccount());
           EXPECT_EQ(account_infos[0]->address, address0);
           EXPECT_EQ(account_infos[0]->name, "Account 1");
@@ -1186,7 +1139,7 @@ TEST_F(KeyringServiceUnitTest, CreateAndRestoreWallet) {
         {
           std::vector<mojom::AccountInfoPtr> account_infos =
               service.GetAccountInfosForKeyring(mojom::KeyringId::kSolana);
-          EXPECT_EQ(account_infos.size(), 1u);
+          ASSERT_EQ(account_infos.size(), 1u);
           EXPECT_EQ(account_infos[0], service.GetSelectedWalletAccount());
           EXPECT_EQ(account_infos[0], service.GetSelectedSolanaDappAccount());
         }
@@ -1207,13 +1160,314 @@ TEST_F(KeyringServiceUnitTest, CreateAndRestoreWallet) {
   observer.WaitAndVerify();
 }
 
+TEST_F(KeyringServiceUnitTest, VerifyMnemonicForRecovery) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicDivideCruise, false),
+            mojom::RecoverWalletResult::kInternalError);
+
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicDivideCruise, false),
+            mojom::RecoverWalletResult::kInternalError);
+
+  service.Lock();
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, "invalid mnemonic", false),
+            mojom::RecoverWalletResult::kInvalidMnemonic);
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicAbandonAbandon, false),
+            mojom::RecoverWalletResult::kMnemonicMismatch);
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicDivideCruise, true),
+            mojom::RecoverWalletResult::kInvalidMnemonic);
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicDivideCruise, false),
+            mojom::RecoverWalletResult::kSuccess);
+
+  EXPECT_TRUE(service.IsLockedSync());
+  EXPECT_TRUE(ValidatePassword(&service, "old password"));
+}
+
+TEST_F(KeyringServiceUnitTest, RecoverWalletWithNewPassword) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+
+  auto second_account = AddAccount(&service, mojom::CoinType::ETH,
+                                   mojom::KeyringId::kDefault, "Second");
+  ASSERT_TRUE(second_account);
+  auto imported_account = ImportEthereumAccount(
+      &service, "Imported",
+      "d118a12a1e3b595d7d9e5599370df4ddc58d246a3ae4a795597e50eb6a32afb5");
+  ASSERT_TRUE(imported_account);
+
+  std::vector<mojom::HardwareWalletAccountPtr> hardware_accounts;
+  hardware_accounts.push_back(mojom::HardwareWalletAccount::New(
+      "0x1111111111111111111111111111111111111111", "m/44'/60'/1'/0/0",
+      "Ledger", mojom::HardwareVendor::kLedger, "device1",
+      mojom::KeyringId::kDefault));
+  auto added_hardware_accounts =
+      service.AddHardwareAccountsSync(std::move(hardware_accounts));
+  ASSERT_EQ(added_hardware_accounts.size(), 1u);
+
+  ASSERT_TRUE(SetSelectedAccount(&service, imported_account->account_id));
+  service.Lock();
+
+  EXPECT_EQ(
+      RecoverWallet(&service, "invalid mnemonic", "new password", false, false),
+      mojom::RecoverWalletResult::kInvalidMnemonic);
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicAbandonAbandon, "new password",
+                          false, false),
+            mojom::RecoverWalletResult::kMnemonicMismatch);
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password", true,
+                          false),
+            mojom::RecoverWalletResult::kInvalidMnemonic);
+  EXPECT_TRUE(service.IsLockedSync());
+  auto all_accounts = service.GetAllAccountsSync();
+  EXPECT_EQ(std::ranges::count_if(all_accounts->accounts,
+                                  [](const auto& account) {
+                                    return account->account_id->keyring_id ==
+                                           mojom::KeyringId::kDefault;
+                                  }),
+            4u);
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, false),
+            mojom::RecoverWalletResult::kImportedAccountsPresent);
+
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, true),
+            mojom::RecoverWalletResult::kSuccess);
+  EXPECT_FALSE(service.IsLockedSync());
+  EXPECT_FALSE(ValidatePassword(&service, "old password"));
+  EXPECT_TRUE(ValidatePassword(&service, "new password"));
+
+  all_accounts = service.GetAllAccountsSync();
+  std::erase_if(all_accounts->accounts, [](const auto& account) {
+    return account->account_id->keyring_id != mojom::KeyringId::kDefault;
+  });
+  auto& accounts = all_accounts->accounts;
+  ASSERT_EQ(accounts.size(), 3u);
+  EXPECT_EQ(accounts[0]->account_id->kind, mojom::AccountKind::kDerived);
+  EXPECT_EQ(accounts[1], second_account);
+  EXPECT_EQ(accounts[2], added_hardware_accounts[0]);
+  EXPECT_EQ(service.GetSelectedWalletAccount(), accounts[0]);
+}
+
+TEST_F(KeyringServiceUnitTest, RecoverWalletWithSamePasswordUnlocks) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+  auto imported_account = ImportEthereumAccount(
+      &service, "Imported",
+      "d118a12a1e3b595d7d9e5599370df4ddc58d246a3ae4a795597e50eb6a32afb5");
+  ASSERT_TRUE(imported_account);
+  const auto salt = GetPrefs()->GetString(kBraveWalletEncryptorSalt);
+  const auto encrypted_mnemonic =
+      GetPrefs()->GetDict(kBraveWalletMnemonic).Clone();
+
+  for (bool allow_imported_account_removal : {false, true}) {
+    SCOPED_TRACE(allow_imported_account_removal);
+    service.Lock();
+
+    NiceMock<TestKeyringServiceObserver> observer(service);
+    EXPECT_CALL(observer, Unlocked());
+    EXPECT_CALL(observer, AccountsChanged()).Times(0);
+    EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "old password",
+                            false, allow_imported_account_removal),
+              mojom::RecoverWalletResult::kSuccess);
+    observer.WaitAndVerify();
+
+    EXPECT_FALSE(service.IsLockedSync());
+    EXPECT_TRUE(ValidatePassword(&service, "old password"));
+    EXPECT_EQ(GetPrefs()->GetString(kBraveWalletEncryptorSalt), salt);
+    EXPECT_EQ(GetPrefs()->GetDict(kBraveWalletMnemonic), encrypted_mnemonic);
+    EXPECT_TRUE(std::ranges::contains(service.GetAllAccountsSync()->accounts,
+                                      imported_account));
+  }
+}
+
+TEST_F(KeyringServiceUnitTest,
+       RecoverWalletWithSamePasswordRejectsLegacyFormatForStandardWallet) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+  service.Lock();
+
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "old password", true,
+                          false),
+            mojom::RecoverWalletResult::kInvalidMnemonic);
+  EXPECT_TRUE(service.IsLockedSync());
+  EXPECT_TRUE(ValidatePassword(&service, "old password"));
+}
+
+TEST_F(KeyringServiceUnitTest,
+       RecoverWalletWithSamePasswordRejectsStandardFormatForLegacyWallet) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicGalleryEqual, "old password", true));
+  service.Lock();
+
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicGalleryEqual, "old password",
+                          false, false),
+            mojom::RecoverWalletResult::kMnemonicMismatch);
+  EXPECT_TRUE(service.IsLockedSync());
+  EXPECT_TRUE(ValidatePassword(&service, "old password"));
+}
+
+TEST_F(KeyringServiceUnitTest, RecoverWalletRequiresLockedExistingWallet) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, true),
+            mojom::RecoverWalletResult::kInternalError);
+  EXPECT_FALSE(service.IsWalletCreatedSync());
+
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, true),
+            mojom::RecoverWalletResult::kInternalError);
+  EXPECT_TRUE(ValidatePassword(&service, "old password"));
+}
+
+TEST_F(KeyringServiceUnitTest, RecoverWalletNotifiesObservers) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+  ASSERT_FALSE(service.IsWalletBackedUpSync());
+  service.Lock();
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+  EXPECT_CALL(observer, Unlocked());
+  EXPECT_CALL(observer, BackedUp());
+  EXPECT_CALL(observer, WalletCreated()).Times(0);
+  EXPECT_CALL(observer, WalletRestored()).Times(0);
+  EXPECT_CALL(observer, WalletReset()).Times(0);
+  EXPECT_CALL(observer, AccountsChanged()).Times(0);
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, false),
+            mojom::RecoverWalletResult::kSuccess);
+  observer.WaitAndVerify();
+  EXPECT_TRUE(service.IsWalletBackedUpSync());
+}
+
+TEST_F(KeyringServiceUnitTest, RecoverWalletRemovesBitcoinAndPolkadotImports) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletPolkadotFeature};
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+
+  ASSERT_TRUE(service.ImportBitcoinAccountSync(
+      "Btc import", kBtcMainnetImportAccount0, mojom::kBitcoinMainnet));
+
+  auto dot_account = AddAccount(&service, mojom::CoinType::DOT,
+                                mojom::KeyringId::kPolkadotMainnet, "Dot");
+  ASSERT_TRUE(dot_account);
+  TestFuture<const std::optional<std::string>&> export_future;
+  service.EncodePolkadotKeyForExport(dot_account->account_id.Clone(),
+                                     "old password", "export_pwd",
+                                     export_future.GetCallback());
+  auto json_export = export_future.Get();
+  ASSERT_TRUE(json_export);
+  ASSERT_TRUE(ImportPolkadotAccount(&service, "Dot import", *json_export,
+                                    "export_pwd", mojom::kPolkadotMainnet));
+
+  service.Lock();
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, false),
+            mojom::RecoverWalletResult::kImportedAccountsPresent);
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, true),
+            mojom::RecoverWalletResult::kSuccess);
+
+  for (const auto& account : service.GetAllAccountsSync()->accounts) {
+    EXPECT_NE(account->account_id->kind, mojom::AccountKind::kImported)
+        << account->account_id->unique_key;
+  }
+  for (auto keyring_id :
+       {mojom::KeyringId::kBitcoinImport, mojom::KeyringId::kPolkadotImport}) {
+    const auto* imported_accounts =
+        GetPrefForKeyringList(GetPrefs(), kImportedAccounts, keyring_id);
+    EXPECT_TRUE(!imported_accounts || imported_accounts->empty());
+  }
+}
+
+TEST_F(KeyringServiceUnitTest, RecoverWalletResetsImportedAccountPermissions) {
+  testing::StrictMock<MockBraveWalletServiceDelegate> delegate;
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  service.SetDelegate(&delegate);
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+
+  auto eth_import = ImportEthereumAccount(
+      &service, "Eth import",
+      "d118a12a1e3b595d7d9e5599370df4ddc58d246a3ae4a795597e50eb6a32afb5");
+  ASSERT_TRUE(eth_import);
+  auto btc_import = service.ImportBitcoinAccountSync(
+      "Btc import", kBtcMainnetImportAccount0, mojom::kBitcoinMainnet);
+  ASSERT_TRUE(btc_import);
+  service.Lock();
+
+  // Rejected recovery must not touch permissions.
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, false),
+            mojom::RecoverWalletResult::kImportedAccountsPresent);
+  testing::Mock::VerifyAndClearExpectations(&delegate);
+
+  EXPECT_CALL(delegate,
+              ResetPermissionsForAccount(Eq(ByRef(eth_import->account_id))));
+  EXPECT_CALL(delegate,
+              ResetPermissionsForAccount(Eq(ByRef(btc_import->account_id))));
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, true),
+            mojom::RecoverWalletResult::kSuccess);
+}
+
+TEST_F(KeyringServiceUnitTest,
+       RecoverWalletResetsPermissionsForImportsOnDisabledKeyrings) {
+  mojom::AccountIdPtr dot_account_id;
+  {
+    base::test::ScopedFeatureList enabled_feature;
+    enabled_feature.InitAndEnableFeature(features::kBraveWalletPolkadotFeature);
+    KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+    ASSERT_TRUE(
+        RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+
+    auto dot_account = AddAccount(&service, mojom::CoinType::DOT,
+                                  mojom::KeyringId::kPolkadotMainnet, "Dot");
+    ASSERT_TRUE(dot_account);
+    TestFuture<const std::optional<std::string>&> export_future;
+    service.EncodePolkadotKeyForExport(dot_account->account_id.Clone(),
+                                       "old password", "export_pwd",
+                                       export_future.GetCallback());
+    auto json_export = export_future.Get();
+    ASSERT_TRUE(json_export);
+    auto imported =
+        ImportPolkadotAccount(&service, "Dot import", *json_export,
+                              "export_pwd", mojom::kPolkadotMainnet);
+    ASSERT_TRUE(imported);
+    dot_account_id = imported->account_id.Clone();
+  }
+
+  // The keyring is disabled at recovery time, but its imported accounts are
+  // still wiped from prefs, so their permissions must be reset as well.
+  base::test::ScopedFeatureList disabled_feature;
+  disabled_feature.InitAndDisableFeature(features::kBraveWalletPolkadotFeature);
+  testing::StrictMock<MockBraveWalletServiceDelegate> delegate;
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  service.SetDelegate(&delegate);
+  service.Lock();
+
+  EXPECT_CALL(delegate, ResetPermissionsForAccount(Eq(ByRef(dot_account_id))));
+  EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
+                          false, true),
+            mojom::RecoverWalletResult::kSuccess);
+}
+
 TEST_F(KeyringServiceUnitTest, DefaultSolanaAccountCreated) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   ASSERT_NE(CreateWallet(&service, "brave"), std::nullopt);
 
   std::vector<mojom::AccountInfoPtr> account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kSolana);
-  EXPECT_EQ(account_infos.size(), 1u);
+  ASSERT_EQ(account_infos.size(), 1u);
   EXPECT_FALSE(account_infos[0]->address.empty());
   EXPECT_EQ(account_infos[0]->name, "Solana Account 1");
 }
@@ -1224,7 +1478,7 @@ TEST_F(KeyringServiceUnitTest, DefaultSolanaAccountRestored) {
 
   std::vector<mojom::AccountInfoPtr> account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kSolana);
-  EXPECT_EQ(account_infos.size(), 1u);
+  ASSERT_EQ(account_infos.size(), 1u);
   EXPECT_FALSE(account_infos[0]->address.empty());
   EXPECT_EQ(account_infos[0]->name, "Solana Account 1");
 }
@@ -1237,7 +1491,7 @@ TEST_F(KeyringServiceUnitTest, AddAccount) {
 
   std::vector<mojom::AccountInfoPtr> account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kDefault);
-  EXPECT_EQ(account_infos.size(), 2u);
+  ASSERT_EQ(account_infos.size(), 2u);
   EXPECT_FALSE(account_infos[0]->address.empty());
   EXPECT_EQ(account_infos[0]->name, "Account 1");
   EXPECT_FALSE(account_infos[1]->address.empty());
@@ -1288,12 +1542,11 @@ TEST_F(KeyringServiceUnitTest, ImportedAccounts) {
         &service,
         MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
                       mojom::AccountKind::kDerived, account.address));
-    EXPECT_TRUE(private_key);
+    ASSERT_TRUE(private_key);
     EXPECT_EQ(account.encoded_private_key, private_key);
   }
-  task_environment_.RunUntilIdle();
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   EXPECT_CALL(observer, AccountsChanged()).Times(0);
   EXPECT_FALSE(RemoveAccount(
@@ -1330,7 +1583,7 @@ TEST_F(KeyringServiceUnitTest, ImportedAccounts) {
       kPasswordBrave));
 
   auto account_infos = GetAccountUtils(&service).AllEthAccounts();
-  EXPECT_EQ(account_infos.size(), 3u);
+  ASSERT_EQ(account_infos.size(), 3u);
   EXPECT_FALSE(account_infos[0]->address.empty());
   EXPECT_EQ(account_infos[0]->name, "Account 1");
   EXPECT_EQ(account_infos[0]->account_id->kind, mojom::AccountKind::kDerived);
@@ -1354,7 +1607,7 @@ TEST_F(KeyringServiceUnitTest, ImportedAccounts) {
 
   account_infos = GetAccountUtils(&service).AllEthAccounts();
   // Imported accounts should be restored
-  EXPECT_EQ(account_infos.size(), 3u);
+  ASSERT_EQ(account_infos.size(), 3u);
   EXPECT_EQ(account_infos[1]->address, imported_accounts[0].address);
   EXPECT_EQ(account_infos[1]->name, imported_accounts[0].name);
   EXPECT_EQ(account_infos[1]->account_id->kind, mojom::AccountKind::kImported);
@@ -1375,26 +1628,29 @@ TEST_F(KeyringServiceUnitTest, ImportedAccounts) {
       &service, MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
                               mojom::AccountKind::kImported,
                               imported_accounts[0].address));
-  EXPECT_TRUE(private_key);
+  ASSERT_TRUE(private_key);
   EXPECT_EQ(imported_accounts[0].private_key, *private_key);
 
   // Imported accounts should also be restored in default keyring
   auto* default_keyring =
       service.GetKeyring<EthereumKeyring>(mojom::KeyringId::kDefault);
+  ASSERT_TRUE(default_keyring);
   EXPECT_EQ(default_keyring->GetImportedAccountsForTesting().size(), 2u);
 
   const base::Value* imported_accounts_value = GetPrefForKeyring(
       GetPrefs(), kImportedAccounts, mojom::KeyringId::kDefault);
   ASSERT_TRUE(imported_accounts_value);
+  ASSERT_FALSE(imported_accounts_value->GetList().empty());
   EXPECT_EQ(*imported_accounts_value->GetList()[0].GetDict().FindString(
                 kAccountAddress),
             imported_accounts[0].address);
   // private key is encrypted
+  const base::DictValue* encrypted_private_key_dict =
+      imported_accounts_value->GetList()[0].GetDict().FindDict(
+          "encrypted_private_key");
+  ASSERT_TRUE(encrypted_private_key_dict);
   const base::DictValue encrypted_private_key =
-      imported_accounts_value->GetList()[0]
-          .GetDict()
-          .FindDict("encrypted_private_key")
-          ->Clone();
+      encrypted_private_key_dict->Clone();
 
   std::vector<uint8_t> private_key0;
   ASSERT_TRUE(
@@ -1508,18 +1764,20 @@ TEST_F(KeyringServiceUnitTest, ImportedAccountFromJson) {
   auto private_key = EncodePrivateKeyForExport(
       &service, MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
                               mojom::AccountKind::kImported, expected_address));
-  EXPECT_TRUE(private_key);
+  ASSERT_TRUE(private_key);
   EXPECT_EQ(expected_private_key, *private_key);
 
   // private key is encrypted
   const base::Value* imported_accounts_value = GetPrefForKeyring(
       GetPrefs(), kImportedAccounts, mojom::KeyringId::kDefault);
   ASSERT_TRUE(imported_accounts_value);
+  ASSERT_FALSE(imported_accounts_value->GetList().empty());
+  const base::DictValue* encrypted_private_key_dict =
+      imported_accounts_value->GetList()[0].GetDict().FindDict(
+          "encrypted_private_key");
+  ASSERT_TRUE(encrypted_private_key_dict);
   const base::DictValue encrypted_private_key =
-      imported_accounts_value->GetList()[0]
-          .GetDict()
-          .FindDict("encrypted_private_key")
-          ->Clone();
+      encrypted_private_key_dict->Clone();
 
   std::vector<uint8_t> private_key_bytes;
   ASSERT_TRUE(base::HexStringToBytes(expected_private_key, &private_key_bytes));
@@ -1602,6 +1860,7 @@ TEST_F(KeyringServiceUnitTest, EncodePrivateKeyForExport) {
     auto polkadot_account_2 =
         AddAccount(&keyring_service, mojom::CoinType::DOT,
                    mojom::KeyringId::kPolkadotMainnet, "Polkadot Account 2");
+    ASSERT_TRUE(polkadot_account_2);
     EXPECT_FALSE(EncodePrivateKeyForExport(
         &keyring_service, polkadot_account_2->account_id.Clone()));
   }
@@ -1634,6 +1893,7 @@ TEST_F(KeyringServiceUnitTest, EncodePolkadotPrivateKeyForExport) {
     auto polkadot_account =
         AddAccount(&service, mojom::CoinType::DOT,
                    mojom::KeyringId::kPolkadotMainnet, "Polkadot Account");
+    ASSERT_TRUE(polkadot_account);
 
     TestFuture<const std::optional<std::string>&> future1;
     service.EncodePolkadotKeyForExport(polkadot_account->account_id.Clone(),
@@ -1658,6 +1918,7 @@ TEST_F(KeyringServiceUnitTest, EncodePolkadotPrivateKeyForExport) {
     auto polkadot_account_2 =
         AddAccount(&service, mojom::CoinType::DOT,
                    mojom::KeyringId::kPolkadotMainnet, "Polkadot Account 2");
+    ASSERT_TRUE(polkadot_account_2);
     TestFuture<const std::optional<std::string>&> future3;
     service.EncodePolkadotKeyForExport(polkadot_account_2->account_id.Clone(),
                                        kPasswordBrave, "encryptpassword",
@@ -1675,11 +1936,13 @@ TEST_F(KeyringServiceUnitTest, EncodePolkadotPrivateKeyForExport) {
     auto testnet_account = AddAccount(&service, mojom::CoinType::DOT,
                                       mojom::KeyringId::kPolkadotTestnet,
                                       "Polkadot Testnet Account");
+    ASSERT_TRUE(testnet_account);
     TestFuture<const std::optional<std::string>&> future4;
     service.EncodePolkadotKeyForExport(testnet_account->account_id.Clone(),
                                        kPasswordBrave, "encryptpassword",
                                        future4.GetCallback());
     auto testnet_private_key = future4.Get();
+    ASSERT_TRUE(testnet_private_key.has_value());
     EXPECT_EQ(
         polkadot_keyring_testnet->EncodePrivateKeyForExport(
             testnet_account->account_id->account_index, "encryptpassword"),
@@ -1690,7 +1953,7 @@ TEST_F(KeyringServiceUnitTest, EncodePolkadotPrivateKeyForExport) {
 TEST_F(KeyringServiceUnitTest, SetDefaultKeyringDerivedAccountMeta) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   const std::string updated_name = "Updated";
 
@@ -1712,7 +1975,7 @@ TEST_F(KeyringServiceUnitTest, SetDefaultKeyringDerivedAccountMeta) {
 
   auto account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kDefault);
-  EXPECT_EQ(2u, account_infos.size());
+  ASSERT_EQ(2u, account_infos.size());
   EXPECT_EQ("Account 1", account_infos[0]->name);
   EXPECT_EQ("New Account", account_infos[1]->name);
   const std::string address2 = account_infos[1]->address;
@@ -1744,7 +2007,7 @@ TEST_F(KeyringServiceUnitTest, SetDefaultKeyringDerivedAccountMeta) {
   observer.WaitAndVerify();
 
   account_infos = service.GetAccountInfosForKeyring(mojom::KeyringId::kDefault);
-  EXPECT_EQ(2u, account_infos.size());
+  ASSERT_EQ(2u, account_infos.size());
   EXPECT_EQ("Account 1", account_infos[0]->name);
   EXPECT_EQ(updated_name, account_infos[1]->name);
 }
@@ -1752,7 +2015,7 @@ TEST_F(KeyringServiceUnitTest, SetDefaultKeyringDerivedAccountMeta) {
 TEST_F(KeyringServiceUnitTest, SetDefaultKeyringImportedAccountName) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   ASSERT_TRUE(CreateWallet(&service, kPasswordBrave));
 
@@ -1820,14 +2083,14 @@ TEST_F(KeyringServiceUnitTest, SetDefaultKeyringImportedAccountName) {
         &service,
         MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
                       mojom::AccountKind::kImported, imported_account.address));
-    EXPECT_TRUE(private_key);
+    ASSERT_TRUE(private_key);
     EXPECT_EQ(imported_account.private_key, *private_key);
   }
 
   auto account_infos = GetAccountUtils(&service).AllEthAccounts();
 
   // Only second imported account's name is updated.
-  EXPECT_EQ(account_infos.size(), 4u);
+  ASSERT_EQ(account_infos.size(), 4u);
   EXPECT_FALSE(account_infos[0]->address.empty());
   EXPECT_EQ(account_infos[0]->name, "Account 1");
   EXPECT_EQ(account_infos[0]->account_id->kind, mojom::AccountKind::kDerived);
@@ -1890,7 +2153,7 @@ TEST_F(KeyringServiceUnitTest, HardwareAccounts) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   SetNetwork(mojom::kFilecoinMainnet, mojom::CoinType::FIL);
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   // Wallet is unlocked when there is no accounts of any types.
   EXPECT_FALSE(service.IsLockedSync());
@@ -1980,7 +2243,7 @@ TEST_F(KeyringServiceUnitTest, HardwareAccounts) {
     // Checking Default keyring accounts
     auto account_infos = GetAccountUtils(&service).AllEthAccounts();
 
-    EXPECT_EQ(account_infos.size(), 4u);
+    ASSERT_EQ(account_infos.size(), 4u);
 
     EXPECT_EQ(account_infos[1]->address, "0x111");
     EXPECT_EQ(account_infos[1]->name, "name 1");
@@ -2009,7 +2272,7 @@ TEST_F(KeyringServiceUnitTest, HardwareAccounts) {
   {
     // Checking Filecoin keyring accounts
     auto account_infos = GetAccountUtils(&service).AllFilAccounts();
-    EXPECT_EQ(account_infos.size(), 2u);
+    ASSERT_EQ(account_infos.size(), 2u);
 
     EXPECT_EQ(account_infos[0]->address, "0x264");
     EXPECT_EQ(account_infos[0]->name, "name 2");
@@ -2030,7 +2293,7 @@ TEST_F(KeyringServiceUnitTest, HardwareAccounts) {
   {
     // Checking Filecoin keyring testnet accounts
     auto account_infos = GetAccountUtils(&service).AllFilTestAccounts();
-    EXPECT_EQ(account_infos.size(), 1u);
+    ASSERT_EQ(account_infos.size(), 1u);
 
     EXPECT_EQ(account_infos[0]->address, "0xFILTEST");
     EXPECT_EQ(account_infos[0]->name, "filecoin testnet 1");
@@ -2092,7 +2355,7 @@ TEST_F(KeyringServiceUnitTest, HardwareAccounts) {
   observer.WaitAndVerify();
 
   auto account_infos = GetAccountUtils(&service).AllEthAccounts();
-  EXPECT_EQ(account_infos.size(), size_t(2));
+  ASSERT_EQ(account_infos.size(), size_t(2));
 
   EXPECT_EQ(account_infos[1]->address, "0x222");
   EXPECT_EQ(account_infos[1]->name, "name 4");
@@ -2341,6 +2604,7 @@ TEST_F(KeyringServiceUnitTest, SelectHardwareAccount) {
       mojom::HardwareVendor::kLedger, "device1", mojom::KeyringId::kDefault));
 
   auto imported = service.AddHardwareAccountsSync(std::move(new_accounts));
+  ASSERT_FALSE(imported.empty());
 
   // First account gets selected.
   ASSERT_EQ(service.GetSelectedWalletAccount(), imported.front());
@@ -2424,7 +2688,7 @@ TEST_F(KeyringServiceUnitTest, AddHardwareAccounts_RestrictedAddress) {
         valid_eth_address, "m/44'/60'/0'/0/0", "Valid ETH",
         mojom::HardwareVendor::kLedger, "device1", mojom::KeyringId::kDefault));
     auto result = keyring_service.AddHardwareAccountsSync(std::move(accounts));
-    EXPECT_FALSE(result.empty()) << "Valid Ethereum address should be accepted";
+    ASSERT_FALSE(result.empty()) << "Valid Ethereum address should be accepted";
     EXPECT_EQ(result[0]->address, valid_eth_address);
   }
 
@@ -2439,7 +2703,7 @@ TEST_F(KeyringServiceUnitTest, AddHardwareAccounts_RestrictedAddress) {
         valid_eth_address, "m/44'/60'/1'/0/0", "Valid ETH",
         mojom::HardwareVendor::kLedger, "device1", mojom::KeyringId::kDefault));
     auto result = keyring_service.AddHardwareAccountsSync(std::move(accounts));
-    EXPECT_EQ(result.size(), 1u) << "Only valid address should be added";
+    ASSERT_EQ(result.size(), 1u) << "Only valid address should be added";
     EXPECT_EQ(result[0]->address, valid_eth_address);
   }
 }
@@ -2640,6 +2904,21 @@ TEST_F(KeyringServiceUnitTest, CreateDefaultAccountsForSelectedNetworks) {
   }
 }
 
+TEST_F(KeyringServiceUnitTest, FindAccountByUniqueKey) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  AccountUtils(&service).CreateWallet(kMnemonicDivideCruise, kPasswordBrave);
+
+  const auto& accounts = service.GetAllAccountInfos();
+  ASSERT_FALSE(accounts.empty());
+  for (const auto& account : accounts) {
+    EXPECT_EQ(service.FindAccountByUniqueKey(account->account_id->unique_key),
+              account);
+  }
+
+  EXPECT_FALSE(service.FindAccountByUniqueKey(""));
+  EXPECT_FALSE(service.FindAccountByUniqueKey("unknown_unique_key"));
+}
+
 TEST_F(KeyringServiceUnitTest, AddHDAccountForKeyring_RestrictedAddress) {
   base::test::ScopedFeatureList feature_list{
       features::kBraveWalletPolkadotFeature};
@@ -2673,7 +2952,7 @@ TEST_F(KeyringServiceUnitTest,
                "158HHeYTmEXMiMM1XufQt5bEe2CTia3EcVcfrpYBYcXA6bdb")});
 
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   AccountUtils(&service).CreateWallet(kMnemonicDivideCruise, kPasswordBrave);
   EXPECT_FALSE(service.IsLockedSync());
@@ -2727,6 +3006,7 @@ TEST_F(KeyringServiceUnitTest, SetSelectedAccount_CardanoEnabled) {
 
   auto second_account = GetAccountUtils(&service).EnsureEthAccount(1);
 
+  ASSERT_TRUE(first_sol_account);
   ASSERT_TRUE(second_account);
 
   // This does not depend on being locked
@@ -2738,7 +3018,7 @@ TEST_F(KeyringServiceUnitTest, SetSelectedAccount_CardanoEnabled) {
   EXPECT_EQ(first_sol_account, service.GetSelectedSolanaDappAccount());
   EXPECT_EQ(second_ada_account, service.GetSelectedCardanoDappAccount());
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   // Can select SOL account. dApp selections don't change.
   EXPECT_CALL(observer,
@@ -2764,6 +3044,123 @@ TEST_F(KeyringServiceUnitTest, SetSelectedAccount_CardanoEnabled) {
   observer.WaitAndVerify();
 }
 
+TEST_F(KeyringServiceUnitTest, SetSelectedAccount_PolkadotDappSupportEnabled) {
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitWithFeaturesAndParameters(
+      {{features::kBraveWalletPolkadotFeature,
+        {{"polkadot_dapp_support", "true"}}},
+       {features::kBraveWalletCardanoFeature, {}}},
+      {});
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(CreateWallet(&service, "brave"));
+
+  auto first_account = GetAccountUtils(&service).EnsureEthAccount(0);
+  auto first_sol_account = GetAccountUtils(&service).EnsureSolAccount(0);
+  auto first_ada_account = GetAccountUtils(&service).EnsureAdaAccount(0);
+  auto second_ada_account = GetAccountUtils(&service).EnsureAdaAccount(1);
+  auto first_dot_account = GetAccountUtils(&service).EnsureDotAccount(0);
+  auto second_dot_account = GetAccountUtils(&service).EnsureDotAccount(1);
+  auto second_account = GetAccountUtils(&service).EnsureEthAccount(1);
+  ASSERT_TRUE(first_account);
+  ASSERT_TRUE(first_sol_account);
+  ASSERT_TRUE(first_ada_account);
+  ASSERT_TRUE(second_ada_account);
+  ASSERT_TRUE(first_dot_account);
+  ASSERT_TRUE(second_dot_account);
+  ASSERT_TRUE(second_account);
+
+  EXPECT_EQ(second_account, service.GetSelectedWalletAccount());
+  EXPECT_EQ(second_account, service.GetSelectedEthereumDappAccount());
+  EXPECT_EQ(first_sol_account, service.GetSelectedSolanaDappAccount());
+  EXPECT_EQ(second_ada_account, service.GetSelectedCardanoDappAccount());
+  EXPECT_EQ(second_dot_account, service.GetSelectedPolkadotDappAccount());
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+
+  EXPECT_CALL(observer,
+              SelectedWalletAccountChanged(Eq(std::ref(first_dot_account))));
+  EXPECT_CALL(observer,
+              SelectedDappAccountChanged(mojom::CoinType::DOT,
+                                         Eq(std::ref(first_dot_account))));
+  EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::ETH, _))
+      .Times(0);
+  EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::SOL, _))
+      .Times(0);
+  EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::ADA, _))
+      .Times(0);
+
+  // Select the first DOT account. No other accounts should be disturbed.
+  EXPECT_TRUE(SetSelectedAccount(&service, first_dot_account->account_id));
+  EXPECT_EQ(first_dot_account, service.GetSelectedWalletAccount());
+  EXPECT_EQ(second_account, service.GetSelectedEthereumDappAccount());
+  EXPECT_EQ(first_sol_account, service.GetSelectedSolanaDappAccount());
+  EXPECT_EQ(second_ada_account, service.GetSelectedCardanoDappAccount());
+  EXPECT_EQ(first_dot_account, service.GetSelectedPolkadotDappAccount());
+  observer.WaitAndVerify();
+
+  EXPECT_EQ(first_dot_account->account_id->unique_key,
+            GetPrefs()->GetString(kBraveWalletSelectedDotDappAccount));
+  EXPECT_EQ(second_ada_account->account_id->unique_key,
+            GetPrefs()->GetString(kBraveWalletSelectedAdaDappAccount));
+  EXPECT_EQ(second_account->account_id->unique_key,
+            GetPrefs()->GetString(kBraveWalletSelectedEthDappAccount));
+  EXPECT_EQ(first_sol_account->account_id->unique_key,
+            GetPrefs()->GetString(kBraveWalletSelectedSolDappAccount));
+
+  EXPECT_CALL(observer,
+              SelectedWalletAccountChanged(Eq(std::ref(first_ada_account))));
+  EXPECT_CALL(observer,
+              SelectedDappAccountChanged(mojom::CoinType::ADA,
+                                         Eq(std::ref(first_ada_account))));
+  EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::DOT, _))
+      .Times(0);
+
+  // Selecting a Cardano account shouldn't interfere with our DOT selection.
+  EXPECT_TRUE(SetSelectedAccount(&service, first_ada_account->account_id));
+  EXPECT_EQ(first_ada_account, service.GetSelectedCardanoDappAccount());
+  EXPECT_EQ(first_dot_account, service.GetSelectedPolkadotDappAccount());
+  observer.WaitAndVerify();
+
+  EXPECT_EQ(first_dot_account->account_id->unique_key,
+            GetPrefs()->GetString(kBraveWalletSelectedDotDappAccount));
+  EXPECT_EQ(first_ada_account->account_id->unique_key,
+            GetPrefs()->GetString(kBraveWalletSelectedAdaDappAccount));
+
+  auto all_accounts = service.GetAllAccountsSync();
+  EXPECT_EQ(second_account, all_accounts->eth_dapp_selected_account);
+  EXPECT_EQ(first_sol_account, all_accounts->sol_dapp_selected_account);
+  EXPECT_EQ(first_ada_account, all_accounts->ada_dapp_selected_account);
+  EXPECT_EQ(first_dot_account, all_accounts->dot_dapp_selected_account);
+}
+
+TEST_F(KeyringServiceUnitTest, SetSelectedAccount_PolkadotDappSupportDisabled) {
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitWithFeaturesAndParameters(
+      {{features::kBraveWalletPolkadotFeature,
+        {{"polkadot_dapp_support", "false"}}}},
+      {});
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  ASSERT_TRUE(CreateWallet(&service, "brave"));
+
+  auto first_account = GetAccountUtils(&service).EnsureEthAccount(0);
+  auto dot_account = GetAccountUtils(&service).EnsureDotAccount(0);
+  ASSERT_TRUE(dot_account);
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+
+  EXPECT_CALL(observer, SelectedDappAccountChanged(_, _)).Times(0);
+  EXPECT_TRUE(SetSelectedAccount(&service, dot_account->account_id));
+  EXPECT_EQ(dot_account, service.GetSelectedWalletAccount());
+  EXPECT_FALSE(service.GetSelectedPolkadotDappAccount());
+  EXPECT_EQ(first_account, service.GetSelectedEthereumDappAccount());
+  observer.WaitAndVerify();
+
+  EXPECT_TRUE(
+      GetPrefs()->GetString(kBraveWalletSelectedDotDappAccount).empty());
+}
+
 TEST_F(KeyringServiceUnitTest, SetSelectedAccount_CardanoDisabled) {
   base::test::ScopedFeatureList feature_list;
   feature_list.InitWithFeatures({}, {features::kBraveWalletCardanoFeature});
@@ -2780,6 +3177,8 @@ TEST_F(KeyringServiceUnitTest, SetSelectedAccount_CardanoDisabled) {
 
   auto second_account = GetAccountUtils(&service).EnsureEthAccount(1);
 
+  ASSERT_TRUE(first_account);
+  ASSERT_TRUE(first_sol_account);
   ASSERT_TRUE(second_account);
 
   // This does not depend on being locked
@@ -2790,7 +3189,7 @@ TEST_F(KeyringServiceUnitTest, SetSelectedAccount_CardanoDisabled) {
   EXPECT_EQ(second_account, service.GetSelectedEthereumDappAccount());
   EXPECT_EQ(first_sol_account, service.GetSelectedSolanaDappAccount());
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   // Can select SOL account. dApp selections don't change.
   EXPECT_CALL(observer,
@@ -2884,8 +3283,9 @@ TEST_F(KeyringServiceUnitTest, SetSelectedAccount_CardanoDisabled) {
   new_accounts.push_back(mojom::HardwareWalletAccount::New(
       hardware_account, "m/44'/60'/1'/0/0", "name 1",
       mojom::HardwareVendor::kLedger, "device1", mojom::KeyringId::kDefault));
-  auto hw_account =
-      service.AddHardwareAccountsSync(std::move(new_accounts))[0]->Clone();
+  auto hw_accounts = service.AddHardwareAccountsSync(std::move(new_accounts));
+  ASSERT_FALSE(hw_accounts.empty());
+  auto hw_account = hw_accounts[0]->Clone();
   EXPECT_EQ(hw_account, service.GetSelectedWalletAccount());
   EXPECT_EQ(hw_account, service.GetSelectedEthereumDappAccount());
   observer.WaitAndVerify();
@@ -3002,7 +3402,6 @@ TEST_F(KeyringServiceUnitTest, SetSelectedAccount_CardanoDisabled) {
 TEST_F(KeyringServiceUnitTest, AddAccountsWithDefaultName) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   ASSERT_TRUE(CreateWallet(&service, "brave"));
-  task_environment_.RunUntilIdle();
   ASSERT_FALSE(service.IsLockedSync());
 
   ASSERT_TRUE(AddAccount(&service, mojom::CoinType::ETH,
@@ -3012,7 +3411,7 @@ TEST_F(KeyringServiceUnitTest, AddAccountsWithDefaultName) {
                                      mojom::KeyringId::kDefault, 3);
 
   auto account_infos = GetAccountUtils(&service).AllEthAccounts();
-  EXPECT_EQ(account_infos.size(), 5u);
+  ASSERT_EQ(account_infos.size(), 5u);
   EXPECT_FALSE(account_infos[0]->address.empty());
   EXPECT_EQ(account_infos[0]->name, "Account 1");
   EXPECT_EQ(account_infos[1]->name, "AccountAAAAH");
@@ -3056,7 +3455,7 @@ TEST_F(KeyringServiceUnitTest, SignMessageByDefaultKeyring) {
 
 TEST_F(KeyringServiceUnitTest, GetSetAutoLockMinutes) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   EXPECT_EQ(10, GetAutoLockMinutes(&service));
 
@@ -3137,14 +3536,17 @@ TEST_F(KeyringServiceUnitTest, SetAccountName_HardwareAccounts) {
       "filecoin testnet 1 changed");
 
   auto account_infos = GetAccountUtils(&service).AllEthAccounts();
+  ASSERT_GE(account_infos.size(), 2u);
   EXPECT_FALSE(account_infos[1]->address.empty());
   EXPECT_EQ(account_infos[1]->name, "name 1 changed");
 
   account_infos = GetAccountUtils(&service).AllFilAccounts();
+  ASSERT_GE(account_infos.size(), 2u);
   EXPECT_FALSE(account_infos[1]->address.empty());
   EXPECT_EQ(account_infos[1]->name, "filecoin 1 changed");
 
   account_infos = GetAccountUtils(&service).AllFilTestAccounts();
+  ASSERT_GE(account_infos.size(), 1u);
   EXPECT_FALSE(account_infos[0]->address.empty());
   EXPECT_EQ(account_infos[0]->name, "filecoin testnet 1 changed");
 }
@@ -3153,7 +3555,7 @@ TEST_F(KeyringServiceUnitTest, HiddenAccounts) {
   base::test::ScopedFeatureList feature_list{
       features::kBraveWalletAccountHidingFeature};
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
   ASSERT_TRUE(CreateWallet(&service, "brave"));
 
   auto first_account_id = GetAccountUtils(&service).EthAccountId(0);
@@ -3343,9 +3745,7 @@ TEST_F(KeyringServiceUnitTest, AddHiddenAccountResetsAccountPermissions) {
   ASSERT_TRUE(account);
 
   EXPECT_CALL(delegate,
-              ResetPermissionsForAccount(
-                  mojom::CoinType::ETH,
-                  GetAccountPermissionIdentifier(account->account_id)));
+              ResetPermissionsForAccount(Eq(ByRef(account->account_id))));
   EXPECT_TRUE(AddHiddenAccount(&service, account->account_id.Clone()));
 }
 
@@ -3362,9 +3762,7 @@ TEST_F(KeyringServiceUnitTest, RemoveImportedAccountResetsAccountPermissions) {
   ASSERT_TRUE(account);
 
   EXPECT_CALL(delegate,
-              ResetPermissionsForAccount(
-                  mojom::CoinType::ETH,
-                  GetAccountPermissionIdentifier(account->account_id)));
+              ResetPermissionsForAccount(Eq(ByRef(account->account_id))));
   EXPECT_TRUE(RemoveAccount(&service, account->account_id, kPasswordBrave));
 }
 
@@ -3382,9 +3780,7 @@ TEST_F(KeyringServiceUnitTest, RemoveHardwareAccountResetsAccountPermissions) {
   ASSERT_EQ(accounts.size(), 1u);
 
   EXPECT_CALL(delegate,
-              ResetPermissionsForAccount(
-                  mojom::CoinType::ETH,
-                  GetAccountPermissionIdentifier(accounts[0]->account_id)));
+              ResetPermissionsForAccount(Eq(ByRef(accounts[0]->account_id))));
   EXPECT_TRUE(RemoveAccount(&service, accounts[0]->account_id, ""));
 }
 
@@ -3411,9 +3807,12 @@ TEST_F(KeyringServiceUnitTest, HiddenAccountsFeatureDisabled) {
 
 TEST_F(KeyringServiceUnitTest, HiddenAccounts_AccountSelection) {
   base::test::ScopedFeatureList feature_list;
-  feature_list.InitWithFeatures({features::kBraveWalletAccountHidingFeature,
-                                 features::kBraveWalletCardanoFeature},
-                                {});
+  feature_list.InitWithFeaturesAndParameters(
+      {{features::kBraveWalletAccountHidingFeature, {}},
+       {features::kBraveWalletCardanoFeature, {}},
+       {features::kBraveWalletPolkadotFeature,
+        {{"polkadot_dapp_support", "true"}}}},
+      {});
 
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   ASSERT_TRUE(CreateWallet(&service, "brave"));
@@ -3435,6 +3834,14 @@ TEST_F(KeyringServiceUnitTest, HiddenAccounts_AccountSelection) {
                  mojom::KeyringId::kCardanoMainnet, "Cardano Account 2");
   ASSERT_TRUE(second_ada_account);
   auto second_ada_account_id = second_ada_account->account_id.Clone();
+  auto first_dot_account = GetAccountUtils(&service).EnsureDotAccount(0);
+  ASSERT_TRUE(first_dot_account);
+  auto first_dot_account_id = first_dot_account->account_id.Clone();
+  auto second_dot_account =
+      AddAccount(&service, mojom::CoinType::DOT,
+                 mojom::KeyringId::kPolkadotMainnet, "Polkadot Account 2");
+  ASSERT_TRUE(second_dot_account);
+  auto second_dot_account_id = second_dot_account->account_id.Clone();
 
   auto second_account = AddAccount(&service, mojom::CoinType::ETH,
                                    mojom::KeyringId::kDefault, "Account 2");
@@ -3443,7 +3850,7 @@ TEST_F(KeyringServiceUnitTest, HiddenAccounts_AccountSelection) {
 
   // Test case: Selected ADA dapp account falls back to first visible account.
   {
-    NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+    NiceMock<TestKeyringServiceObserver> observer(service);
 
     ASSERT_TRUE(service.GetSelectedCardanoDappAccount());
     EXPECT_EQ(second_ada_account_id->unique_key,
@@ -3453,6 +3860,8 @@ TEST_F(KeyringServiceUnitTest, HiddenAccounts_AccountSelection) {
     EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::ETH, _))
         .Times(0);
     EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::SOL, _))
+        .Times(0);
+    EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::DOT, _))
         .Times(0);
     EXPECT_CALL(observer,
                 SelectedDappAccountChanged(mojom::CoinType::ADA,
@@ -3464,11 +3873,48 @@ TEST_F(KeyringServiceUnitTest, HiddenAccounts_AccountSelection) {
     ASSERT_TRUE(service.GetSelectedCardanoDappAccount());
     EXPECT_EQ(first_ada_account_id->unique_key,
               service.GetSelectedCardanoDappAccount()->account_id->unique_key);
+
+    // Hiding an ADA account must not disturb the DOT selection.
+    ASSERT_TRUE(service.GetSelectedPolkadotDappAccount());
+    EXPECT_EQ(second_dot_account_id->unique_key,
+              service.GetSelectedPolkadotDappAccount()->account_id->unique_key);
+  }
+
+  // Test case: Selected DOT dapp account falls back to first visible account.
+  {
+    NiceMock<TestKeyringServiceObserver> observer(service);
+
+    ASSERT_TRUE(service.GetSelectedPolkadotDappAccount());
+    EXPECT_EQ(second_dot_account_id->unique_key,
+              service.GetSelectedPolkadotDappAccount()->account_id->unique_key);
+
+    EXPECT_CALL(observer, SelectedWalletAccountChanged(_)).Times(0);
+    EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::ETH, _))
+        .Times(0);
+    EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::SOL, _))
+        .Times(0);
+    EXPECT_CALL(observer, SelectedDappAccountChanged(mojom::CoinType::ADA, _))
+        .Times(0);
+    EXPECT_CALL(observer,
+                SelectedDappAccountChanged(mojom::CoinType::DOT,
+                                           Eq(std::ref(first_dot_account))));
+    EXPECT_CALL(observer, AccountsChanged());
+    EXPECT_TRUE(AddHiddenAccount(&service, second_dot_account_id.Clone()));
+    observer.WaitAndVerify();
+
+    ASSERT_TRUE(service.GetSelectedPolkadotDappAccount());
+    EXPECT_EQ(first_dot_account_id->unique_key,
+              service.GetSelectedPolkadotDappAccount()->account_id->unique_key);
+
+    // Hiding a DOT account must not disturb the ADA selection.
+    ASSERT_TRUE(service.GetSelectedCardanoDappAccount());
+    EXPECT_EQ(first_ada_account_id->unique_key,
+              service.GetSelectedCardanoDappAccount()->account_id->unique_key);
   }
 
   // Test case: Selected SOL dapp account falls back to first visible account.
   {
-    NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+    NiceMock<TestKeyringServiceObserver> observer(service);
 
     ASSERT_TRUE(service.GetSelectedSolanaDappAccount());
     EXPECT_EQ(second_sol_account_id->unique_key,
@@ -3491,7 +3937,7 @@ TEST_F(KeyringServiceUnitTest, HiddenAccounts_AccountSelection) {
 
   // Test case: Selected wallet account is switched when it becomes hidden.
   {
-    NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+    NiceMock<TestKeyringServiceObserver> observer(service);
 
     ASSERT_TRUE(SetSelectedAccount(&service, second_account_id.Clone()));
     ASSERT_TRUE(service.GetSelectedWalletAccount());
@@ -3566,7 +4012,7 @@ TEST_F(KeyringServiceUnitTest, SetDefaultKeyringHardwareAccountName) {
                     hardware_accounts[1].address),
       ""));
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   // Update second hardware account's name.
   EXPECT_CALL(observer, AccountsChanged());
@@ -3581,7 +4027,7 @@ TEST_F(KeyringServiceUnitTest, SetDefaultKeyringHardwareAccountName) {
   // Only second hardware account's name is updated.
   auto account_infos = GetAccountUtils(&service).AllEthAccounts();
 
-  EXPECT_EQ(account_infos.size(), 4u);
+  ASSERT_EQ(account_infos.size(), 4u);
   EXPECT_FALSE(account_infos[0]->address.empty());
   EXPECT_EQ(account_infos[0]->name, "Account 1");
   EXPECT_FALSE(account_infos[0]->hardware);
@@ -3618,20 +4064,20 @@ TEST_F(KeyringServiceUnitTest, IsStrongPassword) {
 
 TEST_F(KeyringServiceUnitTest, GetChecksumEthAddress) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-  EXPECT_EQ(*GetChecksumEthAddress(
-                &service, "0x0D8775F648430679A709E98D2B0CB6250D2887EF"),
+  EXPECT_EQ(GetChecksumEthAddress(&service,
+                                  "0x0D8775F648430679A709E98D2B0CB6250D2887EF"),
             "0x0D8775F648430679A709E98d2b0Cb6250d2887EF");
 
-  EXPECT_EQ(*GetChecksumEthAddress(
-                &service, "0x0d8775f648430679a709e98d2b0cb6250d2887ef"),
+  EXPECT_EQ(GetChecksumEthAddress(&service,
+                                  "0x0d8775f648430679a709e98d2b0cb6250d2887ef"),
             "0x0D8775F648430679A709E98d2b0Cb6250d2887EF");
 
-  EXPECT_EQ(*GetChecksumEthAddress(
-                &service, "0x0D8775F648430679A709E98d2b0Cb6250d2887EF"),
+  EXPECT_EQ(GetChecksumEthAddress(&service,
+                                  "0x0D8775F648430679A709E98d2b0Cb6250d2887EF"),
             "0x0D8775F648430679A709E98d2b0Cb6250d2887EF");
 
-  EXPECT_EQ(*GetChecksumEthAddress(
-                &service, "0x0000000000000000000000000000000000000000"),
+  EXPECT_EQ(GetChecksumEthAddress(&service,
+                                  "0x0000000000000000000000000000000000000000"),
             "0x0000000000000000000000000000000000000000");
 
   // Invalid input
@@ -3649,6 +4095,7 @@ TEST_F(KeyringServiceUnitTest, SignTransactionByFilecoinKeyring) {
       false,
       mojom::FilTxData::New("1", "2", "3", "4", "5",
                             "t1h5tg3bhp5r56uzgjae2373znti6ygq4agkx4hzq", "6"));
+  ASSERT_TRUE(transaction);
 
   auto yet_unknown_account =
       MakeAccountId(mojom::CoinType::FIL, mojom::KeyringId::kFilecoinTestnet,
@@ -3730,14 +4177,14 @@ TEST_F(KeyringServiceUnitTest, AddFilecoinAccounts) {
   ASSERT_TRUE(last_added_account);
 
   auto account_infos = GetAccountUtils(&service).AllFilAccounts();
-  EXPECT_EQ(account_infos.size(), 2u);
+  ASSERT_EQ(account_infos.size(), 2u);
   EXPECT_EQ(account_infos[0]->name, "FIL account1");
   EXPECT_EQ(account_infos[0]->account_id->kind, mojom::AccountKind::kDerived);
   EXPECT_EQ(account_infos[1]->name, "FIL account2");
   EXPECT_EQ(account_infos[1]->account_id->kind, mojom::AccountKind::kDerived);
 
   account_infos = GetAccountUtils(&service).AllFilTestAccounts();
-  EXPECT_EQ(account_infos.size(), 2u);
+  ASSERT_EQ(account_infos.size(), 2u);
   EXPECT_EQ(account_infos[0]->name, "FIL testnet account 1");
   EXPECT_EQ(account_infos[0]->account_id->kind, mojom::AccountKind::kDerived);
   EXPECT_EQ(account_infos[1]->name, "FIL testnet account 2");
@@ -3800,7 +4247,7 @@ TEST_F(KeyringServiceUnitTest, ImportFilecoinAccounts) {
        "9704d514d782f52614d7063445775426b53326c746f413d227d",
        "f1spw7nkvh5bb7th2g7n2w4p7fmh5ukje2kazf4wa",
        "LlZuTmMJFgKNkwGVWZVJypMQMx/RaMpcDWuBkS2ltoA="}};
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   ImportFilecoinAccounts(&service, &observer, imported_testnet_accounts,
                          mojom::KeyringId::kFilecoinTestnet);
@@ -3809,6 +4256,7 @@ TEST_F(KeyringServiceUnitTest, ImportFilecoinAccounts) {
 
   auto* filecoin_testnet_keyring =
       service.GetKeyring<FilecoinKeyring>(mojom::KeyringId::kFilecoinTestnet);
+  ASSERT_TRUE(filecoin_testnet_keyring);
   EXPECT_EQ(filecoin_testnet_keyring->GetImportedAccountsForTesting().size(),
             imported_testnet_accounts.size());
 
@@ -3844,7 +4292,7 @@ TEST_F(KeyringServiceUnitTest, ImportFilecoinAccounts) {
   observer.WaitAndVerify();
 
   auto account_infos = GetAccountUtils(&service).AllFilTestAccounts();
-  EXPECT_EQ(account_infos.size(), imported_testnet_accounts.size() - 1);
+  ASSERT_EQ(account_infos.size(), imported_testnet_accounts.size() - 1);
   EXPECT_EQ(account_infos[0]->address, imported_testnet_accounts[0].address);
   EXPECT_EQ(account_infos[0]->name, imported_testnet_accounts[0].name);
   EXPECT_EQ(account_infos[0]->account_id->kind, mojom::AccountKind::kImported);
@@ -3869,7 +4317,7 @@ TEST_F(KeyringServiceUnitTest, ImportFilecoinAccounts) {
 
   account_infos = GetAccountUtils(&service).AllFilTestAccounts();
   // Imported accounts should be restored
-  EXPECT_EQ(account_infos.size(), imported_testnet_accounts.size() - 1);
+  ASSERT_EQ(account_infos.size(), imported_testnet_accounts.size() - 1);
   EXPECT_EQ(account_infos[0]->address, imported_testnet_accounts[0].address);
   EXPECT_EQ(account_infos[0]->name, imported_testnet_accounts[0].name);
   EXPECT_EQ(account_infos[0]->account_id->kind, mojom::AccountKind::kImported);
@@ -3878,7 +4326,7 @@ TEST_F(KeyringServiceUnitTest, ImportFilecoinAccounts) {
   EXPECT_EQ(account_infos[1]->account_id->kind, mojom::AccountKind::kImported);
 
   account_infos = GetAccountUtils(&service).AllFilAccounts();
-  EXPECT_EQ(account_infos.size(), imported_mainnet_accounts.size() - 1);
+  ASSERT_EQ(account_infos.size(), imported_mainnet_accounts.size() - 1);
   EXPECT_EQ(account_infos[0]->address, imported_mainnet_accounts[0].address);
   EXPECT_EQ(account_infos[0]->name, imported_mainnet_accounts[0].name);
   EXPECT_EQ(account_infos[0]->account_id->kind, mojom::AccountKind::kImported);
@@ -3893,11 +4341,12 @@ TEST_F(KeyringServiceUnitTest, ImportFilecoinAccounts) {
       MakeAccountId(mojom::CoinType::FIL, mojom::KeyringId::kFilecoinTestnet,
                     mojom::AccountKind::kImported,
                     imported_testnet_accounts[0].address));
-  EXPECT_TRUE(payload);
+  ASSERT_TRUE(payload);
   EXPECT_EQ(imported_testnet_accounts[0].import_payload, *payload);
 
   auto* default_keyring =
       service.GetKeyring<EthereumKeyring>(mojom::KeyringId::kDefault);
+  ASSERT_TRUE(default_keyring);
   // Imported accounts should also be restored in filecoin keyring
   EXPECT_EQ(default_keyring->GetImportedAccountsForTesting().size(), 0u);
   EXPECT_EQ(
@@ -3911,7 +4360,7 @@ TEST_F(KeyringServiceUnitTest, ImportBitcoinAccount) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
 
   ASSERT_TRUE(CreateWallet(&service, "brave"));
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
   EXPECT_CALL(observer, AccountsAdded(_)).Times(0);
 
   EXPECT_FALSE(service.ImportBitcoinAccountSync("", kBtcMainnetImportAccount0,
@@ -3939,8 +4388,8 @@ TEST_F(KeyringServiceUnitTest, ImportBitcoinAccount) {
   ASSERT_TRUE(acc3);
   observer.WaitAndVerify();
 
-  EXPECT_EQ(2u, GetAccountUtils(&service).AllBtcAccounts().size());
-  EXPECT_EQ(1u, GetAccountUtils(&service).AllBtcTestAccounts().size());
+  ASSERT_EQ(2u, GetAccountUtils(&service).AllBtcAccounts().size());
+  ASSERT_EQ(1u, GetAccountUtils(&service).AllBtcTestAccounts().size());
 
   EXPECT_EQ(GetAccountUtils(&service).AllBtcAccounts()[0], acc1);
   EXPECT_EQ(GetAccountUtils(&service).AllBtcAccounts()[1], acc2);
@@ -4007,7 +4456,7 @@ TEST_F(KeyringServiceUnitTest, ImportPolkadotAccount_NonRelayNetwork) {
       service.GetAllAccountsSync()->accounts, [](const auto& acc) {
         return acc->account_id->coin == mojom::CoinType::DOT;
       });
-  EXPECT_EQ(dot_accounts, 1u) << "Only the original HD account should exist";
+  EXPECT_EQ(dot_accounts, 1) << "Only the original HD account should exist";
 }
 
 TEST_F(KeyringServiceUnitTest, ImportPolkadotAccountFails_WrongPassword) {
@@ -4038,7 +4487,7 @@ TEST_F(KeyringServiceUnitTest, ImportPolkadotAccountFails_WrongPassword) {
       service.GetAllAccountsSync()->accounts, [](const auto& acc) {
         return acc->account_id->coin == mojom::CoinType::DOT;
       });
-  EXPECT_EQ(dot_accounts, 1u) << "Only the HD account; import must not add.";
+  EXPECT_EQ(dot_accounts, 1) << "Only the HD account; import must not add.";
 }
 
 TEST_F(KeyringServiceUnitTest, ImportPolkadotAccount) {
@@ -4047,7 +4496,7 @@ TEST_F(KeyringServiceUnitTest, ImportPolkadotAccount) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
 
   ASSERT_TRUE(CreateWallet(&service, kPasswordBrave));
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   auto hd_account =
       AddAccount(&service, mojom::CoinType::DOT,
@@ -4080,7 +4529,7 @@ TEST_F(KeyringServiceUnitTest, ImportPolkadotAccount) {
   auto dot_accounts = std::ranges::count_if(all->accounts, [](const auto& acc) {
     return acc->account_id->coin == mojom::CoinType::DOT;
   });
-  EXPECT_GE(dot_accounts, 2u);
+  EXPECT_GE(dot_accounts, 2);
 
   auto pubkey = service.GetPolkadotPubKey(imported->account_id.Clone());
   ASSERT_TRUE(pubkey.has_value());
@@ -4093,7 +4542,7 @@ TEST_F(KeyringServiceUnitTest, ImportPolkadotAccountTestnet) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
 
   ASSERT_TRUE(CreateWallet(&service, kPasswordBrave));
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   auto hd_account = AddAccount(&service, mojom::CoinType::DOT,
                                mojom::KeyringId::kPolkadotTestnet,
@@ -4125,7 +4574,7 @@ TEST_F(KeyringServiceUnitTest, ImportPolkadotAccountTestnet) {
       service.GetAllAccountsSync()->accounts, [](const auto& acc) {
         return acc->account_id->coin == mojom::CoinType::DOT;
       });
-  EXPECT_GE(dot_accounts, 2u);
+  EXPECT_GE(dot_accounts, 2);
 
   auto pubkey = service.GetPolkadotPubKey(imported->account_id.Clone());
   ASSERT_TRUE(pubkey.has_value());
@@ -4181,7 +4630,7 @@ TEST_F(KeyringServiceUnitTest, HardwareBitcoinAccount) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
 
   ASSERT_TRUE(CreateWallet(&service, "brave"));
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
   EXPECT_CALL(observer, AccountsAdded(_)).Times(0);
 
   auto wrong_keyring_hw_info = mojom::HardwareWalletAccount::New(
@@ -4216,8 +4665,8 @@ TEST_F(KeyringServiceUnitTest, HardwareBitcoinAccount) {
   ASSERT_TRUE(acc3);
   observer.WaitAndVerify();
 
-  EXPECT_EQ(2u, GetAccountUtils(&service).AllBtcAccounts().size());
-  EXPECT_EQ(1u, GetAccountUtils(&service).AllBtcTestAccounts().size());
+  ASSERT_EQ(2u, GetAccountUtils(&service).AllBtcAccounts().size());
+  ASSERT_EQ(1u, GetAccountUtils(&service).AllBtcTestAccounts().size());
 
   EXPECT_EQ(GetAccountUtils(&service).AllBtcAccounts()[0], acc1);
   EXPECT_EQ(GetAccountUtils(&service).AllBtcAccounts()[1], acc2);
@@ -4248,7 +4697,7 @@ TEST_F(KeyringServiceUnitTest, HardwareBitcoinAccount) {
 TEST_F(KeyringServiceUnitTest, SolanaKeyring) {
   {
     KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-    NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+    NiceMock<TestKeyringServiceObserver> observer(service);
 
     ASSERT_TRUE(CreateWallet(&service, "brave"));
     ASSERT_TRUE(AddAccount(&service, mojom::CoinType::SOL,
@@ -4258,7 +4707,7 @@ TEST_F(KeyringServiceUnitTest, SolanaKeyring) {
     ASSERT_TRUE(Unlock(&service, "brave"));
 
     auto account_infos = GetAccountUtils(&service).AllSolAccounts();
-    EXPECT_EQ(account_infos.size(), 2u);
+    ASSERT_EQ(account_infos.size(), 2u);
     EXPECT_EQ(account_infos[0]->name, "Solana Account 1");
     EXPECT_EQ(account_infos[0]->account_id->kind, mojom::AccountKind::kDerived);
     EXPECT_EQ(account_infos[1]->name, "Account 2");
@@ -4268,14 +4717,14 @@ TEST_F(KeyringServiceUnitTest, SolanaKeyring) {
   }
   {
     KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-    NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+    NiceMock<TestKeyringServiceObserver> observer(service);
 
     EXPECT_CALL(observer, WalletRestored());
     ASSERT_TRUE(RestoreWallet(&service, kMnemonicDivideCruise, "brave", false));
     observer.WaitAndVerify();
 
     auto account_infos = GetAccountUtils(&service).AllSolAccounts();
-    EXPECT_EQ(account_infos.size(), 1u);
+    ASSERT_EQ(account_infos.size(), 1u);
     EXPECT_EQ(account_infos[0]->name, "Solana Account 1");
     EXPECT_EQ(account_infos[0]->address,
               "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8");
@@ -4300,7 +4749,7 @@ TEST_F(KeyringServiceUnitTest, SolanaKeyring) {
         MakeAccountId(mojom::CoinType::SOL, mojom::KeyringId::kSolana,
                       mojom::AccountKind::kImported,
                       "C5ukMV73nk32h52MjxtnZXTrrr7rupD9CTDDRnYYDRYQ"));
-    EXPECT_TRUE(private_key);
+    ASSERT_TRUE(private_key);
     EXPECT_EQ(*private_key,
               "sCzwsBKmKtk5Hgb4YUJAduQ5nmJq4GTyzCXhrKonAGaexa83MgSZuTSMS6TSZTnd"
               "nCYbQtaJQKLXET9jVjepWXe");
@@ -4354,9 +4803,9 @@ TEST_F(KeyringServiceUnitTest, SolanaKeyring) {
 TEST_F(KeyringServiceUnitTest, SignMessage) {
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicDivideCruise, "brave", false));
-  task_environment_.RunUntilIdle();
 
   auto first_sol_account = FirstSolAccount(&service);
+  ASSERT_TRUE(first_sol_account);
   EXPECT_EQ(first_sol_account->address,
             "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8");
 
@@ -4391,12 +4840,16 @@ class KeyringServiceAccountDiscoveryUnitTest : public KeyringServiceUnitTest {
 
   void PrepareAccounts(mojom::CoinType coin_type, mojom::KeyringId keyring_id) {
     KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-    saved_mnemonic_ = CreateWallet(&service, "brave").value_or("");
-    EXPECT_FALSE(saved_mnemonic_.empty());
+    auto mnemonic = CreateWallet(&service, "brave");
+    ASSERT_TRUE(mnemonic);
+    ASSERT_FALSE(mnemonic->empty());
+    saved_mnemonic_ = *mnemonic;
 
     saved_addresses_.clear();
     for (size_t i = 0; i < 100u; ++i) {
-      saved_addresses_.push_back(*service.GetDiscoveryAddress(keyring_id, i));
+      auto address = service.GetDiscoveryAddress(keyring_id, i);
+      ASSERT_TRUE(address);
+      saved_addresses_.push_back(*address);
     }
   }
 
@@ -4417,47 +4870,40 @@ class KeyringServiceAccountDiscoveryUnitTest : public KeyringServiceUnitTest {
 
   void Interceptor(const network::ResourceRequest& request) {
     url_loader_factory().ClearResponses();
-    std::string_view request_string(request.request_body->elements()
-                                        ->at(0)
-                                        .As<network::DataElementBytes>()
-                                        .AsStringPiece());
-    base::DictValue dict = ParseJsonDict(request_string);
-    std::string* method = dict.FindString("method");
-    ASSERT_TRUE(method);
-    if (*method == "eth_getTransactionCount") {
-      base::ListValue* params = dict.FindList("params");
-      ASSERT_TRUE(params);
-      std::string* address = (*params)[0].GetIfString();
-      ASSERT_TRUE(address);
+    const auto dict = ParseJsonDict(GetRpcRequestBody(request));
+    const auto* method = dict.FindString("method");
+    if (!method) {
+      RejectUnexpectedRpcRequest(url_loader_factory(), request);
+      return;
+    }
+    if (*method == "getTokenAccountsByOwner") {
+      // Asset discovery also runs on wallet restore. Leave its request pending.
+      return;
+    }
 
+    const auto* params = dict.FindList("params");
+    if (!params || params->empty() || !params->front().is_string()) {
+      RejectUnexpectedRpcRequest(url_loader_factory(), request);
+      return;
+    }
+    const auto& address = params->front().GetString();
+    if (*method == "eth_getTransactionCount") {
       if (eth_transaction_count_callback_) {
         url_loader_factory().AddResponse(
-            request.url.spec(), eth_transaction_count_callback_.Run(*address));
+            request.url.spec(), eth_transaction_count_callback_.Run(address));
       }
-    }
-
-    if (*method == "Filecoin.WalletBalance") {
-      base::ListValue* params = dict.FindList("params");
-      ASSERT_TRUE(params);
-      std::string* address = (*params)[0].GetIfString();
-      ASSERT_TRUE(address);
-
+    } else if (*method == "Filecoin.WalletBalance") {
       if (fil_balance_callback_) {
         url_loader_factory().AddResponse(request.url.spec(),
-                                         fil_balance_callback_.Run(*address));
+                                         fil_balance_callback_.Run(address));
       }
-    }
-
-    if (*method == "getBalance") {
-      base::ListValue* params = dict.FindList("params");
-      ASSERT_TRUE(params);
-      std::string* address = (*params)[0].GetIfString();
-      ASSERT_TRUE(address);
-
+    } else if (*method == "getBalance") {
       if (sol_balance_callback_) {
         url_loader_factory().AddResponse(request.url.spec(),
-                                         sol_balance_callback_.Run(*address));
+                                         sol_balance_callback_.Run(address));
       }
+    } else {
+      RejectUnexpectedRpcRequest(url_loader_factory(), request);
     }
   }
 
@@ -4471,7 +4917,8 @@ class KeyringServiceAccountDiscoveryUnitTest : public KeyringServiceUnitTest {
 };
 
 TEST_F(KeyringServiceAccountDiscoveryUnitTest, AccountDiscovery) {
-  PrepareAccounts(mojom::CoinType::ETH, mojom::KeyringId::kDefault);
+  ASSERT_NO_FATAL_FAILURE(
+      PrepareAccounts(mojom::CoinType::ETH, mojom::KeyringId::kDefault));
   BraveWalletService brave_wallet_service(
       shared_url_loader_factory(), TestBraveWalletServiceDelegate::Create(),
       GetPrefs(), GetLocalState());
@@ -4481,7 +4928,7 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, AccountDiscovery) {
 
   KeyringService& service = *brave_wallet_service.keyring_service();
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   std::vector<std::string> requested_addresses;
   set_eth_transaction_count_callback(base::BindLambdaForTesting(
@@ -4499,10 +4946,15 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, AccountDiscovery) {
 
   EXPECT_CALL(observer, AccountsChanged()).Times(2);  // Accounts 3 and 10.
   EXPECT_TRUE(RestoreWallet(&service, saved_mnemonic(), "brave1", false));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    auto* manager = brave_wallet_service.account_discovery_manager();
+    return manager &&
+           manager->IsDiscoveryCompleteForTesting(mojom::KeyringId::kDefault);
+  }));
   observer.WaitAndVerify();
   std::vector<mojom::AccountInfoPtr> account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kDefault);
-  EXPECT_EQ(account_infos.size(), 11u);
+  ASSERT_EQ(account_infos.size(), 11u);
   for (size_t i = 0; i < account_infos.size(); ++i) {
     EXPECT_EQ(account_infos[i]->address, saved_addresses()[i]);
     EXPECT_EQ(account_infos[i]->name, "Account " + base::NumberToString(i + 1));
@@ -4512,7 +4964,8 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, AccountDiscovery) {
 }
 
 TEST_F(KeyringServiceAccountDiscoveryUnitTest, SolAccountDiscovery) {
-  PrepareAccounts(mojom::CoinType::SOL, mojom::KeyringId::kSolana);
+  ASSERT_NO_FATAL_FAILURE(
+      PrepareAccounts(mojom::CoinType::SOL, mojom::KeyringId::kSolana));
 
   BraveWalletService brave_wallet_service(
       shared_url_loader_factory(), TestBraveWalletServiceDelegate::Create(),
@@ -4522,7 +4975,7 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, SolAccountDiscovery) {
   BitcoinTestRpcServer bitcoin_test_rpc_server(
       *brave_wallet_service.GetBitcoinWalletService());
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   std::vector<std::string> requested_addresses;
   set_sol_balance_callback(base::BindLambdaForTesting(
@@ -4540,11 +4993,15 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, SolAccountDiscovery) {
 
   EXPECT_CALL(observer, AccountsChanged()).Times(2);  // Accounts 3 and 10.
   EXPECT_TRUE(RestoreWallet(&service, saved_mnemonic(), "brave1", false));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    auto* manager = brave_wallet_service.account_discovery_manager();
+    return manager &&
+           manager->IsDiscoveryCompleteForTesting(mojom::KeyringId::kSolana);
+  }));
   observer.WaitAndVerify();
-  task_environment_.RunUntilIdle();
   std::vector<mojom::AccountInfoPtr> account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kSolana);
-  EXPECT_EQ(account_infos.size(), 11u);
+  ASSERT_EQ(account_infos.size(), 11u);
   for (size_t i = 0; i < account_infos.size(); ++i) {
     EXPECT_EQ(account_infos[i]->address, saved_addresses()[i]);
     EXPECT_EQ(account_infos[i]->name,
@@ -4555,7 +5012,8 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, SolAccountDiscovery) {
 }
 
 TEST_F(KeyringServiceAccountDiscoveryUnitTest, FilAccountDiscovery) {
-  PrepareAccounts(mojom::CoinType::FIL, mojom::KeyringId::kFilecoin);
+  ASSERT_NO_FATAL_FAILURE(
+      PrepareAccounts(mojom::CoinType::FIL, mojom::KeyringId::kFilecoin));
 
   BraveWalletService brave_wallet_service(
       shared_url_loader_factory(), TestBraveWalletServiceDelegate::Create(),
@@ -4565,7 +5023,7 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, FilAccountDiscovery) {
   BitcoinTestRpcServer bitcoin_test_rpc_server(
       *brave_wallet_service.GetBitcoinWalletService());
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   std::vector<std::string> requested_addresses;
   set_fil_balance_callback(base::BindLambdaForTesting(
@@ -4583,10 +5041,15 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, FilAccountDiscovery) {
 
   EXPECT_CALL(observer, AccountsChanged()).Times(2);  // Accounts 3 and 10.
   EXPECT_TRUE(RestoreWallet(&service, saved_mnemonic(), "brave1", false));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    auto* manager = brave_wallet_service.account_discovery_manager();
+    return manager &&
+           manager->IsDiscoveryCompleteForTesting(mojom::KeyringId::kFilecoin);
+  }));
   observer.WaitAndVerify();
   std::vector<mojom::AccountInfoPtr> account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kFilecoin);
-  EXPECT_EQ(account_infos.size(), 10u);
+  ASSERT_EQ(account_infos.size(), 10u);
   for (size_t i = 0; i < account_infos.size(); ++i) {
     EXPECT_EQ(account_infos[i]->address, saved_addresses()[i]);
     EXPECT_EQ(account_infos[i]->name,
@@ -4611,13 +5074,13 @@ TEST_F(KeyringServiceUnitTest, BitcoinDiscovery) {
       *brave_wallet_service.GetBitcoinWalletService());
 
   bitcoin_test_rpc_server.SetUpBitcoinRpc(std::nullopt, std::nullopt);
+  auto seed = bip39::MnemonicToSeed(kMnemonicAbandonAbandon);
+  ASSERT_TRUE(seed);
   BitcoinHDKeyring keyring_84(
-      *bip39::MnemonicToSeed(kMnemonicAbandonAbandon),
-      mojom::KeyringId::kBitcoin84,
+      *seed, mojom::KeyringId::kBitcoin84,
       base::BindLambdaForTesting([](const std::string&) { return true; }));
   BitcoinHDKeyring keyring_84_test(
-      *bip39::MnemonicToSeed(kMnemonicAbandonAbandon),
-      mojom::KeyringId::kBitcoin84Testnet,
+      *seed, mojom::KeyringId::kBitcoin84Testnet,
       base::BindLambdaForTesting([](const std::string&) { return true; }));
 
   // Account 0
@@ -4638,11 +5101,19 @@ TEST_F(KeyringServiceUnitTest, BitcoinDiscovery) {
   bitcoin_test_rpc_server.AddTransactedAddress(
       keyring_84_test.GetAddress(0, {0, 15}));
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   EXPECT_CALL(observer, AccountsAdded(_)).Times(5);
   EXPECT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon,
                             kTestWalletPassword, false));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    auto* manager = brave_wallet_service.account_discovery_manager();
+    return manager &&
+           manager->IsDiscoveryCompleteForTesting(
+               mojom::KeyringId::kBitcoin84) &&
+           manager->IsDiscoveryCompleteForTesting(
+               mojom::KeyringId::kBitcoin84Testnet);
+  }));
   observer.WaitAndVerify();
   auto& account_infos = service.GetAllAccountInfos();
   ASSERT_EQ(account_infos.size(), 5u);
@@ -4684,7 +5155,8 @@ TEST_F(KeyringServiceUnitTest, BitcoinDiscovery) {
 }
 
 TEST_F(KeyringServiceAccountDiscoveryUnitTest, StopsOnError) {
-  PrepareAccounts(mojom::CoinType::ETH, mojom::KeyringId::kDefault);
+  ASSERT_NO_FATAL_FAILURE(
+      PrepareAccounts(mojom::CoinType::ETH, mojom::KeyringId::kDefault));
 
   BraveWalletService brave_wallet_service(
       shared_url_loader_factory(), TestBraveWalletServiceDelegate::Create(),
@@ -4694,7 +5166,7 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, StopsOnError) {
   BitcoinTestRpcServer bitcoin_test_rpc_server(
       *brave_wallet_service.GetBitcoinWalletService());
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   std::vector<std::string> requested_addresses;
   set_eth_transaction_count_callback(base::BindLambdaForTesting(
@@ -4714,10 +5186,15 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, StopsOnError) {
 
   EXPECT_CALL(observer, AccountsChanged()).Times(1);  // Account 3.
   EXPECT_TRUE(RestoreWallet(&service, saved_mnemonic(), "brave1", false));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    auto* manager = brave_wallet_service.account_discovery_manager();
+    return manager &&
+           manager->IsDiscoveryCompleteForTesting(mojom::KeyringId::kDefault);
+  }));
   observer.WaitAndVerify();
   std::vector<mojom::AccountInfoPtr> account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kDefault);
-  EXPECT_EQ(account_infos.size(), 4u);
+  ASSERT_EQ(account_infos.size(), 4u);
   for (size_t i = 0; i < account_infos.size(); ++i) {
     EXPECT_EQ(account_infos[i]->address, saved_addresses()[i]);
     EXPECT_EQ(account_infos[i]->name, "Account " + base::NumberToString(i + 1));
@@ -4727,7 +5204,8 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, StopsOnError) {
 }
 
 TEST_F(KeyringServiceAccountDiscoveryUnitTest, ManuallyAddAccount) {
-  PrepareAccounts(mojom::CoinType::ETH, mojom::KeyringId::kDefault);
+  ASSERT_NO_FATAL_FAILURE(
+      PrepareAccounts(mojom::CoinType::ETH, mojom::KeyringId::kDefault));
 
   BraveWalletService brave_wallet_service(
       shared_url_loader_factory(), TestBraveWalletServiceDelegate::Create(),
@@ -4737,7 +5215,7 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, ManuallyAddAccount) {
   BitcoinTestRpcServer bitcoin_test_rpc_server(
       *brave_wallet_service.GetBitcoinWalletService());
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   std::vector<std::string> requested_addresses;
   set_eth_transaction_count_callback(base::BindLambdaForTesting(
@@ -4773,10 +5251,15 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, ManuallyAddAccount) {
   EXPECT_CALL(observer, AccountsChanged())
       .Times(3);  // Two accounts added manually, one by discovery.
   EXPECT_TRUE(RestoreWallet(&service, saved_mnemonic(), "brave1", false));
-  task_environment_.RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    auto* manager = brave_wallet_service.account_discovery_manager();
+    return manager &&
+           manager->IsDiscoveryCompleteForTesting(mojom::KeyringId::kDefault);
+  }));
+  observer.WaitAndVerify();
   std::vector<mojom::AccountInfoPtr> account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kDefault);
-  EXPECT_EQ(account_infos.size(), 7u);
+  ASSERT_EQ(account_infos.size(), 7u);
   for (size_t i = 0; i < account_infos.size(); ++i) {
     EXPECT_EQ(account_infos[i]->address, saved_addresses()[i]);
     if (i == 1u) {
@@ -4794,7 +5277,8 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, ManuallyAddAccount) {
 }
 
 TEST_F(KeyringServiceAccountDiscoveryUnitTest, RestoreWalletTwice) {
-  PrepareAccounts(mojom::CoinType::ETH, mojom::KeyringId::kDefault);
+  ASSERT_NO_FATAL_FAILURE(
+      PrepareAccounts(mojom::CoinType::ETH, mojom::KeyringId::kDefault));
 
   BraveWalletService brave_wallet_service(
       shared_url_loader_factory(), TestBraveWalletServiceDelegate::Create(),
@@ -4832,6 +5316,7 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, RestoreWalletTwice) {
   requested_addresses.clear();
 
   first_restore = false;
+  ASSERT_TRUE(brave_wallet_service.account_discovery_manager());
   auto account_discovery_manager_ptr =
       brave_wallet_service.account_discovery_manager()->GetWeakPtrForTesting();
   EXPECT_TRUE(account_discovery_manager_ptr);
@@ -4841,18 +5326,23 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, RestoreWalletTwice) {
   EXPECT_FALSE(brave_wallet_service.account_discovery_manager());
   EXPECT_FALSE(account_discovery_manager_ptr);
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   EXPECT_CALL(observer, AccountsChanged()).Times(2);  // Accounts 3 and 10.
   EXPECT_CALL(observer, WalletRestored()).Times(1);
   EXPECT_TRUE(service.RestoreWalletSync(saved_mnemonic(), "brave1", false));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    auto* manager = brave_wallet_service.account_discovery_manager();
+    return manager &&
+           manager->IsDiscoveryCompleteForTesting(mojom::KeyringId::kDefault);
+  }));
   observer.WaitAndVerify();
   // New account discovery starts.
   EXPECT_TRUE(brave_wallet_service.account_discovery_manager());
 
   std::vector<mojom::AccountInfoPtr> account_infos =
       service.GetAccountInfosForKeyring(mojom::KeyringId::kDefault);
-  EXPECT_EQ(account_infos.size(), 11u);
+  ASSERT_EQ(account_infos.size(), 11u);
   for (size_t i = 0; i < account_infos.size(); ++i) {
     EXPECT_EQ(account_infos[i]->address, saved_addresses()[i]);
     EXPECT_EQ(account_infos[i]->name, "Account " + base::NumberToString(i + 1));
@@ -4866,7 +5356,7 @@ TEST_F(KeyringServiceUnitTest, AccountsAdded) {
   // CreateWallet, RestoreWallet, AddHardwareAccounts, and
   // ImportAccountForKeyring
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
 
   std::vector<mojom::AccountInfoPtr> default_eth_account;
   default_eth_account.push_back(mojom::AccountInfo::New(
@@ -5038,7 +5528,7 @@ TEST_F(KeyringServiceUnitTest, GetBitcoinAddresses) {
   auto added_account = AddAccount(&service, mojom::CoinType::BTC,
                                   mojom::KeyringId::kBitcoin84, "Btc Acc");
 
-  EXPECT_THAT(GetAccountUtils(&service).AllBtcAccounts(), testing::SizeIs(1u));
+  ASSERT_THAT(GetAccountUtils(&service).AllBtcAccounts(), testing::SizeIs(1u));
   auto btc_acc = GetAccountUtils(&service).AllBtcAccounts()[0]->Clone();
   EXPECT_EQ(btc_acc, added_account);
   EXPECT_EQ(btc_acc->address, "");
@@ -5060,6 +5550,7 @@ TEST_F(KeyringServiceUnitTest, GetBitcoinAddresses) {
   service.UpdateNextUnusedAddressForBitcoinAccount(btc_acc->account_id, 1,
                                                    std::nullopt);
   addresses = service.GetBitcoinAddresses(btc_acc->account_id);
+  ASSERT_TRUE(addresses);
   ASSERT_EQ(addresses->size(), 3u);  // +1 receive .
   EXPECT_EQ(addresses->at(0), mojom::BitcoinAddress::New(
                                   "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
@@ -5074,6 +5565,7 @@ TEST_F(KeyringServiceUnitTest, GetBitcoinAddresses) {
   service.UpdateNextUnusedAddressForBitcoinAccount(btc_acc->account_id,
                                                    std::nullopt, 1);
   addresses = service.GetBitcoinAddresses(btc_acc->account_id);
+  ASSERT_TRUE(addresses);
   ASSERT_EQ(addresses->size(), 4u);  // + 1 change.
   EXPECT_EQ(addresses->at(0), mojom::BitcoinAddress::New(
                                   "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
@@ -5089,6 +5581,7 @@ TEST_F(KeyringServiceUnitTest, GetBitcoinAddresses) {
                                   mojom::BitcoinKeyId::New(1, 1)));
   service.UpdateNextUnusedAddressForBitcoinAccount(btc_acc->account_id, 5, 5);
   addresses = service.GetBitcoinAddresses(btc_acc->account_id);
+  ASSERT_TRUE(addresses);
   ASSERT_EQ(addresses->size(), 12u);  // 6 receive + 6 change.
   EXPECT_EQ(addresses->at(6), mojom::BitcoinAddress::New(
                                   "bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el",
@@ -5103,6 +5596,7 @@ TEST_F(KeyringServiceUnitTest, UpdateNextUnusedAddressForBitcoinAccount) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto btc_acc = GetAccountUtils(&service).EnsureBtcAccount(0);
+  ASSERT_TRUE(btc_acc);
   EXPECT_EQ(mojom::BitcoinKeyId::New(0, 0),
             service.GetBitcoinAccountInfo(btc_acc->account_id)
                 ->next_receive_address->key_id);
@@ -5110,7 +5604,7 @@ TEST_F(KeyringServiceUnitTest, UpdateNextUnusedAddressForBitcoinAccount) {
             service.GetBitcoinAccountInfo(btc_acc->account_id)
                 ->next_change_address->key_id);
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
   EXPECT_CALL(observer, AccountsChanged());
   service.UpdateNextUnusedAddressForBitcoinAccount(btc_acc->account_id, 7,
                                                    std::nullopt);
@@ -5141,6 +5635,7 @@ TEST_F(KeyringServiceUnitTest, GetBitcoinAccountInfo) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto btc_acc = GetAccountUtils(&service).EnsureBtcAccount(0);
+  ASSERT_TRUE(btc_acc);
 
   service.UpdateNextUnusedAddressForBitcoinAccount(btc_acc->account_id, 7, 9);
   EXPECT_EQ(
@@ -5161,6 +5656,7 @@ TEST_F(KeyringServiceUnitTest, GetBitcoinAddress) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto btc_acc = GetAccountUtils(&service).EnsureBtcAccount(0);
+  ASSERT_TRUE(btc_acc);
 
   EXPECT_EQ(
       mojom::BitcoinAddress::New("bc1qhxgzmkmwvrlwvlfn4qe57lx2qdfg8phycnsarn",
@@ -5214,15 +5710,20 @@ TEST_F(KeyringServiceUnitTest, GetBitcoinPubkey) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto btc_acc = GetAccountUtils(&service).EnsureBtcAccount(0);
+  ASSERT_TRUE(btc_acc);
 
+  auto pubkey1 = service.GetBitcoinPubkey(btc_acc->account_id,
+                                          mojom::BitcoinKeyId::New(0, 7));
+  ASSERT_TRUE(pubkey1);
   EXPECT_EQ(
       "0275CEEC11410AC8D730ACD0F99E50A530E1C28B1CF89133EC5F798FB675BDDC8E",
-      base::HexEncode(*service.GetBitcoinPubkey(
-          btc_acc->account_id, mojom::BitcoinKeyId::New(0, 7))));
+      base::HexEncode(*pubkey1));
+  auto pubkey2 = service.GetBitcoinPubkey(btc_acc->account_id,
+                                          mojom::BitcoinKeyId::New(1, 9));
+  ASSERT_TRUE(pubkey2);
   EXPECT_EQ(
       "033712907E0A8F4793203935787397FDC81407B116D42626ABF142099783B964B1",
-      base::HexEncode(*service.GetBitcoinPubkey(
-          btc_acc->account_id, mojom::BitcoinKeyId::New(1, 9))));
+      base::HexEncode(*pubkey2));
 }
 
 TEST_F(KeyringServiceUnitTest, SignMessageByBitcoinKeyring) {
@@ -5233,19 +5734,24 @@ TEST_F(KeyringServiceUnitTest, SignMessageByBitcoinKeyring) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto btc_acc = GetAccountUtils(&service).EnsureBtcAccount(0);
+  ASSERT_TRUE(btc_acc);
   std::array<uint8_t, 32> message;
   message.fill('1');
 
+  auto signature1 = service.SignMessageByBitcoinKeyring(
+      btc_acc->account_id, mojom::BitcoinKeyId::New(0, 3), message);
+  ASSERT_TRUE(signature1);
   EXPECT_EQ(
       "304402207901E3C494F6251CAB3EAEC330B1FCF8DA8B791B3BE8DAFB3B4432636BC0AFD6"
       "02206A3506A8AF666D9E6FE00FF2DBC80176A405390D84B501B8E740CB20BC191A85",
-      base::HexEncode(*service.SignMessageByBitcoinKeyring(
-          btc_acc->account_id, mojom::BitcoinKeyId::New(0, 3), message)));
+      base::HexEncode(*signature1));
+  auto signature2 = service.SignMessageByBitcoinKeyring(
+      btc_acc->account_id, mojom::BitcoinKeyId::New(1, 7), message);
+  ASSERT_TRUE(signature2);
   EXPECT_EQ(
       "304402203794D7DAA283D56FFD09644649063D3BD1A6CED6F19BD6AC69D035B9F94629EF"
       "02202E78E2CBA60B164FF25F5FE71A2649B5788CABE6364417AC1AE7733EB7FFA566",
-      base::HexEncode(*service.SignMessageByBitcoinKeyring(
-          btc_acc->account_id, mojom::BitcoinKeyId::New(1, 7), message)));
+      base::HexEncode(*signature2));
 }
 
 TEST_F(KeyringServiceUnitTest, SignMessageByCardanoKeyring) {
@@ -5256,12 +5762,14 @@ TEST_F(KeyringServiceUnitTest, SignMessageByCardanoKeyring) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto cardano_acc = GetAccountUtils(&service).EnsureAdaAccount(0);
+  ASSERT_TRUE(cardano_acc);
   std::array<uint8_t, 32> message;
   message.fill('1');
 
   auto signature_pair = service.SignMessageByCardanoKeyring(
       cardano_acc->account_id,
       mojom::CardanoKeyId::New(mojom::CardanoKeyRole::kExternal, 3), message);
+  ASSERT_TRUE(signature_pair);
 
   EXPECT_EQ(base::HexEncode(signature_pair->pubkey),
             "F339E3A7125516323A77477FBC3E36E2132CDC0743AFBC77D940C1BC065DBECF");
@@ -5272,6 +5780,7 @@ TEST_F(KeyringServiceUnitTest, SignMessageByCardanoKeyring) {
   signature_pair = service.SignMessageByCardanoKeyring(
       cardano_acc->account_id,
       mojom::CardanoKeyId::New(mojom::CardanoKeyRole::kInternal, 7), message);
+  ASSERT_TRUE(signature_pair);
 
   EXPECT_EQ(base::HexEncode(signature_pair->pubkey),
             "BAA3656376527BCDD3292428A84E50CB9A18C638F234CA0E16BA265CC3C95282");
@@ -5288,43 +5797,39 @@ TEST_F(KeyringServiceUnitTest, SignCip30MessageByCardanoKeyring) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto cardano_acc = GetAccountUtils(&service).EnsureAdaAccount(0);
+  ASSERT_TRUE(cardano_acc);
   auto message = base::byte_span_from_cstring("brave");
 
-  base::DictValue expected_dict;
-  expected_dict.Set(
-      "key",
+  const base::DictValue expected_dict = ParseJsonDict(
+      R"({"key": ")"
       "a50101025839010fdc780023d8be7c9ff3a6bdc0d8d3b263bd0cc12448c40948efbf42e5"
       "57890352095f1cf6fd2b7d1a28e3c3cb029f48cf34ff890a28d176032720062158207ea0"
-      "9a34aebb13c9841c71397b1cabfec5ddf950405293dee496cac2f437480a");
-  expected_dict.Set(
-      "signature",
+      "9a34aebb13c9841c71397b1cabfec5ddf950405293dee496cac2f437480a"
+      R"(", "signature": ")"
       "845882a30127045839010fdc780023d8be7c9ff3a6bdc0d8d3b263bd0cc12448c40948ef"
       "bf42e557890352095f1cf6fd2b7d1a28e3c3cb029f48cf34ff890a28d176676164647265"
       "73735839010fdc780023d8be7c9ff3a6bdc0d8d3b263bd0cc12448c40948efbf42e55789"
       "0352095f1cf6fd2b7d1a28e3c3cb029f48cf34ff890a28d176a166686173686564f44562"
       "7261766558404da2b7552a3be11b2f4369a7f8063622081ccbe664bf74b148d6469ade55"
-      "239fea08557bc17af95f29eef9067e1a0cc00de06b55b70727a1df3ab3556605550e");
+      "239fea08557bc17af95f29eef9067e1a0cc00de06b55b70727a1df3ab3556605550e"
+      R"("})");
 
-  EXPECT_EQ(expected_dict,
-            *service.SignCip30MessageByCardanoKeyring(
-                cardano_acc->account_id,
-                mojom::CardanoKeyId::New(mojom::CardanoKeyRole::kExternal, 0),
-                message));
+  auto signed_message = service.SignCip30MessageByCardanoKeyring(
+      cardano_acc->account_id,
+      mojom::CardanoKeyId::New(mojom::CardanoKeyRole::kExternal, 0), message);
+  ASSERT_TRUE(signed_message);
+  EXPECT_EQ(expected_dict, *signed_message);
 }
 
-#if BUILDFLAG(IS_ANDROID)
-#define MAYBE_SignCip30MessageByCardanoKeyring_TestVectors \
-  DISABLED_SignCip30MessageByCardanoKeyring_TestVectors
-#else
-#define MAYBE_SignCip30MessageByCardanoKeyring_TestVectors \
-  SignCip30MessageByCardanoKeyring_TestVectors
-#endif  // BUILDFLAG(IS_ANDROID)
-TEST_F(KeyringServiceUnitTest,
-       MAYBE_SignCip30MessageByCardanoKeyring_TestVectors) {
+TEST_F(KeyringServiceUnitTest, SignCip30MessageByCardanoKeyring_TestVectors) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletCardanoFeature};
+
   KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
   AccountUtils(&service).CreateWallet(kMnemonicAbandonAbandon,
                                       kTestWalletPassword);
   auto cardano_acc = GetAccountUtils(&service).EnsureAdaAccount(0);
+  ASSERT_TRUE(cardano_acc);
 
   std::string file_contents;
 
@@ -5340,22 +5845,26 @@ TEST_F(KeyringServiceUnitTest,
   for (auto& test : test_items) {
     auto& test_dict = test.GetDict();
     auto* name = test_dict.FindString("test");
+    ASSERT_TRUE(name);
     SCOPED_TRACE(testing::Message() << *name);
 
+    auto* payload_hex = test_dict.FindString("payload");
+    ASSERT_TRUE(payload_hex);
     std::vector<uint8_t> payload;
-    if (!test_dict.FindString("payload")->empty()) {
-      ASSERT_TRUE(
-          base::HexStringToBytes(*test_dict.FindString("payload"), &payload));
+    if (!payload_hex->empty()) {
+      ASSERT_TRUE(base::HexStringToBytes(*payload_hex, &payload));
     }
-    auto key_index = *test_dict.FindInt("keyIndex");
-    auto& expected_cip8_signature = *test_dict.FindDict("cip8Signature");
+    auto key_index = test_dict.FindInt("keyIndex");
+    ASSERT_TRUE(key_index);
+    auto* expected_cip8_signature = test_dict.FindDict("cip8Signature");
+    ASSERT_TRUE(expected_cip8_signature);
 
-    ASSERT_EQ(expected_cip8_signature,
-              *service.SignCip30MessageByCardanoKeyring(
-                  cardano_acc->account_id,
-                  mojom::CardanoKeyId::New(mojom::CardanoKeyRole::kExternal,
-                                           key_index),
-                  payload));
+    auto signed_message = service.SignCip30MessageByCardanoKeyring(
+        cardano_acc->account_id,
+        mojom::CardanoKeyId::New(mojom::CardanoKeyRole::kExternal, *key_index),
+        payload);
+    ASSERT_TRUE(signed_message);
+    ASSERT_EQ(*expected_cip8_signature, *signed_message);
   }
 }
 
@@ -5367,6 +5876,7 @@ TEST_F(KeyringServiceUnitTest, UpdateNextUnusedAddressForZCashAccount) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto zec_acc = GetAccountUtils(&service).EnsureZecAccount(0);
+  ASSERT_TRUE(zec_acc);
   EXPECT_EQ(mojom::ZCashKeyId::New(0, 0, 0),
             service.GetZCashAccountInfo(zec_acc->account_id)
                 ->next_transparent_receive_address->key_id);
@@ -5374,7 +5884,7 @@ TEST_F(KeyringServiceUnitTest, UpdateNextUnusedAddressForZCashAccount) {
             service.GetZCashAccountInfo(zec_acc->account_id)
                 ->next_transparent_change_address->key_id);
 
-  NiceMock<TestKeyringServiceObserver> observer(service, task_environment_);
+  NiceMock<TestKeyringServiceObserver> observer(service);
   EXPECT_CALL(observer, AccountsChanged());
   service.UpdateNextUnusedAddressForZCashAccount(zec_acc->account_id, 7,
                                                  std::nullopt);
@@ -5406,15 +5916,42 @@ TEST_F(KeyringServiceUnitTest, UpdateNextUnusedAddressForZCashAccount) {
                 ->next_transparent_change_address->key_id);
 }
 
+TEST_F(KeyringServiceUnitTest, ZCashIronwoodSyncStateResetPref) {
+  base::test::ScopedFeatureList feature_list{
+      features::kBraveWalletZCashFeature};
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+
+  ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  auto zec_acc = GetAccountUtils(&service).EnsureZecAccount(0);
+  ASSERT_TRUE(zec_acc);
+
+  EXPECT_FALSE(service.GetZCashIronwoodSyncStateReset(zec_acc->account_id));
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+  EXPECT_CALL(observer, AccountsChanged());
+  EXPECT_TRUE(
+      service.SetZCashIronwoodSyncStateReset(zec_acc->account_id, true));
+  observer.WaitAndVerify();
+
+  EXPECT_TRUE(service.GetZCashIronwoodSyncStateReset(zec_acc->account_id));
+
+  const auto* account_metas = GetPrefForKeyringList(
+      GetPrefs(), kAccountMetas, mojom::KeyringId::kZCashMainnet);
+  ASSERT_TRUE(account_metas);
+  ASSERT_EQ(1u, account_metas->size());
+  const auto* account_dict = (*account_metas)[0].GetIfDict();
+  ASSERT_TRUE(account_dict);
+  EXPECT_TRUE(account_dict->FindBoolByDottedPath(kZcashIronwoodSyncStateReset));
+}
+
 // Generated using https://github.com/zcash/zcash-test-vectors
 TEST_F(KeyringServiceUnitTest, GetOrchardRawBytes) {
   base::test::ScopedFeatureList feature_list;
   feature_list.InitWithFeaturesAndParameters(
-      {{features::kBraveWalletZCashFeature,
-        {{"zcash_shielded_transactions_enabled", "true"}}},
-#if BUILDFLAG(IS_IOS)
-       {features::kBraveWalletWebUIFeature, {}}
-#endif
+      {
+          {features::kBraveWalletZCashFeature,
+           {{"zcash_shielded_transactions_enabled", "true"}}},
       },
       {}  // disabled features
   );
@@ -5562,6 +6099,7 @@ TEST_F(KeyringServiceUnitTest, GetCardanoAccountInfo) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto ada_acc = GetAccountUtils(&service).EnsureAdaAccount(0);
+  ASSERT_TRUE(ada_acc);
 
   service.UpdateNextUnusedAddressForCardanoAccount(ada_acc->account_id, 7, 9);
   EXPECT_EQ(
@@ -5598,7 +6136,7 @@ TEST_F(KeyringServiceUnitTest, GetCardanoAddresses) {
       AddAccount(&service, mojom::CoinType::ADA,
                  mojom::KeyringId::kCardanoMainnet, "Cadano Acc");
 
-  EXPECT_THAT(GetAccountUtils(&service).AllAdaAccounts(), testing::SizeIs(1u));
+  ASSERT_THAT(GetAccountUtils(&service).AllAdaAccounts(), testing::SizeIs(1u));
   auto cardano_acc = GetAccountUtils(&service).AllAdaAccounts()[0]->Clone();
   EXPECT_EQ(cardano_acc, added_account);
   EXPECT_EQ(cardano_acc->address, "");
@@ -5625,6 +6163,7 @@ TEST_F(KeyringServiceUnitTest, GetCardanoAddresses) {
   service.UpdateNextUnusedAddressForCardanoAccount(cardano_acc->account_id, 1,
                                                    std::nullopt);
   addresses = service.GetCardanoAddresses(cardano_acc->account_id);
+  ASSERT_TRUE(addresses);
   ASSERT_EQ(addresses->size(), 3u);  // +1 receive .
   EXPECT_EQ(
       addresses->at(0),
@@ -5645,6 +6184,7 @@ TEST_F(KeyringServiceUnitTest, GetCardanoAddresses) {
   service.UpdateNextUnusedAddressForCardanoAccount(cardano_acc->account_id,
                                                    std::nullopt, 1);
   addresses = service.GetCardanoAddresses(cardano_acc->account_id);
+  ASSERT_TRUE(addresses);
   ASSERT_EQ(addresses->size(), 4u);  // + 1 change.
   EXPECT_EQ(
       addresses->at(0),
@@ -5669,6 +6209,7 @@ TEST_F(KeyringServiceUnitTest, GetCardanoAddresses) {
   service.UpdateNextUnusedAddressForCardanoAccount(cardano_acc->account_id, 5,
                                                    5);
   addresses = service.GetCardanoAddresses(cardano_acc->account_id);
+  ASSERT_TRUE(addresses);
   ASSERT_EQ(addresses->size(), 12u);  // 6 receive + 6 change.
   EXPECT_EQ(
       addresses->at(6),
@@ -5690,6 +6231,7 @@ TEST_F(KeyringServiceUnitTest, GetCardanoAddress) {
 
   ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
   auto ada_acc = GetAccountUtils(&service).EnsureAdaAccount(0);
+  ASSERT_TRUE(ada_acc);
 
   EXPECT_EQ(
       CardanoAddress::New(

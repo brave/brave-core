@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ssl/ask_before_http_dialog_controller.cc b/chrome/browser/ssl/ask_before_http_dialog_controller.cc
-index ccd411940c1a28041752e35994aacf57d2e4a54e..16906726df41337adb6a1710758b70c60d8a479e 100644
+index a1a657222ae6058b83302926a6ec934029280fe7..542ddfbcea81d80a698a848203d1fbd51490eb25 100644
 --- a/chrome/browser/ssl/ask_before_http_dialog_controller.cc
 +++ b/chrome/browser/ssl/ask_before_http_dialog_controller.cc
-@@ -54,7 +54,7 @@ using HttpWarningReason =
+@@ -53,7 +53,7 @@ using HttpWarningReason =
  namespace {
  
  inline constexpr char kLearnMoreLink[] =

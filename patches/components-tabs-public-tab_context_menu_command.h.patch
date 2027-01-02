@@ -1,0 +1,19 @@
+diff --git a/components/tabs/public/tab_context_menu_command.h b/components/tabs/public/tab_context_menu_command.h
+index 4a998a355e06426a0a89a49997346134aba8f065..725291eead04e64c6bc20500942c565c30da56a5 100644
+--- a/components/tabs/public/tab_context_menu_command.h
++++ b/components/tabs/public/tab_context_menu_command.h
+@@ -43,6 +43,14 @@ enum TabContextMenuCommand {
+   CommandAiModeUnshare,
+   CommandToggleFocusGroup,
+   CommandCopyLinks,
++  CommandRestoreTab,
++  CommandBookmarkAllTabs,
++  CommandShowVerticalTabs,
++  CommandToggleTabMuted,
++  CommandBringAllTabsToThisWindow,
++  CommandCloseDuplicateTabs,
++  CommandOpenInContainer,
++  CommandRenameTab,
+ };
+ // LINT.ThenChange(//tools/metrics/histograms/metadata/tab/histograms.xml:TabContextMenuCommand)
+ 

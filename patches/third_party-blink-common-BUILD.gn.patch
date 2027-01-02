@@ -1,20 +1,28 @@
 diff --git a/third_party/blink/common/BUILD.gn b/third_party/blink/common/BUILD.gn
-index c34a84809962d20ccadb5034387c37af4a8b0910..de3fbc0c9815bbf137725f86c58b2205774c72b0 100644
+index 3551692dac97cb9b2ffcbdc79edc91d6bb93c8d3..cc73fa4ff6ffc21810e906366889f615cbc094f1 100644
 --- a/third_party/blink/common/BUILD.gn
 +++ b/third_party/blink/common/BUILD.gn
-@@ -354,6 +354,7 @@ source_set("common") {
-   if (is_chromeos || is_android || is_win || is_castos || is_fuchsia) {
-     defines = [ "ENABLE_PROTECTED_MEDIA_IDENTIFIER_PERMISSION" ]
-   }
-+  import("//brave/components/brave_wallet/sources.gni") deps += brave_blink_common_deps
- }
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
  
- test("blink_common_unittests") {
-@@ -502,6 +503,7 @@ source_set("common_unittests_sources") {
-   # TODO(crbug.com/40031409): Fix code that adds exit-time destructors and
-   # enable the diagnostic by removing this line.
-   configs += [ "//build/config/compiler:no_exit_time_destructors" ]
-+  import("//brave/components/brave_wallet/sources.gni") deps += brave_blink_common_deps
- }
++import("//brave/third_party/blink/common/sources.gni")
+ import("//build/config/features.gni")
+ import("//build/config/rust.gni")
+ import("//build/nocompile.gni")
+@@ -332,6 +333,7 @@ source_set("common") {
+     "//ui/events/mojom:event_latency_metadata_mojom",
+     "//ui/latency/mojom:shared_mojom_traits",
+   ]
++  deps += brave_blink_common_deps
  
- group("common_unittests_data") {
+   if (is_android) {
+     sources += [
+@@ -467,6 +469,7 @@ source_set("common_unittests_sources") {
+     "//v8",
+     "//v8:v8_libplatform",
+   ]
++  deps += brave_blink_common_deps
+ 
+   if (enable_nocompile_tests) {
+     deps += [ ":blink_common_nocompile_tests" ]

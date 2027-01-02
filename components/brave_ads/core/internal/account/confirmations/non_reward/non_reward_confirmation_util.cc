@@ -13,6 +13,7 @@
 #include "brave/components/brave_ads/core/internal/account/transactions/transaction_info.h"
 #include "brave/components/brave_ads/core/internal/account/user_data/user_data_info.h"
 #include "brave/components/brave_ads/core/internal/settings/settings.h"
+#include "brave/components/brave_ads/core/mojom/brave_ads.mojom-shared.h"
 
 namespace brave_ads {
 
@@ -20,7 +21,10 @@ std::optional<ConfirmationInfo> BuildNonRewardConfirmation(
     const TransactionInfo& transaction,
     base::DictValue user_data) {
   CHECK(transaction.IsValid());
-  CHECK(!UserHasJoinedBraveRewardsAndConnectedWallet());
+  // Conversions always build a non-reward confirmation, even for a
+  // connected rewards user, since conversions never earn rewards.
+  CHECK(!UserHasJoinedBraveRewardsAndConnectedWallet() ||
+        transaction.confirmation_type == mojom::ConfirmationType::kConversion);
 
   ConfirmationInfo confirmation;
   confirmation.transaction_id = transaction.id;

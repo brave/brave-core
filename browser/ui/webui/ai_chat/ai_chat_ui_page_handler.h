@@ -7,20 +7,19 @@
 #define BRAVE_BROWSER_UI_WEBUI_AI_CHAT_AI_CHAT_UI_PAGE_HANDLER_H_
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "base/files/file_path.h"
 #include "base/gtest_prod_util.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/task/cancelable_task_tracker.h"
-#include "brave/browser/ai_chat/file_text_extractor_base.h"
+#include "brave/browser/ai_chat/file_text_extractor.h"
+#include "brave/browser/ai_chat/text_file_extractor.h"
 #include "build/build_config.h"
 #include "pdf/buildflags.h"
-
-#if !BUILDFLAG(IS_ANDROID)
-#include "brave/browser/ai_chat/text_file_extractor.h"
-#endif
 
 #if BUILDFLAG(ENABLE_PDF)
 #include "brave/browser/ai_chat/pdf_text_extractor.h"
@@ -56,6 +55,8 @@ class FaviconService;
 }  // namespace favicon
 
 namespace ai_chat {
+class WorkspaceFolderChooser;
+
 class AIChatUIPageHandler : public mojom::AIChatUIHandler,
                             public AssociatedContentDelegate::Observer
 #if !BUILDFLAG(IS_ANDROID)
@@ -105,6 +106,13 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
   void GetPluralString(const std::string& key,
                        int32_t count,
                        GetPluralStringCallback callback) override;
+  void GetFaviconDataURL(const GURL& page_url,
+                         GetFaviconDataURLCallback callback) override;
+  void ShowWorkspaceFolderPicker(
+      const std::string& conversation_uuid,
+      ShowWorkspaceFolderPickerCallback callback) override;
+  void OpenWorkspaceFile(const GURL& workspace_url,
+                         const std::string& file_path) override;
   void CloseUI() override;
   void SetChatUI(mojo::PendingRemote<mojom::ChatUI> chat_ui,
                  SetChatUICallback callback) override;
@@ -121,11 +129,15 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
                            const std::string& conversation_uuid) override;
   void NewConversation(
       mojo::PendingReceiver<mojom::ConversationHandler> receiver,
-      mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler)
-      override;
+      mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler,
+      const std::optional<GURL>& workspace_url) override;
 
   void BindParentUIFrameFromChildFrame(
       mojo::PendingReceiver<mojom::ParentUIFrame> receiver);
+
+  // Update the page's display mode (standalone vs side panel) and notify the
+  // page of the change.
+  void SetDisplayMode(bool is_standalone);
 
  private:
   class ChatContextObserver : public content::WebContentsObserver {
@@ -142,7 +154,14 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
 
   void HandleWebContentsDestroyed();
 
+  // Opens `url` in a new foreground tab. This is the plain link-handling
+  // behavior used by internal chrome/UI links (e.g. "Go Premium") and as the
+  // fallback for `OpenURL` when the conversation is not moved into the side
+  // panel.
+  void OpenURLInNewTab(const GURL& url);
+
   // AssociatedContentDelegate::Observer
+  void OnDestroyed(AssociatedContentDelegate* delegate) override;
   void OnRequestArchive(AssociatedContentDelegate* delegate) override;
   void OnNewPage(AssociatedContentDelegate* delegate) override;
 
@@ -158,19 +177,25 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
 
   // Shared helper for ProcessTextFile / ProcessPdfFile.
   void ExtractAndProcessFile(
-      std::unique_ptr<FileTextExtractorBase> extractor,
+      std::unique_ptr<FileTextExtractor> extractor,
       const std::vector<uint8_t>& file_data,
       const base::FilePath::StringType& extension,
       const std::string& filename,
       mojom::UploadedFileType file_type,
       base::OnceCallback<void(mojom::UploadedFilePtr)> callback);
   void OnFileExtracted(
-      FileTextExtractorBase* extractor_ptr,
+      FileTextExtractor* extractor_ptr,
       std::string filename,
       std::vector<uint8_t> file_data,
       mojom::UploadedFileType file_type,
       base::OnceCallback<void(mojom::UploadedFilePtr)> callback,
       std::optional<std::string> extracted_text);
+
+  // Attaches the chosen workspace folder to `conversation_uuid` (if any) and
+  // replies to the WebUI with the selected path.
+  void OnWorkspaceFolderChosen(std::string conversation_uuid,
+                               ShowWorkspaceFolderPickerCallback callback,
+                               std::optional<base::FilePath> selected);
 
   raw_ptr<AIChatTabHelper> active_chat_tab_helper_ = nullptr;
   raw_ptr<content::WebContents> owner_web_contents_ = nullptr;
@@ -185,8 +210,14 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
   // DataDecoder instance for processing image data
   data_decoder::DataDecoder data_decoder_;
 
+  // Tracks in-progress favicon lookups so they are cancelled with `this`.
+  base::CancelableTaskTracker favicon_task_tracker_;
+
   // Active file extractors (owned until extraction completes)
-  std::vector<std::unique_ptr<FileTextExtractorBase>> extractors_;
+  std::vector<std::unique_ptr<FileTextExtractor>> extractors_;
+
+  // Active native folder picker for the workspace tools, if any.
+  std::unique_ptr<WorkspaceFolderChooser> workspace_folder_chooser_;
 
   mojo::Receiver<ai_chat::mojom::AIChatUIHandler> receiver_;
   mojo::Remote<ai_chat::mojom::ChatUI> chat_ui_;

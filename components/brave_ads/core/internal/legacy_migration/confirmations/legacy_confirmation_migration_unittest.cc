@@ -9,15 +9,16 @@
 
 #include "base/test/test_future.h"
 #include "brave/components/brave_ads/core/internal/account/tokens/confirmation_tokens/confirmation_token_info.h"
-#include "brave/components/brave_ads/core/internal/account/tokens/confirmation_tokens/confirmation_tokens_database_table.h"
+#include "brave/components/brave_ads/core/internal/account/tokens/confirmation_tokens/confirmation_tokens_database_table_test_util.h"
 #include "brave/components/brave_ads/core/internal/account/tokens/payment_tokens/payment_token_info.h"
 #include "brave/components/brave_ads/core/internal/account/tokens/payment_tokens/payment_tokens_database_table.h"
 #include "brave/components/brave_ads/core/internal/account/wallet/test/wallet_test_util.h"
 #include "brave/components/brave_ads/core/internal/account/wallet/wallet_info.h"  // IWYU pragma: keep
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
 #include "brave/components/brave_ads/core/internal/common/test/test_constants.h"
+#include "testing/gmock/include/gmock/gmock.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads {
 
@@ -37,8 +38,7 @@ constexpr char kConfirmationsWithCorruptPaymentTokensJsonFilename[] =
 
 size_t GetConfirmationTokenCount() {
   base::test::TestFuture<bool, ConfirmationTokenList> test_future;
-  database::table::ConfirmationTokens().GetAll(
-      test_future.GetCallback<bool, const ConfirmationTokenList&>());
+  test::GetAll(test_future.GetCallback<bool, const ConfirmationTokenList&>());
   const auto [success, tokens] = test_future.Take();
   EXPECT_TRUE(success);
   return tokens.size();
@@ -144,10 +144,17 @@ TEST_F(BraveAdsLegacyConfirmationMigrationTest,
   ASSERT_TRUE(CopyFileFromTestDataPathToProfilePath(
       test::kMalformedJsonFilename, kConfirmationsJsonFilename));
 
-  // Act & Assert
+  EXPECT_CALL(ads_client_mock_,
+              Remove(kConfirmationsJsonFilename, ::testing::_));
+
+  // Act
   base::test::TestFuture<bool> test_future;
   MigrateConfirmationState(test::Wallet(), test_future.GetCallback());
-  EXPECT_TRUE(test_future.Get());
+  ASSERT_TRUE(test_future.Get());
+
+  // Assert
+  EXPECT_EQ(0U, GetConfirmationTokenCount());
+  EXPECT_EQ(0U, GetPaymentTokenCount());
 }
 
 TEST_F(BraveAdsLegacyConfirmationMigrationTest,

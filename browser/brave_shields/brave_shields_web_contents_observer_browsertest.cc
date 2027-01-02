@@ -13,13 +13,13 @@
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/brave_shields/ad_block_browser_test_helper.h"
 #include "brave/browser/brave_shields/brave_shields_tab_helper.h"
-#include "brave/components/brave_shields/content/browser/ad_block_custom_filters_provider.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
+#include "brave/components/brave_shields/core/browser/ad_block_custom_filters_provider.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/common/brave_shield_constants.h"
 #include "brave/components/constants/brave_paths.h"
+#include "build/build_config.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
@@ -30,11 +30,21 @@
 #include "components/policy/core/common/mock_configuration_policy_provider.h"
 #include "components/policy/core/common/policy_map.h"
 #include "components/policy/policy_constants.h"
+#include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "net/dns/mock_host_resolver.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
+
+#if !BUILDFLAG(IS_ANDROID)
+#include "chrome/browser/resource_coordinator/lifecycle_unit_state.mojom.h"
+#include "chrome/browser/resource_coordinator/tab_lifecycle_unit_external.h"
+#include "chrome/browser/resource_coordinator/tab_lifecycle_unit_source.h"
+#endif
 
 namespace brave_shields {
 
@@ -81,7 +91,7 @@ class BraveShieldsWebContentsObserverBrowserTest : public InProcessBrowserTest {
 
     ASSERT_TRUE(embedded_test_server()->Start());
     content_settings_ =
-        HostContentSettingsMapFactory::GetForProfile(browser()->profile());
+        HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile());
 
     // We can't simply create a new BraveShieldsWebContentsObserver for the same
     // WebContents, as that class will instatiate a RenderFrameHostReceiverSet
@@ -97,20 +107,20 @@ class BraveShieldsWebContentsObserverBrowserTest : public InProcessBrowserTest {
   }
 
   std::vector<GURL> GetBlockedJsList() {
-    return brave_shields::BraveShieldsTabHelper::FromWebContents(
-               GetWebContents())
+    return brave_shields::BraveShieldsTabHelper::From(
+               tabs::TabInterface::MaybeGetFromContents(GetWebContents()))
         ->GetBlockedJsList();
   }
 
   std::vector<GURL> GetAllowedJsList() {
-    return brave_shields::BraveShieldsTabHelper::FromWebContents(
-               GetWebContents())
+    return brave_shields::BraveShieldsTabHelper::From(
+               tabs::TabInterface::MaybeGetFromContents(GetWebContents()))
         ->GetAllowedJsList();
   }
 
   void ClearAllResourcesList() {
-    return brave_shields::BraveShieldsTabHelper::FromWebContents(
-               GetWebContents())
+    return brave_shields::BraveShieldsTabHelper::From(
+               tabs::TabInterface::MaybeGetFromContents(GetWebContents()))
         ->ClearAllResourcesList();
   }
 
@@ -288,7 +298,7 @@ IN_PROC_BROWSER_TEST_F(BraveShieldsWebContentsObserverBrowserTest,
   EXPECT_TRUE(WaitForLoadStop(GetWebContents()));
   EXPECT_GT(brave_shields_web_contents_observer()->block_javascript_count(), 0);
   auto blocked_list = GetBlockedJsList();
-  EXPECT_EQ(blocked_list.size(), 3u);
+  ASSERT_EQ(blocked_list.size(), 3u);
 
   // Allow One Script
   brave_shields_web_contents_observer()->AllowScriptsOnce(
@@ -300,7 +310,7 @@ IN_PROC_BROWSER_TEST_F(BraveShieldsWebContentsObserverBrowserTest,
   EXPECT_EQ(GetAllowedJsList().size(), 1u);
 
   blocked_list.pop_back();
-  EXPECT_EQ(blocked_list.size(), 2u);
+  ASSERT_EQ(blocked_list.size(), 2u);
 
   // Allow Second Script
   brave_shields_web_contents_observer()->AllowScriptsOnce(
@@ -408,14 +418,16 @@ IN_PROC_BROWSER_TEST_F(BraveShieldsWebContentsObserverBrowserTest,
    public:
     EmptyAdsBlocked(content::WebContents* tab, bool wait_for_empty)
         : tab_(tab), wait_for_empty_(wait_for_empty) {
-      auto* tab_helper = BraveShieldsTabHelper::FromWebContents(tab_);
+      auto* tab_helper = BraveShieldsTabHelper::From(
+          tabs::TabInterface::MaybeGetFromContents(tab_));
       observation_.Observe(tab_helper);
     }
 
     ~EmptyAdsBlocked() override = default;
 
     void OnResourcesChanged() override {
-      auto* tab_helper = BraveShieldsTabHelper::FromWebContents(tab_);
+      auto* tab_helper = BraveShieldsTabHelper::From(
+          tabs::TabInterface::MaybeGetFromContents(tab_));
       if (tab_helper->GetBlockedAdsList().empty() == wait_for_empty_) {
         run_loop_.Quit();
       }
@@ -467,7 +479,8 @@ IN_PROC_BROWSER_TEST_F(BraveShieldsWebContentsObserverBrowserTest,
         FROM_HERE, run_loop.QuitClosure(), base::Seconds(1));
     run_loop.Run();
 
-    auto* tab_helper = BraveShieldsTabHelper::FromWebContents(GetWebContents());
+    auto* tab_helper = BraveShieldsTabHelper::From(
+        tabs::TabInterface::MaybeGetFromContents(GetWebContents()));
     EXPECT_EQ(0u, tab_helper->GetBlockedAdsList().size());
   }
 
@@ -475,9 +488,60 @@ IN_PROC_BROWSER_TEST_F(BraveShieldsWebContentsObserverBrowserTest,
     // The synthetic variant: if straight is false positive.
     brave_shields::BraveShieldsWebContentsObserver::DispatchBlockedEvent(
         GURL("https://test-request.com"), a_page->GetGlobalFrameToken(), kAds);
-    auto* tab_helper = BraveShieldsTabHelper::FromWebContents(GetWebContents());
+    auto* tab_helper = BraveShieldsTabHelper::From(
+        tabs::TabInterface::MaybeGetFromContents(GetWebContents()));
     EXPECT_EQ(0u, tab_helper->GetBlockedAdsList().size());
   }
 }
+
+#if !BUILDFLAG(IS_ANDROID)
+// Doesn't reroute BraveShieldsHost receivers, which the discarded contents'
+// frames would leave behind in another tab's receiver set.
+class BraveShieldsTabHelperBrowserTest : public InProcessBrowserTest {
+ public:
+  void SetUpOnMainThread() override {
+    InProcessBrowserTest::SetUpOnMainThread();
+    host_resolver()->AddRule("*", "127.0.0.1");
+    embedded_test_server()->ServeFilesFromDirectory(
+        base::PathService::CheckedGet(brave::DIR_TEST_DATA));
+    ASSERT_TRUE(embedded_test_server()->Start());
+  }
+};
+
+// Discarding a tab replaces its contents, but keeps its Shields state holder,
+// which must drop the old page's resources and follow the new contents.
+IN_PROC_BROWSER_TEST_F(BraveShieldsTabHelperBrowserTest,
+                       FollowsDiscardedContents) {
+  const GURL url = embedded_test_server()->GetURL("a.com", "/simple.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), url, ui::mojom::WindowOpenDisposition::kNewBackgroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  TabStripModel* const tab_strip_model = browser()->tab_strip_model();
+  const int index = tab_strip_model->count() - 1;
+  tabs::TabInterface* const tab = tab_strip_model->GetTabAtIndex(index);
+  auto* const tab_helper = BraveShieldsTabHelper::From(tab);
+  ASSERT_TRUE(tab_helper);
+  tab_helper->HandleItemBlocked(kAds, "https://b.com/ad.js");
+  EXPECT_EQ(1, tab_helper->GetTotalBlockedCount());
+
+  auto* const lifecycle_unit =
+      resource_coordinator::TabLifecycleUnitSource::GetTabLifecycleUnitExternal(
+          tab->GetContents());
+  ASSERT_TRUE(lifecycle_unit);
+  ASSERT_TRUE(
+      lifecycle_unit->DiscardTab(::mojom::LifecycleUnitDiscardReason::URGENT));
+  EXPECT_EQ(tab_helper, BraveShieldsTabHelper::From(tab));
+  EXPECT_EQ(0, tab_helper->GetTotalBlockedCount());
+
+  // The reload's navigation reaches the helper through the new contents.
+  content::TestNavigationObserver navigation_observer(tab->GetContents());
+  tab_strip_model->ActivateTabAt(index);
+  tab->GetContents()->GetController().LoadIfNecessary();
+  tab_helper->HandleItemBlocked(kAds, "https://b.com/ad.js");
+  navigation_observer.Wait();
+  EXPECT_EQ(0, tab_helper->GetTotalBlockedCount());
+  EXPECT_EQ(url, tab_helper->GetCurrentSiteURL());
+}
+#endif  // !BUILDFLAG(IS_ANDROID)
 
 }  // namespace brave_shields

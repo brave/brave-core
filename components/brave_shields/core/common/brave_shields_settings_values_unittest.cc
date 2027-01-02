@@ -5,7 +5,6 @@
 
 #include "brave/components/brave_shields/core/common/brave_shields_settings_values.h"
 
-#include "base/check.h"
 #include "base/functional/function_ref.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -92,7 +91,7 @@ TEST_F(ShieldsSettingsValuesTest, ControlTypeSettingTypeSuccess) {
 }
 
 #if !BUILDFLAG(IS_IOS)  // iOS doesn't support EXPECT_DEATH
-TEST_F(ShieldsSettingsValuesTest, ControlTypeSettingTypeFailure) {
+TEST(ShieldsSettingsValuesDeathTest, ControlTypeSettingTypeFailure) {
   using ControlTypeTrait = traits::SettingTraits<ControlType>;
   EXPECT_DEATH(ControlTypeTrait::To(static_cast<ControlType>(-1)), "");
 

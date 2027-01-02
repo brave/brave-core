@@ -6,39 +6,14 @@
 #ifndef BRAVE_BROWSER_UI_VIEWS_FRAME_BRAVE_CONTENTS_VIEW_UTIL_H_
 #define BRAVE_BROWSER_UI_VIEWS_FRAME_BRAVE_CONTENTS_VIEW_UTIL_H_
 
-#include <memory>
-
-#include "brave/browser/ui/views/view_shadow.h"
-#include "ui/gfx/geometry/rounded_corners_f.h"
-
-class Browser;
 class BrowserWindowInterface;
-
-namespace tabs {
-class TabInterface;
-}  // namespace tabs
-
-namespace views {
-class View;
-}  // namespace views
 
 class BraveContentsViewUtil {
  public:
-  // Creates a drop shadow matching |corner_radii| (typically from
-  // GetRoundedCornersForContentsView for the main contents container).
-  static std::unique_ptr<ViewShadow> CreateShadow(
-      views::View* view,
-      const gfx::RoundedCornersF& corner_radii);
-
   // If rounded corners are enabled, returns the additional margin required to
   // get the shadow to display properly. Otherwise 0.
-  static int GetRoundedCornersWebViewMargin(Browser* browser);
-  static int GetRoundedCornersWebViewMargin(const Browser* browser);
-
-  // Pass content's tab to |tab| if it needs to consider split view state.
-  static gfx::RoundedCornersF GetRoundedCornersForContentsView(
-      BrowserWindowInterface* browser_window_interface,
-      tabs::TabInterface* tab);
+  static int GetRoundedCornersWebViewMargin(
+      const BrowserWindowInterface* browser);
 };
 
 #endif  // BRAVE_BROWSER_UI_VIEWS_FRAME_BRAVE_CONTENTS_VIEW_UTIL_H_

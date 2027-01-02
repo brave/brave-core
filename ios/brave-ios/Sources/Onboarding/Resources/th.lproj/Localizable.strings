@@ -4,9 +4,6 @@
 /* A button title that when tapped will advance the onboarding to guide a user to add some content to Playlist */
 "advanceStep2OnboardingButtonTitle" = "ลองเลย!";
 
-/* A button that allows the user to disable the brave translate feature. When pressed, the page will not be automatically translated to the user's language. */
-"BraveTranslateOnboarding.disableTranslateButtonTitle" = "ปิดฟีเจอร์นี้";
-
 /* A text element that describes the translation feature and explains that hte user might have to download or configure languages on their device. */
 "BraveTranslateOnboarding.translateDescription" = "หน้าเว็บสามารถแปลเป็นภาษาที่รองรับโดยอุปกรณ์ iOS ของคุณ คุณอาจต้องกำหนดค่าภาษา หากนี่เป็นครั้งแรกที่คุณใช้ฟีเจอร์นี้";
 
@@ -47,10 +44,16 @@
 "playlistInfoFeaturePointSubtitleTwo" = "อยู่ในโฟลว์: เพิ่มวิดีโอขณะท่องเว็บเพื่อรับชมภายหลัง";
 
 /* A list of features in Playlist */
+"playlistInfoFeaturePointTitleOne" = "เพิ่มวิดีโอไปยัง Brave Playlist";
+
+/* A list of features in Playlist */
 "playlistInfoFeaturePointTitleThree" = "การเล่นจะดีขึ้นในเพลย์ลิสต์";
 
 /* A list of features in Playlist */
 "playlistInfoFeaturePointTitleTwo" = "เพียงแตะที่ปุ่มเพื่อเพิ่มวิดีโอลงในเพลย์ลิสต์";
+
+/* A body of text explaining the feature that will be displayed under a title reading 'Introducing Brave Playlist' */
+"playlistOnboardingDescription" = "สร้างเพลย์ลิสต์ที่มีเนื้อหาที่คุณชื่นชอบ เพิ่มสื่อจากหน้าใดก็ได้";
 
 /* %@ will be replaced by the text 'Add to Playlist' and an icon. Guides the user to tap an icon just above to add some content to the playlist feature */
 "userActionPrompt" = "แตะ %@ เพื่อเพิ่มรายการแรกของคุณ";

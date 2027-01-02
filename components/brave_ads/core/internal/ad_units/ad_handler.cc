@@ -79,7 +79,12 @@ void AdHandler::TriggerSearchResultAdEvent(
     mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
     mojom::SearchResultAdEventType mojom_ad_event_type,
     ResultCallback callback) {
-  CHECK(mojom_creative_ad);
+  if (!mojom_creative_ad) {
+    BLOG(0, "Failed to trigger search result ad " << mojom_ad_event_type
+                                                  << " event due to missing "
+                                                     "or invalid creative ad");
+    return std::move(callback).Run(/*success=*/false);
+  }
 
   if (mojom_ad_event_type ==
       mojom::SearchResultAdEventType::kViewedImpression) {
@@ -89,6 +94,15 @@ void AdHandler::TriggerSearchResultAdEvent(
 
   search_result_ad_handler_.TriggerEvent(
       std::move(mojom_creative_ad), mojom_ad_event_type, std::move(callback));
+}
+
+void AdHandler::MaybeGetOrderPatterns(
+    int32_t tab_id,
+    const GURL& url,
+    std::optional<std::string> detected_language,
+    Conversions::MaybeGetOrderPatternsCallback callback) {
+  conversions_.MaybeGetOrderPatterns(tab_id, url, std::move(detected_language),
+                                     std::move(callback));
 }
 
 ///////////////////////////////////////////////////////////////////////////////

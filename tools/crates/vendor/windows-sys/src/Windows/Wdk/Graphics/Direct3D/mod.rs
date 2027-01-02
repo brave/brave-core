@@ -1,187 +1,355 @@
-windows_link::link!("gdi32.dll" "system" fn D3DKMTAcquireKeyedMutex(param0 : *mut D3DKMT_ACQUIREKEYEDMUTEX) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTAcquireKeyedMutex2(param0 : *mut D3DKMT_ACQUIREKEYEDMUTEX2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTAdjustFullscreenGamma(param0 : *const D3DKMT_ADJUSTFULLSCREENGAMMA) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCancelPresents(param0 : *const D3DKMT_CANCEL_PRESENTS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-#[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("gdi32.dll" "system" fn D3DKMTChangeSurfacePointer(param0 : *const D3DKMT_CHANGESURFACEPOINTER) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTChangeVideoMemoryReservation(param0 : *const D3DKMT_CHANGEVIDEOMEMORYRESERVATION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckExclusiveOwnership() -> bool);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckMonitorPowerState(param0 : *const D3DKMT_CHECKMONITORPOWERSTATE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckMultiPlaneOverlaySupport(param0 : *mut D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckMultiPlaneOverlaySupport2(param0 : *mut D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckMultiPlaneOverlaySupport3(param0 : *mut D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckOcclusion(param0 : *const D3DKMT_CHECKOCCLUSION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckSharedResourceAccess(param0 : *const D3DKMT_CHECKSHAREDRESOURCEACCESS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckVidPnExclusiveOwnership(param0 : *const D3DKMT_CHECKVIDPNEXCLUSIVEOWNERSHIP) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCloseAdapter(param0 : *const D3DKMT_CLOSEADAPTER) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTConfigureSharedResource(param0 : *const D3DKMT_CONFIGURESHAREDRESOURCE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateAllocation(param0 : *mut D3DKMT_CREATEALLOCATION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateAllocation2(param0 : *mut D3DKMT_CREATEALLOCATION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateContext(param0 : *mut D3DKMT_CREATECONTEXT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateContextVirtual(param0 : *const D3DKMT_CREATECONTEXTVIRTUAL) -> super::super::super::Win32::Foundation:: NTSTATUS);
-#[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateDCFromMemory(param0 : *mut D3DKMT_CREATEDCFROMMEMORY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateDevice(param0 : *mut D3DKMT_CREATEDEVICE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateHwContext(param0 : *mut D3DKMT_CREATEHWCONTEXT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateHwQueue(param0 : *mut D3DKMT_CREATEHWQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateKeyedMutex(param0 : *mut D3DKMT_CREATEKEYEDMUTEX) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateKeyedMutex2(param0 : *mut D3DKMT_CREATEKEYEDMUTEX2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateOutputDupl(param0 : *const D3DKMT_CREATE_OUTPUTDUPL) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateOverlay(param0 : *mut D3DKMT_CREATEOVERLAY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreatePagingQueue(param0 : *mut D3DKMT_CREATEPAGINGQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateProtectedSession(param0 : *mut D3DKMT_CREATEPROTECTEDSESSION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateSynchronizationObject(param0 : *mut D3DKMT_CREATESYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateSynchronizationObject2(param0 : *mut D3DKMT_CREATESYNCHRONIZATIONOBJECT2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyAllocation(param0 : *const D3DKMT_DESTROYALLOCATION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyAllocation2(param0 : *const D3DKMT_DESTROYALLOCATION2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyContext(param0 : *const D3DKMT_DESTROYCONTEXT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-#[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyDCFromMemory(param0 : *const D3DKMT_DESTROYDCFROMMEMORY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyDevice(param0 : *const D3DKMT_DESTROYDEVICE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyHwContext(param0 : *const D3DKMT_DESTROYHWCONTEXT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyHwQueue(param0 : *const D3DKMT_DESTROYHWQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyKeyedMutex(param0 : *const D3DKMT_DESTROYKEYEDMUTEX) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyOutputDupl(param0 : *const D3DKMT_DESTROY_OUTPUTDUPL) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyOverlay(param0 : *const D3DKMT_DESTROYOVERLAY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyPagingQueue(param0 : *mut D3DDDI_DESTROYPAGINGQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyProtectedSession(param0 : *mut D3DKMT_DESTROYPROTECTEDSESSION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroySynchronizationObject(param0 : *const D3DKMT_DESTROYSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTEnumAdapters(param0 : *mut D3DKMT_ENUMADAPTERS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTEnumAdapters2(param0 : *mut D3DKMT_ENUMADAPTERS2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("api-ms-win-dx-d3dkmt-l1-1-6.dll" "system" fn D3DKMTEnumAdapters3(param0 : *mut D3DKMT_ENUMADAPTERS3) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTEscape(param0 : *const D3DKMT_ESCAPE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTEvict(param0 : *mut D3DKMT_EVICT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTFlipOverlay(param0 : *const D3DKMT_FLIPOVERLAY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTFlushHeapTransitions(param0 : *const D3DKMT_FLUSHHEAPTRANSITIONS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTFreeGpuVirtualAddress(param0 : *const D3DKMT_FREEGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetAllocationPriority(param0 : *const D3DKMT_GETALLOCATIONPRIORITY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetContextInProcessSchedulingPriority(param0 : *mut D3DKMT_GETCONTEXTINPROCESSSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetContextSchedulingPriority(param0 : *mut D3DKMT_GETCONTEXTSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetDWMVerticalBlankEvent(param0 : *const D3DKMT_GETVERTICALBLANKEVENT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetDeviceState(param0 : *mut D3DKMT_GETDEVICESTATE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetDisplayModeList(param0 : *mut D3DKMT_GETDISPLAYMODELIST) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetMultiPlaneOverlayCaps(param0 : *mut D3DKMT_GET_MULTIPLANE_OVERLAY_CAPS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetMultisampleMethodList(param0 : *mut D3DKMT_GETMULTISAMPLEMETHODLIST) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetOverlayState(param0 : *mut D3DKMT_GETOVERLAYSTATE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetPostCompositionCaps(param0 : *mut D3DKMT_GET_POST_COMPOSITION_CAPS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetPresentHistory(param0 : *mut D3DKMT_GETPRESENTHISTORY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetPresentQueueEvent(hadapter : u32, param1 : *mut super::super::super::Win32::Foundation:: HANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetProcessDeviceRemovalSupport(param0 : *mut D3DKMT_GETPROCESSDEVICEREMOVALSUPPORT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetProcessSchedulingPriorityClass(param0 : super::super::super::Win32::Foundation:: HANDLE, param1 : *mut D3DKMT_SCHEDULINGPRIORITYCLASS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetResourcePresentPrivateDriverData(param0 : *mut D3DDDI_GETRESOURCEPRESENTPRIVATEDRIVERDATA) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetRuntimeData(param0 : *mut D3DKMT_GETRUNTIMEDATA) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetScanLine(param0 : *mut D3DKMT_GETSCANLINE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetSharedPrimaryHandle(param0 : *mut D3DKMT_GETSHAREDPRIMARYHANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTGetSharedResourceAdapterLuid(param0 : *mut D3DKMT_GETSHAREDRESOURCEADAPTERLUID) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTInvalidateActiveVidPn(param0 : *const D3DKMT_INVALIDATEACTIVEVIDPN) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTInvalidateCache(param0 : *const D3DKMT_INVALIDATECACHE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTLock(param0 : *mut D3DKMT_LOCK) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTLock2(param0 : *mut D3DKMT_LOCK2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTMakeResident(param0 : *mut D3DDDI_MAKERESIDENT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTMapGpuVirtualAddress(param0 : *mut D3DDDI_MAPGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTMarkDeviceAsError(param0 : *const D3DKMT_MARKDEVICEASERROR) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOfferAllocations(param0 : *const D3DKMT_OFFERALLOCATIONS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenAdapterFromDeviceName(param0 : *mut D3DKMT_OPENADAPTERFROMDEVICENAME) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenAdapterFromGdiDisplayName(param0 : *mut D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME) -> super::super::super::Win32::Foundation:: NTSTATUS);
-#[cfg(feature = "Win32_Graphics_Gdi")]
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenAdapterFromHdc(param0 : *mut D3DKMT_OPENADAPTERFROMHDC) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenAdapterFromLuid(param0 : *mut D3DKMT_OPENADAPTERFROMLUID) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenKeyedMutex(param0 : *mut D3DKMT_OPENKEYEDMUTEX) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenKeyedMutex2(param0 : *mut D3DKMT_OPENKEYEDMUTEX2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenKeyedMutexFromNtHandle(param0 : *mut D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenNtHandleFromName(param0 : *mut D3DKMT_OPENNTHANDLEFROMNAME) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenProtectedSessionFromNtHandle(param0 : *mut D3DKMT_OPENPROTECTEDSESSIONFROMNTHANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenResource(param0 : *mut D3DKMT_OPENRESOURCE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenResource2(param0 : *mut D3DKMT_OPENRESOURCE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenResourceFromNtHandle(param0 : *mut D3DKMT_OPENRESOURCEFROMNTHANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenSyncObjectFromNtHandle(param0 : *mut D3DKMT_OPENSYNCOBJECTFROMNTHANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenSyncObjectFromNtHandle2(param0 : *mut D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenSyncObjectNtHandleFromName(param0 : *mut D3DKMT_OPENSYNCOBJECTNTHANDLEFROMNAME) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenSynchronizationObject(param0 : *mut D3DKMT_OPENSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplGetFrameInfo(param0 : *mut D3DKMT_OUTPUTDUPL_GET_FRAMEINFO) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplGetMetaData(param0 : *mut D3DKMT_OUTPUTDUPL_METADATA) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplGetPointerShapeData(param0 : *mut D3DKMT_OUTPUTDUPL_GET_POINTER_SHAPE_DATA) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplPresent(param0 : *const D3DKMT_OUTPUTDUPLPRESENT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("api-ms-win-dx-d3dkmt-l1-1-4.dll" "system" fn D3DKMTOutputDuplPresentToHwQueue(param0 : *const D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplReleaseFrame(param0 : *mut D3DKMT_OUTPUTDUPL_RELEASE_FRAME) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTPollDisplayChildren(param0 : *const D3DKMT_POLLDISPLAYCHILDREN) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTPresent(param0 : *mut D3DKMT_PRESENT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTPresentMultiPlaneOverlay(param0 : *const D3DKMT_PRESENT_MULTIPLANE_OVERLAY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTPresentMultiPlaneOverlay2(param0 : *const D3DKMT_PRESENT_MULTIPLANE_OVERLAY2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTPresentMultiPlaneOverlay3(param0 : *const D3DKMT_PRESENT_MULTIPLANE_OVERLAY3) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTPresentRedirected(param0 : *const D3DKMT_PRESENT_REDIRECTED) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryAdapterInfo(param0 : *mut D3DKMT_QUERYADAPTERINFO) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryAllocationResidency(param0 : *const D3DKMT_QUERYALLOCATIONRESIDENCY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryClockCalibration(param0 : *mut D3DKMT_QUERYCLOCKCALIBRATION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryFSEBlock(param0 : *mut D3DKMT_QUERYFSEBLOCK) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryProcessOfferInfo(param0 : *mut D3DKMT_QUERYPROCESSOFFERINFO) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryProtectedSessionInfoFromNtHandle(param0 : *mut D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryProtectedSessionStatus(param0 : *mut D3DKMT_QUERYPROTECTEDSESSIONSTATUS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryRemoteVidPnSourceFromGdiDisplayName(param0 : *mut D3DKMT_QUERYREMOTEVIDPNSOURCEFROMGDIDISPLAYNAME) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryResourceInfo(param0 : *mut D3DKMT_QUERYRESOURCEINFO) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryResourceInfoFromNtHandle(param0 : *mut D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryStatistics(param0 : *const D3DKMT_QUERYSTATISTICS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryVidPnExclusiveOwnership(param0 : *mut D3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryVideoMemoryInfo(param0 : *mut D3DKMT_QUERYVIDEOMEMORYINFO) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTReclaimAllocations(param0 : *mut D3DKMT_RECLAIMALLOCATIONS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTReclaimAllocations2(param0 : *mut D3DKMT_RECLAIMALLOCATIONS2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTRegisterTrimNotification(param0 : *mut D3DKMT_REGISTERTRIMNOTIFICATION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTRegisterVailProcess(param0 : *const windows_sys::core::GUID) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTReleaseKeyedMutex(param0 : *mut D3DKMT_RELEASEKEYEDMUTEX) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTReleaseKeyedMutex2(param0 : *mut D3DKMT_RELEASEKEYEDMUTEX2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTReleaseProcessVidPnSourceOwners(param0 : super::super::super::Win32::Foundation:: HANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTRender(param0 : *mut D3DKMT_RENDER) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTReserveGpuVirtualAddress(param0 : *mut D3DDDI_RESERVEGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetAllocationPriority(param0 : *const D3DKMT_SETALLOCATIONPRIORITY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetContextInProcessSchedulingPriority(param0 : *const D3DKMT_SETCONTEXTINPROCESSSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetContextSchedulingPriority(param0 : *const D3DKMT_SETCONTEXTSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetDisplayMode(param0 : *mut D3DKMT_SETDISPLAYMODE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetDisplayPrivateDriverFormat(param0 : *const D3DKMT_SETDISPLAYPRIVATEDRIVERFORMAT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetFSEBlock(param0 : *const D3DKMT_SETFSEBLOCK) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetGammaRamp(param0 : *const D3DKMT_SETGAMMARAMP) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetHwProtectionTeardownRecovery(param0 : *const D3DKMT_SETHWPROTECTIONTEARDOWNRECOVERY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetMonitorColorSpaceTransform(param0 : *const D3DKMT_SET_COLORSPACE_TRANSFORM) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetProcessSchedulingPriorityClass(param0 : super::super::super::Win32::Foundation:: HANDLE, param1 : D3DKMT_SCHEDULINGPRIORITYCLASS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetQueuedLimit(param0 : *const D3DKMT_SETQUEUEDLIMIT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetStablePowerState(param0 : *const D3DKMT_SETSTABLEPOWERSTATE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetSyncRefreshCountWaitTarget(param0 : *const D3DKMT_SETSYNCREFRESHCOUNTWAITTARGET) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetVidPnSourceHwProtection(param0 : *const D3DKMT_SETVIDPNSOURCEHWPROTECTION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetVidPnSourceOwner(param0 : *const D3DKMT_SETVIDPNSOURCEOWNER) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetVidPnSourceOwner1(param0 : *const D3DKMT_SETVIDPNSOURCEOWNER1) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSetVidPnSourceOwner2(param0 : *const D3DKMT_SETVIDPNSOURCEOWNER2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
-windows_link::link!("gdi32.dll" "system" fn D3DKMTShareObjects(cobjects : u32, hobjects : *const u32, pobjectattributes : *const super::super::Foundation:: OBJECT_ATTRIBUTES, dwdesiredaccess : u32, phsharednthandle : *mut super::super::super::Win32::Foundation:: HANDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSharedPrimaryLockNotification(param0 : *const D3DKMT_SHAREDPRIMARYLOCKNOTIFICATION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSharedPrimaryUnLockNotification(param0 : *const D3DKMT_SHAREDPRIMARYUNLOCKNOTIFICATION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObject(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObject2(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObjectFromCpu(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMCPU) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObjectFromGpu(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObjectFromGpu2(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSubmitCommand(param0 : *const D3DKMT_SUBMITCOMMAND) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSubmitCommandToHwQueue(param0 : *const D3DKMT_SUBMITCOMMANDTOHWQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("api-ms-win-dx-d3dkmt-l1-1-4.dll" "system" fn D3DKMTSubmitPresentBltToHwQueue(param0 : *const D3DKMT_SUBMITPRESENTBLTTOHWQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("api-ms-win-dx-d3dkmt-l1-1-4.dll" "system" fn D3DKMTSubmitPresentToHwQueue(param0 : *mut D3DKMT_SUBMITPRESENTTOHWQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSubmitSignalSyncObjectsToHwQueue(param0 : *const D3DKMT_SUBMITSIGNALSYNCOBJECTSTOHWQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTSubmitWaitForSyncObjectsToHwQueue(param0 : *const D3DKMT_SUBMITWAITFORSYNCOBJECTSTOHWQUEUE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTTrimProcessCommitment(param0 : *mut D3DKMT_TRIMPROCESSCOMMITMENT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTUnlock(param0 : *const D3DKMT_UNLOCK) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTUnlock2(param0 : *const D3DKMT_UNLOCK2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTUnregisterTrimNotification(param0 : *mut D3DKMT_UNREGISTERTRIMNOTIFICATION) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTUpdateAllocationProperty(param0 : *mut D3DDDI_UPDATEALLOCPROPERTY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTUpdateGpuVirtualAddress(param0 : *const D3DKMT_UPDATEGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTUpdateOverlay(param0 : *const D3DKMT_UPDATEOVERLAY) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForIdle(param0 : *const D3DKMT_WAITFORIDLE) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForSynchronizationObject(param0 : *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForSynchronizationObject2(param0 : *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECT2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForSynchronizationObjectFromCpu(param0 : *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForSynchronizationObjectFromGpu(param0 : *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMGPU) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForVerticalBlankEvent(param0 : *const D3DKMT_WAITFORVERTICALBLANKEVENT) -> super::super::super::Win32::Foundation:: NTSTATUS);
-windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForVerticalBlankEvent2(param0 : *const D3DKMT_WAITFORVERTICALBLANKEVENT2) -> super::super::super::Win32::Foundation:: NTSTATUS);
-pub const D3DCLEAR_COMPUTERECTS: i32 = 8i32;
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTAcquireKeyedMutex(param0 : *mut D3DKMT_ACQUIREKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTAcquireKeyedMutex2(param0 : *mut D3DKMT_ACQUIREKEYEDMUTEX2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTAdjustFullscreenGamma(param0 : *const D3DKMT_ADJUSTFULLSCREENGAMMA) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCancelPresents(param0 : *const D3DKMT_CANCEL_PRESENTS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTChangeSurfacePointer(param0 : *const D3DKMT_CHANGESURFACEPOINTER) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTChangeVideoMemoryReservation(param0 : *const D3DKMT_CHANGEVIDEOMEMORYRESERVATION) -> super::super::super::Win32::Foundation::NTSTATUS);
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckExclusiveOwnership() -> u8);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckMonitorPowerState(param0 : *const D3DKMT_CHECKMONITORPOWERSTATE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckMultiPlaneOverlaySupport(param0 : *mut D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckMultiPlaneOverlaySupport2(param0 : *mut D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckMultiPlaneOverlaySupport3(param0 : *mut D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckOcclusion(param0 : *const D3DKMT_CHECKOCCLUSION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckSharedResourceAccess(param0 : *const D3DKMT_CHECKSHAREDRESOURCEACCESS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCheckVidPnExclusiveOwnership(param0 : *const D3DKMT_CHECKVIDPNEXCLUSIVEOWNERSHIP) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCloseAdapter(param0 : *const D3DKMT_CLOSEADAPTER) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTConfigureSharedResource(param0 : *const D3DKMT_CONFIGURESHAREDRESOURCE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateAllocation(param0 : *mut D3DKMT_CREATEALLOCATION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateAllocation2(param0 : *mut D3DKMT_CREATEALLOCATION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateContext(param0 : *mut D3DKMT_CREATECONTEXT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateContextVirtual(param0 : *const D3DKMT_CREATECONTEXTVIRTUAL) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateDCFromMemory(param0 : *mut D3DKMT_CREATEDCFROMMEMORY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateDevice(param0 : *mut D3DKMT_CREATEDEVICE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateHwContext(param0 : *mut D3DKMT_CREATEHWCONTEXT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateHwQueue(param0 : *mut D3DKMT_CREATEHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateKeyedMutex(param0 : *mut D3DKMT_CREATEKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateKeyedMutex2(param0 : *mut D3DKMT_CREATEKEYEDMUTEX2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateOutputDupl(param0 : *const D3DKMT_CREATE_OUTPUTDUPL) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateOverlay(param0 : *mut D3DKMT_CREATEOVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreatePagingQueue(param0 : *mut D3DKMT_CREATEPAGINGQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateProtectedSession(param0 : *mut D3DKMT_CREATEPROTECTEDSESSION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateSynchronizationObject(param0 : *mut D3DKMT_CREATESYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTCreateSynchronizationObject2(param0 : *mut D3DKMT_CREATESYNCHRONIZATIONOBJECT2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyAllocation(param0 : *const D3DKMT_DESTROYALLOCATION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyAllocation2(param0 : *const D3DKMT_DESTROYALLOCATION2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyContext(param0 : *const D3DKMT_DESTROYCONTEXT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyDCFromMemory(param0 : *const D3DKMT_DESTROYDCFROMMEMORY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyDevice(param0 : *const D3DKMT_DESTROYDEVICE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyHwContext(param0 : *const D3DKMT_DESTROYHWCONTEXT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyHwQueue(param0 : *const D3DKMT_DESTROYHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyKeyedMutex(param0 : *const D3DKMT_DESTROYKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyOutputDupl(param0 : *const D3DKMT_DESTROY_OUTPUTDUPL) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyOverlay(param0 : *const D3DKMT_DESTROYOVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyPagingQueue(param0 : *mut D3DDDI_DESTROYPAGINGQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroyProtectedSession(param0 : *mut D3DKMT_DESTROYPROTECTEDSESSION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTDestroySynchronizationObject(param0 : *const D3DKMT_DESTROYSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTEnumAdapters(param0 : *mut D3DKMT_ENUMADAPTERS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTEnumAdapters2(param0 : *mut D3DKMT_ENUMADAPTERS2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("api-ms-win-dx-d3dkmt-l1-1-6.dll" "system" fn D3DKMTEnumAdapters3(param0 : *mut D3DKMT_ENUMADAPTERS3) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTEscape(param0 : *const D3DKMT_ESCAPE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTEvict(param0 : *mut D3DKMT_EVICT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTFlipOverlay(param0 : *const D3DKMT_FLIPOVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTFlushHeapTransitions(param0 : *const D3DKMT_FLUSHHEAPTRANSITIONS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTFreeGpuVirtualAddress(param0 : *const D3DKMT_FREEGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetAllocationPriority(param0 : *const D3DKMT_GETALLOCATIONPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetContextInProcessSchedulingPriority(param0 : *mut D3DKMT_GETCONTEXTINPROCESSSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetContextSchedulingPriority(param0 : *mut D3DKMT_GETCONTEXTSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetDWMVerticalBlankEvent(param0 : *const D3DKMT_GETVERTICALBLANKEVENT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetDeviceState(param0 : *mut D3DKMT_GETDEVICESTATE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetDisplayModeList(param0 : *mut D3DKMT_GETDISPLAYMODELIST) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetMultiPlaneOverlayCaps(param0 : *mut D3DKMT_GET_MULTIPLANE_OVERLAY_CAPS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetMultisampleMethodList(param0 : *mut D3DKMT_GETMULTISAMPLEMETHODLIST) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetOverlayState(param0 : *mut D3DKMT_GETOVERLAYSTATE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetPostCompositionCaps(param0 : *mut D3DKMT_GET_POST_COMPOSITION_CAPS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetPresentHistory(param0 : *mut D3DKMT_GETPRESENTHISTORY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetPresentQueueEvent(hadapter : u32, param1 : *mut super::super::super::Win32::Foundation::HANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetProcessDeviceRemovalSupport(param0 : *mut D3DKMT_GETPROCESSDEVICEREMOVALSUPPORT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetProcessSchedulingPriorityClass(param0 : super::super::super::Win32::Foundation::HANDLE, param1 : *mut D3DKMT_SCHEDULINGPRIORITYCLASS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetResourcePresentPrivateDriverData(param0 : *mut D3DDDI_GETRESOURCEPRESENTPRIVATEDRIVERDATA) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetRuntimeData(param0 : *mut D3DKMT_GETRUNTIMEDATA) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetScanLine(param0 : *mut D3DKMT_GETSCANLINE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetSharedPrimaryHandle(param0 : *mut D3DKMT_GETSHAREDPRIMARYHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTGetSharedResourceAdapterLuid(param0 : *mut D3DKMT_GETSHAREDRESOURCEADAPTERLUID) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTInvalidateActiveVidPn(param0 : *const D3DKMT_INVALIDATEACTIVEVIDPN) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTInvalidateCache(param0 : *const D3DKMT_INVALIDATECACHE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTLock(param0 : *mut D3DKMT_LOCK) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTLock2(param0 : *mut D3DKMT_LOCK2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTMakeResident(param0 : *mut D3DDDI_MAKERESIDENT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTMapGpuVirtualAddress(param0 : *mut D3DDDI_MAPGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTMarkDeviceAsError(param0 : *const D3DKMT_MARKDEVICEASERROR) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOfferAllocations(param0 : *const D3DKMT_OFFERALLOCATIONS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenAdapterFromDeviceName(param0 : *mut D3DKMT_OPENADAPTERFROMDEVICENAME) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenAdapterFromGdiDisplayName(param0 : *mut D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenAdapterFromHdc(param0 : *mut D3DKMT_OPENADAPTERFROMHDC) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenAdapterFromLuid(param0 : *mut D3DKMT_OPENADAPTERFROMLUID) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenKeyedMutex(param0 : *mut D3DKMT_OPENKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenKeyedMutex2(param0 : *mut D3DKMT_OPENKEYEDMUTEX2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenKeyedMutexFromNtHandle(param0 : *mut D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenNtHandleFromName(param0 : *mut D3DKMT_OPENNTHANDLEFROMNAME) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenProtectedSessionFromNtHandle(param0 : *mut D3DKMT_OPENPROTECTEDSESSIONFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenResource(param0 : *mut D3DKMT_OPENRESOURCE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenResource2(param0 : *mut D3DKMT_OPENRESOURCE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenResourceFromNtHandle(param0 : *mut D3DKMT_OPENRESOURCEFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenSyncObjectFromNtHandle(param0 : *mut D3DKMT_OPENSYNCOBJECTFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenSyncObjectFromNtHandle2(param0 : *mut D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenSyncObjectNtHandleFromName(param0 : *mut D3DKMT_OPENSYNCOBJECTNTHANDLEFROMNAME) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOpenSynchronizationObject(param0 : *mut D3DKMT_OPENSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplGetFrameInfo(param0 : *mut D3DKMT_OUTPUTDUPL_GET_FRAMEINFO) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplGetMetaData(param0 : *mut D3DKMT_OUTPUTDUPL_METADATA) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplGetPointerShapeData(param0 : *mut D3DKMT_OUTPUTDUPL_GET_POINTER_SHAPE_DATA) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplPresent(param0 : *const D3DKMT_OUTPUTDUPLPRESENT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("api-ms-win-dx-d3dkmt-l1-1-4.dll" "system" fn D3DKMTOutputDuplPresentToHwQueue(param0 : *const D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTOutputDuplReleaseFrame(param0 : *mut D3DKMT_OUTPUTDUPL_RELEASE_FRAME) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTPollDisplayChildren(param0 : *const D3DKMT_POLLDISPLAYCHILDREN) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTPresent(param0 : *mut D3DKMT_PRESENT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTPresentMultiPlaneOverlay(param0 : *const D3DKMT_PRESENT_MULTIPLANE_OVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTPresentMultiPlaneOverlay2(param0 : *const D3DKMT_PRESENT_MULTIPLANE_OVERLAY2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTPresentMultiPlaneOverlay3(param0 : *const D3DKMT_PRESENT_MULTIPLANE_OVERLAY3) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTPresentRedirected(param0 : *const D3DKMT_PRESENT_REDIRECTED) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryAdapterInfo(param0 : *mut D3DKMT_QUERYADAPTERINFO) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryAllocationResidency(param0 : *const D3DKMT_QUERYALLOCATIONRESIDENCY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryClockCalibration(param0 : *mut D3DKMT_QUERYCLOCKCALIBRATION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryFSEBlock(param0 : *mut D3DKMT_QUERYFSEBLOCK) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryProcessOfferInfo(param0 : *mut D3DKMT_QUERYPROCESSOFFERINFO) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryProtectedSessionInfoFromNtHandle(param0 : *mut D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryProtectedSessionStatus(param0 : *mut D3DKMT_QUERYPROTECTEDSESSIONSTATUS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryRemoteVidPnSourceFromGdiDisplayName(param0 : *mut D3DKMT_QUERYREMOTEVIDPNSOURCEFROMGDIDISPLAYNAME) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryResourceInfo(param0 : *mut D3DKMT_QUERYRESOURCEINFO) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryResourceInfoFromNtHandle(param0 : *mut D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryStatistics(param0 : *const D3DKMT_QUERYSTATISTICS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryVidPnExclusiveOwnership(param0 : *mut D3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTQueryVideoMemoryInfo(param0 : *mut D3DKMT_QUERYVIDEOMEMORYINFO) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTReclaimAllocations(param0 : *mut D3DKMT_RECLAIMALLOCATIONS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTReclaimAllocations2(param0 : *mut D3DKMT_RECLAIMALLOCATIONS2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTRegisterTrimNotification(param0 : *mut D3DKMT_REGISTERTRIMNOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTRegisterVailProcess(param0 : *const windows_sys::core::GUID) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTReleaseKeyedMutex(param0 : *mut D3DKMT_RELEASEKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTReleaseKeyedMutex2(param0 : *mut D3DKMT_RELEASEKEYEDMUTEX2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTReleaseProcessVidPnSourceOwners(param0 : super::super::super::Win32::Foundation::HANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTRender(param0 : *mut D3DKMT_RENDER) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTReserveGpuVirtualAddress(param0 : *mut D3DDDI_RESERVEGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetAllocationPriority(param0 : *const D3DKMT_SETALLOCATIONPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetContextInProcessSchedulingPriority(param0 : *const D3DKMT_SETCONTEXTINPROCESSSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetContextSchedulingPriority(param0 : *const D3DKMT_SETCONTEXTSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetDisplayMode(param0 : *mut D3DKMT_SETDISPLAYMODE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetDisplayPrivateDriverFormat(param0 : *const D3DKMT_SETDISPLAYPRIVATEDRIVERFORMAT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetFSEBlock(param0 : *const D3DKMT_SETFSEBLOCK) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetGammaRamp(param0 : *const D3DKMT_SETGAMMARAMP) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetHwProtectionTeardownRecovery(param0 : *const D3DKMT_SETHWPROTECTIONTEARDOWNRECOVERY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetMonitorColorSpaceTransform(param0 : *const D3DKMT_SET_COLORSPACE_TRANSFORM) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetProcessSchedulingPriorityClass(param0 : super::super::super::Win32::Foundation::HANDLE, param1 : D3DKMT_SCHEDULINGPRIORITYCLASS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetQueuedLimit(param0 : *const D3DKMT_SETQUEUEDLIMIT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetStablePowerState(param0 : *const D3DKMT_SETSTABLEPOWERSTATE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetSyncRefreshCountWaitTarget(param0 : *const D3DKMT_SETSYNCREFRESHCOUNTWAITTARGET) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetVidPnSourceHwProtection(param0 : *const D3DKMT_SETVIDPNSOURCEHWPROTECTION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetVidPnSourceOwner(param0 : *const D3DKMT_SETVIDPNSOURCEOWNER) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetVidPnSourceOwner1(param0 : *const D3DKMT_SETVIDPNSOURCEOWNER1) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSetVidPnSourceOwner2(param0 : *const D3DKMT_SETVIDPNSOURCEOWNER2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTShareObjects(cobjects : u32, hobjects : *const u32, pobjectattributes : *const super::super::Foundation::OBJECT_ATTRIBUTES, dwdesiredaccess : u32, phsharednthandle : *mut super::super::super::Win32::Foundation::HANDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSharedPrimaryLockNotification(param0 : *const D3DKMT_SHAREDPRIMARYLOCKNOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSharedPrimaryUnLockNotification(param0 : *const D3DKMT_SHAREDPRIMARYUNLOCKNOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObject(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObject2(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObjectFromCpu(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMCPU) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObjectFromGpu(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSignalSynchronizationObjectFromGpu2(param0 : *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSubmitCommand(param0 : *const D3DKMT_SUBMITCOMMAND) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSubmitCommandToHwQueue(param0 : *const D3DKMT_SUBMITCOMMANDTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("api-ms-win-dx-d3dkmt-l1-1-4.dll" "system" fn D3DKMTSubmitPresentBltToHwQueue(param0 : *const D3DKMT_SUBMITPRESENTBLTTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("api-ms-win-dx-d3dkmt-l1-1-4.dll" "system" fn D3DKMTSubmitPresentToHwQueue(param0 : *mut D3DKMT_SUBMITPRESENTTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSubmitSignalSyncObjectsToHwQueue(param0 : *const D3DKMT_SUBMITSIGNALSYNCOBJECTSTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTSubmitWaitForSyncObjectsToHwQueue(param0 : *const D3DKMT_SUBMITWAITFORSYNCOBJECTSTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTTrimProcessCommitment(param0 : *mut D3DKMT_TRIMPROCESSCOMMITMENT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTUnlock(param0 : *const D3DKMT_UNLOCK) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTUnlock2(param0 : *const D3DKMT_UNLOCK2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTUnregisterTrimNotification(param0 : *mut D3DKMT_UNREGISTERTRIMNOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTUpdateAllocationProperty(param0 : *mut D3DDDI_UPDATEALLOCPROPERTY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTUpdateGpuVirtualAddress(param0 : *const D3DKMT_UPDATEGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTUpdateOverlay(param0 : *const D3DKMT_UPDATEOVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForIdle(param0 : *const D3DKMT_WAITFORIDLE) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForSynchronizationObject(param0 : *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForSynchronizationObject2(param0 : *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECT2) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForSynchronizationObjectFromCpu(param0 : *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForSynchronizationObjectFromGpu(param0 : *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMGPU) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForVerticalBlankEvent(param0 : *const D3DKMT_WAITFORVERTICALBLANKEVENT) -> super::super::super::Win32::Foundation::NTSTATUS);
+#[cfg(feature = "Win32_Foundation")]
+windows_link::link!("gdi32.dll" "system" fn D3DKMTWaitForVerticalBlankEvent2(param0 : *const D3DKMT_WAITFORVERTICALBLANKEVENT2) -> super::super::super::Win32::Foundation::NTSTATUS);
+pub const D3DCLEAR_COMPUTERECTS: i32 = 8;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DDDIARG_CREATERESOURCE {
     pub Format: D3DDDIFORMAT,
@@ -198,12 +366,14 @@ pub struct D3DDDIARG_CREATERESOURCE {
     pub Flags: D3DDDI_RESOURCEFLAGS,
     pub Rotation: D3DDDI_ROTATION,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDIARG_CREATERESOURCE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DDDIARG_CREATERESOURCE2 {
     pub Format: D3DDDIFORMAT,
@@ -221,6 +391,7 @@ pub struct D3DDDIARG_CREATERESOURCE2 {
     pub Rotation: D3DDDI_ROTATION,
     pub Flags2: D3DDDI_RESOURCEFLAGS2,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDIARG_CREATERESOURCE2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -330,112 +501,112 @@ impl Default for D3DDDICB_SIGNALFLAGS_0 {
 pub struct D3DDDICB_SIGNALFLAGS_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DDDIFMT_A1: D3DDDIFORMAT = 118u32;
-pub const D3DDDIFMT_A16B16G16R16: D3DDDIFORMAT = 36u32;
-pub const D3DDDIFMT_A16B16G16R16F: D3DDDIFORMAT = 113u32;
-pub const D3DDDIFMT_A1R5G5B5: D3DDDIFORMAT = 25u32;
-pub const D3DDDIFMT_A2B10G10R10: D3DDDIFORMAT = 31u32;
-pub const D3DDDIFMT_A2B10G10R10_XR_BIAS: D3DDDIFORMAT = 119u32;
-pub const D3DDDIFMT_A2R10G10B10: D3DDDIFORMAT = 35u32;
-pub const D3DDDIFMT_A2W10V10U10: D3DDDIFORMAT = 67u32;
-pub const D3DDDIFMT_A32B32G32R32F: D3DDDIFORMAT = 116u32;
-pub const D3DDDIFMT_A4L4: D3DDDIFORMAT = 52u32;
-pub const D3DDDIFMT_A4R4G4B4: D3DDDIFORMAT = 26u32;
-pub const D3DDDIFMT_A8: D3DDDIFORMAT = 28u32;
-pub const D3DDDIFMT_A8B8G8R8: D3DDDIFORMAT = 32u32;
-pub const D3DDDIFMT_A8L8: D3DDDIFORMAT = 51u32;
-pub const D3DDDIFMT_A8P8: D3DDDIFORMAT = 40u32;
-pub const D3DDDIFMT_A8R3G3B2: D3DDDIFORMAT = 29u32;
-pub const D3DDDIFMT_A8R8G8B8: D3DDDIFORMAT = 21u32;
-pub const D3DDDIFMT_BINARYBUFFER: D3DDDIFORMAT = 199u32;
-pub const D3DDDIFMT_BITSTREAMDATA: D3DDDIFORMAT = 156u32;
-pub const D3DDDIFMT_CxV8U8: D3DDDIFORMAT = 117u32;
-pub const D3DDDIFMT_D15S1: D3DDDIFORMAT = 73u32;
-pub const D3DDDIFMT_D16: D3DDDIFORMAT = 80u32;
-pub const D3DDDIFMT_D16_LOCKABLE: D3DDDIFORMAT = 70u32;
-pub const D3DDDIFMT_D24FS8: D3DDDIFORMAT = 83u32;
-pub const D3DDDIFMT_D24S8: D3DDDIFORMAT = 75u32;
-pub const D3DDDIFMT_D24X4S4: D3DDDIFORMAT = 79u32;
-pub const D3DDDIFMT_D24X8: D3DDDIFORMAT = 77u32;
-pub const D3DDDIFMT_D32: D3DDDIFORMAT = 71u32;
-pub const D3DDDIFMT_D32F_LOCKABLE: D3DDDIFORMAT = 82u32;
-pub const D3DDDIFMT_D32_LOCKABLE: D3DDDIFORMAT = 84u32;
-pub const D3DDDIFMT_DEBLOCKINGDATA: D3DDDIFORMAT = 153u32;
-pub const D3DDDIFMT_DXT1: D3DDDIFORMAT = 827611204u32;
-pub const D3DDDIFMT_DXT2: D3DDDIFORMAT = 844388420u32;
-pub const D3DDDIFMT_DXT3: D3DDDIFORMAT = 861165636u32;
-pub const D3DDDIFMT_DXT4: D3DDDIFORMAT = 877942852u32;
-pub const D3DDDIFMT_DXT5: D3DDDIFORMAT = 894720068u32;
-pub const D3DDDIFMT_DXVACOMPBUFFER_BASE: D3DDDIFORMAT = 150u32;
-pub const D3DDDIFMT_DXVACOMPBUFFER_MAX: D3DDDIFORMAT = 181u32;
-pub const D3DDDIFMT_DXVA_RESERVED10: D3DDDIFORMAT = 160u32;
-pub const D3DDDIFMT_DXVA_RESERVED11: D3DDDIFORMAT = 161u32;
-pub const D3DDDIFMT_DXVA_RESERVED12: D3DDDIFORMAT = 162u32;
-pub const D3DDDIFMT_DXVA_RESERVED13: D3DDDIFORMAT = 163u32;
-pub const D3DDDIFMT_DXVA_RESERVED14: D3DDDIFORMAT = 164u32;
-pub const D3DDDIFMT_DXVA_RESERVED15: D3DDDIFORMAT = 165u32;
-pub const D3DDDIFMT_DXVA_RESERVED16: D3DDDIFORMAT = 166u32;
-pub const D3DDDIFMT_DXVA_RESERVED17: D3DDDIFORMAT = 167u32;
-pub const D3DDDIFMT_DXVA_RESERVED18: D3DDDIFORMAT = 168u32;
-pub const D3DDDIFMT_DXVA_RESERVED19: D3DDDIFORMAT = 169u32;
-pub const D3DDDIFMT_DXVA_RESERVED20: D3DDDIFORMAT = 170u32;
-pub const D3DDDIFMT_DXVA_RESERVED21: D3DDDIFORMAT = 171u32;
-pub const D3DDDIFMT_DXVA_RESERVED22: D3DDDIFORMAT = 172u32;
-pub const D3DDDIFMT_DXVA_RESERVED23: D3DDDIFORMAT = 173u32;
-pub const D3DDDIFMT_DXVA_RESERVED24: D3DDDIFORMAT = 174u32;
-pub const D3DDDIFMT_DXVA_RESERVED25: D3DDDIFORMAT = 175u32;
-pub const D3DDDIFMT_DXVA_RESERVED26: D3DDDIFORMAT = 176u32;
-pub const D3DDDIFMT_DXVA_RESERVED27: D3DDDIFORMAT = 177u32;
-pub const D3DDDIFMT_DXVA_RESERVED28: D3DDDIFORMAT = 178u32;
-pub const D3DDDIFMT_DXVA_RESERVED29: D3DDDIFORMAT = 179u32;
-pub const D3DDDIFMT_DXVA_RESERVED30: D3DDDIFORMAT = 180u32;
-pub const D3DDDIFMT_DXVA_RESERVED31: D3DDDIFORMAT = 181u32;
-pub const D3DDDIFMT_DXVA_RESERVED9: D3DDDIFORMAT = 159u32;
-pub const D3DDDIFMT_FILMGRAINBUFFER: D3DDDIFORMAT = 158u32;
-pub const D3DDDIFMT_G16R16: D3DDDIFORMAT = 34u32;
-pub const D3DDDIFMT_G16R16F: D3DDDIFORMAT = 112u32;
-pub const D3DDDIFMT_G32R32F: D3DDDIFORMAT = 115u32;
-pub const D3DDDIFMT_G8R8: D3DDDIFORMAT = 91u32;
-pub const D3DDDIFMT_G8R8_G8B8: D3DDDIFORMAT = 1111970375u32;
-pub const D3DDDIFMT_INDEX16: D3DDDIFORMAT = 101u32;
-pub const D3DDDIFMT_INDEX32: D3DDDIFORMAT = 102u32;
-pub const D3DDDIFMT_INVERSEQUANTIZATIONDATA: D3DDDIFORMAT = 154u32;
-pub const D3DDDIFMT_L16: D3DDDIFORMAT = 81u32;
-pub const D3DDDIFMT_L6V5U5: D3DDDIFORMAT = 61u32;
-pub const D3DDDIFMT_L8: D3DDDIFORMAT = 50u32;
-pub const D3DDDIFMT_MACROBLOCKDATA: D3DDDIFORMAT = 151u32;
-pub const D3DDDIFMT_MOTIONVECTORBUFFER: D3DDDIFORMAT = 157u32;
-pub const D3DDDIFMT_MULTI2_ARGB8: D3DDDIFORMAT = 827606349u32;
-pub const D3DDDIFMT_P8: D3DDDIFORMAT = 41u32;
-pub const D3DDDIFMT_PICTUREPARAMSDATA: D3DDDIFORMAT = 150u32;
-pub const D3DDDIFMT_Q16W16V16U16: D3DDDIFORMAT = 110u32;
-pub const D3DDDIFMT_Q8W8V8U8: D3DDDIFORMAT = 63u32;
-pub const D3DDDIFMT_R16F: D3DDDIFORMAT = 111u32;
-pub const D3DDDIFMT_R32F: D3DDDIFORMAT = 114u32;
-pub const D3DDDIFMT_R3G3B2: D3DDDIFORMAT = 27u32;
-pub const D3DDDIFMT_R5G6B5: D3DDDIFORMAT = 23u32;
-pub const D3DDDIFMT_R8: D3DDDIFORMAT = 92u32;
-pub const D3DDDIFMT_R8G8B8: D3DDDIFORMAT = 20u32;
-pub const D3DDDIFMT_R8G8_B8G8: D3DDDIFORMAT = 1195525970u32;
-pub const D3DDDIFMT_RESIDUALDIFFERENCEDATA: D3DDDIFORMAT = 152u32;
-pub const D3DDDIFMT_S1D15: D3DDDIFORMAT = 72u32;
-pub const D3DDDIFMT_S8D24: D3DDDIFORMAT = 74u32;
-pub const D3DDDIFMT_S8_LOCKABLE: D3DDDIFORMAT = 85u32;
-pub const D3DDDIFMT_SLICECONTROLDATA: D3DDDIFORMAT = 155u32;
-pub const D3DDDIFMT_UNKNOWN: D3DDDIFORMAT = 0u32;
-pub const D3DDDIFMT_UYVY: D3DDDIFORMAT = 1498831189u32;
-pub const D3DDDIFMT_V16U16: D3DDDIFORMAT = 64u32;
-pub const D3DDDIFMT_V8U8: D3DDDIFORMAT = 60u32;
-pub const D3DDDIFMT_VERTEXDATA: D3DDDIFORMAT = 100u32;
-pub const D3DDDIFMT_W11V11U10: D3DDDIFORMAT = 65u32;
-pub const D3DDDIFMT_X1R5G5B5: D3DDDIFORMAT = 24u32;
-pub const D3DDDIFMT_X4R4G4B4: D3DDDIFORMAT = 30u32;
-pub const D3DDDIFMT_X4S4D24: D3DDDIFORMAT = 78u32;
-pub const D3DDDIFMT_X8B8G8R8: D3DDDIFORMAT = 33u32;
-pub const D3DDDIFMT_X8D24: D3DDDIFORMAT = 76u32;
-pub const D3DDDIFMT_X8L8V8U8: D3DDDIFORMAT = 62u32;
-pub const D3DDDIFMT_X8R8G8B8: D3DDDIFORMAT = 22u32;
-pub const D3DDDIFMT_YUY2: D3DDDIFORMAT = 844715353u32;
+pub const D3DDDIFMT_A1: D3DDDIFORMAT = 118;
+pub const D3DDDIFMT_A16B16G16R16: D3DDDIFORMAT = 36;
+pub const D3DDDIFMT_A16B16G16R16F: D3DDDIFORMAT = 113;
+pub const D3DDDIFMT_A1R5G5B5: D3DDDIFORMAT = 25;
+pub const D3DDDIFMT_A2B10G10R10: D3DDDIFORMAT = 31;
+pub const D3DDDIFMT_A2B10G10R10_XR_BIAS: D3DDDIFORMAT = 119;
+pub const D3DDDIFMT_A2R10G10B10: D3DDDIFORMAT = 35;
+pub const D3DDDIFMT_A2W10V10U10: D3DDDIFORMAT = 67;
+pub const D3DDDIFMT_A32B32G32R32F: D3DDDIFORMAT = 116;
+pub const D3DDDIFMT_A4L4: D3DDDIFORMAT = 52;
+pub const D3DDDIFMT_A4R4G4B4: D3DDDIFORMAT = 26;
+pub const D3DDDIFMT_A8: D3DDDIFORMAT = 28;
+pub const D3DDDIFMT_A8B8G8R8: D3DDDIFORMAT = 32;
+pub const D3DDDIFMT_A8L8: D3DDDIFORMAT = 51;
+pub const D3DDDIFMT_A8P8: D3DDDIFORMAT = 40;
+pub const D3DDDIFMT_A8R3G3B2: D3DDDIFORMAT = 29;
+pub const D3DDDIFMT_A8R8G8B8: D3DDDIFORMAT = 21;
+pub const D3DDDIFMT_BINARYBUFFER: D3DDDIFORMAT = 199;
+pub const D3DDDIFMT_BITSTREAMDATA: D3DDDIFORMAT = 156;
+pub const D3DDDIFMT_CxV8U8: D3DDDIFORMAT = 117;
+pub const D3DDDIFMT_D15S1: D3DDDIFORMAT = 73;
+pub const D3DDDIFMT_D16: D3DDDIFORMAT = 80;
+pub const D3DDDIFMT_D16_LOCKABLE: D3DDDIFORMAT = 70;
+pub const D3DDDIFMT_D24FS8: D3DDDIFORMAT = 83;
+pub const D3DDDIFMT_D24S8: D3DDDIFORMAT = 75;
+pub const D3DDDIFMT_D24X4S4: D3DDDIFORMAT = 79;
+pub const D3DDDIFMT_D24X8: D3DDDIFORMAT = 77;
+pub const D3DDDIFMT_D32: D3DDDIFORMAT = 71;
+pub const D3DDDIFMT_D32F_LOCKABLE: D3DDDIFORMAT = 82;
+pub const D3DDDIFMT_D32_LOCKABLE: D3DDDIFORMAT = 84;
+pub const D3DDDIFMT_DEBLOCKINGDATA: D3DDDIFORMAT = 153;
+pub const D3DDDIFMT_DXT1: D3DDDIFORMAT = 827611204;
+pub const D3DDDIFMT_DXT2: D3DDDIFORMAT = 844388420;
+pub const D3DDDIFMT_DXT3: D3DDDIFORMAT = 861165636;
+pub const D3DDDIFMT_DXT4: D3DDDIFORMAT = 877942852;
+pub const D3DDDIFMT_DXT5: D3DDDIFORMAT = 894720068;
+pub const D3DDDIFMT_DXVACOMPBUFFER_BASE: D3DDDIFORMAT = 150;
+pub const D3DDDIFMT_DXVACOMPBUFFER_MAX: D3DDDIFORMAT = 181;
+pub const D3DDDIFMT_DXVA_RESERVED10: D3DDDIFORMAT = 160;
+pub const D3DDDIFMT_DXVA_RESERVED11: D3DDDIFORMAT = 161;
+pub const D3DDDIFMT_DXVA_RESERVED12: D3DDDIFORMAT = 162;
+pub const D3DDDIFMT_DXVA_RESERVED13: D3DDDIFORMAT = 163;
+pub const D3DDDIFMT_DXVA_RESERVED14: D3DDDIFORMAT = 164;
+pub const D3DDDIFMT_DXVA_RESERVED15: D3DDDIFORMAT = 165;
+pub const D3DDDIFMT_DXVA_RESERVED16: D3DDDIFORMAT = 166;
+pub const D3DDDIFMT_DXVA_RESERVED17: D3DDDIFORMAT = 167;
+pub const D3DDDIFMT_DXVA_RESERVED18: D3DDDIFORMAT = 168;
+pub const D3DDDIFMT_DXVA_RESERVED19: D3DDDIFORMAT = 169;
+pub const D3DDDIFMT_DXVA_RESERVED20: D3DDDIFORMAT = 170;
+pub const D3DDDIFMT_DXVA_RESERVED21: D3DDDIFORMAT = 171;
+pub const D3DDDIFMT_DXVA_RESERVED22: D3DDDIFORMAT = 172;
+pub const D3DDDIFMT_DXVA_RESERVED23: D3DDDIFORMAT = 173;
+pub const D3DDDIFMT_DXVA_RESERVED24: D3DDDIFORMAT = 174;
+pub const D3DDDIFMT_DXVA_RESERVED25: D3DDDIFORMAT = 175;
+pub const D3DDDIFMT_DXVA_RESERVED26: D3DDDIFORMAT = 176;
+pub const D3DDDIFMT_DXVA_RESERVED27: D3DDDIFORMAT = 177;
+pub const D3DDDIFMT_DXVA_RESERVED28: D3DDDIFORMAT = 178;
+pub const D3DDDIFMT_DXVA_RESERVED29: D3DDDIFORMAT = 179;
+pub const D3DDDIFMT_DXVA_RESERVED30: D3DDDIFORMAT = 180;
+pub const D3DDDIFMT_DXVA_RESERVED31: D3DDDIFORMAT = 181;
+pub const D3DDDIFMT_DXVA_RESERVED9: D3DDDIFORMAT = 159;
+pub const D3DDDIFMT_FILMGRAINBUFFER: D3DDDIFORMAT = 158;
+pub const D3DDDIFMT_G16R16: D3DDDIFORMAT = 34;
+pub const D3DDDIFMT_G16R16F: D3DDDIFORMAT = 112;
+pub const D3DDDIFMT_G32R32F: D3DDDIFORMAT = 115;
+pub const D3DDDIFMT_G8R8: D3DDDIFORMAT = 91;
+pub const D3DDDIFMT_G8R8_G8B8: D3DDDIFORMAT = 1111970375;
+pub const D3DDDIFMT_INDEX16: D3DDDIFORMAT = 101;
+pub const D3DDDIFMT_INDEX32: D3DDDIFORMAT = 102;
+pub const D3DDDIFMT_INVERSEQUANTIZATIONDATA: D3DDDIFORMAT = 154;
+pub const D3DDDIFMT_L16: D3DDDIFORMAT = 81;
+pub const D3DDDIFMT_L6V5U5: D3DDDIFORMAT = 61;
+pub const D3DDDIFMT_L8: D3DDDIFORMAT = 50;
+pub const D3DDDIFMT_MACROBLOCKDATA: D3DDDIFORMAT = 151;
+pub const D3DDDIFMT_MOTIONVECTORBUFFER: D3DDDIFORMAT = 157;
+pub const D3DDDIFMT_MULTI2_ARGB8: D3DDDIFORMAT = 827606349;
+pub const D3DDDIFMT_P8: D3DDDIFORMAT = 41;
+pub const D3DDDIFMT_PICTUREPARAMSDATA: D3DDDIFORMAT = 150;
+pub const D3DDDIFMT_Q16W16V16U16: D3DDDIFORMAT = 110;
+pub const D3DDDIFMT_Q8W8V8U8: D3DDDIFORMAT = 63;
+pub const D3DDDIFMT_R16F: D3DDDIFORMAT = 111;
+pub const D3DDDIFMT_R32F: D3DDDIFORMAT = 114;
+pub const D3DDDIFMT_R3G3B2: D3DDDIFORMAT = 27;
+pub const D3DDDIFMT_R5G6B5: D3DDDIFORMAT = 23;
+pub const D3DDDIFMT_R8: D3DDDIFORMAT = 92;
+pub const D3DDDIFMT_R8G8B8: D3DDDIFORMAT = 20;
+pub const D3DDDIFMT_R8G8_B8G8: D3DDDIFORMAT = 1195525970;
+pub const D3DDDIFMT_RESIDUALDIFFERENCEDATA: D3DDDIFORMAT = 152;
+pub const D3DDDIFMT_S1D15: D3DDDIFORMAT = 72;
+pub const D3DDDIFMT_S8D24: D3DDDIFORMAT = 74;
+pub const D3DDDIFMT_S8_LOCKABLE: D3DDDIFORMAT = 85;
+pub const D3DDDIFMT_SLICECONTROLDATA: D3DDDIFORMAT = 155;
+pub const D3DDDIFMT_UNKNOWN: D3DDDIFORMAT = 0;
+pub const D3DDDIFMT_UYVY: D3DDDIFORMAT = 1498831189;
+pub const D3DDDIFMT_V16U16: D3DDDIFORMAT = 64;
+pub const D3DDDIFMT_V8U8: D3DDDIFORMAT = 60;
+pub const D3DDDIFMT_VERTEXDATA: D3DDDIFORMAT = 100;
+pub const D3DDDIFMT_W11V11U10: D3DDDIFORMAT = 65;
+pub const D3DDDIFMT_X1R5G5B5: D3DDDIFORMAT = 24;
+pub const D3DDDIFMT_X4R4G4B4: D3DDDIFORMAT = 30;
+pub const D3DDDIFMT_X4S4D24: D3DDDIFORMAT = 78;
+pub const D3DDDIFMT_X8B8G8R8: D3DDDIFORMAT = 33;
+pub const D3DDDIFMT_X8D24: D3DDDIFORMAT = 76;
+pub const D3DDDIFMT_X8L8V8U8: D3DDDIFORMAT = 62;
+pub const D3DDDIFMT_X8R8G8B8: D3DDDIFORMAT = 22;
+pub const D3DDDIFMT_YUY2: D3DDDIFORMAT = 844715353;
 pub type D3DDDIFORMAT = u32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -464,32 +635,32 @@ pub struct D3DDDIGPUVIRTUALADDRESS_PROTECTION_TYPE_0_0 {
     pub _bitfield: u64,
 }
 pub type D3DDDIGPUVIRTUALADDRESS_RESERVATION_TYPE = i32;
-pub const D3DDDIGPUVIRTUALADDRESS_RESERVE_NO_ACCESS: D3DDDIGPUVIRTUALADDRESS_RESERVATION_TYPE = 0i32;
-pub const D3DDDIGPUVIRTUALADDRESS_RESERVE_NO_COMMIT: D3DDDIGPUVIRTUALADDRESS_RESERVATION_TYPE = 2i32;
-pub const D3DDDIGPUVIRTUALADDRESS_RESERVE_ZERO: D3DDDIGPUVIRTUALADDRESS_RESERVATION_TYPE = 1i32;
-pub const D3DDDIMULTISAMPLE_10_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 10i32;
-pub const D3DDDIMULTISAMPLE_11_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 11i32;
-pub const D3DDDIMULTISAMPLE_12_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 12i32;
-pub const D3DDDIMULTISAMPLE_13_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 13i32;
-pub const D3DDDIMULTISAMPLE_14_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 14i32;
-pub const D3DDDIMULTISAMPLE_15_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 15i32;
-pub const D3DDDIMULTISAMPLE_16_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 16i32;
-pub const D3DDDIMULTISAMPLE_2_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 2i32;
-pub const D3DDDIMULTISAMPLE_3_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 3i32;
-pub const D3DDDIMULTISAMPLE_4_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 4i32;
-pub const D3DDDIMULTISAMPLE_5_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 5i32;
-pub const D3DDDIMULTISAMPLE_6_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 6i32;
-pub const D3DDDIMULTISAMPLE_7_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 7i32;
-pub const D3DDDIMULTISAMPLE_8_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 8i32;
-pub const D3DDDIMULTISAMPLE_9_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 9i32;
-pub const D3DDDIMULTISAMPLE_NONE: D3DDDIMULTISAMPLE_TYPE = 0i32;
-pub const D3DDDIMULTISAMPLE_NONMASKABLE: D3DDDIMULTISAMPLE_TYPE = 1i32;
+pub const D3DDDIGPUVIRTUALADDRESS_RESERVE_NO_ACCESS: D3DDDIGPUVIRTUALADDRESS_RESERVATION_TYPE = 0;
+pub const D3DDDIGPUVIRTUALADDRESS_RESERVE_NO_COMMIT: D3DDDIGPUVIRTUALADDRESS_RESERVATION_TYPE = 2;
+pub const D3DDDIGPUVIRTUALADDRESS_RESERVE_ZERO: D3DDDIGPUVIRTUALADDRESS_RESERVATION_TYPE = 1;
+pub const D3DDDIMULTISAMPLE_10_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 10;
+pub const D3DDDIMULTISAMPLE_11_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 11;
+pub const D3DDDIMULTISAMPLE_12_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 12;
+pub const D3DDDIMULTISAMPLE_13_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 13;
+pub const D3DDDIMULTISAMPLE_14_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 14;
+pub const D3DDDIMULTISAMPLE_15_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 15;
+pub const D3DDDIMULTISAMPLE_16_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 16;
+pub const D3DDDIMULTISAMPLE_2_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 2;
+pub const D3DDDIMULTISAMPLE_3_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 3;
+pub const D3DDDIMULTISAMPLE_4_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 4;
+pub const D3DDDIMULTISAMPLE_5_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 5;
+pub const D3DDDIMULTISAMPLE_6_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 6;
+pub const D3DDDIMULTISAMPLE_7_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 7;
+pub const D3DDDIMULTISAMPLE_8_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 8;
+pub const D3DDDIMULTISAMPLE_9_SAMPLES: D3DDDIMULTISAMPLE_TYPE = 9;
+pub const D3DDDIMULTISAMPLE_NONE: D3DDDIMULTISAMPLE_TYPE = 0;
+pub const D3DDDIMULTISAMPLE_NONMASKABLE: D3DDDIMULTISAMPLE_TYPE = 1;
 pub type D3DDDIMULTISAMPLE_TYPE = i32;
-pub const D3DDDIPOOL_LOCALVIDMEM: D3DDDI_POOL = 3i32;
-pub const D3DDDIPOOL_NONLOCALVIDMEM: D3DDDI_POOL = 4i32;
-pub const D3DDDIPOOL_STAGINGMEM: D3DDDI_POOL = 5i32;
-pub const D3DDDIPOOL_SYSTEMMEM: D3DDDI_POOL = 1i32;
-pub const D3DDDIPOOL_VIDEOMEMORY: D3DDDI_POOL = 2i32;
+pub const D3DDDIPOOL_LOCALVIDMEM: D3DDDI_POOL = 3;
+pub const D3DDDIPOOL_NONLOCALVIDMEM: D3DDDI_POOL = 4;
+pub const D3DDDIPOOL_STAGINGMEM: D3DDDI_POOL = 5;
+pub const D3DDDIPOOL_SYSTEMMEM: D3DDDI_POOL = 1;
+pub const D3DDDIPOOL_VIDEOMEMORY: D3DDDI_POOL = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DDDIRECT {
@@ -530,6 +701,7 @@ pub struct D3DDDI_ALLOCATIONINFO_0_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_ALLOCATIONINFO2 {
     pub hAllocation: u32,
@@ -542,48 +714,56 @@ pub struct D3DDDI_ALLOCATIONINFO2 {
     pub Anonymous2: D3DDDI_ALLOCATIONINFO2_2,
     pub Reserved: [usize; 5],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDI_ALLOCATIONINFO2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DDDI_ALLOCATIONINFO2_0 {
     pub hSection: super::super::super::Win32::Foundation::HANDLE,
     pub pSystemMem: *const core::ffi::c_void,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDI_ALLOCATIONINFO2_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[derive(Clone, Copy)]
-pub union D3DDDI_ALLOCATIONINFO2_2 {
-    pub Priority: u32,
-    pub Unused: usize,
-}
-impl Default for D3DDDI_ALLOCATIONINFO2_2 {
-    fn default() -> Self {
-        unsafe { core::mem::zeroed() }
-    }
-}
-#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DDDI_ALLOCATIONINFO2_1 {
     pub Anonymous: D3DDDI_ALLOCATIONINFO2_1_0,
     pub Value: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDI_ALLOCATIONINFO2_1 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DDDI_ALLOCATIONINFO2_1_0 {
     pub _bitfield: u32,
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy)]
+pub union D3DDDI_ALLOCATIONINFO2_2 {
+    pub Priority: u32,
+    pub Unused: usize,
+}
+#[cfg(feature = "Win32_Foundation")]
+impl Default for D3DDDI_ALLOCATIONINFO2_2 {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -612,39 +792,39 @@ impl Default for D3DDDI_ALLOCATIONLIST_0 {
 pub struct D3DDDI_ALLOCATIONLIST_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DDDI_ALLOCATIONPRIORITY_HIGH: u32 = 2684354560u32;
-pub const D3DDDI_ALLOCATIONPRIORITY_LOW: u32 = 1342177280u32;
-pub const D3DDDI_ALLOCATIONPRIORITY_MAXIMUM: u32 = 3355443200u32;
-pub const D3DDDI_ALLOCATIONPRIORITY_MINIMUM: u32 = 671088640u32;
-pub const D3DDDI_ALLOCATIONPRIORITY_NORMAL: u32 = 2013265920u32;
-pub const D3DDDI_COLOR_SPACE_CUSTOM: D3DDDI_COLOR_SPACE_TYPE = -1i32;
-pub const D3DDDI_COLOR_SPACE_RESERVED: D3DDDI_COLOR_SPACE_TYPE = 4i32;
-pub const D3DDDI_COLOR_SPACE_RGB_FULL_G10_NONE_P709: D3DDDI_COLOR_SPACE_TYPE = 1i32;
-pub const D3DDDI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 12i32;
-pub const D3DDDI_COLOR_SPACE_RGB_FULL_G22_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 17i32;
-pub const D3DDDI_COLOR_SPACE_RGB_FULL_G22_NONE_P709: D3DDDI_COLOR_SPACE_TYPE = 0i32;
-pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G2084_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 14i32;
-pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G22_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 3i32;
-pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G22_NONE_P709: D3DDDI_COLOR_SPACE_TYPE = 2i32;
-pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G24_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 21i32;
-pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G24_NONE_P709: D3DDDI_COLOR_SPACE_TYPE = 20i32;
+pub const D3DDDI_ALLOCATIONPRIORITY_HIGH: u32 = 2684354560;
+pub const D3DDDI_ALLOCATIONPRIORITY_LOW: u32 = 1342177280;
+pub const D3DDDI_ALLOCATIONPRIORITY_MAXIMUM: u32 = 3355443200;
+pub const D3DDDI_ALLOCATIONPRIORITY_MINIMUM: u32 = 671088640;
+pub const D3DDDI_ALLOCATIONPRIORITY_NORMAL: u32 = 2013265920;
+pub const D3DDDI_COLOR_SPACE_CUSTOM: D3DDDI_COLOR_SPACE_TYPE = -1;
+pub const D3DDDI_COLOR_SPACE_RESERVED: D3DDDI_COLOR_SPACE_TYPE = 4;
+pub const D3DDDI_COLOR_SPACE_RGB_FULL_G10_NONE_P709: D3DDDI_COLOR_SPACE_TYPE = 1;
+pub const D3DDDI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 12;
+pub const D3DDDI_COLOR_SPACE_RGB_FULL_G22_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 17;
+pub const D3DDDI_COLOR_SPACE_RGB_FULL_G22_NONE_P709: D3DDDI_COLOR_SPACE_TYPE = 0;
+pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G2084_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 14;
+pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G22_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 3;
+pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G22_NONE_P709: D3DDDI_COLOR_SPACE_TYPE = 2;
+pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G24_NONE_P2020: D3DDDI_COLOR_SPACE_TYPE = 21;
+pub const D3DDDI_COLOR_SPACE_RGB_STUDIO_G24_NONE_P709: D3DDDI_COLOR_SPACE_TYPE = 20;
 pub type D3DDDI_COLOR_SPACE_TYPE = i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_G22_LEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 11i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_G22_LEFT_P601: D3DDDI_COLOR_SPACE_TYPE = 7i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_G22_LEFT_P709: D3DDDI_COLOR_SPACE_TYPE = 9i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_G22_NONE_P709_X601: D3DDDI_COLOR_SPACE_TYPE = 5i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_GHLG_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 19i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G2084_LEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 13i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G2084_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 16i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 10i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P601: D3DDDI_COLOR_SPACE_TYPE = 6i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P709: D3DDDI_COLOR_SPACE_TYPE = 8i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G22_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 15i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G24_LEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 23i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G24_LEFT_P709: D3DDDI_COLOR_SPACE_TYPE = 22i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G24_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 24i32;
-pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_GHLG_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 18i32;
-pub const D3DDDI_CPU_NOTIFICATION: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 4i32;
+pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_G22_LEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 11;
+pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_G22_LEFT_P601: D3DDDI_COLOR_SPACE_TYPE = 7;
+pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_G22_LEFT_P709: D3DDDI_COLOR_SPACE_TYPE = 9;
+pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_G22_NONE_P709_X601: D3DDDI_COLOR_SPACE_TYPE = 5;
+pub const D3DDDI_COLOR_SPACE_YCBCR_FULL_GHLG_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 19;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G2084_LEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 13;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G2084_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 16;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 10;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P601: D3DDDI_COLOR_SPACE_TYPE = 6;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P709: D3DDDI_COLOR_SPACE_TYPE = 8;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G22_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 15;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G24_LEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 23;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G24_LEFT_P709: D3DDDI_COLOR_SPACE_TYPE = 22;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_G24_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 24;
+pub const D3DDDI_COLOR_SPACE_YCBCR_STUDIO_GHLG_TOPLEFT_P2020: D3DDDI_COLOR_SPACE_TYPE = 18;
+pub const D3DDDI_CPU_NOTIFICATION: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 4;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_CREATECONTEXTFLAGS {
@@ -745,16 +925,16 @@ pub struct D3DDDI_DESTROYPAGINGQUEUE {
     pub hPagingQueue: u32,
 }
 pub type D3DDDI_DOORBELLSTATUS = i32;
-pub const D3DDDI_DOORBELLSTATUS_CONNECTED: D3DDDI_DOORBELLSTATUS = 0i32;
-pub const D3DDDI_DOORBELLSTATUS_CONNECTED_NOTIFY_KMD: D3DDDI_DOORBELLSTATUS = 1i32;
-pub const D3DDDI_DOORBELLSTATUS_DISCONNECTED_ABORT: D3DDDI_DOORBELLSTATUS = 3i32;
-pub const D3DDDI_DOORBELLSTATUS_DISCONNECTED_RETRY: D3DDDI_DOORBELLSTATUS = 2i32;
-pub const D3DDDI_DOORBELL_PRIVATEDATA_MAX_BYTES_WDDM3_1: u32 = 16u32;
+pub const D3DDDI_DOORBELLSTATUS_CONNECTED: D3DDDI_DOORBELLSTATUS = 0;
+pub const D3DDDI_DOORBELLSTATUS_CONNECTED_NOTIFY_KMD: D3DDDI_DOORBELLSTATUS = 1;
+pub const D3DDDI_DOORBELLSTATUS_DISCONNECTED_ABORT: D3DDDI_DOORBELLSTATUS = 3;
+pub const D3DDDI_DOORBELLSTATUS_DISCONNECTED_RETRY: D3DDDI_DOORBELLSTATUS = 2;
+pub const D3DDDI_DOORBELL_PRIVATEDATA_MAX_BYTES_WDDM3_1: u32 = 16;
 pub type D3DDDI_DRIVERESCAPETYPE = i32;
-pub const D3DDDI_DRIVERESCAPETYPE_CPUEVENTUSAGE: D3DDDI_DRIVERESCAPETYPE = 2i32;
-pub const D3DDDI_DRIVERESCAPETYPE_MAX: D3DDDI_DRIVERESCAPETYPE = 3i32;
-pub const D3DDDI_DRIVERESCAPETYPE_TRANSLATEALLOCATIONHANDLE: D3DDDI_DRIVERESCAPETYPE = 0i32;
-pub const D3DDDI_DRIVERESCAPETYPE_TRANSLATERESOURCEHANDLE: D3DDDI_DRIVERESCAPETYPE = 1i32;
+pub const D3DDDI_DRIVERESCAPETYPE_CPUEVENTUSAGE: D3DDDI_DRIVERESCAPETYPE = 2;
+pub const D3DDDI_DRIVERESCAPETYPE_MAX: D3DDDI_DRIVERESCAPETYPE = 3;
+pub const D3DDDI_DRIVERESCAPETYPE_TRANSLATEALLOCATIONHANDLE: D3DDDI_DRIVERESCAPETYPE = 0;
+pub const D3DDDI_DRIVERESCAPETYPE_TRANSLATERESOURCEHANDLE: D3DDDI_DRIVERESCAPETYPE = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_DRIVERESCAPE_CPUEVENTUSAGE {
@@ -839,21 +1019,21 @@ impl Default for D3DDDI_EVICT_FLAGS_0 {
 pub struct D3DDDI_EVICT_FLAGS_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DDDI_FENCE: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 3i32;
-pub const D3DDDI_FLIPINTERVAL_FOUR: D3DDDI_FLIPINTERVAL_TYPE = 4i32;
-pub const D3DDDI_FLIPINTERVAL_IMMEDIATE: D3DDDI_FLIPINTERVAL_TYPE = 0i32;
-pub const D3DDDI_FLIPINTERVAL_IMMEDIATE_ALLOW_TEARING: D3DDDI_FLIPINTERVAL_TYPE = 5i32;
-pub const D3DDDI_FLIPINTERVAL_ONE: D3DDDI_FLIPINTERVAL_TYPE = 1i32;
-pub const D3DDDI_FLIPINTERVAL_THREE: D3DDDI_FLIPINTERVAL_TYPE = 3i32;
-pub const D3DDDI_FLIPINTERVAL_TWO: D3DDDI_FLIPINTERVAL_TYPE = 2i32;
+pub const D3DDDI_FENCE: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 3;
+pub const D3DDDI_FLIPINTERVAL_FOUR: D3DDDI_FLIPINTERVAL_TYPE = 4;
+pub const D3DDDI_FLIPINTERVAL_IMMEDIATE: D3DDDI_FLIPINTERVAL_TYPE = 0;
+pub const D3DDDI_FLIPINTERVAL_IMMEDIATE_ALLOW_TEARING: D3DDDI_FLIPINTERVAL_TYPE = 5;
+pub const D3DDDI_FLIPINTERVAL_ONE: D3DDDI_FLIPINTERVAL_TYPE = 1;
+pub const D3DDDI_FLIPINTERVAL_THREE: D3DDDI_FLIPINTERVAL_TYPE = 3;
+pub const D3DDDI_FLIPINTERVAL_TWO: D3DDDI_FLIPINTERVAL_TYPE = 2;
 pub type D3DDDI_FLIPINTERVAL_TYPE = i32;
-pub const D3DDDI_GAMMARAMP_DEFAULT: D3DDDI_GAMMARAMP_TYPE = 1i32;
-pub const D3DDDI_GAMMARAMP_DXGI_1: D3DDDI_GAMMARAMP_TYPE = 3i32;
-pub const D3DDDI_GAMMARAMP_MATRIX_3x4: D3DDDI_GAMMARAMP_TYPE = 4i32;
-pub const D3DDDI_GAMMARAMP_MATRIX_V2: D3DDDI_GAMMARAMP_TYPE = 5i32;
-pub const D3DDDI_GAMMARAMP_RGB256x3x16: D3DDDI_GAMMARAMP_TYPE = 2i32;
+pub const D3DDDI_GAMMARAMP_DEFAULT: D3DDDI_GAMMARAMP_TYPE = 1;
+pub const D3DDDI_GAMMARAMP_DXGI_1: D3DDDI_GAMMARAMP_TYPE = 3;
+pub const D3DDDI_GAMMARAMP_MATRIX_3x4: D3DDDI_GAMMARAMP_TYPE = 4;
+pub const D3DDDI_GAMMARAMP_MATRIX_V2: D3DDDI_GAMMARAMP_TYPE = 5;
+pub const D3DDDI_GAMMARAMP_RGB256x3x16: D3DDDI_GAMMARAMP_TYPE = 2;
 pub type D3DDDI_GAMMARAMP_TYPE = i32;
-pub const D3DDDI_GAMMARAMP_UNINITIALIZED: D3DDDI_GAMMARAMP_TYPE = 0i32;
+pub const D3DDDI_GAMMARAMP_UNINITIALIZED: D3DDDI_GAMMARAMP_TYPE = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_GAMMA_RAMP_DXGI_1 {
@@ -918,9 +1098,9 @@ impl Default for D3DDDI_HDR_METADATA_HDR10PLUS {
     }
 }
 pub type D3DDDI_HDR_METADATA_TYPE = i32;
-pub const D3DDDI_HDR_METADATA_TYPE_HDR10: D3DDDI_HDR_METADATA_TYPE = 1i32;
-pub const D3DDDI_HDR_METADATA_TYPE_HDR10PLUS: D3DDDI_HDR_METADATA_TYPE = 2i32;
-pub const D3DDDI_HDR_METADATA_TYPE_NONE: D3DDDI_HDR_METADATA_TYPE = 0i32;
+pub const D3DDDI_HDR_METADATA_TYPE_HDR10: D3DDDI_HDR_METADATA_TYPE = 1;
+pub const D3DDDI_HDR_METADATA_TYPE_HDR10PLUS: D3DDDI_HDR_METADATA_TYPE = 2;
+pub const D3DDDI_HDR_METADATA_TYPE_NONE: D3DDDI_HDR_METADATA_TYPE = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_KERNELOVERLAYINFO {
@@ -999,12 +1179,12 @@ impl Default for D3DDDI_MAPGPUVIRTUALADDRESS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DDDI_MAX_BROADCAST_CONTEXT: u32 = 64u32;
-pub const D3DDDI_MAX_MPO_PRESENT_DIRTY_RECTS: u32 = 4095u32;
-pub const D3DDDI_MAX_OBJECT_SIGNALED: u32 = 32u32;
-pub const D3DDDI_MAX_OBJECT_WAITED_ON: u32 = 32u32;
-pub const D3DDDI_MAX_WRITTEN_PRIMARIES: u32 = 16u32;
-pub const D3DDDI_MONITORED_FENCE: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 5i32;
+pub const D3DDDI_MAX_BROADCAST_CONTEXT: u32 = 64;
+pub const D3DDDI_MAX_MPO_PRESENT_DIRTY_RECTS: u32 = 4095;
+pub const D3DDDI_MAX_OBJECT_SIGNALED: u32 = 32;
+pub const D3DDDI_MAX_OBJECT_WAITED_ON: u32 = 32;
+pub const D3DDDI_MAX_WRITTEN_PRIMARIES: u32 = 16;
+pub const D3DDDI_MONITORED_FENCE: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 5;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DDDI_MULTISAMPLINGMETHOD {
@@ -1050,11 +1230,11 @@ pub struct D3DDDI_OFFER_FLAGS_0_0 {
     pub _bitfield: u32,
 }
 pub type D3DDDI_OFFER_PRIORITY = i32;
-pub const D3DDDI_OFFER_PRIORITY_AUTO: D3DDDI_OFFER_PRIORITY = 4i32;
-pub const D3DDDI_OFFER_PRIORITY_HIGH: D3DDDI_OFFER_PRIORITY = 3i32;
-pub const D3DDDI_OFFER_PRIORITY_LOW: D3DDDI_OFFER_PRIORITY = 1i32;
-pub const D3DDDI_OFFER_PRIORITY_NONE: D3DDDI_OFFER_PRIORITY = 0i32;
-pub const D3DDDI_OFFER_PRIORITY_NORMAL: D3DDDI_OFFER_PRIORITY = 2i32;
+pub const D3DDDI_OFFER_PRIORITY_AUTO: D3DDDI_OFFER_PRIORITY = 4;
+pub const D3DDDI_OFFER_PRIORITY_HIGH: D3DDDI_OFFER_PRIORITY = 3;
+pub const D3DDDI_OFFER_PRIORITY_LOW: D3DDDI_OFFER_PRIORITY = 1;
+pub const D3DDDI_OFFER_PRIORITY_NONE: D3DDDI_OFFER_PRIORITY = 0;
+pub const D3DDDI_OFFER_PRIORITY_NORMAL: D3DDDI_OFFER_PRIORITY = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_OPENALLOCATIONINFO {
@@ -1081,18 +1261,18 @@ impl Default for D3DDDI_OPENALLOCATIONINFO2 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G2084_P2020: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 12i32;
-pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G2084_P2020_DVLL: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 33i32;
-pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G2084_P2020_HDR10PLUS: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 32i32;
-pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G22_P2020: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 31i32;
-pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G22_P709: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 0i32;
-pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G22_P709_WCG: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 30i32;
-pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_RESERVED: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 4i32;
+pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G2084_P2020: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 12;
+pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G2084_P2020_DVLL: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 33;
+pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G2084_P2020_HDR10PLUS: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 32;
+pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G22_P2020: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 31;
+pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G22_P709: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 0;
+pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_G22_P709_WCG: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 30;
+pub const D3DDDI_OUTPUT_WIRE_COLOR_SPACE_RESERVED: D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = 4;
 pub type D3DDDI_OUTPUT_WIRE_COLOR_SPACE_TYPE = i32;
 pub type D3DDDI_PAGINGQUEUE_PRIORITY = i32;
-pub const D3DDDI_PAGINGQUEUE_PRIORITY_ABOVE_NORMAL: D3DDDI_PAGINGQUEUE_PRIORITY = 1i32;
-pub const D3DDDI_PAGINGQUEUE_PRIORITY_BELOW_NORMAL: D3DDDI_PAGINGQUEUE_PRIORITY = -1i32;
-pub const D3DDDI_PAGINGQUEUE_PRIORITY_NORMAL: D3DDDI_PAGINGQUEUE_PRIORITY = 0i32;
+pub const D3DDDI_PAGINGQUEUE_PRIORITY_ABOVE_NORMAL: D3DDDI_PAGINGQUEUE_PRIORITY = 1;
+pub const D3DDDI_PAGINGQUEUE_PRIORITY_BELOW_NORMAL: D3DDDI_PAGINGQUEUE_PRIORITY = -1;
+pub const D3DDDI_PAGINGQUEUE_PRIORITY_NORMAL: D3DDDI_PAGINGQUEUE_PRIORITY = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_PATCHLOCATIONLIST {
@@ -1124,11 +1304,11 @@ impl Default for D3DDDI_PATCHLOCATIONLIST_0 {
 pub struct D3DDDI_PATCHLOCATIONLIST_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DDDI_PERIODIC_MONITORED_FENCE: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 6i32;
+pub const D3DDDI_PERIODIC_MONITORED_FENCE: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 6;
 pub type D3DDDI_POOL = i32;
-pub const D3DDDI_QUERYREGISTRY_ADAPTERKEY: D3DDDI_QUERYREGISTRY_TYPE = 1i32;
-pub const D3DDDI_QUERYREGISTRY_DRIVERIMAGEPATH: D3DDDI_QUERYREGISTRY_TYPE = 3i32;
-pub const D3DDDI_QUERYREGISTRY_DRIVERSTOREPATH: D3DDDI_QUERYREGISTRY_TYPE = 2i32;
+pub const D3DDDI_QUERYREGISTRY_ADAPTERKEY: D3DDDI_QUERYREGISTRY_TYPE = 1;
+pub const D3DDDI_QUERYREGISTRY_DRIVERIMAGEPATH: D3DDDI_QUERYREGISTRY_TYPE = 3;
+pub const D3DDDI_QUERYREGISTRY_DRIVERSTOREPATH: D3DDDI_QUERYREGISTRY_TYPE = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_QUERYREGISTRY_FLAGS {
@@ -1185,13 +1365,13 @@ impl Default for D3DDDI_QUERYREGISTRY_INFO_0 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DDDI_QUERYREGISTRY_MAX: D3DDDI_QUERYREGISTRY_TYPE = 4i32;
-pub const D3DDDI_QUERYREGISTRY_SERVICEKEY: D3DDDI_QUERYREGISTRY_TYPE = 0i32;
+pub const D3DDDI_QUERYREGISTRY_MAX: D3DDDI_QUERYREGISTRY_TYPE = 4;
+pub const D3DDDI_QUERYREGISTRY_SERVICEKEY: D3DDDI_QUERYREGISTRY_TYPE = 0;
 pub type D3DDDI_QUERYREGISTRY_STATUS = i32;
-pub const D3DDDI_QUERYREGISTRY_STATUS_BUFFER_OVERFLOW: D3DDDI_QUERYREGISTRY_STATUS = 1i32;
-pub const D3DDDI_QUERYREGISTRY_STATUS_FAIL: D3DDDI_QUERYREGISTRY_STATUS = 2i32;
-pub const D3DDDI_QUERYREGISTRY_STATUS_MAX: D3DDDI_QUERYREGISTRY_STATUS = 3i32;
-pub const D3DDDI_QUERYREGISTRY_STATUS_SUCCESS: D3DDDI_QUERYREGISTRY_STATUS = 0i32;
+pub const D3DDDI_QUERYREGISTRY_STATUS_BUFFER_OVERFLOW: D3DDDI_QUERYREGISTRY_STATUS = 1;
+pub const D3DDDI_QUERYREGISTRY_STATUS_FAIL: D3DDDI_QUERYREGISTRY_STATUS = 2;
+pub const D3DDDI_QUERYREGISTRY_STATUS_MAX: D3DDDI_QUERYREGISTRY_STATUS = 3;
+pub const D3DDDI_QUERYREGISTRY_STATUS_SUCCESS: D3DDDI_QUERYREGISTRY_STATUS = 0;
 pub type D3DDDI_QUERYREGISTRY_TYPE = i32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -1200,9 +1380,9 @@ pub struct D3DDDI_RATIONAL {
     pub Denominator: u32,
 }
 pub type D3DDDI_RECLAIM_RESULT = i32;
-pub const D3DDDI_RECLAIM_RESULT_DISCARDED: D3DDDI_RECLAIM_RESULT = 1i32;
-pub const D3DDDI_RECLAIM_RESULT_NOT_COMMITTED: D3DDDI_RECLAIM_RESULT = 2i32;
-pub const D3DDDI_RECLAIM_RESULT_OK: D3DDDI_RECLAIM_RESULT = 0i32;
+pub const D3DDDI_RECLAIM_RESULT_DISCARDED: D3DDDI_RECLAIM_RESULT = 1;
+pub const D3DDDI_RECLAIM_RESULT_NOT_COMMITTED: D3DDDI_RECLAIM_RESULT = 2;
+pub const D3DDDI_RECLAIM_RESULT_OK: D3DDDI_RECLAIM_RESULT = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_RESERVEGPUVIRTUALADDRESS {
@@ -1318,14 +1498,14 @@ pub struct D3DDDI_RESOURCEFLAGS2_0_0 {
     pub _bitfield: u32,
 }
 pub type D3DDDI_ROTATION = i32;
-pub const D3DDDI_ROTATION_180: D3DDDI_ROTATION = 3i32;
-pub const D3DDDI_ROTATION_270: D3DDDI_ROTATION = 4i32;
-pub const D3DDDI_ROTATION_90: D3DDDI_ROTATION = 2i32;
-pub const D3DDDI_ROTATION_IDENTITY: D3DDDI_ROTATION = 1i32;
+pub const D3DDDI_ROTATION_180: D3DDDI_ROTATION = 3;
+pub const D3DDDI_ROTATION_270: D3DDDI_ROTATION = 4;
+pub const D3DDDI_ROTATION_90: D3DDDI_ROTATION = 2;
+pub const D3DDDI_ROTATION_IDENTITY: D3DDDI_ROTATION = 1;
 pub type D3DDDI_SCANLINEORDERING = i32;
-pub const D3DDDI_SCANLINEORDERING_INTERLACED: D3DDDI_SCANLINEORDERING = 2i32;
-pub const D3DDDI_SCANLINEORDERING_PROGRESSIVE: D3DDDI_SCANLINEORDERING = 1i32;
-pub const D3DDDI_SCANLINEORDERING_UNKNOWN: D3DDDI_SCANLINEORDERING = 0i32;
+pub const D3DDDI_SCANLINEORDERING_INTERLACED: D3DDDI_SCANLINEORDERING = 2;
+pub const D3DDDI_SCANLINEORDERING_PROGRESSIVE: D3DDDI_SCANLINEORDERING = 1;
+pub const D3DDDI_SCANLINEORDERING_UNKNOWN: D3DDDI_SCANLINEORDERING = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_SEGMENTPREFERENCE {
@@ -1352,7 +1532,7 @@ impl Default for D3DDDI_SEGMENTPREFERENCE_0 {
 pub struct D3DDDI_SEGMENTPREFERENCE_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DDDI_SEMAPHORE: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 2i32;
+pub const D3DDDI_SEMAPHORE: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_SURFACEINFO {
@@ -1392,6 +1572,17 @@ impl Default for D3DDDI_SYNCHRONIZATIONOBJECTINFO_0 {
     }
 }
 #[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_0 {
+    pub InitialState: windows_sys::core::BOOL,
+}
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_1 {
+    pub MaxCount: u32,
+    pub InitialCount: u32,
+}
+#[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_2 {
     pub Reserved: [u32; 16],
@@ -1402,17 +1593,7 @@ impl Default for D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_2 {
     }
 }
 #[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_1 {
-    pub MaxCount: u32,
-    pub InitialCount: u32,
-}
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO_0_0 {
-    pub InitialState: windows_sys::core::BOOL,
-}
-#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2 {
     pub Type: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE,
@@ -1420,12 +1601,14 @@ pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2 {
     pub Anonymous: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0,
     pub SharedHandle: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDI_SYNCHRONIZATIONOBJECTINFO2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0 {
     pub SynchronizationMutex: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_0,
@@ -1436,27 +1619,45 @@ pub union D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0 {
     pub PeriodicMonitoredFence: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_5,
     pub Reserved: D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_6,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy, Default)]
+pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_0 {
+    pub InitialState: windows_sys::core::BOOL,
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy, Default)]
+pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_1 {
+    pub MaxCount: u32,
+    pub InitialCount: u32,
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy, Default)]
+pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_2 {
+    pub FenceValue: u64,
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_3 {
     pub Event: super::super::super::Win32::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_3 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_2 {
-    pub FenceValue: u64,
-}
-#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_4 {
     pub InitialFenceValue: u64,
@@ -1465,12 +1666,14 @@ pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_4 {
     pub EngineAffinity: u32,
     pub Padding: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_4 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_5 {
     pub hAdapter: u32,
@@ -1481,31 +1684,23 @@ pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_5 {
     pub EngineAffinity: u32,
     pub Padding: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_5 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_6 {
     pub Reserved: [u64; 8],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_6 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
-}
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_1 {
-    pub MaxCount: u32,
-    pub InitialCount: u32,
-}
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct D3DDDI_SYNCHRONIZATIONOBJECTINFO2_0_0 {
-    pub InitialState: windows_sys::core::BOOL,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1534,10 +1729,10 @@ pub struct D3DDDI_SYNCHRONIZATIONOBJECT_FLAGS_0_0 {
     pub _bitfield: u32,
 }
 pub type D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = i32;
-pub const D3DDDI_SYNCHRONIZATION_MUTEX: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 1i32;
-pub const D3DDDI_SYNCHRONIZATION_TYPE_LIMIT: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 7i32;
-pub const D3DDDI_SYNC_OBJECT_SIGNAL: u32 = 2u32;
-pub const D3DDDI_SYNC_OBJECT_WAIT: u32 = 1u32;
+pub const D3DDDI_SYNCHRONIZATION_MUTEX: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 1;
+pub const D3DDDI_SYNCHRONIZATION_TYPE_LIMIT: D3DDDI_SYNCHRONIZATIONOBJECT_TYPE = 7;
+pub const D3DDDI_SYNC_OBJECT_SIGNAL: u32 = 2;
+pub const D3DDDI_SYNC_OBJECT_WAIT: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_TRIMRESIDENCYSET_FLAGS {
@@ -1622,9 +1817,9 @@ impl Default for D3DDDI_UPDATEALLOCPROPERTY_FLAGS_0 {
 pub struct D3DDDI_UPDATEALLOCPROPERTY_FLAGS_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DDDI_UPDATEGPUVIRTUALADDRESS_COPY: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE = 2i32;
-pub const D3DDDI_UPDATEGPUVIRTUALADDRESS_MAP: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE = 0i32;
-pub const D3DDDI_UPDATEGPUVIRTUALADDRESS_MAP_PROTECT: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE = 3i32;
+pub const D3DDDI_UPDATEGPUVIRTUALADDRESS_COPY: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE = 2;
+pub const D3DDDI_UPDATEGPUVIRTUALADDRESS_MAP: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE = 0;
+pub const D3DDDI_UPDATEGPUVIRTUALADDRESS_MAP_PROTECT: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE = 3;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION {
@@ -1651,10 +1846,12 @@ impl Default for D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0 {
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-pub struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_3 {
-    pub SourceAddress: u64,
+pub struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_0 {
+    pub BaseAddress: u64,
     pub SizeInBytes: u64,
-    pub DestAddress: u64,
+    pub hAllocation: u32,
+    pub AllocationOffsetInBytes: u64,
+    pub AllocationSizeInBytes: u64,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1673,15 +1870,6 @@ impl Default for D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_1 {
     }
 }
 #[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_0 {
-    pub BaseAddress: u64,
-    pub SizeInBytes: u64,
-    pub hAllocation: u32,
-    pub AllocationOffsetInBytes: u64,
-    pub AllocationSizeInBytes: u64,
-}
-#[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_2 {
     pub BaseAddress: u64,
@@ -1693,14 +1881,21 @@ impl Default for D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_2 {
         unsafe { core::mem::zeroed() }
     }
 }
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_0_3 {
+    pub SourceAddress: u64,
+    pub SizeInBytes: u64,
+    pub DestAddress: u64,
+}
 pub type D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE = i32;
-pub const D3DDDI_UPDATEGPUVIRTUALADDRESS_UNMAP: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE = 1i32;
+pub const D3DDDI_UPDATEGPUVIRTUALADDRESS_UNMAP: D3DDDI_UPDATEGPUVIRTUALADDRESS_OPERATION_TYPE = 1;
 pub type D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = i32;
-pub const D3DDDI_VSSLO_INTERLACED_LOWERFIELDFIRST: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 3i32;
-pub const D3DDDI_VSSLO_INTERLACED_UPPERFIELDFIRST: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 2i32;
-pub const D3DDDI_VSSLO_OTHER: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 255i32;
-pub const D3DDDI_VSSLO_PROGRESSIVE: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 1i32;
-pub const D3DDDI_VSSLO_UNINITIALIZED: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 0i32;
+pub const D3DDDI_VSSLO_INTERLACED_LOWERFIELDFIRST: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 3;
+pub const D3DDDI_VSSLO_INTERLACED_UPPERFIELDFIRST: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 2;
+pub const D3DDDI_VSSLO_OTHER: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 255;
+pub const D3DDDI_VSSLO_PROGRESSIVE: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 1;
+pub const D3DDDI_VSSLO_UNINITIALIZED: D3DDDI_VIDEO_SIGNAL_SCANLINE_ORDERING = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DDDI_WAITFORSYNCHRONIZATIONOBJECTFROMCPU_FLAGS {
@@ -1727,110 +1922,110 @@ impl Default for D3DDDI_WAITFORSYNCHRONIZATIONOBJECTFROMCPU_FLAGS_0 {
 pub struct D3DDDI_WAITFORSYNCHRONIZATIONOBJECTFROMCPU_FLAGS_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DDEVCAPS_HWINDEXBUFFER: i32 = 67108864i32;
-pub const D3DDEVCAPS_HWVERTEXBUFFER: i32 = 33554432i32;
-pub const D3DDEVCAPS_SUBVOLUMELOCK: i32 = 134217728i32;
-pub const D3DDEVINFOID_VCACHE: u32 = 4u32;
-pub const D3DDP2OP_ADDDIRTYBOX: D3DHAL_DP2OPERATION = 67i32;
-pub const D3DDP2OP_ADDDIRTYRECT: D3DHAL_DP2OPERATION = 66i32;
-pub const D3DDP2OP_BLT: D3DHAL_DP2OPERATION = 81i32;
-pub const D3DDP2OP_BUFFERBLT: D3DHAL_DP2OPERATION = 64i32;
-pub const D3DDP2OP_CLEAR: D3DHAL_DP2OPERATION = 42i32;
-pub const D3DDP2OP_CLIPPEDTRIANGLEFAN: D3DHAL_DP2OPERATION = 58i32;
-pub const D3DDP2OP_COLORFILL: D3DHAL_DP2OPERATION = 82i32;
-pub const D3DDP2OP_COMPOSERECTS: D3DHAL_DP2OPERATION = 98i32;
-pub const D3DDP2OP_CREATELIGHT: D3DHAL_DP2OPERATION = 35i32;
-pub const D3DDP2OP_CREATEPIXELSHADER: D3DHAL_DP2OPERATION = 54i32;
-pub const D3DDP2OP_CREATEQUERY: D3DHAL_DP2OPERATION = 84i32;
-pub const D3DDP2OP_CREATEVERTEXSHADER: D3DHAL_DP2OPERATION = 45i32;
-pub const D3DDP2OP_CREATEVERTEXSHADERDECL: D3DHAL_DP2OPERATION = 71i32;
-pub const D3DDP2OP_CREATEVERTEXSHADERFUNC: D3DHAL_DP2OPERATION = 74i32;
-pub const D3DDP2OP_DELETEPIXELSHADER: D3DHAL_DP2OPERATION = 55i32;
-pub const D3DDP2OP_DELETEQUERY: D3DHAL_DP2OPERATION = 90i32;
-pub const D3DDP2OP_DELETEVERTEXSHADER: D3DHAL_DP2OPERATION = 46i32;
-pub const D3DDP2OP_DELETEVERTEXSHADERDECL: D3DHAL_DP2OPERATION = 72i32;
-pub const D3DDP2OP_DELETEVERTEXSHADERFUNC: D3DHAL_DP2OPERATION = 75i32;
-pub const D3DDP2OP_DRAWINDEXEDPRIMITIVE: D3DHAL_DP2OPERATION = 53i32;
-pub const D3DDP2OP_DRAWINDEXEDPRIMITIVE2: D3DHAL_DP2OPERATION = 60i32;
-pub const D3DDP2OP_DRAWPRIMITIVE: D3DHAL_DP2OPERATION = 52i32;
-pub const D3DDP2OP_DRAWPRIMITIVE2: D3DHAL_DP2OPERATION = 59i32;
-pub const D3DDP2OP_DRAWRECTPATCH: D3DHAL_DP2OPERATION = 61i32;
-pub const D3DDP2OP_DRAWTRIPATCH: D3DHAL_DP2OPERATION = 62i32;
-pub const D3DDP2OP_GENERATEMIPSUBLEVELS: D3DHAL_DP2OPERATION = 89i32;
-pub const D3DDP2OP_INDEXEDLINELIST: D3DHAL_DP2OPERATION = 2i32;
-pub const D3DDP2OP_INDEXEDLINELIST2: D3DHAL_DP2OPERATION = 27i32;
-pub const D3DDP2OP_INDEXEDLINESTRIP: D3DHAL_DP2OPERATION = 17i32;
-pub const D3DDP2OP_INDEXEDTRIANGLEFAN: D3DHAL_DP2OPERATION = 22i32;
-pub const D3DDP2OP_INDEXEDTRIANGLELIST: D3DHAL_DP2OPERATION = 3i32;
-pub const D3DDP2OP_INDEXEDTRIANGLELIST2: D3DHAL_DP2OPERATION = 26i32;
-pub const D3DDP2OP_INDEXEDTRIANGLESTRIP: D3DHAL_DP2OPERATION = 20i32;
-pub const D3DDP2OP_ISSUEQUERY: D3DHAL_DP2OPERATION = 91i32;
-pub const D3DDP2OP_LINELIST: D3DHAL_DP2OPERATION = 15i32;
-pub const D3DDP2OP_LINELIST_IMM: D3DHAL_DP2OPERATION = 24i32;
-pub const D3DDP2OP_LINESTRIP: D3DHAL_DP2OPERATION = 16i32;
-pub const D3DDP2OP_MULTIPLYTRANSFORM: D3DHAL_DP2OPERATION = 65i32;
-pub const D3DDP2OP_POINTS: D3DHAL_DP2OPERATION = 1i32;
-pub const D3DDP2OP_RENDERSTATE: D3DHAL_DP2OPERATION = 8i32;
-pub const D3DDP2OP_RESPONSECONTINUE: D3DHAL_DP2OPERATION = 87i32;
-pub const D3DDP2OP_RESPONSEQUERY: D3DHAL_DP2OPERATION = 88i32;
-pub const D3DDP2OP_SETCLIPPLANE: D3DHAL_DP2OPERATION = 44i32;
-pub const D3DDP2OP_SETCONVOLUTIONKERNELMONO: D3DHAL_DP2OPERATION = 97i32;
-pub const D3DDP2OP_SETDEPTHSTENCIL: D3DHAL_DP2OPERATION = 86i32;
-pub const D3DDP2OP_SETINDICES: D3DHAL_DP2OPERATION = 51i32;
-pub const D3DDP2OP_SETLIGHT: D3DHAL_DP2OPERATION = 34i32;
-pub const D3DDP2OP_SETMATERIAL: D3DHAL_DP2OPERATION = 33i32;
-pub const D3DDP2OP_SETPALETTE: D3DHAL_DP2OPERATION = 30i32;
-pub const D3DDP2OP_SETPIXELSHADER: D3DHAL_DP2OPERATION = 56i32;
-pub const D3DDP2OP_SETPIXELSHADERCONST: D3DHAL_DP2OPERATION = 57i32;
-pub const D3DDP2OP_SETPIXELSHADERCONSTB: D3DHAL_DP2OPERATION = 94i32;
-pub const D3DDP2OP_SETPIXELSHADERCONSTI: D3DHAL_DP2OPERATION = 93i32;
-pub const D3DDP2OP_SETPRIORITY: D3DHAL_DP2OPERATION = 40i32;
-pub const D3DDP2OP_SETRENDERTARGET: D3DHAL_DP2OPERATION = 41i32;
-pub const D3DDP2OP_SETRENDERTARGET2: D3DHAL_DP2OPERATION = 85i32;
-pub const D3DDP2OP_SETSCISSORRECT: D3DHAL_DP2OPERATION = 79i32;
-pub const D3DDP2OP_SETSTREAMSOURCE: D3DHAL_DP2OPERATION = 49i32;
-pub const D3DDP2OP_SETSTREAMSOURCE2: D3DHAL_DP2OPERATION = 80i32;
-pub const D3DDP2OP_SETSTREAMSOURCEFREQ: D3DHAL_DP2OPERATION = 95i32;
-pub const D3DDP2OP_SETSTREAMSOURCEUM: D3DHAL_DP2OPERATION = 50i32;
-pub const D3DDP2OP_SETTEXLOD: D3DHAL_DP2OPERATION = 43i32;
-pub const D3DDP2OP_SETTRANSFORM: D3DHAL_DP2OPERATION = 36i32;
-pub const D3DDP2OP_SETVERTEXSHADER: D3DHAL_DP2OPERATION = 47i32;
-pub const D3DDP2OP_SETVERTEXSHADERCONST: D3DHAL_DP2OPERATION = 48i32;
-pub const D3DDP2OP_SETVERTEXSHADERCONSTB: D3DHAL_DP2OPERATION = 83i32;
-pub const D3DDP2OP_SETVERTEXSHADERCONSTI: D3DHAL_DP2OPERATION = 77i32;
-pub const D3DDP2OP_SETVERTEXSHADERDECL: D3DHAL_DP2OPERATION = 73i32;
-pub const D3DDP2OP_SETVERTEXSHADERFUNC: D3DHAL_DP2OPERATION = 76i32;
-pub const D3DDP2OP_STATESET: D3DHAL_DP2OPERATION = 39i32;
-pub const D3DDP2OP_SURFACEBLT: D3DHAL_DP2OPERATION = 96i32;
-pub const D3DDP2OP_TEXBLT: D3DHAL_DP2OPERATION = 38i32;
-pub const D3DDP2OP_TEXTURESTAGESTATE: D3DHAL_DP2OPERATION = 25i32;
-pub const D3DDP2OP_TRIANGLEFAN: D3DHAL_DP2OPERATION = 21i32;
-pub const D3DDP2OP_TRIANGLEFAN_IMM: D3DHAL_DP2OPERATION = 23i32;
-pub const D3DDP2OP_TRIANGLELIST: D3DHAL_DP2OPERATION = 18i32;
-pub const D3DDP2OP_TRIANGLESTRIP: D3DHAL_DP2OPERATION = 19i32;
-pub const D3DDP2OP_UPDATEPALETTE: D3DHAL_DP2OPERATION = 31i32;
-pub const D3DDP2OP_VIEWPORTINFO: D3DHAL_DP2OPERATION = 28i32;
-pub const D3DDP2OP_VOLUMEBLT: D3DHAL_DP2OPERATION = 63i32;
-pub const D3DDP2OP_WINFO: D3DHAL_DP2OPERATION = 29i32;
-pub const D3DDP2OP_ZRANGE: D3DHAL_DP2OPERATION = 32i32;
-pub const D3DFVF_FOG: i32 = 8192i32;
-pub const D3DGDI2_MAGIC: u32 = 4294967295u32;
-pub const D3DGDI2_TYPE_DEFERRED_AGP_AWARE: u32 = 24u32;
-pub const D3DGDI2_TYPE_DEFER_AGP_FREES: u32 = 32u32;
-pub const D3DGDI2_TYPE_DXVERSION: u32 = 4u32;
-pub const D3DGDI2_TYPE_FREE_DEFERRED_AGP: u32 = 25u32;
-pub const D3DGDI2_TYPE_GETADAPTERGROUP: u32 = 19u32;
-pub const D3DGDI2_TYPE_GETD3DCAPS8: u32 = 1u32;
-pub const D3DGDI2_TYPE_GETD3DCAPS9: u32 = 16u32;
-pub const D3DGDI2_TYPE_GETD3DQUERY: u32 = 34u32;
-pub const D3DGDI2_TYPE_GETD3DQUERYCOUNT: u32 = 33u32;
-pub const D3DGDI2_TYPE_GETDDIVERSION: u32 = 35u32;
-pub const D3DGDI2_TYPE_GETEXTENDEDMODE: u32 = 18u32;
-pub const D3DGDI2_TYPE_GETEXTENDEDMODECOUNT: u32 = 17u32;
-pub const D3DGDI2_TYPE_GETFORMAT: u32 = 3u32;
-pub const D3DGDI2_TYPE_GETFORMATCOUNT: u32 = 2u32;
-pub const D3DGDI2_TYPE_GETMULTISAMPLEQUALITYLEVELS: u32 = 22u32;
-pub const D3DGPU_NULL: u32 = 0u32;
+pub const D3DDEVCAPS_HWINDEXBUFFER: i32 = 67108864;
+pub const D3DDEVCAPS_HWVERTEXBUFFER: i32 = 33554432;
+pub const D3DDEVCAPS_SUBVOLUMELOCK: i32 = 134217728;
+pub const D3DDEVINFOID_VCACHE: u32 = 4;
+pub const D3DDP2OP_ADDDIRTYBOX: D3DHAL_DP2OPERATION = 67;
+pub const D3DDP2OP_ADDDIRTYRECT: D3DHAL_DP2OPERATION = 66;
+pub const D3DDP2OP_BLT: D3DHAL_DP2OPERATION = 81;
+pub const D3DDP2OP_BUFFERBLT: D3DHAL_DP2OPERATION = 64;
+pub const D3DDP2OP_CLEAR: D3DHAL_DP2OPERATION = 42;
+pub const D3DDP2OP_CLIPPEDTRIANGLEFAN: D3DHAL_DP2OPERATION = 58;
+pub const D3DDP2OP_COLORFILL: D3DHAL_DP2OPERATION = 82;
+pub const D3DDP2OP_COMPOSERECTS: D3DHAL_DP2OPERATION = 98;
+pub const D3DDP2OP_CREATELIGHT: D3DHAL_DP2OPERATION = 35;
+pub const D3DDP2OP_CREATEPIXELSHADER: D3DHAL_DP2OPERATION = 54;
+pub const D3DDP2OP_CREATEQUERY: D3DHAL_DP2OPERATION = 84;
+pub const D3DDP2OP_CREATEVERTEXSHADER: D3DHAL_DP2OPERATION = 45;
+pub const D3DDP2OP_CREATEVERTEXSHADERDECL: D3DHAL_DP2OPERATION = 71;
+pub const D3DDP2OP_CREATEVERTEXSHADERFUNC: D3DHAL_DP2OPERATION = 74;
+pub const D3DDP2OP_DELETEPIXELSHADER: D3DHAL_DP2OPERATION = 55;
+pub const D3DDP2OP_DELETEQUERY: D3DHAL_DP2OPERATION = 90;
+pub const D3DDP2OP_DELETEVERTEXSHADER: D3DHAL_DP2OPERATION = 46;
+pub const D3DDP2OP_DELETEVERTEXSHADERDECL: D3DHAL_DP2OPERATION = 72;
+pub const D3DDP2OP_DELETEVERTEXSHADERFUNC: D3DHAL_DP2OPERATION = 75;
+pub const D3DDP2OP_DRAWINDEXEDPRIMITIVE: D3DHAL_DP2OPERATION = 53;
+pub const D3DDP2OP_DRAWINDEXEDPRIMITIVE2: D3DHAL_DP2OPERATION = 60;
+pub const D3DDP2OP_DRAWPRIMITIVE: D3DHAL_DP2OPERATION = 52;
+pub const D3DDP2OP_DRAWPRIMITIVE2: D3DHAL_DP2OPERATION = 59;
+pub const D3DDP2OP_DRAWRECTPATCH: D3DHAL_DP2OPERATION = 61;
+pub const D3DDP2OP_DRAWTRIPATCH: D3DHAL_DP2OPERATION = 62;
+pub const D3DDP2OP_GENERATEMIPSUBLEVELS: D3DHAL_DP2OPERATION = 89;
+pub const D3DDP2OP_INDEXEDLINELIST: D3DHAL_DP2OPERATION = 2;
+pub const D3DDP2OP_INDEXEDLINELIST2: D3DHAL_DP2OPERATION = 27;
+pub const D3DDP2OP_INDEXEDLINESTRIP: D3DHAL_DP2OPERATION = 17;
+pub const D3DDP2OP_INDEXEDTRIANGLEFAN: D3DHAL_DP2OPERATION = 22;
+pub const D3DDP2OP_INDEXEDTRIANGLELIST: D3DHAL_DP2OPERATION = 3;
+pub const D3DDP2OP_INDEXEDTRIANGLELIST2: D3DHAL_DP2OPERATION = 26;
+pub const D3DDP2OP_INDEXEDTRIANGLESTRIP: D3DHAL_DP2OPERATION = 20;
+pub const D3DDP2OP_ISSUEQUERY: D3DHAL_DP2OPERATION = 91;
+pub const D3DDP2OP_LINELIST: D3DHAL_DP2OPERATION = 15;
+pub const D3DDP2OP_LINELIST_IMM: D3DHAL_DP2OPERATION = 24;
+pub const D3DDP2OP_LINESTRIP: D3DHAL_DP2OPERATION = 16;
+pub const D3DDP2OP_MULTIPLYTRANSFORM: D3DHAL_DP2OPERATION = 65;
+pub const D3DDP2OP_POINTS: D3DHAL_DP2OPERATION = 1;
+pub const D3DDP2OP_RENDERSTATE: D3DHAL_DP2OPERATION = 8;
+pub const D3DDP2OP_RESPONSECONTINUE: D3DHAL_DP2OPERATION = 87;
+pub const D3DDP2OP_RESPONSEQUERY: D3DHAL_DP2OPERATION = 88;
+pub const D3DDP2OP_SETCLIPPLANE: D3DHAL_DP2OPERATION = 44;
+pub const D3DDP2OP_SETCONVOLUTIONKERNELMONO: D3DHAL_DP2OPERATION = 97;
+pub const D3DDP2OP_SETDEPTHSTENCIL: D3DHAL_DP2OPERATION = 86;
+pub const D3DDP2OP_SETINDICES: D3DHAL_DP2OPERATION = 51;
+pub const D3DDP2OP_SETLIGHT: D3DHAL_DP2OPERATION = 34;
+pub const D3DDP2OP_SETMATERIAL: D3DHAL_DP2OPERATION = 33;
+pub const D3DDP2OP_SETPALETTE: D3DHAL_DP2OPERATION = 30;
+pub const D3DDP2OP_SETPIXELSHADER: D3DHAL_DP2OPERATION = 56;
+pub const D3DDP2OP_SETPIXELSHADERCONST: D3DHAL_DP2OPERATION = 57;
+pub const D3DDP2OP_SETPIXELSHADERCONSTB: D3DHAL_DP2OPERATION = 94;
+pub const D3DDP2OP_SETPIXELSHADERCONSTI: D3DHAL_DP2OPERATION = 93;
+pub const D3DDP2OP_SETPRIORITY: D3DHAL_DP2OPERATION = 40;
+pub const D3DDP2OP_SETRENDERTARGET: D3DHAL_DP2OPERATION = 41;
+pub const D3DDP2OP_SETRENDERTARGET2: D3DHAL_DP2OPERATION = 85;
+pub const D3DDP2OP_SETSCISSORRECT: D3DHAL_DP2OPERATION = 79;
+pub const D3DDP2OP_SETSTREAMSOURCE: D3DHAL_DP2OPERATION = 49;
+pub const D3DDP2OP_SETSTREAMSOURCE2: D3DHAL_DP2OPERATION = 80;
+pub const D3DDP2OP_SETSTREAMSOURCEFREQ: D3DHAL_DP2OPERATION = 95;
+pub const D3DDP2OP_SETSTREAMSOURCEUM: D3DHAL_DP2OPERATION = 50;
+pub const D3DDP2OP_SETTEXLOD: D3DHAL_DP2OPERATION = 43;
+pub const D3DDP2OP_SETTRANSFORM: D3DHAL_DP2OPERATION = 36;
+pub const D3DDP2OP_SETVERTEXSHADER: D3DHAL_DP2OPERATION = 47;
+pub const D3DDP2OP_SETVERTEXSHADERCONST: D3DHAL_DP2OPERATION = 48;
+pub const D3DDP2OP_SETVERTEXSHADERCONSTB: D3DHAL_DP2OPERATION = 83;
+pub const D3DDP2OP_SETVERTEXSHADERCONSTI: D3DHAL_DP2OPERATION = 77;
+pub const D3DDP2OP_SETVERTEXSHADERDECL: D3DHAL_DP2OPERATION = 73;
+pub const D3DDP2OP_SETVERTEXSHADERFUNC: D3DHAL_DP2OPERATION = 76;
+pub const D3DDP2OP_STATESET: D3DHAL_DP2OPERATION = 39;
+pub const D3DDP2OP_SURFACEBLT: D3DHAL_DP2OPERATION = 96;
+pub const D3DDP2OP_TEXBLT: D3DHAL_DP2OPERATION = 38;
+pub const D3DDP2OP_TEXTURESTAGESTATE: D3DHAL_DP2OPERATION = 25;
+pub const D3DDP2OP_TRIANGLEFAN: D3DHAL_DP2OPERATION = 21;
+pub const D3DDP2OP_TRIANGLEFAN_IMM: D3DHAL_DP2OPERATION = 23;
+pub const D3DDP2OP_TRIANGLELIST: D3DHAL_DP2OPERATION = 18;
+pub const D3DDP2OP_TRIANGLESTRIP: D3DHAL_DP2OPERATION = 19;
+pub const D3DDP2OP_UPDATEPALETTE: D3DHAL_DP2OPERATION = 31;
+pub const D3DDP2OP_VIEWPORTINFO: D3DHAL_DP2OPERATION = 28;
+pub const D3DDP2OP_VOLUMEBLT: D3DHAL_DP2OPERATION = 63;
+pub const D3DDP2OP_WINFO: D3DHAL_DP2OPERATION = 29;
+pub const D3DDP2OP_ZRANGE: D3DHAL_DP2OPERATION = 32;
+pub const D3DFVF_FOG: i32 = 8192;
+pub const D3DGDI2_MAGIC: u32 = 4294967295;
+pub const D3DGDI2_TYPE_DEFERRED_AGP_AWARE: u32 = 24;
+pub const D3DGDI2_TYPE_DEFER_AGP_FREES: u32 = 32;
+pub const D3DGDI2_TYPE_DXVERSION: u32 = 4;
+pub const D3DGDI2_TYPE_FREE_DEFERRED_AGP: u32 = 25;
+pub const D3DGDI2_TYPE_GETADAPTERGROUP: u32 = 19;
+pub const D3DGDI2_TYPE_GETD3DCAPS8: u32 = 1;
+pub const D3DGDI2_TYPE_GETD3DCAPS9: u32 = 16;
+pub const D3DGDI2_TYPE_GETD3DQUERY: u32 = 34;
+pub const D3DGDI2_TYPE_GETD3DQUERYCOUNT: u32 = 33;
+pub const D3DGDI2_TYPE_GETDDIVERSION: u32 = 35;
+pub const D3DGDI2_TYPE_GETEXTENDEDMODE: u32 = 18;
+pub const D3DGDI2_TYPE_GETEXTENDEDMODECOUNT: u32 = 17;
+pub const D3DGDI2_TYPE_GETFORMAT: u32 = 3;
+pub const D3DGDI2_TYPE_GETFORMATCOUNT: u32 = 2;
+pub const D3DGDI2_TYPE_GETMULTISAMPLEQUALITYLEVELS: u32 = 22;
+pub const D3DGPU_NULL: u32 = 0;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DGPU_PHYSICAL_ADDRESS {
@@ -1838,26 +2033,26 @@ pub struct D3DGPU_PHYSICAL_ADDRESS {
     pub Padding: u32,
     pub SegmentOffset: u64,
 }
-pub const D3DHAL2_CB32_CLEAR: i32 = 2i32;
-pub const D3DHAL2_CB32_DRAWONEINDEXEDPRIMITIVE: i32 = 8i32;
-pub const D3DHAL2_CB32_DRAWONEPRIMITIVE: i32 = 4i32;
-pub const D3DHAL2_CB32_DRAWPRIMITIVES: i32 = 16i32;
-pub const D3DHAL2_CB32_SETRENDERTARGET: i32 = 1i32;
-pub const D3DHAL3_CB32_CLEAR2: i32 = 1i32;
-pub const D3DHAL3_CB32_DRAWPRIMITIVES2: i32 = 8i32;
-pub const D3DHAL3_CB32_RESERVED: i32 = 2i32;
-pub const D3DHAL3_CB32_VALIDATETEXTURESTAGESTATE: i32 = 4i32;
-pub const D3DHALDP2_EXECUTEBUFFER: i32 = 2i32;
-pub const D3DHALDP2_REQCOMMANDBUFSIZE: i32 = 32i32;
-pub const D3DHALDP2_REQVERTEXBUFSIZE: i32 = 16i32;
-pub const D3DHALDP2_SWAPCOMMANDBUFFER: i32 = 8i32;
-pub const D3DHALDP2_SWAPVERTEXBUFFER: i32 = 4i32;
-pub const D3DHALDP2_USERMEMVERTICES: i32 = 1i32;
-pub const D3DHALDP2_VIDMEMCOMMANDBUF: i32 = 128i32;
-pub const D3DHALDP2_VIDMEMVERTEXBUF: i32 = 64i32;
-pub const D3DHALSTATE_GET_LIGHT: i32 = 2i32;
-pub const D3DHALSTATE_GET_RENDER: i32 = 4i32;
-pub const D3DHALSTATE_GET_TRANSFORM: i32 = 1i32;
+pub const D3DHAL2_CB32_CLEAR: i32 = 2;
+pub const D3DHAL2_CB32_DRAWONEINDEXEDPRIMITIVE: i32 = 8;
+pub const D3DHAL2_CB32_DRAWONEPRIMITIVE: i32 = 4;
+pub const D3DHAL2_CB32_DRAWPRIMITIVES: i32 = 16;
+pub const D3DHAL2_CB32_SETRENDERTARGET: i32 = 1;
+pub const D3DHAL3_CB32_CLEAR2: i32 = 1;
+pub const D3DHAL3_CB32_DRAWPRIMITIVES2: i32 = 8;
+pub const D3DHAL3_CB32_RESERVED: i32 = 2;
+pub const D3DHAL3_CB32_VALIDATETEXTURESTAGESTATE: i32 = 4;
+pub const D3DHALDP2_EXECUTEBUFFER: i32 = 2;
+pub const D3DHALDP2_REQCOMMANDBUFSIZE: i32 = 32;
+pub const D3DHALDP2_REQVERTEXBUFSIZE: i32 = 16;
+pub const D3DHALDP2_SWAPCOMMANDBUFFER: i32 = 8;
+pub const D3DHALDP2_SWAPVERTEXBUFFER: i32 = 4;
+pub const D3DHALDP2_USERMEMVERTICES: i32 = 1;
+pub const D3DHALDP2_VIDMEMCOMMANDBUF: i32 = 128;
+pub const D3DHALDP2_VIDMEMVERTEXBUF: i32 = 64;
+pub const D3DHALSTATE_GET_LIGHT: i32 = 2;
+pub const D3DHALSTATE_GET_RENDER: i32 = 4;
+pub const D3DHALSTATE_GET_TRANSFORM: i32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_CLIPPEDTRIANGLEFAN {
@@ -1865,7 +2060,7 @@ pub struct D3DHAL_CLIPPEDTRIANGLEFAN {
     pub dwEdgeFlags: u32,
     pub PrimitiveCount: u32,
 }
-pub const D3DHAL_COL_WEIGHTS: u32 = 2u32;
+pub const D3DHAL_COL_WEIGHTS: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_CONTEXTDESTROYALLDATA {
@@ -1878,7 +2073,7 @@ pub struct D3DHAL_CONTEXTDESTROYDATA {
     pub dwhContext: usize,
     pub ddrval: windows_sys::core::HRESULT,
 }
-pub const D3DHAL_CONTEXT_BAD: i64 = 512i64;
+pub const D3DHAL_CONTEXT_BAD: i64 = 512;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_D3DDX6EXTENDEDCAPS {
@@ -1941,12 +2136,14 @@ pub struct D3DHAL_D3DEXTENDEDCAPS {
     pub dwReserved4: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_DP2ADDDIRTYRECT {
     pub dwSurface: u32,
     pub rDirtyArea: super::super::super::Win32::Foundation::RECTL,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_DP2BLT {
     pub dwSource: u32,
@@ -1958,6 +2155,7 @@ pub struct D3DHAL_DP2BLT {
     pub Flags: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DHAL_DP2CLEAR {
     pub dwFlags: u32,
@@ -1966,12 +2164,14 @@ pub struct D3DHAL_DP2CLEAR {
     pub dwFillStencil: u32,
     pub Rects: [super::super::super::Win32::Foundation::RECT; 1],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DHAL_DP2CLEAR {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_DP2COLORFILL {
     pub dwSurface: u32,
@@ -2258,6 +2458,7 @@ pub struct D3DHAL_DP2STARTVERTEX {
     pub wVStart: u16,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_DP2SURFACEBLT {
     pub dwSource: u32,
@@ -2269,6 +2470,7 @@ pub struct D3DHAL_DP2SURFACEBLT {
     pub Flags: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_DP2TEXBLT {
     pub dwDDDestSurface: u32,
@@ -2358,21 +2560,21 @@ impl Default for D3DHAL_DRAWPRIMITIVESDATA {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DHAL_EXECUTE_ABORT: i32 = 528i32;
-pub const D3DHAL_EXECUTE_NORMAL: i32 = 0i32;
-pub const D3DHAL_EXECUTE_OVERRIDE: i32 = 1i32;
-pub const D3DHAL_EXECUTE_UNHANDLED: i32 = 529i32;
-pub const D3DHAL_MAX_RSTATES: u32 = 256u32;
-pub const D3DHAL_MAX_RSTATES_DX6: u32 = 256u32;
-pub const D3DHAL_MAX_RSTATES_DX7: u32 = 256u32;
-pub const D3DHAL_MAX_RSTATES_DX8: u32 = 256u32;
-pub const D3DHAL_MAX_RSTATES_DX9: u32 = 256u32;
-pub const D3DHAL_MAX_TEXTURESTATES: u32 = 13u32;
-pub const D3DHAL_NUMCLIPVERTICES: u32 = 20u32;
-pub const D3DHAL_OUTOFCONTEXTS: i64 = 513i64;
-pub const D3DHAL_ROW_WEIGHTS: u32 = 1u32;
-pub const D3DHAL_SAMPLER_MAXSAMP: u32 = 16u32;
-pub const D3DHAL_SAMPLER_MAXVERTEXSAMP: u32 = 4u32;
+pub const D3DHAL_EXECUTE_ABORT: i32 = 528;
+pub const D3DHAL_EXECUTE_NORMAL: i32 = 0;
+pub const D3DHAL_EXECUTE_OVERRIDE: i32 = 1;
+pub const D3DHAL_EXECUTE_UNHANDLED: i32 = 529;
+pub const D3DHAL_MAX_RSTATES: u32 = 256;
+pub const D3DHAL_MAX_RSTATES_DX6: u32 = 256;
+pub const D3DHAL_MAX_RSTATES_DX7: u32 = 256;
+pub const D3DHAL_MAX_RSTATES_DX8: u32 = 256;
+pub const D3DHAL_MAX_RSTATES_DX9: u32 = 256;
+pub const D3DHAL_MAX_TEXTURESTATES: u32 = 13;
+pub const D3DHAL_NUMCLIPVERTICES: u32 = 20;
+pub const D3DHAL_OUTOFCONTEXTS: i64 = 513;
+pub const D3DHAL_ROW_WEIGHTS: u32 = 1;
+pub const D3DHAL_SAMPLER_MAXSAMP: u32 = 16;
+pub const D3DHAL_SAMPLER_MAXVERTEXSAMP: u32 = 4;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_SCENECAPTUREDATA {
@@ -2380,17 +2582,17 @@ pub struct D3DHAL_SCENECAPTUREDATA {
     pub dwFlag: u32,
     pub ddrval: windows_sys::core::HRESULT,
 }
-pub const D3DHAL_SCENE_CAPTURE_END: i32 = 1i32;
-pub const D3DHAL_SCENE_CAPTURE_START: i32 = 0i32;
-pub const D3DHAL_SETLIGHT_DATA: u32 = 2u32;
-pub const D3DHAL_SETLIGHT_DISABLE: u32 = 1u32;
-pub const D3DHAL_SETLIGHT_ENABLE: u32 = 0u32;
-pub const D3DHAL_STATESETBEGIN: u32 = 0u32;
-pub const D3DHAL_STATESETCAPTURE: u32 = 4u32;
-pub const D3DHAL_STATESETCREATE: u32 = 5u32;
-pub const D3DHAL_STATESETDELETE: u32 = 2u32;
-pub const D3DHAL_STATESETEND: u32 = 1u32;
-pub const D3DHAL_STATESETEXECUTE: u32 = 3u32;
+pub const D3DHAL_SCENE_CAPTURE_END: i32 = 1;
+pub const D3DHAL_SCENE_CAPTURE_START: i32 = 0;
+pub const D3DHAL_SETLIGHT_DATA: u32 = 2;
+pub const D3DHAL_SETLIGHT_DISABLE: u32 = 1;
+pub const D3DHAL_SETLIGHT_ENABLE: u32 = 0;
+pub const D3DHAL_STATESETBEGIN: u32 = 0;
+pub const D3DHAL_STATESETCAPTURE: u32 = 4;
+pub const D3DHAL_STATESETCREATE: u32 = 5;
+pub const D3DHAL_STATESETDELETE: u32 = 2;
+pub const D3DHAL_STATESETEND: u32 = 1;
+pub const D3DHAL_STATESETEXECUTE: u32 = 3;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_TEXTUREDESTROYDATA {
@@ -2406,7 +2608,7 @@ pub struct D3DHAL_TEXTUREGETSURFDATA {
     pub dwHandle: u32,
     pub ddrval: windows_sys::core::HRESULT,
 }
-pub const D3DHAL_TEXTURESTATEBUF_SIZE: u32 = 14u32;
+pub const D3DHAL_TEXTURESTATEBUF_SIZE: u32 = 14;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_TEXTURESWAPDATA {
@@ -2415,9 +2617,9 @@ pub struct D3DHAL_TEXTURESWAPDATA {
     pub dwHandle2: u32,
     pub ddrval: windows_sys::core::HRESULT,
 }
-pub const D3DHAL_TSS_MAXSTAGES: u32 = 8u32;
-pub const D3DHAL_TSS_RENDERSTATEBASE: u32 = 256u32;
-pub const D3DHAL_TSS_STATESPERSTAGE: u32 = 64u32;
+pub const D3DHAL_TSS_MAXSTAGES: u32 = 8;
+pub const D3DHAL_TSS_RENDERSTATEBASE: u32 = 256;
+pub const D3DHAL_TSS_STATESPERSTAGE: u32 = 64;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DHAL_VALIDATETEXTURESTAGESTATEDATA {
@@ -2427,7 +2629,7 @@ pub struct D3DHAL_VALIDATETEXTURESTAGESTATEDATA {
     pub dwNumPasses: u32,
     pub ddrval: windows_sys::core::HRESULT,
 }
-pub const D3DINFINITEINSTRUCTIONS: u32 = 4294967295u32;
+pub const D3DINFINITEINSTRUCTIONS: u32 = 4294967295;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMDT_2DREGION {
@@ -2446,18 +2648,18 @@ impl Default for D3DKMDT_3x4_COLORSPACE_TRANSFORM {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMDT_BITS_PER_COMPONENT_06: u32 = 1u32;
-pub const D3DKMDT_BITS_PER_COMPONENT_08: u32 = 2u32;
-pub const D3DKMDT_BITS_PER_COMPONENT_10: u32 = 4u32;
-pub const D3DKMDT_BITS_PER_COMPONENT_12: u32 = 8u32;
-pub const D3DKMDT_BITS_PER_COMPONENT_14: u32 = 16u32;
-pub const D3DKMDT_BITS_PER_COMPONENT_16: u32 = 32u32;
-pub const D3DKMDT_CB_INTENSITY: D3DKMDT_COLOR_BASIS = 1i32;
-pub const D3DKMDT_CB_SCRGB: D3DKMDT_COLOR_BASIS = 3i32;
-pub const D3DKMDT_CB_SRGB: D3DKMDT_COLOR_BASIS = 2i32;
-pub const D3DKMDT_CB_UNINITIALIZED: D3DKMDT_COLOR_BASIS = 0i32;
-pub const D3DKMDT_CB_YCBCR: D3DKMDT_COLOR_BASIS = 4i32;
-pub const D3DKMDT_CB_YPBPR: D3DKMDT_COLOR_BASIS = 5i32;
+pub const D3DKMDT_BITS_PER_COMPONENT_06: u32 = 1;
+pub const D3DKMDT_BITS_PER_COMPONENT_08: u32 = 2;
+pub const D3DKMDT_BITS_PER_COMPONENT_10: u32 = 4;
+pub const D3DKMDT_BITS_PER_COMPONENT_12: u32 = 8;
+pub const D3DKMDT_BITS_PER_COMPONENT_14: u32 = 16;
+pub const D3DKMDT_BITS_PER_COMPONENT_16: u32 = 32;
+pub const D3DKMDT_CB_INTENSITY: D3DKMDT_COLOR_BASIS = 1;
+pub const D3DKMDT_CB_SCRGB: D3DKMDT_COLOR_BASIS = 3;
+pub const D3DKMDT_CB_SRGB: D3DKMDT_COLOR_BASIS = 2;
+pub const D3DKMDT_CB_UNINITIALIZED: D3DKMDT_COLOR_BASIS = 0;
+pub const D3DKMDT_CB_YCBCR: D3DKMDT_COLOR_BASIS = 4;
+pub const D3DKMDT_CB_YPBPR: D3DKMDT_COLOR_BASIS = 5;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMDT_COLORSPACE_TRANSFORM_MATRIX_V2 {
@@ -2474,9 +2676,9 @@ impl Default for D3DKMDT_COLORSPACE_TRANSFORM_MATRIX_V2 {
     }
 }
 pub type D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL = i32;
-pub const D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL_BYPASS: D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL = 2i32;
-pub const D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL_ENABLE: D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL = 1i32;
-pub const D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL_NO_CHANGE: D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL = 0i32;
+pub const D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL_BYPASS: D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL = 2;
+pub const D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL_ENABLE: D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL = 1;
+pub const D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL_NO_CHANGE: D3DKMDT_COLORSPACE_TRANSFORM_STAGE_CONTROL = 0;
 pub type D3DKMDT_COLOR_BASIS = i32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -2486,13 +2688,13 @@ pub struct D3DKMDT_COLOR_COEFF_DYNAMIC_RANGES {
     pub ThirdChannel: u32,
     pub FourthChannel: u32,
 }
-pub const D3DKMDT_COMPUTE_PREEMPTION_DISPATCH_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 200i32;
-pub const D3DKMDT_COMPUTE_PREEMPTION_DMA_BUFFER_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 100i32;
+pub const D3DKMDT_COMPUTE_PREEMPTION_DISPATCH_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 200;
+pub const D3DKMDT_COMPUTE_PREEMPTION_DMA_BUFFER_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 100;
 pub type D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = i32;
-pub const D3DKMDT_COMPUTE_PREEMPTION_NONE: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 0i32;
-pub const D3DKMDT_COMPUTE_PREEMPTION_SHADER_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 500i32;
-pub const D3DKMDT_COMPUTE_PREEMPTION_THREAD_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 400i32;
-pub const D3DKMDT_COMPUTE_PREEMPTION_THREAD_GROUP_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 300i32;
+pub const D3DKMDT_COMPUTE_PREEMPTION_NONE: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 0;
+pub const D3DKMDT_COMPUTE_PREEMPTION_SHADER_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 500;
+pub const D3DKMDT_COMPUTE_PREEMPTION_THREAD_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 400;
+pub const D3DKMDT_COMPUTE_PREEMPTION_THREAD_GROUP_BOUNDARY: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY = 300;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMDT_DISPLAYMODE_FLAGS {
@@ -2500,12 +2702,12 @@ pub struct D3DKMDT_DISPLAYMODE_FLAGS {
     pub _bitfield2: u32,
 }
 pub type D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = i32;
-pub const D3DKMDT_EPT_NOPIVOT: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 5i32;
-pub const D3DKMDT_EPT_ROTATION: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 4i32;
-pub const D3DKMDT_EPT_SCALING: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 3i32;
-pub const D3DKMDT_EPT_UNINITIALIZED: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 0i32;
-pub const D3DKMDT_EPT_VIDPNSOURCE: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 1i32;
-pub const D3DKMDT_EPT_VIDPNTARGET: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 2i32;
+pub const D3DKMDT_EPT_NOPIVOT: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 5;
+pub const D3DKMDT_EPT_ROTATION: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 4;
+pub const D3DKMDT_EPT_SCALING: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 3;
+pub const D3DKMDT_EPT_UNINITIALIZED: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 0;
+pub const D3DKMDT_EPT_VIDPNSOURCE: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 1;
+pub const D3DKMDT_EPT_VIDPNTARGET: D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMDT_FREQUENCY_RANGE {
@@ -2582,22 +2784,22 @@ pub struct D3DKMDT_GDISURFACEFLAGS_0_0 {
     pub _bitfield: u32,
 }
 pub type D3DKMDT_GDISURFACETYPE = i32;
-pub const D3DKMDT_GDISURFACE_EXISTINGSYSMEM: D3DKMDT_GDISURFACETYPE = 5i32;
-pub const D3DKMDT_GDISURFACE_INVALID: D3DKMDT_GDISURFACETYPE = 0i32;
-pub const D3DKMDT_GDISURFACE_LOOKUPTABLE: D3DKMDT_GDISURFACETYPE = 4i32;
-pub const D3DKMDT_GDISURFACE_STAGING: D3DKMDT_GDISURFACETYPE = 3i32;
-pub const D3DKMDT_GDISURFACE_STAGING_CPUVISIBLE: D3DKMDT_GDISURFACETYPE = 2i32;
-pub const D3DKMDT_GDISURFACE_TEXTURE: D3DKMDT_GDISURFACETYPE = 1i32;
-pub const D3DKMDT_GDISURFACE_TEXTURE_CPUVISIBLE: D3DKMDT_GDISURFACETYPE = 6i32;
-pub const D3DKMDT_GDISURFACE_TEXTURE_CPUVISIBLE_CROSSADAPTER: D3DKMDT_GDISURFACETYPE = 8i32;
-pub const D3DKMDT_GDISURFACE_TEXTURE_CROSSADAPTER: D3DKMDT_GDISURFACETYPE = 7i32;
-pub const D3DKMDT_GRAPHICS_PREEMPTION_DMA_BUFFER_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 100i32;
+pub const D3DKMDT_GDISURFACE_EXISTINGSYSMEM: D3DKMDT_GDISURFACETYPE = 5;
+pub const D3DKMDT_GDISURFACE_INVALID: D3DKMDT_GDISURFACETYPE = 0;
+pub const D3DKMDT_GDISURFACE_LOOKUPTABLE: D3DKMDT_GDISURFACETYPE = 4;
+pub const D3DKMDT_GDISURFACE_STAGING: D3DKMDT_GDISURFACETYPE = 3;
+pub const D3DKMDT_GDISURFACE_STAGING_CPUVISIBLE: D3DKMDT_GDISURFACETYPE = 2;
+pub const D3DKMDT_GDISURFACE_TEXTURE: D3DKMDT_GDISURFACETYPE = 1;
+pub const D3DKMDT_GDISURFACE_TEXTURE_CPUVISIBLE: D3DKMDT_GDISURFACETYPE = 6;
+pub const D3DKMDT_GDISURFACE_TEXTURE_CPUVISIBLE_CROSSADAPTER: D3DKMDT_GDISURFACETYPE = 8;
+pub const D3DKMDT_GDISURFACE_TEXTURE_CROSSADAPTER: D3DKMDT_GDISURFACETYPE = 7;
+pub const D3DKMDT_GRAPHICS_PREEMPTION_DMA_BUFFER_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 100;
 pub type D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = i32;
-pub const D3DKMDT_GRAPHICS_PREEMPTION_NONE: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 0i32;
-pub const D3DKMDT_GRAPHICS_PREEMPTION_PIXEL_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 400i32;
-pub const D3DKMDT_GRAPHICS_PREEMPTION_PRIMITIVE_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 200i32;
-pub const D3DKMDT_GRAPHICS_PREEMPTION_SHADER_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 500i32;
-pub const D3DKMDT_GRAPHICS_PREEMPTION_TRIANGLE_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 300i32;
+pub const D3DKMDT_GRAPHICS_PREEMPTION_NONE: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 0;
+pub const D3DKMDT_GRAPHICS_PREEMPTION_PIXEL_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 400;
+pub const D3DKMDT_GRAPHICS_PREEMPTION_PRIMITIVE_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 200;
+pub const D3DKMDT_GRAPHICS_PREEMPTION_SHADER_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 500;
+pub const D3DKMDT_GRAPHICS_PREEMPTION_TRIANGLE_BOUNDARY: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY = 300;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMDT_GRAPHICS_RENDERING_FORMAT {
@@ -2609,32 +2811,32 @@ pub struct D3DKMDT_GRAPHICS_RENDERING_FORMAT {
     pub PixelValueAccessMode: D3DKMDT_PIXEL_VALUE_ACCESS_MODE,
 }
 pub type D3DKMDT_GTFCOMPLIANCE = i32;
-pub const D3DKMDT_GTF_COMPLIANT: D3DKMDT_GTFCOMPLIANCE = 1i32;
-pub const D3DKMDT_GTF_NOTCOMPLIANT: D3DKMDT_GTFCOMPLIANCE = 2i32;
-pub const D3DKMDT_GTF_UNINITIALIZED: D3DKMDT_GTFCOMPLIANCE = 0i32;
-pub const D3DKMDT_MACROVISION_OEMCOPYPROTECTION_SIZE: u32 = 256u32;
-pub const D3DKMDT_MAX_OVERLAYS_BITCOUNT: u32 = 2u32;
-pub const D3DKMDT_MAX_VIDPN_SOURCES_BITCOUNT: u32 = 4u32;
-pub const D3DKMDT_MCC_ENFORCE: D3DKMDT_MONITOR_CONNECTIVITY_CHECKS = 2i32;
-pub const D3DKMDT_MCC_IGNORE: D3DKMDT_MONITOR_CONNECTIVITY_CHECKS = 1i32;
-pub const D3DKMDT_MCC_UNINITIALIZED: D3DKMDT_MONITOR_CONNECTIVITY_CHECKS = 0i32;
-pub const D3DKMDT_MCO_DEFAULTMONITORPROFILE: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 1i32;
-pub const D3DKMDT_MCO_DRIVER: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 5i32;
-pub const D3DKMDT_MCO_MONITORDESCRIPTOR: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 2i32;
-pub const D3DKMDT_MCO_MONITORDESCRIPTOR_REGISTRYOVERRIDE: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 3i32;
-pub const D3DKMDT_MCO_SPECIFICCAP_REGISTRYOVERRIDE: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 4i32;
-pub const D3DKMDT_MCO_UNINITIALIZED: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 0i32;
-pub const D3DKMDT_MDT_OTHER: D3DKMDT_MONITOR_DESCRIPTOR_TYPE = 255i32;
-pub const D3DKMDT_MDT_UNINITIALIZED: D3DKMDT_MONITOR_DESCRIPTOR_TYPE = 0i32;
-pub const D3DKMDT_MDT_VESA_EDID_V1_BASEBLOCK: D3DKMDT_MONITOR_DESCRIPTOR_TYPE = 1i32;
-pub const D3DKMDT_MDT_VESA_EDID_V1_BLOCKMAP: D3DKMDT_MONITOR_DESCRIPTOR_TYPE = 2i32;
-pub const D3DKMDT_MFRC_ACTIVESIZE: D3DKMDT_MONITOR_FREQUENCY_RANGE_CONSTRAINT = 1i32;
-pub const D3DKMDT_MFRC_MAXPIXELRATE: D3DKMDT_MONITOR_FREQUENCY_RANGE_CONSTRAINT = 2i32;
-pub const D3DKMDT_MFRC_UNINITIALIZED: D3DKMDT_MONITOR_FREQUENCY_RANGE_CONSTRAINT = 0i32;
-pub const D3DKMDT_MOA_INTERRUPTIBLE: D3DKMDT_MONITOR_ORIENTATION_AWARENESS = 3i32;
-pub const D3DKMDT_MOA_NONE: D3DKMDT_MONITOR_ORIENTATION_AWARENESS = 1i32;
-pub const D3DKMDT_MOA_POLLED: D3DKMDT_MONITOR_ORIENTATION_AWARENESS = 2i32;
-pub const D3DKMDT_MOA_UNINITIALIZED: D3DKMDT_MONITOR_ORIENTATION_AWARENESS = 0i32;
+pub const D3DKMDT_GTF_COMPLIANT: D3DKMDT_GTFCOMPLIANCE = 1;
+pub const D3DKMDT_GTF_NOTCOMPLIANT: D3DKMDT_GTFCOMPLIANCE = 2;
+pub const D3DKMDT_GTF_UNINITIALIZED: D3DKMDT_GTFCOMPLIANCE = 0;
+pub const D3DKMDT_MACROVISION_OEMCOPYPROTECTION_SIZE: u32 = 256;
+pub const D3DKMDT_MAX_OVERLAYS_BITCOUNT: u32 = 2;
+pub const D3DKMDT_MAX_VIDPN_SOURCES_BITCOUNT: u32 = 4;
+pub const D3DKMDT_MCC_ENFORCE: D3DKMDT_MONITOR_CONNECTIVITY_CHECKS = 2;
+pub const D3DKMDT_MCC_IGNORE: D3DKMDT_MONITOR_CONNECTIVITY_CHECKS = 1;
+pub const D3DKMDT_MCC_UNINITIALIZED: D3DKMDT_MONITOR_CONNECTIVITY_CHECKS = 0;
+pub const D3DKMDT_MCO_DEFAULTMONITORPROFILE: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 1;
+pub const D3DKMDT_MCO_DRIVER: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 5;
+pub const D3DKMDT_MCO_MONITORDESCRIPTOR: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 2;
+pub const D3DKMDT_MCO_MONITORDESCRIPTOR_REGISTRYOVERRIDE: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 3;
+pub const D3DKMDT_MCO_SPECIFICCAP_REGISTRYOVERRIDE: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 4;
+pub const D3DKMDT_MCO_UNINITIALIZED: D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = 0;
+pub const D3DKMDT_MDT_OTHER: D3DKMDT_MONITOR_DESCRIPTOR_TYPE = 255;
+pub const D3DKMDT_MDT_UNINITIALIZED: D3DKMDT_MONITOR_DESCRIPTOR_TYPE = 0;
+pub const D3DKMDT_MDT_VESA_EDID_V1_BASEBLOCK: D3DKMDT_MONITOR_DESCRIPTOR_TYPE = 1;
+pub const D3DKMDT_MDT_VESA_EDID_V1_BLOCKMAP: D3DKMDT_MONITOR_DESCRIPTOR_TYPE = 2;
+pub const D3DKMDT_MFRC_ACTIVESIZE: D3DKMDT_MONITOR_FREQUENCY_RANGE_CONSTRAINT = 1;
+pub const D3DKMDT_MFRC_MAXPIXELRATE: D3DKMDT_MONITOR_FREQUENCY_RANGE_CONSTRAINT = 2;
+pub const D3DKMDT_MFRC_UNINITIALIZED: D3DKMDT_MONITOR_FREQUENCY_RANGE_CONSTRAINT = 0;
+pub const D3DKMDT_MOA_INTERRUPTIBLE: D3DKMDT_MONITOR_ORIENTATION_AWARENESS = 3;
+pub const D3DKMDT_MOA_NONE: D3DKMDT_MONITOR_ORIENTATION_AWARENESS = 1;
+pub const D3DKMDT_MOA_POLLED: D3DKMDT_MONITOR_ORIENTATION_AWARENESS = 2;
+pub const D3DKMDT_MOA_UNINITIALIZED: D3DKMDT_MONITOR_ORIENTATION_AWARENESS = 0;
 pub type D3DKMDT_MODE_PREFERENCE = i32;
 pub type D3DKMDT_MODE_PRUNING_REASON = i32;
 pub type D3DKMDT_MONITOR_CAPABILITIES_ORIGIN = i32;
@@ -2697,32 +2899,32 @@ impl Default for D3DKMDT_MONITOR_SOURCE_MODE {
     }
 }
 pub type D3DKMDT_MONITOR_TIMING_TYPE = i32;
-pub const D3DKMDT_MO_0DEG: D3DKMDT_MONITOR_ORIENTATION = 1i32;
-pub const D3DKMDT_MO_180DEG: D3DKMDT_MONITOR_ORIENTATION = 3i32;
-pub const D3DKMDT_MO_270DEG: D3DKMDT_MONITOR_ORIENTATION = 4i32;
-pub const D3DKMDT_MO_90DEG: D3DKMDT_MONITOR_ORIENTATION = 2i32;
-pub const D3DKMDT_MO_UNINITIALIZED: D3DKMDT_MONITOR_ORIENTATION = 0i32;
-pub const D3DKMDT_MPR_ALLCAPS: D3DKMDT_MODE_PRUNING_REASON = 1i32;
-pub const D3DKMDT_MPR_CLONE_PATH_PRUNED: D3DKMDT_MODE_PRUNING_REASON = 9i32;
-pub const D3DKMDT_MPR_DEFAULT_PROFILE_MONITOR_SOURCE_MODE: D3DKMDT_MODE_PRUNING_REASON = 6i32;
-pub const D3DKMDT_MPR_DESCRIPTOR_MONITOR_FREQUENCY_RANGE: D3DKMDT_MODE_PRUNING_REASON = 3i32;
-pub const D3DKMDT_MPR_DESCRIPTOR_MONITOR_SOURCE_MODE: D3DKMDT_MODE_PRUNING_REASON = 2i32;
-pub const D3DKMDT_MPR_DESCRIPTOR_OVERRIDE_MONITOR_FREQUENCY_RANGE: D3DKMDT_MODE_PRUNING_REASON = 5i32;
-pub const D3DKMDT_MPR_DESCRIPTOR_OVERRIDE_MONITOR_SOURCE_MODE: D3DKMDT_MODE_PRUNING_REASON = 4i32;
-pub const D3DKMDT_MPR_DRIVER_RECOMMENDED_MONITOR_SOURCE_MODE: D3DKMDT_MODE_PRUNING_REASON = 7i32;
-pub const D3DKMDT_MPR_MAXVALID: D3DKMDT_MODE_PRUNING_REASON = 10i32;
-pub const D3DKMDT_MPR_MONITOR_FREQUENCY_RANGE_OVERRIDE: D3DKMDT_MODE_PRUNING_REASON = 8i32;
-pub const D3DKMDT_MPR_UNINITIALIZED: D3DKMDT_MODE_PRUNING_REASON = 0i32;
-pub const D3DKMDT_MP_NOTPREFERRED: D3DKMDT_MODE_PREFERENCE = 2i32;
-pub const D3DKMDT_MP_PREFERRED: D3DKMDT_MODE_PREFERENCE = 1i32;
-pub const D3DKMDT_MP_UNINITIALIZED: D3DKMDT_MODE_PREFERENCE = 0i32;
-pub const D3DKMDT_MTT_DEFAULTMONITORPROFILE: D3DKMDT_MONITOR_TIMING_TYPE = 5i32;
-pub const D3DKMDT_MTT_DETAILED: D3DKMDT_MONITOR_TIMING_TYPE = 4i32;
-pub const D3DKMDT_MTT_DRIVER: D3DKMDT_MONITOR_TIMING_TYPE = 6i32;
-pub const D3DKMDT_MTT_ESTABLISHED: D3DKMDT_MONITOR_TIMING_TYPE = 1i32;
-pub const D3DKMDT_MTT_EXTRASTANDARD: D3DKMDT_MONITOR_TIMING_TYPE = 3i32;
-pub const D3DKMDT_MTT_STANDARD: D3DKMDT_MONITOR_TIMING_TYPE = 2i32;
-pub const D3DKMDT_MTT_UNINITIALIZED: D3DKMDT_MONITOR_TIMING_TYPE = 0i32;
+pub const D3DKMDT_MO_0DEG: D3DKMDT_MONITOR_ORIENTATION = 1;
+pub const D3DKMDT_MO_180DEG: D3DKMDT_MONITOR_ORIENTATION = 3;
+pub const D3DKMDT_MO_270DEG: D3DKMDT_MONITOR_ORIENTATION = 4;
+pub const D3DKMDT_MO_90DEG: D3DKMDT_MONITOR_ORIENTATION = 2;
+pub const D3DKMDT_MO_UNINITIALIZED: D3DKMDT_MONITOR_ORIENTATION = 0;
+pub const D3DKMDT_MPR_ALLCAPS: D3DKMDT_MODE_PRUNING_REASON = 1;
+pub const D3DKMDT_MPR_CLONE_PATH_PRUNED: D3DKMDT_MODE_PRUNING_REASON = 9;
+pub const D3DKMDT_MPR_DEFAULT_PROFILE_MONITOR_SOURCE_MODE: D3DKMDT_MODE_PRUNING_REASON = 6;
+pub const D3DKMDT_MPR_DESCRIPTOR_MONITOR_FREQUENCY_RANGE: D3DKMDT_MODE_PRUNING_REASON = 3;
+pub const D3DKMDT_MPR_DESCRIPTOR_MONITOR_SOURCE_MODE: D3DKMDT_MODE_PRUNING_REASON = 2;
+pub const D3DKMDT_MPR_DESCRIPTOR_OVERRIDE_MONITOR_FREQUENCY_RANGE: D3DKMDT_MODE_PRUNING_REASON = 5;
+pub const D3DKMDT_MPR_DESCRIPTOR_OVERRIDE_MONITOR_SOURCE_MODE: D3DKMDT_MODE_PRUNING_REASON = 4;
+pub const D3DKMDT_MPR_DRIVER_RECOMMENDED_MONITOR_SOURCE_MODE: D3DKMDT_MODE_PRUNING_REASON = 7;
+pub const D3DKMDT_MPR_MAXVALID: D3DKMDT_MODE_PRUNING_REASON = 10;
+pub const D3DKMDT_MPR_MONITOR_FREQUENCY_RANGE_OVERRIDE: D3DKMDT_MODE_PRUNING_REASON = 8;
+pub const D3DKMDT_MPR_UNINITIALIZED: D3DKMDT_MODE_PRUNING_REASON = 0;
+pub const D3DKMDT_MP_NOTPREFERRED: D3DKMDT_MODE_PREFERENCE = 2;
+pub const D3DKMDT_MP_PREFERRED: D3DKMDT_MODE_PREFERENCE = 1;
+pub const D3DKMDT_MP_UNINITIALIZED: D3DKMDT_MODE_PREFERENCE = 0;
+pub const D3DKMDT_MTT_DEFAULTMONITORPROFILE: D3DKMDT_MONITOR_TIMING_TYPE = 5;
+pub const D3DKMDT_MTT_DETAILED: D3DKMDT_MONITOR_TIMING_TYPE = 4;
+pub const D3DKMDT_MTT_DRIVER: D3DKMDT_MONITOR_TIMING_TYPE = 6;
+pub const D3DKMDT_MTT_ESTABLISHED: D3DKMDT_MONITOR_TIMING_TYPE = 1;
+pub const D3DKMDT_MTT_EXTRASTANDARD: D3DKMDT_MONITOR_TIMING_TYPE = 3;
+pub const D3DKMDT_MTT_STANDARD: D3DKMDT_MONITOR_TIMING_TYPE = 2;
+pub const D3DKMDT_MTT_UNINITIALIZED: D3DKMDT_MONITOR_TIMING_TYPE = 0;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMDT_PALETTEDATA {
@@ -2738,15 +2940,15 @@ pub struct D3DKMDT_PREEMPTION_CAPS {
     pub GraphicsPreemptionGranularity: D3DKMDT_GRAPHICS_PREEMPTION_GRANULARITY,
     pub ComputePreemptionGranularity: D3DKMDT_COMPUTE_PREEMPTION_GRANULARITY,
 }
-pub const D3DKMDT_PVAM_DIRECT: D3DKMDT_PIXEL_VALUE_ACCESS_MODE = 1i32;
-pub const D3DKMDT_PVAM_PRESETPALETTE: D3DKMDT_PIXEL_VALUE_ACCESS_MODE = 2i32;
-pub const D3DKMDT_PVAM_SETTABLEPALETTE: D3DKMDT_PIXEL_VALUE_ACCESS_MODE = 3i32;
-pub const D3DKMDT_PVAM_UNINITIALIZED: D3DKMDT_PIXEL_VALUE_ACCESS_MODE = 0i32;
-pub const D3DKMDT_RMT_GRAPHICS: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 1i32;
-pub const D3DKMDT_RMT_GRAPHICS_STEREO: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 3i32;
-pub const D3DKMDT_RMT_GRAPHICS_STEREO_ADVANCED_SCAN: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 4i32;
-pub const D3DKMDT_RMT_TEXT: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 2i32;
-pub const D3DKMDT_RMT_UNINITIALIZED: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 0i32;
+pub const D3DKMDT_PVAM_DIRECT: D3DKMDT_PIXEL_VALUE_ACCESS_MODE = 1;
+pub const D3DKMDT_PVAM_PRESETPALETTE: D3DKMDT_PIXEL_VALUE_ACCESS_MODE = 2;
+pub const D3DKMDT_PVAM_SETTABLEPALETTE: D3DKMDT_PIXEL_VALUE_ACCESS_MODE = 3;
+pub const D3DKMDT_PVAM_UNINITIALIZED: D3DKMDT_PIXEL_VALUE_ACCESS_MODE = 0;
+pub const D3DKMDT_RMT_GRAPHICS: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 1;
+pub const D3DKMDT_RMT_GRAPHICS_STEREO: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 3;
+pub const D3DKMDT_RMT_GRAPHICS_STEREO_ADVANCED_SCAN: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 4;
+pub const D3DKMDT_RMT_TEXT: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 2;
+pub const D3DKMDT_RMT_UNINITIALIZED: D3DKMDT_VIDPN_SOURCE_MODE_TYPE = 0;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMDT_SHADOWSURFACEDATA {
@@ -2771,14 +2973,14 @@ pub struct D3DKMDT_STAGINGSURFACEDATA {
     pub Height: u32,
     pub Pitch: u32,
 }
-pub const D3DKMDT_STANDARDALLOCATION_GDISURFACE: D3DKMDT_STANDARDALLOCATION_TYPE = 4i32;
-pub const D3DKMDT_STANDARDALLOCATION_SHADOWSURFACE: D3DKMDT_STANDARDALLOCATION_TYPE = 2i32;
-pub const D3DKMDT_STANDARDALLOCATION_SHAREDPRIMARYSURFACE: D3DKMDT_STANDARDALLOCATION_TYPE = 1i32;
-pub const D3DKMDT_STANDARDALLOCATION_STAGINGSURFACE: D3DKMDT_STANDARDALLOCATION_TYPE = 3i32;
+pub const D3DKMDT_STANDARDALLOCATION_GDISURFACE: D3DKMDT_STANDARDALLOCATION_TYPE = 4;
+pub const D3DKMDT_STANDARDALLOCATION_SHADOWSURFACE: D3DKMDT_STANDARDALLOCATION_TYPE = 2;
+pub const D3DKMDT_STANDARDALLOCATION_SHAREDPRIMARYSURFACE: D3DKMDT_STANDARDALLOCATION_TYPE = 1;
+pub const D3DKMDT_STANDARDALLOCATION_STAGINGSURFACE: D3DKMDT_STANDARDALLOCATION_TYPE = 3;
 pub type D3DKMDT_STANDARDALLOCATION_TYPE = i32;
-pub const D3DKMDT_STANDARDALLOCATION_VGPU: D3DKMDT_STANDARDALLOCATION_TYPE = 5i32;
+pub const D3DKMDT_STANDARDALLOCATION_VGPU: D3DKMDT_STANDARDALLOCATION_TYPE = 5;
 pub type D3DKMDT_TEXT_RENDERING_FORMAT = i32;
-pub const D3DKMDT_TRF_UNINITIALIZED: D3DKMDT_TEXT_RENDERING_FORMAT = 0i32;
+pub const D3DKMDT_TRF_UNINITIALIZED: D3DKMDT_TEXT_RENDERING_FORMAT = 0;
 pub type D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = i32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -2793,7 +2995,7 @@ pub struct D3DKMDT_VIDEO_PRESENT_TARGET {
     pub VideoOutputTechnology: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY,
     pub VideoOutputHpdAwareness: DXGK_CHILD_DEVICE_HPD_AWARENESS,
     pub MonitorOrientationAwareness: D3DKMDT_MONITOR_ORIENTATION_AWARENESS,
-    pub SupportsSdtvModes: bool,
+    pub SupportsSdtvModes: u8,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2955,110 +3157,110 @@ pub struct D3DKMDT_VIRTUALGPUSURFACEDATA {
     pub DriverSegmentId: u32,
     pub PrivateDriverData: u32,
 }
-pub const D3DKMDT_VOT_BNC: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 3i32;
-pub const D3DKMDT_VOT_COMPONENT_VIDEO: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 3i32;
-pub const D3DKMDT_VOT_COMPOSITE_VIDEO: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 2i32;
-pub const D3DKMDT_VOT_DISPLAYPORT_EMBEDDED: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 11i32;
-pub const D3DKMDT_VOT_DISPLAYPORT_EXTERNAL: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 10i32;
-pub const D3DKMDT_VOT_DVI: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 4i32;
-pub const D3DKMDT_VOT_D_JPN: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 8i32;
-pub const D3DKMDT_VOT_HD15: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 0i32;
-pub const D3DKMDT_VOT_HDMI: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 5i32;
-pub const D3DKMDT_VOT_INDIRECT_WIRED: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 16i32;
-pub const D3DKMDT_VOT_INTERNAL: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = -2147483648i32;
-pub const D3DKMDT_VOT_LVDS: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 6i32;
-pub const D3DKMDT_VOT_MIRACAST: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 15i32;
-pub const D3DKMDT_VOT_OTHER: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = -1i32;
-pub const D3DKMDT_VOT_RCA_3COMPONENT: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 3i32;
-pub const D3DKMDT_VOT_RF: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 2i32;
-pub const D3DKMDT_VOT_SDI: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 9i32;
-pub const D3DKMDT_VOT_SDTVDONGLE: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 14i32;
-pub const D3DKMDT_VOT_SVIDEO: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 1i32;
-pub const D3DKMDT_VOT_SVIDEO_4PIN: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 1i32;
-pub const D3DKMDT_VOT_SVIDEO_7PIN: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 1i32;
-pub const D3DKMDT_VOT_UDI_EMBEDDED: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 13i32;
-pub const D3DKMDT_VOT_UDI_EXTERNAL: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 12i32;
-pub const D3DKMDT_VOT_UNINITIALIZED: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = -2i32;
-pub const D3DKMDT_VPPC_GRAPHICS: D3DKMDT_VIDPN_PRESENT_PATH_CONTENT = 1i32;
-pub const D3DKMDT_VPPC_NOTSPECIFIED: D3DKMDT_VIDPN_PRESENT_PATH_CONTENT = 255i32;
-pub const D3DKMDT_VPPC_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_CONTENT = 0i32;
-pub const D3DKMDT_VPPC_VIDEO: D3DKMDT_VIDPN_PRESENT_PATH_CONTENT = 2i32;
-pub const D3DKMDT_VPPI_DENARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 10i32;
-pub const D3DKMDT_VPPI_NONARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 9i32;
-pub const D3DKMDT_VPPI_OCTONARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 8i32;
-pub const D3DKMDT_VPPI_PRIMARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 1i32;
-pub const D3DKMDT_VPPI_QUATERNARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 4i32;
-pub const D3DKMDT_VPPI_QUINARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 5i32;
-pub const D3DKMDT_VPPI_SECONDARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 2i32;
-pub const D3DKMDT_VPPI_SENARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 6i32;
-pub const D3DKMDT_VPPI_SEPTENARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 7i32;
-pub const D3DKMDT_VPPI_TERTIARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 3i32;
-pub const D3DKMDT_VPPI_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 0i32;
-pub const D3DKMDT_VPPMT_MACROVISION_APSTRIGGER: D3DKMDT_VIDPN_PRESENT_PATH_COPYPROTECTION_TYPE = 2i32;
-pub const D3DKMDT_VPPMT_MACROVISION_FULLSUPPORT: D3DKMDT_VIDPN_PRESENT_PATH_COPYPROTECTION_TYPE = 3i32;
-pub const D3DKMDT_VPPMT_NOPROTECTION: D3DKMDT_VIDPN_PRESENT_PATH_COPYPROTECTION_TYPE = 1i32;
-pub const D3DKMDT_VPPMT_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_COPYPROTECTION_TYPE = 0i32;
-pub const D3DKMDT_VPPR_IDENTITY: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 1i32;
-pub const D3DKMDT_VPPR_IDENTITY_OFFSET180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 9i32;
-pub const D3DKMDT_VPPR_IDENTITY_OFFSET270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 13i32;
-pub const D3DKMDT_VPPR_IDENTITY_OFFSET90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 5i32;
-pub const D3DKMDT_VPPR_NOTSPECIFIED: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 255i32;
-pub const D3DKMDT_VPPR_ROTATE180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 3i32;
-pub const D3DKMDT_VPPR_ROTATE180_OFFSET180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 11i32;
-pub const D3DKMDT_VPPR_ROTATE180_OFFSET270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 15i32;
-pub const D3DKMDT_VPPR_ROTATE180_OFFSET90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 7i32;
-pub const D3DKMDT_VPPR_ROTATE270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 4i32;
-pub const D3DKMDT_VPPR_ROTATE270_OFFSET180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 12i32;
-pub const D3DKMDT_VPPR_ROTATE270_OFFSET270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 16i32;
-pub const D3DKMDT_VPPR_ROTATE270_OFFSET90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 8i32;
-pub const D3DKMDT_VPPR_ROTATE90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 2i32;
-pub const D3DKMDT_VPPR_ROTATE90_OFFSET180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 10i32;
-pub const D3DKMDT_VPPR_ROTATE90_OFFSET270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 14i32;
-pub const D3DKMDT_VPPR_ROTATE90_OFFSET90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 6i32;
-pub const D3DKMDT_VPPR_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 0i32;
-pub const D3DKMDT_VPPR_UNPINNED: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 254i32;
-pub const D3DKMDT_VPPS_ASPECTRATIOCENTEREDMAX: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 4i32;
-pub const D3DKMDT_VPPS_CENTERED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 2i32;
-pub const D3DKMDT_VPPS_CUSTOM: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 5i32;
-pub const D3DKMDT_VPPS_IDENTITY: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 1i32;
-pub const D3DKMDT_VPPS_NOTSPECIFIED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 255i32;
-pub const D3DKMDT_VPPS_RESERVED1: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 253i32;
-pub const D3DKMDT_VPPS_STRETCHED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 3i32;
-pub const D3DKMDT_VPPS_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 0i32;
-pub const D3DKMDT_VPPS_UNPINNED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 254i32;
-pub const D3DKMDT_VSS_APPLE: D3DKMDT_VIDEO_SIGNAL_STANDARD = 5i32;
-pub const D3DKMDT_VSS_EIA_861: D3DKMDT_VIDEO_SIGNAL_STANDARD = 25i32;
-pub const D3DKMDT_VSS_EIA_861A: D3DKMDT_VIDEO_SIGNAL_STANDARD = 26i32;
-pub const D3DKMDT_VSS_EIA_861B: D3DKMDT_VIDEO_SIGNAL_STANDARD = 27i32;
-pub const D3DKMDT_VSS_IBM: D3DKMDT_VIDEO_SIGNAL_STANDARD = 4i32;
-pub const D3DKMDT_VSS_NTSC_443: D3DKMDT_VIDEO_SIGNAL_STANDARD = 8i32;
-pub const D3DKMDT_VSS_NTSC_J: D3DKMDT_VIDEO_SIGNAL_STANDARD = 7i32;
-pub const D3DKMDT_VSS_NTSC_M: D3DKMDT_VIDEO_SIGNAL_STANDARD = 6i32;
-pub const D3DKMDT_VSS_OTHER: D3DKMDT_VIDEO_SIGNAL_STANDARD = 255i32;
-pub const D3DKMDT_VSS_PAL_B: D3DKMDT_VIDEO_SIGNAL_STANDARD = 9i32;
-pub const D3DKMDT_VSS_PAL_B1: D3DKMDT_VIDEO_SIGNAL_STANDARD = 10i32;
-pub const D3DKMDT_VSS_PAL_D: D3DKMDT_VIDEO_SIGNAL_STANDARD = 14i32;
-pub const D3DKMDT_VSS_PAL_G: D3DKMDT_VIDEO_SIGNAL_STANDARD = 11i32;
-pub const D3DKMDT_VSS_PAL_H: D3DKMDT_VIDEO_SIGNAL_STANDARD = 12i32;
-pub const D3DKMDT_VSS_PAL_I: D3DKMDT_VIDEO_SIGNAL_STANDARD = 13i32;
-pub const D3DKMDT_VSS_PAL_K: D3DKMDT_VIDEO_SIGNAL_STANDARD = 28i32;
-pub const D3DKMDT_VSS_PAL_K1: D3DKMDT_VIDEO_SIGNAL_STANDARD = 29i32;
-pub const D3DKMDT_VSS_PAL_L: D3DKMDT_VIDEO_SIGNAL_STANDARD = 30i32;
-pub const D3DKMDT_VSS_PAL_M: D3DKMDT_VIDEO_SIGNAL_STANDARD = 31i32;
-pub const D3DKMDT_VSS_PAL_N: D3DKMDT_VIDEO_SIGNAL_STANDARD = 15i32;
-pub const D3DKMDT_VSS_PAL_NC: D3DKMDT_VIDEO_SIGNAL_STANDARD = 16i32;
-pub const D3DKMDT_VSS_SECAM_B: D3DKMDT_VIDEO_SIGNAL_STANDARD = 17i32;
-pub const D3DKMDT_VSS_SECAM_D: D3DKMDT_VIDEO_SIGNAL_STANDARD = 18i32;
-pub const D3DKMDT_VSS_SECAM_G: D3DKMDT_VIDEO_SIGNAL_STANDARD = 19i32;
-pub const D3DKMDT_VSS_SECAM_H: D3DKMDT_VIDEO_SIGNAL_STANDARD = 20i32;
-pub const D3DKMDT_VSS_SECAM_K: D3DKMDT_VIDEO_SIGNAL_STANDARD = 21i32;
-pub const D3DKMDT_VSS_SECAM_K1: D3DKMDT_VIDEO_SIGNAL_STANDARD = 22i32;
-pub const D3DKMDT_VSS_SECAM_L: D3DKMDT_VIDEO_SIGNAL_STANDARD = 23i32;
-pub const D3DKMDT_VSS_SECAM_L1: D3DKMDT_VIDEO_SIGNAL_STANDARD = 24i32;
-pub const D3DKMDT_VSS_UNINITIALIZED: D3DKMDT_VIDEO_SIGNAL_STANDARD = 0i32;
-pub const D3DKMDT_VSS_VESA_CVT: D3DKMDT_VIDEO_SIGNAL_STANDARD = 3i32;
-pub const D3DKMDT_VSS_VESA_DMT: D3DKMDT_VIDEO_SIGNAL_STANDARD = 1i32;
-pub const D3DKMDT_VSS_VESA_GTF: D3DKMDT_VIDEO_SIGNAL_STANDARD = 2i32;
+pub const D3DKMDT_VOT_BNC: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 3;
+pub const D3DKMDT_VOT_COMPONENT_VIDEO: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 3;
+pub const D3DKMDT_VOT_COMPOSITE_VIDEO: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 2;
+pub const D3DKMDT_VOT_DISPLAYPORT_EMBEDDED: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 11;
+pub const D3DKMDT_VOT_DISPLAYPORT_EXTERNAL: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 10;
+pub const D3DKMDT_VOT_DVI: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 4;
+pub const D3DKMDT_VOT_D_JPN: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 8;
+pub const D3DKMDT_VOT_HD15: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 0;
+pub const D3DKMDT_VOT_HDMI: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 5;
+pub const D3DKMDT_VOT_INDIRECT_WIRED: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 16;
+pub const D3DKMDT_VOT_INTERNAL: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = -2147483648;
+pub const D3DKMDT_VOT_LVDS: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 6;
+pub const D3DKMDT_VOT_MIRACAST: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 15;
+pub const D3DKMDT_VOT_OTHER: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = -1;
+pub const D3DKMDT_VOT_RCA_3COMPONENT: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 3;
+pub const D3DKMDT_VOT_RF: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 2;
+pub const D3DKMDT_VOT_SDI: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 9;
+pub const D3DKMDT_VOT_SDTVDONGLE: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 14;
+pub const D3DKMDT_VOT_SVIDEO: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 1;
+pub const D3DKMDT_VOT_SVIDEO_4PIN: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 1;
+pub const D3DKMDT_VOT_SVIDEO_7PIN: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 1;
+pub const D3DKMDT_VOT_UDI_EMBEDDED: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 13;
+pub const D3DKMDT_VOT_UDI_EXTERNAL: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = 12;
+pub const D3DKMDT_VOT_UNINITIALIZED: D3DKMDT_VIDEO_OUTPUT_TECHNOLOGY = -2;
+pub const D3DKMDT_VPPC_GRAPHICS: D3DKMDT_VIDPN_PRESENT_PATH_CONTENT = 1;
+pub const D3DKMDT_VPPC_NOTSPECIFIED: D3DKMDT_VIDPN_PRESENT_PATH_CONTENT = 255;
+pub const D3DKMDT_VPPC_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_CONTENT = 0;
+pub const D3DKMDT_VPPC_VIDEO: D3DKMDT_VIDPN_PRESENT_PATH_CONTENT = 2;
+pub const D3DKMDT_VPPI_DENARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 10;
+pub const D3DKMDT_VPPI_NONARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 9;
+pub const D3DKMDT_VPPI_OCTONARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 8;
+pub const D3DKMDT_VPPI_PRIMARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 1;
+pub const D3DKMDT_VPPI_QUATERNARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 4;
+pub const D3DKMDT_VPPI_QUINARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 5;
+pub const D3DKMDT_VPPI_SECONDARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 2;
+pub const D3DKMDT_VPPI_SENARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 6;
+pub const D3DKMDT_VPPI_SEPTENARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 7;
+pub const D3DKMDT_VPPI_TERTIARY: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 3;
+pub const D3DKMDT_VPPI_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_IMPORTANCE = 0;
+pub const D3DKMDT_VPPMT_MACROVISION_APSTRIGGER: D3DKMDT_VIDPN_PRESENT_PATH_COPYPROTECTION_TYPE = 2;
+pub const D3DKMDT_VPPMT_MACROVISION_FULLSUPPORT: D3DKMDT_VIDPN_PRESENT_PATH_COPYPROTECTION_TYPE = 3;
+pub const D3DKMDT_VPPMT_NOPROTECTION: D3DKMDT_VIDPN_PRESENT_PATH_COPYPROTECTION_TYPE = 1;
+pub const D3DKMDT_VPPMT_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_COPYPROTECTION_TYPE = 0;
+pub const D3DKMDT_VPPR_IDENTITY: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 1;
+pub const D3DKMDT_VPPR_IDENTITY_OFFSET180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 9;
+pub const D3DKMDT_VPPR_IDENTITY_OFFSET270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 13;
+pub const D3DKMDT_VPPR_IDENTITY_OFFSET90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 5;
+pub const D3DKMDT_VPPR_NOTSPECIFIED: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 255;
+pub const D3DKMDT_VPPR_ROTATE180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 3;
+pub const D3DKMDT_VPPR_ROTATE180_OFFSET180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 11;
+pub const D3DKMDT_VPPR_ROTATE180_OFFSET270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 15;
+pub const D3DKMDT_VPPR_ROTATE180_OFFSET90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 7;
+pub const D3DKMDT_VPPR_ROTATE270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 4;
+pub const D3DKMDT_VPPR_ROTATE270_OFFSET180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 12;
+pub const D3DKMDT_VPPR_ROTATE270_OFFSET270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 16;
+pub const D3DKMDT_VPPR_ROTATE270_OFFSET90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 8;
+pub const D3DKMDT_VPPR_ROTATE90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 2;
+pub const D3DKMDT_VPPR_ROTATE90_OFFSET180: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 10;
+pub const D3DKMDT_VPPR_ROTATE90_OFFSET270: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 14;
+pub const D3DKMDT_VPPR_ROTATE90_OFFSET90: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 6;
+pub const D3DKMDT_VPPR_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 0;
+pub const D3DKMDT_VPPR_UNPINNED: D3DKMDT_VIDPN_PRESENT_PATH_ROTATION = 254;
+pub const D3DKMDT_VPPS_ASPECTRATIOCENTEREDMAX: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 4;
+pub const D3DKMDT_VPPS_CENTERED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 2;
+pub const D3DKMDT_VPPS_CUSTOM: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 5;
+pub const D3DKMDT_VPPS_IDENTITY: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 1;
+pub const D3DKMDT_VPPS_NOTSPECIFIED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 255;
+pub const D3DKMDT_VPPS_RESERVED1: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 253;
+pub const D3DKMDT_VPPS_STRETCHED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 3;
+pub const D3DKMDT_VPPS_UNINITIALIZED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 0;
+pub const D3DKMDT_VPPS_UNPINNED: D3DKMDT_VIDPN_PRESENT_PATH_SCALING = 254;
+pub const D3DKMDT_VSS_APPLE: D3DKMDT_VIDEO_SIGNAL_STANDARD = 5;
+pub const D3DKMDT_VSS_EIA_861: D3DKMDT_VIDEO_SIGNAL_STANDARD = 25;
+pub const D3DKMDT_VSS_EIA_861A: D3DKMDT_VIDEO_SIGNAL_STANDARD = 26;
+pub const D3DKMDT_VSS_EIA_861B: D3DKMDT_VIDEO_SIGNAL_STANDARD = 27;
+pub const D3DKMDT_VSS_IBM: D3DKMDT_VIDEO_SIGNAL_STANDARD = 4;
+pub const D3DKMDT_VSS_NTSC_443: D3DKMDT_VIDEO_SIGNAL_STANDARD = 8;
+pub const D3DKMDT_VSS_NTSC_J: D3DKMDT_VIDEO_SIGNAL_STANDARD = 7;
+pub const D3DKMDT_VSS_NTSC_M: D3DKMDT_VIDEO_SIGNAL_STANDARD = 6;
+pub const D3DKMDT_VSS_OTHER: D3DKMDT_VIDEO_SIGNAL_STANDARD = 255;
+pub const D3DKMDT_VSS_PAL_B: D3DKMDT_VIDEO_SIGNAL_STANDARD = 9;
+pub const D3DKMDT_VSS_PAL_B1: D3DKMDT_VIDEO_SIGNAL_STANDARD = 10;
+pub const D3DKMDT_VSS_PAL_D: D3DKMDT_VIDEO_SIGNAL_STANDARD = 14;
+pub const D3DKMDT_VSS_PAL_G: D3DKMDT_VIDEO_SIGNAL_STANDARD = 11;
+pub const D3DKMDT_VSS_PAL_H: D3DKMDT_VIDEO_SIGNAL_STANDARD = 12;
+pub const D3DKMDT_VSS_PAL_I: D3DKMDT_VIDEO_SIGNAL_STANDARD = 13;
+pub const D3DKMDT_VSS_PAL_K: D3DKMDT_VIDEO_SIGNAL_STANDARD = 28;
+pub const D3DKMDT_VSS_PAL_K1: D3DKMDT_VIDEO_SIGNAL_STANDARD = 29;
+pub const D3DKMDT_VSS_PAL_L: D3DKMDT_VIDEO_SIGNAL_STANDARD = 30;
+pub const D3DKMDT_VSS_PAL_M: D3DKMDT_VIDEO_SIGNAL_STANDARD = 31;
+pub const D3DKMDT_VSS_PAL_N: D3DKMDT_VIDEO_SIGNAL_STANDARD = 15;
+pub const D3DKMDT_VSS_PAL_NC: D3DKMDT_VIDEO_SIGNAL_STANDARD = 16;
+pub const D3DKMDT_VSS_SECAM_B: D3DKMDT_VIDEO_SIGNAL_STANDARD = 17;
+pub const D3DKMDT_VSS_SECAM_D: D3DKMDT_VIDEO_SIGNAL_STANDARD = 18;
+pub const D3DKMDT_VSS_SECAM_G: D3DKMDT_VIDEO_SIGNAL_STANDARD = 19;
+pub const D3DKMDT_VSS_SECAM_H: D3DKMDT_VIDEO_SIGNAL_STANDARD = 20;
+pub const D3DKMDT_VSS_SECAM_K: D3DKMDT_VIDEO_SIGNAL_STANDARD = 21;
+pub const D3DKMDT_VSS_SECAM_K1: D3DKMDT_VIDEO_SIGNAL_STANDARD = 22;
+pub const D3DKMDT_VSS_SECAM_L: D3DKMDT_VIDEO_SIGNAL_STANDARD = 23;
+pub const D3DKMDT_VSS_SECAM_L1: D3DKMDT_VIDEO_SIGNAL_STANDARD = 24;
+pub const D3DKMDT_VSS_UNINITIALIZED: D3DKMDT_VIDEO_SIGNAL_STANDARD = 0;
+pub const D3DKMDT_VSS_VESA_CVT: D3DKMDT_VIDEO_SIGNAL_STANDARD = 3;
+pub const D3DKMDT_VSS_VESA_DMT: D3DKMDT_VIDEO_SIGNAL_STANDARD = 1;
+pub const D3DKMDT_VSS_VESA_GTF: D3DKMDT_VIDEO_SIGNAL_STANDARD = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union D3DKMDT_WIRE_FORMAT_AND_PREFERENCE {
@@ -3110,8 +3312,8 @@ pub struct D3DKMT_ACTIVATE_SPECIFIC_DIAG_ESCAPE {
     pub Activate: windows_sys::core::BOOL,
 }
 pub type D3DKMT_ACTIVATE_SPECIFIC_DIAG_TYPE = i32;
-pub const D3DKMT_ACTIVATE_SPECIFIC_DIAG_TYPE_EXTRA_CCD_DATABASE_INFO: D3DKMT_ACTIVATE_SPECIFIC_DIAG_TYPE = 0i32;
-pub const D3DKMT_ACTIVATE_SPECIFIC_DIAG_TYPE_MODES_PRUNED: D3DKMT_ACTIVATE_SPECIFIC_DIAG_TYPE = 15i32;
+pub const D3DKMT_ACTIVATE_SPECIFIC_DIAG_TYPE_EXTRA_CCD_DATABASE_INFO: D3DKMT_ACTIVATE_SPECIFIC_DIAG_TYPE = 0;
+pub const D3DKMT_ACTIVATE_SPECIFIC_DIAG_TYPE_MODES_PRUNED: D3DKMT_ACTIVATE_SPECIFIC_DIAG_TYPE = 15;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_ADAPTERADDRESS {
@@ -3120,6 +3322,7 @@ pub struct D3DKMT_ADAPTERADDRESS {
     pub FunctionNumber: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_ADAPTERINFO {
     pub hAdapter: u32,
@@ -3214,8 +3417,8 @@ impl Default for D3DKMT_ADAPTER_VERIFIER_OPTION_DATA {
     }
 }
 pub type D3DKMT_ADAPTER_VERIFIER_OPTION_TYPE = i32;
-pub const D3DKMT_ADAPTER_VERIFIER_OPTION_VIDMM_FLAGS: D3DKMT_ADAPTER_VERIFIER_OPTION_TYPE = 1000i32;
-pub const D3DKMT_ADAPTER_VERIFIER_OPTION_VIDMM_TRIM_INTERVAL: D3DKMT_ADAPTER_VERIFIER_OPTION_TYPE = 1001i32;
+pub const D3DKMT_ADAPTER_VERIFIER_OPTION_VIDMM_FLAGS: D3DKMT_ADAPTER_VERIFIER_OPTION_TYPE = 1000;
+pub const D3DKMT_ADAPTER_VERIFIER_OPTION_VIDMM_TRIM_INTERVAL: D3DKMT_ADAPTER_VERIFIER_OPTION_TYPE = 1001;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union D3DKMT_ADAPTER_VERIFIER_VIDMM_FLAGS {
@@ -3248,9 +3451,9 @@ pub struct D3DKMT_ADJUSTFULLSCREENGAMMA {
     pub Offset: D3DDDI_DXGI_RGB,
 }
 pub type D3DKMT_ALLOCATIONRESIDENCYSTATUS = i32;
-pub const D3DKMT_ALLOCATIONRESIDENCYSTATUS_NOTRESIDENT: D3DKMT_ALLOCATIONRESIDENCYSTATUS = 3i32;
-pub const D3DKMT_ALLOCATIONRESIDENCYSTATUS_RESIDENTINGPUMEMORY: D3DKMT_ALLOCATIONRESIDENCYSTATUS = 1i32;
-pub const D3DKMT_ALLOCATIONRESIDENCYSTATUS_RESIDENTINSHAREDMEMORY: D3DKMT_ALLOCATIONRESIDENCYSTATUS = 2i32;
+pub const D3DKMT_ALLOCATIONRESIDENCYSTATUS_NOTRESIDENT: D3DKMT_ALLOCATIONRESIDENCYSTATUS = 3;
+pub const D3DKMT_ALLOCATIONRESIDENCYSTATUS_RESIDENTINGPUMEMORY: D3DKMT_ALLOCATIONRESIDENCYSTATUS = 1;
+pub const D3DKMT_ALLOCATIONRESIDENCYSTATUS_RESIDENTINSHAREDMEMORY: D3DKMT_ALLOCATIONRESIDENCYSTATUS = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_AUXILIARYPRESENTINFO {
@@ -3258,16 +3461,16 @@ pub struct D3DKMT_AUXILIARYPRESENTINFO {
     pub r#type: D3DKMT_AUXILIARYPRESENTINFO_TYPE,
 }
 pub type D3DKMT_AUXILIARYPRESENTINFO_TYPE = i32;
-pub const D3DKMT_AUXILIARYPRESENTINFO_TYPE_FLIPMANAGER: D3DKMT_AUXILIARYPRESENTINFO_TYPE = 0i32;
-pub const D3DKMT_AllocationPriorityClassHigh: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 3i32;
-pub const D3DKMT_AllocationPriorityClassLow: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 1i32;
-pub const D3DKMT_AllocationPriorityClassMaximum: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 4i32;
-pub const D3DKMT_AllocationPriorityClassMinimum: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 0i32;
-pub const D3DKMT_AllocationPriorityClassNormal: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 2i32;
+pub const D3DKMT_AUXILIARYPRESENTINFO_TYPE_FLIPMANAGER: D3DKMT_AUXILIARYPRESENTINFO_TYPE = 0;
+pub const D3DKMT_AllocationPriorityClassHigh: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 3;
+pub const D3DKMT_AllocationPriorityClassLow: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 1;
+pub const D3DKMT_AllocationPriorityClassMaximum: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 4;
+pub const D3DKMT_AllocationPriorityClassMinimum: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 0;
+pub const D3DKMT_AllocationPriorityClassNormal: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_BDDFALLBACK_CTL {
-    pub ForceBddHeadlessNextFallback: bool,
+    pub ForceBddHeadlessNextFallback: u8,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3281,6 +3484,7 @@ impl Default for D3DKMT_BLOCKLIST_INFO {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_BLTMODEL_PRESENTHISTORYTOKEN {
     pub hLogicalSurface: u64,
@@ -3309,7 +3513,7 @@ pub union D3DKMT_BRIGHTNESS_INFO_0 {
     pub BrightnessState: DXGK_BRIGHTNESS_STATE,
     pub OptimizationLevel: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL,
     pub ReductionInfo: DXGK_BACKLIGHT_INFO,
-    pub VerboseLogging: bool,
+    pub VerboseLogging: u8,
     pub NitRanges: DXGK_BRIGHTNESS_GET_NIT_RANGES_OUT,
     pub GetBrightnessMillinits: DXGK_BRIGHTNESS_GET_OUT,
     pub SetBrightnessMillinits: DXGK_BRIGHTNESS_SET_IN,
@@ -3319,17 +3523,17 @@ impl Default for D3DKMT_BRIGHTNESS_INFO_0 {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_BRIGHTNESS_INFO_BEGIN_MANUAL_MODE: D3DKMT_BRIGHTNESS_INFO_TYPE = 8i32;
-pub const D3DKMT_BRIGHTNESS_INFO_END_MANUAL_MODE: D3DKMT_BRIGHTNESS_INFO_TYPE = 9i32;
-pub const D3DKMT_BRIGHTNESS_INFO_GET: D3DKMT_BRIGHTNESS_INFO_TYPE = 2i32;
-pub const D3DKMT_BRIGHTNESS_INFO_GET_CAPS: D3DKMT_BRIGHTNESS_INFO_TYPE = 4i32;
-pub const D3DKMT_BRIGHTNESS_INFO_GET_NIT_RANGES: D3DKMT_BRIGHTNESS_INFO_TYPE = 11i32;
-pub const D3DKMT_BRIGHTNESS_INFO_GET_POSSIBLE_LEVELS: D3DKMT_BRIGHTNESS_INFO_TYPE = 1i32;
-pub const D3DKMT_BRIGHTNESS_INFO_GET_REDUCTION: D3DKMT_BRIGHTNESS_INFO_TYPE = 7i32;
-pub const D3DKMT_BRIGHTNESS_INFO_SET: D3DKMT_BRIGHTNESS_INFO_TYPE = 3i32;
-pub const D3DKMT_BRIGHTNESS_INFO_SET_OPTIMIZATION: D3DKMT_BRIGHTNESS_INFO_TYPE = 6i32;
-pub const D3DKMT_BRIGHTNESS_INFO_SET_STATE: D3DKMT_BRIGHTNESS_INFO_TYPE = 5i32;
-pub const D3DKMT_BRIGHTNESS_INFO_TOGGLE_LOGGING: D3DKMT_BRIGHTNESS_INFO_TYPE = 10i32;
+pub const D3DKMT_BRIGHTNESS_INFO_BEGIN_MANUAL_MODE: D3DKMT_BRIGHTNESS_INFO_TYPE = 8;
+pub const D3DKMT_BRIGHTNESS_INFO_END_MANUAL_MODE: D3DKMT_BRIGHTNESS_INFO_TYPE = 9;
+pub const D3DKMT_BRIGHTNESS_INFO_GET: D3DKMT_BRIGHTNESS_INFO_TYPE = 2;
+pub const D3DKMT_BRIGHTNESS_INFO_GET_CAPS: D3DKMT_BRIGHTNESS_INFO_TYPE = 4;
+pub const D3DKMT_BRIGHTNESS_INFO_GET_NIT_RANGES: D3DKMT_BRIGHTNESS_INFO_TYPE = 11;
+pub const D3DKMT_BRIGHTNESS_INFO_GET_POSSIBLE_LEVELS: D3DKMT_BRIGHTNESS_INFO_TYPE = 1;
+pub const D3DKMT_BRIGHTNESS_INFO_GET_REDUCTION: D3DKMT_BRIGHTNESS_INFO_TYPE = 7;
+pub const D3DKMT_BRIGHTNESS_INFO_SET: D3DKMT_BRIGHTNESS_INFO_TYPE = 3;
+pub const D3DKMT_BRIGHTNESS_INFO_SET_OPTIMIZATION: D3DKMT_BRIGHTNESS_INFO_TYPE = 6;
+pub const D3DKMT_BRIGHTNESS_INFO_SET_STATE: D3DKMT_BRIGHTNESS_INFO_TYPE = 5;
+pub const D3DKMT_BRIGHTNESS_INFO_TOGGLE_LOGGING: D3DKMT_BRIGHTNESS_INFO_TYPE = 10;
 pub type D3DKMT_BRIGHTNESS_INFO_TYPE = i32;
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3354,6 +3558,7 @@ impl Default for D3DKMT_BUDGETCHANGENOTIFICATION {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CANCEL_PRESENTS {
     pub cbSize: u32,
@@ -3364,6 +3569,7 @@ pub struct D3DKMT_CANCEL_PRESENTS {
     pub CompSurfaceLuid: super::super::super::Win32::Foundation::LUID,
     pub BindId: u64,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CANCEL_PRESENTS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3396,10 +3602,10 @@ pub struct D3DKMT_CANCEL_PRESENTS_FLAGS_0_0 {
     pub _bitfield: u32,
 }
 pub type D3DKMT_CANCEL_PRESENTS_OPERATION = i32;
-pub const D3DKMT_CANCEL_PRESENTS_OPERATION_CANCEL_FROM: D3DKMT_CANCEL_PRESENTS_OPERATION = 0i32;
-pub const D3DKMT_CANCEL_PRESENTS_OPERATION_REPROGRAM_INTERRUPT: D3DKMT_CANCEL_PRESENTS_OPERATION = 1i32;
+pub const D3DKMT_CANCEL_PRESENTS_OPERATION_CANCEL_FROM: D3DKMT_CANCEL_PRESENTS_OPERATION = 0;
+pub const D3DKMT_CANCEL_PRESENTS_OPERATION_REPROGRAM_INTERRUPT: D3DKMT_CANCEL_PRESENTS_OPERATION = 1;
 #[repr(C)]
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CHANGESURFACEPOINTER {
     pub hDC: super::super::super::Win32::Graphics::Gdi::HDC,
@@ -3409,13 +3615,14 @@ pub struct D3DKMT_CHANGESURFACEPOINTER {
     pub Height: u32,
     pub Pitch: u32,
 }
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 impl Default for D3DKMT_CHANGESURFACEPOINTER {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CHANGEVIDEOMEMORYRESERVATION {
     pub hProcess: super::super::super::Win32::Foundation::HANDLE,
@@ -3424,6 +3631,7 @@ pub struct D3DKMT_CHANGEVIDEOMEMORYRESERVATION {
     pub Reservation: u64,
     pub PhysicalAdapterIndex: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CHANGEVIDEOMEMORYRESERVATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3436,6 +3644,7 @@ pub struct D3DKMT_CHECKMONITORPOWERSTATE {
     pub VidPnSourceId: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT {
     pub hDevice: u32,
@@ -3444,12 +3653,14 @@ pub struct D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT {
     pub Supported: windows_sys::core::BOOL,
     pub ReturnInfo: D3DKMT_CHECK_MULTIPLANE_OVERLAY_SUPPORT_RETURN_INFO,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2 {
     pub hAdapter: u32,
@@ -3459,12 +3670,14 @@ pub struct D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2 {
     pub Supported: windows_sys::core::BOOL,
     pub ReturnInfo: D3DKMT_CHECK_MULTIPLANE_OVERLAY_SUPPORT_RETURN_INFO,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3 {
     pub hAdapter: u32,
@@ -3476,16 +3689,19 @@ pub struct D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3 {
     pub Supported: windows_sys::core::BOOL,
     pub ReturnInfo: D3DKMT_CHECK_MULTIPLANE_OVERLAY_SUPPORT_RETURN_INFO,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CHECKOCCLUSION {
     pub hWindow: super::super::super::Win32::Foundation::HWND,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CHECKOCCLUSION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3504,6 +3720,7 @@ pub struct D3DKMT_CHECKVIDPNEXCLUSIVEOWNERSHIP {
     pub VidPnSourceId: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_CHECK_MULTIPLANE_OVERLAY_PLANE {
     pub hResource: u32,
@@ -3512,6 +3729,7 @@ pub struct D3DKMT_CHECK_MULTIPLANE_OVERLAY_PLANE {
     pub PlaneAttributes: D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_CHECK_MULTIPLANE_OVERLAY_PLANE2 {
     pub LayerIndex: u32,
@@ -3521,6 +3739,7 @@ pub struct D3DKMT_CHECK_MULTIPLANE_OVERLAY_PLANE2 {
     pub PlaneAttributes: D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES2,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CHECK_MULTIPLANE_OVERLAY_PLANE3 {
     pub LayerIndex: u32,
@@ -3529,6 +3748,7 @@ pub struct D3DKMT_CHECK_MULTIPLANE_OVERLAY_PLANE3 {
     pub VidPnSourceId: u32,
     pub pPlaneAttributes: *mut D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES3,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CHECK_MULTIPLANE_OVERLAY_PLANE3 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3561,28 +3781,28 @@ pub struct D3DKMT_CHECK_MULTIPLANE_OVERLAY_SUPPORT_RETURN_INFO_0_0 {
     pub _bitfield: u32,
 }
 pub type D3DKMT_CLIENTHINT = i32;
-pub const D3DKMT_CLIENTHINT_11ON12: D3DKMT_CLIENTHINT = 14i32;
-pub const D3DKMT_CLIENTHINT_9ON12: D3DKMT_CLIENTHINT = 13i32;
-pub const D3DKMT_CLIENTHINT_CDD: D3DKMT_CLIENTHINT = 2i32;
-pub const D3DKMT_CLIENTHINT_CLON12: D3DKMT_CLIENTHINT = 17i32;
-pub const D3DKMT_CLIENTHINT_CUDA: D3DKMT_CLIENTHINT = 5i32;
-pub const D3DKMT_CLIENTHINT_DML_PYTORCH: D3DKMT_CLIENTHINT = 20i32;
-pub const D3DKMT_CLIENTHINT_DML_TENSORFLOW: D3DKMT_CLIENTHINT = 18i32;
-pub const D3DKMT_CLIENTHINT_DX10: D3DKMT_CLIENTHINT = 10i32;
-pub const D3DKMT_CLIENTHINT_DX11: D3DKMT_CLIENTHINT = 11i32;
-pub const D3DKMT_CLIENTHINT_DX12: D3DKMT_CLIENTHINT = 12i32;
-pub const D3DKMT_CLIENTHINT_DX7: D3DKMT_CLIENTHINT = 7i32;
-pub const D3DKMT_CLIENTHINT_DX8: D3DKMT_CLIENTHINT = 8i32;
-pub const D3DKMT_CLIENTHINT_DX9: D3DKMT_CLIENTHINT = 9i32;
-pub const D3DKMT_CLIENTHINT_GLON12: D3DKMT_CLIENTHINT = 16i32;
-pub const D3DKMT_CLIENTHINT_MAX: D3DKMT_CLIENTHINT = 21i32;
-pub const D3DKMT_CLIENTHINT_MFT_ENCODE: D3DKMT_CLIENTHINT = 15i32;
-pub const D3DKMT_CLIENTHINT_ONEAPI_LEVEL0: D3DKMT_CLIENTHINT = 19i32;
-pub const D3DKMT_CLIENTHINT_OPENCL: D3DKMT_CLIENTHINT = 3i32;
-pub const D3DKMT_CLIENTHINT_OPENGL: D3DKMT_CLIENTHINT = 1i32;
-pub const D3DKMT_CLIENTHINT_RESERVED: D3DKMT_CLIENTHINT = 6i32;
-pub const D3DKMT_CLIENTHINT_UNKNOWN: D3DKMT_CLIENTHINT = 0i32;
-pub const D3DKMT_CLIENTHINT_VULKAN: D3DKMT_CLIENTHINT = 4i32;
+pub const D3DKMT_CLIENTHINT_11ON12: D3DKMT_CLIENTHINT = 14;
+pub const D3DKMT_CLIENTHINT_9ON12: D3DKMT_CLIENTHINT = 13;
+pub const D3DKMT_CLIENTHINT_CDD: D3DKMT_CLIENTHINT = 2;
+pub const D3DKMT_CLIENTHINT_CLON12: D3DKMT_CLIENTHINT = 17;
+pub const D3DKMT_CLIENTHINT_CUDA: D3DKMT_CLIENTHINT = 5;
+pub const D3DKMT_CLIENTHINT_DML_PYTORCH: D3DKMT_CLIENTHINT = 20;
+pub const D3DKMT_CLIENTHINT_DML_TENSORFLOW: D3DKMT_CLIENTHINT = 18;
+pub const D3DKMT_CLIENTHINT_DX10: D3DKMT_CLIENTHINT = 10;
+pub const D3DKMT_CLIENTHINT_DX11: D3DKMT_CLIENTHINT = 11;
+pub const D3DKMT_CLIENTHINT_DX12: D3DKMT_CLIENTHINT = 12;
+pub const D3DKMT_CLIENTHINT_DX7: D3DKMT_CLIENTHINT = 7;
+pub const D3DKMT_CLIENTHINT_DX8: D3DKMT_CLIENTHINT = 8;
+pub const D3DKMT_CLIENTHINT_DX9: D3DKMT_CLIENTHINT = 9;
+pub const D3DKMT_CLIENTHINT_GLON12: D3DKMT_CLIENTHINT = 16;
+pub const D3DKMT_CLIENTHINT_MAX: D3DKMT_CLIENTHINT = 21;
+pub const D3DKMT_CLIENTHINT_MFT_ENCODE: D3DKMT_CLIENTHINT = 15;
+pub const D3DKMT_CLIENTHINT_ONEAPI_LEVEL0: D3DKMT_CLIENTHINT = 19;
+pub const D3DKMT_CLIENTHINT_OPENCL: D3DKMT_CLIENTHINT = 3;
+pub const D3DKMT_CLIENTHINT_OPENGL: D3DKMT_CLIENTHINT = 1;
+pub const D3DKMT_CLIENTHINT_RESERVED: D3DKMT_CLIENTHINT = 6;
+pub const D3DKMT_CLIENTHINT_UNKNOWN: D3DKMT_CLIENTHINT = 0;
+pub const D3DKMT_CLIENTHINT_VULKAN: D3DKMT_CLIENTHINT = 4;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_CLOSEADAPTER {
@@ -3594,14 +3814,16 @@ pub struct D3DKMT_COMPOSITION_PRESENTHISTORYTOKEN {
     pub hPrivateData: u64,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CONFIGURESHAREDRESOURCE {
     pub hDevice: u32,
     pub hResource: u32,
-    pub IsDwm: bool,
+    pub IsDwm: u8,
     pub hProcess: super::super::super::Win32::Foundation::HANDLE,
-    pub AllowAccess: bool,
+    pub AllowAccess: u8,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CONFIGURESHAREDRESOURCE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3655,6 +3877,7 @@ impl Default for D3DKMT_CPDRIVERNAME {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CREATEALLOCATION {
     pub hDevice: u32,
@@ -3669,28 +3892,33 @@ pub struct D3DKMT_CREATEALLOCATION {
     pub Flags: D3DKMT_CREATEALLOCATIONFLAGS,
     pub hPrivateRuntimeResourceHandle: super::super::super::Win32::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CREATEALLOCATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_CREATEALLOCATION_0 {
     pub pStandardAllocation: *mut D3DKMT_CREATESTANDARDALLOCATION,
     pub pPrivateDriverData: *const core::ffi::c_void,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CREATEALLOCATION_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_CREATEALLOCATION_1 {
     pub pAllocationInfo: *mut D3DDDI_ALLOCATIONINFO,
     pub pAllocationInfo2: *mut D3DDDI_ALLOCATIONINFO2,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CREATEALLOCATION_1 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3743,7 +3971,7 @@ impl Default for D3DKMT_CREATECONTEXTVIRTUAL {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CREATEDCFROMMEMORY {
     pub pMemory: *mut core::ffi::c_void,
@@ -3756,7 +3984,7 @@ pub struct D3DKMT_CREATEDCFROMMEMORY {
     pub hDc: super::super::super::Win32::Graphics::Gdi::HDC,
     pub hBitmap: super::super::super::Win32::Foundation::HANDLE,
 }
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 impl Default for D3DKMT_CREATEDCFROMMEMORY {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -3996,12 +4224,14 @@ impl Default for D3DKMT_CREATESYNCHRONIZATIONOBJECT {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CREATESYNCHRONIZATIONOBJECT2 {
     pub hDevice: u32,
     pub Info: D3DDDI_SYNCHRONIZATIONOBJECTINFO2,
     pub hSyncObject: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CREATESYNCHRONIZATIONOBJECT2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4052,6 +4282,7 @@ pub struct D3DKMT_CREATE_DOORBELL_FLAGS_0_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_CREATE_OUTPUTDUPL {
     pub hAdapter: u32,
@@ -4061,6 +4292,7 @@ pub struct D3DKMT_CREATE_OUTPUTDUPL {
     pub KeyedMutexs: [D3DKMT_OUTPUTDUPL_KEYEDMUTEX; 3],
     pub Flags: D3DKMT_OUTPUTDUPLCREATIONFLAGS,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_CREATE_OUTPUTDUPL {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4072,20 +4304,20 @@ pub struct D3DKMT_CROSSADAPTERRESOURCE_SUPPORT {
     pub SupportTier: D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER,
 }
 pub type D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER = i32;
-pub const D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER_COPY: D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER = 1i32;
-pub const D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER_NONE: D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER = 0i32;
-pub const D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER_SCANOUT: D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER = 3i32;
-pub const D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER_TEXTURE: D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER = 2i32;
-pub const D3DKMT_CROSS_ADAPTER_RESOURCE_HEIGHT_ALIGNMENT: u32 = 4u32;
-pub const D3DKMT_CROSS_ADAPTER_RESOURCE_PITCH_ALIGNMENT: u32 = 128u32;
+pub const D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER_COPY: D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER = 1;
+pub const D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER_NONE: D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER = 0;
+pub const D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER_SCANOUT: D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER = 3;
+pub const D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER_TEXTURE: D3DKMT_CROSSADAPTERRESOURCE_SUPPORT_TIER = 2;
+pub const D3DKMT_CROSS_ADAPTER_RESOURCE_HEIGHT_ALIGNMENT: u32 = 4;
+pub const D3DKMT_CROSS_ADAPTER_RESOURCE_PITCH_ALIGNMENT: u32 = 128;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_CURRENTDISPLAYMODE {
     pub VidPnSourceId: u32,
     pub DisplayMode: D3DKMT_DISPLAYMODE,
 }
-pub const D3DKMT_ClientPagingBuffer: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 1i32;
-pub const D3DKMT_ClientRenderBuffer: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 0i32;
+pub const D3DKMT_ClientPagingBuffer: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 1;
+pub const D3DKMT_ClientRenderBuffer: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_DEBUG_SNAPSHOT_ESCAPE {
@@ -4097,12 +4329,12 @@ impl Default for D3DKMT_DEBUG_SNAPSHOT_ESCAPE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_DEFRAG_ESCAPE_DEFRAG_DOWNWARD: D3DKMT_DEFRAG_ESCAPE_OPERATION = 2i32;
-pub const D3DKMT_DEFRAG_ESCAPE_DEFRAG_PASS: D3DKMT_DEFRAG_ESCAPE_OPERATION = 3i32;
-pub const D3DKMT_DEFRAG_ESCAPE_DEFRAG_UPWARD: D3DKMT_DEFRAG_ESCAPE_OPERATION = 1i32;
-pub const D3DKMT_DEFRAG_ESCAPE_GET_FRAGMENTATION_STATS: D3DKMT_DEFRAG_ESCAPE_OPERATION = 0i32;
+pub const D3DKMT_DEFRAG_ESCAPE_DEFRAG_DOWNWARD: D3DKMT_DEFRAG_ESCAPE_OPERATION = 2;
+pub const D3DKMT_DEFRAG_ESCAPE_DEFRAG_PASS: D3DKMT_DEFRAG_ESCAPE_OPERATION = 3;
+pub const D3DKMT_DEFRAG_ESCAPE_DEFRAG_UPWARD: D3DKMT_DEFRAG_ESCAPE_OPERATION = 1;
+pub const D3DKMT_DEFRAG_ESCAPE_GET_FRAGMENTATION_STATS: D3DKMT_DEFRAG_ESCAPE_OPERATION = 0;
 pub type D3DKMT_DEFRAG_ESCAPE_OPERATION = i32;
-pub const D3DKMT_DEFRAG_ESCAPE_VERIFY_TRANSFER: D3DKMT_DEFRAG_ESCAPE_OPERATION = 4i32;
+pub const D3DKMT_DEFRAG_ESCAPE_VERIFY_TRANSFER: D3DKMT_DEFRAG_ESCAPE_OPERATION = 4;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_DESTROYALLOCATION {
@@ -4136,13 +4368,13 @@ pub struct D3DKMT_DESTROYCONTEXT {
     pub hContext: u32,
 }
 #[repr(C)]
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_DESTROYDCFROMMEMORY {
     pub hDc: super::super::super::Win32::Graphics::Gdi::HDC,
     pub hBitmap: super::super::super::Win32::Foundation::HANDLE,
 }
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 impl Default for D3DKMT_DESTROYDCFROMMEMORY {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4196,17 +4428,17 @@ pub struct D3DKMT_DESTROY_OUTPUTDUPL {
     pub VidPnSourceId: u32,
     pub bDestroyAllContexts: windows_sys::core::BOOL,
 }
-pub const D3DKMT_DEVICEESCAPE_RESTOREGAMMA: D3DKMT_DEVICEESCAPE_TYPE = 1i32;
+pub const D3DKMT_DEVICEESCAPE_RESTOREGAMMA: D3DKMT_DEVICEESCAPE_TYPE = 1;
 pub type D3DKMT_DEVICEESCAPE_TYPE = i32;
-pub const D3DKMT_DEVICEESCAPE_VIDPNFROMALLOCATION: D3DKMT_DEVICEESCAPE_TYPE = 0i32;
-pub const D3DKMT_DEVICEEXECUTION_ACTIVE: D3DKMT_DEVICEEXECUTION_STATE = 1i32;
-pub const D3DKMT_DEVICEEXECUTION_ERROR_DMAFAULT: D3DKMT_DEVICEEXECUTION_STATE = 6i32;
-pub const D3DKMT_DEVICEEXECUTION_ERROR_DMAPAGEFAULT: D3DKMT_DEVICEEXECUTION_STATE = 7i32;
-pub const D3DKMT_DEVICEEXECUTION_ERROR_OUTOFMEMORY: D3DKMT_DEVICEEXECUTION_STATE = 5i32;
-pub const D3DKMT_DEVICEEXECUTION_HUNG: D3DKMT_DEVICEEXECUTION_STATE = 3i32;
-pub const D3DKMT_DEVICEEXECUTION_RESET: D3DKMT_DEVICEEXECUTION_STATE = 2i32;
+pub const D3DKMT_DEVICEESCAPE_VIDPNFROMALLOCATION: D3DKMT_DEVICEESCAPE_TYPE = 0;
+pub const D3DKMT_DEVICEEXECUTION_ACTIVE: D3DKMT_DEVICEEXECUTION_STATE = 1;
+pub const D3DKMT_DEVICEEXECUTION_ERROR_DMAFAULT: D3DKMT_DEVICEEXECUTION_STATE = 6;
+pub const D3DKMT_DEVICEEXECUTION_ERROR_DMAPAGEFAULT: D3DKMT_DEVICEEXECUTION_STATE = 7;
+pub const D3DKMT_DEVICEEXECUTION_ERROR_OUTOFMEMORY: D3DKMT_DEVICEEXECUTION_STATE = 5;
+pub const D3DKMT_DEVICEEXECUTION_HUNG: D3DKMT_DEVICEEXECUTION_STATE = 3;
+pub const D3DKMT_DEVICEEXECUTION_RESET: D3DKMT_DEVICEEXECUTION_STATE = 2;
 pub type D3DKMT_DEVICEEXECUTION_STATE = i32;
-pub const D3DKMT_DEVICEEXECUTION_STOPPED: D3DKMT_DEVICEEXECUTION_STATE = 4i32;
+pub const D3DKMT_DEVICEEXECUTION_STOPPED: D3DKMT_DEVICEEXECUTION_STATE = 4;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_DEVICEPAGEFAULT_STATE {
@@ -4226,7 +4458,7 @@ impl Default for D3DKMT_DEVICEPAGEFAULT_STATE {
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_DEVICEPRESENT_QUEUE_STATE {
     pub VidPnSourceId: u32,
-    pub bQueuedPresentLimitReached: bool,
+    pub bQueuedPresentLimitReached: u8,
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -4266,16 +4498,16 @@ impl Default for D3DKMT_DEVICERESET_STATE_0 {
 pub struct D3DKMT_DEVICERESET_STATE_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DKMT_DEVICESTATE_EXECUTION: D3DKMT_DEVICESTATE_TYPE = 1i32;
-pub const D3DKMT_DEVICESTATE_PAGE_FAULT: D3DKMT_DEVICESTATE_TYPE = 5i32;
-pub const D3DKMT_DEVICESTATE_PRESENT: D3DKMT_DEVICESTATE_TYPE = 2i32;
-pub const D3DKMT_DEVICESTATE_PRESENT_DWM: D3DKMT_DEVICESTATE_TYPE = 4i32;
-pub const D3DKMT_DEVICESTATE_PRESENT_QUEUE: D3DKMT_DEVICESTATE_TYPE = 6i32;
-pub const D3DKMT_DEVICESTATE_RESET: D3DKMT_DEVICESTATE_TYPE = 3i32;
+pub const D3DKMT_DEVICESTATE_EXECUTION: D3DKMT_DEVICESTATE_TYPE = 1;
+pub const D3DKMT_DEVICESTATE_PAGE_FAULT: D3DKMT_DEVICESTATE_TYPE = 5;
+pub const D3DKMT_DEVICESTATE_PRESENT: D3DKMT_DEVICESTATE_TYPE = 2;
+pub const D3DKMT_DEVICESTATE_PRESENT_DWM: D3DKMT_DEVICESTATE_TYPE = 4;
+pub const D3DKMT_DEVICESTATE_PRESENT_QUEUE: D3DKMT_DEVICESTATE_TYPE = 6;
+pub const D3DKMT_DEVICESTATE_RESET: D3DKMT_DEVICESTATE_TYPE = 3;
 pub type D3DKMT_DEVICESTATE_TYPE = i32;
 pub type D3DKMT_DEVICE_ERROR_REASON = i32;
-pub const D3DKMT_DEVICE_ERROR_REASON_DRIVER_ERROR: D3DKMT_DEVICE_ERROR_REASON = -2147483642i32;
-pub const D3DKMT_DEVICE_ERROR_REASON_GENERIC: D3DKMT_DEVICE_ERROR_REASON = -2147483648i32;
+pub const D3DKMT_DEVICE_ERROR_REASON_DRIVER_ERROR: D3DKMT_DEVICE_ERROR_REASON = -2147483642;
+pub const D3DKMT_DEVICE_ERROR_REASON_GENERIC: D3DKMT_DEVICE_ERROR_REASON = -2147483648;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_DEVICE_ESCAPE {
@@ -4319,11 +4551,13 @@ pub struct D3DKMT_DIRECTFLIP_SUPPORT {
     pub Supported: windows_sys::core::BOOL,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_DIRTYREGIONS {
     pub NumRects: u32,
     pub Rects: [super::super::super::Win32::Foundation::RECT; 16],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_DIRTYREGIONS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4402,21 +4636,21 @@ impl Default for D3DKMT_DLIST_DRIVER_NAME {
     }
 }
 pub type D3DKMT_DMMESCAPETYPE = i32;
-pub const D3DKMT_DMMESCAPETYPE_ACTIVEVIDPN_COFUNCPATHMODALITY_INFO: D3DKMT_DMMESCAPETYPE = 11i32;
-pub const D3DKMT_DMMESCAPETYPE_ACTIVEVIDPN_SOURCEMODESET_INFO: D3DKMT_DMMESCAPETYPE = 10i32;
-pub const D3DKMT_DMMESCAPETYPE_GET_ACTIVEVIDPN_INFO: D3DKMT_DMMESCAPETYPE = 4i32;
-pub const D3DKMT_DMMESCAPETYPE_GET_LASTCLIENTCOMMITTEDVIDPN_INFO: D3DKMT_DMMESCAPETYPE = 12i32;
-pub const D3DKMT_DMMESCAPETYPE_GET_MONITORS_INFO: D3DKMT_DMMESCAPETYPE = 5i32;
-pub const D3DKMT_DMMESCAPETYPE_GET_SUMMARY_INFO: D3DKMT_DMMESCAPETYPE = 1i32;
-pub const D3DKMT_DMMESCAPETYPE_GET_VERSION_INFO: D3DKMT_DMMESCAPETYPE = 13i32;
-pub const D3DKMT_DMMESCAPETYPE_GET_VIDEO_PRESENT_SOURCES_INFO: D3DKMT_DMMESCAPETYPE = 2i32;
-pub const D3DKMT_DMMESCAPETYPE_GET_VIDEO_PRESENT_TARGETS_INFO: D3DKMT_DMMESCAPETYPE = 3i32;
-pub const D3DKMT_DMMESCAPETYPE_RECENTLY_COMMITTED_VIDPNS_INFO: D3DKMT_DMMESCAPETYPE = 6i32;
-pub const D3DKMT_DMMESCAPETYPE_RECENTLY_RECOMMENDED_VIDPNS_INFO: D3DKMT_DMMESCAPETYPE = 8i32;
-pub const D3DKMT_DMMESCAPETYPE_RECENT_MODECHANGE_REQUESTS_INFO: D3DKMT_DMMESCAPETYPE = 7i32;
-pub const D3DKMT_DMMESCAPETYPE_RECENT_MONITOR_PRESENCE_EVENTS_INFO: D3DKMT_DMMESCAPETYPE = 9i32;
-pub const D3DKMT_DMMESCAPETYPE_UNINITIALIZED: D3DKMT_DMMESCAPETYPE = 0i32;
-pub const D3DKMT_DMMESCAPETYPE_VIDPN_MGR_DIAGNOSTICS: D3DKMT_DMMESCAPETYPE = 14i32;
+pub const D3DKMT_DMMESCAPETYPE_ACTIVEVIDPN_COFUNCPATHMODALITY_INFO: D3DKMT_DMMESCAPETYPE = 11;
+pub const D3DKMT_DMMESCAPETYPE_ACTIVEVIDPN_SOURCEMODESET_INFO: D3DKMT_DMMESCAPETYPE = 10;
+pub const D3DKMT_DMMESCAPETYPE_GET_ACTIVEVIDPN_INFO: D3DKMT_DMMESCAPETYPE = 4;
+pub const D3DKMT_DMMESCAPETYPE_GET_LASTCLIENTCOMMITTEDVIDPN_INFO: D3DKMT_DMMESCAPETYPE = 12;
+pub const D3DKMT_DMMESCAPETYPE_GET_MONITORS_INFO: D3DKMT_DMMESCAPETYPE = 5;
+pub const D3DKMT_DMMESCAPETYPE_GET_SUMMARY_INFO: D3DKMT_DMMESCAPETYPE = 1;
+pub const D3DKMT_DMMESCAPETYPE_GET_VERSION_INFO: D3DKMT_DMMESCAPETYPE = 13;
+pub const D3DKMT_DMMESCAPETYPE_GET_VIDEO_PRESENT_SOURCES_INFO: D3DKMT_DMMESCAPETYPE = 2;
+pub const D3DKMT_DMMESCAPETYPE_GET_VIDEO_PRESENT_TARGETS_INFO: D3DKMT_DMMESCAPETYPE = 3;
+pub const D3DKMT_DMMESCAPETYPE_RECENTLY_COMMITTED_VIDPNS_INFO: D3DKMT_DMMESCAPETYPE = 6;
+pub const D3DKMT_DMMESCAPETYPE_RECENTLY_RECOMMENDED_VIDPNS_INFO: D3DKMT_DMMESCAPETYPE = 8;
+pub const D3DKMT_DMMESCAPETYPE_RECENT_MODECHANGE_REQUESTS_INFO: D3DKMT_DMMESCAPETYPE = 7;
+pub const D3DKMT_DMMESCAPETYPE_RECENT_MONITOR_PRESENCE_EVENTS_INFO: D3DKMT_DMMESCAPETYPE = 9;
+pub const D3DKMT_DMMESCAPETYPE_UNINITIALIZED: D3DKMT_DMMESCAPETYPE = 0;
+pub const D3DKMT_DMMESCAPETYPE_VIDPN_MGR_DIAGNOSTICS: D3DKMT_DMMESCAPETYPE = 14;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_DMM_ESCAPE {
@@ -4472,38 +4706,44 @@ impl Default for D3DKMT_DRIVER_DESCRIPTION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_DeferredCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 1i32;
-pub const D3DKMT_DeviceCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 6i32;
-pub const D3DKMT_DmaPacketTypeMax: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 4i32;
+pub const D3DKMT_DeferredCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 1;
+pub const D3DKMT_DeviceCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 6;
+pub const D3DKMT_DmaPacketTypeMax: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 4;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_ENUMADAPTERS {
     pub NumAdapters: u32,
     pub Adapters: [D3DKMT_ADAPTERINFO; 16],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_ENUMADAPTERS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_ENUMADAPTERS2 {
     pub NumAdapters: u32,
     pub pAdapters: *mut D3DKMT_ADAPTERINFO,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_ENUMADAPTERS2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_ENUMADAPTERS3 {
     pub Filter: D3DKMT_ENUMADAPTERS_FILTER,
     pub NumAdapters: u32,
     pub pAdapters: *mut D3DKMT_ADAPTERINFO,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_ENUMADAPTERS3 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4542,50 +4782,50 @@ impl Default for D3DKMT_ESCAPE {
     }
 }
 pub type D3DKMT_ESCAPETYPE = i32;
-pub const D3DKMT_ESCAPE_ACTIVATE_SPECIFIC_DIAG: D3DKMT_ESCAPETYPE = 14i32;
-pub const D3DKMT_ESCAPE_ADAPTER_VERIFIER_OPTION: D3DKMT_ESCAPETYPE = 29i32;
-pub const D3DKMT_ESCAPE_BDD_FALLBACK: D3DKMT_ESCAPETYPE = 13i32;
-pub const D3DKMT_ESCAPE_BDD_PNP: D3DKMT_ESCAPETYPE = 12i32;
-pub const D3DKMT_ESCAPE_BRIGHTNESS: D3DKMT_ESCAPETYPE = 17i32;
-pub const D3DKMT_ESCAPE_CCD_DATABASE: D3DKMT_ESCAPETYPE = 38i32;
-pub const D3DKMT_ESCAPE_DEBUG_SNAPSHOT: D3DKMT_ESCAPETYPE = 6i32;
-pub const D3DKMT_ESCAPE_DEVICE: D3DKMT_ESCAPETYPE = 4i32;
-pub const D3DKMT_ESCAPE_DIAGNOSTICS: D3DKMT_ESCAPETYPE = 9i32;
-pub const D3DKMT_ESCAPE_DMM: D3DKMT_ESCAPETYPE = 5i32;
-pub const D3DKMT_ESCAPE_DOD_SET_DIRTYRECT_MODE: D3DKMT_ESCAPETYPE = 31i32;
-pub const D3DKMT_ESCAPE_DRIVERPRIVATE: D3DKMT_ESCAPETYPE = 0i32;
-pub const D3DKMT_ESCAPE_DRT_TEST: D3DKMT_ESCAPETYPE = 8i32;
-pub const D3DKMT_ESCAPE_EDID_CACHE: D3DKMT_ESCAPETYPE = 18i32;
-pub const D3DKMT_ESCAPE_FORCE_BDDFALLBACK_HEADLESS: D3DKMT_ESCAPETYPE = 24i32;
-pub const D3DKMT_ESCAPE_GET_DISPLAY_CONFIGURATIONS: D3DKMT_ESCAPETYPE = 36i32;
-pub const D3DKMT_ESCAPE_GET_EXTERNAL_DIAGNOSTICS: D3DKMT_ESCAPETYPE = 34i32;
-pub const D3DKMT_ESCAPE_HISTORY_BUFFER_STATUS: D3DKMT_ESCAPETYPE = 21i32;
-pub const D3DKMT_ESCAPE_IDD_REQUEST: D3DKMT_ESCAPETYPE = 30i32;
-pub const D3DKMT_ESCAPE_LOG_CODEPOINT_PACKET: D3DKMT_ESCAPETYPE = 32i32;
-pub const D3DKMT_ESCAPE_LOG_USERMODE_DAIG_PACKET: D3DKMT_ESCAPETYPE = 33i32;
-pub const D3DKMT_ESCAPE_MIRACAST_ADAPTER_DIAG_INFO: D3DKMT_ESCAPETYPE = 23i32;
-pub const D3DKMT_ESCAPE_MIRACAST_DISPLAY_REQUEST: D3DKMT_ESCAPETYPE = 20i32;
-pub const D3DKMT_ESCAPE_MODES_PRUNED_OUT: D3DKMT_ESCAPETYPE = 15i32;
-pub const D3DKMT_ESCAPE_OUTPUTDUPL_DIAGNOSTICS: D3DKMT_ESCAPETYPE = 11i32;
-pub const D3DKMT_ESCAPE_OUTPUTDUPL_SNAPSHOT: D3DKMT_ESCAPETYPE = 10i32;
+pub const D3DKMT_ESCAPE_ACTIVATE_SPECIFIC_DIAG: D3DKMT_ESCAPETYPE = 14;
+pub const D3DKMT_ESCAPE_ADAPTER_VERIFIER_OPTION: D3DKMT_ESCAPETYPE = 29;
+pub const D3DKMT_ESCAPE_BDD_FALLBACK: D3DKMT_ESCAPETYPE = 13;
+pub const D3DKMT_ESCAPE_BDD_PNP: D3DKMT_ESCAPETYPE = 12;
+pub const D3DKMT_ESCAPE_BRIGHTNESS: D3DKMT_ESCAPETYPE = 17;
+pub const D3DKMT_ESCAPE_CCD_DATABASE: D3DKMT_ESCAPETYPE = 38;
+pub const D3DKMT_ESCAPE_DEBUG_SNAPSHOT: D3DKMT_ESCAPETYPE = 6;
+pub const D3DKMT_ESCAPE_DEVICE: D3DKMT_ESCAPETYPE = 4;
+pub const D3DKMT_ESCAPE_DIAGNOSTICS: D3DKMT_ESCAPETYPE = 9;
+pub const D3DKMT_ESCAPE_DMM: D3DKMT_ESCAPETYPE = 5;
+pub const D3DKMT_ESCAPE_DOD_SET_DIRTYRECT_MODE: D3DKMT_ESCAPETYPE = 31;
+pub const D3DKMT_ESCAPE_DRIVERPRIVATE: D3DKMT_ESCAPETYPE = 0;
+pub const D3DKMT_ESCAPE_DRT_TEST: D3DKMT_ESCAPETYPE = 8;
+pub const D3DKMT_ESCAPE_EDID_CACHE: D3DKMT_ESCAPETYPE = 18;
+pub const D3DKMT_ESCAPE_FORCE_BDDFALLBACK_HEADLESS: D3DKMT_ESCAPETYPE = 24;
+pub const D3DKMT_ESCAPE_GET_DISPLAY_CONFIGURATIONS: D3DKMT_ESCAPETYPE = 36;
+pub const D3DKMT_ESCAPE_GET_EXTERNAL_DIAGNOSTICS: D3DKMT_ESCAPETYPE = 34;
+pub const D3DKMT_ESCAPE_HISTORY_BUFFER_STATUS: D3DKMT_ESCAPETYPE = 21;
+pub const D3DKMT_ESCAPE_IDD_REQUEST: D3DKMT_ESCAPETYPE = 30;
+pub const D3DKMT_ESCAPE_LOG_CODEPOINT_PACKET: D3DKMT_ESCAPETYPE = 32;
+pub const D3DKMT_ESCAPE_LOG_USERMODE_DAIG_PACKET: D3DKMT_ESCAPETYPE = 33;
+pub const D3DKMT_ESCAPE_MIRACAST_ADAPTER_DIAG_INFO: D3DKMT_ESCAPETYPE = 23;
+pub const D3DKMT_ESCAPE_MIRACAST_DISPLAY_REQUEST: D3DKMT_ESCAPETYPE = 20;
+pub const D3DKMT_ESCAPE_MODES_PRUNED_OUT: D3DKMT_ESCAPETYPE = 15;
+pub const D3DKMT_ESCAPE_OUTPUTDUPL_DIAGNOSTICS: D3DKMT_ESCAPETYPE = 11;
+pub const D3DKMT_ESCAPE_OUTPUTDUPL_SNAPSHOT: D3DKMT_ESCAPETYPE = 10;
 pub type D3DKMT_ESCAPE_PFN_CONTROL_COMMAND = i32;
-pub const D3DKMT_ESCAPE_PFN_CONTROL_DEFAULT: D3DKMT_ESCAPE_PFN_CONTROL_COMMAND = 0i32;
-pub const D3DKMT_ESCAPE_PFN_CONTROL_FORCE_CPU: D3DKMT_ESCAPE_PFN_CONTROL_COMMAND = 1i32;
-pub const D3DKMT_ESCAPE_PFN_CONTROL_FORCE_GPU: D3DKMT_ESCAPE_PFN_CONTROL_COMMAND = 2i32;
-pub const D3DKMT_ESCAPE_PROCESS_VERIFIER_OPTION: D3DKMT_ESCAPETYPE = 28i32;
-pub const D3DKMT_ESCAPE_QUERY_DMA_REMAPPING_STATUS: D3DKMT_ESCAPETYPE = 39i32;
-pub const D3DKMT_ESCAPE_QUERY_IOMMU_STATUS: D3DKMT_ESCAPETYPE = 37i32;
-pub const D3DKMT_ESCAPE_REQUEST_MACHINE_CRASH: D3DKMT_ESCAPETYPE = 25i32;
-pub const D3DKMT_ESCAPE_SOFTGPU_ENABLE_DISABLE_HMD: D3DKMT_ESCAPETYPE = 27i32;
-pub const D3DKMT_ESCAPE_TDRDBGCTRL: D3DKMT_ESCAPETYPE = 2i32;
-pub const D3DKMT_ESCAPE_VIDMM: D3DKMT_ESCAPETYPE = 1i32;
-pub const D3DKMT_ESCAPE_VIDSCH: D3DKMT_ESCAPETYPE = 3i32;
+pub const D3DKMT_ESCAPE_PFN_CONTROL_DEFAULT: D3DKMT_ESCAPE_PFN_CONTROL_COMMAND = 0;
+pub const D3DKMT_ESCAPE_PFN_CONTROL_FORCE_CPU: D3DKMT_ESCAPE_PFN_CONTROL_COMMAND = 1;
+pub const D3DKMT_ESCAPE_PFN_CONTROL_FORCE_GPU: D3DKMT_ESCAPE_PFN_CONTROL_COMMAND = 2;
+pub const D3DKMT_ESCAPE_PROCESS_VERIFIER_OPTION: D3DKMT_ESCAPETYPE = 28;
+pub const D3DKMT_ESCAPE_QUERY_DMA_REMAPPING_STATUS: D3DKMT_ESCAPETYPE = 39;
+pub const D3DKMT_ESCAPE_QUERY_IOMMU_STATUS: D3DKMT_ESCAPETYPE = 37;
+pub const D3DKMT_ESCAPE_REQUEST_MACHINE_CRASH: D3DKMT_ESCAPETYPE = 25;
+pub const D3DKMT_ESCAPE_SOFTGPU_ENABLE_DISABLE_HMD: D3DKMT_ESCAPETYPE = 27;
+pub const D3DKMT_ESCAPE_TDRDBGCTRL: D3DKMT_ESCAPETYPE = 2;
+pub const D3DKMT_ESCAPE_VIDMM: D3DKMT_ESCAPETYPE = 1;
+pub const D3DKMT_ESCAPE_VIDSCH: D3DKMT_ESCAPETYPE = 3;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE {
     pub Type: D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE,
     pub VidPnSourceId: u32,
-    pub ProcessBoostEligible: bool,
+    pub ProcessBoostEligible: u8,
     pub VSyncMultiplier: u32,
     pub BaseDesktopDuration: u32,
     pub Reserved: [u8; 16],
@@ -4596,23 +4836,23 @@ impl Default for D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE {
     }
 }
 pub type D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE = i32;
-pub const D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE_SET_BASE_DESKTOP_DURATION: D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE = 0i32;
-pub const D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE_SET_PROCESS_BOOST_ELIGIBLE: D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE = 2i32;
-pub const D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE_SET_VSYNC_MULTIPLIER: D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE = 1i32;
-pub const D3DKMT_ESCAPE_WHQL_INFO: D3DKMT_ESCAPETYPE = 16i32;
-pub const D3DKMT_ESCAPE_WIN32K_BDD_FALLBACK: D3DKMT_ESCAPETYPE = 1029i32;
-pub const D3DKMT_ESCAPE_WIN32K_COLOR_PROFILE_INFO: D3DKMT_ESCAPETYPE = 1036i32;
-pub const D3DKMT_ESCAPE_WIN32K_DDA_TEST_CTL: D3DKMT_ESCAPETYPE = 1030i32;
-pub const D3DKMT_ESCAPE_WIN32K_DISPBROKER_TEST: D3DKMT_ESCAPETYPE = 1035i32;
-pub const D3DKMT_ESCAPE_WIN32K_DPI_INFO: D3DKMT_ESCAPETYPE = 1026i32;
-pub const D3DKMT_ESCAPE_WIN32K_HIP_DEVICE_INFO: D3DKMT_ESCAPETYPE = 1024i32;
-pub const D3DKMT_ESCAPE_WIN32K_PRESENTER_VIEW_INFO: D3DKMT_ESCAPETYPE = 1027i32;
-pub const D3DKMT_ESCAPE_WIN32K_QUERY_CD_ROTATION_BLOCK: D3DKMT_ESCAPETYPE = 1025i32;
-pub const D3DKMT_ESCAPE_WIN32K_SET_DIMMED_STATE: D3DKMT_ESCAPETYPE = 1037i32;
-pub const D3DKMT_ESCAPE_WIN32K_SPECIALIZED_DISPLAY_TEST: D3DKMT_ESCAPETYPE = 1038i32;
-pub const D3DKMT_ESCAPE_WIN32K_START: D3DKMT_ESCAPETYPE = 1024i32;
-pub const D3DKMT_ESCAPE_WIN32K_SYSTEM_DPI: D3DKMT_ESCAPETYPE = 1028i32;
-pub const D3DKMT_ESCAPE_WIN32K_USER_DETECTED_BLACK_SCREEN: D3DKMT_ESCAPETYPE = 1031i32;
+pub const D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE_SET_BASE_DESKTOP_DURATION: D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE = 0;
+pub const D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE_SET_PROCESS_BOOST_ELIGIBLE: D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE = 2;
+pub const D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE_SET_VSYNC_MULTIPLIER: D3DKMT_ESCAPE_VIRTUAL_REFRESH_RATE_TYPE = 1;
+pub const D3DKMT_ESCAPE_WHQL_INFO: D3DKMT_ESCAPETYPE = 16;
+pub const D3DKMT_ESCAPE_WIN32K_BDD_FALLBACK: D3DKMT_ESCAPETYPE = 1029;
+pub const D3DKMT_ESCAPE_WIN32K_COLOR_PROFILE_INFO: D3DKMT_ESCAPETYPE = 1036;
+pub const D3DKMT_ESCAPE_WIN32K_DDA_TEST_CTL: D3DKMT_ESCAPETYPE = 1030;
+pub const D3DKMT_ESCAPE_WIN32K_DISPBROKER_TEST: D3DKMT_ESCAPETYPE = 1035;
+pub const D3DKMT_ESCAPE_WIN32K_DPI_INFO: D3DKMT_ESCAPETYPE = 1026;
+pub const D3DKMT_ESCAPE_WIN32K_HIP_DEVICE_INFO: D3DKMT_ESCAPETYPE = 1024;
+pub const D3DKMT_ESCAPE_WIN32K_PRESENTER_VIEW_INFO: D3DKMT_ESCAPETYPE = 1027;
+pub const D3DKMT_ESCAPE_WIN32K_QUERY_CD_ROTATION_BLOCK: D3DKMT_ESCAPETYPE = 1025;
+pub const D3DKMT_ESCAPE_WIN32K_SET_DIMMED_STATE: D3DKMT_ESCAPETYPE = 1037;
+pub const D3DKMT_ESCAPE_WIN32K_SPECIALIZED_DISPLAY_TEST: D3DKMT_ESCAPETYPE = 1038;
+pub const D3DKMT_ESCAPE_WIN32K_START: D3DKMT_ESCAPETYPE = 1024;
+pub const D3DKMT_ESCAPE_WIN32K_SYSTEM_DPI: D3DKMT_ESCAPETYPE = 1028;
+pub const D3DKMT_ESCAPE_WIN32K_USER_DETECTED_BLACK_SCREEN: D3DKMT_ESCAPETYPE = 1031;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_EVICT {
@@ -4676,6 +4916,7 @@ pub struct D3DKMT_FLIPINFOFLAGS {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_FLIPMANAGER_AUXILIARYPRESENTINFO {
     pub auxiliaryPresentInfo: D3DKMT_AUXILIARYPRESENTINFO,
@@ -4718,9 +4959,10 @@ pub struct D3DKMT_FLIPMANAGER_PRESENTHISTORYTOKEN_0_0 {
     pub _bitfield: u32,
 }
 pub type D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE = i32;
-pub const D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE_FLIP_COMPLETE: D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE = 1i32;
-pub const D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE_FLIP_SUBMITTED: D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE = 0i32;
+pub const D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE_FLIP_COMPLETE: D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE = 1;
+pub const D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE_FLIP_SUBMITTED: D3DKMT_FLIPMODEL_INDEPENDENT_FLIP_STAGE = 0;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN {
     pub FenceValue: u64,
@@ -4754,40 +4996,47 @@ pub struct D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN {
     pub ColorSpace: D3DDDI_COLOR_SPACE_TYPE,
     pub DirtyRegions: D3DKMT_DIRTYREGIONS,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN_0 {
     pub ScatterBlts: D3DKMT_SCATTERBLTS,
     pub Anonymous: D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN_0_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN_0_0 {
     pub hSyncObject: super::super::super::Win32::Foundation::HANDLE,
     pub HDRMetaDataType: D3DDDI_HDR_METADATA_TYPE,
     pub Anonymous: D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN_0_0_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN_0_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN_0_0_0 {
     pub HDRMetaDataHDR10: D3DDDI_HDR_METADATA_HDR10,
     pub HDRMetaDataHDR10Plus: D3DDDI_HDR_METADATA_HDR10PLUS,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN_0_0_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -4853,6 +5102,7 @@ pub struct D3DKMT_FREEGPUVIRTUALADDRESS {
     pub Size: u64,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_GDIMODEL_PRESENTHISTORYTOKEN {
     pub hLogicalSurface: u64,
@@ -4868,7 +5118,7 @@ pub struct D3DKMT_GDIMODEL_SYSMEM_PRESENTHISTORYTOKEN {
     pub dwDirtyFlags: u32,
     pub uiCookie: u64,
 }
-pub const D3DKMT_GDI_STYLE_HANDLE_DECORATION: u32 = 2u32;
+pub const D3DKMT_GDI_STYLE_HANDLE_DECORATION: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_GETALLOCATIONPRIORITY {
@@ -4956,9 +5206,10 @@ impl Default for D3DKMT_GETMULTISAMPLEMETHODLIST {
 pub struct D3DKMT_GETOVERLAYSTATE {
     pub hDevice: u32,
     pub hOverlay: u32,
-    pub OverlayEnabled: bool,
+    pub OverlayEnabled: u8,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_GETPRESENTHISTORY {
     pub hAdapter: u32,
@@ -4967,19 +5218,22 @@ pub struct D3DKMT_GETPRESENTHISTORY {
     pub pTokens: *mut D3DKMT_PRESENTHISTORYTOKEN,
     pub NumTokens: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_GETPRESENTHISTORY {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_GETPRESENTHISTORY_MAXTOKENS: u32 = 2048u32;
+pub const D3DKMT_GETPRESENTHISTORY_MAXTOKENS: u32 = 2048;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_GETPROCESSDEVICEREMOVALSUPPORT {
     pub hProcess: super::super::super::Win32::Foundation::HANDLE,
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
-    pub Support: bool,
+    pub Support: u8,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_GETPROCESSDEVICEREMOVALSUPPORT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5003,7 +5257,7 @@ impl Default for D3DKMT_GETRUNTIMEDATA {
 pub struct D3DKMT_GETSCANLINE {
     pub hAdapter: u32,
     pub VidPnSourceId: u32,
-    pub InVerticalBlank: bool,
+    pub InVerticalBlank: u8,
     pub ScanLine: u32,
 }
 #[repr(C)]
@@ -5014,12 +5268,14 @@ pub struct D3DKMT_GETSHAREDPRIMARYHANDLE {
     pub hSharedPrimary: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_GETSHAREDRESOURCEADAPTERLUID {
     pub hGlobalShare: u32,
     pub hNtHandle: super::super::super::Win32::Foundation::HANDLE,
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_GETSHAREDRESOURCEADAPTERLUID {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5042,7 +5298,7 @@ impl Default for D3DKMT_GETVERTICALBLANKEVENT {
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_GET_DEVICE_VIDPN_OWNERSHIP_INFO {
     pub hDevice: u32,
-    pub bFailedDwmAcquireVidPn: bool,
+    pub bFailedDwmAcquireVidPn: u8,
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -5081,7 +5337,7 @@ pub struct D3DKMT_GET_PTE {
     pub PhysicalAdapterIndex: u32,
     pub PageTableLevel: u32,
     pub PageTableIndex: [u32; 6],
-    pub b64KBPte: bool,
+    pub b64KBPte: u8,
     pub NumPtes: u32,
     pub Pte: [DXGK_PTE; 64],
     pub NumValidEntries: u32,
@@ -5091,8 +5347,8 @@ impl Default for D3DKMT_GET_PTE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_GET_PTE_MAX: u32 = 64u32;
-pub const D3DKMT_GET_QUEUEDLIMIT_PRESENT: D3DKMT_QUEUEDLIMIT_TYPE = 2i32;
+pub const D3DKMT_GET_PTE_MAX: u32 = 64;
+pub const D3DKMT_GET_QUEUEDLIMIT_PRESENT: D3DKMT_QUEUEDLIMIT_TYPE = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_GET_SEGMENT_CAPS {
@@ -5146,25 +5402,25 @@ impl Default for D3DKMT_GPUVERSION {
 }
 pub type D3DKMT_GPU_PREFERENCE_QUERY_STATE = i32;
 pub type D3DKMT_GPU_PREFERENCE_QUERY_TYPE = i32;
-pub const D3DKMT_GPU_PREFERENCE_STATE_HIGH_PERFORMANCE: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 1i32;
-pub const D3DKMT_GPU_PREFERENCE_STATE_MINIMUM_POWER: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 2i32;
-pub const D3DKMT_GPU_PREFERENCE_STATE_NOT_FOUND: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 4i32;
-pub const D3DKMT_GPU_PREFERENCE_STATE_UNINITIALIZED: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 0i32;
-pub const D3DKMT_GPU_PREFERENCE_STATE_UNSPECIFIED: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 3i32;
-pub const D3DKMT_GPU_PREFERENCE_STATE_USER_SPECIFIED_GPU: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 5i32;
-pub const D3DKMT_GPU_PREFERENCE_TYPE_DX_DATABASE: D3DKMT_GPU_PREFERENCE_QUERY_TYPE = 1i32;
-pub const D3DKMT_GPU_PREFERENCE_TYPE_IHV_DLIST: D3DKMT_GPU_PREFERENCE_QUERY_TYPE = 0i32;
-pub const D3DKMT_GPU_PREFERENCE_TYPE_USER_PREFERENCE: D3DKMT_GPU_PREFERENCE_QUERY_TYPE = 2i32;
+pub const D3DKMT_GPU_PREFERENCE_STATE_HIGH_PERFORMANCE: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 1;
+pub const D3DKMT_GPU_PREFERENCE_STATE_MINIMUM_POWER: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 2;
+pub const D3DKMT_GPU_PREFERENCE_STATE_NOT_FOUND: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 4;
+pub const D3DKMT_GPU_PREFERENCE_STATE_UNINITIALIZED: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 0;
+pub const D3DKMT_GPU_PREFERENCE_STATE_UNSPECIFIED: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 3;
+pub const D3DKMT_GPU_PREFERENCE_STATE_USER_SPECIFIED_GPU: D3DKMT_GPU_PREFERENCE_QUERY_STATE = 5;
+pub const D3DKMT_GPU_PREFERENCE_TYPE_DX_DATABASE: D3DKMT_GPU_PREFERENCE_QUERY_TYPE = 1;
+pub const D3DKMT_GPU_PREFERENCE_TYPE_IHV_DLIST: D3DKMT_GPU_PREFERENCE_QUERY_TYPE = 0;
+pub const D3DKMT_GPU_PREFERENCE_TYPE_USER_PREFERENCE: D3DKMT_GPU_PREFERENCE_QUERY_TYPE = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_HISTORY_BUFFER_STATUS {
-    pub Enabled: bool,
+    pub Enabled: u8,
     pub Reserved: u32,
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_HWDRM_SUPPORT {
-    pub Supported: bool,
+    pub Supported: u8,
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -5172,6 +5428,7 @@ pub struct D3DKMT_HYBRID_DLIST_DLL_SUPPORT {
     pub Supported: windows_sys::core::BOOL,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_HYBRID_LIST {
     pub State: D3DKMT_GPU_PREFERENCE_QUERY_STATE,
@@ -5255,18 +5512,18 @@ pub struct D3DKMT_MARKDEVICEASERROR {
     pub hDevice: u32,
     pub Reason: D3DKMT_DEVICE_ERROR_REASON,
 }
-pub const D3DKMT_MAX_BUNDLE_OBJECTS_PER_HANDLE: u32 = 16u32;
-pub const D3DKMT_MAX_DMM_ESCAPE_DATASIZE: i32 = 102400i32;
-pub const D3DKMT_MAX_MULTIPLANE_OVERLAY_ALLOCATIONS_PER_PLANE: u32 = 256u32;
-pub const D3DKMT_MAX_MULTIPLANE_OVERLAY_PLANES: u32 = 8u32;
-pub const D3DKMT_MAX_OBJECTS_PER_HANDLE: u32 = 3u32;
-pub const D3DKMT_MAX_PRESENT_HISTORY_RECTS: u32 = 16u32;
-pub const D3DKMT_MAX_PRESENT_HISTORY_SCATTERBLTS: u32 = 12u32;
-pub const D3DKMT_MAX_SEGMENT_COUNT: u32 = 32u32;
-pub const D3DKMT_MAX_WAITFORVERTICALBLANK_OBJECTS: u32 = 8u32;
+pub const D3DKMT_MAX_BUNDLE_OBJECTS_PER_HANDLE: u32 = 16;
+pub const D3DKMT_MAX_DMM_ESCAPE_DATASIZE: i32 = 102400;
+pub const D3DKMT_MAX_MULTIPLANE_OVERLAY_ALLOCATIONS_PER_PLANE: u32 = 256;
+pub const D3DKMT_MAX_MULTIPLANE_OVERLAY_PLANES: u32 = 8;
+pub const D3DKMT_MAX_OBJECTS_PER_HANDLE: u32 = 3;
+pub const D3DKMT_MAX_PRESENT_HISTORY_RECTS: u32 = 16;
+pub const D3DKMT_MAX_PRESENT_HISTORY_SCATTERBLTS: u32 = 12;
+pub const D3DKMT_MAX_SEGMENT_COUNT: u32 = 32;
+pub const D3DKMT_MAX_WAITFORVERTICALBLANK_OBJECTS: u32 = 8;
 pub type D3DKMT_MEMORY_SEGMENT_GROUP = i32;
-pub const D3DKMT_MEMORY_SEGMENT_GROUP_LOCAL: D3DKMT_MEMORY_SEGMENT_GROUP = 0i32;
-pub const D3DKMT_MEMORY_SEGMENT_GROUP_NON_LOCAL: D3DKMT_MEMORY_SEGMENT_GROUP = 1i32;
+pub const D3DKMT_MEMORY_SEGMENT_GROUP_LOCAL: D3DKMT_MEMORY_SEGMENT_GROUP = 0;
+pub const D3DKMT_MEMORY_SEGMENT_GROUP_NON_LOCAL: D3DKMT_MEMORY_SEGMENT_GROUP = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_MIRACASTCOMPANIONDRIVERNAME {
@@ -5290,26 +5547,26 @@ impl Default for D3DKMT_MIRACAST_CHUNK_DATA {
     }
 }
 pub type D3DKMT_MIRACAST_DEVICE_STATUS = i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_CANCELLED: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483637i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_DEVICE_ERROR: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483645i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_DEVICE_NOT_FOUND: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483642i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_DEVICE_NOT_STARTED: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483641i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_GPU_RESOURCE_IN_USE: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483646i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_INSUFFICIENT_BANDWIDTH: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483639i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_INSUFFICIENT_MEMORY: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483638i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_INVALID_PARAMETER: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483640i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_PENDING: D3DKMT_MIRACAST_DEVICE_STATUS = 2i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_REMOTE_SESSION: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483643i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_SUCCESS: D3DKMT_MIRACAST_DEVICE_STATUS = 0i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_SUCCESS_NO_MONITOR: D3DKMT_MIRACAST_DEVICE_STATUS = 1i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_UNKOWN_ERROR: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483647i32;
-pub const D3DKMT_MIRACAST_DEVICE_STATUS_UNKOWN_PAIRING: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483644i32;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_CANCELLED: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483637;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_DEVICE_ERROR: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483645;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_DEVICE_NOT_FOUND: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483642;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_DEVICE_NOT_STARTED: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483641;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_GPU_RESOURCE_IN_USE: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483646;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_INSUFFICIENT_BANDWIDTH: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483639;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_INSUFFICIENT_MEMORY: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483638;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_INVALID_PARAMETER: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483640;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_PENDING: D3DKMT_MIRACAST_DEVICE_STATUS = 2;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_REMOTE_SESSION: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483643;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_SUCCESS: D3DKMT_MIRACAST_DEVICE_STATUS = 0;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_SUCCESS_NO_MONITOR: D3DKMT_MIRACAST_DEVICE_STATUS = 1;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_UNKOWN_ERROR: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483647;
+pub const D3DKMT_MIRACAST_DEVICE_STATUS_UNKOWN_PAIRING: D3DKMT_MIRACAST_DEVICE_STATUS = -2147483644;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_MIRACAST_DISPLAY_DEVICE_CAPS {
-    pub HdcpSupported: bool,
+    pub HdcpSupported: u8,
     pub DefaultControlPort: u32,
-    pub UsesIhvSolution: bool,
+    pub UsesIhvSolution: u8,
 }
 pub type D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE = i32;
 #[repr(C)]
@@ -5318,17 +5575,19 @@ pub struct D3DKMT_MIRACAST_DISPLAY_DEVICE_STATUS {
     pub State: D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_MIRACAST_DISPLAY_STOP_SESSIONS {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
     pub TargetId: u32,
     pub StopReason: u32,
 }
-pub const D3DKMT_MIRACAST_DRIVER_IHV: D3DKMT_MIRACAST_DRIVER_TYPE = 1i32;
-pub const D3DKMT_MIRACAST_DRIVER_MS: D3DKMT_MIRACAST_DRIVER_TYPE = 2i32;
-pub const D3DKMT_MIRACAST_DRIVER_NOT_SUPPORTED: D3DKMT_MIRACAST_DRIVER_TYPE = 0i32;
+pub const D3DKMT_MIRACAST_DRIVER_IHV: D3DKMT_MIRACAST_DRIVER_TYPE = 1;
+pub const D3DKMT_MIRACAST_DRIVER_MS: D3DKMT_MIRACAST_DRIVER_TYPE = 2;
+pub const D3DKMT_MIRACAST_DRIVER_NOT_SUPPORTED: D3DKMT_MIRACAST_DRIVER_TYPE = 0;
 pub type D3DKMT_MIRACAST_DRIVER_TYPE = i32;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_MOVE_RECT {
     pub SourcePoint: super::super::super::Win32::Foundation::POINT,
@@ -5344,7 +5603,7 @@ pub struct D3DKMT_MPO3DDI_SUPPORT {
 pub struct D3DKMT_MPOKERNELCAPS_SUPPORT {
     pub Supported: windows_sys::core::BOOL,
 }
-pub const D3DKMT_MULIIPLANE_OVERLAY_VIDEO_FRAME_FORMAT_PROGRESSIVE: D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT = 0i32;
+pub const D3DKMT_MULIIPLANE_OVERLAY_VIDEO_FRAME_FORMAT_PROGRESSIVE: D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT = 0;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_MULTIPLANEOVERLAY_DECODE_SUPPORT {
@@ -5376,6 +5635,7 @@ pub struct D3DKMT_MULTIPLANEOVERLAY_SUPPORT {
     pub Supported: windows_sys::core::BOOL,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_MULTIPLANE_OVERLAY {
     pub LayerIndex: u32,
@@ -5384,6 +5644,7 @@ pub struct D3DKMT_MULTIPLANE_OVERLAY {
     pub PlaneAttributes: D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_MULTIPLANE_OVERLAY2 {
     pub LayerIndex: u32,
@@ -5392,6 +5653,7 @@ pub struct D3DKMT_MULTIPLANE_OVERLAY2 {
     pub PlaneAttributes: D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES2,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_MULTIPLANE_OVERLAY3 {
     pub LayerIndex: u32,
@@ -5408,12 +5670,14 @@ pub struct D3DKMT_MULTIPLANE_OVERLAY3 {
     pub FlipToFenceValue: u64,
     pub FlipAwayFenceValue: u64,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_MULTIPLANE_OVERLAY3 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES {
     pub Flags: u32,
@@ -5432,12 +5696,14 @@ pub struct D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES {
     pub StereoFlipMode: DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_MODE,
     pub StretchQuality: DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES2 {
     pub Flags: u32,
@@ -5457,12 +5723,14 @@ pub struct D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES2 {
     pub StretchQuality: DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY,
     pub Reserved1: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES3 {
     pub Flags: u32,
@@ -5477,14 +5745,15 @@ pub struct D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES3 {
     pub StretchQuality: DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY,
     pub SDRWhiteLevel: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_MULTIPLANE_OVERLAY_ATTRIBUTES3 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 pub type D3DKMT_MULTIPLANE_OVERLAY_BLEND = i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_BLEND_ALPHABLEND: D3DKMT_MULTIPLANE_OVERLAY_BLEND = 1i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_BLEND_OPAQUE: D3DKMT_MULTIPLANE_OVERLAY_BLEND = 0i32;
+pub const D3DKMT_MULTIPLANE_OVERLAY_BLEND_ALPHABLEND: D3DKMT_MULTIPLANE_OVERLAY_BLEND = 1;
+pub const D3DKMT_MULTIPLANE_OVERLAY_BLEND_OPAQUE: D3DKMT_MULTIPLANE_OVERLAY_BLEND = 0;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_MULTIPLANE_OVERLAY_CAPS {
@@ -5512,10 +5781,11 @@ pub struct D3DKMT_MULTIPLANE_OVERLAY_CAPS_0_0 {
     pub _bitfield: u32,
 }
 pub type D3DKMT_MULTIPLANE_OVERLAY_FLAGS = i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_FLAG_HORIZONTAL_FLIP: D3DKMT_MULTIPLANE_OVERLAY_FLAGS = 2i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_FLAG_STATIC_CHECK: D3DKMT_MULTIPLANE_OVERLAY_FLAGS = 4i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_FLAG_VERTICAL_FLIP: D3DKMT_MULTIPLANE_OVERLAY_FLAGS = 1i32;
+pub const D3DKMT_MULTIPLANE_OVERLAY_FLAG_HORIZONTAL_FLIP: D3DKMT_MULTIPLANE_OVERLAY_FLAGS = 2;
+pub const D3DKMT_MULTIPLANE_OVERLAY_FLAG_STATIC_CHECK: D3DKMT_MULTIPLANE_OVERLAY_FLAGS = 4;
+pub const D3DKMT_MULTIPLANE_OVERLAY_FLAG_VERTICAL_FLIP: D3DKMT_MULTIPLANE_OVERLAY_FLAGS = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_MULTIPLANE_OVERLAY_POST_COMPOSITION {
     pub Flags: D3DKMT_MULTIPLANE_OVERLAY_POST_COMPOSITION_FLAGS,
@@ -5523,6 +5793,7 @@ pub struct D3DKMT_MULTIPLANE_OVERLAY_POST_COMPOSITION {
     pub DstRect: super::super::super::Win32::Foundation::RECT,
     pub Rotation: D3DDDI_ROTATION,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_MULTIPLANE_OVERLAY_POST_COMPOSITION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5555,26 +5826,28 @@ pub struct D3DKMT_MULTIPLANE_OVERLAY_POST_COMPOSITION_FLAGS_0_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_MULTIPLANE_OVERLAY_POST_COMPOSITION_WITH_SOURCE {
     pub VidPnSourceId: u32,
     pub PostComposition: D3DKMT_MULTIPLANE_OVERLAY_POST_COMPOSITION,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_MULTIPLANE_OVERLAY_POST_COMPOSITION_WITH_SOURCE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 pub type D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_HORIZONTAL: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 1i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_VERTICAL: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 2i32;
+pub const D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_HORIZONTAL: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 1;
+pub const D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_VERTICAL: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 2;
 pub type D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT = i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT_INTERLACED_BOTTOM_FIELD_FIRST: D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT = 2i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT_INTERLACED_TOP_FIELD_FIRST: D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT = 1i32;
+pub const D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT_INTERLACED_BOTTOM_FIELD_FIRST: D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT = 2;
+pub const D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT_INTERLACED_TOP_FIELD_FIRST: D3DKMT_MULTIPLANE_OVERLAY_VIDEO_FRAME_FORMAT = 1;
 pub type D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAGS = i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAG_BT709: D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAGS = 2i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAG_NOMINAL_RANGE: D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAGS = 1i32;
-pub const D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAG_xvYCC: D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAGS = 4i32;
+pub const D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAG_BT709: D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAGS = 2;
+pub const D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAG_NOMINAL_RANGE: D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAGS = 1;
+pub const D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAG_xvYCC: D3DKMT_MULTIPLANE_OVERLAY_YCbCr_FLAGS = 4;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_MULTISAMPLEMETHOD {
@@ -5582,8 +5855,8 @@ pub struct D3DKMT_MULTISAMPLEMETHOD {
     pub NumQualityLevels: u32,
     pub Reserved: u32,
 }
-pub const D3DKMT_MaxAllocationPriorityClass: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 5i32;
-pub const D3DKMT_MmIoFlipCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 3i32;
+pub const D3DKMT_MaxAllocationPriorityClass: D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = 5;
+pub const D3DKMT_MmIoFlipCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 3;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_NODEMETADATA {
@@ -5687,23 +5960,26 @@ pub struct D3DKMT_OFFER_FLAGS_0_0 {
     pub _bitfield: u32,
 }
 pub type D3DKMT_OFFER_PRIORITY = i32;
-pub const D3DKMT_OFFER_PRIORITY_AUTO: D3DKMT_OFFER_PRIORITY = 4i32;
-pub const D3DKMT_OFFER_PRIORITY_HIGH: D3DKMT_OFFER_PRIORITY = 3i32;
-pub const D3DKMT_OFFER_PRIORITY_LOW: D3DKMT_OFFER_PRIORITY = 1i32;
-pub const D3DKMT_OFFER_PRIORITY_NORMAL: D3DKMT_OFFER_PRIORITY = 2i32;
+pub const D3DKMT_OFFER_PRIORITY_AUTO: D3DKMT_OFFER_PRIORITY = 4;
+pub const D3DKMT_OFFER_PRIORITY_HIGH: D3DKMT_OFFER_PRIORITY = 3;
+pub const D3DKMT_OFFER_PRIORITY_LOW: D3DKMT_OFFER_PRIORITY = 1;
+pub const D3DKMT_OFFER_PRIORITY_NORMAL: D3DKMT_OFFER_PRIORITY = 2;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENADAPTERFROMDEVICENAME {
     pub pDeviceName: windows_sys::core::PCWSTR,
     pub hAdapter: u32,
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENADAPTERFROMDEVICENAME {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME {
     pub DeviceName: [u16; 32],
@@ -5711,13 +5987,14 @@ pub struct D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
     pub VidPnSourceId: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENADAPTERFROMHDC {
     pub hDc: super::super::super::Win32::Graphics::Gdi::HDC,
@@ -5725,13 +6002,14 @@ pub struct D3DKMT_OPENADAPTERFROMHDC {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
     pub VidPnSourceId: u32,
 }
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 impl Default for D3DKMT_OPENADAPTERFROMHDC {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_OPENADAPTERFROMLUID {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
@@ -5769,6 +6047,7 @@ impl Default for D3DKMT_OPENKEYEDMUTEX2 {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE {
     pub hNtHandle: super::super::super::Win32::Foundation::HANDLE,
@@ -5776,12 +6055,14 @@ pub struct D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE {
     pub pPrivateRuntimeData: *mut core::ffi::c_void,
     pub PrivateRuntimeDataSize: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENNATIVEFENCEFROMNTHANDLE {
     pub hNtHandle: super::super::super::Win32::Foundation::HANDLE,
@@ -5791,31 +6072,34 @@ pub struct D3DKMT_OPENNATIVEFENCEFROMNTHANDLE {
     pub hSyncObject: u32,
     pub NativeFenceMapping: D3DDDI_NATIVEFENCEMAPPING,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENNATIVEFENCEFROMNTHANDLE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENNTHANDLEFROMNAME {
     pub dwDesiredAccess: u32,
     pub pObjAttrib: *mut super::super::Foundation::OBJECT_ATTRIBUTES,
     pub hNtHandle: super::super::super::Win32::Foundation::HANDLE,
 }
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
 impl Default for D3DKMT_OPENNTHANDLEFROMNAME {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENPROTECTEDSESSIONFROMNTHANDLE {
     pub hNtHandle: super::super::super::Win32::Foundation::HANDLE,
     pub hHandle: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENPROTECTEDSESSIONFROMNTHANDLE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5853,6 +6137,7 @@ impl Default for D3DKMT_OPENRESOURCE_0 {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENRESOURCEFROMNTHANDLE {
     pub hDevice: u32,
@@ -5871,6 +6156,7 @@ pub struct D3DKMT_OPENRESOURCEFROMNTHANDLE {
     pub KeyedMutexPrivateRuntimeDataSize: u32,
     pub hSyncObject: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENRESOURCEFROMNTHANDLE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -5889,17 +6175,20 @@ impl Default for D3DKMT_OPENSYNCHRONIZATIONOBJECT {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENSYNCOBJECTFROMNTHANDLE {
     pub hNtHandle: super::super::super::Win32::Foundation::HANDLE,
     pub hSyncObject: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENSYNCOBJECTFROMNTHANDLE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2 {
     pub hNtHandle: super::super::super::Win32::Foundation::HANDLE,
@@ -5908,49 +6197,55 @@ pub struct D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2 {
     pub hSyncObject: u32,
     pub Anonymous: D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2_0 {
     pub MonitoredFence: D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2_0_0,
     pub Reserved: [u64; 8],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2_0_0 {
     pub FenceValueCPUVirtualAddress: *mut core::ffi::c_void,
     pub FenceValueGPUVirtualAddress: u64,
     pub EngineAffinity: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2_0_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OPENSYNCOBJECTNTHANDLEFROMNAME {
     pub dwDesiredAccess: u32,
     pub pObjAttrib: *mut super::super::Foundation::OBJECT_ATTRIBUTES,
     pub hNtHandle: super::super::super::Win32::Foundation::HANDLE,
 }
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
 impl Default for D3DKMT_OPENSYNCOBJECTNTHANDLEFROMNAME {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_OUTDUPL_POINTER_SHAPE_INFO {
     pub Type: D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE,
@@ -5960,9 +6255,9 @@ pub struct D3DKMT_OUTDUPL_POINTER_SHAPE_INFO {
     pub HotSpot: super::super::super::Win32::Foundation::POINT,
 }
 pub type D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE = i32;
-pub const D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE_COLOR: D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE = 2i32;
-pub const D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE_MASKED_COLOR: D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE = 4i32;
-pub const D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE_MONOCHROME: D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE = 1i32;
+pub const D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE_COLOR: D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE = 2;
+pub const D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE_MASKED_COLOR: D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE = 4;
+pub const D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE_MONOCHROME: D3DKMT_OUTDUPL_POINTER_SHAPE_TYPE = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_OUTPUTDUPLCONTEXTSCOUNT {
@@ -5996,6 +6291,7 @@ pub struct D3DKMT_OUTPUTDUPLCREATIONFLAGS_0_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OUTPUTDUPLPRESENT {
     pub hContext: u32,
@@ -6007,6 +6303,7 @@ pub struct D3DKMT_OUTPUTDUPLPRESENT {
     pub Flags: D3DKMT_OUTPUTDUPLPRESENTFLAGS,
     pub hIndirectContext: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OUTPUTDUPLPRESENT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6039,6 +6336,7 @@ pub struct D3DKMT_OUTPUTDUPLPRESENTFLAGS_0_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE {
     pub hSource: u32,
@@ -6049,12 +6347,14 @@ pub struct D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE {
     pub Flags: D3DKMT_OUTPUTDUPLPRESENTFLAGS,
     pub hIndirectHwQueue: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_OUTPUTDUPL_FRAMEINFO {
     pub LastPresentTime: i64,
@@ -6067,6 +6367,7 @@ pub struct D3DKMT_OUTPUTDUPL_FRAMEINFO {
     pub PointerShapeBufferSize: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_OUTPUTDUPL_GET_FRAMEINFO {
     pub hAdapter: u32,
@@ -6074,6 +6375,7 @@ pub struct D3DKMT_OUTPUTDUPL_GET_FRAMEINFO {
     pub FrameInfo: D3DKMT_OUTPUTDUPL_FRAMEINFO,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OUTPUTDUPL_GET_POINTER_SHAPE_DATA {
     pub hAdapter: u32,
@@ -6083,16 +6385,19 @@ pub struct D3DKMT_OUTPUTDUPL_GET_POINTER_SHAPE_DATA {
     pub BufferSizeRequired: u32,
     pub ShapeInfo: D3DKMT_OUTDUPL_POINTER_SHAPE_INFO,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OUTPUTDUPL_GET_POINTER_SHAPE_DATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OUTPUTDUPL_KEYEDMUTEX {
     pub hSharedSurfaceNt: super::super::super::Win32::Foundation::HANDLE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OUTPUTDUPL_KEYEDMUTEX {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6114,9 +6419,10 @@ impl Default for D3DKMT_OUTPUTDUPL_METADATA {
     }
 }
 pub type D3DKMT_OUTPUTDUPL_METADATATYPE = i32;
-pub const D3DKMT_OUTPUTDUPL_METADATATYPE_DIRTY_RECTS: D3DKMT_OUTPUTDUPL_METADATATYPE = 0i32;
-pub const D3DKMT_OUTPUTDUPL_METADATATYPE_MOVE_RECTS: D3DKMT_OUTPUTDUPL_METADATATYPE = 1i32;
+pub const D3DKMT_OUTPUTDUPL_METADATATYPE_DIRTY_RECTS: D3DKMT_OUTPUTDUPL_METADATATYPE = 0;
+pub const D3DKMT_OUTPUTDUPL_METADATATYPE_MOVE_RECTS: D3DKMT_OUTPUTDUPL_METADATATYPE = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_OUTPUTDUPL_POINTER_POSITION {
     pub Position: super::super::super::Win32::Foundation::POINT,
@@ -6130,6 +6436,7 @@ pub struct D3DKMT_OUTPUTDUPL_RELEASE_FRAME {
     pub NextKeyMutexIdx: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_OUTPUTDUPL_SNAPSHOT {
     pub Size: u32,
@@ -6140,6 +6447,7 @@ pub struct D3DKMT_OUTPUTDUPL_SNAPSHOT {
     pub Padding: u32,
     pub OutputDuplDebugInfos: [OUTPUTDUPL_CONTEXT_DEBUG_INFO; 1],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_OUTPUTDUPL_SNAPSHOT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6162,7 +6470,7 @@ pub struct D3DKMT_PANELFITTER_SUPPORT {
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_PARAVIRTUALIZATION {
-    pub SecureContainer: bool,
+    pub SecureContainer: u8,
 }
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -6233,18 +6541,18 @@ impl Default for D3DKMT_PLANE_SPECIFIC_OUTPUT_FLAGS_0 {
 pub struct D3DKMT_PLANE_SPECIFIC_OUTPUT_FLAGS_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DKMT_PM_FLIPMANAGER: D3DKMT_PRESENT_MODEL = 9i32;
-pub const D3DKMT_PM_REDIRECTED_BLT: D3DKMT_PRESENT_MODEL = 3i32;
-pub const D3DKMT_PM_REDIRECTED_COMPOSITION: D3DKMT_PRESENT_MODEL = 7i32;
-pub const D3DKMT_PM_REDIRECTED_FLIP: D3DKMT_PRESENT_MODEL = 2i32;
-pub const D3DKMT_PM_REDIRECTED_GDI: D3DKMT_PRESENT_MODEL = 1i32;
-pub const D3DKMT_PM_REDIRECTED_GDI_SYSMEM: D3DKMT_PRESENT_MODEL = 6i32;
-pub const D3DKMT_PM_REDIRECTED_VISTABLT: D3DKMT_PRESENT_MODEL = 4i32;
-pub const D3DKMT_PM_SCREENCAPTUREFENCE: D3DKMT_PRESENT_MODEL = 5i32;
-pub const D3DKMT_PM_SURFACECOMPLETE: D3DKMT_PRESENT_MODEL = 8i32;
-pub const D3DKMT_PM_UNINITIALIZED: D3DKMT_PRESENT_MODEL = 0i32;
-pub const D3DKMT_PNP_KEY_HARDWARE: D3DKMT_PNP_KEY_TYPE = 1i32;
-pub const D3DKMT_PNP_KEY_SOFTWARE: D3DKMT_PNP_KEY_TYPE = 2i32;
+pub const D3DKMT_PM_FLIPMANAGER: D3DKMT_PRESENT_MODEL = 9;
+pub const D3DKMT_PM_REDIRECTED_BLT: D3DKMT_PRESENT_MODEL = 3;
+pub const D3DKMT_PM_REDIRECTED_COMPOSITION: D3DKMT_PRESENT_MODEL = 7;
+pub const D3DKMT_PM_REDIRECTED_FLIP: D3DKMT_PRESENT_MODEL = 2;
+pub const D3DKMT_PM_REDIRECTED_GDI: D3DKMT_PRESENT_MODEL = 1;
+pub const D3DKMT_PM_REDIRECTED_GDI_SYSMEM: D3DKMT_PRESENT_MODEL = 6;
+pub const D3DKMT_PM_REDIRECTED_VISTABLT: D3DKMT_PRESENT_MODEL = 4;
+pub const D3DKMT_PM_SCREENCAPTUREFENCE: D3DKMT_PRESENT_MODEL = 5;
+pub const D3DKMT_PM_SURFACECOMPLETE: D3DKMT_PRESENT_MODEL = 8;
+pub const D3DKMT_PM_UNINITIALIZED: D3DKMT_PRESENT_MODEL = 0;
+pub const D3DKMT_PNP_KEY_HARDWARE: D3DKMT_PNP_KEY_TYPE = 1;
+pub const D3DKMT_PNP_KEY_SOFTWARE: D3DKMT_PNP_KEY_TYPE = 2;
 pub type D3DKMT_PNP_KEY_TYPE = i32;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -6253,6 +6561,7 @@ pub struct D3DKMT_POLLDISPLAYCHILDREN {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_PRESENT {
     pub Anonymous1: D3DKMT_PRESENT_0,
@@ -6279,30 +6588,35 @@ pub struct D3DKMT_PRESENT {
     pub BroadcastDstAllocation: *mut u32,
     pub PrivateDriverDataSize: u32,
     pub pPrivateDriverData: *mut core::ffi::c_void,
-    pub bOptimizeForComposition: bool,
+    pub bOptimizeForComposition: u8,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_PRESENT_0 {
     pub hDevice: u32,
     pub hContext: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_PRESENT_1 {
     pub hAdapter: u32,
     pub hIndirectContext: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT_1 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6335,6 +6649,7 @@ pub struct D3DKMT_PRESENTFLAGS_0_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_PRESENTHISTORYTOKEN {
     pub Model: D3DKMT_PRESENT_MODEL,
@@ -6342,12 +6657,14 @@ pub struct D3DKMT_PRESENTHISTORYTOKEN {
     pub CompositionBindingId: u64,
     pub Token: D3DKMT_PRESENTHISTORYTOKEN_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENTHISTORYTOKEN {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_PRESENTHISTORYTOKEN_0 {
     pub Flip: D3DKMT_FLIPMODEL_PRESENTHISTORYTOKEN,
@@ -6360,6 +6677,7 @@ pub union D3DKMT_PRESENTHISTORYTOKEN_0 {
     pub FlipManager: D3DKMT_FLIPMANAGER_PRESENTHISTORYTOKEN,
     pub SurfaceComplete: D3DKMT_SURFACECOMPLETE_PRESENTHISTORYTOKEN,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENTHISTORYTOKEN_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6367,6 +6685,7 @@ impl Default for D3DKMT_PRESENTHISTORYTOKEN_0 {
 }
 pub type D3DKMT_PRESENT_MODEL = i32;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_PRESENT_MULTIPLANE_OVERLAY {
     pub Anonymous: D3DKMT_PRESENT_MULTIPLANE_OVERLAY_0,
@@ -6380,23 +6699,27 @@ pub struct D3DKMT_PRESENT_MULTIPLANE_OVERLAY {
     pub pPresentPlanes: *mut D3DKMT_MULTIPLANE_OVERLAY,
     pub Duration: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT_MULTIPLANE_OVERLAY {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_PRESENT_MULTIPLANE_OVERLAY_0 {
     pub hDevice: u32,
     pub hContext: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT_MULTIPLANE_OVERLAY_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_PRESENT_MULTIPLANE_OVERLAY2 {
     pub hAdapter: u32,
@@ -6411,23 +6734,27 @@ pub struct D3DKMT_PRESENT_MULTIPLANE_OVERLAY2 {
     pub pPresentPlanes: *mut D3DKMT_MULTIPLANE_OVERLAY2,
     pub Duration: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT_MULTIPLANE_OVERLAY2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_PRESENT_MULTIPLANE_OVERLAY2_0 {
     pub hDevice: u32,
     pub hContext: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT_MULTIPLANE_OVERLAY2_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_PRESENT_MULTIPLANE_OVERLAY3 {
     pub hAdapter: u32,
@@ -6445,6 +6772,7 @@ pub struct D3DKMT_PRESENT_MULTIPLANE_OVERLAY3 {
     pub pHDRMetaData: *const core::ffi::c_void,
     pub BoostRefreshRateMultiplier: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT_MULTIPLANE_OVERLAY3 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6477,6 +6805,7 @@ pub struct D3DKMT_PRESENT_MULTIPLANE_OVERLAY_FLAGS_0_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_PRESENT_REDIRECTED {
     pub hSyncObj: u32,
@@ -6488,6 +6817,7 @@ pub struct D3DKMT_PRESENT_REDIRECTED {
     pub PrivateDriverDataSize: u32,
     pub pPrivateDriverData: *mut core::ffi::c_void,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT_REDIRECTED {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6520,6 +6850,7 @@ pub struct D3DKMT_PRESENT_REDIRECTED_FLAGS_0_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_PRESENT_RGNS {
     pub DirtyRectCount: u32,
@@ -6527,6 +6858,7 @@ pub struct D3DKMT_PRESENT_RGNS {
     pub MoveRectCount: u32,
     pub pMoveRects: *const D3DKMT_MOVE_RECT,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PRESENT_RGNS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6565,6 +6897,7 @@ pub struct D3DKMT_PRESENT_STATS_DWM2 {
     pub VirtualSyncQPCTime: i64,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_PROCESS_VERIFIER_OPTION {
     pub hProcess: super::super::super::Win32::Foundation::HANDLE,
@@ -6572,6 +6905,7 @@ pub struct D3DKMT_PROCESS_VERIFIER_OPTION {
     pub Mode: D3DKMT_VERIFIER_OPTION_MODE,
     pub Data: D3DKMT_PROCESS_VERIFIER_OPTION_DATA,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_PROCESS_VERIFIER_OPTION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6589,8 +6923,8 @@ impl Default for D3DKMT_PROCESS_VERIFIER_OPTION_DATA {
     }
 }
 pub type D3DKMT_PROCESS_VERIFIER_OPTION_TYPE = i32;
-pub const D3DKMT_PROCESS_VERIFIER_OPTION_VIDMM_FLAGS: D3DKMT_PROCESS_VERIFIER_OPTION_TYPE = 1000i32;
-pub const D3DKMT_PROCESS_VERIFIER_OPTION_VIDMM_RESTRICT_BUDGET: D3DKMT_PROCESS_VERIFIER_OPTION_TYPE = 1001i32;
+pub const D3DKMT_PROCESS_VERIFIER_OPTION_VIDMM_FLAGS: D3DKMT_PROCESS_VERIFIER_OPTION_TYPE = 1000;
+pub const D3DKMT_PROCESS_VERIFIER_OPTION_VIDMM_RESTRICT_BUDGET: D3DKMT_PROCESS_VERIFIER_OPTION_TYPE = 1001;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union D3DKMT_PROCESS_VERIFIER_VIDMM_FLAGS {
@@ -6614,25 +6948,25 @@ pub struct D3DKMT_PROCESS_VERIFIER_VIDMM_RESTRICT_BUDGET {
     pub NonLocalBudget: u64,
 }
 pub type D3DKMT_PROTECTED_SESSION_STATUS = i32;
-pub const D3DKMT_PROTECTED_SESSION_STATUS_INVALID: D3DKMT_PROTECTED_SESSION_STATUS = 1i32;
-pub const D3DKMT_PROTECTED_SESSION_STATUS_OK: D3DKMT_PROTECTED_SESSION_STATUS = 0i32;
-pub const D3DKMT_PreemptionAttempt: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 0i32;
-pub const D3DKMT_PreemptionAttemptMissAlreadyPreempting: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 13i32;
-pub const D3DKMT_PreemptionAttemptMissAlreadyRunning: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 15i32;
-pub const D3DKMT_PreemptionAttemptMissFenceCommand: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 7i32;
-pub const D3DKMT_PreemptionAttemptMissGlobalBlock: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 14i32;
-pub const D3DKMT_PreemptionAttemptMissLessPriority: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 10i32;
-pub const D3DKMT_PreemptionAttemptMissNextFence: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 4i32;
-pub const D3DKMT_PreemptionAttemptMissNoCommand: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 2i32;
-pub const D3DKMT_PreemptionAttemptMissNotEnabled: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 3i32;
-pub const D3DKMT_PreemptionAttemptMissNotMakingProgress: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 9i32;
-pub const D3DKMT_PreemptionAttemptMissPagingCommand: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 5i32;
-pub const D3DKMT_PreemptionAttemptMissRemainingPreemptionQuantum: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 12i32;
-pub const D3DKMT_PreemptionAttemptMissRemainingQuantum: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 11i32;
-pub const D3DKMT_PreemptionAttemptMissRenderPendingFlip: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 8i32;
-pub const D3DKMT_PreemptionAttemptMissSplittedCommand: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 6i32;
-pub const D3DKMT_PreemptionAttemptStatisticsMax: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 16i32;
-pub const D3DKMT_PreemptionAttemptSuccess: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 1i32;
+pub const D3DKMT_PROTECTED_SESSION_STATUS_INVALID: D3DKMT_PROTECTED_SESSION_STATUS = 1;
+pub const D3DKMT_PROTECTED_SESSION_STATUS_OK: D3DKMT_PROTECTED_SESSION_STATUS = 0;
+pub const D3DKMT_PreemptionAttempt: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 0;
+pub const D3DKMT_PreemptionAttemptMissAlreadyPreempting: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 13;
+pub const D3DKMT_PreemptionAttemptMissAlreadyRunning: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 15;
+pub const D3DKMT_PreemptionAttemptMissFenceCommand: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 7;
+pub const D3DKMT_PreemptionAttemptMissGlobalBlock: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 14;
+pub const D3DKMT_PreemptionAttemptMissLessPriority: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 10;
+pub const D3DKMT_PreemptionAttemptMissNextFence: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 4;
+pub const D3DKMT_PreemptionAttemptMissNoCommand: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 2;
+pub const D3DKMT_PreemptionAttemptMissNotEnabled: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 3;
+pub const D3DKMT_PreemptionAttemptMissNotMakingProgress: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 9;
+pub const D3DKMT_PreemptionAttemptMissPagingCommand: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 5;
+pub const D3DKMT_PreemptionAttemptMissRemainingPreemptionQuantum: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 12;
+pub const D3DKMT_PreemptionAttemptMissRemainingQuantum: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 11;
+pub const D3DKMT_PreemptionAttemptMissRenderPendingFlip: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 8;
+pub const D3DKMT_PreemptionAttemptMissSplittedCommand: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 6;
+pub const D3DKMT_PreemptionAttemptStatisticsMax: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 16;
+pub const D3DKMT_PreemptionAttemptSuccess: D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYADAPTERINFO {
@@ -6674,6 +7008,7 @@ impl Default for D3DKMT_QUERYCLOCKCALIBRATION {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYFSEBLOCK {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
@@ -6681,6 +7016,7 @@ pub struct D3DKMT_QUERYFSEBLOCK {
     pub VidPnSourceId: u32,
     pub Flags: D3DKMT_QUERYFSEBLOCKFLAGS,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_QUERYFSEBLOCK {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6703,6 +7039,7 @@ pub struct D3DKMT_QUERYFSEBLOCKFLAGS_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYPROCESSOFFERINFO {
     pub cbSize: u32,
@@ -6710,12 +7047,14 @@ pub struct D3DKMT_QUERYPROCESSOFFERINFO {
     pub DecommitUniqueness: u64,
     pub DecommittableBytes: u64,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_QUERYPROCESSOFFERINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE {
     pub hNtHandle: super::super::super::Win32::Foundation::HANDLE,
@@ -6724,6 +7063,7 @@ pub struct D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE {
     pub pPrivateRuntimeData: *const core::ffi::c_void,
     pub PrivateRuntimeDataSize: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -6763,6 +7103,7 @@ impl Default for D3DKMT_QUERYRESOURCEINFO {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE {
     pub hDevice: u32,
@@ -6773,14 +7114,16 @@ pub struct D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE {
     pub ResourcePrivateDriverDataSize: u32,
     pub NumAllocations: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 pub type D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT = i32;
-pub const D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT_MAX: u32 = 16u32;
+pub const D3DKMT_QUERYRESULT_PREEMPTION_ATTEMPT_RESULT_MAX: u32 = 16;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS {
     pub Type: D3DKMT_QUERYSTATISTICS_TYPE,
@@ -6789,12 +7132,14 @@ pub struct D3DKMT_QUERYSTATISTICS {
     pub QueryResult: D3DKMT_QUERYSTATISTICS_RESULT,
     pub Anonymous: D3DKMT_QUERYSTATISTICS_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_QUERYSTATISTICS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_QUERYSTATISTICS_0 {
     pub QuerySegment: D3DKMT_QUERYSTATISTICS_QUERY_SEGMENT,
@@ -6815,13 +7160,14 @@ pub union D3DKMT_QUERYSTATISTICS_0 {
     pub QueryNode2: D3DKMT_QUERYSTATISTICS_QUERY_NODE2,
     pub QueryProcessNode2: D3DKMT_QUERYSTATISTICS_QUERY_NODE2,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_QUERYSTATISTICS_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_QUERYSTATISTICS_ADAPTER: D3DKMT_QUERYSTATISTICS_TYPE = 0i32;
-pub const D3DKMT_QUERYSTATISTICS_ADAPTER2: D3DKMT_QUERYSTATISTICS_TYPE = 11i32;
+pub const D3DKMT_QUERYSTATISTICS_ADAPTER: D3DKMT_QUERYSTATISTICS_TYPE = 0;
+pub const D3DKMT_QUERYSTATISTICS_ADAPTER2: D3DKMT_QUERYSTATISTICS_TYPE = 11;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS_ADAPTER_INFORMATION {
@@ -6876,7 +7222,7 @@ pub struct D3DKMT_QUERYSTATISTICS_ADAPTER_INFORMATION_FLAGS_0_0 {
     pub _bitfield: u64,
 }
 pub type D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS = i32;
-pub const D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS_MAX: u32 = 5u32;
+pub const D3DKMT_QUERYSTATISTICS_ALLOCATION_PRIORITY_CLASS_MAX: u32 = 5;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS_COMMITMENT_DATA {
@@ -6910,7 +7256,7 @@ pub struct D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE_INFORMATION {
     pub PacketPreempted: u32,
     pub PacketFaulted: u32,
 }
-pub const D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE_MAX: u32 = 4u32;
+pub const D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE_MAX: u32 = 4;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_QUERYSTATISTICS_MEMORY {
@@ -6927,8 +7273,8 @@ pub struct D3DKMT_QUERYSTATISTICS_MEMORY_USAGE {
     pub ModifiedBytes: u64,
     pub StandbyBytes: u64,
 }
-pub const D3DKMT_QUERYSTATISTICS_NODE: D3DKMT_QUERYSTATISTICS_TYPE = 5i32;
-pub const D3DKMT_QUERYSTATISTICS_NODE2: D3DKMT_QUERYSTATISTICS_TYPE = 18i32;
+pub const D3DKMT_QUERYSTATISTICS_NODE: D3DKMT_QUERYSTATISTICS_TYPE = 5;
+pub const D3DKMT_QUERYSTATISTICS_NODE2: D3DKMT_QUERYSTATISTICS_TYPE = 18;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS_NODE_INFORMATION {
@@ -6953,7 +7299,7 @@ impl Default for D3DKMT_QUERYSTATISTICS_PACKET_INFORMATION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_QUERYSTATISTICS_PHYSICAL_ADAPTER: D3DKMT_QUERYSTATISTICS_TYPE = 10i32;
+pub const D3DKMT_QUERYSTATISTICS_PHYSICAL_ADAPTER: D3DKMT_QUERYSTATISTICS_TYPE = 10;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_QUERYSTATISTICS_PHYSICAL_ADAPTER_INFORMATION {
@@ -6985,9 +7331,9 @@ impl Default for D3DKMT_QUERYSTATISTICS_PREEMPTION_INFORMATION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_QUERYSTATISTICS_PROCESS: D3DKMT_QUERYSTATISTICS_TYPE = 1i32;
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_ADAPTER: D3DKMT_QUERYSTATISTICS_TYPE = 2i32;
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_ADAPTER2: D3DKMT_QUERYSTATISTICS_TYPE = 13i32;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS: D3DKMT_QUERYSTATISTICS_TYPE = 1;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_ADAPTER: D3DKMT_QUERYSTATISTICS_TYPE = 2;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_ADAPTER2: D3DKMT_QUERYSTATISTICS_TYPE = 13;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_QUERYSTATISTICS_PROCESS_ADAPTER_INFORMATION {
@@ -7014,7 +7360,7 @@ impl Default for D3DKMT_QUERYSTATISTICS_PROCESS_INFORMATION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_INTERFERENCE_BUCKET_COUNT: u32 = 9u32;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_INTERFERENCE_BUCKET_COUNT: u32 = 9;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS_PROCESS_INTERFERENCE_COUNTERS {
@@ -7025,8 +7371,8 @@ impl Default for D3DKMT_QUERYSTATISTICS_PROCESS_INTERFERENCE_COUNTERS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_NODE: D3DKMT_QUERYSTATISTICS_TYPE = 6i32;
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_NODE2: D3DKMT_QUERYSTATISTICS_TYPE = 19i32;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_NODE: D3DKMT_QUERYSTATISTICS_TYPE = 6;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_NODE2: D3DKMT_QUERYSTATISTICS_TYPE = 19;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS_PROCESS_NODE_INFORMATION {
@@ -7041,10 +7387,10 @@ impl Default for D3DKMT_QUERYSTATISTICS_PROCESS_NODE_INFORMATION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT: D3DKMT_QUERYSTATISTICS_TYPE = 4i32;
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT2: D3DKMT_QUERYSTATISTICS_TYPE = 14i32;
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT_GROUP: D3DKMT_QUERYSTATISTICS_TYPE = 9i32;
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT_GROUP2: D3DKMT_QUERYSTATISTICS_TYPE = 15i32;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT: D3DKMT_QUERYSTATISTICS_TYPE = 4;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT2: D3DKMT_QUERYSTATISTICS_TYPE = 14;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT_GROUP: D3DKMT_QUERYSTATISTICS_TYPE = 9;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT_GROUP2: D3DKMT_QUERYSTATISTICS_TYPE = 15;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT_GROUP_INFORMATION {
@@ -7080,7 +7426,7 @@ impl Default for D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT_INFORMATION {
 pub struct D3DKMT_QUERYSTATISTICS_PROCESS_SEGMENT_POLICY {
     pub UseMRU: u64,
 }
-pub const D3DKMT_QUERYSTATISTICS_PROCESS_VIDPNSOURCE: D3DKMT_QUERYSTATISTICS_TYPE = 8i32;
+pub const D3DKMT_QUERYSTATISTICS_PROCESS_VIDPNSOURCE: D3DKMT_QUERYSTATISTICS_TYPE = 8;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS_PROCESS_VIDPNSOURCE_INFORMATION {
@@ -7166,7 +7512,7 @@ pub struct D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE_INFORMATION {
     pub PacketSubmited: u32,
     pub PacketCompleted: u32,
 }
-pub const D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE_MAX: u32 = 8u32;
+pub const D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE_MAX: u32 = 8;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union D3DKMT_QUERYSTATISTICS_RESULT {
@@ -7189,9 +7535,9 @@ impl Default for D3DKMT_QUERYSTATISTICS_RESULT {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_QUERYSTATISTICS_SEGMENT: D3DKMT_QUERYSTATISTICS_TYPE = 3i32;
-pub const D3DKMT_QUERYSTATISTICS_SEGMENT2: D3DKMT_QUERYSTATISTICS_TYPE = 12i32;
-pub const D3DKMT_QUERYSTATISTICS_SEGMENT_GROUP_USAGE: D3DKMT_QUERYSTATISTICS_TYPE = 17i32;
+pub const D3DKMT_QUERYSTATISTICS_SEGMENT: D3DKMT_QUERYSTATISTICS_TYPE = 3;
+pub const D3DKMT_QUERYSTATISTICS_SEGMENT2: D3DKMT_QUERYSTATISTICS_TYPE = 12;
+pub const D3DKMT_QUERYSTATISTICS_SEGMENT_GROUP_USAGE: D3DKMT_QUERYSTATISTICS_TYPE = 17;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS_SEGMENT_INFORMATION {
@@ -7221,12 +7567,12 @@ pub struct D3DKMT_QUERYSTATISTICS_SEGMENT_INFORMATION_0 {
 pub struct D3DKMT_QUERYSTATISTICS_SEGMENT_INFORMATION_1 {
     pub _bitfield: u64,
 }
-pub const D3DKMT_QUERYSTATISTICS_SEGMENT_PREFERENCE_MAX: u32 = 5u32;
+pub const D3DKMT_QUERYSTATISTICS_SEGMENT_PREFERENCE_MAX: u32 = 5;
 pub type D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE = i32;
-pub const D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE_APERTURE: D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE = 0i32;
-pub const D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE_MEMORY: D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE = 1i32;
-pub const D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE_SYSMEM: D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE = 2i32;
-pub const D3DKMT_QUERYSTATISTICS_SEGMENT_USAGE: D3DKMT_QUERYSTATISTICS_TYPE = 16i32;
+pub const D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE_APERTURE: D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE = 0;
+pub const D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE_MEMORY: D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE = 1;
+pub const D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE_SYSMEM: D3DKMT_QUERYSTATISTICS_SEGMENT_TYPE = 2;
+pub const D3DKMT_QUERYSTATISTICS_SEGMENT_USAGE: D3DKMT_QUERYSTATISTICS_TYPE = 16;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_QUERYSTATISTICS_SYSTEM_MEMORY {
@@ -7256,7 +7602,7 @@ impl Default for D3DKMT_QUERYSTATISTICS_VIDEO_MEMORY {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_QUERYSTATISTICS_VIDPNSOURCE: D3DKMT_QUERYSTATISTICS_TYPE = 7i32;
+pub const D3DKMT_QUERYSTATISTICS_VIDPNSOURCE: D3DKMT_QUERYSTATISTICS_TYPE = 7;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYSTATISTICS_VIDPNSOURCE_INFORMATION {
@@ -7380,6 +7726,7 @@ pub struct D3DKMT_QUERYSTATSTICS_TERMINATIONS {
     pub DestroyedNonShared: D3DKMT_QUERYSTATISTICS_COUNTER,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYVIDEOMEMORYINFO {
     pub hProcess: super::super::super::Win32::Foundation::HANDLE,
@@ -7391,12 +7738,14 @@ pub struct D3DKMT_QUERYVIDEOMEMORYINFO {
     pub AvailableForReservation: u64,
     pub PhysicalAdapterIndex: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_QUERYVIDEOMEMORYINFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP {
     pub hProcess: super::super::super::Win32::Foundation::HANDLE,
@@ -7405,6 +7754,7 @@ pub struct D3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
     pub OwnerType: D3DKMT_VIDPNSOURCEOWNER_TYPE,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -7462,7 +7812,7 @@ pub struct D3DKMT_QUERY_SCANOUT_CAPS {
     pub Caps: u32,
 }
 pub type D3DKMT_QUEUEDLIMIT_TYPE = i32;
-pub const D3DKMT_QueuePacketTypeMax: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 8i32;
+pub const D3DKMT_QueuePacketTypeMax: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 8;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_RECLAIMALLOCATIONS {
@@ -7517,6 +7867,7 @@ impl Default for D3DKMT_REGISTERBUDGETCHANGENOTIFICATION {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_REGISTERTRIMNOTIFICATION {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
@@ -7525,6 +7876,7 @@ pub struct D3DKMT_REGISTERTRIMNOTIFICATION {
     pub Context: *mut core::ffi::c_void,
     pub Handle: *mut core::ffi::c_void,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_REGISTERTRIMNOTIFICATION {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -7602,8 +7954,9 @@ pub struct D3DKMT_REQUEST_MACHINE_CRASH_ESCAPE {
     pub Param2: usize,
     pub Param3: usize,
 }
-pub const D3DKMT_RenderCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 0i32;
+pub const D3DKMT_RenderCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 0;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_SCATTERBLT {
     pub hLogicalSurfaceDestination: u64,
@@ -7613,23 +7966,25 @@ pub struct D3DKMT_SCATTERBLT {
     pub DestinationOffset: super::super::super::Win32::Foundation::POINT,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_SCATTERBLTS {
     pub NumBlts: u32,
     pub Blts: [D3DKMT_SCATTERBLT; 12],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SCATTERBLTS {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 pub type D3DKMT_SCHEDULINGPRIORITYCLASS = i32;
-pub const D3DKMT_SCHEDULINGPRIORITYCLASS_ABOVE_NORMAL: D3DKMT_SCHEDULINGPRIORITYCLASS = 3i32;
-pub const D3DKMT_SCHEDULINGPRIORITYCLASS_BELOW_NORMAL: D3DKMT_SCHEDULINGPRIORITYCLASS = 1i32;
-pub const D3DKMT_SCHEDULINGPRIORITYCLASS_HIGH: D3DKMT_SCHEDULINGPRIORITYCLASS = 4i32;
-pub const D3DKMT_SCHEDULINGPRIORITYCLASS_IDLE: D3DKMT_SCHEDULINGPRIORITYCLASS = 0i32;
-pub const D3DKMT_SCHEDULINGPRIORITYCLASS_NORMAL: D3DKMT_SCHEDULINGPRIORITYCLASS = 2i32;
-pub const D3DKMT_SCHEDULINGPRIORITYCLASS_REALTIME: D3DKMT_SCHEDULINGPRIORITYCLASS = 5i32;
+pub const D3DKMT_SCHEDULINGPRIORITYCLASS_ABOVE_NORMAL: D3DKMT_SCHEDULINGPRIORITYCLASS = 3;
+pub const D3DKMT_SCHEDULINGPRIORITYCLASS_BELOW_NORMAL: D3DKMT_SCHEDULINGPRIORITYCLASS = 1;
+pub const D3DKMT_SCHEDULINGPRIORITYCLASS_HIGH: D3DKMT_SCHEDULINGPRIORITYCLASS = 4;
+pub const D3DKMT_SCHEDULINGPRIORITYCLASS_IDLE: D3DKMT_SCHEDULINGPRIORITYCLASS = 0;
+pub const D3DKMT_SCHEDULINGPRIORITYCLASS_NORMAL: D3DKMT_SCHEDULINGPRIORITYCLASS = 2;
+pub const D3DKMT_SCHEDULINGPRIORITYCLASS_REALTIME: D3DKMT_SCHEDULINGPRIORITYCLASS = 5;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_SEGMENTGROUPSIZEINFO {
@@ -7652,8 +8007,8 @@ pub struct D3DKMT_SEGMENT_CAPS {
     pub Size: u64,
     pub PageSize: u32,
     pub SegmentId: u32,
-    pub bAperture: bool,
-    pub bReservedSysMem: bool,
+    pub bAperture: u8,
+    pub bReservedSysMem: u8,
     pub BudgetGroup: D3DKMT_MEMORY_SEGMENT_GROUP,
 }
 #[repr(C)]
@@ -7682,7 +8037,7 @@ pub struct D3DKMT_SETCONTEXTSCHEDULINGPRIORITY {
     pub hContext: u32,
     pub Priority: i32,
 }
-pub const D3DKMT_SETCONTEXTSCHEDULINGPRIORITY_ABSOLUTE: u32 = 1073741824u32;
+pub const D3DKMT_SETCONTEXTSCHEDULINGPRIORITY_ABSOLUTE: u32 = 1073741824;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_SETDISPLAYMODE {
@@ -7707,6 +8062,7 @@ pub struct D3DKMT_SETDISPLAYPRIVATEDRIVERFORMAT {
     pub PrivateDriverFormatAttribute: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_SETFSEBLOCK {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
@@ -7714,6 +8070,7 @@ pub struct D3DKMT_SETFSEBLOCK {
     pub VidPnSourceId: u32,
     pub Flags: D3DKMT_SETFSEBLOCKFLAGS,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SETFSEBLOCK {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -7852,6 +8209,7 @@ impl Default for D3DKMT_SETVIDPNSOURCEOWNER2 {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_SET_COLORSPACE_TRANSFORM {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
@@ -7860,23 +8218,27 @@ pub struct D3DKMT_SET_COLORSPACE_TRANSFORM {
     pub Size: u32,
     pub Anonymous: D3DKMT_SET_COLORSPACE_TRANSFORM_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SET_COLORSPACE_TRANSFORM {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_SET_COLORSPACE_TRANSFORM_0 {
     pub pColorSpaceTransform: *mut D3DKMDT_3x4_COLORSPACE_TRANSFORM,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SET_COLORSPACE_TRANSFORM_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_SET_QUEUEDLIMIT_PRESENT: D3DKMT_QUEUEDLIMIT_TYPE = 1i32;
+pub const D3DKMT_SET_QUEUEDLIMIT_PRESENT: D3DKMT_QUEUEDLIMIT_TYPE = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_SHAREDPRIMARYLOCKNOTIFICATION {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
@@ -7884,6 +8246,7 @@ pub struct D3DKMT_SHAREDPRIMARYLOCKNOTIFICATION {
     pub LockRect: super::super::super::Win32::Foundation::RECTL,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_SHAREDPRIMARYUNLOCKNOTIFICATION {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
@@ -7911,6 +8274,7 @@ impl Default for D3DKMT_SIGNALSYNCHRONIZATIONOBJECT {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2 {
     pub hContext: u32,
@@ -7921,24 +8285,28 @@ pub struct D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2 {
     pub BroadcastContext: [u32; 64],
     pub Anonymous: D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2_0 {
     pub Fence: D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2_0_0,
     pub CpuEventHandle: super::super::super::Win32::Foundation::HANDLE,
     pub Reserved: [u64; 8],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2_0_0 {
     pub FenceValue: u64,
@@ -7982,6 +8350,7 @@ impl Default for D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU_0 {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2 {
     pub ObjectCount: u32,
@@ -7991,12 +8360,14 @@ pub struct D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2 {
     pub BroadcastContextArray: *const u32,
     pub Anonymous: D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2_0 {
     pub FenceValue: u64,
@@ -8004,15 +8375,16 @@ pub union D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2_0 {
     pub MonitoredFenceValueArray: *const u64,
     pub Reserved: [u64; 8],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 pub type D3DKMT_STANDARDALLOCATIONTYPE = i32;
-pub const D3DKMT_STANDARDALLOCATIONTYPE_EXISTINGHEAP: D3DKMT_STANDARDALLOCATIONTYPE = 1i32;
-pub const D3DKMT_STANDARDALLOCATIONTYPE_INTERNALBACKINGSTORE: D3DKMT_STANDARDALLOCATIONTYPE = 2i32;
-pub const D3DKMT_STANDARDALLOCATIONTYPE_MAX: D3DKMT_STANDARDALLOCATIONTYPE = 3i32;
+pub const D3DKMT_STANDARDALLOCATIONTYPE_EXISTINGHEAP: D3DKMT_STANDARDALLOCATIONTYPE = 1;
+pub const D3DKMT_STANDARDALLOCATIONTYPE_INTERNALBACKINGSTORE: D3DKMT_STANDARDALLOCATIONTYPE = 2;
+pub const D3DKMT_STANDARDALLOCATIONTYPE_MAX: D3DKMT_STANDARDALLOCATIONTYPE = 3;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_STANDARDALLOCATION_EXISTINGHEAP {
@@ -8064,23 +8436,27 @@ impl Default for D3DKMT_SUBMITCOMMANDTOHWQUEUE {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_SUBMITPRESENTBLTTOHWQUEUE {
     pub hHwQueue: u32,
     pub HwQueueProgressFenceId: u64,
     pub PrivatePresentData: D3DKMT_PRESENT,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SUBMITPRESENTBLTTOHWQUEUE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_SUBMITPRESENTTOHWQUEUE {
     pub hHwQueues: *mut u32,
     pub PrivatePresentData: D3DKMT_PRESENT,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_SUBMITPRESENTTOHWQUEUE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -8119,21 +8495,21 @@ impl Default for D3DKMT_SUBMITWAITFORSYNCOBJECTSTOHWQUEUE {
 pub struct D3DKMT_SURFACECOMPLETE_PRESENTHISTORYTOKEN {
     pub hLogicalSurface: u64,
 }
-pub const D3DKMT_SignalCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 5i32;
-pub const D3DKMT_SoftwareCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 7i32;
-pub const D3DKMT_SystemCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 2i32;
-pub const D3DKMT_SystemPagingBuffer: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 2i32;
-pub const D3DKMT_SystemPreemptionBuffer: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 3i32;
+pub const D3DKMT_SignalCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 5;
+pub const D3DKMT_SoftwareCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 7;
+pub const D3DKMT_SystemCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 2;
+pub const D3DKMT_SystemPagingBuffer: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 2;
+pub const D3DKMT_SystemPreemptionBuffer: D3DKMT_QUERYSTATISTICS_DMA_PACKET_TYPE = 3;
 pub type D3DKMT_TDRDBGCTRLTYPE = i32;
-pub const D3DKMT_TDRDBGCTRLTYPE_DISABLEBREAK: D3DKMT_TDRDBGCTRLTYPE = 1i32;
-pub const D3DKMT_TDRDBGCTRLTYPE_ENABLEBREAK: D3DKMT_TDRDBGCTRLTYPE = 2i32;
-pub const D3DKMT_TDRDBGCTRLTYPE_ENGINETDR: D3DKMT_TDRDBGCTRLTYPE = 8i32;
-pub const D3DKMT_TDRDBGCTRLTYPE_FORCEDODTDR: D3DKMT_TDRDBGCTRLTYPE = 6i32;
-pub const D3DKMT_TDRDBGCTRLTYPE_FORCEDODVSYNCTDR: D3DKMT_TDRDBGCTRLTYPE = 7i32;
-pub const D3DKMT_TDRDBGCTRLTYPE_FORCETDR: D3DKMT_TDRDBGCTRLTYPE = 0i32;
-pub const D3DKMT_TDRDBGCTRLTYPE_GPUTDR: D3DKMT_TDRDBGCTRLTYPE = 5i32;
-pub const D3DKMT_TDRDBGCTRLTYPE_UNCONDITIONAL: D3DKMT_TDRDBGCTRLTYPE = 3i32;
-pub const D3DKMT_TDRDBGCTRLTYPE_VSYNCTDR: D3DKMT_TDRDBGCTRLTYPE = 4i32;
+pub const D3DKMT_TDRDBGCTRLTYPE_DISABLEBREAK: D3DKMT_TDRDBGCTRLTYPE = 1;
+pub const D3DKMT_TDRDBGCTRLTYPE_ENABLEBREAK: D3DKMT_TDRDBGCTRLTYPE = 2;
+pub const D3DKMT_TDRDBGCTRLTYPE_ENGINETDR: D3DKMT_TDRDBGCTRLTYPE = 8;
+pub const D3DKMT_TDRDBGCTRLTYPE_FORCEDODTDR: D3DKMT_TDRDBGCTRLTYPE = 6;
+pub const D3DKMT_TDRDBGCTRLTYPE_FORCEDODVSYNCTDR: D3DKMT_TDRDBGCTRLTYPE = 7;
+pub const D3DKMT_TDRDBGCTRLTYPE_FORCETDR: D3DKMT_TDRDBGCTRLTYPE = 0;
+pub const D3DKMT_TDRDBGCTRLTYPE_GPUTDR: D3DKMT_TDRDBGCTRLTYPE = 5;
+pub const D3DKMT_TDRDBGCTRLTYPE_UNCONDITIONAL: D3DKMT_TDRDBGCTRLTYPE = 3;
+pub const D3DKMT_TDRDBGCTRLTYPE_VSYNCTDR: D3DKMT_TDRDBGCTRLTYPE = 4;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_TDRDBGCTRL_ESCAPE {
@@ -8175,6 +8551,7 @@ impl Default for D3DKMT_TRIMNOTIFICATION {
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_TRIMPROCESSCOMMITMENT {
     pub cbSize: u32,
@@ -8183,6 +8560,7 @@ pub struct D3DKMT_TRIMPROCESSCOMMITMENT {
     pub DecommitRequested: u64,
     pub NumBytesDecommitted: u64,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_TRIMPROCESSCOMMITMENT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -8323,12 +8701,12 @@ pub struct D3DKMT_VAD_DESC {
     pub EndAddress: u64,
 }
 pub type D3DKMT_VAD_ESCAPE_COMMAND = i32;
-pub const D3DKMT_VAD_ESCAPE_GETNUMVADS: D3DKMT_VAD_ESCAPE_COMMAND = 0i32;
-pub const D3DKMT_VAD_ESCAPE_GETVAD: D3DKMT_VAD_ESCAPE_COMMAND = 1i32;
-pub const D3DKMT_VAD_ESCAPE_GETVADRANGE: D3DKMT_VAD_ESCAPE_COMMAND = 2i32;
-pub const D3DKMT_VAD_ESCAPE_GET_GPUMMU_CAPS: D3DKMT_VAD_ESCAPE_COMMAND = 4i32;
-pub const D3DKMT_VAD_ESCAPE_GET_PTE: D3DKMT_VAD_ESCAPE_COMMAND = 3i32;
-pub const D3DKMT_VAD_ESCAPE_GET_SEGMENT_CAPS: D3DKMT_VAD_ESCAPE_COMMAND = 5i32;
+pub const D3DKMT_VAD_ESCAPE_GETNUMVADS: D3DKMT_VAD_ESCAPE_COMMAND = 0;
+pub const D3DKMT_VAD_ESCAPE_GETVAD: D3DKMT_VAD_ESCAPE_COMMAND = 1;
+pub const D3DKMT_VAD_ESCAPE_GETVADRANGE: D3DKMT_VAD_ESCAPE_COMMAND = 2;
+pub const D3DKMT_VAD_ESCAPE_GET_GPUMMU_CAPS: D3DKMT_VAD_ESCAPE_COMMAND = 4;
+pub const D3DKMT_VAD_ESCAPE_GET_PTE: D3DKMT_VAD_ESCAPE_COMMAND = 3;
+pub const D3DKMT_VAD_ESCAPE_GET_SEGMENT_CAPS: D3DKMT_VAD_ESCAPE_COMMAND = 5;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_VA_RANGE_DESC {
@@ -8344,8 +8722,8 @@ pub struct D3DKMT_VA_RANGE_DESC {
     pub Protection: u32,
 }
 pub type D3DKMT_VERIFIER_OPTION_MODE = i32;
-pub const D3DKMT_VERIFIER_OPTION_QUERY: D3DKMT_VERIFIER_OPTION_MODE = 0i32;
-pub const D3DKMT_VERIFIER_OPTION_SET: D3DKMT_VERIFIER_OPTION_MODE = 1i32;
+pub const D3DKMT_VERIFIER_OPTION_QUERY: D3DKMT_VERIFIER_OPTION_MODE = 0;
+pub const D3DKMT_VERIFIER_OPTION_SET: D3DKMT_VERIFIER_OPTION_MODE = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_VGPUINTERFACEID {
@@ -8357,37 +8735,40 @@ impl Default for D3DKMT_VGPUINTERFACEID {
     }
 }
 pub type D3DKMT_VIDMMESCAPETYPE = i32;
-pub const D3DKMT_VIDMMESCAPETYPE_APERTURE_CORRUPTION_CHECK: D3DKMT_VIDMMESCAPETYPE = 3i32;
-pub const D3DKMT_VIDMMESCAPETYPE_DEFRAG: D3DKMT_VIDMMESCAPETYPE = 15i32;
-pub const D3DKMT_VIDMMESCAPETYPE_DELAYEXECUTION: D3DKMT_VIDMMESCAPETYPE = 16i32;
-pub const D3DKMT_VIDMMESCAPETYPE_EVICT: D3DKMT_VIDMMESCAPETYPE = 5i32;
-pub const D3DKMT_VIDMMESCAPETYPE_EVICT_BY_CRITERIA: D3DKMT_VIDMMESCAPETYPE = 13i32;
-pub const D3DKMT_VIDMMESCAPETYPE_EVICT_BY_NT_HANDLE: D3DKMT_VIDMMESCAPETYPE = 6i32;
-pub const D3DKMT_VIDMMESCAPETYPE_GET_BUDGET: D3DKMT_VIDMMESCAPETYPE = 11i32;
-pub const D3DKMT_VIDMMESCAPETYPE_GET_VAD_INFO: D3DKMT_VIDMMESCAPETYPE = 7i32;
-pub const D3DKMT_VIDMMESCAPETYPE_RESUME_PROCESS: D3DKMT_VIDMMESCAPETYPE = 10i32;
-pub const D3DKMT_VIDMMESCAPETYPE_RUN_COHERENCY_TEST: D3DKMT_VIDMMESCAPETYPE = 1i32;
-pub const D3DKMT_VIDMMESCAPETYPE_RUN_UNMAP_TO_DUMMY_PAGE_TEST: D3DKMT_VIDMMESCAPETYPE = 2i32;
-pub const D3DKMT_VIDMMESCAPETYPE_SETFAULT: D3DKMT_VIDMMESCAPETYPE = 0i32;
-pub const D3DKMT_VIDMMESCAPETYPE_SET_BUDGET: D3DKMT_VIDMMESCAPETYPE = 8i32;
-pub const D3DKMT_VIDMMESCAPETYPE_SET_EVICTION_CONFIG: D3DKMT_VIDMMESCAPETYPE = 18i32;
-pub const D3DKMT_VIDMMESCAPETYPE_SET_TRIM_INTERVALS: D3DKMT_VIDMMESCAPETYPE = 12i32;
-pub const D3DKMT_VIDMMESCAPETYPE_SUSPEND_CPU_ACCESS_TEST: D3DKMT_VIDMMESCAPETYPE = 4i32;
-pub const D3DKMT_VIDMMESCAPETYPE_SUSPEND_PROCESS: D3DKMT_VIDMMESCAPETYPE = 9i32;
-pub const D3DKMT_VIDMMESCAPETYPE_VALIDATE_INTEGRITY: D3DKMT_VIDMMESCAPETYPE = 17i32;
-pub const D3DKMT_VIDMMESCAPETYPE_WAKE: D3DKMT_VIDMMESCAPETYPE = 14i32;
+pub const D3DKMT_VIDMMESCAPETYPE_APERTURE_CORRUPTION_CHECK: D3DKMT_VIDMMESCAPETYPE = 3;
+pub const D3DKMT_VIDMMESCAPETYPE_DEFRAG: D3DKMT_VIDMMESCAPETYPE = 15;
+pub const D3DKMT_VIDMMESCAPETYPE_DELAYEXECUTION: D3DKMT_VIDMMESCAPETYPE = 16;
+pub const D3DKMT_VIDMMESCAPETYPE_EVICT: D3DKMT_VIDMMESCAPETYPE = 5;
+pub const D3DKMT_VIDMMESCAPETYPE_EVICT_BY_CRITERIA: D3DKMT_VIDMMESCAPETYPE = 13;
+pub const D3DKMT_VIDMMESCAPETYPE_EVICT_BY_NT_HANDLE: D3DKMT_VIDMMESCAPETYPE = 6;
+pub const D3DKMT_VIDMMESCAPETYPE_GET_BUDGET: D3DKMT_VIDMMESCAPETYPE = 11;
+pub const D3DKMT_VIDMMESCAPETYPE_GET_VAD_INFO: D3DKMT_VIDMMESCAPETYPE = 7;
+pub const D3DKMT_VIDMMESCAPETYPE_RESUME_PROCESS: D3DKMT_VIDMMESCAPETYPE = 10;
+pub const D3DKMT_VIDMMESCAPETYPE_RUN_COHERENCY_TEST: D3DKMT_VIDMMESCAPETYPE = 1;
+pub const D3DKMT_VIDMMESCAPETYPE_RUN_UNMAP_TO_DUMMY_PAGE_TEST: D3DKMT_VIDMMESCAPETYPE = 2;
+pub const D3DKMT_VIDMMESCAPETYPE_SETFAULT: D3DKMT_VIDMMESCAPETYPE = 0;
+pub const D3DKMT_VIDMMESCAPETYPE_SET_BUDGET: D3DKMT_VIDMMESCAPETYPE = 8;
+pub const D3DKMT_VIDMMESCAPETYPE_SET_EVICTION_CONFIG: D3DKMT_VIDMMESCAPETYPE = 18;
+pub const D3DKMT_VIDMMESCAPETYPE_SET_TRIM_INTERVALS: D3DKMT_VIDMMESCAPETYPE = 12;
+pub const D3DKMT_VIDMMESCAPETYPE_SUSPEND_CPU_ACCESS_TEST: D3DKMT_VIDMMESCAPETYPE = 4;
+pub const D3DKMT_VIDMMESCAPETYPE_SUSPEND_PROCESS: D3DKMT_VIDMMESCAPETYPE = 9;
+pub const D3DKMT_VIDMMESCAPETYPE_VALIDATE_INTEGRITY: D3DKMT_VIDMMESCAPETYPE = 17;
+pub const D3DKMT_VIDMMESCAPETYPE_WAKE: D3DKMT_VIDMMESCAPETYPE = 14;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_VIDMM_ESCAPE {
     pub Type: D3DKMT_VIDMMESCAPETYPE,
     pub Anonymous: D3DKMT_VIDMM_ESCAPE_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_VIDMM_ESCAPE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_VIDMM_ESCAPE_0 {
     pub SetFault: D3DKMT_VIDMM_ESCAPE_0_0,
@@ -8406,12 +8787,59 @@ pub union D3DKMT_VIDMM_ESCAPE_0 {
     pub VerifyIntegrity: D3DKMT_VIDMM_ESCAPE_0_12,
     pub DelayedEvictionConfig: D3DKMT_VIDMM_ESCAPE_0_13,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_VIDMM_ESCAPE_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy)]
+pub struct D3DKMT_VIDMM_ESCAPE_0_0 {
+    pub Anonymous: D3DKMT_VIDMM_ESCAPE_0_0_0,
+}
+#[cfg(feature = "Win32_Foundation")]
+impl Default for D3DKMT_VIDMM_ESCAPE_0_0 {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy)]
+pub union D3DKMT_VIDMM_ESCAPE_0_0_0 {
+    pub Anonymous: D3DKMT_VIDMM_ESCAPE_0_0_0_0,
+    pub Value: u32,
+}
+#[cfg(feature = "Win32_Foundation")]
+impl Default for D3DKMT_VIDMM_ESCAPE_0_0_0 {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy, Default)]
+pub struct D3DKMT_VIDMM_ESCAPE_0_0_0_0 {
+    pub _bitfield: u32,
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy)]
+pub struct D3DKMT_VIDMM_ESCAPE_0_1 {
+    pub ResourceHandle: u32,
+    pub AllocationHandle: u32,
+    pub hProcess: super::super::super::Win32::Foundation::HANDLE,
+}
+#[cfg(feature = "Win32_Foundation")]
+impl Default for D3DKMT_VIDMM_ESCAPE_0_1 {
+    fn default() -> Self {
+        unsafe { core::mem::zeroed() }
+    }
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_VIDMM_ESCAPE_0_10 {
     pub Operation: D3DKMT_DEFRAG_ESCAPE_OPERATION,
@@ -8422,6 +8850,7 @@ pub struct D3DKMT_VIDMM_ESCAPE_0_10 {
     pub LargestGapAfter: u64,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_VIDMM_ESCAPE_0_11 {
     pub hPagingQueue: u32,
@@ -8430,45 +8859,39 @@ pub struct D3DKMT_VIDMM_ESCAPE_0_11 {
     pub PagingFenceValue: u64,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
+#[derive(Clone, Copy, Default)]
+pub struct D3DKMT_VIDMM_ESCAPE_0_12 {
+    pub SegmentId: u32,
+}
+#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_VIDMM_ESCAPE_0_13 {
     pub TimerValue: i64,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_VIDMM_ESCAPE_0_2 {
     pub NtHandle: u64,
 }
 #[repr(C)]
-#[derive(Clone, Copy)]
-pub struct D3DKMT_VIDMM_ESCAPE_0_1 {
-    pub ResourceHandle: u32,
-    pub AllocationHandle: u32,
-    pub hProcess: super::super::super::Win32::Foundation::HANDLE,
-}
-impl Default for D3DKMT_VIDMM_ESCAPE_0_1 {
-    fn default() -> Self {
-        unsafe { core::mem::zeroed() }
-    }
-}
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct D3DKMT_VIDMM_ESCAPE_0_7 {
-    pub NumBytesToTrim: u64,
-}
-#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_VIDMM_ESCAPE_0_3 {
     pub Anonymous: D3DKMT_VIDMM_ESCAPE_0_3_0,
     pub Command: D3DKMT_VAD_ESCAPE_COMMAND,
     pub Status: super::super::super::Win32::Foundation::NTSTATUS,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_VIDMM_ESCAPE_0_3 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union D3DKMT_VIDMM_ESCAPE_0_3_0 {
     pub GetNumVads: D3DKMT_VIDMM_ESCAPE_0_3_0_0,
@@ -8478,59 +8901,58 @@ pub union D3DKMT_VIDMM_ESCAPE_0_3_0 {
     pub GetPte: D3DKMT_GET_PTE,
     pub GetSegmentCaps: D3DKMT_GET_SEGMENT_CAPS,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_VIDMM_ESCAPE_0_3_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_VIDMM_ESCAPE_0_3_0_0 {
     pub NumVads: u32,
 }
 #[repr(C)]
-#[derive(Clone, Copy)]
-pub struct D3DKMT_VIDMM_ESCAPE_0_6 {
-    pub hProcess: super::super::super::Win32::Foundation::HANDLE,
-}
-impl Default for D3DKMT_VIDMM_ESCAPE_0_6 {
-    fn default() -> Self {
-        unsafe { core::mem::zeroed() }
-    }
-}
-#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_VIDMM_ESCAPE_0_4 {
     pub LocalMemoryBudget: u64,
     pub SystemMemoryBudget: u64,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
-pub struct D3DKMT_VIDMM_ESCAPE_0_0 {
-    pub Anonymous: D3DKMT_VIDMM_ESCAPE_0_0_0,
+pub struct D3DKMT_VIDMM_ESCAPE_0_5 {
+    pub hProcess: super::super::super::Win32::Foundation::HANDLE,
+    pub bAllowWakeOnSubmission: windows_sys::core::BOOL,
 }
-impl Default for D3DKMT_VIDMM_ESCAPE_0_0 {
+#[cfg(feature = "Win32_Foundation")]
+impl Default for D3DKMT_VIDMM_ESCAPE_0_5 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
-pub union D3DKMT_VIDMM_ESCAPE_0_0_0 {
-    pub Anonymous: D3DKMT_VIDMM_ESCAPE_0_0_0_0,
-    pub Value: u32,
+pub struct D3DKMT_VIDMM_ESCAPE_0_6 {
+    pub hProcess: super::super::super::Win32::Foundation::HANDLE,
 }
-impl Default for D3DKMT_VIDMM_ESCAPE_0_0_0 {
+#[cfg(feature = "Win32_Foundation")]
+impl Default for D3DKMT_VIDMM_ESCAPE_0_6 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
-pub struct D3DKMT_VIDMM_ESCAPE_0_0_0_0 {
-    pub _bitfield: u32,
+pub struct D3DKMT_VIDMM_ESCAPE_0_7 {
+    pub NumBytesToTrim: u64,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_VIDMM_ESCAPE_0_8 {
     pub MinTrimInterval: u32,
@@ -8538,29 +8960,14 @@ pub struct D3DKMT_VIDMM_ESCAPE_0_8 {
     pub IdleTrimInterval: u32,
 }
 #[repr(C)]
-#[derive(Clone, Copy)]
-pub struct D3DKMT_VIDMM_ESCAPE_0_5 {
-    pub hProcess: super::super::super::Win32::Foundation::HANDLE,
-    pub bAllowWakeOnSubmission: windows_sys::core::BOOL,
-}
-impl Default for D3DKMT_VIDMM_ESCAPE_0_5 {
-    fn default() -> Self {
-        unsafe { core::mem::zeroed() }
-    }
-}
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct D3DKMT_VIDMM_ESCAPE_0_12 {
-    pub SegmentId: u32,
-}
-#[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_VIDMM_ESCAPE_0_9 {
     pub bFlush: windows_sys::core::BOOL,
 }
-pub const D3DKMT_VIDPNSOURCEOWNER_EMULATED: D3DKMT_VIDPNSOURCEOWNER_TYPE = 4i32;
-pub const D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE: D3DKMT_VIDPNSOURCEOWNER_TYPE = 2i32;
-pub const D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVEGDI: D3DKMT_VIDPNSOURCEOWNER_TYPE = 3i32;
+pub const D3DKMT_VIDPNSOURCEOWNER_EMULATED: D3DKMT_VIDPNSOURCEOWNER_TYPE = 4;
+pub const D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE: D3DKMT_VIDPNSOURCEOWNER_TYPE = 2;
+pub const D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVEGDI: D3DKMT_VIDPNSOURCEOWNER_TYPE = 3;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_VIDPNSOURCEOWNER_FLAGS {
@@ -8587,19 +8994,19 @@ impl Default for D3DKMT_VIDPNSOURCEOWNER_FLAGS_0 {
 pub struct D3DKMT_VIDPNSOURCEOWNER_FLAGS_0_0 {
     pub _bitfield: u32,
 }
-pub const D3DKMT_VIDPNSOURCEOWNER_SHARED: D3DKMT_VIDPNSOURCEOWNER_TYPE = 1i32;
+pub const D3DKMT_VIDPNSOURCEOWNER_SHARED: D3DKMT_VIDPNSOURCEOWNER_TYPE = 1;
 pub type D3DKMT_VIDPNSOURCEOWNER_TYPE = i32;
-pub const D3DKMT_VIDPNSOURCEOWNER_UNOWNED: D3DKMT_VIDPNSOURCEOWNER_TYPE = 0i32;
+pub const D3DKMT_VIDPNSOURCEOWNER_UNOWNED: D3DKMT_VIDPNSOURCEOWNER_TYPE = 0;
 pub type D3DKMT_VIDSCHESCAPETYPE = i32;
-pub const D3DKMT_VIDSCHESCAPETYPE_CONFIGURE_TDR_LIMIT: D3DKMT_VIDSCHESCAPETYPE = 5i32;
-pub const D3DKMT_VIDSCHESCAPETYPE_ENABLECONTEXTDELAY: D3DKMT_VIDSCHESCAPETYPE = 4i32;
-pub const D3DKMT_VIDSCHESCAPETYPE_PFN_CONTROL: D3DKMT_VIDSCHESCAPETYPE = 7i32;
-pub const D3DKMT_VIDSCHESCAPETYPE_PREEMPTIONCONTROL: D3DKMT_VIDSCHESCAPETYPE = 0i32;
-pub const D3DKMT_VIDSCHESCAPETYPE_SUSPENDRESUME: D3DKMT_VIDSCHESCAPETYPE = 3i32;
-pub const D3DKMT_VIDSCHESCAPETYPE_SUSPENDSCHEDULER: D3DKMT_VIDSCHESCAPETYPE = 1i32;
-pub const D3DKMT_VIDSCHESCAPETYPE_TDRCONTROL: D3DKMT_VIDSCHESCAPETYPE = 2i32;
-pub const D3DKMT_VIDSCHESCAPETYPE_VGPU_RESET: D3DKMT_VIDSCHESCAPETYPE = 6i32;
-pub const D3DKMT_VIDSCHESCAPETYPE_VIRTUAL_REFRESH_RATE: D3DKMT_VIDSCHESCAPETYPE = 8i32;
+pub const D3DKMT_VIDSCHESCAPETYPE_CONFIGURE_TDR_LIMIT: D3DKMT_VIDSCHESCAPETYPE = 5;
+pub const D3DKMT_VIDSCHESCAPETYPE_ENABLECONTEXTDELAY: D3DKMT_VIDSCHESCAPETYPE = 4;
+pub const D3DKMT_VIDSCHESCAPETYPE_PFN_CONTROL: D3DKMT_VIDSCHESCAPETYPE = 7;
+pub const D3DKMT_VIDSCHESCAPETYPE_PREEMPTIONCONTROL: D3DKMT_VIDSCHESCAPETYPE = 0;
+pub const D3DKMT_VIDSCHESCAPETYPE_SUSPENDRESUME: D3DKMT_VIDSCHESCAPETYPE = 3;
+pub const D3DKMT_VIDSCHESCAPETYPE_SUSPENDSCHEDULER: D3DKMT_VIDSCHESCAPETYPE = 1;
+pub const D3DKMT_VIDSCHESCAPETYPE_TDRCONTROL: D3DKMT_VIDSCHESCAPETYPE = 2;
+pub const D3DKMT_VIDSCHESCAPETYPE_VGPU_RESET: D3DKMT_VIDSCHESCAPETYPE = 6;
+pub const D3DKMT_VIDSCHESCAPETYPE_VIRTUAL_REFRESH_RATE: D3DKMT_VIDSCHESCAPETYPE = 8;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_VIDSCH_ESCAPE {
@@ -8713,6 +9120,7 @@ pub struct D3DKMT_WAITFORSYNCHRONIZATIONOBJECT2_0_0 {
     pub FenceValue: u64,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU {
     pub hDevice: u32,
@@ -8722,6 +9130,7 @@ pub struct D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU {
     pub hAsyncEvent: super::super::super::Win32::Foundation::HANDLE,
     pub Flags: D3DDDI_WAITFORSYNCHRONIZATIONOBJECTFROMCPU_FLAGS,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -8978,7 +9387,7 @@ impl Default for D3DKMT_WSAUMDIMAGENAME {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const D3DKMT_WaitCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 4i32;
+pub const D3DKMT_WaitCommandBuffer: D3DKMT_QUERYSTATISTICS_QUEUE_PACKET_TYPE = 4;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DKMT_XBOX {
@@ -8990,102 +9399,102 @@ pub struct D3DLINEPATTERN {
     pub wRepeatFactor: u16,
     pub wLinePattern: u16,
 }
-pub const D3DNTCLEAR_COMPUTERECTS: i32 = 8i32;
-pub const D3DNTDP2OP_ADDDIRTYBOX: D3DNTHAL_DP2OPERATION = 67i32;
-pub const D3DNTDP2OP_ADDDIRTYRECT: D3DNTHAL_DP2OPERATION = 66i32;
-pub const D3DNTDP2OP_BLT: D3DNTHAL_DP2OPERATION = 81i32;
-pub const D3DNTDP2OP_BUFFERBLT: D3DNTHAL_DP2OPERATION = 64i32;
-pub const D3DNTDP2OP_CLEAR: D3DNTHAL_DP2OPERATION = 42i32;
-pub const D3DNTDP2OP_CLIPPEDTRIANGLEFAN: D3DNTHAL_DP2OPERATION = 58i32;
-pub const D3DNTDP2OP_COLORFILL: D3DNTHAL_DP2OPERATION = 82i32;
-pub const D3DNTDP2OP_COMPOSERECTS: D3DNTHAL_DP2OPERATION = 98i32;
-pub const D3DNTDP2OP_CREATELIGHT: D3DNTHAL_DP2OPERATION = 35i32;
-pub const D3DNTDP2OP_CREATEPIXELSHADER: D3DNTHAL_DP2OPERATION = 54i32;
-pub const D3DNTDP2OP_CREATEQUERY: D3DNTHAL_DP2OPERATION = 84i32;
-pub const D3DNTDP2OP_CREATEVERTEXSHADER: D3DNTHAL_DP2OPERATION = 45i32;
-pub const D3DNTDP2OP_CREATEVERTEXSHADERDECL: D3DNTHAL_DP2OPERATION = 71i32;
-pub const D3DNTDP2OP_CREATEVERTEXSHADERFUNC: D3DNTHAL_DP2OPERATION = 74i32;
-pub const D3DNTDP2OP_DELETEPIXELSHADER: D3DNTHAL_DP2OPERATION = 55i32;
-pub const D3DNTDP2OP_DELETEQUERY: D3DNTHAL_DP2OPERATION = 90i32;
-pub const D3DNTDP2OP_DELETEVERTEXSHADER: D3DNTHAL_DP2OPERATION = 46i32;
-pub const D3DNTDP2OP_DELETEVERTEXSHADERDECL: D3DNTHAL_DP2OPERATION = 72i32;
-pub const D3DNTDP2OP_DELETEVERTEXSHADERFUNC: D3DNTHAL_DP2OPERATION = 75i32;
-pub const D3DNTDP2OP_DRAWINDEXEDPRIMITIVE: D3DNTHAL_DP2OPERATION = 53i32;
-pub const D3DNTDP2OP_DRAWINDEXEDPRIMITIVE2: D3DNTHAL_DP2OPERATION = 60i32;
-pub const D3DNTDP2OP_DRAWPRIMITIVE: D3DNTHAL_DP2OPERATION = 52i32;
-pub const D3DNTDP2OP_DRAWPRIMITIVE2: D3DNTHAL_DP2OPERATION = 59i32;
-pub const D3DNTDP2OP_DRAWRECTPATCH: D3DNTHAL_DP2OPERATION = 61i32;
-pub const D3DNTDP2OP_DRAWTRIPATCH: D3DNTHAL_DP2OPERATION = 62i32;
-pub const D3DNTDP2OP_GENERATEMIPSUBLEVELS: D3DNTHAL_DP2OPERATION = 89i32;
-pub const D3DNTDP2OP_INDEXEDLINELIST: D3DNTHAL_DP2OPERATION = 2i32;
-pub const D3DNTDP2OP_INDEXEDLINELIST2: D3DNTHAL_DP2OPERATION = 27i32;
-pub const D3DNTDP2OP_INDEXEDLINESTRIP: D3DNTHAL_DP2OPERATION = 17i32;
-pub const D3DNTDP2OP_INDEXEDTRIANGLEFAN: D3DNTHAL_DP2OPERATION = 22i32;
-pub const D3DNTDP2OP_INDEXEDTRIANGLELIST: D3DNTHAL_DP2OPERATION = 3i32;
-pub const D3DNTDP2OP_INDEXEDTRIANGLELIST2: D3DNTHAL_DP2OPERATION = 26i32;
-pub const D3DNTDP2OP_INDEXEDTRIANGLESTRIP: D3DNTHAL_DP2OPERATION = 20i32;
-pub const D3DNTDP2OP_ISSUEQUERY: D3DNTHAL_DP2OPERATION = 91i32;
-pub const D3DNTDP2OP_LINELIST: D3DNTHAL_DP2OPERATION = 15i32;
-pub const D3DNTDP2OP_LINELIST_IMM: D3DNTHAL_DP2OPERATION = 24i32;
-pub const D3DNTDP2OP_LINESTRIP: D3DNTHAL_DP2OPERATION = 16i32;
-pub const D3DNTDP2OP_MULTIPLYTRANSFORM: D3DNTHAL_DP2OPERATION = 65i32;
-pub const D3DNTDP2OP_POINTS: D3DNTHAL_DP2OPERATION = 1i32;
-pub const D3DNTDP2OP_RENDERSTATE: D3DNTHAL_DP2OPERATION = 8i32;
-pub const D3DNTDP2OP_RESPONSECONTINUE: D3DNTHAL_DP2OPERATION = 87i32;
-pub const D3DNTDP2OP_RESPONSEQUERY: D3DNTHAL_DP2OPERATION = 88i32;
-pub const D3DNTDP2OP_SETCLIPPLANE: D3DNTHAL_DP2OPERATION = 44i32;
-pub const D3DNTDP2OP_SETCONVOLUTIONKERNELMONO: D3DNTHAL_DP2OPERATION = 97i32;
-pub const D3DNTDP2OP_SETDEPTHSTENCIL: D3DNTHAL_DP2OPERATION = 86i32;
-pub const D3DNTDP2OP_SETINDICES: D3DNTHAL_DP2OPERATION = 51i32;
-pub const D3DNTDP2OP_SETLIGHT: D3DNTHAL_DP2OPERATION = 34i32;
-pub const D3DNTDP2OP_SETMATERIAL: D3DNTHAL_DP2OPERATION = 33i32;
-pub const D3DNTDP2OP_SETPALETTE: D3DNTHAL_DP2OPERATION = 30i32;
-pub const D3DNTDP2OP_SETPIXELSHADER: D3DNTHAL_DP2OPERATION = 56i32;
-pub const D3DNTDP2OP_SETPIXELSHADERCONST: D3DNTHAL_DP2OPERATION = 57i32;
-pub const D3DNTDP2OP_SETPIXELSHADERCONSTB: D3DNTHAL_DP2OPERATION = 94i32;
-pub const D3DNTDP2OP_SETPIXELSHADERCONSTI: D3DNTHAL_DP2OPERATION = 93i32;
-pub const D3DNTDP2OP_SETPRIORITY: D3DNTHAL_DP2OPERATION = 40i32;
-pub const D3DNTDP2OP_SETRENDERTARGET: D3DNTHAL_DP2OPERATION = 41i32;
-pub const D3DNTDP2OP_SETRENDERTARGET2: D3DNTHAL_DP2OPERATION = 85i32;
-pub const D3DNTDP2OP_SETSCISSORRECT: D3DNTHAL_DP2OPERATION = 79i32;
-pub const D3DNTDP2OP_SETSTREAMSOURCE: D3DNTHAL_DP2OPERATION = 49i32;
-pub const D3DNTDP2OP_SETSTREAMSOURCE2: D3DNTHAL_DP2OPERATION = 80i32;
-pub const D3DNTDP2OP_SETSTREAMSOURCEFREQ: D3DNTHAL_DP2OPERATION = 95i32;
-pub const D3DNTDP2OP_SETSTREAMSOURCEUM: D3DNTHAL_DP2OPERATION = 50i32;
-pub const D3DNTDP2OP_SETTEXLOD: D3DNTHAL_DP2OPERATION = 43i32;
-pub const D3DNTDP2OP_SETTRANSFORM: D3DNTHAL_DP2OPERATION = 36i32;
-pub const D3DNTDP2OP_SETVERTEXSHADER: D3DNTHAL_DP2OPERATION = 47i32;
-pub const D3DNTDP2OP_SETVERTEXSHADERCONST: D3DNTHAL_DP2OPERATION = 48i32;
-pub const D3DNTDP2OP_SETVERTEXSHADERCONSTB: D3DNTHAL_DP2OPERATION = 83i32;
-pub const D3DNTDP2OP_SETVERTEXSHADERCONSTI: D3DNTHAL_DP2OPERATION = 77i32;
-pub const D3DNTDP2OP_SETVERTEXSHADERDECL: D3DNTHAL_DP2OPERATION = 73i32;
-pub const D3DNTDP2OP_SETVERTEXSHADERFUNC: D3DNTHAL_DP2OPERATION = 76i32;
-pub const D3DNTDP2OP_STATESET: D3DNTHAL_DP2OPERATION = 39i32;
-pub const D3DNTDP2OP_SURFACEBLT: D3DNTHAL_DP2OPERATION = 96i32;
-pub const D3DNTDP2OP_TEXBLT: D3DNTHAL_DP2OPERATION = 38i32;
-pub const D3DNTDP2OP_TEXTURESTAGESTATE: D3DNTHAL_DP2OPERATION = 25i32;
-pub const D3DNTDP2OP_TRIANGLEFAN: D3DNTHAL_DP2OPERATION = 21i32;
-pub const D3DNTDP2OP_TRIANGLEFAN_IMM: D3DNTHAL_DP2OPERATION = 23i32;
-pub const D3DNTDP2OP_TRIANGLELIST: D3DNTHAL_DP2OPERATION = 18i32;
-pub const D3DNTDP2OP_TRIANGLESTRIP: D3DNTHAL_DP2OPERATION = 19i32;
-pub const D3DNTDP2OP_UPDATEPALETTE: D3DNTHAL_DP2OPERATION = 31i32;
-pub const D3DNTDP2OP_VIEWPORTINFO: D3DNTHAL_DP2OPERATION = 28i32;
-pub const D3DNTDP2OP_VOLUMEBLT: D3DNTHAL_DP2OPERATION = 63i32;
-pub const D3DNTDP2OP_WINFO: D3DNTHAL_DP2OPERATION = 29i32;
-pub const D3DNTDP2OP_ZRANGE: D3DNTHAL_DP2OPERATION = 32i32;
-pub const D3DNTHAL2_CB32_SETRENDERTARGET: i32 = 1i32;
-pub const D3DNTHAL3_CB32_CLEAR2: i32 = 1i32;
-pub const D3DNTHAL3_CB32_DRAWPRIMITIVES2: i32 = 8i32;
-pub const D3DNTHAL3_CB32_RESERVED: i32 = 2i32;
-pub const D3DNTHAL3_CB32_VALIDATETEXTURESTAGESTATE: i32 = 4i32;
-pub const D3DNTHALDP2_EXECUTEBUFFER: i32 = 2i32;
-pub const D3DNTHALDP2_REQCOMMANDBUFSIZE: i32 = 32i32;
-pub const D3DNTHALDP2_REQVERTEXBUFSIZE: i32 = 16i32;
-pub const D3DNTHALDP2_SWAPCOMMANDBUFFER: i32 = 8i32;
-pub const D3DNTHALDP2_SWAPVERTEXBUFFER: i32 = 4i32;
-pub const D3DNTHALDP2_USERMEMVERTICES: i32 = 1i32;
-pub const D3DNTHALDP2_VIDMEMCOMMANDBUF: i32 = 128i32;
-pub const D3DNTHALDP2_VIDMEMVERTEXBUF: i32 = 64i32;
+pub const D3DNTCLEAR_COMPUTERECTS: i32 = 8;
+pub const D3DNTDP2OP_ADDDIRTYBOX: D3DNTHAL_DP2OPERATION = 67;
+pub const D3DNTDP2OP_ADDDIRTYRECT: D3DNTHAL_DP2OPERATION = 66;
+pub const D3DNTDP2OP_BLT: D3DNTHAL_DP2OPERATION = 81;
+pub const D3DNTDP2OP_BUFFERBLT: D3DNTHAL_DP2OPERATION = 64;
+pub const D3DNTDP2OP_CLEAR: D3DNTHAL_DP2OPERATION = 42;
+pub const D3DNTDP2OP_CLIPPEDTRIANGLEFAN: D3DNTHAL_DP2OPERATION = 58;
+pub const D3DNTDP2OP_COLORFILL: D3DNTHAL_DP2OPERATION = 82;
+pub const D3DNTDP2OP_COMPOSERECTS: D3DNTHAL_DP2OPERATION = 98;
+pub const D3DNTDP2OP_CREATELIGHT: D3DNTHAL_DP2OPERATION = 35;
+pub const D3DNTDP2OP_CREATEPIXELSHADER: D3DNTHAL_DP2OPERATION = 54;
+pub const D3DNTDP2OP_CREATEQUERY: D3DNTHAL_DP2OPERATION = 84;
+pub const D3DNTDP2OP_CREATEVERTEXSHADER: D3DNTHAL_DP2OPERATION = 45;
+pub const D3DNTDP2OP_CREATEVERTEXSHADERDECL: D3DNTHAL_DP2OPERATION = 71;
+pub const D3DNTDP2OP_CREATEVERTEXSHADERFUNC: D3DNTHAL_DP2OPERATION = 74;
+pub const D3DNTDP2OP_DELETEPIXELSHADER: D3DNTHAL_DP2OPERATION = 55;
+pub const D3DNTDP2OP_DELETEQUERY: D3DNTHAL_DP2OPERATION = 90;
+pub const D3DNTDP2OP_DELETEVERTEXSHADER: D3DNTHAL_DP2OPERATION = 46;
+pub const D3DNTDP2OP_DELETEVERTEXSHADERDECL: D3DNTHAL_DP2OPERATION = 72;
+pub const D3DNTDP2OP_DELETEVERTEXSHADERFUNC: D3DNTHAL_DP2OPERATION = 75;
+pub const D3DNTDP2OP_DRAWINDEXEDPRIMITIVE: D3DNTHAL_DP2OPERATION = 53;
+pub const D3DNTDP2OP_DRAWINDEXEDPRIMITIVE2: D3DNTHAL_DP2OPERATION = 60;
+pub const D3DNTDP2OP_DRAWPRIMITIVE: D3DNTHAL_DP2OPERATION = 52;
+pub const D3DNTDP2OP_DRAWPRIMITIVE2: D3DNTHAL_DP2OPERATION = 59;
+pub const D3DNTDP2OP_DRAWRECTPATCH: D3DNTHAL_DP2OPERATION = 61;
+pub const D3DNTDP2OP_DRAWTRIPATCH: D3DNTHAL_DP2OPERATION = 62;
+pub const D3DNTDP2OP_GENERATEMIPSUBLEVELS: D3DNTHAL_DP2OPERATION = 89;
+pub const D3DNTDP2OP_INDEXEDLINELIST: D3DNTHAL_DP2OPERATION = 2;
+pub const D3DNTDP2OP_INDEXEDLINELIST2: D3DNTHAL_DP2OPERATION = 27;
+pub const D3DNTDP2OP_INDEXEDLINESTRIP: D3DNTHAL_DP2OPERATION = 17;
+pub const D3DNTDP2OP_INDEXEDTRIANGLEFAN: D3DNTHAL_DP2OPERATION = 22;
+pub const D3DNTDP2OP_INDEXEDTRIANGLELIST: D3DNTHAL_DP2OPERATION = 3;
+pub const D3DNTDP2OP_INDEXEDTRIANGLELIST2: D3DNTHAL_DP2OPERATION = 26;
+pub const D3DNTDP2OP_INDEXEDTRIANGLESTRIP: D3DNTHAL_DP2OPERATION = 20;
+pub const D3DNTDP2OP_ISSUEQUERY: D3DNTHAL_DP2OPERATION = 91;
+pub const D3DNTDP2OP_LINELIST: D3DNTHAL_DP2OPERATION = 15;
+pub const D3DNTDP2OP_LINELIST_IMM: D3DNTHAL_DP2OPERATION = 24;
+pub const D3DNTDP2OP_LINESTRIP: D3DNTHAL_DP2OPERATION = 16;
+pub const D3DNTDP2OP_MULTIPLYTRANSFORM: D3DNTHAL_DP2OPERATION = 65;
+pub const D3DNTDP2OP_POINTS: D3DNTHAL_DP2OPERATION = 1;
+pub const D3DNTDP2OP_RENDERSTATE: D3DNTHAL_DP2OPERATION = 8;
+pub const D3DNTDP2OP_RESPONSECONTINUE: D3DNTHAL_DP2OPERATION = 87;
+pub const D3DNTDP2OP_RESPONSEQUERY: D3DNTHAL_DP2OPERATION = 88;
+pub const D3DNTDP2OP_SETCLIPPLANE: D3DNTHAL_DP2OPERATION = 44;
+pub const D3DNTDP2OP_SETCONVOLUTIONKERNELMONO: D3DNTHAL_DP2OPERATION = 97;
+pub const D3DNTDP2OP_SETDEPTHSTENCIL: D3DNTHAL_DP2OPERATION = 86;
+pub const D3DNTDP2OP_SETINDICES: D3DNTHAL_DP2OPERATION = 51;
+pub const D3DNTDP2OP_SETLIGHT: D3DNTHAL_DP2OPERATION = 34;
+pub const D3DNTDP2OP_SETMATERIAL: D3DNTHAL_DP2OPERATION = 33;
+pub const D3DNTDP2OP_SETPALETTE: D3DNTHAL_DP2OPERATION = 30;
+pub const D3DNTDP2OP_SETPIXELSHADER: D3DNTHAL_DP2OPERATION = 56;
+pub const D3DNTDP2OP_SETPIXELSHADERCONST: D3DNTHAL_DP2OPERATION = 57;
+pub const D3DNTDP2OP_SETPIXELSHADERCONSTB: D3DNTHAL_DP2OPERATION = 94;
+pub const D3DNTDP2OP_SETPIXELSHADERCONSTI: D3DNTHAL_DP2OPERATION = 93;
+pub const D3DNTDP2OP_SETPRIORITY: D3DNTHAL_DP2OPERATION = 40;
+pub const D3DNTDP2OP_SETRENDERTARGET: D3DNTHAL_DP2OPERATION = 41;
+pub const D3DNTDP2OP_SETRENDERTARGET2: D3DNTHAL_DP2OPERATION = 85;
+pub const D3DNTDP2OP_SETSCISSORRECT: D3DNTHAL_DP2OPERATION = 79;
+pub const D3DNTDP2OP_SETSTREAMSOURCE: D3DNTHAL_DP2OPERATION = 49;
+pub const D3DNTDP2OP_SETSTREAMSOURCE2: D3DNTHAL_DP2OPERATION = 80;
+pub const D3DNTDP2OP_SETSTREAMSOURCEFREQ: D3DNTHAL_DP2OPERATION = 95;
+pub const D3DNTDP2OP_SETSTREAMSOURCEUM: D3DNTHAL_DP2OPERATION = 50;
+pub const D3DNTDP2OP_SETTEXLOD: D3DNTHAL_DP2OPERATION = 43;
+pub const D3DNTDP2OP_SETTRANSFORM: D3DNTHAL_DP2OPERATION = 36;
+pub const D3DNTDP2OP_SETVERTEXSHADER: D3DNTHAL_DP2OPERATION = 47;
+pub const D3DNTDP2OP_SETVERTEXSHADERCONST: D3DNTHAL_DP2OPERATION = 48;
+pub const D3DNTDP2OP_SETVERTEXSHADERCONSTB: D3DNTHAL_DP2OPERATION = 83;
+pub const D3DNTDP2OP_SETVERTEXSHADERCONSTI: D3DNTHAL_DP2OPERATION = 77;
+pub const D3DNTDP2OP_SETVERTEXSHADERDECL: D3DNTHAL_DP2OPERATION = 73;
+pub const D3DNTDP2OP_SETVERTEXSHADERFUNC: D3DNTHAL_DP2OPERATION = 76;
+pub const D3DNTDP2OP_STATESET: D3DNTHAL_DP2OPERATION = 39;
+pub const D3DNTDP2OP_SURFACEBLT: D3DNTHAL_DP2OPERATION = 96;
+pub const D3DNTDP2OP_TEXBLT: D3DNTHAL_DP2OPERATION = 38;
+pub const D3DNTDP2OP_TEXTURESTAGESTATE: D3DNTHAL_DP2OPERATION = 25;
+pub const D3DNTDP2OP_TRIANGLEFAN: D3DNTHAL_DP2OPERATION = 21;
+pub const D3DNTDP2OP_TRIANGLEFAN_IMM: D3DNTHAL_DP2OPERATION = 23;
+pub const D3DNTDP2OP_TRIANGLELIST: D3DNTHAL_DP2OPERATION = 18;
+pub const D3DNTDP2OP_TRIANGLESTRIP: D3DNTHAL_DP2OPERATION = 19;
+pub const D3DNTDP2OP_UPDATEPALETTE: D3DNTHAL_DP2OPERATION = 31;
+pub const D3DNTDP2OP_VIEWPORTINFO: D3DNTHAL_DP2OPERATION = 28;
+pub const D3DNTDP2OP_VOLUMEBLT: D3DNTHAL_DP2OPERATION = 63;
+pub const D3DNTDP2OP_WINFO: D3DNTHAL_DP2OPERATION = 29;
+pub const D3DNTDP2OP_ZRANGE: D3DNTHAL_DP2OPERATION = 32;
+pub const D3DNTHAL2_CB32_SETRENDERTARGET: i32 = 1;
+pub const D3DNTHAL3_CB32_CLEAR2: i32 = 1;
+pub const D3DNTHAL3_CB32_DRAWPRIMITIVES2: i32 = 8;
+pub const D3DNTHAL3_CB32_RESERVED: i32 = 2;
+pub const D3DNTHAL3_CB32_VALIDATETEXTURESTAGESTATE: i32 = 4;
+pub const D3DNTHALDP2_EXECUTEBUFFER: i32 = 2;
+pub const D3DNTHALDP2_REQCOMMANDBUFSIZE: i32 = 32;
+pub const D3DNTHALDP2_REQVERTEXBUFSIZE: i32 = 16;
+pub const D3DNTHALDP2_SWAPCOMMANDBUFFER: i32 = 8;
+pub const D3DNTHALDP2_SWAPVERTEXBUFFER: i32 = 4;
+pub const D3DNTHALDP2_USERMEMVERTICES: i32 = 1;
+pub const D3DNTHALDP2_VIDMEMCOMMANDBUF: i32 = 128;
+pub const D3DNTHALDP2_VIDMEMVERTEXBUF: i32 = 64;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_CLIPPEDTRIANGLEFAN {
@@ -9093,7 +9502,7 @@ pub struct D3DNTHAL_CLIPPEDTRIANGLEFAN {
     pub dwEdgeFlags: u32,
     pub PrimitiveCount: u32,
 }
-pub const D3DNTHAL_COL_WEIGHTS: u32 = 2u32;
+pub const D3DNTHAL_COL_WEIGHTS: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_CONTEXTDESTROYALLDATA {
@@ -9106,7 +9515,7 @@ pub struct D3DNTHAL_CONTEXTDESTROYDATA {
     pub dwhContext: usize,
     pub ddrval: windows_sys::core::HRESULT,
 }
-pub const D3DNTHAL_CONTEXT_BAD: i64 = 512i64;
+pub const D3DNTHAL_CONTEXT_BAD: i64 = 512;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_D3DDX6EXTENDEDCAPS {
@@ -9169,12 +9578,14 @@ pub struct D3DNTHAL_D3DEXTENDEDCAPS {
     pub dwReserved4: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_DP2ADDDIRTYRECT {
     pub dwSurface: u32,
     pub rDirtyArea: super::super::super::Win32::Foundation::RECTL,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_DP2BLT {
     pub dwSource: u32,
@@ -9186,6 +9597,7 @@ pub struct D3DNTHAL_DP2BLT {
     pub Flags: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DNTHAL_DP2CLEAR {
     pub dwFlags: u32,
@@ -9194,12 +9606,14 @@ pub struct D3DNTHAL_DP2CLEAR {
     pub dwFillStencil: u32,
     pub Rects: [super::super::super::Win32::Foundation::RECT; 1],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DNTHAL_DP2CLEAR {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_DP2COLORFILL {
     pub dwSurface: u32,
@@ -9502,6 +9916,7 @@ pub struct D3DNTHAL_DP2STARTVERTEX {
     pub wVStart: u16,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_DP2SURFACEBLT {
     pub dwSource: u32,
@@ -9513,6 +9928,7 @@ pub struct D3DNTHAL_DP2SURFACEBLT {
     pub Flags: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_DP2TEXBLT {
     pub dwDDDestSurface: u32,
@@ -9580,9 +9996,9 @@ pub struct D3DNTHAL_DP2ZRANGE {
     pub dvMinZ: f32,
     pub dvMaxZ: f32,
 }
-pub const D3DNTHAL_NUMCLIPVERTICES: u32 = 20u32;
-pub const D3DNTHAL_OUTOFCONTEXTS: i64 = 513i64;
-pub const D3DNTHAL_ROW_WEIGHTS: u32 = 1u32;
+pub const D3DNTHAL_NUMCLIPVERTICES: u32 = 20;
+pub const D3DNTHAL_OUTOFCONTEXTS: i64 = 513;
+pub const D3DNTHAL_ROW_WEIGHTS: u32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_SCENECAPTUREDATA {
@@ -9590,10 +10006,11 @@ pub struct D3DNTHAL_SCENECAPTUREDATA {
     pub dwFlag: u32,
     pub ddrval: windows_sys::core::HRESULT,
 }
-pub const D3DNTHAL_SCENE_CAPTURE_END: i32 = 1i32;
-pub const D3DNTHAL_SCENE_CAPTURE_START: i32 = 0i32;
-pub const D3DNTHAL_STATESETCREATE: u32 = 5u32;
+pub const D3DNTHAL_SCENE_CAPTURE_END: i32 = 1;
+pub const D3DNTHAL_SCENE_CAPTURE_START: i32 = 0;
+pub const D3DNTHAL_STATESETCREATE: u32 = 5;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DNTHAL_TEXTURECREATEDATA {
     pub dwhContext: usize,
@@ -9601,6 +10018,7 @@ pub struct D3DNTHAL_TEXTURECREATEDATA {
     pub dwHandle: usize,
     pub ddrval: windows_sys::core::HRESULT,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DNTHAL_TEXTURECREATEDATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -9614,6 +10032,7 @@ pub struct D3DNTHAL_TEXTUREDESTROYDATA {
     pub ddrval: windows_sys::core::HRESULT,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct D3DNTHAL_TEXTUREGETSURFDATA {
     pub dwhContext: usize,
@@ -9621,6 +10040,7 @@ pub struct D3DNTHAL_TEXTUREGETSURFDATA {
     pub dwHandle: usize,
     pub ddrval: windows_sys::core::HRESULT,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for D3DNTHAL_TEXTUREGETSURFDATA {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
@@ -9634,9 +10054,9 @@ pub struct D3DNTHAL_TEXTURESWAPDATA {
     pub dwHandle2: usize,
     pub ddrval: windows_sys::core::HRESULT,
 }
-pub const D3DNTHAL_TSS_MAXSTAGES: u32 = 8u32;
-pub const D3DNTHAL_TSS_RENDERSTATEBASE: u32 = 256u32;
-pub const D3DNTHAL_TSS_STATESPERSTAGE: u32 = 64u32;
+pub const D3DNTHAL_TSS_MAXSTAGES: u32 = 8;
+pub const D3DNTHAL_TSS_RENDERSTATEBASE: u32 = 256;
+pub const D3DNTHAL_TSS_STATESPERSTAGE: u32 = 64;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct D3DNTHAL_VALIDATETEXTURESTAGESTATEDATA {
@@ -9646,212 +10066,212 @@ pub struct D3DNTHAL_VALIDATETEXTURESTAGESTATEDATA {
     pub dwNumPasses: u32,
     pub ddrval: windows_sys::core::HRESULT,
 }
-pub const D3DPMISCCAPS_FOGINFVF: i32 = 8192i32;
-pub const D3DPMISCCAPS_LINEPATTERNREP: i32 = 4i32;
-pub const D3DPRASTERCAPS_PAT: i32 = 8i32;
-pub const D3DPRASTERCAPS_STRETCHBLTMULTISAMPLE: i32 = 8388608i32;
-pub const D3DPS_COLOROUT_MAX_V2_0: u32 = 4u32;
-pub const D3DPS_COLOROUT_MAX_V2_1: u32 = 4u32;
-pub const D3DPS_COLOROUT_MAX_V3_0: u32 = 4u32;
-pub const D3DPS_CONSTBOOLREG_MAX_SW_DX9: u32 = 2048u32;
-pub const D3DPS_CONSTBOOLREG_MAX_V2_1: u32 = 16u32;
-pub const D3DPS_CONSTBOOLREG_MAX_V3_0: u32 = 16u32;
-pub const D3DPS_CONSTINTREG_MAX_SW_DX9: u32 = 2048u32;
-pub const D3DPS_CONSTINTREG_MAX_V2_1: u32 = 16u32;
-pub const D3DPS_CONSTINTREG_MAX_V3_0: u32 = 16u32;
-pub const D3DPS_CONSTREG_MAX_DX8: u32 = 8u32;
-pub const D3DPS_CONSTREG_MAX_SW_DX9: u32 = 8192u32;
-pub const D3DPS_CONSTREG_MAX_V1_1: u32 = 8u32;
-pub const D3DPS_CONSTREG_MAX_V1_2: u32 = 8u32;
-pub const D3DPS_CONSTREG_MAX_V1_3: u32 = 8u32;
-pub const D3DPS_CONSTREG_MAX_V1_4: u32 = 8u32;
-pub const D3DPS_CONSTREG_MAX_V2_0: u32 = 32u32;
-pub const D3DPS_CONSTREG_MAX_V2_1: u32 = 32u32;
-pub const D3DPS_CONSTREG_MAX_V3_0: u32 = 224u32;
-pub const D3DPS_INPUTREG_MAX_DX8: u32 = 8u32;
-pub const D3DPS_INPUTREG_MAX_SW_DX9: u32 = 14u32;
-pub const D3DPS_INPUTREG_MAX_V1_1: u32 = 2u32;
-pub const D3DPS_INPUTREG_MAX_V1_2: u32 = 2u32;
-pub const D3DPS_INPUTREG_MAX_V1_3: u32 = 2u32;
-pub const D3DPS_INPUTREG_MAX_V1_4: u32 = 2u32;
-pub const D3DPS_INPUTREG_MAX_V2_0: u32 = 2u32;
-pub const D3DPS_INPUTREG_MAX_V2_1: u32 = 2u32;
-pub const D3DPS_INPUTREG_MAX_V3_0: u32 = 10u32;
-pub const D3DPS_MAXLOOPINITVALUE_V2_1: u32 = 255u32;
-pub const D3DPS_MAXLOOPINITVALUE_V3_0: u32 = 255u32;
-pub const D3DPS_MAXLOOPITERATIONCOUNT_V2_1: u32 = 255u32;
-pub const D3DPS_MAXLOOPITERATIONCOUNT_V3_0: u32 = 255u32;
-pub const D3DPS_MAXLOOPSTEP_V2_1: u32 = 128u32;
-pub const D3DPS_MAXLOOPSTEP_V3_0: u32 = 128u32;
-pub const D3DPS_PREDICATE_MAX_V2_1: u32 = 1u32;
-pub const D3DPS_PREDICATE_MAX_V3_0: u32 = 1u32;
-pub const D3DPS_TEMPREG_MAX_DX8: u32 = 8u32;
-pub const D3DPS_TEMPREG_MAX_V1_1: u32 = 2u32;
-pub const D3DPS_TEMPREG_MAX_V1_2: u32 = 2u32;
-pub const D3DPS_TEMPREG_MAX_V1_3: u32 = 2u32;
-pub const D3DPS_TEMPREG_MAX_V1_4: u32 = 6u32;
-pub const D3DPS_TEMPREG_MAX_V2_0: u32 = 12u32;
-pub const D3DPS_TEMPREG_MAX_V2_1: u32 = 32u32;
-pub const D3DPS_TEMPREG_MAX_V3_0: u32 = 32u32;
-pub const D3DPS_TEXTUREREG_MAX_DX8: u32 = 8u32;
-pub const D3DPS_TEXTUREREG_MAX_V1_1: u32 = 4u32;
-pub const D3DPS_TEXTUREREG_MAX_V1_2: u32 = 4u32;
-pub const D3DPS_TEXTUREREG_MAX_V1_3: u32 = 4u32;
-pub const D3DPS_TEXTUREREG_MAX_V1_4: u32 = 6u32;
-pub const D3DPS_TEXTUREREG_MAX_V2_0: u32 = 8u32;
-pub const D3DPS_TEXTUREREG_MAX_V2_1: u32 = 8u32;
-pub const D3DPS_TEXTUREREG_MAX_V3_0: u32 = 0u32;
-pub const D3DRENDERSTATE_EVICTMANAGEDTEXTURES: u32 = 61u32;
-pub const D3DRENDERSTATE_SCENECAPTURE: u32 = 62u32;
-pub const D3DRS_DELETERTPATCH: u32 = 169u32;
-pub const D3DRS_MAXPIXELSHADERINST: u32 = 197u32;
-pub const D3DRS_MAXVERTEXSHADERINST: u32 = 196u32;
-pub const D3DTEXF_FLATCUBIC: u32 = 4u32;
-pub const D3DTEXF_GAUSSIANCUBIC: u32 = 5u32;
-pub const D3DTRANSFORMSTATE_WORLD1_DX7: u32 = 4u32;
-pub const D3DTRANSFORMSTATE_WORLD2_DX7: u32 = 5u32;
-pub const D3DTRANSFORMSTATE_WORLD3_DX7: u32 = 6u32;
-pub const D3DTRANSFORMSTATE_WORLD_DX7: u32 = 1u32;
-pub const D3DTSS_TEXTUREMAP: u32 = 0u32;
-pub const D3DVSDE_BLENDINDICES: u32 = 2u32;
-pub const D3DVSDE_BLENDWEIGHT: u32 = 1u32;
-pub const D3DVSDE_DIFFUSE: u32 = 5u32;
-pub const D3DVSDE_NORMAL: u32 = 3u32;
-pub const D3DVSDE_NORMAL2: u32 = 16u32;
-pub const D3DVSDE_POSITION: u32 = 0u32;
-pub const D3DVSDE_POSITION2: u32 = 15u32;
-pub const D3DVSDE_PSIZE: u32 = 4u32;
-pub const D3DVSDE_SPECULAR: u32 = 6u32;
-pub const D3DVSDE_TEXCOORD0: u32 = 7u32;
-pub const D3DVSDE_TEXCOORD1: u32 = 8u32;
-pub const D3DVSDE_TEXCOORD2: u32 = 9u32;
-pub const D3DVSDE_TEXCOORD3: u32 = 10u32;
-pub const D3DVSDE_TEXCOORD4: u32 = 11u32;
-pub const D3DVSDE_TEXCOORD5: u32 = 12u32;
-pub const D3DVSDE_TEXCOORD6: u32 = 13u32;
-pub const D3DVSDE_TEXCOORD7: u32 = 14u32;
-pub const D3DVSDT_D3DCOLOR: u32 = 4u32;
-pub const D3DVSDT_FLOAT1: u32 = 0u32;
-pub const D3DVSDT_FLOAT2: u32 = 1u32;
-pub const D3DVSDT_FLOAT3: u32 = 2u32;
-pub const D3DVSDT_FLOAT4: u32 = 3u32;
-pub const D3DVSDT_SHORT2: u32 = 6u32;
-pub const D3DVSDT_SHORT4: u32 = 7u32;
-pub const D3DVSDT_UBYTE4: u32 = 5u32;
-pub const D3DVSD_CONSTADDRESSSHIFT: u32 = 0u32;
-pub const D3DVSD_CONSTCOUNTSHIFT: u32 = 25u32;
-pub const D3DVSD_CONSTRSSHIFT: u32 = 16u32;
-pub const D3DVSD_DATALOADTYPESHIFT: u32 = 28u32;
-pub const D3DVSD_DATATYPESHIFT: u32 = 16u32;
-pub const D3DVSD_EXTCOUNTSHIFT: u32 = 24u32;
-pub const D3DVSD_EXTINFOSHIFT: u32 = 0u32;
-pub const D3DVSD_SKIPCOUNTSHIFT: u32 = 16u32;
-pub const D3DVSD_STREAMNUMBERSHIFT: u32 = 0u32;
-pub const D3DVSD_STREAMTESSSHIFT: u32 = 28u32;
+pub const D3DPMISCCAPS_FOGINFVF: i32 = 8192;
+pub const D3DPMISCCAPS_LINEPATTERNREP: i32 = 4;
+pub const D3DPRASTERCAPS_PAT: i32 = 8;
+pub const D3DPRASTERCAPS_STRETCHBLTMULTISAMPLE: i32 = 8388608;
+pub const D3DPS_COLOROUT_MAX_V2_0: u32 = 4;
+pub const D3DPS_COLOROUT_MAX_V2_1: u32 = 4;
+pub const D3DPS_COLOROUT_MAX_V3_0: u32 = 4;
+pub const D3DPS_CONSTBOOLREG_MAX_SW_DX9: u32 = 2048;
+pub const D3DPS_CONSTBOOLREG_MAX_V2_1: u32 = 16;
+pub const D3DPS_CONSTBOOLREG_MAX_V3_0: u32 = 16;
+pub const D3DPS_CONSTINTREG_MAX_SW_DX9: u32 = 2048;
+pub const D3DPS_CONSTINTREG_MAX_V2_1: u32 = 16;
+pub const D3DPS_CONSTINTREG_MAX_V3_0: u32 = 16;
+pub const D3DPS_CONSTREG_MAX_DX8: u32 = 8;
+pub const D3DPS_CONSTREG_MAX_SW_DX9: u32 = 8192;
+pub const D3DPS_CONSTREG_MAX_V1_1: u32 = 8;
+pub const D3DPS_CONSTREG_MAX_V1_2: u32 = 8;
+pub const D3DPS_CONSTREG_MAX_V1_3: u32 = 8;
+pub const D3DPS_CONSTREG_MAX_V1_4: u32 = 8;
+pub const D3DPS_CONSTREG_MAX_V2_0: u32 = 32;
+pub const D3DPS_CONSTREG_MAX_V2_1: u32 = 32;
+pub const D3DPS_CONSTREG_MAX_V3_0: u32 = 224;
+pub const D3DPS_INPUTREG_MAX_DX8: u32 = 8;
+pub const D3DPS_INPUTREG_MAX_SW_DX9: u32 = 14;
+pub const D3DPS_INPUTREG_MAX_V1_1: u32 = 2;
+pub const D3DPS_INPUTREG_MAX_V1_2: u32 = 2;
+pub const D3DPS_INPUTREG_MAX_V1_3: u32 = 2;
+pub const D3DPS_INPUTREG_MAX_V1_4: u32 = 2;
+pub const D3DPS_INPUTREG_MAX_V2_0: u32 = 2;
+pub const D3DPS_INPUTREG_MAX_V2_1: u32 = 2;
+pub const D3DPS_INPUTREG_MAX_V3_0: u32 = 10;
+pub const D3DPS_MAXLOOPINITVALUE_V2_1: u32 = 255;
+pub const D3DPS_MAXLOOPINITVALUE_V3_0: u32 = 255;
+pub const D3DPS_MAXLOOPITERATIONCOUNT_V2_1: u32 = 255;
+pub const D3DPS_MAXLOOPITERATIONCOUNT_V3_0: u32 = 255;
+pub const D3DPS_MAXLOOPSTEP_V2_1: u32 = 128;
+pub const D3DPS_MAXLOOPSTEP_V3_0: u32 = 128;
+pub const D3DPS_PREDICATE_MAX_V2_1: u32 = 1;
+pub const D3DPS_PREDICATE_MAX_V3_0: u32 = 1;
+pub const D3DPS_TEMPREG_MAX_DX8: u32 = 8;
+pub const D3DPS_TEMPREG_MAX_V1_1: u32 = 2;
+pub const D3DPS_TEMPREG_MAX_V1_2: u32 = 2;
+pub const D3DPS_TEMPREG_MAX_V1_3: u32 = 2;
+pub const D3DPS_TEMPREG_MAX_V1_4: u32 = 6;
+pub const D3DPS_TEMPREG_MAX_V2_0: u32 = 12;
+pub const D3DPS_TEMPREG_MAX_V2_1: u32 = 32;
+pub const D3DPS_TEMPREG_MAX_V3_0: u32 = 32;
+pub const D3DPS_TEXTUREREG_MAX_DX8: u32 = 8;
+pub const D3DPS_TEXTUREREG_MAX_V1_1: u32 = 4;
+pub const D3DPS_TEXTUREREG_MAX_V1_2: u32 = 4;
+pub const D3DPS_TEXTUREREG_MAX_V1_3: u32 = 4;
+pub const D3DPS_TEXTUREREG_MAX_V1_4: u32 = 6;
+pub const D3DPS_TEXTUREREG_MAX_V2_0: u32 = 8;
+pub const D3DPS_TEXTUREREG_MAX_V2_1: u32 = 8;
+pub const D3DPS_TEXTUREREG_MAX_V3_0: u32 = 0;
+pub const D3DRENDERSTATE_EVICTMANAGEDTEXTURES: u32 = 61;
+pub const D3DRENDERSTATE_SCENECAPTURE: u32 = 62;
+pub const D3DRS_DELETERTPATCH: u32 = 169;
+pub const D3DRS_MAXPIXELSHADERINST: u32 = 197;
+pub const D3DRS_MAXVERTEXSHADERINST: u32 = 196;
+pub const D3DTEXF_FLATCUBIC: u32 = 4;
+pub const D3DTEXF_GAUSSIANCUBIC: u32 = 5;
+pub const D3DTRANSFORMSTATE_WORLD1_DX7: u32 = 4;
+pub const D3DTRANSFORMSTATE_WORLD2_DX7: u32 = 5;
+pub const D3DTRANSFORMSTATE_WORLD3_DX7: u32 = 6;
+pub const D3DTRANSFORMSTATE_WORLD_DX7: u32 = 1;
+pub const D3DTSS_TEXTUREMAP: u32 = 0;
+pub const D3DVSDE_BLENDINDICES: u32 = 2;
+pub const D3DVSDE_BLENDWEIGHT: u32 = 1;
+pub const D3DVSDE_DIFFUSE: u32 = 5;
+pub const D3DVSDE_NORMAL: u32 = 3;
+pub const D3DVSDE_NORMAL2: u32 = 16;
+pub const D3DVSDE_POSITION: u32 = 0;
+pub const D3DVSDE_POSITION2: u32 = 15;
+pub const D3DVSDE_PSIZE: u32 = 4;
+pub const D3DVSDE_SPECULAR: u32 = 6;
+pub const D3DVSDE_TEXCOORD0: u32 = 7;
+pub const D3DVSDE_TEXCOORD1: u32 = 8;
+pub const D3DVSDE_TEXCOORD2: u32 = 9;
+pub const D3DVSDE_TEXCOORD3: u32 = 10;
+pub const D3DVSDE_TEXCOORD4: u32 = 11;
+pub const D3DVSDE_TEXCOORD5: u32 = 12;
+pub const D3DVSDE_TEXCOORD6: u32 = 13;
+pub const D3DVSDE_TEXCOORD7: u32 = 14;
+pub const D3DVSDT_D3DCOLOR: u32 = 4;
+pub const D3DVSDT_FLOAT1: u32 = 0;
+pub const D3DVSDT_FLOAT2: u32 = 1;
+pub const D3DVSDT_FLOAT3: u32 = 2;
+pub const D3DVSDT_FLOAT4: u32 = 3;
+pub const D3DVSDT_SHORT2: u32 = 6;
+pub const D3DVSDT_SHORT4: u32 = 7;
+pub const D3DVSDT_UBYTE4: u32 = 5;
+pub const D3DVSD_CONSTADDRESSSHIFT: u32 = 0;
+pub const D3DVSD_CONSTCOUNTSHIFT: u32 = 25;
+pub const D3DVSD_CONSTRSSHIFT: u32 = 16;
+pub const D3DVSD_DATALOADTYPESHIFT: u32 = 28;
+pub const D3DVSD_DATATYPESHIFT: u32 = 16;
+pub const D3DVSD_EXTCOUNTSHIFT: u32 = 24;
+pub const D3DVSD_EXTINFOSHIFT: u32 = 0;
+pub const D3DVSD_SKIPCOUNTSHIFT: u32 = 16;
+pub const D3DVSD_STREAMNUMBERSHIFT: u32 = 0;
+pub const D3DVSD_STREAMTESSSHIFT: u32 = 28;
 pub type D3DVSD_TOKENTYPE = i32;
-pub const D3DVSD_TOKENTYPESHIFT: u32 = 29u32;
-pub const D3DVSD_TOKEN_CONSTMEM: D3DVSD_TOKENTYPE = 4i32;
-pub const D3DVSD_TOKEN_END: D3DVSD_TOKENTYPE = 7i32;
-pub const D3DVSD_TOKEN_EXT: D3DVSD_TOKENTYPE = 5i32;
-pub const D3DVSD_TOKEN_NOP: D3DVSD_TOKENTYPE = 0i32;
-pub const D3DVSD_TOKEN_STREAM: D3DVSD_TOKENTYPE = 1i32;
-pub const D3DVSD_TOKEN_STREAMDATA: D3DVSD_TOKENTYPE = 2i32;
-pub const D3DVSD_TOKEN_TESSELLATOR: D3DVSD_TOKENTYPE = 3i32;
-pub const D3DVSD_VERTEXREGINSHIFT: u32 = 20u32;
-pub const D3DVSD_VERTEXREGSHIFT: u32 = 0u32;
-pub const D3DVS_ADDRREG_MAX_V1_1: u32 = 1u32;
-pub const D3DVS_ADDRREG_MAX_V2_0: u32 = 1u32;
-pub const D3DVS_ADDRREG_MAX_V2_1: u32 = 1u32;
-pub const D3DVS_ADDRREG_MAX_V3_0: u32 = 1u32;
-pub const D3DVS_ATTROUTREG_MAX_V1_1: u32 = 2u32;
-pub const D3DVS_ATTROUTREG_MAX_V2_0: u32 = 2u32;
-pub const D3DVS_ATTROUTREG_MAX_V2_1: u32 = 2u32;
-pub const D3DVS_CONSTBOOLREG_MAX_SW_DX9: u32 = 2048u32;
-pub const D3DVS_CONSTBOOLREG_MAX_V2_0: u32 = 16u32;
-pub const D3DVS_CONSTBOOLREG_MAX_V2_1: u32 = 16u32;
-pub const D3DVS_CONSTBOOLREG_MAX_V3_0: u32 = 16u32;
-pub const D3DVS_CONSTINTREG_MAX_SW_DX9: u32 = 2048u32;
-pub const D3DVS_CONSTINTREG_MAX_V2_0: u32 = 16u32;
-pub const D3DVS_CONSTINTREG_MAX_V2_1: u32 = 16u32;
-pub const D3DVS_CONSTINTREG_MAX_V3_0: u32 = 16u32;
-pub const D3DVS_CONSTREG_MAX_V1_1: u32 = 96u32;
-pub const D3DVS_CONSTREG_MAX_V2_0: u32 = 8192u32;
-pub const D3DVS_CONSTREG_MAX_V2_1: u32 = 8192u32;
-pub const D3DVS_CONSTREG_MAX_V3_0: u32 = 8192u32;
-pub const D3DVS_INPUTREG_MAX_V1_1: u32 = 16u32;
-pub const D3DVS_INPUTREG_MAX_V2_0: u32 = 16u32;
-pub const D3DVS_INPUTREG_MAX_V2_1: u32 = 16u32;
-pub const D3DVS_INPUTREG_MAX_V3_0: u32 = 16u32;
-pub const D3DVS_LABEL_MAX_V3_0: u32 = 2048u32;
-pub const D3DVS_MAXINSTRUCTIONCOUNT_V1_1: u32 = 128u32;
-pub const D3DVS_MAXLOOPINITVALUE_V2_0: u32 = 255u32;
-pub const D3DVS_MAXLOOPINITVALUE_V2_1: u32 = 255u32;
-pub const D3DVS_MAXLOOPINITVALUE_V3_0: u32 = 255u32;
-pub const D3DVS_MAXLOOPITERATIONCOUNT_V2_0: u32 = 255u32;
-pub const D3DVS_MAXLOOPITERATIONCOUNT_V2_1: u32 = 255u32;
-pub const D3DVS_MAXLOOPITERATIONCOUNT_V3_0: u32 = 255u32;
-pub const D3DVS_MAXLOOPSTEP_V2_0: u32 = 128u32;
-pub const D3DVS_MAXLOOPSTEP_V2_1: u32 = 128u32;
-pub const D3DVS_MAXLOOPSTEP_V3_0: u32 = 128u32;
-pub const D3DVS_OUTPUTREG_MAX_SW_DX9: u32 = 16u32;
-pub const D3DVS_OUTPUTREG_MAX_V3_0: u32 = 12u32;
-pub const D3DVS_PREDICATE_MAX_V2_1: u32 = 1u32;
-pub const D3DVS_PREDICATE_MAX_V3_0: u32 = 1u32;
-pub const D3DVS_TCRDOUTREG_MAX_V1_1: u32 = 8u32;
-pub const D3DVS_TCRDOUTREG_MAX_V2_0: u32 = 8u32;
-pub const D3DVS_TCRDOUTREG_MAX_V2_1: u32 = 8u32;
-pub const D3DVS_TEMPREG_MAX_V1_1: u32 = 12u32;
-pub const D3DVS_TEMPREG_MAX_V2_0: u32 = 12u32;
-pub const D3DVS_TEMPREG_MAX_V2_1: u32 = 32u32;
-pub const D3DVS_TEMPREG_MAX_V3_0: u32 = 32u32;
-pub const D3DVTXPCAPS_NO_VSDT_UBYTE4: i32 = 128i32;
-pub const D3D_UMD_INTERFACE_VERSION: u32 = 65536u32;
-pub const D3D_UMD_INTERFACE_VERSION_VISTA: u32 = 12u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM1_3: u32 = 16386u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_0: u32 = 20482u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_0_M1: u32 = 20480u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_0_M1_3: u32 = 20481u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_0_M2_2: u32 = 20482u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1: u32 = 24579u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1_1: u32 = 24576u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1_2: u32 = 24577u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1_3: u32 = 24578u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1_4: u32 = 24579u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_2: u32 = 28673u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_2_1: u32 = 28672u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_2_2: u32 = 28673u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_3: u32 = 32769u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_3_1: u32 = 32768u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_3_2: u32 = 32769u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_4: u32 = 36865u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_4_1: u32 = 36864u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_4_2: u32 = 36865u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_5: u32 = 40962u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_5_1: u32 = 40960u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_5_2: u32 = 40961u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_5_3: u32 = 40962u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6: u32 = 45059u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6_1: u32 = 45056u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6_2: u32 = 45057u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6_3: u32 = 45058u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6_4: u32 = 45059u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_7: u32 = 49153u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_7_1: u32 = 49152u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_7_2: u32 = 49153u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_8: u32 = 53248u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_8_1: u32 = 53248u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_9: u32 = 57344u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM2_9_1: u32 = 57344u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM3_0: u32 = 61440u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM3_0_1: u32 = 61440u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM3_1: u32 = 65536u32;
-pub const D3D_UMD_INTERFACE_VERSION_WDDM3_1_1: u32 = 65536u32;
-pub const D3D_UMD_INTERFACE_VERSION_WIN7: u32 = 8195u32;
-pub const D3D_UMD_INTERFACE_VERSION_WIN8: u32 = 12292u32;
-pub const D3D_UMD_INTERFACE_VERSION_WIN8_CP: u32 = 12290u32;
-pub const D3D_UMD_INTERFACE_VERSION_WIN8_M3: u32 = 12289u32;
-pub const D3D_UMD_INTERFACE_VERSION_WIN8_RC: u32 = 12291u32;
-pub const DDBLT_EXTENDED_PRESENTATION_STRETCHFACTOR: i32 = 16i32;
+pub const D3DVSD_TOKENTYPESHIFT: u32 = 29;
+pub const D3DVSD_TOKEN_CONSTMEM: D3DVSD_TOKENTYPE = 4;
+pub const D3DVSD_TOKEN_END: D3DVSD_TOKENTYPE = 7;
+pub const D3DVSD_TOKEN_EXT: D3DVSD_TOKENTYPE = 5;
+pub const D3DVSD_TOKEN_NOP: D3DVSD_TOKENTYPE = 0;
+pub const D3DVSD_TOKEN_STREAM: D3DVSD_TOKENTYPE = 1;
+pub const D3DVSD_TOKEN_STREAMDATA: D3DVSD_TOKENTYPE = 2;
+pub const D3DVSD_TOKEN_TESSELLATOR: D3DVSD_TOKENTYPE = 3;
+pub const D3DVSD_VERTEXREGINSHIFT: u32 = 20;
+pub const D3DVSD_VERTEXREGSHIFT: u32 = 0;
+pub const D3DVS_ADDRREG_MAX_V1_1: u32 = 1;
+pub const D3DVS_ADDRREG_MAX_V2_0: u32 = 1;
+pub const D3DVS_ADDRREG_MAX_V2_1: u32 = 1;
+pub const D3DVS_ADDRREG_MAX_V3_0: u32 = 1;
+pub const D3DVS_ATTROUTREG_MAX_V1_1: u32 = 2;
+pub const D3DVS_ATTROUTREG_MAX_V2_0: u32 = 2;
+pub const D3DVS_ATTROUTREG_MAX_V2_1: u32 = 2;
+pub const D3DVS_CONSTBOOLREG_MAX_SW_DX9: u32 = 2048;
+pub const D3DVS_CONSTBOOLREG_MAX_V2_0: u32 = 16;
+pub const D3DVS_CONSTBOOLREG_MAX_V2_1: u32 = 16;
+pub const D3DVS_CONSTBOOLREG_MAX_V3_0: u32 = 16;
+pub const D3DVS_CONSTINTREG_MAX_SW_DX9: u32 = 2048;
+pub const D3DVS_CONSTINTREG_MAX_V2_0: u32 = 16;
+pub const D3DVS_CONSTINTREG_MAX_V2_1: u32 = 16;
+pub const D3DVS_CONSTINTREG_MAX_V3_0: u32 = 16;
+pub const D3DVS_CONSTREG_MAX_V1_1: u32 = 96;
+pub const D3DVS_CONSTREG_MAX_V2_0: u32 = 8192;
+pub const D3DVS_CONSTREG_MAX_V2_1: u32 = 8192;
+pub const D3DVS_CONSTREG_MAX_V3_0: u32 = 8192;
+pub const D3DVS_INPUTREG_MAX_V1_1: u32 = 16;
+pub const D3DVS_INPUTREG_MAX_V2_0: u32 = 16;
+pub const D3DVS_INPUTREG_MAX_V2_1: u32 = 16;
+pub const D3DVS_INPUTREG_MAX_V3_0: u32 = 16;
+pub const D3DVS_LABEL_MAX_V3_0: u32 = 2048;
+pub const D3DVS_MAXINSTRUCTIONCOUNT_V1_1: u32 = 128;
+pub const D3DVS_MAXLOOPINITVALUE_V2_0: u32 = 255;
+pub const D3DVS_MAXLOOPINITVALUE_V2_1: u32 = 255;
+pub const D3DVS_MAXLOOPINITVALUE_V3_0: u32 = 255;
+pub const D3DVS_MAXLOOPITERATIONCOUNT_V2_0: u32 = 255;
+pub const D3DVS_MAXLOOPITERATIONCOUNT_V2_1: u32 = 255;
+pub const D3DVS_MAXLOOPITERATIONCOUNT_V3_0: u32 = 255;
+pub const D3DVS_MAXLOOPSTEP_V2_0: u32 = 128;
+pub const D3DVS_MAXLOOPSTEP_V2_1: u32 = 128;
+pub const D3DVS_MAXLOOPSTEP_V3_0: u32 = 128;
+pub const D3DVS_OUTPUTREG_MAX_SW_DX9: u32 = 16;
+pub const D3DVS_OUTPUTREG_MAX_V3_0: u32 = 12;
+pub const D3DVS_PREDICATE_MAX_V2_1: u32 = 1;
+pub const D3DVS_PREDICATE_MAX_V3_0: u32 = 1;
+pub const D3DVS_TCRDOUTREG_MAX_V1_1: u32 = 8;
+pub const D3DVS_TCRDOUTREG_MAX_V2_0: u32 = 8;
+pub const D3DVS_TCRDOUTREG_MAX_V2_1: u32 = 8;
+pub const D3DVS_TEMPREG_MAX_V1_1: u32 = 12;
+pub const D3DVS_TEMPREG_MAX_V2_0: u32 = 12;
+pub const D3DVS_TEMPREG_MAX_V2_1: u32 = 32;
+pub const D3DVS_TEMPREG_MAX_V3_0: u32 = 32;
+pub const D3DVTXPCAPS_NO_VSDT_UBYTE4: i32 = 128;
+pub const D3D_UMD_INTERFACE_VERSION: u32 = 65536;
+pub const D3D_UMD_INTERFACE_VERSION_VISTA: u32 = 12;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM1_3: u32 = 16386;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_0: u32 = 20482;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_0_M1: u32 = 20480;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_0_M1_3: u32 = 20481;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_0_M2_2: u32 = 20482;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1: u32 = 24579;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1_1: u32 = 24576;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1_2: u32 = 24577;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1_3: u32 = 24578;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_1_4: u32 = 24579;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_2: u32 = 28673;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_2_1: u32 = 28672;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_2_2: u32 = 28673;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_3: u32 = 32769;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_3_1: u32 = 32768;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_3_2: u32 = 32769;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_4: u32 = 36865;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_4_1: u32 = 36864;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_4_2: u32 = 36865;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_5: u32 = 40962;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_5_1: u32 = 40960;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_5_2: u32 = 40961;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_5_3: u32 = 40962;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6: u32 = 45059;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6_1: u32 = 45056;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6_2: u32 = 45057;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6_3: u32 = 45058;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_6_4: u32 = 45059;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_7: u32 = 49153;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_7_1: u32 = 49152;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_7_2: u32 = 49153;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_8: u32 = 53248;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_8_1: u32 = 53248;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_9: u32 = 57344;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM2_9_1: u32 = 57344;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM3_0: u32 = 61440;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM3_0_1: u32 = 61440;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM3_1: u32 = 65536;
+pub const D3D_UMD_INTERFACE_VERSION_WDDM3_1_1: u32 = 65536;
+pub const D3D_UMD_INTERFACE_VERSION_WIN7: u32 = 8195;
+pub const D3D_UMD_INTERFACE_VERSION_WIN8: u32 = 12292;
+pub const D3D_UMD_INTERFACE_VERSION_WIN8_CP: u32 = 12290;
+pub const D3D_UMD_INTERFACE_VERSION_WIN8_M3: u32 = 12289;
+pub const D3D_UMD_INTERFACE_VERSION_WIN8_RC: u32 = 12291;
+pub const DDBLT_EXTENDED_PRESENTATION_STRETCHFACTOR: i32 = 16;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct DDNT_DEFERRED_AGP_AWARE_DATA {
@@ -9974,19 +10394,19 @@ pub struct DD_GETFORMATCOUNTDATA {
     pub dwFormatCount: u32,
     pub dwReserved: u32,
 }
-pub const DIDDT1_AspectRatio_15x9: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 3i32;
-pub const DIDDT1_AspectRatio_16x10: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 5i32;
-pub const DIDDT1_AspectRatio_16x9: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 4i32;
-pub const DIDDT1_AspectRatio_1x1: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 0i32;
-pub const DIDDT1_AspectRatio_4x3: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 2i32;
-pub const DIDDT1_AspectRatio_5x4: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 1i32;
-pub const DIDDT1_Dependent: DISPLAYID_DETAILED_TIMING_TYPE_I_STEREO_MODE = 2i32;
-pub const DIDDT1_Interlaced: DISPLAYID_DETAILED_TIMING_TYPE_I_SCANNING_MODE = 1i32;
-pub const DIDDT1_Monoscopic: DISPLAYID_DETAILED_TIMING_TYPE_I_STEREO_MODE = 0i32;
-pub const DIDDT1_Progressive: DISPLAYID_DETAILED_TIMING_TYPE_I_SCANNING_MODE = 0i32;
-pub const DIDDT1_Stereo: DISPLAYID_DETAILED_TIMING_TYPE_I_STEREO_MODE = 1i32;
-pub const DIDDT1_Sync_Negative: DISPLAYID_DETAILED_TIMING_TYPE_I_SYNC_POLARITY = 1i32;
-pub const DIDDT1_Sync_Positive: DISPLAYID_DETAILED_TIMING_TYPE_I_SYNC_POLARITY = 0i32;
+pub const DIDDT1_AspectRatio_15x9: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 3;
+pub const DIDDT1_AspectRatio_16x10: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 5;
+pub const DIDDT1_AspectRatio_16x9: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 4;
+pub const DIDDT1_AspectRatio_1x1: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 0;
+pub const DIDDT1_AspectRatio_4x3: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 2;
+pub const DIDDT1_AspectRatio_5x4: DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = 1;
+pub const DIDDT1_Dependent: DISPLAYID_DETAILED_TIMING_TYPE_I_STEREO_MODE = 2;
+pub const DIDDT1_Interlaced: DISPLAYID_DETAILED_TIMING_TYPE_I_SCANNING_MODE = 1;
+pub const DIDDT1_Monoscopic: DISPLAYID_DETAILED_TIMING_TYPE_I_STEREO_MODE = 0;
+pub const DIDDT1_Progressive: DISPLAYID_DETAILED_TIMING_TYPE_I_SCANNING_MODE = 0;
+pub const DIDDT1_Stereo: DISPLAYID_DETAILED_TIMING_TYPE_I_STEREO_MODE = 1;
+pub const DIDDT1_Sync_Negative: DISPLAYID_DETAILED_TIMING_TYPE_I_SYNC_POLARITY = 1;
+pub const DIDDT1_Sync_Positive: DISPLAYID_DETAILED_TIMING_TYPE_I_SYNC_POLARITY = 0;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct DISPLAYID_DETAILED_TIMING_TYPE_I {
@@ -10017,12 +10437,12 @@ pub struct DISPLAYID_DETAILED_TIMING_TYPE_I_2 {
 }
 pub type DISPLAYID_DETAILED_TIMING_TYPE_I_ASPECT_RATIO = i32;
 pub type DISPLAYID_DETAILED_TIMING_TYPE_I_SCANNING_MODE = i32;
-pub const DISPLAYID_DETAILED_TIMING_TYPE_I_SIZE: u32 = 20u32;
+pub const DISPLAYID_DETAILED_TIMING_TYPE_I_SIZE: u32 = 20;
 pub type DISPLAYID_DETAILED_TIMING_TYPE_I_STEREO_MODE = i32;
 pub type DISPLAYID_DETAILED_TIMING_TYPE_I_SYNC_POLARITY = i32;
-pub const DP2BLT_LINEAR: i32 = 2i32;
-pub const DP2BLT_POINT: i32 = 1i32;
-pub const DX9_DDI_VERSION: u32 = 4u32;
+pub const DP2BLT_LINEAR: i32 = 2;
+pub const DP2BLT_POINT: i32 = 1;
+pub const DX9_DDI_VERSION: u32 = 4;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DXGKARG_SETPALETTE {
@@ -10036,34 +10456,34 @@ impl Default for DXGKARG_SETPALETTE {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DXGKDDI_INTERFACE_VERSION: u32 = 65540u32;
-pub const DXGKDDI_INTERFACE_VERSION_VISTA: u32 = 4178u32;
-pub const DXGKDDI_INTERFACE_VERSION_VISTA_SP1: u32 = 4179u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM1_3: u32 = 16386u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM1_3_PATH_INDEPENDENT_ROTATION: u32 = 16387u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_0: u32 = 20515u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_1: u32 = 24579u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_1_5: u32 = 24592u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_1_6: u32 = 24593u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_2: u32 = 28682u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_3: u32 = 32769u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_4: u32 = 36870u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_5: u32 = 40971u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_6: u32 = 45060u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_7: u32 = 49156u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_8: u32 = 53249u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM2_9: u32 = 57347u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM3_0: u32 = 61443u32;
-pub const DXGKDDI_INTERFACE_VERSION_WDDM3_1: u32 = 65540u32;
-pub const DXGKDDI_INTERFACE_VERSION_WIN7: u32 = 8197u32;
-pub const DXGKDDI_INTERFACE_VERSION_WIN8: u32 = 12302u32;
+pub const DXGKDDI_INTERFACE_VERSION: u32 = 65540;
+pub const DXGKDDI_INTERFACE_VERSION_VISTA: u32 = 4178;
+pub const DXGKDDI_INTERFACE_VERSION_VISTA_SP1: u32 = 4179;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM1_3: u32 = 16386;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM1_3_PATH_INDEPENDENT_ROTATION: u32 = 16387;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_0: u32 = 20515;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_1: u32 = 24579;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_1_5: u32 = 24592;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_1_6: u32 = 24593;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_2: u32 = 28682;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_3: u32 = 32769;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_4: u32 = 36870;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_5: u32 = 40971;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_6: u32 = 45060;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_7: u32 = 49156;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_8: u32 = 53249;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM2_9: u32 = 57347;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM3_0: u32 = 61443;
+pub const DXGKDDI_INTERFACE_VERSION_WDDM3_1: u32 = 65540;
+pub const DXGKDDI_INTERFACE_VERSION_WIN7: u32 = 8197;
+pub const DXGKDDI_INTERFACE_VERSION_WIN8: u32 = 12302;
 pub type DXGKDT_OPM_DVI_CHARACTERISTICS = i32;
 pub type DXGKMDT_CERTIFICATE_TYPE = i32;
-pub const DXGKMDT_COPP_CERTIFICATE: DXGKMDT_CERTIFICATE_TYPE = 1i32;
-pub const DXGKMDT_I2C_DEVICE_TRANSMITS_DATA_LENGTH: u32 = 1u32;
-pub const DXGKMDT_I2C_NO_FLAGS: u32 = 0u32;
-pub const DXGKMDT_INDIRECT_DISPLAY_CERTIFICATE: DXGKMDT_CERTIFICATE_TYPE = 3i32;
-pub const DXGKMDT_OPM_128_BIT_RANDOM_NUMBER_SIZE: u32 = 16u32;
+pub const DXGKMDT_COPP_CERTIFICATE: DXGKMDT_CERTIFICATE_TYPE = 1;
+pub const DXGKMDT_I2C_DEVICE_TRANSMITS_DATA_LENGTH: u32 = 1;
+pub const DXGKMDT_I2C_NO_FLAGS: u32 = 0;
+pub const DXGKMDT_INDIRECT_DISPLAY_CERTIFICATE: DXGKMDT_CERTIFICATE_TYPE = 3;
+pub const DXGKMDT_OPM_128_BIT_RANDOM_NUMBER_SIZE: u32 = 16;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_ACP_AND_CGMSA_SIGNALING {
@@ -10086,10 +10506,10 @@ impl Default for DXGKMDT_OPM_ACP_AND_CGMSA_SIGNALING {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DXGKMDT_OPM_ACP_LEVEL_ONE: DXGKMDT_OPM_ACP_PROTECTION_LEVEL = 1i32;
-pub const DXGKMDT_OPM_ACP_LEVEL_THREE: DXGKMDT_OPM_ACP_PROTECTION_LEVEL = 3i32;
-pub const DXGKMDT_OPM_ACP_LEVEL_TWO: DXGKMDT_OPM_ACP_PROTECTION_LEVEL = 2i32;
-pub const DXGKMDT_OPM_ACP_OFF: DXGKMDT_OPM_ACP_PROTECTION_LEVEL = 0i32;
+pub const DXGKMDT_OPM_ACP_LEVEL_ONE: DXGKMDT_OPM_ACP_PROTECTION_LEVEL = 1;
+pub const DXGKMDT_OPM_ACP_LEVEL_THREE: DXGKMDT_OPM_ACP_PROTECTION_LEVEL = 3;
+pub const DXGKMDT_OPM_ACP_LEVEL_TWO: DXGKMDT_OPM_ACP_PROTECTION_LEVEL = 2;
+pub const DXGKMDT_OPM_ACP_OFF: DXGKMDT_OPM_ACP_PROTECTION_LEVEL = 0;
 pub type DXGKMDT_OPM_ACP_PROTECTION_LEVEL = i32;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
@@ -10103,33 +10523,33 @@ pub struct DXGKMDT_OPM_ACTUAL_OUTPUT_FORMAT {
     pub ulFrequencyNumerator: u32,
     pub ulFrequencyDenominator: u32,
 }
-pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_14_BY_9_CENTER: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 1i32;
-pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_14_BY_9_TOP: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 2i32;
-pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_16_BY_9_CENTER: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 3i32;
-pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_16_BY_9_TOP: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 4i32;
-pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_GT_16_BY_9_CENTER: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 5i32;
-pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_FULL_FORMAT_16_BY_9_ANAMORPHIC: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 7i32;
-pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_FULL_FORMAT_4_BY_3: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 0i32;
-pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_FULL_FORMAT_4_BY_3_PROTECTED_CENTER: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 6i32;
-pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_DAUGHTER_BOARD_CONNECTOR: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 262144i32;
-pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_DAUGHTER_BOARD_CONNECTOR_INSIDE_OF_NUAE: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 327680i32;
-pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_INSIDE_OF_CHIPSET: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 65536i32;
-pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_NON_STANDARD: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = -2147483648i32;
-pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_TRACKS_ON_MOTHER_BOARD_TO_CHIP: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 131072i32;
-pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_TRACKS_ON_MOTHER_BOARD_TO_SOCKET: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 196608i32;
-pub const DXGKMDT_OPM_BUS_TYPE_AGP: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 4i32;
+pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_14_BY_9_CENTER: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 1;
+pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_14_BY_9_TOP: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 2;
+pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_16_BY_9_CENTER: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 3;
+pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_16_BY_9_TOP: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 4;
+pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_BOX_GT_16_BY_9_CENTER: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 5;
+pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_FULL_FORMAT_16_BY_9_ANAMORPHIC: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 7;
+pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_FULL_FORMAT_4_BY_3: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 0;
+pub const DXGKMDT_OPM_ASPECT_RATIO_EN300294_FULL_FORMAT_4_BY_3_PROTECTED_CENTER: DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = 6;
+pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_DAUGHTER_BOARD_CONNECTOR: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 262144;
+pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_DAUGHTER_BOARD_CONNECTOR_INSIDE_OF_NUAE: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 327680;
+pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_INSIDE_OF_CHIPSET: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 65536;
+pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_NON_STANDARD: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = -2147483648;
+pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_TRACKS_ON_MOTHER_BOARD_TO_CHIP: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 131072;
+pub const DXGKMDT_OPM_BUS_IMPLEMENTATION_MODIFIER_TRACKS_ON_MOTHER_BOARD_TO_SOCKET: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 196608;
+pub const DXGKMDT_OPM_BUS_TYPE_AGP: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 4;
 pub type DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = i32;
-pub const DXGKMDT_OPM_BUS_TYPE_OTHER: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 0i32;
-pub const DXGKMDT_OPM_BUS_TYPE_PCI: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 1i32;
-pub const DXGKMDT_OPM_BUS_TYPE_PCIEXPRESS: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 3i32;
-pub const DXGKMDT_OPM_BUS_TYPE_PCIX: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 2i32;
-pub const DXGKMDT_OPM_CERTIFICATE: DXGKMDT_CERTIFICATE_TYPE = 0i32;
+pub const DXGKMDT_OPM_BUS_TYPE_OTHER: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 0;
+pub const DXGKMDT_OPM_BUS_TYPE_PCI: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 1;
+pub const DXGKMDT_OPM_BUS_TYPE_PCIEXPRESS: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 3;
+pub const DXGKMDT_OPM_BUS_TYPE_PCIX: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = 2;
+pub const DXGKMDT_OPM_CERTIFICATE: DXGKMDT_CERTIFICATE_TYPE = 0;
 pub type DXGKMDT_OPM_CGMSA = i32;
-pub const DXGKMDT_OPM_CGMSA_COPY_FREELY: DXGKMDT_OPM_CGMSA = 1i32;
-pub const DXGKMDT_OPM_CGMSA_COPY_NEVER: DXGKMDT_OPM_CGMSA = 4i32;
-pub const DXGKMDT_OPM_CGMSA_COPY_NO_MORE: DXGKMDT_OPM_CGMSA = 2i32;
-pub const DXGKMDT_OPM_CGMSA_COPY_ONE_GENERATION: DXGKMDT_OPM_CGMSA = 3i32;
-pub const DXGKMDT_OPM_CGMSA_OFF: DXGKMDT_OPM_CGMSA = 0i32;
+pub const DXGKMDT_OPM_CGMSA_COPY_FREELY: DXGKMDT_OPM_CGMSA = 1;
+pub const DXGKMDT_OPM_CGMSA_COPY_NEVER: DXGKMDT_OPM_CGMSA = 4;
+pub const DXGKMDT_OPM_CGMSA_COPY_NO_MORE: DXGKMDT_OPM_CGMSA = 2;
+pub const DXGKMDT_OPM_CGMSA_COPY_ONE_GENERATION: DXGKMDT_OPM_CGMSA = 3;
+pub const DXGKMDT_OPM_CGMSA_OFF: DXGKMDT_OPM_CGMSA = 0;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_CONFIGURE_PARAMETERS {
@@ -10144,7 +10564,7 @@ impl Default for DXGKMDT_OPM_CONFIGURE_PARAMETERS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DXGKMDT_OPM_CONFIGURE_SETTING_DATA_SIZE: u32 = 4056u32;
+pub const DXGKMDT_OPM_CONFIGURE_SETTING_DATA_SIZE: u32 = 4056;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_CONNECTED_HDCP_DEVICE_INFORMATION {
@@ -10162,26 +10582,26 @@ impl Default for DXGKMDT_OPM_CONNECTED_HDCP_DEVICE_INFORMATION {
     }
 }
 pub type DXGKMDT_OPM_CONNECTOR_TYPE = i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_COMPONENT_VIDEO: DXGKMDT_OPM_CONNECTOR_TYPE = 3i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_COMPOSITE_VIDEO: DXGKMDT_OPM_CONNECTOR_TYPE = 2i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_DISPLAYPORT_EMBEDDED: DXGKMDT_OPM_CONNECTOR_TYPE = 11i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_DISPLAYPORT_EXTERNAL: DXGKMDT_OPM_CONNECTOR_TYPE = 10i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_DVI: DXGKMDT_OPM_CONNECTOR_TYPE = 4i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_D_JPN: DXGKMDT_OPM_CONNECTOR_TYPE = 8i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_HD15: DXGKMDT_OPM_CONNECTOR_TYPE = 0i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_HDMI: DXGKMDT_OPM_CONNECTOR_TYPE = 5i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_LVDS: DXGKMDT_OPM_CONNECTOR_TYPE = 6i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_MIRACAST: DXGKMDT_OPM_CONNECTOR_TYPE = 15i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_OTHER: DXGKMDT_OPM_CONNECTOR_TYPE = -1i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_RESERVED: DXGKMDT_OPM_CONNECTOR_TYPE = 14i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_SDI: DXGKMDT_OPM_CONNECTOR_TYPE = 9i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_SVIDEO: DXGKMDT_OPM_CONNECTOR_TYPE = 1i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_TRANSPORT_AGNOSTIC_DIGITAL_MODE_A: DXGKMDT_OPM_CONNECTOR_TYPE = 16i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_TRANSPORT_AGNOSTIC_DIGITAL_MODE_B: DXGKMDT_OPM_CONNECTOR_TYPE = 17i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_UDI_EMBEDDED: DXGKMDT_OPM_CONNECTOR_TYPE = 13i32;
-pub const DXGKMDT_OPM_CONNECTOR_TYPE_UDI_EXTERNAL: DXGKMDT_OPM_CONNECTOR_TYPE = 12i32;
-pub const DXGKMDT_OPM_COPP_COMPATIBLE_BUS_TYPE_INTEGRATED: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = -2147483648i32;
-pub const DXGKMDT_OPM_COPP_COMPATIBLE_CONNECTOR_TYPE_INTERNAL: DXGKMDT_OPM_CONNECTOR_TYPE = -2147483648i32;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_COMPONENT_VIDEO: DXGKMDT_OPM_CONNECTOR_TYPE = 3;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_COMPOSITE_VIDEO: DXGKMDT_OPM_CONNECTOR_TYPE = 2;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_DISPLAYPORT_EMBEDDED: DXGKMDT_OPM_CONNECTOR_TYPE = 11;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_DISPLAYPORT_EXTERNAL: DXGKMDT_OPM_CONNECTOR_TYPE = 10;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_DVI: DXGKMDT_OPM_CONNECTOR_TYPE = 4;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_D_JPN: DXGKMDT_OPM_CONNECTOR_TYPE = 8;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_HD15: DXGKMDT_OPM_CONNECTOR_TYPE = 0;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_HDMI: DXGKMDT_OPM_CONNECTOR_TYPE = 5;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_LVDS: DXGKMDT_OPM_CONNECTOR_TYPE = 6;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_MIRACAST: DXGKMDT_OPM_CONNECTOR_TYPE = 15;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_OTHER: DXGKMDT_OPM_CONNECTOR_TYPE = -1;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_RESERVED: DXGKMDT_OPM_CONNECTOR_TYPE = 14;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_SDI: DXGKMDT_OPM_CONNECTOR_TYPE = 9;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_SVIDEO: DXGKMDT_OPM_CONNECTOR_TYPE = 1;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_TRANSPORT_AGNOSTIC_DIGITAL_MODE_A: DXGKMDT_OPM_CONNECTOR_TYPE = 16;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_TRANSPORT_AGNOSTIC_DIGITAL_MODE_B: DXGKMDT_OPM_CONNECTOR_TYPE = 17;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_UDI_EMBEDDED: DXGKMDT_OPM_CONNECTOR_TYPE = 13;
+pub const DXGKMDT_OPM_CONNECTOR_TYPE_UDI_EXTERNAL: DXGKMDT_OPM_CONNECTOR_TYPE = 12;
+pub const DXGKMDT_OPM_COPP_COMPATIBLE_BUS_TYPE_INTEGRATED: DXGKMDT_OPM_BUS_TYPE_AND_IMPLEMENTATION = -2147483648;
+pub const DXGKMDT_OPM_COPP_COMPATIBLE_CONNECTOR_TYPE_INTERNAL: DXGKMDT_OPM_CONNECTOR_TYPE = -2147483648;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_COPP_COMPATIBLE_GET_INFO_PARAMETERS {
@@ -10197,17 +10617,18 @@ impl Default for DXGKMDT_OPM_COPP_COMPATIBLE_GET_INFO_PARAMETERS {
     }
 }
 #[repr(C, packed(1))]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKMDT_OPM_CREATE_VIDEO_OUTPUT_FOR_TARGET_PARAMETERS {
     pub AdapterLuid: super::super::super::Win32::Foundation::LUID,
     pub TargetId: u32,
     pub Vos: DXGKMDT_OPM_VIDEO_OUTPUT_SEMANTICS,
 }
-pub const DXGKMDT_OPM_DPCP_OFF: DXGKMDT_OPM_DPCP_PROTECTION_LEVEL = 0i32;
-pub const DXGKMDT_OPM_DPCP_ON: DXGKMDT_OPM_DPCP_PROTECTION_LEVEL = 1i32;
+pub const DXGKMDT_OPM_DPCP_OFF: DXGKMDT_OPM_DPCP_PROTECTION_LEVEL = 0;
+pub const DXGKMDT_OPM_DPCP_ON: DXGKMDT_OPM_DPCP_PROTECTION_LEVEL = 1;
 pub type DXGKMDT_OPM_DPCP_PROTECTION_LEVEL = i32;
-pub const DXGKMDT_OPM_DVI_CHARACTERISTIC_1_0: DXGKDT_OPM_DVI_CHARACTERISTICS = 1i32;
-pub const DXGKMDT_OPM_DVI_CHARACTERISTIC_1_1_OR_ABOVE: DXGKDT_OPM_DVI_CHARACTERISTICS = 2i32;
+pub const DXGKMDT_OPM_DVI_CHARACTERISTIC_1_0: DXGKDT_OPM_DVI_CHARACTERISTICS = 1;
+pub const DXGKMDT_OPM_DVI_CHARACTERISTIC_1_1_OR_ABOVE: DXGKDT_OPM_DVI_CHARACTERISTICS = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_ENCRYPTED_PARAMETERS {
@@ -10218,7 +10639,7 @@ impl Default for DXGKMDT_OPM_ENCRYPTED_PARAMETERS {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DXGKMDT_OPM_ENCRYPTED_PARAMETERS_SIZE: u32 = 256u32;
+pub const DXGKMDT_OPM_ENCRYPTED_PARAMETERS_SIZE: u32 = 256;
 pub const DXGKMDT_OPM_GET_ACP_AND_CGMSA_SIGNALING: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x6629a591_3b79_4cf3_924a_11e8e7811671);
 pub const DXGKMDT_OPM_GET_ACTUAL_OUTPUT_FORMAT: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xd7bf1ba3_ad13_4f8e_af98_0dcb3ca204cc);
 pub const DXGKMDT_OPM_GET_ACTUAL_PROTECTION_LEVEL: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x1957210a_7766_452a_b99a_d27aed54f03a);
@@ -10228,7 +10649,7 @@ pub const DXGKMDT_OPM_GET_CONNECTED_HDCP_DEVICE_INFORMATION: windows_sys::core::
 pub const DXGKMDT_OPM_GET_CONNECTOR_TYPE: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x81d0bfd5_6afe_48c2_99c0_95a08f97c5da);
 pub const DXGKMDT_OPM_GET_CURRENT_HDCP_SRM_VERSION: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x99c5ceff_5f1d_4879_81c1_c52443c9482b);
 pub const DXGKMDT_OPM_GET_DVI_CHARACTERISTICS: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xa470b3bb_5dd7_4172_839c_3d3776e0ebf5);
-pub const DXGKMDT_OPM_GET_INFORMATION_PARAMETERS_SIZE: u32 = 4056u32;
+pub const DXGKMDT_OPM_GET_INFORMATION_PARAMETERS_SIZE: u32 = 4056;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_GET_INFO_PARAMETERS {
@@ -10249,8 +10670,8 @@ pub const DXGKMDT_OPM_GET_OUTPUT_ID: windows_sys::core::GUID = windows_sys::core
 pub const DXGKMDT_OPM_GET_SUPPORTED_PROTECTION_TYPES: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x38f2a801_9a6c_48bb_9107_b6696e6f1797);
 pub const DXGKMDT_OPM_GET_VIRTUAL_PROTECTION_LEVEL: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xb2075857_3eda_4d5d_88db_748f8c1a0549);
 pub type DXGKMDT_OPM_HDCP_FLAG = i32;
-pub const DXGKMDT_OPM_HDCP_FLAG_NONE: DXGKMDT_OPM_HDCP_FLAG = 0i32;
-pub const DXGKMDT_OPM_HDCP_FLAG_REPEATER: DXGKMDT_OPM_HDCP_FLAG = 1i32;
+pub const DXGKMDT_OPM_HDCP_FLAG_NONE: DXGKMDT_OPM_HDCP_FLAG = 0;
+pub const DXGKMDT_OPM_HDCP_FLAG_REPEATER: DXGKMDT_OPM_HDCP_FLAG = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_HDCP_KEY_SELECTION_VECTOR {
@@ -10261,16 +10682,16 @@ impl Default for DXGKMDT_OPM_HDCP_KEY_SELECTION_VECTOR {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DXGKMDT_OPM_HDCP_KEY_SELECTION_VECTOR_SIZE: u32 = 5u32;
-pub const DXGKMDT_OPM_HDCP_OFF: DXGKMDT_OPM_HDCP_PROTECTION_LEVEL = 0i32;
-pub const DXGKMDT_OPM_HDCP_ON: DXGKMDT_OPM_HDCP_PROTECTION_LEVEL = 1i32;
+pub const DXGKMDT_OPM_HDCP_KEY_SELECTION_VECTOR_SIZE: u32 = 5;
+pub const DXGKMDT_OPM_HDCP_OFF: DXGKMDT_OPM_HDCP_PROTECTION_LEVEL = 0;
+pub const DXGKMDT_OPM_HDCP_ON: DXGKMDT_OPM_HDCP_PROTECTION_LEVEL = 1;
 pub type DXGKMDT_OPM_HDCP_PROTECTION_LEVEL = i32;
 pub type DXGKMDT_OPM_IMAGE_ASPECT_RATIO_EN300294 = i32;
 pub type DXGKMDT_OPM_INTERLEAVE_FORMAT = i32;
-pub const DXGKMDT_OPM_INTERLEAVE_FORMAT_INTERLEAVED_EVEN_FIRST: DXGKMDT_OPM_INTERLEAVE_FORMAT = 3i32;
-pub const DXGKMDT_OPM_INTERLEAVE_FORMAT_INTERLEAVED_ODD_FIRST: DXGKMDT_OPM_INTERLEAVE_FORMAT = 4i32;
-pub const DXGKMDT_OPM_INTERLEAVE_FORMAT_OTHER: DXGKMDT_OPM_INTERLEAVE_FORMAT = 0i32;
-pub const DXGKMDT_OPM_INTERLEAVE_FORMAT_PROGRESSIVE: DXGKMDT_OPM_INTERLEAVE_FORMAT = 2i32;
+pub const DXGKMDT_OPM_INTERLEAVE_FORMAT_INTERLEAVED_EVEN_FIRST: DXGKMDT_OPM_INTERLEAVE_FORMAT = 3;
+pub const DXGKMDT_OPM_INTERLEAVE_FORMAT_INTERLEAVED_ODD_FIRST: DXGKMDT_OPM_INTERLEAVE_FORMAT = 4;
+pub const DXGKMDT_OPM_INTERLEAVE_FORMAT_OTHER: DXGKMDT_OPM_INTERLEAVE_FORMAT = 0;
+pub const DXGKMDT_OPM_INTERLEAVE_FORMAT_PROGRESSIVE: DXGKMDT_OPM_INTERLEAVE_FORMAT = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_OMAC {
@@ -10281,10 +10702,10 @@ impl Default for DXGKMDT_OPM_OMAC {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DXGKMDT_OPM_OMAC_SIZE: u32 = 16u32;
+pub const DXGKMDT_OPM_OMAC_SIZE: u32 = 16;
 pub type DXGKMDT_OPM_OUTPUT_HARDWARE_PROTECTION = i32;
-pub const DXGKMDT_OPM_OUTPUT_HARDWARE_PROTECTION_NOT_SUPPORTED: DXGKMDT_OPM_OUTPUT_HARDWARE_PROTECTION = 0i32;
-pub const DXGKMDT_OPM_OUTPUT_HARDWARE_PROTECTION_SUPPORTED: DXGKMDT_OPM_OUTPUT_HARDWARE_PROTECTION = 1i32;
+pub const DXGKMDT_OPM_OUTPUT_HARDWARE_PROTECTION_NOT_SUPPORTED: DXGKMDT_OPM_OUTPUT_HARDWARE_PROTECTION = 0;
+pub const DXGKMDT_OPM_OUTPUT_HARDWARE_PROTECTION_SUPPORTED: DXGKMDT_OPM_OUTPUT_HARDWARE_PROTECTION = 1;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKMDT_OPM_OUTPUT_ID {
@@ -10293,34 +10714,34 @@ pub struct DXGKMDT_OPM_OUTPUT_ID {
     pub OutputId: u64,
 }
 pub type DXGKMDT_OPM_PROTECTION_STANDARD = i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_ARIBTRB15_1125I: DXGKMDT_OPM_PROTECTION_STANDARD = 16384i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_ARIBTRB15_525I: DXGKMDT_OPM_PROTECTION_STANDARD = 2048i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_ARIBTRB15_525P: DXGKMDT_OPM_PROTECTION_STANDARD = 4096i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_ARIBTRB15_750P: DXGKMDT_OPM_PROTECTION_STANDARD = 8192i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEA_1125I: DXGKMDT_OPM_PROTECTION_STANDARD = 128i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEA_525P: DXGKMDT_OPM_PROTECTION_STANDARD = 32i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEA_750P: DXGKMDT_OPM_PROTECTION_STANDARD = 64i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEB_1125I: DXGKMDT_OPM_PROTECTION_STANDARD = 1024i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEB_525P: DXGKMDT_OPM_PROTECTION_STANDARD = 256i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEB_750P: DXGKMDT_OPM_PROTECTION_STANDARD = 512i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_EIA608B_525: DXGKMDT_OPM_PROTECTION_STANDARD = 8i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_EN300294_625I: DXGKMDT_OPM_PROTECTION_STANDARD = 16i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_IEC61880_2_525I: DXGKMDT_OPM_PROTECTION_STANDARD = 2i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_IEC61880_525I: DXGKMDT_OPM_PROTECTION_STANDARD = 1i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_IEC62375_625P: DXGKMDT_OPM_PROTECTION_STANDARD = 4i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_NONE: DXGKMDT_OPM_PROTECTION_STANDARD = 0i32;
-pub const DXGKMDT_OPM_PROTECTION_STANDARD_OTHER: DXGKMDT_OPM_PROTECTION_STANDARD = -2147483648i32;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_ARIBTRB15_1125I: DXGKMDT_OPM_PROTECTION_STANDARD = 16384;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_ARIBTRB15_525I: DXGKMDT_OPM_PROTECTION_STANDARD = 2048;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_ARIBTRB15_525P: DXGKMDT_OPM_PROTECTION_STANDARD = 4096;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_ARIBTRB15_750P: DXGKMDT_OPM_PROTECTION_STANDARD = 8192;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEA_1125I: DXGKMDT_OPM_PROTECTION_STANDARD = 128;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEA_525P: DXGKMDT_OPM_PROTECTION_STANDARD = 32;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEA_750P: DXGKMDT_OPM_PROTECTION_STANDARD = 64;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEB_1125I: DXGKMDT_OPM_PROTECTION_STANDARD = 1024;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEB_525P: DXGKMDT_OPM_PROTECTION_STANDARD = 256;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_CEA805A_TYPEB_750P: DXGKMDT_OPM_PROTECTION_STANDARD = 512;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_EIA608B_525: DXGKMDT_OPM_PROTECTION_STANDARD = 8;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_EN300294_625I: DXGKMDT_OPM_PROTECTION_STANDARD = 16;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_IEC61880_2_525I: DXGKMDT_OPM_PROTECTION_STANDARD = 2;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_IEC61880_525I: DXGKMDT_OPM_PROTECTION_STANDARD = 1;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_IEC62375_625P: DXGKMDT_OPM_PROTECTION_STANDARD = 4;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_NONE: DXGKMDT_OPM_PROTECTION_STANDARD = 0;
+pub const DXGKMDT_OPM_PROTECTION_STANDARD_OTHER: DXGKMDT_OPM_PROTECTION_STANDARD = -2147483648;
 pub type DXGKMDT_OPM_PROTECTION_TYPE = i32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_ACP: DXGKMDT_OPM_PROTECTION_TYPE = 2i32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_CGMSA: DXGKMDT_OPM_PROTECTION_TYPE = 4i32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_COPP_COMPATIBLE_HDCP: DXGKMDT_OPM_PROTECTION_TYPE = 1i32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_DPCP: DXGKMDT_OPM_PROTECTION_TYPE = 16i32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_HDCP: DXGKMDT_OPM_PROTECTION_TYPE = 8i32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_MASK: DXGKMDT_OPM_PROTECTION_TYPE = -2147483585i32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_NONE: DXGKMDT_OPM_PROTECTION_TYPE = 0i32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_OTHER: DXGKMDT_OPM_PROTECTION_TYPE = -2147483648i32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_SIZE: u32 = 4u32;
-pub const DXGKMDT_OPM_PROTECTION_TYPE_TYPE_ENFORCEMENT_HDCP: DXGKMDT_OPM_PROTECTION_TYPE = 32i32;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_ACP: DXGKMDT_OPM_PROTECTION_TYPE = 2;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_CGMSA: DXGKMDT_OPM_PROTECTION_TYPE = 4;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_COPP_COMPATIBLE_HDCP: DXGKMDT_OPM_PROTECTION_TYPE = 1;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_DPCP: DXGKMDT_OPM_PROTECTION_TYPE = 16;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_HDCP: DXGKMDT_OPM_PROTECTION_TYPE = 8;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_MASK: DXGKMDT_OPM_PROTECTION_TYPE = -2147483585;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_NONE: DXGKMDT_OPM_PROTECTION_TYPE = 0;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_OTHER: DXGKMDT_OPM_PROTECTION_TYPE = -2147483648;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_SIZE: u32 = 4;
+pub const DXGKMDT_OPM_PROTECTION_TYPE_TYPE_ENFORCEMENT_HDCP: DXGKMDT_OPM_PROTECTION_TYPE = 32;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_RANDOM_NUMBER {
@@ -10331,7 +10752,7 @@ impl Default for DXGKMDT_OPM_RANDOM_NUMBER {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DXGKMDT_OPM_REDISTRIBUTION_CONTROL_REQUIRED: DXGKMDT_OPM_CGMSA = 8i32;
+pub const DXGKMDT_OPM_REDISTRIBUTION_CONTROL_REQUIRED: DXGKMDT_OPM_CGMSA = 8;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct DXGKMDT_OPM_REQUESTED_INFORMATION {
@@ -10344,7 +10765,7 @@ impl Default for DXGKMDT_OPM_REQUESTED_INFORMATION {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DXGKMDT_OPM_REQUESTED_INFORMATION_SIZE: u32 = 4076u32;
+pub const DXGKMDT_OPM_REQUESTED_INFORMATION_SIZE: u32 = 4076;
 pub const DXGKMDT_OPM_SET_ACP_AND_CGMSA_SIGNALING: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0x09a631a5_d684_4c60_8e4d_d3bb0f0be3ee);
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
@@ -10391,82 +10812,91 @@ pub struct DXGKMDT_OPM_STANDARD_INFORMATION {
     pub ulReserved2: u32,
 }
 pub type DXGKMDT_OPM_STATUS = i32;
-pub const DXGKMDT_OPM_STATUS_LINK_LOST: DXGKMDT_OPM_STATUS = 1i32;
-pub const DXGKMDT_OPM_STATUS_NORMAL: DXGKMDT_OPM_STATUS = 0i32;
-pub const DXGKMDT_OPM_STATUS_RENEGOTIATION_REQUIRED: DXGKMDT_OPM_STATUS = 2i32;
-pub const DXGKMDT_OPM_STATUS_REVOKED_HDCP_DEVICE_ATTACHED: DXGKMDT_OPM_STATUS = 8i32;
-pub const DXGKMDT_OPM_STATUS_TAMPERING_DETECTED: DXGKMDT_OPM_STATUS = 4i32;
-pub const DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_OFF: DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_PROTECTION_LEVEL = 0i32;
-pub const DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_ON_WITH_NO_TYPE_RESTRICTION: DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_PROTECTION_LEVEL = 1i32;
-pub const DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_ON_WITH_TYPE1_RESTRICTION: DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_PROTECTION_LEVEL = 2i32;
+pub const DXGKMDT_OPM_STATUS_LINK_LOST: DXGKMDT_OPM_STATUS = 1;
+pub const DXGKMDT_OPM_STATUS_NORMAL: DXGKMDT_OPM_STATUS = 0;
+pub const DXGKMDT_OPM_STATUS_RENEGOTIATION_REQUIRED: DXGKMDT_OPM_STATUS = 2;
+pub const DXGKMDT_OPM_STATUS_REVOKED_HDCP_DEVICE_ATTACHED: DXGKMDT_OPM_STATUS = 8;
+pub const DXGKMDT_OPM_STATUS_TAMPERING_DETECTED: DXGKMDT_OPM_STATUS = 4;
+pub const DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_OFF: DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_PROTECTION_LEVEL = 0;
+pub const DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_ON_WITH_NO_TYPE_RESTRICTION: DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_PROTECTION_LEVEL = 1;
+pub const DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_ON_WITH_TYPE1_RESTRICTION: DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_PROTECTION_LEVEL = 2;
 pub type DXGKMDT_OPM_TYPE_ENFORCEMENT_HDCP_PROTECTION_LEVEL = i32;
 pub type DXGKMDT_OPM_VIDEO_OUTPUT_SEMANTICS = i32;
-pub const DXGKMDT_OPM_VOS_COPP_SEMANTICS: DXGKMDT_OPM_VIDEO_OUTPUT_SEMANTICS = 0i32;
-pub const DXGKMDT_OPM_VOS_OPM_INDIRECT_DISPLAY: DXGKMDT_OPM_VIDEO_OUTPUT_SEMANTICS = 2i32;
-pub const DXGKMDT_OPM_VOS_OPM_SEMANTICS: DXGKMDT_OPM_VIDEO_OUTPUT_SEMANTICS = 1i32;
-pub const DXGKMDT_UAB_CERTIFICATE: DXGKMDT_CERTIFICATE_TYPE = 2i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_FRAME0: DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_MODE = 1i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_FRAME1: DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_MODE = 2i32;
+pub const DXGKMDT_OPM_VOS_COPP_SEMANTICS: DXGKMDT_OPM_VIDEO_OUTPUT_SEMANTICS = 0;
+pub const DXGKMDT_OPM_VOS_OPM_INDIRECT_DISPLAY: DXGKMDT_OPM_VIDEO_OUTPUT_SEMANTICS = 2;
+pub const DXGKMDT_OPM_VOS_OPM_SEMANTICS: DXGKMDT_OPM_VIDEO_OUTPUT_SEMANTICS = 1;
+pub const DXGKMDT_UAB_CERTIFICATE: DXGKMDT_CERTIFICATE_TYPE = 2;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_FRAME0: DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_MODE = 1;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_FRAME1: DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_MODE = 2;
 pub type DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_MODE = i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_NONE: DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_MODE = 0i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_CHECKERBOARD: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 7i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_COLUMN_INTERLEAVED: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 6i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_MONO: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 0i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_MONO_OFFSET: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 4i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_ROW_INTERLEAVED: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 5i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_SEPARATE: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 3i32;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_NONE: DXGKMT_MULTIPLANE_OVERLAY_STEREO_FLIP_MODE = 0;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_CHECKERBOARD: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 7;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_COLUMN_INTERLEAVED: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 6;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_MONO: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 0;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_MONO_OFFSET: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 4;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_ROW_INTERLEAVED: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 5;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT_SEPARATE: D3DKMT_MULTIPLANE_OVERLAY_STEREO_FORMAT = 3;
 pub type DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY = i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY_BILINEAR: DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY = 1i32;
-pub const DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY_HIGH: DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY = 2i32;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY_BILINEAR: DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY = 1;
+pub const DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY_HIGH: DXGKMT_MULTIPLANE_OVERLAY_STRETCH_QUALITY = 2;
 pub type DXGKMT_POWER_SHARED_TYPE = i32;
-pub const DXGKMT_POWER_SHARED_TYPE_AUDIO: DXGKMT_POWER_SHARED_TYPE = 0i32;
+pub const DXGKMT_POWER_SHARED_TYPE_AUDIO: DXGKMT_POWER_SHARED_TYPE = 0;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKVGPU_ESCAPE_HEAD {
     pub Luid: GPUP_DRIVER_ESCAPE_INPUT,
     pub Type: DXGKVGPU_ESCAPE_TYPE,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKVGPU_ESCAPE_INITIALIZE {
     pub Header: DXGKVGPU_ESCAPE_HEAD,
     pub VmGuid: windows_sys::core::GUID,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct DXGKVGPU_ESCAPE_PAUSE {
     pub Header: DXGKVGPU_ESCAPE_HEAD,
     pub DeviceLuid: super::super::super::Win32::Foundation::LUID,
     pub Anonymous: DXGKVGPU_ESCAPE_PAUSE_0,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DXGKVGPU_ESCAPE_PAUSE {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub union DXGKVGPU_ESCAPE_PAUSE_0 {
     pub Anonymous: DXGKVGPU_ESCAPE_PAUSE_0_0,
     pub Flags: u32,
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for DXGKVGPU_ESCAPE_PAUSE_0 {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKVGPU_ESCAPE_PAUSE_0_0 {
     pub _bitfield: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKVGPU_ESCAPE_POWERTRANSITIONCOMPLETE {
     pub Header: DXGKVGPU_ESCAPE_HEAD,
     pub PowerState: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKVGPU_ESCAPE_READ_PCI_CONFIG {
     pub Header: DXGKVGPU_ESCAPE_HEAD,
@@ -10474,16 +10904,19 @@ pub struct DXGKVGPU_ESCAPE_READ_PCI_CONFIG {
     pub Size: u32,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKVGPU_ESCAPE_READ_VGPU_TYPE {
     pub Header: DXGKVGPU_ESCAPE_HEAD,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKVGPU_ESCAPE_RELEASE {
     pub Header: DXGKVGPU_ESCAPE_HEAD,
 }
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKVGPU_ESCAPE_RESUME {
     pub Header: DXGKVGPU_ESCAPE_HEAD,
@@ -10491,15 +10924,16 @@ pub struct DXGKVGPU_ESCAPE_RESUME {
     pub Flags: u32,
 }
 pub type DXGKVGPU_ESCAPE_TYPE = i32;
-pub const DXGKVGPU_ESCAPE_TYPE_GET_VGPU_TYPE: DXGKVGPU_ESCAPE_TYPE = 4i32;
-pub const DXGKVGPU_ESCAPE_TYPE_INITIALIZE: DXGKVGPU_ESCAPE_TYPE = 2i32;
-pub const DXGKVGPU_ESCAPE_TYPE_PAUSE: DXGKVGPU_ESCAPE_TYPE = 6i32;
-pub const DXGKVGPU_ESCAPE_TYPE_POWERTRANSITIONCOMPLETE: DXGKVGPU_ESCAPE_TYPE = 5i32;
-pub const DXGKVGPU_ESCAPE_TYPE_READ_PCI_CONFIG: DXGKVGPU_ESCAPE_TYPE = 0i32;
-pub const DXGKVGPU_ESCAPE_TYPE_RELEASE: DXGKVGPU_ESCAPE_TYPE = 3i32;
-pub const DXGKVGPU_ESCAPE_TYPE_RESUME: DXGKVGPU_ESCAPE_TYPE = 7i32;
-pub const DXGKVGPU_ESCAPE_TYPE_WRITE_PCI_CONFIG: DXGKVGPU_ESCAPE_TYPE = 1i32;
+pub const DXGKVGPU_ESCAPE_TYPE_GET_VGPU_TYPE: DXGKVGPU_ESCAPE_TYPE = 4;
+pub const DXGKVGPU_ESCAPE_TYPE_INITIALIZE: DXGKVGPU_ESCAPE_TYPE = 2;
+pub const DXGKVGPU_ESCAPE_TYPE_PAUSE: DXGKVGPU_ESCAPE_TYPE = 6;
+pub const DXGKVGPU_ESCAPE_TYPE_POWERTRANSITIONCOMPLETE: DXGKVGPU_ESCAPE_TYPE = 5;
+pub const DXGKVGPU_ESCAPE_TYPE_READ_PCI_CONFIG: DXGKVGPU_ESCAPE_TYPE = 0;
+pub const DXGKVGPU_ESCAPE_TYPE_RELEASE: DXGKVGPU_ESCAPE_TYPE = 3;
+pub const DXGKVGPU_ESCAPE_TYPE_RESUME: DXGKVGPU_ESCAPE_TYPE = 7;
+pub const DXGKVGPU_ESCAPE_TYPE_WRITE_PCI_CONFIG: DXGKVGPU_ESCAPE_TYPE = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct DXGKVGPU_ESCAPE_WRITE_PCI_CONFIG {
     pub Header: DXGKVGPU_ESCAPE_HEAD,
@@ -10581,7 +11015,7 @@ pub struct DXGK_BRIGHTNESS_GET_OUT {
     pub CurrentBrightnessMillinits: u32,
     pub TargetBrightnessMillinits: u32,
 }
-pub const DXGK_BRIGHTNESS_MAXIMUM_NIT_RANGE_COUNT: u32 = 16u32;
+pub const DXGK_BRIGHTNESS_MAXIMUM_NIT_RANGE_COUNT: u32 = 16;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy, Default)]
 pub struct DXGK_BRIGHTNESS_NIT_RANGE {
@@ -10664,10 +11098,10 @@ pub struct DXGK_BRIGHTNESS_STATE_0_0 {
     pub _bitfield: u32,
 }
 pub type DXGK_CHILD_DEVICE_HPD_AWARENESS = i32;
-pub const DXGK_DDT_DISPLAYID: DXGK_DISPLAY_DESCRIPTOR_TYPE = 2u8;
-pub const DXGK_DDT_EDID: DXGK_DISPLAY_DESCRIPTOR_TYPE = 1u8;
-pub const DXGK_DDT_INVALID: DXGK_DISPLAY_DESCRIPTOR_TYPE = 0u8;
-pub const DXGK_DIAG_PROCESS_NAME_LENGTH: u32 = 16u32;
+pub const DXGK_DDT_DISPLAYID: DXGK_DISPLAY_DESCRIPTOR_TYPE = 2;
+pub const DXGK_DDT_EDID: DXGK_DISPLAY_DESCRIPTOR_TYPE = 1;
+pub const DXGK_DDT_INVALID: DXGK_DISPLAY_DESCRIPTOR_TYPE = 0;
+pub const DXGK_DIAG_PROCESS_NAME_LENGTH: u32 = 16;
 pub type DXGK_DISPLAY_DESCRIPTOR_TYPE = u8;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -10682,40 +11116,40 @@ pub struct DXGK_DISPLAY_INFORMATION {
 }
 pub type DXGK_DISPLAY_TECHNOLOGY = u8;
 pub type DXGK_DISPLAY_USAGE = u8;
-pub const DXGK_DT_INVALID: DXGK_DISPLAY_TECHNOLOGY = 0u8;
-pub const DXGK_DT_LCD: DXGK_DISPLAY_TECHNOLOGY = 2u8;
-pub const DXGK_DT_MAX: DXGK_DISPLAY_TECHNOLOGY = 5u8;
-pub const DXGK_DT_OLED: DXGK_DISPLAY_TECHNOLOGY = 3u8;
-pub const DXGK_DT_OTHER: DXGK_DISPLAY_TECHNOLOGY = 1u8;
-pub const DXGK_DT_PROJECTOR: DXGK_DISPLAY_TECHNOLOGY = 4u8;
-pub const DXGK_DU_ACCESSORY: DXGK_DISPLAY_USAGE = 5u8;
-pub const DXGK_DU_AR: DXGK_DISPLAY_USAGE = 2u8;
-pub const DXGK_DU_GENERIC: DXGK_DISPLAY_USAGE = 1u8;
-pub const DXGK_DU_INVALID: DXGK_DISPLAY_USAGE = 0u8;
-pub const DXGK_DU_MAX: DXGK_DISPLAY_USAGE = 6u8;
-pub const DXGK_DU_MEDICAL_IMAGING: DXGK_DISPLAY_USAGE = 4u8;
-pub const DXGK_DU_VR: DXGK_DISPLAY_USAGE = 3u8;
+pub const DXGK_DT_INVALID: DXGK_DISPLAY_TECHNOLOGY = 0;
+pub const DXGK_DT_LCD: DXGK_DISPLAY_TECHNOLOGY = 2;
+pub const DXGK_DT_MAX: DXGK_DISPLAY_TECHNOLOGY = 5;
+pub const DXGK_DT_OLED: DXGK_DISPLAY_TECHNOLOGY = 3;
+pub const DXGK_DT_OTHER: DXGK_DISPLAY_TECHNOLOGY = 1;
+pub const DXGK_DT_PROJECTOR: DXGK_DISPLAY_TECHNOLOGY = 4;
+pub const DXGK_DU_ACCESSORY: DXGK_DISPLAY_USAGE = 5;
+pub const DXGK_DU_AR: DXGK_DISPLAY_USAGE = 2;
+pub const DXGK_DU_GENERIC: DXGK_DISPLAY_USAGE = 1;
+pub const DXGK_DU_INVALID: DXGK_DISPLAY_USAGE = 0;
+pub const DXGK_DU_MAX: DXGK_DISPLAY_USAGE = 6;
+pub const DXGK_DU_MEDICAL_IMAGING: DXGK_DISPLAY_USAGE = 4;
+pub const DXGK_DU_VR: DXGK_DISPLAY_USAGE = 3;
 pub type DXGK_ENGINE_TYPE = i32;
-pub const DXGK_ENGINE_TYPE_3D: DXGK_ENGINE_TYPE = 1i32;
-pub const DXGK_ENGINE_TYPE_COPY: DXGK_ENGINE_TYPE = 6i32;
-pub const DXGK_ENGINE_TYPE_CRYPTO: DXGK_ENGINE_TYPE = 8i32;
-pub const DXGK_ENGINE_TYPE_MAX: DXGK_ENGINE_TYPE = 9i32;
-pub const DXGK_ENGINE_TYPE_OTHER: DXGK_ENGINE_TYPE = 0i32;
-pub const DXGK_ENGINE_TYPE_OVERLAY: DXGK_ENGINE_TYPE = 7i32;
-pub const DXGK_ENGINE_TYPE_SCENE_ASSEMBLY: DXGK_ENGINE_TYPE = 5i32;
-pub const DXGK_ENGINE_TYPE_VIDEO_DECODE: DXGK_ENGINE_TYPE = 2i32;
-pub const DXGK_ENGINE_TYPE_VIDEO_ENCODE: DXGK_ENGINE_TYPE = 3i32;
-pub const DXGK_ENGINE_TYPE_VIDEO_PROCESSING: DXGK_ENGINE_TYPE = 4i32;
+pub const DXGK_ENGINE_TYPE_3D: DXGK_ENGINE_TYPE = 1;
+pub const DXGK_ENGINE_TYPE_COPY: DXGK_ENGINE_TYPE = 6;
+pub const DXGK_ENGINE_TYPE_CRYPTO: DXGK_ENGINE_TYPE = 8;
+pub const DXGK_ENGINE_TYPE_MAX: DXGK_ENGINE_TYPE = 9;
+pub const DXGK_ENGINE_TYPE_OTHER: DXGK_ENGINE_TYPE = 0;
+pub const DXGK_ENGINE_TYPE_OVERLAY: DXGK_ENGINE_TYPE = 7;
+pub const DXGK_ENGINE_TYPE_SCENE_ASSEMBLY: DXGK_ENGINE_TYPE = 5;
+pub const DXGK_ENGINE_TYPE_VIDEO_DECODE: DXGK_ENGINE_TYPE = 2;
+pub const DXGK_ENGINE_TYPE_VIDEO_ENCODE: DXGK_ENGINE_TYPE = 3;
+pub const DXGK_ENGINE_TYPE_VIDEO_PROCESSING: DXGK_ENGINE_TYPE = 4;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DXGK_ESCAPE_GPUMMUCAPS {
-    pub ReadOnlyMemorySupported: bool,
-    pub NoExecuteMemorySupported: bool,
-    pub ZeroInPteSupported: bool,
-    pub CacheCoherentMemorySupported: bool,
-    pub LargePageSupported: bool,
-    pub DualPteSupported: bool,
-    pub AllowNonAlignedLargePageAddress: bool,
+    pub ReadOnlyMemorySupported: u8,
+    pub NoExecuteMemorySupported: u8,
+    pub ZeroInPteSupported: u8,
+    pub CacheCoherentMemorySupported: u8,
+    pub LargePageSupported: u8,
+    pub DualPteSupported: u8,
+    pub AllowNonAlignedLargePageAddress: u8,
     pub VirtualAddressBitCount: u32,
     pub PageTableLevelCount: u32,
     pub PageTableLevelDesk: [D3DKMT_PAGE_TABLE_LEVEL_DESC; 6],
@@ -10757,8 +11191,8 @@ pub struct DXGK_FAULT_ERROR_CODE_0_1 {
     pub _bitfield: u32,
 }
 pub type DXGK_GENERAL_ERROR_CODE = i32;
-pub const DXGK_GENERAL_ERROR_INVALID_INSTRUCTION: DXGK_GENERAL_ERROR_CODE = 1i32;
-pub const DXGK_GENERAL_ERROR_PAGE_FAULT: DXGK_GENERAL_ERROR_CODE = 0i32;
+pub const DXGK_GENERAL_ERROR_INVALID_INSTRUCTION: DXGK_GENERAL_ERROR_CODE = 1;
+pub const DXGK_GENERAL_ERROR_PAGE_FAULT: DXGK_GENERAL_ERROR_CODE = 0;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub struct DXGK_GPUCLOCKDATA {
@@ -10827,7 +11261,7 @@ impl Default for DXGK_GRAPHICSPOWER_REGISTER_INPUT_V_1_2 {
     }
 }
 #[repr(C)]
-#[cfg(feature = "Win32_System_Power")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Power"))]
 #[derive(Clone, Copy)]
 pub struct DXGK_GRAPHICSPOWER_REGISTER_OUTPUT {
     pub DeviceHandle: *mut core::ffi::c_void,
@@ -10835,20 +11269,20 @@ pub struct DXGK_GRAPHICSPOWER_REGISTER_OUTPUT {
     pub SetSharedPowerComponentStateCb: PDXGK_SET_SHARED_POWER_COMPONENT_STATE,
     pub UnregisterCb: PDXGK_GRAPHICSPOWER_UNREGISTER,
 }
-#[cfg(feature = "Win32_System_Power")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_System_Power"))]
 impl Default for DXGK_GRAPHICSPOWER_REGISTER_OUTPUT {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
-pub const DXGK_GRAPHICSPOWER_VERSION: u32 = 4098u32;
-pub const DXGK_GRAPHICSPOWER_VERSION_1_0: u32 = 4096u32;
-pub const DXGK_GRAPHICSPOWER_VERSION_1_1: u32 = 4097u32;
-pub const DXGK_GRAPHICSPOWER_VERSION_1_2: u32 = 4098u32;
-pub const DXGK_MAX_GPUVERSION_NAME_LENGTH: u32 = 32u32;
-pub const DXGK_MAX_METADATA_NAME_LENGTH: u32 = 32u32;
-pub const DXGK_MAX_PAGE_TABLE_LEVEL_COUNT: u32 = 6u32;
-pub const DXGK_MIN_PAGE_TABLE_LEVEL_COUNT: u32 = 2u32;
+pub const DXGK_GRAPHICSPOWER_VERSION: u32 = 4098;
+pub const DXGK_GRAPHICSPOWER_VERSION_1_0: u32 = 4096;
+pub const DXGK_GRAPHICSPOWER_VERSION_1_1: u32 = 4097;
+pub const DXGK_GRAPHICSPOWER_VERSION_1_2: u32 = 4098;
+pub const DXGK_MAX_GPUVERSION_NAME_LENGTH: u32 = 32;
+pub const DXGK_MAX_METADATA_NAME_LENGTH: u32 = 32;
+pub const DXGK_MAX_PAGE_TABLE_LEVEL_COUNT: u32 = 6;
+pub const DXGK_MIN_PAGE_TABLE_LEVEL_COUNT: u32 = 2;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union DXGK_MIRACAST_CHUNK_ID {
@@ -10879,13 +11313,13 @@ impl Default for DXGK_MIRACAST_CHUNK_INFO {
     }
 }
 pub type DXGK_MIRACAST_CHUNK_TYPE = i32;
-pub const DXGK_MIRACAST_CHUNK_TYPE_COLOR_CONVERT_COMPLETE: DXGK_MIRACAST_CHUNK_TYPE = 1i32;
-pub const DXGK_MIRACAST_CHUNK_TYPE_ENCODE_COMPLETE: DXGK_MIRACAST_CHUNK_TYPE = 2i32;
-pub const DXGK_MIRACAST_CHUNK_TYPE_ENCODE_DRIVER_DEFINED_1: DXGK_MIRACAST_CHUNK_TYPE = -2147483648i32;
-pub const DXGK_MIRACAST_CHUNK_TYPE_ENCODE_DRIVER_DEFINED_2: DXGK_MIRACAST_CHUNK_TYPE = -2147483647i32;
-pub const DXGK_MIRACAST_CHUNK_TYPE_FRAME_DROPPED: DXGK_MIRACAST_CHUNK_TYPE = 4i32;
-pub const DXGK_MIRACAST_CHUNK_TYPE_FRAME_START: DXGK_MIRACAST_CHUNK_TYPE = 3i32;
-pub const DXGK_MIRACAST_CHUNK_TYPE_UNKNOWN: DXGK_MIRACAST_CHUNK_TYPE = 0i32;
+pub const DXGK_MIRACAST_CHUNK_TYPE_COLOR_CONVERT_COMPLETE: DXGK_MIRACAST_CHUNK_TYPE = 1;
+pub const DXGK_MIRACAST_CHUNK_TYPE_ENCODE_COMPLETE: DXGK_MIRACAST_CHUNK_TYPE = 2;
+pub const DXGK_MIRACAST_CHUNK_TYPE_ENCODE_DRIVER_DEFINED_1: DXGK_MIRACAST_CHUNK_TYPE = -2147483648;
+pub const DXGK_MIRACAST_CHUNK_TYPE_ENCODE_DRIVER_DEFINED_2: DXGK_MIRACAST_CHUNK_TYPE = -2147483647;
+pub const DXGK_MIRACAST_CHUNK_TYPE_FRAME_DROPPED: DXGK_MIRACAST_CHUNK_TYPE = 4;
+pub const DXGK_MIRACAST_CHUNK_TYPE_FRAME_START: DXGK_MIRACAST_CHUNK_TYPE = 3;
+pub const DXGK_MIRACAST_CHUNK_TYPE_UNKNOWN: DXGK_MIRACAST_CHUNK_TYPE = 0;
 #[repr(C, packed(1))]
 #[derive(Clone, Copy)]
 pub union DXGK_MONITORLINKINFO_CAPABILITIES {
@@ -10924,8 +11358,8 @@ pub struct DXGK_NODEMETADATA {
     pub EngineType: DXGK_ENGINE_TYPE,
     pub FriendlyName: [u16; 32],
     pub Flags: DXGK_NODEMETADATA_FLAGS,
-    pub GpuMmuSupported: bool,
-    pub IoMmuSupported: bool,
+    pub GpuMmuSupported: u8,
+    pub IoMmuSupported: u8,
 }
 impl Default for DXGK_NODEMETADATA {
     fn default() -> Self {
@@ -10969,15 +11403,15 @@ pub struct DXGK_NODE_PERFDATA {
     pub VoltageMaxOC: u32,
     pub MaxTransitionLatency: u64,
 }
-pub const DXGK_PAGE_FAULT_ADAPTER_RESET_REQUIRED: DXGK_PAGE_FAULT_FLAGS = 4i32;
-pub const DXGK_PAGE_FAULT_ENGINE_RESET_REQUIRED: DXGK_PAGE_FAULT_FLAGS = 8i32;
-pub const DXGK_PAGE_FAULT_FATAL_HARDWARE_ERROR: DXGK_PAGE_FAULT_FLAGS = 16i32;
-pub const DXGK_PAGE_FAULT_FENCE_INVALID: DXGK_PAGE_FAULT_FLAGS = 2i32;
+pub const DXGK_PAGE_FAULT_ADAPTER_RESET_REQUIRED: DXGK_PAGE_FAULT_FLAGS = 4;
+pub const DXGK_PAGE_FAULT_ENGINE_RESET_REQUIRED: DXGK_PAGE_FAULT_FLAGS = 8;
+pub const DXGK_PAGE_FAULT_FATAL_HARDWARE_ERROR: DXGK_PAGE_FAULT_FLAGS = 16;
+pub const DXGK_PAGE_FAULT_FENCE_INVALID: DXGK_PAGE_FAULT_FLAGS = 2;
 pub type DXGK_PAGE_FAULT_FLAGS = i32;
-pub const DXGK_PAGE_FAULT_HW_CONTEXT_VALID: DXGK_PAGE_FAULT_FLAGS = 64i32;
-pub const DXGK_PAGE_FAULT_IOMMU: DXGK_PAGE_FAULT_FLAGS = 32i32;
-pub const DXGK_PAGE_FAULT_PROCESS_HANDLE_VALID: DXGK_PAGE_FAULT_FLAGS = 128i32;
-pub const DXGK_PAGE_FAULT_WRITE: DXGK_PAGE_FAULT_FLAGS = 1i32;
+pub const DXGK_PAGE_FAULT_HW_CONTEXT_VALID: DXGK_PAGE_FAULT_FLAGS = 64;
+pub const DXGK_PAGE_FAULT_IOMMU: DXGK_PAGE_FAULT_FLAGS = 32;
+pub const DXGK_PAGE_FAULT_PROCESS_HANDLE_VALID: DXGK_PAGE_FAULT_FLAGS = 128;
+pub const DXGK_PAGE_FAULT_WRITE: DXGK_PAGE_FAULT_FLAGS = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DXGK_PTE {
@@ -11017,17 +11451,17 @@ impl Default for DXGK_PTE_1 {
     }
 }
 pub type DXGK_PTE_PAGE_SIZE = i32;
-pub const DXGK_PTE_PAGE_TABLE_PAGE_4KB: DXGK_PTE_PAGE_SIZE = 0i32;
-pub const DXGK_PTE_PAGE_TABLE_PAGE_64KB: DXGK_PTE_PAGE_SIZE = 1i32;
+pub const DXGK_PTE_PAGE_TABLE_PAGE_4KB: DXGK_PTE_PAGE_SIZE = 0;
+pub const DXGK_PTE_PAGE_TABLE_PAGE_64KB: DXGK_PTE_PAGE_SIZE = 1;
 pub type DXGK_RENDER_PIPELINE_STAGE = i32;
-pub const DXGK_RENDER_PIPELINE_STAGE_GEOMETRY_SHADER: DXGK_RENDER_PIPELINE_STAGE = 3i32;
-pub const DXGK_RENDER_PIPELINE_STAGE_INPUT_ASSEMBLER: DXGK_RENDER_PIPELINE_STAGE = 1i32;
-pub const DXGK_RENDER_PIPELINE_STAGE_OUTPUT_MERGER: DXGK_RENDER_PIPELINE_STAGE = 7i32;
-pub const DXGK_RENDER_PIPELINE_STAGE_PIXEL_SHADER: DXGK_RENDER_PIPELINE_STAGE = 6i32;
-pub const DXGK_RENDER_PIPELINE_STAGE_RASTERIZER: DXGK_RENDER_PIPELINE_STAGE = 5i32;
-pub const DXGK_RENDER_PIPELINE_STAGE_STREAM_OUTPUT: DXGK_RENDER_PIPELINE_STAGE = 4i32;
-pub const DXGK_RENDER_PIPELINE_STAGE_UNKNOWN: DXGK_RENDER_PIPELINE_STAGE = 0i32;
-pub const DXGK_RENDER_PIPELINE_STAGE_VERTEX_SHADER: DXGK_RENDER_PIPELINE_STAGE = 2i32;
+pub const DXGK_RENDER_PIPELINE_STAGE_GEOMETRY_SHADER: DXGK_RENDER_PIPELINE_STAGE = 3;
+pub const DXGK_RENDER_PIPELINE_STAGE_INPUT_ASSEMBLER: DXGK_RENDER_PIPELINE_STAGE = 1;
+pub const DXGK_RENDER_PIPELINE_STAGE_OUTPUT_MERGER: DXGK_RENDER_PIPELINE_STAGE = 7;
+pub const DXGK_RENDER_PIPELINE_STAGE_PIXEL_SHADER: DXGK_RENDER_PIPELINE_STAGE = 6;
+pub const DXGK_RENDER_PIPELINE_STAGE_RASTERIZER: DXGK_RENDER_PIPELINE_STAGE = 5;
+pub const DXGK_RENDER_PIPELINE_STAGE_STREAM_OUTPUT: DXGK_RENDER_PIPELINE_STAGE = 4;
+pub const DXGK_RENDER_PIPELINE_STAGE_UNKNOWN: DXGK_RENDER_PIPELINE_STAGE = 0;
+pub const DXGK_RENDER_PIPELINE_STAGE_VERTEX_SHADER: DXGK_RENDER_PIPELINE_STAGE = 2;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct DXGK_TARGETMODE_DETAIL_TIMING {
@@ -11035,132 +11469,133 @@ pub struct DXGK_TARGETMODE_DETAIL_TIMING {
     pub TimingId: u32,
     pub DetailTiming: DISPLAYID_DETAILED_TIMING_TYPE_I,
 }
-pub const DxgkBacklightOptimizationDesktop: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 1i32;
-pub const DxgkBacklightOptimizationDimmed: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 3i32;
-pub const DxgkBacklightOptimizationDisable: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 0i32;
-pub const DxgkBacklightOptimizationDynamic: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 2i32;
-pub const DxgkBacklightOptimizationEDR: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 4i32;
-pub const FLIPEX_TIMEOUT_USER: u32 = 2000u32;
+pub const DxgkBacklightOptimizationDesktop: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 1;
+pub const DxgkBacklightOptimizationDimmed: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 3;
+pub const DxgkBacklightOptimizationDisable: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 0;
+pub const DxgkBacklightOptimizationDynamic: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 2;
+pub const DxgkBacklightOptimizationEDR: DXGK_BACKLIGHT_OPTIMIZATION_LEVEL = 4;
+pub const FLIPEX_TIMEOUT_USER: u32 = 2000;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy, Default)]
 pub struct GPUP_DRIVER_ESCAPE_INPUT {
     pub vfLUID: super::super::super::Win32::Foundation::LUID,
 }
 pub const GUID_DEVINTERFACE_GRAPHICSPOWER: windows_sys::core::GUID = windows_sys::core::GUID::from_u128(0xea5c6870_e93c_4588_bef1_fec42fc9429a);
-pub const HpdAwarenessAlwaysConnected: DXGK_CHILD_DEVICE_HPD_AWARENESS = 1i32;
-pub const HpdAwarenessInterruptible: DXGK_CHILD_DEVICE_HPD_AWARENESS = 4i32;
-pub const HpdAwarenessNone: DXGK_CHILD_DEVICE_HPD_AWARENESS = 2i32;
-pub const HpdAwarenessPolled: DXGK_CHILD_DEVICE_HPD_AWARENESS = 3i32;
-pub const HpdAwarenessUninitialized: DXGK_CHILD_DEVICE_HPD_AWARENESS = 0i32;
-pub const IOCTL_GPUP_DRIVER_ESCAPE: u32 = 2253920u32;
-pub const IOCTL_INTERNAL_GRAPHICSPOWER_REGISTER: u32 = 2304007u32;
-pub const KMTQAITYPE_ADAPTERADDRESS: KMTQUERYADAPTERINFOTYPE = 6i32;
-pub const KMTQAITYPE_ADAPTERADDRESS_RENDER: KMTQUERYADAPTERINFOTYPE = 53i32;
-pub const KMTQAITYPE_ADAPTERGUID: KMTQUERYADAPTERINFOTYPE = 4i32;
-pub const KMTQAITYPE_ADAPTERGUID_RENDER: KMTQUERYADAPTERINFOTYPE = 52i32;
-pub const KMTQAITYPE_ADAPTERPERFDATA: KMTQUERYADAPTERINFOTYPE = 62i32;
-pub const KMTQAITYPE_ADAPTERPERFDATA_CAPS: KMTQUERYADAPTERINFOTYPE = 63i32;
-pub const KMTQAITYPE_ADAPTERREGISTRYINFO: KMTQUERYADAPTERINFOTYPE = 8i32;
-pub const KMTQAITYPE_ADAPTERREGISTRYINFO_RENDER: KMTQUERYADAPTERINFOTYPE = 54i32;
-pub const KMTQAITYPE_ADAPTERTYPE: KMTQUERYADAPTERINFOTYPE = 15i32;
-pub const KMTQAITYPE_ADAPTERTYPE_RENDER: KMTQUERYADAPTERINFOTYPE = 57i32;
-pub const KMTQAITYPE_BLOCKLIST_KERNEL: KMTQUERYADAPTERINFOTYPE = 50i32;
-pub const KMTQAITYPE_BLOCKLIST_RUNTIME: KMTQUERYADAPTERINFOTYPE = 51i32;
-pub const KMTQAITYPE_CHECKDRIVERUPDATESTATUS: KMTQUERYADAPTERINFOTYPE = 11i32;
-pub const KMTQAITYPE_CHECKDRIVERUPDATESTATUS_RENDER: KMTQUERYADAPTERINFOTYPE = 55i32;
-pub const KMTQAITYPE_CPDRIVERNAME: KMTQUERYADAPTERINFOTYPE = 26i32;
-pub const KMTQAITYPE_CROSSADAPTERRESOURCE_SUPPORT: KMTQUERYADAPTERINFOTYPE = 76i32;
-pub const KMTQAITYPE_CURRENTDISPLAYMODE: KMTQUERYADAPTERINFOTYPE = 9i32;
-pub const KMTQAITYPE_DIRECTFLIP_SUPPORT: KMTQUERYADAPTERINFOTYPE = 19i32;
-pub const KMTQAITYPE_DISPLAY_CAPS: KMTQUERYADAPTERINFOTYPE = 74i32;
-pub const KMTQAITYPE_DISPLAY_UMDRIVERNAME: KMTQUERYADAPTERINFOTYPE = 71i32;
-pub const KMTQAITYPE_DLIST_DRIVER_NAME: KMTQUERYADAPTERINFOTYPE = 21i32;
-pub const KMTQAITYPE_DRIVERCAPS_EXT: KMTQUERYADAPTERINFOTYPE = 32i32;
-pub const KMTQAITYPE_DRIVERVERSION: KMTQUERYADAPTERINFOTYPE = 13i32;
-pub const KMTQAITYPE_DRIVERVERSION_RENDER: KMTQUERYADAPTERINFOTYPE = 56i32;
-pub const KMTQAITYPE_DRIVER_DESCRIPTION: KMTQUERYADAPTERINFOTYPE = 65i32;
-pub const KMTQAITYPE_DRIVER_DESCRIPTION_RENDER: KMTQUERYADAPTERINFOTYPE = 66i32;
-pub const KMTQAITYPE_FLIPQUEUEINFO: KMTQUERYADAPTERINFOTYPE = 5i32;
-pub const KMTQAITYPE_GETSEGMENTGROUPSIZE: KMTQUERYADAPTERINFOTYPE = 42i32;
-pub const KMTQAITYPE_GETSEGMENTSIZE: KMTQUERYADAPTERINFOTYPE = 3i32;
-pub const KMTQAITYPE_GET_DEVICE_VIDPN_OWNERSHIP_INFO: KMTQUERYADAPTERINFOTYPE = 47i32;
-pub const KMTQAITYPE_HWDRM_SUPPORT: KMTQUERYADAPTERINFOTYPE = 44i32;
-pub const KMTQAITYPE_HYBRID_DLIST_DLL_SUPPORT: KMTQUERYADAPTERINFOTYPE = 73i32;
-pub const KMTQAITYPE_INDEPENDENTFLIP_SECONDARY_SUPPORT: KMTQUERYADAPTERINFOTYPE = 39i32;
-pub const KMTQAITYPE_INDEPENDENTFLIP_SUPPORT: KMTQUERYADAPTERINFOTYPE = 28i32;
-pub const KMTQAITYPE_KMD_DRIVER_VERSION: KMTQUERYADAPTERINFOTYPE = 49i32;
-pub const KMTQAITYPE_MIRACASTCOMPANIONDRIVERNAME: KMTQUERYADAPTERINFOTYPE = 29i32;
-pub const KMTQAITYPE_MODELIST: KMTQUERYADAPTERINFOTYPE = 10i32;
-pub const KMTQAITYPE_MPO3DDI_SUPPORT: KMTQUERYADAPTERINFOTYPE = 43i32;
-pub const KMTQAITYPE_MPOKERNELCAPS_SUPPORT: KMTQUERYADAPTERINFOTYPE = 45i32;
-pub const KMTQAITYPE_MULTIPLANEOVERLAY_HUD_SUPPORT: KMTQUERYADAPTERINFOTYPE = 23i32;
-pub const KMTQAITYPE_MULTIPLANEOVERLAY_SECONDARY_SUPPORT: KMTQUERYADAPTERINFOTYPE = 38i32;
-pub const KMTQAITYPE_MULTIPLANEOVERLAY_STRETCH_SUPPORT: KMTQUERYADAPTERINFOTYPE = 46i32;
-pub const KMTQAITYPE_MULTIPLANEOVERLAY_SUPPORT: KMTQUERYADAPTERINFOTYPE = 20i32;
-pub const KMTQAITYPE_NODEMETADATA: KMTQUERYADAPTERINFOTYPE = 25i32;
-pub const KMTQAITYPE_NODEPERFDATA: KMTQUERYADAPTERINFOTYPE = 61i32;
-pub const KMTQAITYPE_OUTPUTDUPLCONTEXTSCOUNT: KMTQUERYADAPTERINFOTYPE = 16i32;
-pub const KMTQAITYPE_PANELFITTER_SUPPORT: KMTQUERYADAPTERINFOTYPE = 40i32;
-pub const KMTQAITYPE_PARAVIRTUALIZATION_RENDER: KMTQUERYADAPTERINFOTYPE = 68i32;
-pub const KMTQAITYPE_PHYSICALADAPTERCOUNT: KMTQUERYADAPTERINFOTYPE = 30i32;
-pub const KMTQAITYPE_PHYSICALADAPTERDEVICEIDS: KMTQUERYADAPTERINFOTYPE = 31i32;
-pub const KMTQAITYPE_PHYSICALADAPTERPNPKEY: KMTQUERYADAPTERINFOTYPE = 41i32;
-pub const KMTQAITYPE_QUERYREGISTRY: KMTQUERYADAPTERINFOTYPE = 48i32;
-pub const KMTQAITYPE_QUERY_ADAPTER_UNIQUE_GUID: KMTQUERYADAPTERINFOTYPE = 60i32;
-pub const KMTQAITYPE_QUERY_GPUMMU_CAPS: KMTQUERYADAPTERINFOTYPE = 34i32;
-pub const KMTQAITYPE_QUERY_HW_PROTECTION_TEARDOWN_COUNT: KMTQUERYADAPTERINFOTYPE = 36i32;
-pub const KMTQAITYPE_QUERY_ISBADDRIVERFORHWPROTECTIONDISABLED: KMTQUERYADAPTERINFOTYPE = 37i32;
-pub const KMTQAITYPE_QUERY_MIRACAST_DRIVER_TYPE: KMTQUERYADAPTERINFOTYPE = 33i32;
-pub const KMTQAITYPE_QUERY_MULTIPLANEOVERLAY_DECODE_SUPPORT: KMTQUERYADAPTERINFOTYPE = 35i32;
-pub const KMTQAITYPE_SCANOUT_CAPS: KMTQUERYADAPTERINFOTYPE = 67i32;
-pub const KMTQAITYPE_SERVICENAME: KMTQUERYADAPTERINFOTYPE = 69i32;
-pub const KMTQAITYPE_SETWORKINGSETINFO: KMTQUERYADAPTERINFOTYPE = 7i32;
-pub const KMTQAITYPE_TRACKEDWORKLOAD_SUPPORT: KMTQUERYADAPTERINFOTYPE = 72i32;
-pub const KMTQAITYPE_UMDRIVERNAME: KMTQUERYADAPTERINFOTYPE = 1i32;
-pub const KMTQAITYPE_UMDRIVERPRIVATE: KMTQUERYADAPTERINFOTYPE = 0i32;
-pub const KMTQAITYPE_UMD_DRIVER_VERSION: KMTQUERYADAPTERINFOTYPE = 18i32;
-pub const KMTQAITYPE_UMOPENGLINFO: KMTQUERYADAPTERINFOTYPE = 2i32;
-pub const KMTQAITYPE_VGPUINTERFACEID: KMTQUERYADAPTERINFOTYPE = 79i32;
-pub const KMTQAITYPE_VIRTUALADDRESSINFO: KMTQUERYADAPTERINFOTYPE = 12i32;
-pub const KMTQAITYPE_WDDM_1_2_CAPS: KMTQUERYADAPTERINFOTYPE = 17i32;
-pub const KMTQAITYPE_WDDM_1_2_CAPS_RENDER: KMTQUERYADAPTERINFOTYPE = 58i32;
-pub const KMTQAITYPE_WDDM_1_3_CAPS: KMTQUERYADAPTERINFOTYPE = 22i32;
-pub const KMTQAITYPE_WDDM_1_3_CAPS_RENDER: KMTQUERYADAPTERINFOTYPE = 59i32;
-pub const KMTQAITYPE_WDDM_2_0_CAPS: KMTQUERYADAPTERINFOTYPE = 24i32;
-pub const KMTQAITYPE_WDDM_2_7_CAPS: KMTQUERYADAPTERINFOTYPE = 70i32;
-pub const KMTQAITYPE_WDDM_2_9_CAPS: KMTQUERYADAPTERINFOTYPE = 75i32;
-pub const KMTQAITYPE_WDDM_3_0_CAPS: KMTQUERYADAPTERINFOTYPE = 77i32;
-pub const KMTQAITYPE_WDDM_3_1_CAPS: KMTQUERYADAPTERINFOTYPE = 80i32;
-pub const KMTQAITYPE_WSAUMDIMAGENAME: KMTQUERYADAPTERINFOTYPE = 78i32;
-pub const KMTQAITYPE_XBOX: KMTQUERYADAPTERINFOTYPE = 27i32;
+pub const HpdAwarenessAlwaysConnected: DXGK_CHILD_DEVICE_HPD_AWARENESS = 1;
+pub const HpdAwarenessInterruptible: DXGK_CHILD_DEVICE_HPD_AWARENESS = 4;
+pub const HpdAwarenessNone: DXGK_CHILD_DEVICE_HPD_AWARENESS = 2;
+pub const HpdAwarenessPolled: DXGK_CHILD_DEVICE_HPD_AWARENESS = 3;
+pub const HpdAwarenessUninitialized: DXGK_CHILD_DEVICE_HPD_AWARENESS = 0;
+pub const IOCTL_GPUP_DRIVER_ESCAPE: u32 = 2253920;
+pub const IOCTL_INTERNAL_GRAPHICSPOWER_REGISTER: u32 = 2304007;
+pub const KMTQAITYPE_ADAPTERADDRESS: KMTQUERYADAPTERINFOTYPE = 6;
+pub const KMTQAITYPE_ADAPTERADDRESS_RENDER: KMTQUERYADAPTERINFOTYPE = 53;
+pub const KMTQAITYPE_ADAPTERGUID: KMTQUERYADAPTERINFOTYPE = 4;
+pub const KMTQAITYPE_ADAPTERGUID_RENDER: KMTQUERYADAPTERINFOTYPE = 52;
+pub const KMTQAITYPE_ADAPTERPERFDATA: KMTQUERYADAPTERINFOTYPE = 62;
+pub const KMTQAITYPE_ADAPTERPERFDATA_CAPS: KMTQUERYADAPTERINFOTYPE = 63;
+pub const KMTQAITYPE_ADAPTERREGISTRYINFO: KMTQUERYADAPTERINFOTYPE = 8;
+pub const KMTQAITYPE_ADAPTERREGISTRYINFO_RENDER: KMTQUERYADAPTERINFOTYPE = 54;
+pub const KMTQAITYPE_ADAPTERTYPE: KMTQUERYADAPTERINFOTYPE = 15;
+pub const KMTQAITYPE_ADAPTERTYPE_RENDER: KMTQUERYADAPTERINFOTYPE = 57;
+pub const KMTQAITYPE_BLOCKLIST_KERNEL: KMTQUERYADAPTERINFOTYPE = 50;
+pub const KMTQAITYPE_BLOCKLIST_RUNTIME: KMTQUERYADAPTERINFOTYPE = 51;
+pub const KMTQAITYPE_CHECKDRIVERUPDATESTATUS: KMTQUERYADAPTERINFOTYPE = 11;
+pub const KMTQAITYPE_CHECKDRIVERUPDATESTATUS_RENDER: KMTQUERYADAPTERINFOTYPE = 55;
+pub const KMTQAITYPE_CPDRIVERNAME: KMTQUERYADAPTERINFOTYPE = 26;
+pub const KMTQAITYPE_CROSSADAPTERRESOURCE_SUPPORT: KMTQUERYADAPTERINFOTYPE = 76;
+pub const KMTQAITYPE_CURRENTDISPLAYMODE: KMTQUERYADAPTERINFOTYPE = 9;
+pub const KMTQAITYPE_DIRECTFLIP_SUPPORT: KMTQUERYADAPTERINFOTYPE = 19;
+pub const KMTQAITYPE_DISPLAY_CAPS: KMTQUERYADAPTERINFOTYPE = 74;
+pub const KMTQAITYPE_DISPLAY_UMDRIVERNAME: KMTQUERYADAPTERINFOTYPE = 71;
+pub const KMTQAITYPE_DLIST_DRIVER_NAME: KMTQUERYADAPTERINFOTYPE = 21;
+pub const KMTQAITYPE_DRIVERCAPS_EXT: KMTQUERYADAPTERINFOTYPE = 32;
+pub const KMTQAITYPE_DRIVERVERSION: KMTQUERYADAPTERINFOTYPE = 13;
+pub const KMTQAITYPE_DRIVERVERSION_RENDER: KMTQUERYADAPTERINFOTYPE = 56;
+pub const KMTQAITYPE_DRIVER_DESCRIPTION: KMTQUERYADAPTERINFOTYPE = 65;
+pub const KMTQAITYPE_DRIVER_DESCRIPTION_RENDER: KMTQUERYADAPTERINFOTYPE = 66;
+pub const KMTQAITYPE_FLIPQUEUEINFO: KMTQUERYADAPTERINFOTYPE = 5;
+pub const KMTQAITYPE_GETSEGMENTGROUPSIZE: KMTQUERYADAPTERINFOTYPE = 42;
+pub const KMTQAITYPE_GETSEGMENTSIZE: KMTQUERYADAPTERINFOTYPE = 3;
+pub const KMTQAITYPE_GET_DEVICE_VIDPN_OWNERSHIP_INFO: KMTQUERYADAPTERINFOTYPE = 47;
+pub const KMTQAITYPE_HWDRM_SUPPORT: KMTQUERYADAPTERINFOTYPE = 44;
+pub const KMTQAITYPE_HYBRID_DLIST_DLL_SUPPORT: KMTQUERYADAPTERINFOTYPE = 73;
+pub const KMTQAITYPE_INDEPENDENTFLIP_SECONDARY_SUPPORT: KMTQUERYADAPTERINFOTYPE = 39;
+pub const KMTQAITYPE_INDEPENDENTFLIP_SUPPORT: KMTQUERYADAPTERINFOTYPE = 28;
+pub const KMTQAITYPE_KMD_DRIVER_VERSION: KMTQUERYADAPTERINFOTYPE = 49;
+pub const KMTQAITYPE_MIRACASTCOMPANIONDRIVERNAME: KMTQUERYADAPTERINFOTYPE = 29;
+pub const KMTQAITYPE_MODELIST: KMTQUERYADAPTERINFOTYPE = 10;
+pub const KMTQAITYPE_MPO3DDI_SUPPORT: KMTQUERYADAPTERINFOTYPE = 43;
+pub const KMTQAITYPE_MPOKERNELCAPS_SUPPORT: KMTQUERYADAPTERINFOTYPE = 45;
+pub const KMTQAITYPE_MULTIPLANEOVERLAY_HUD_SUPPORT: KMTQUERYADAPTERINFOTYPE = 23;
+pub const KMTQAITYPE_MULTIPLANEOVERLAY_SECONDARY_SUPPORT: KMTQUERYADAPTERINFOTYPE = 38;
+pub const KMTQAITYPE_MULTIPLANEOVERLAY_STRETCH_SUPPORT: KMTQUERYADAPTERINFOTYPE = 46;
+pub const KMTQAITYPE_MULTIPLANEOVERLAY_SUPPORT: KMTQUERYADAPTERINFOTYPE = 20;
+pub const KMTQAITYPE_NODEMETADATA: KMTQUERYADAPTERINFOTYPE = 25;
+pub const KMTQAITYPE_NODEPERFDATA: KMTQUERYADAPTERINFOTYPE = 61;
+pub const KMTQAITYPE_OUTPUTDUPLCONTEXTSCOUNT: KMTQUERYADAPTERINFOTYPE = 16;
+pub const KMTQAITYPE_PANELFITTER_SUPPORT: KMTQUERYADAPTERINFOTYPE = 40;
+pub const KMTQAITYPE_PARAVIRTUALIZATION_RENDER: KMTQUERYADAPTERINFOTYPE = 68;
+pub const KMTQAITYPE_PHYSICALADAPTERCOUNT: KMTQUERYADAPTERINFOTYPE = 30;
+pub const KMTQAITYPE_PHYSICALADAPTERDEVICEIDS: KMTQUERYADAPTERINFOTYPE = 31;
+pub const KMTQAITYPE_PHYSICALADAPTERPNPKEY: KMTQUERYADAPTERINFOTYPE = 41;
+pub const KMTQAITYPE_QUERYREGISTRY: KMTQUERYADAPTERINFOTYPE = 48;
+pub const KMTQAITYPE_QUERY_ADAPTER_UNIQUE_GUID: KMTQUERYADAPTERINFOTYPE = 60;
+pub const KMTQAITYPE_QUERY_GPUMMU_CAPS: KMTQUERYADAPTERINFOTYPE = 34;
+pub const KMTQAITYPE_QUERY_HW_PROTECTION_TEARDOWN_COUNT: KMTQUERYADAPTERINFOTYPE = 36;
+pub const KMTQAITYPE_QUERY_ISBADDRIVERFORHWPROTECTIONDISABLED: KMTQUERYADAPTERINFOTYPE = 37;
+pub const KMTQAITYPE_QUERY_MIRACAST_DRIVER_TYPE: KMTQUERYADAPTERINFOTYPE = 33;
+pub const KMTQAITYPE_QUERY_MULTIPLANEOVERLAY_DECODE_SUPPORT: KMTQUERYADAPTERINFOTYPE = 35;
+pub const KMTQAITYPE_SCANOUT_CAPS: KMTQUERYADAPTERINFOTYPE = 67;
+pub const KMTQAITYPE_SERVICENAME: KMTQUERYADAPTERINFOTYPE = 69;
+pub const KMTQAITYPE_SETWORKINGSETINFO: KMTQUERYADAPTERINFOTYPE = 7;
+pub const KMTQAITYPE_TRACKEDWORKLOAD_SUPPORT: KMTQUERYADAPTERINFOTYPE = 72;
+pub const KMTQAITYPE_UMDRIVERNAME: KMTQUERYADAPTERINFOTYPE = 1;
+pub const KMTQAITYPE_UMDRIVERPRIVATE: KMTQUERYADAPTERINFOTYPE = 0;
+pub const KMTQAITYPE_UMD_DRIVER_VERSION: KMTQUERYADAPTERINFOTYPE = 18;
+pub const KMTQAITYPE_UMOPENGLINFO: KMTQUERYADAPTERINFOTYPE = 2;
+pub const KMTQAITYPE_VGPUINTERFACEID: KMTQUERYADAPTERINFOTYPE = 79;
+pub const KMTQAITYPE_VIRTUALADDRESSINFO: KMTQUERYADAPTERINFOTYPE = 12;
+pub const KMTQAITYPE_WDDM_1_2_CAPS: KMTQUERYADAPTERINFOTYPE = 17;
+pub const KMTQAITYPE_WDDM_1_2_CAPS_RENDER: KMTQUERYADAPTERINFOTYPE = 58;
+pub const KMTQAITYPE_WDDM_1_3_CAPS: KMTQUERYADAPTERINFOTYPE = 22;
+pub const KMTQAITYPE_WDDM_1_3_CAPS_RENDER: KMTQUERYADAPTERINFOTYPE = 59;
+pub const KMTQAITYPE_WDDM_2_0_CAPS: KMTQUERYADAPTERINFOTYPE = 24;
+pub const KMTQAITYPE_WDDM_2_7_CAPS: KMTQUERYADAPTERINFOTYPE = 70;
+pub const KMTQAITYPE_WDDM_2_9_CAPS: KMTQUERYADAPTERINFOTYPE = 75;
+pub const KMTQAITYPE_WDDM_3_0_CAPS: KMTQUERYADAPTERINFOTYPE = 77;
+pub const KMTQAITYPE_WDDM_3_1_CAPS: KMTQUERYADAPTERINFOTYPE = 80;
+pub const KMTQAITYPE_WSAUMDIMAGENAME: KMTQUERYADAPTERINFOTYPE = 78;
+pub const KMTQAITYPE_XBOX: KMTQUERYADAPTERINFOTYPE = 27;
 pub type KMTQUERYADAPTERINFOTYPE = i32;
-pub const KMTQUITYPE_GPUVERSION: KMTQUERYADAPTERINFOTYPE = 64i32;
+pub const KMTQUITYPE_GPUVERSION: KMTQUERYADAPTERINFOTYPE = 64;
 pub type KMTUMDVERSION = i32;
-pub const KMTUMDVERSION_DX10: KMTUMDVERSION = 1i32;
-pub const KMTUMDVERSION_DX11: KMTUMDVERSION = 2i32;
-pub const KMTUMDVERSION_DX12: KMTUMDVERSION = 3i32;
-pub const KMTUMDVERSION_DX12_WSA32: KMTUMDVERSION = 4i32;
-pub const KMTUMDVERSION_DX12_WSA64: KMTUMDVERSION = 5i32;
-pub const KMTUMDVERSION_DX9: KMTUMDVERSION = 0i32;
-pub const KMT_DISPLAY_UMDVERSION_1: KMT_DISPLAY_UMD_VERSION = 0i32;
+pub const KMTUMDVERSION_DX10: KMTUMDVERSION = 1;
+pub const KMTUMDVERSION_DX11: KMTUMDVERSION = 2;
+pub const KMTUMDVERSION_DX12: KMTUMDVERSION = 3;
+pub const KMTUMDVERSION_DX12_WSA32: KMTUMDVERSION = 4;
+pub const KMTUMDVERSION_DX12_WSA64: KMTUMDVERSION = 5;
+pub const KMTUMDVERSION_DX9: KMTUMDVERSION = 0;
+pub const KMT_DISPLAY_UMDVERSION_1: KMT_DISPLAY_UMD_VERSION = 0;
 pub type KMT_DISPLAY_UMD_VERSION = i32;
-pub const KMT_DRIVERVERSION_WDDM_1_0: D3DKMT_DRIVERVERSION = 1000i32;
-pub const KMT_DRIVERVERSION_WDDM_1_1: D3DKMT_DRIVERVERSION = 1105i32;
-pub const KMT_DRIVERVERSION_WDDM_1_1_PRERELEASE: D3DKMT_DRIVERVERSION = 1102i32;
-pub const KMT_DRIVERVERSION_WDDM_1_2: D3DKMT_DRIVERVERSION = 1200i32;
-pub const KMT_DRIVERVERSION_WDDM_1_3: D3DKMT_DRIVERVERSION = 1300i32;
-pub const KMT_DRIVERVERSION_WDDM_2_0: D3DKMT_DRIVERVERSION = 2000i32;
-pub const KMT_DRIVERVERSION_WDDM_2_1: D3DKMT_DRIVERVERSION = 2100i32;
-pub const KMT_DRIVERVERSION_WDDM_2_2: D3DKMT_DRIVERVERSION = 2200i32;
-pub const KMT_DRIVERVERSION_WDDM_2_3: D3DKMT_DRIVERVERSION = 2300i32;
-pub const KMT_DRIVERVERSION_WDDM_2_4: D3DKMT_DRIVERVERSION = 2400i32;
-pub const KMT_DRIVERVERSION_WDDM_2_5: D3DKMT_DRIVERVERSION = 2500i32;
-pub const KMT_DRIVERVERSION_WDDM_2_6: D3DKMT_DRIVERVERSION = 2600i32;
-pub const KMT_DRIVERVERSION_WDDM_2_7: D3DKMT_DRIVERVERSION = 2700i32;
-pub const KMT_DRIVERVERSION_WDDM_2_8: D3DKMT_DRIVERVERSION = 2800i32;
-pub const KMT_DRIVERVERSION_WDDM_2_9: D3DKMT_DRIVERVERSION = 2900i32;
-pub const KMT_DRIVERVERSION_WDDM_3_0: D3DKMT_DRIVERVERSION = 3000i32;
-pub const KMT_DRIVERVERSION_WDDM_3_1: D3DKMT_DRIVERVERSION = 3100i32;
+pub const KMT_DRIVERVERSION_WDDM_1_0: D3DKMT_DRIVERVERSION = 1000;
+pub const KMT_DRIVERVERSION_WDDM_1_1: D3DKMT_DRIVERVERSION = 1105;
+pub const KMT_DRIVERVERSION_WDDM_1_1_PRERELEASE: D3DKMT_DRIVERVERSION = 1102;
+pub const KMT_DRIVERVERSION_WDDM_1_2: D3DKMT_DRIVERVERSION = 1200;
+pub const KMT_DRIVERVERSION_WDDM_1_3: D3DKMT_DRIVERVERSION = 1300;
+pub const KMT_DRIVERVERSION_WDDM_2_0: D3DKMT_DRIVERVERSION = 2000;
+pub const KMT_DRIVERVERSION_WDDM_2_1: D3DKMT_DRIVERVERSION = 2100;
+pub const KMT_DRIVERVERSION_WDDM_2_2: D3DKMT_DRIVERVERSION = 2200;
+pub const KMT_DRIVERVERSION_WDDM_2_3: D3DKMT_DRIVERVERSION = 2300;
+pub const KMT_DRIVERVERSION_WDDM_2_4: D3DKMT_DRIVERVERSION = 2400;
+pub const KMT_DRIVERVERSION_WDDM_2_5: D3DKMT_DRIVERVERSION = 2500;
+pub const KMT_DRIVERVERSION_WDDM_2_6: D3DKMT_DRIVERVERSION = 2600;
+pub const KMT_DRIVERVERSION_WDDM_2_7: D3DKMT_DRIVERVERSION = 2700;
+pub const KMT_DRIVERVERSION_WDDM_2_8: D3DKMT_DRIVERVERSION = 2800;
+pub const KMT_DRIVERVERSION_WDDM_2_9: D3DKMT_DRIVERVERSION = 2900;
+pub const KMT_DRIVERVERSION_WDDM_3_0: D3DKMT_DRIVERVERSION = 3000;
+pub const KMT_DRIVERVERSION_WDDM_3_1: D3DKMT_DRIVERVERSION = 3100;
 pub type LPD3DHAL_CONTEXTDESTROYALLCB = Option<unsafe extern "system" fn(param0: *mut D3DHAL_CONTEXTDESTROYALLDATA) -> u32>;
 pub type LPD3DHAL_CONTEXTDESTROYCB = Option<unsafe extern "system" fn(param0: *mut D3DHAL_CONTEXTDESTROYDATA) -> u32>;
 pub type LPD3DHAL_DRAWPRIMITIVESCB = Option<unsafe extern "system" fn(param0: *mut D3DHAL_DRAWPRIMITIVESDATA) -> u32>;
@@ -11172,19 +11607,22 @@ pub type LPD3DHAL_VALIDATETEXTURESTAGESTATECB = Option<unsafe extern "system" fn
 pub type LPD3DNTHAL_CONTEXTDESTROYALLCB = Option<unsafe extern "system" fn(param0: *mut D3DNTHAL_CONTEXTDESTROYALLDATA) -> u32>;
 pub type LPD3DNTHAL_CONTEXTDESTROYCB = Option<unsafe extern "system" fn(param0: *mut D3DNTHAL_CONTEXTDESTROYDATA) -> u32>;
 pub type LPD3DNTHAL_SCENECAPTURECB = Option<unsafe extern "system" fn(param0: *mut D3DNTHAL_SCENECAPTUREDATA) -> u32>;
+#[cfg(feature = "Win32_Foundation")]
 pub type LPD3DNTHAL_TEXTURECREATECB = Option<unsafe extern "system" fn(param0: *mut D3DNTHAL_TEXTURECREATEDATA) -> u32>;
 pub type LPD3DNTHAL_TEXTUREDESTROYCB = Option<unsafe extern "system" fn(param0: *mut D3DNTHAL_TEXTUREDESTROYDATA) -> u32>;
+#[cfg(feature = "Win32_Foundation")]
 pub type LPD3DNTHAL_TEXTUREGETSURFCB = Option<unsafe extern "system" fn(param0: *mut D3DNTHAL_TEXTUREGETSURFDATA) -> u32>;
 pub type LPD3DNTHAL_TEXTURESWAPCB = Option<unsafe extern "system" fn(param0: *mut D3DNTHAL_TEXTURESWAPDATA) -> u32>;
 pub type LPD3DNTHAL_VALIDATETEXTURESTAGESTATECB = Option<unsafe extern "system" fn(param0: *mut D3DNTHAL_VALIDATETEXTURESTAGESTATEDATA) -> u32>;
-pub const MAX_ENUM_ADAPTERS: u32 = 16u32;
-pub const MiracastStartPending: D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE = 1i32;
-pub const MiracastStarted: D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE = 2i32;
-pub const MiracastStopPending: D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE = 3i32;
-pub const MiracastStopped: D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE = 0i32;
-pub const NUM_KMTUMDVERSIONS: KMTUMDVERSION = 6i32;
-pub const NUM_KMT_DISPLAY_UMDVERSIONS: KMT_DISPLAY_UMD_VERSION = 1i32;
+pub const MAX_ENUM_ADAPTERS: u32 = 16;
+pub const MiracastStartPending: D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE = 1;
+pub const MiracastStarted: D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE = 2;
+pub const MiracastStopPending: D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE = 3;
+pub const MiracastStopped: D3DKMT_MIRACAST_DISPLAY_DEVICE_STATE = 0;
+pub const NUM_KMTUMDVERSIONS: KMTUMDVERSION = 6;
+pub const NUM_KMT_DISPLAY_UMDVERSIONS: KMT_DISPLAY_UMD_VERSION = 1;
 #[repr(C)]
+#[cfg(feature = "Win32_Foundation")]
 #[derive(Clone, Copy)]
 pub struct OUTPUTDUPL_CONTEXT_DEBUG_INFO {
     pub Status: OUTPUTDUPL_CONTEXT_DEBUG_STATUS,
@@ -11194,341 +11632,518 @@ pub struct OUTPUTDUPL_CONTEXT_DEBUG_INFO {
     pub LastMouseTime: i64,
     pub ProcessName: [i8; 16],
 }
+#[cfg(feature = "Win32_Foundation")]
 impl Default for OUTPUTDUPL_CONTEXT_DEBUG_INFO {
     fn default() -> Self {
         unsafe { core::mem::zeroed() }
     }
 }
 pub type OUTPUTDUPL_CONTEXT_DEBUG_STATUS = i32;
-pub const OUTPUTDUPL_CONTEXT_DEBUG_STATUS_ACTIVE: OUTPUTDUPL_CONTEXT_DEBUG_STATUS = 1i32;
-pub const OUTPUTDUPL_CONTEXT_DEBUG_STATUS_INACTIVE: OUTPUTDUPL_CONTEXT_DEBUG_STATUS = 0i32;
-pub const OUTPUTDUPL_CONTEXT_DEBUG_STATUS_PENDING_DESTROY: OUTPUTDUPL_CONTEXT_DEBUG_STATUS = 2i32;
-pub const OUTPUTDUPL_CREATE_MAX_KEYEDMUTXES: u32 = 3u32;
-pub type PDXGK_FSTATE_NOTIFICATION = Option<unsafe extern "system" fn(graphicsdevicehandle: *mut core::ffi::c_void, componentindex: u32, newfstate: u32, prenotification: bool, privatehandle: *mut core::ffi::c_void)>;
+pub const OUTPUTDUPL_CONTEXT_DEBUG_STATUS_ACTIVE: OUTPUTDUPL_CONTEXT_DEBUG_STATUS = 1;
+pub const OUTPUTDUPL_CONTEXT_DEBUG_STATUS_INACTIVE: OUTPUTDUPL_CONTEXT_DEBUG_STATUS = 0;
+pub const OUTPUTDUPL_CONTEXT_DEBUG_STATUS_PENDING_DESTROY: OUTPUTDUPL_CONTEXT_DEBUG_STATUS = 2;
+pub const OUTPUTDUPL_CREATE_MAX_KEYEDMUTXES: u32 = 3;
+pub type PDXGK_FSTATE_NOTIFICATION = Option<unsafe extern "system" fn(graphicsdevicehandle: *mut core::ffi::c_void, componentindex: u32, newfstate: u32, prenotification: u8, privatehandle: *mut core::ffi::c_void)>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PDXGK_GRAPHICSPOWER_UNREGISTER = Option<unsafe extern "system" fn(devicehandle: *mut core::ffi::c_void, privatehandle: *mut core::ffi::c_void) -> super::super::super::Win32::Foundation::NTSTATUS>;
-pub type PDXGK_INITIAL_COMPONENT_STATE = Option<unsafe extern "system" fn(graphicsdevicehandle: *mut core::ffi::c_void, privatehandle: *mut core::ffi::c_void, componentindex: u32, isblockingtype: bool, initialfstate: u32, componentguid: windows_sys::core::GUID, powercomponentmappingflag: u32)>;
+pub type PDXGK_INITIAL_COMPONENT_STATE = Option<unsafe extern "system" fn(graphicsdevicehandle: *mut core::ffi::c_void, privatehandle: *mut core::ffi::c_void, componentindex: u32, isblockingtype: u8, initialfstate: u32, componentguid: windows_sys::core::GUID, powercomponentmappingflag: u32)>;
 #[cfg(feature = "Win32_System_Power")]
-pub type PDXGK_POWER_NOTIFICATION = Option<unsafe extern "system" fn(graphicsdevicehandle: *mut core::ffi::c_void, newgrfxpowerstate: super::super::super::Win32::System::Power::DEVICE_POWER_STATE, prenotification: bool, privatehandle: *mut core::ffi::c_void)>;
+pub type PDXGK_POWER_NOTIFICATION = Option<unsafe extern "system" fn(graphicsdevicehandle: *mut core::ffi::c_void, newgrfxpowerstate: super::super::super::Win32::System::Power::DEVICE_POWER_STATE, prenotification: u8, privatehandle: *mut core::ffi::c_void)>;
 pub type PDXGK_REMOVAL_NOTIFICATION = Option<unsafe extern "system" fn(graphicsdevicehandle: *mut core::ffi::c_void, privatehandle: *mut core::ffi::c_void)>;
-pub type PDXGK_SET_SHARED_POWER_COMPONENT_STATE = Option<unsafe extern "system" fn(devicehandle: *mut core::ffi::c_void, privatehandle: *mut core::ffi::c_void, componentindex: u32, active: bool) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
+pub type PDXGK_SET_SHARED_POWER_COMPONENT_STATE = Option<unsafe extern "system" fn(devicehandle: *mut core::ffi::c_void, privatehandle: *mut core::ffi::c_void, componentindex: u32, active: u8) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_ACQUIREKEYEDMUTEX = Option<unsafe extern "system" fn(param0: *mut D3DKMT_ACQUIREKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_ACQUIREKEYEDMUTEX2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_ACQUIREKEYEDMUTEX2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_ADJUSTFULLSCREENGAMMA = Option<unsafe extern "system" fn(param0: *const D3DKMT_ADJUSTFULLSCREENGAMMA) -> super::super::super::Win32::Foundation::NTSTATUS>;
 pub type PFND3DKMT_BUDGETCHANGENOTIFICATIONCALLBACK = Option<unsafe extern "system" fn(param0: *const D3DKMT_BUDGETCHANGENOTIFICATION)>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CANCELPRESENTS = Option<unsafe extern "system" fn(param0: *const D3DKMT_CANCEL_PRESENTS) -> super::super::super::Win32::Foundation::NTSTATUS>;
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 pub type PFND3DKMT_CHANGESURFACEPOINTER = Option<unsafe extern "system" fn(param0: *const D3DKMT_CHANGESURFACEPOINTER) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CHANGEVIDEOMEMORYRESERVATION = Option<unsafe extern "system" fn(param0: *const D3DKMT_CHANGEVIDEOMEMORYRESERVATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
-pub type PFND3DKMT_CHECKEXCLUSIVEOWNERSHIP = Option<unsafe extern "system" fn() -> bool>;
+pub type PFND3DKMT_CHECKEXCLUSIVEOWNERSHIP = Option<unsafe extern "system" fn() -> u8>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CHECKMONITORPOWERSTATE = Option<unsafe extern "system" fn(param0: *const D3DKMT_CHECKMONITORPOWERSTATE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CHECKMULTIPLANEOVERLAYSUPPORT3) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CHECKOCCLUSION = Option<unsafe extern "system" fn(param0: *const D3DKMT_CHECKOCCLUSION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CHECKSHAREDRESOURCEACCESS = Option<unsafe extern "system" fn(param0: *const D3DKMT_CHECKSHAREDRESOURCEACCESS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CHECKVIDPNEXCLUSIVEOWNERSHIP = Option<unsafe extern "system" fn(param0: *const D3DKMT_CHECKVIDPNEXCLUSIVEOWNERSHIP) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CLOSEADAPTER = Option<unsafe extern "system" fn(param0: *const D3DKMT_CLOSEADAPTER) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CONFIGURESHAREDRESOURCE = Option<unsafe extern "system" fn(param0: *const D3DKMT_CONFIGURESHAREDRESOURCE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CONNECTDOORBELL = Option<unsafe extern "system" fn(param0: *const D3DKMT_CONNECT_DOORBELL) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEALLOCATION = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEALLOCATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEALLOCATION2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEALLOCATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATECONTEXT = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATECONTEXT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATECONTEXTVIRTUAL = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATECONTEXTVIRTUAL) -> super::super::super::Win32::Foundation::NTSTATUS>;
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 pub type PFND3DKMT_CREATEDCFROMMEMORY = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEDCFROMMEMORY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEDEVICE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEDEVICE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEDOORBELL = Option<unsafe extern "system" fn(param0: *const D3DKMT_CREATE_DOORBELL) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEHWQUEUE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEKEYEDMUTEX = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEKEYEDMUTEX2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEKEYEDMUTEX2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATENATIVEFENCE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATENATIVEFENCE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEOUTPUTDUPL = Option<unsafe extern "system" fn(param0: *const D3DKMT_CREATE_OUTPUTDUPL) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEOVERLAY = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEOVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEPAGINGQUEUE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEPAGINGQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATEPROTECTEDSESSION = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATEPROTECTEDSESSION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATESYNCHRONIZATIONOBJECT = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATESYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_CREATESYNCHRONIZATIONOBJECT2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_CREATESYNCHRONIZATIONOBJECT2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYALLOCATION = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROYALLOCATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYALLOCATION2 = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROYALLOCATION2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYCONTEXT = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROYCONTEXT) -> super::super::super::Win32::Foundation::NTSTATUS>;
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 pub type PFND3DKMT_DESTROYDCFROMMEMORY = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROYDCFROMMEMORY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYDEVICE = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROYDEVICE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYDOORBELL = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROY_DOORBELL) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYHWQUEUE = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROYHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYKEYEDMUTEX = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROYKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYOUTPUTDUPL = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROY_OUTPUTDUPL) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYOVERLAY = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROYOVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYPAGINGQUEUE = Option<unsafe extern "system" fn(param0: *mut D3DDDI_DESTROYPAGINGQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYPROTECTEDSESSION = Option<unsafe extern "system" fn(param0: *mut D3DKMT_DESTROYPROTECTEDSESSION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_DESTROYSYNCHRONIZATIONOBJECT = Option<unsafe extern "system" fn(param0: *const D3DKMT_DESTROYSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_ENUMADAPTERS = Option<unsafe extern "system" fn(param0: *mut D3DKMT_ENUMADAPTERS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_ENUMADAPTERS2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_ENUMADAPTERS2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_ENUMADAPTERS3 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_ENUMADAPTERS3) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_ESCAPE = Option<unsafe extern "system" fn(param0: *const D3DKMT_ESCAPE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_EVICT = Option<unsafe extern "system" fn(param0: *mut D3DKMT_EVICT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_FLIPOVERLAY = Option<unsafe extern "system" fn(param0: *const D3DKMT_FLIPOVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_FLUSHHEAPTRANSITIONS = Option<unsafe extern "system" fn(param0: *const D3DKMT_FLUSHHEAPTRANSITIONS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_FREEGPUVIRTUALADDRESS = Option<unsafe extern "system" fn(param0: *const D3DKMT_FREEGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETALLOCATIONPRIORITY = Option<unsafe extern "system" fn(param0: *const D3DKMT_GETALLOCATIONPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETCONTEXTINPROCESSSCHEDULINGPRIORITY = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETCONTEXTINPROCESSSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETCONTEXTSCHEDULINGPRIORITY = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETCONTEXTSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETDEVICESTATE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETDEVICESTATE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETDISPLAYMODELIST = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETDISPLAYMODELIST) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETDWMVERTICALBLANKEVENT = Option<unsafe extern "system" fn(param0: *const D3DKMT_GETVERTICALBLANKEVENT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETMULTIPLANEOVERLAYCAPS = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GET_MULTIPLANE_OVERLAY_CAPS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETMULTISAMPLEMETHODLIST = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETMULTISAMPLEMETHODLIST) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETOVERLAYSTATE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETOVERLAYSTATE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETPOSTCOMPOSITIONCAPS = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GET_POST_COMPOSITION_CAPS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETPRESENTHISTORY = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETPRESENTHISTORY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETPROCESSDEVICEREMOVALSUPPORT = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETPROCESSDEVICEREMOVALSUPPORT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETPROCESSSCHEDULINGPRIORITYCLASS = Option<unsafe extern "system" fn(param0: super::super::super::Win32::Foundation::HANDLE, param1: *mut D3DKMT_SCHEDULINGPRIORITYCLASS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETRESOURCEPRESENTPRIVATEDRIVERDATA = Option<unsafe extern "system" fn(param0: *mut D3DDDI_GETRESOURCEPRESENTPRIVATEDRIVERDATA) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETRUNTIMEDATA = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETRUNTIMEDATA) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETSCANLINE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETSCANLINE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETSHAREDPRIMARYHANDLE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETSHAREDPRIMARYHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_GETSHAREDRESOURCEADAPTERLUID = Option<unsafe extern "system" fn(param0: *mut D3DKMT_GETSHAREDRESOURCEADAPTERLUID) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_INVALIDATEACTIVEVIDPN = Option<unsafe extern "system" fn(param0: *const D3DKMT_INVALIDATEACTIVEVIDPN) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_INVALIDATECACHE = Option<unsafe extern "system" fn(param0: *const D3DKMT_INVALIDATECACHE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_LOCK = Option<unsafe extern "system" fn(param0: *mut D3DKMT_LOCK) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_LOCK2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_LOCK2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_MAKERESIDENT = Option<unsafe extern "system" fn(param0: *mut D3DDDI_MAKERESIDENT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_MAPGPUVIRTUALADDRESS = Option<unsafe extern "system" fn(param0: *mut D3DDDI_MAPGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_MARKDEVICEASERROR = Option<unsafe extern "system" fn(param0: *const D3DKMT_MARKDEVICEASERROR) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_NOTIFYWORKSUBMISSION = Option<unsafe extern "system" fn(param0: *const D3DKMT_NOTIFY_WORK_SUBMISSION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OFFERALLOCATIONS = Option<unsafe extern "system" fn(param0: *const D3DKMT_OFFERALLOCATIONS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENADAPTERFROMDEVICENAME = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENADAPTERFROMDEVICENAME) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENADAPTERFROMGDIDISPLAYNAME = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENADAPTERFROMGDIDISPLAYNAME) -> super::super::super::Win32::Foundation::NTSTATUS>;
-#[cfg(feature = "Win32_Graphics_Gdi")]
+#[cfg(all(feature = "Win32_Foundation", feature = "Win32_Graphics_Gdi"))]
 pub type PFND3DKMT_OPENADAPTERFROMHDC = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENADAPTERFROMHDC) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENADAPTERFROMLUID = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENADAPTERFROMLUID) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENKEYEDMUTEX = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENKEYEDMUTEX2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENKEYEDMUTEX2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENKEYEDMUTEXFROMNTHANDLE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENKEYEDMUTEXFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENNATIVEFENCEFROMNTHANDLE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENNATIVEFENCEFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
 pub type PFND3DKMT_OPENNTHANDLEFROMNAME = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENNTHANDLEFROMNAME) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENPROTECTEDSESSIONFROMNTHANDLE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENPROTECTEDSESSIONFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENRESOURCE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENRESOURCE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENRESOURCE2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENRESOURCE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENRESOURCEFROMNTHANDLE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENRESOURCEFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENSYNCHRONIZATIONOBJECT = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENSYNCOBJECTFROMNTHANDLE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENSYNCOBJECTFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OPENSYNCOBJECTFROMNTHANDLE2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENSYNCOBJECTFROMNTHANDLE2) -> super::super::super::Win32::Foundation::NTSTATUS>;
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
 pub type PFND3DKMT_OPENSYNCOBJECTNTHANDLEFROMNAME = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OPENSYNCOBJECTNTHANDLEFROMNAME) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OUTPUTDUPLGETFRAMEINFO = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OUTPUTDUPL_GET_FRAMEINFO) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OUTPUTDUPLGETMETADATA = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OUTPUTDUPL_METADATA) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OUTPUTDUPLGETPOINTERSHAPEDATA = Option<unsafe extern "system" fn(param0: *mut D3DKMT_OUTPUTDUPL_GET_POINTER_SHAPE_DATA) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OUTPUTDUPLPRESENT = Option<unsafe extern "system" fn(param0: *const D3DKMT_OUTPUTDUPLPRESENT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE = Option<unsafe extern "system" fn(param0: *const D3DKMT_OUTPUTDUPLPRESENTTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_OUTPUTDUPLRELEASEFRAME = Option<unsafe extern "system" fn(param0: *const D3DKMT_OUTPUTDUPL_RELEASE_FRAME) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_PINDIRECTFLIPRESOURCES = Option<unsafe extern "system" fn(param0: *const D3DKMT_PINDIRECTFLIPRESOURCES) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_POLLDISPLAYCHILDREN = Option<unsafe extern "system" fn(param0: *const D3DKMT_POLLDISPLAYCHILDREN) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_PRESENT = Option<unsafe extern "system" fn(param0: *mut D3DKMT_PRESENT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_PRESENTMULTIPLANEOVERLAY = Option<unsafe extern "system" fn(param0: *const D3DKMT_PRESENT_MULTIPLANE_OVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_PRESENTMULTIPLANEOVERLAY2 = Option<unsafe extern "system" fn(param0: *const D3DKMT_PRESENT_MULTIPLANE_OVERLAY2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_PRESENTMULTIPLANEOVERLAY3 = Option<unsafe extern "system" fn(param0: *const D3DKMT_PRESENT_MULTIPLANE_OVERLAY3) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYADAPTERINFO = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYADAPTERINFO) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYALLOCATIONRESIDENCY = Option<unsafe extern "system" fn(param0: *const D3DKMT_QUERYALLOCATIONRESIDENCY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYCLOCKCALIBRATION = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYCLOCKCALIBRATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYFSEBLOCK = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYFSEBLOCK) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYHYBRIDLISTVALUE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_HYBRID_LIST) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYPROCESSOFFERINFO = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYPROCESSOFFERINFO) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYPROTECTEDSESSIONINFOFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYPROTECTEDSESSIONSTATUS = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYPROTECTEDSESSIONSTATUS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYREMOTEVIDPNSOURCEFROMGDIDISPLAYNAME = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYREMOTEVIDPNSOURCEFROMGDIDISPLAYNAME) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYRESOURCEINFO = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYRESOURCEINFO) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYRESOURCEINFOFROMNTHANDLE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYRESOURCEINFOFROMNTHANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYSTATISTICS = Option<unsafe extern "system" fn(param0: *const D3DKMT_QUERYSTATISTICS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYVIDEOMEMORYINFO = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYVIDEOMEMORYINFO) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP = Option<unsafe extern "system" fn(param0: *mut D3DKMT_QUERYVIDPNEXCLUSIVEOWNERSHIP) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_RECLAIMALLOCATIONS = Option<unsafe extern "system" fn(param0: *mut D3DKMT_RECLAIMALLOCATIONS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_RECLAIMALLOCATIONS2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_RECLAIMALLOCATIONS2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_REGISTERBUDGETCHANGENOTIFICATION = Option<unsafe extern "system" fn(param0: *mut D3DKMT_REGISTERBUDGETCHANGENOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_REGISTERTRIMNOTIFICATION = Option<unsafe extern "system" fn(param0: *mut D3DKMT_REGISTERTRIMNOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_RELEASEKEYEDMUTEX = Option<unsafe extern "system" fn(param0: *mut D3DKMT_RELEASEKEYEDMUTEX) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_RELEASEKEYEDMUTEX2 = Option<unsafe extern "system" fn(param0: *mut D3DKMT_RELEASEKEYEDMUTEX2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_RELEASEPROCESSVIDPNSOURCEOWNERS = Option<unsafe extern "system" fn(param0: super::super::super::Win32::Foundation::HANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_RENDER = Option<unsafe extern "system" fn(param0: *mut D3DKMT_RENDER) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_RESERVEGPUVIRTUALADDRESS = Option<unsafe extern "system" fn(param0: *mut D3DDDI_RESERVEGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETALLOCATIONPRIORITY = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETALLOCATIONPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETCONTEXTINPROCESSSCHEDULINGPRIORITY = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETCONTEXTINPROCESSSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETCONTEXTSCHEDULINGPRIORITY = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETCONTEXTSCHEDULINGPRIORITY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETDISPLAYMODE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_SETDISPLAYMODE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETDISPLAYPRIVATEDRIVERFORMAT = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETDISPLAYPRIVATEDRIVERFORMAT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETFSEBLOCK = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETFSEBLOCK) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETGAMMARAMP = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETGAMMARAMP) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETHWPROTECTIONTEARDOWNRECOVERY = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETHWPROTECTIONTEARDOWNRECOVERY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETHYBRIDLISTVVALUE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_HYBRID_LIST) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETPROCESSSCHEDULINGPRIORITYCLASS = Option<unsafe extern "system" fn(param0: super::super::super::Win32::Foundation::HANDLE, param1: D3DKMT_SCHEDULINGPRIORITYCLASS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETQUEUEDLIMIT = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETQUEUEDLIMIT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETSTABLEPOWERSTATE = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETSTABLEPOWERSTATE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETSTEREOENABLED = Option<unsafe extern "system" fn(param0: windows_sys::core::BOOL) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETSYNCREFRESHCOUNTWAITTARGET = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETSYNCREFRESHCOUNTWAITTARGET) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETVIDPNSOURCEHWPROTECTION = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETVIDPNSOURCEHWPROTECTION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETVIDPNSOURCEOWNER = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETVIDPNSOURCEOWNER) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETVIDPNSOURCEOWNER1 = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETVIDPNSOURCEOWNER1) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SETVIDPNSOURCEOWNER2 = Option<unsafe extern "system" fn(param0: *const D3DKMT_SETVIDPNSOURCEOWNER2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SHAREDPRIMARYLOCKNOTIFICATION = Option<unsafe extern "system" fn(param0: *const D3DKMT_SHAREDPRIMARYLOCKNOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SHAREDPRIMARYUNLOCKNOTIFICATION = Option<unsafe extern "system" fn(param0: *const D3DKMT_SHAREDPRIMARYUNLOCKNOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
-#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Security"))]
+#[cfg(all(feature = "Wdk_Foundation", feature = "Win32_Foundation", feature = "Win32_Security"))]
 pub type PFND3DKMT_SHAREOBJECTS = Option<unsafe extern "system" fn(cobjects: u32, hobjects: *const u32, pobjectattributes: *const super::super::Foundation::OBJECT_ATTRIBUTES, dwdesiredaccess: u32, phsharednthandle: *mut super::super::super::Win32::Foundation::HANDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SIGNALSYNCHRONIZATIONOBJECT = Option<unsafe extern "system" fn(param0: *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SIGNALSYNCHRONIZATIONOBJECT2 = Option<unsafe extern "system" fn(param0: *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECT2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMCPU = Option<unsafe extern "system" fn(param0: *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMCPU) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU = Option<unsafe extern "system" fn(param0: *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2 = Option<unsafe extern "system" fn(param0: *const D3DKMT_SIGNALSYNCHRONIZATIONOBJECTFROMGPU2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SUBMITCOMMAND = Option<unsafe extern "system" fn(param0: *const D3DKMT_SUBMITCOMMAND) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SUBMITCOMMANDTOHWQUEUE = Option<unsafe extern "system" fn(param0: *const D3DKMT_SUBMITCOMMANDTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SUBMITPRESENTBLTTOHWQUEUE = Option<unsafe extern "system" fn(param0: *const D3DKMT_SUBMITPRESENTBLTTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SUBMITPRESENTTOHWQUEUE = Option<unsafe extern "system" fn(param0: *mut D3DKMT_SUBMITPRESENTTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SUBMITSIGNALSYNCOBJECTSTOHWQUEUE = Option<unsafe extern "system" fn(param0: *const D3DKMT_SUBMITSIGNALSYNCOBJECTSTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_SUBMITWAITFORSYNCOBJECTSTOHWQUEUE = Option<unsafe extern "system" fn(param0: *const D3DKMT_SUBMITWAITFORSYNCOBJECTSTOHWQUEUE) -> super::super::super::Win32::Foundation::NTSTATUS>;
 pub type PFND3DKMT_TRIMNOTIFICATIONCALLBACK = Option<unsafe extern "system" fn(param0: *mut D3DKMT_TRIMNOTIFICATION)>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_TRIMPROCESSCOMMITMENT = Option<unsafe extern "system" fn(param0: *mut D3DKMT_TRIMPROCESSCOMMITMENT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_UNLOCK = Option<unsafe extern "system" fn(param0: *const D3DKMT_UNLOCK) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_UNLOCK2 = Option<unsafe extern "system" fn(param0: *const D3DKMT_UNLOCK2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_UNPINDIRECTFLIPRESOURCES = Option<unsafe extern "system" fn(param0: *const D3DKMT_UNPINDIRECTFLIPRESOURCES) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_UNREGISTERBUDGETCHANGENOTIFICATION = Option<unsafe extern "system" fn(param0: *mut D3DKMT_UNREGISTERBUDGETCHANGENOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_UNREGISTERTRIMNOTIFICATION = Option<unsafe extern "system" fn(param0: *mut D3DKMT_UNREGISTERTRIMNOTIFICATION) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_UPDATEALLOCATIONPROPERTY = Option<unsafe extern "system" fn(param0: *mut D3DDDI_UPDATEALLOCPROPERTY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_UPDATEGPUVIRTUALADDRESS = Option<unsafe extern "system" fn(param0: *const D3DKMT_UPDATEGPUVIRTUALADDRESS) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_UPDATEOVERLAY = Option<unsafe extern "system" fn(param0: *const D3DKMT_UPDATEOVERLAY) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_WAITFORIDLE = Option<unsafe extern "system" fn(param0: *const D3DKMT_WAITFORIDLE) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_WAITFORSYNCHRONIZATIONOBJECT = Option<unsafe extern "system" fn(param0: *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_WAITFORSYNCHRONIZATIONOBJECT2 = Option<unsafe extern "system" fn(param0: *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECT2) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU = Option<unsafe extern "system" fn(param0: *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMCPU) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMGPU = Option<unsafe extern "system" fn(param0: *const D3DKMT_WAITFORSYNCHRONIZATIONOBJECTFROMGPU) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_WAITFORVERTICALBLANKEVENT = Option<unsafe extern "system" fn(param0: *const D3DKMT_WAITFORVERTICALBLANKEVENT) -> super::super::super::Win32::Foundation::NTSTATUS>;
+#[cfg(feature = "Win32_Foundation")]
 pub type PFND3DKMT_WAITFORVERTICALBLANKEVENT2 = Option<unsafe extern "system" fn(param0: *const D3DKMT_WAITFORVERTICALBLANKEVENT2) -> super::super::super::Win32::Foundation::NTSTATUS>;
 pub type PFND3DNTPARSEUNKNOWNCOMMAND = Option<unsafe extern "system" fn(lpvcommands: *mut core::ffi::c_void, lplpvreturnedcommand: *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT>;
 pub type PFND3DPARSEUNKNOWNCOMMAND = Option<unsafe extern "system" fn(lpvcommands: *mut core::ffi::c_void, lplpvreturnedcommand: *mut *mut core::ffi::c_void) -> windows_sys::core::HRESULT>;
-pub const RTPATCHFLAG_HASINFO: i32 = 2i32;
-pub const RTPATCHFLAG_HASSEGS: i32 = 1i32;
-pub const SHARED_ALLOCATION_WRITE: u32 = 1u32;
-pub const _NT_D3DDEVCAPS_HWINDEXBUFFER: i32 = 67108864i32;
-pub const _NT_D3DDEVCAPS_HWVERTEXBUFFER: i32 = 33554432i32;
-pub const _NT_D3DDEVCAPS_SUBVOLUMELOCK: i32 = 134217728i32;
-pub const _NT_D3DFVF_FOG: i32 = 8192i32;
-pub const _NT_D3DGDI2_MAGIC: u32 = 4294967295u32;
-pub const _NT_D3DGDI2_TYPE_DEFERRED_AGP_AWARE: u32 = 24u32;
-pub const _NT_D3DGDI2_TYPE_DEFER_AGP_FREES: u32 = 32u32;
-pub const _NT_D3DGDI2_TYPE_DXVERSION: u32 = 4u32;
-pub const _NT_D3DGDI2_TYPE_FREE_DEFERRED_AGP: u32 = 25u32;
-pub const _NT_D3DGDI2_TYPE_GETADAPTERGROUP: u32 = 19u32;
-pub const _NT_D3DGDI2_TYPE_GETD3DCAPS8: u32 = 1u32;
-pub const _NT_D3DGDI2_TYPE_GETD3DCAPS9: u32 = 16u32;
-pub const _NT_D3DGDI2_TYPE_GETD3DQUERY: u32 = 34u32;
-pub const _NT_D3DGDI2_TYPE_GETD3DQUERYCOUNT: u32 = 33u32;
-pub const _NT_D3DGDI2_TYPE_GETDDIVERSION: u32 = 35u32;
-pub const _NT_D3DGDI2_TYPE_GETEXTENDEDMODE: u32 = 18u32;
-pub const _NT_D3DGDI2_TYPE_GETEXTENDEDMODECOUNT: u32 = 17u32;
-pub const _NT_D3DGDI2_TYPE_GETFORMAT: u32 = 3u32;
-pub const _NT_D3DGDI2_TYPE_GETFORMATCOUNT: u32 = 2u32;
-pub const _NT_D3DGDI2_TYPE_GETMULTISAMPLEQUALITYLEVELS: u32 = 22u32;
+pub const RTPATCHFLAG_HASINFO: i32 = 2;
+pub const RTPATCHFLAG_HASSEGS: i32 = 1;
+pub const SHARED_ALLOCATION_WRITE: u32 = 1;
+pub const _NT_D3DDEVCAPS_HWINDEXBUFFER: i32 = 67108864;
+pub const _NT_D3DDEVCAPS_HWVERTEXBUFFER: i32 = 33554432;
+pub const _NT_D3DDEVCAPS_SUBVOLUMELOCK: i32 = 134217728;
+pub const _NT_D3DFVF_FOG: i32 = 8192;
+pub const _NT_D3DGDI2_MAGIC: u32 = 4294967295;
+pub const _NT_D3DGDI2_TYPE_DEFERRED_AGP_AWARE: u32 = 24;
+pub const _NT_D3DGDI2_TYPE_DEFER_AGP_FREES: u32 = 32;
+pub const _NT_D3DGDI2_TYPE_DXVERSION: u32 = 4;
+pub const _NT_D3DGDI2_TYPE_FREE_DEFERRED_AGP: u32 = 25;
+pub const _NT_D3DGDI2_TYPE_GETADAPTERGROUP: u32 = 19;
+pub const _NT_D3DGDI2_TYPE_GETD3DCAPS8: u32 = 1;
+pub const _NT_D3DGDI2_TYPE_GETD3DCAPS9: u32 = 16;
+pub const _NT_D3DGDI2_TYPE_GETD3DQUERY: u32 = 34;
+pub const _NT_D3DGDI2_TYPE_GETD3DQUERYCOUNT: u32 = 33;
+pub const _NT_D3DGDI2_TYPE_GETDDIVERSION: u32 = 35;
+pub const _NT_D3DGDI2_TYPE_GETEXTENDEDMODE: u32 = 18;
+pub const _NT_D3DGDI2_TYPE_GETEXTENDEDMODECOUNT: u32 = 17;
+pub const _NT_D3DGDI2_TYPE_GETFORMAT: u32 = 3;
+pub const _NT_D3DGDI2_TYPE_GETFORMATCOUNT: u32 = 2;
+pub const _NT_D3DGDI2_TYPE_GETMULTISAMPLEQUALITYLEVELS: u32 = 22;
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct _NT_D3DLINEPATTERN {
     pub wRepeatFactor: u16,
     pub wLinePattern: u16,
 }
-pub const _NT_D3DPMISCCAPS_FOGINFVF: i32 = 8192i32;
-pub const _NT_D3DPS_COLOROUT_MAX_V2_0: u32 = 4u32;
-pub const _NT_D3DPS_COLOROUT_MAX_V2_1: u32 = 4u32;
-pub const _NT_D3DPS_COLOROUT_MAX_V3_0: u32 = 4u32;
-pub const _NT_D3DPS_CONSTBOOLREG_MAX_SW_DX9: u32 = 2048u32;
-pub const _NT_D3DPS_CONSTBOOLREG_MAX_V2_1: u32 = 16u32;
-pub const _NT_D3DPS_CONSTBOOLREG_MAX_V3_0: u32 = 16u32;
-pub const _NT_D3DPS_CONSTINTREG_MAX_SW_DX9: u32 = 2048u32;
-pub const _NT_D3DPS_CONSTINTREG_MAX_V2_1: u32 = 16u32;
-pub const _NT_D3DPS_CONSTINTREG_MAX_V3_0: u32 = 16u32;
-pub const _NT_D3DPS_CONSTREG_MAX_DX8: u32 = 8u32;
-pub const _NT_D3DPS_CONSTREG_MAX_SW_DX9: u32 = 8192u32;
-pub const _NT_D3DPS_CONSTREG_MAX_V1_1: u32 = 8u32;
-pub const _NT_D3DPS_CONSTREG_MAX_V1_2: u32 = 8u32;
-pub const _NT_D3DPS_CONSTREG_MAX_V1_3: u32 = 8u32;
-pub const _NT_D3DPS_CONSTREG_MAX_V1_4: u32 = 8u32;
-pub const _NT_D3DPS_CONSTREG_MAX_V2_0: u32 = 32u32;
-pub const _NT_D3DPS_CONSTREG_MAX_V2_1: u32 = 32u32;
-pub const _NT_D3DPS_CONSTREG_MAX_V3_0: u32 = 224u32;
-pub const _NT_D3DPS_INPUTREG_MAX_DX8: u32 = 8u32;
-pub const _NT_D3DPS_INPUTREG_MAX_V1_1: u32 = 2u32;
-pub const _NT_D3DPS_INPUTREG_MAX_V1_2: u32 = 2u32;
-pub const _NT_D3DPS_INPUTREG_MAX_V1_3: u32 = 2u32;
-pub const _NT_D3DPS_INPUTREG_MAX_V1_4: u32 = 2u32;
-pub const _NT_D3DPS_INPUTREG_MAX_V2_0: u32 = 2u32;
-pub const _NT_D3DPS_INPUTREG_MAX_V2_1: u32 = 2u32;
-pub const _NT_D3DPS_INPUTREG_MAX_V3_0: u32 = 12u32;
-pub const _NT_D3DPS_MAXLOOPINITVALUE_V2_1: u32 = 255u32;
-pub const _NT_D3DPS_MAXLOOPINITVALUE_V3_0: u32 = 255u32;
-pub const _NT_D3DPS_MAXLOOPITERATIONCOUNT_V2_1: u32 = 255u32;
-pub const _NT_D3DPS_MAXLOOPITERATIONCOUNT_V3_0: u32 = 255u32;
-pub const _NT_D3DPS_MAXLOOPSTEP_V2_1: u32 = 128u32;
-pub const _NT_D3DPS_MAXLOOPSTEP_V3_0: u32 = 128u32;
-pub const _NT_D3DPS_PREDICATE_MAX_V2_1: u32 = 1u32;
-pub const _NT_D3DPS_PREDICATE_MAX_V3_0: u32 = 1u32;
-pub const _NT_D3DPS_TEMPREG_MAX_DX8: u32 = 8u32;
-pub const _NT_D3DPS_TEMPREG_MAX_V1_1: u32 = 2u32;
-pub const _NT_D3DPS_TEMPREG_MAX_V1_2: u32 = 2u32;
-pub const _NT_D3DPS_TEMPREG_MAX_V1_3: u32 = 2u32;
-pub const _NT_D3DPS_TEMPREG_MAX_V1_4: u32 = 6u32;
-pub const _NT_D3DPS_TEMPREG_MAX_V2_0: u32 = 12u32;
-pub const _NT_D3DPS_TEMPREG_MAX_V2_1: u32 = 32u32;
-pub const _NT_D3DPS_TEMPREG_MAX_V3_0: u32 = 32u32;
-pub const _NT_D3DPS_TEXTUREREG_MAX_DX8: u32 = 8u32;
-pub const _NT_D3DPS_TEXTUREREG_MAX_V1_1: u32 = 4u32;
-pub const _NT_D3DPS_TEXTUREREG_MAX_V1_2: u32 = 4u32;
-pub const _NT_D3DPS_TEXTUREREG_MAX_V1_3: u32 = 4u32;
-pub const _NT_D3DPS_TEXTUREREG_MAX_V1_4: u32 = 6u32;
-pub const _NT_D3DPS_TEXTUREREG_MAX_V2_0: u32 = 8u32;
-pub const _NT_D3DPS_TEXTUREREG_MAX_V2_1: u32 = 8u32;
-pub const _NT_D3DPS_TEXTUREREG_MAX_V3_0: u32 = 0u32;
-pub const _NT_D3DRS_DELETERTPATCH: u32 = 169u32;
-pub const _NT_D3DVS_ADDRREG_MAX_V1_1: u32 = 1u32;
-pub const _NT_D3DVS_ADDRREG_MAX_V2_0: u32 = 1u32;
-pub const _NT_D3DVS_ADDRREG_MAX_V2_1: u32 = 1u32;
-pub const _NT_D3DVS_ADDRREG_MAX_V3_0: u32 = 1u32;
-pub const _NT_D3DVS_ATTROUTREG_MAX_V1_1: u32 = 2u32;
-pub const _NT_D3DVS_ATTROUTREG_MAX_V2_0: u32 = 2u32;
-pub const _NT_D3DVS_ATTROUTREG_MAX_V2_1: u32 = 2u32;
-pub const _NT_D3DVS_CONSTBOOLREG_MAX_SW_DX9: u32 = 2048u32;
-pub const _NT_D3DVS_CONSTBOOLREG_MAX_V2_0: u32 = 16u32;
-pub const _NT_D3DVS_CONSTBOOLREG_MAX_V2_1: u32 = 16u32;
-pub const _NT_D3DVS_CONSTBOOLREG_MAX_V3_0: u32 = 16u32;
-pub const _NT_D3DVS_CONSTINTREG_MAX_SW_DX9: u32 = 2048u32;
-pub const _NT_D3DVS_CONSTINTREG_MAX_V2_0: u32 = 16u32;
-pub const _NT_D3DVS_CONSTINTREG_MAX_V2_1: u32 = 16u32;
-pub const _NT_D3DVS_CONSTINTREG_MAX_V3_0: u32 = 16u32;
-pub const _NT_D3DVS_CONSTREG_MAX_V1_1: u32 = 96u32;
-pub const _NT_D3DVS_CONSTREG_MAX_V2_0: u32 = 8192u32;
-pub const _NT_D3DVS_CONSTREG_MAX_V2_1: u32 = 8192u32;
-pub const _NT_D3DVS_CONSTREG_MAX_V3_0: u32 = 8192u32;
-pub const _NT_D3DVS_INPUTREG_MAX_V1_1: u32 = 16u32;
-pub const _NT_D3DVS_INPUTREG_MAX_V2_0: u32 = 16u32;
-pub const _NT_D3DVS_INPUTREG_MAX_V2_1: u32 = 16u32;
-pub const _NT_D3DVS_INPUTREG_MAX_V3_0: u32 = 16u32;
-pub const _NT_D3DVS_LABEL_MAX_V3_0: u32 = 2048u32;
-pub const _NT_D3DVS_MAXINSTRUCTIONCOUNT_V1_1: u32 = 128u32;
-pub const _NT_D3DVS_MAXLOOPINITVALUE_V2_0: u32 = 255u32;
-pub const _NT_D3DVS_MAXLOOPINITVALUE_V2_1: u32 = 255u32;
-pub const _NT_D3DVS_MAXLOOPINITVALUE_V3_0: u32 = 255u32;
-pub const _NT_D3DVS_MAXLOOPITERATIONCOUNT_V2_0: u32 = 255u32;
-pub const _NT_D3DVS_MAXLOOPITERATIONCOUNT_V2_1: u32 = 255u32;
-pub const _NT_D3DVS_MAXLOOPITERATIONCOUNT_V3_0: u32 = 255u32;
-pub const _NT_D3DVS_MAXLOOPSTEP_V2_0: u32 = 128u32;
-pub const _NT_D3DVS_MAXLOOPSTEP_V2_1: u32 = 128u32;
-pub const _NT_D3DVS_MAXLOOPSTEP_V3_0: u32 = 128u32;
-pub const _NT_D3DVS_OUTPUTREG_MAX_SW_DX9: u32 = 16u32;
-pub const _NT_D3DVS_OUTPUTREG_MAX_V3_0: u32 = 12u32;
-pub const _NT_D3DVS_PREDICATE_MAX_V2_1: u32 = 1u32;
-pub const _NT_D3DVS_PREDICATE_MAX_V3_0: u32 = 1u32;
-pub const _NT_D3DVS_TCRDOUTREG_MAX_V1_1: u32 = 8u32;
-pub const _NT_D3DVS_TCRDOUTREG_MAX_V2_0: u32 = 8u32;
-pub const _NT_D3DVS_TCRDOUTREG_MAX_V2_1: u32 = 8u32;
-pub const _NT_D3DVS_TEMPREG_MAX_V1_1: u32 = 12u32;
-pub const _NT_D3DVS_TEMPREG_MAX_V2_0: u32 = 12u32;
-pub const _NT_D3DVS_TEMPREG_MAX_V2_1: u32 = 32u32;
-pub const _NT_D3DVS_TEMPREG_MAX_V3_0: u32 = 32u32;
-pub const _NT_RTPATCHFLAG_HASINFO: i32 = 2i32;
-pub const _NT_RTPATCHFLAG_HASSEGS: i32 = 1i32;
+pub const _NT_D3DPMISCCAPS_FOGINFVF: i32 = 8192;
+pub const _NT_D3DPS_COLOROUT_MAX_V2_0: u32 = 4;
+pub const _NT_D3DPS_COLOROUT_MAX_V2_1: u32 = 4;
+pub const _NT_D3DPS_COLOROUT_MAX_V3_0: u32 = 4;
+pub const _NT_D3DPS_CONSTBOOLREG_MAX_SW_DX9: u32 = 2048;
+pub const _NT_D3DPS_CONSTBOOLREG_MAX_V2_1: u32 = 16;
+pub const _NT_D3DPS_CONSTBOOLREG_MAX_V3_0: u32 = 16;
+pub const _NT_D3DPS_CONSTINTREG_MAX_SW_DX9: u32 = 2048;
+pub const _NT_D3DPS_CONSTINTREG_MAX_V2_1: u32 = 16;
+pub const _NT_D3DPS_CONSTINTREG_MAX_V3_0: u32 = 16;
+pub const _NT_D3DPS_CONSTREG_MAX_DX8: u32 = 8;
+pub const _NT_D3DPS_CONSTREG_MAX_SW_DX9: u32 = 8192;
+pub const _NT_D3DPS_CONSTREG_MAX_V1_1: u32 = 8;
+pub const _NT_D3DPS_CONSTREG_MAX_V1_2: u32 = 8;
+pub const _NT_D3DPS_CONSTREG_MAX_V1_3: u32 = 8;
+pub const _NT_D3DPS_CONSTREG_MAX_V1_4: u32 = 8;
+pub const _NT_D3DPS_CONSTREG_MAX_V2_0: u32 = 32;
+pub const _NT_D3DPS_CONSTREG_MAX_V2_1: u32 = 32;
+pub const _NT_D3DPS_CONSTREG_MAX_V3_0: u32 = 224;
+pub const _NT_D3DPS_INPUTREG_MAX_DX8: u32 = 8;
+pub const _NT_D3DPS_INPUTREG_MAX_V1_1: u32 = 2;
+pub const _NT_D3DPS_INPUTREG_MAX_V1_2: u32 = 2;
+pub const _NT_D3DPS_INPUTREG_MAX_V1_3: u32 = 2;
+pub const _NT_D3DPS_INPUTREG_MAX_V1_4: u32 = 2;
+pub const _NT_D3DPS_INPUTREG_MAX_V2_0: u32 = 2;
+pub const _NT_D3DPS_INPUTREG_MAX_V2_1: u32 = 2;
+pub const _NT_D3DPS_INPUTREG_MAX_V3_0: u32 = 12;
+pub const _NT_D3DPS_MAXLOOPINITVALUE_V2_1: u32 = 255;
+pub const _NT_D3DPS_MAXLOOPINITVALUE_V3_0: u32 = 255;
+pub const _NT_D3DPS_MAXLOOPITERATIONCOUNT_V2_1: u32 = 255;
+pub const _NT_D3DPS_MAXLOOPITERATIONCOUNT_V3_0: u32 = 255;
+pub const _NT_D3DPS_MAXLOOPSTEP_V2_1: u32 = 128;
+pub const _NT_D3DPS_MAXLOOPSTEP_V3_0: u32 = 128;
+pub const _NT_D3DPS_PREDICATE_MAX_V2_1: u32 = 1;
+pub const _NT_D3DPS_PREDICATE_MAX_V3_0: u32 = 1;
+pub const _NT_D3DPS_TEMPREG_MAX_DX8: u32 = 8;
+pub const _NT_D3DPS_TEMPREG_MAX_V1_1: u32 = 2;
+pub const _NT_D3DPS_TEMPREG_MAX_V1_2: u32 = 2;
+pub const _NT_D3DPS_TEMPREG_MAX_V1_3: u32 = 2;
+pub const _NT_D3DPS_TEMPREG_MAX_V1_4: u32 = 6;
+pub const _NT_D3DPS_TEMPREG_MAX_V2_0: u32 = 12;
+pub const _NT_D3DPS_TEMPREG_MAX_V2_1: u32 = 32;
+pub const _NT_D3DPS_TEMPREG_MAX_V3_0: u32 = 32;
+pub const _NT_D3DPS_TEXTUREREG_MAX_DX8: u32 = 8;
+pub const _NT_D3DPS_TEXTUREREG_MAX_V1_1: u32 = 4;
+pub const _NT_D3DPS_TEXTUREREG_MAX_V1_2: u32 = 4;
+pub const _NT_D3DPS_TEXTUREREG_MAX_V1_3: u32 = 4;
+pub const _NT_D3DPS_TEXTUREREG_MAX_V1_4: u32 = 6;
+pub const _NT_D3DPS_TEXTUREREG_MAX_V2_0: u32 = 8;
+pub const _NT_D3DPS_TEXTUREREG_MAX_V2_1: u32 = 8;
+pub const _NT_D3DPS_TEXTUREREG_MAX_V3_0: u32 = 0;
+pub const _NT_D3DRS_DELETERTPATCH: u32 = 169;
+pub const _NT_D3DVS_ADDRREG_MAX_V1_1: u32 = 1;
+pub const _NT_D3DVS_ADDRREG_MAX_V2_0: u32 = 1;
+pub const _NT_D3DVS_ADDRREG_MAX_V2_1: u32 = 1;
+pub const _NT_D3DVS_ADDRREG_MAX_V3_0: u32 = 1;
+pub const _NT_D3DVS_ATTROUTREG_MAX_V1_1: u32 = 2;
+pub const _NT_D3DVS_ATTROUTREG_MAX_V2_0: u32 = 2;
+pub const _NT_D3DVS_ATTROUTREG_MAX_V2_1: u32 = 2;
+pub const _NT_D3DVS_CONSTBOOLREG_MAX_SW_DX9: u32 = 2048;
+pub const _NT_D3DVS_CONSTBOOLREG_MAX_V2_0: u32 = 16;
+pub const _NT_D3DVS_CONSTBOOLREG_MAX_V2_1: u32 = 16;
+pub const _NT_D3DVS_CONSTBOOLREG_MAX_V3_0: u32 = 16;
+pub const _NT_D3DVS_CONSTINTREG_MAX_SW_DX9: u32 = 2048;
+pub const _NT_D3DVS_CONSTINTREG_MAX_V2_0: u32 = 16;
+pub const _NT_D3DVS_CONSTINTREG_MAX_V2_1: u32 = 16;
+pub const _NT_D3DVS_CONSTINTREG_MAX_V3_0: u32 = 16;
+pub const _NT_D3DVS_CONSTREG_MAX_V1_1: u32 = 96;
+pub const _NT_D3DVS_CONSTREG_MAX_V2_0: u32 = 8192;
+pub const _NT_D3DVS_CONSTREG_MAX_V2_1: u32 = 8192;
+pub const _NT_D3DVS_CONSTREG_MAX_V3_0: u32 = 8192;
+pub const _NT_D3DVS_INPUTREG_MAX_V1_1: u32 = 16;
+pub const _NT_D3DVS_INPUTREG_MAX_V2_0: u32 = 16;
+pub const _NT_D3DVS_INPUTREG_MAX_V2_1: u32 = 16;
+pub const _NT_D3DVS_INPUTREG_MAX_V3_0: u32 = 16;
+pub const _NT_D3DVS_LABEL_MAX_V3_0: u32 = 2048;
+pub const _NT_D3DVS_MAXINSTRUCTIONCOUNT_V1_1: u32 = 128;
+pub const _NT_D3DVS_MAXLOOPINITVALUE_V2_0: u32 = 255;
+pub const _NT_D3DVS_MAXLOOPINITVALUE_V2_1: u32 = 255;
+pub const _NT_D3DVS_MAXLOOPINITVALUE_V3_0: u32 = 255;
+pub const _NT_D3DVS_MAXLOOPITERATIONCOUNT_V2_0: u32 = 255;
+pub const _NT_D3DVS_MAXLOOPITERATIONCOUNT_V2_1: u32 = 255;
+pub const _NT_D3DVS_MAXLOOPITERATIONCOUNT_V3_0: u32 = 255;
+pub const _NT_D3DVS_MAXLOOPSTEP_V2_0: u32 = 128;
+pub const _NT_D3DVS_MAXLOOPSTEP_V2_1: u32 = 128;
+pub const _NT_D3DVS_MAXLOOPSTEP_V3_0: u32 = 128;
+pub const _NT_D3DVS_OUTPUTREG_MAX_SW_DX9: u32 = 16;
+pub const _NT_D3DVS_OUTPUTREG_MAX_V3_0: u32 = 12;
+pub const _NT_D3DVS_PREDICATE_MAX_V2_1: u32 = 1;
+pub const _NT_D3DVS_PREDICATE_MAX_V3_0: u32 = 1;
+pub const _NT_D3DVS_TCRDOUTREG_MAX_V1_1: u32 = 8;
+pub const _NT_D3DVS_TCRDOUTREG_MAX_V2_0: u32 = 8;
+pub const _NT_D3DVS_TCRDOUTREG_MAX_V2_1: u32 = 8;
+pub const _NT_D3DVS_TEMPREG_MAX_V1_1: u32 = 12;
+pub const _NT_D3DVS_TEMPREG_MAX_V2_0: u32 = 12;
+pub const _NT_D3DVS_TEMPREG_MAX_V2_1: u32 = 32;
+pub const _NT_D3DVS_TEMPREG_MAX_V3_0: u32 = 32;
+pub const _NT_RTPATCHFLAG_HASINFO: i32 = 2;
+pub const _NT_RTPATCHFLAG_HASSEGS: i32 = 1;

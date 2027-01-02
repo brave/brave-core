@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/resources/signin/profile_customization/profile_customization_app.html.ts b/chrome/browser/resources/signin/profile_customization/profile_customization_app.html.ts
+index ce0f61d602faa8d14700c5244af50e6482985793..31cef7da620a486ea909ee95540f32b0df5f6baa 100644
+--- a/chrome/browser/resources/signin/profile_customization/profile_customization_app.html.ts
++++ b/chrome/browser/resources/signin/profile_customization/profile_customization_app.html.ts
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-import {html} from '//resources/lit/v3_0/lit.rollup.js';
++import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
+ 
+ import type {ProfileCustomizationAppElement} from './profile_customization_app.js';
+ 

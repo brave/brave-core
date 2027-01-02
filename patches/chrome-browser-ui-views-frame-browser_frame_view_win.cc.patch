@@ -1,13 +1,24 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.cc b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-index f829637e458406aa6ea660a4af017e39df321c24..b19227e1283b9d37fbebf6dfa208931db1d8754b 100644
+index 8bcc77c6b9a6e0926fa220831cd32773f010d0ae..efeed5bb46ae2ad8e81dfaaeb2a230a2acebf4fd 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-@@ -179,7 +179,7 @@ BrowserFrameViewWin::BrowserFrameViewWin(BrowserWidget* widget,
+@@ -14,6 +14,7 @@
+ #include "base/scoped_observation.h"
+ #include "base/trace_event/common/trace_event_common.h"
+ #include "base/trace_event/trace_event.h"
++#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/app/chrome_dll_resource.h"
+ #include "chrome/browser/themes/theme_properties.h"
+@@ -96,7 +97,10 @@ BrowserFrameViewWin::BrowserFrameViewWin(BrowserWidget* widget,
+   BrowserWindowInterface* browser = browser_view->browser();
+   bool supports_title_bar =
+       WindowFeatureController::From(browser)->SupportsWindowFeature(
+-          WindowFeatureController::WindowFeature::kFeatureTitleBar);
++          WindowFeatureController::WindowFeature::kFeatureTitleBar) ||
++        (VerticalTabController::From(browser) &&
++         VerticalTabController::From(browser)
++             ->SupportsWindowTitleForVerticalTabs());
  
-   // If this is a web app window, the window title will be part of the
-   // BrowserView and thus we don't need to create another one here.
--  if (!browser_view->GetIsWebAppType() && supports_title_bar) {
-+  if (!browser_view->GetIsWebAppType() && (supports_title_bar || tabs::utils::SupportsBraveVerticalTabs(browser))) {
-     window_title_ = new views::Label(browser_view->GetWindowTitle());
-     window_title_->SetSubpixelRenderingEnabled(false);
-     window_title_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+   // Only show icons if the browser supports title bars.
+   if (supports_title_bar) {

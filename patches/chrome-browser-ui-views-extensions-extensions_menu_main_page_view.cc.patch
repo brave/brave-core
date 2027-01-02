@@ -1,12 +1,16 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
-index 2d46c7e6d4e71b46184a33436b99a0c077227e24..2d4d889098df371610aea970db3bfd218877b2e9 100644
+index 1d71f14af48bed589333404cb8d16e09098efd54..aab6bbb1547cfb0918e351ff00d1650178820fcb 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
-@@ -202,6 +202,7 @@ void ExtensionsMenuMainPageView::CreateAndInsertMenuEntry(
+@@ -269,6 +269,11 @@ void ExtensionsMenuMainPageView::CreateAndInsertMenuEntry(
+     ExtensionActionViewModel* action_model,
      ExtensionsMenuViewModel::MenuEntryState entry_state,
      int index) {
++  if ((true)) {
++    CreateAndInsertBraveMenuEntry(browser_, menu_handler_, action_model,
++                                  entry_state, index, menu_entries_);
++    return;
++  }
    auto extension_id = action_model->GetId();
-+  BRAVE_EXTENSION_MENU_MAIN_PAGE_VIEW_CREATE_AND_INSERT_MENU_ITEM
    // base::Unretained() below is safe because `menu_handler_` lifetime is
    // tied to this view lifetime by the extensions menu coordinator.
-   auto item = std::make_unique<ExtensionsMenuEntryView>(

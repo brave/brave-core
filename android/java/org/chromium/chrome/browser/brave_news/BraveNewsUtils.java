@@ -48,7 +48,6 @@ public class BraveNewsUtils {
     private static @Nullable List<Publisher> sPublisherList;
     private static @Nullable List<Channel> sFollowingChannelList;
     private static @Nullable List<Publisher> sFollowingPublisherList;
-    private static @Nullable List<String> sSuggestionsList;
     private static final HashMap<String, Integer> sChannelIcons = new HashMap<>();
 
     // method for logging news object. works by putting Log.d in the desired places of the parsing
@@ -162,22 +161,6 @@ public class BraveNewsUtils {
         }
 
         return sPublisherList;
-    }
-
-    private static void setSuggestionsIds(List<String> suggestionsList) {
-        sSuggestionsList = suggestionsList;
-    }
-
-    public static List<Publisher> getSuggestionsPublisherList() {
-        List<Publisher> suggestionsPublisherList = new ArrayList<>();
-        if (sPublisherList != null && sSuggestionsList != null && sSuggestionsList.size() > 0) {
-            for (Publisher publisher : sPublisherList) {
-                if (sSuggestionsList.contains(publisher.publisherId)) {
-                    suggestionsPublisherList.add(publisher);
-                }
-            }
-        }
-        return suggestionsPublisherList;
     }
 
     public static void setFollowingPublisherList() {
@@ -318,12 +301,7 @@ public class BraveNewsUtils {
                                                 getPublishers(
                                                         braveNewsController,
                                                         braveNewsPreferencesDataListener,
-                                                        () -> {
-                                                            getSuggestionsSources(
-                                                                    braveNewsController,
-                                                                    braveNewsPreferencesDataListener, // presubmit: ignore-long-line
-                                                                    postAction);
-                                                        });
+                                                        postAction);
                                             });
                                 });
                     } catch (IllegalStateException e) {
@@ -374,7 +352,7 @@ public class BraveNewsUtils {
     private static void getPublishers(
             BraveNewsController braveNewsController,
             @Nullable BraveNewsPreferencesDataListener braveNewsPreferencesDataListener,
-            final Runnable postAction) {
+            final @Nullable Runnable postAction) {
         try {
             braveNewsController.getPublishers(
                     (publishers) -> {
@@ -436,28 +414,5 @@ public class BraveNewsUtils {
         Collections.sort(publisherList, compareByRank);
 
         setPopularSources(publisherList);
-    }
-
-    public static void getSuggestionsSources(
-            BraveNewsController braveNewsController,
-            @Nullable BraveNewsPreferencesDataListener braveNewsPreferencesDataListener,
-            final @Nullable Runnable postAction) {
-        try {
-            braveNewsController.getSuggestedPublisherIds(
-                    (publisherIds) -> {
-                        setSuggestionsIds(Arrays.asList(publisherIds));
-                        if (braveNewsPreferencesDataListener != null) {
-                            braveNewsPreferencesDataListener.onSuggestionsReceived();
-                        }
-                        if (postAction != null) {
-                            postAction.run();
-                        }
-                    });
-        } catch (IllegalStateException e) {
-            Log.w(TAG, "Mojo connection closed before getSuggestedPublisherIds", e);
-            if (postAction != null) {
-                postAction.run();
-            }
-        }
     }
 }

@@ -10,21 +10,41 @@ if (is_ios) {
 }
 
 mojom("mojom") {
-  sources = [ "brave_account.mojom" ]
-
-  if (!is_android && !is_ios) {
-    # This is for desktop only. Mobile platforms should load the WebUI by
-    # navigating to it in a browser tab.
-    sources += [ "brave_account_row.mojom" ]
-  }
+  sources = [
+    "brave_account.mojom",
+    "change_password.mojom",
+    "delete_account.mojom",
+    "dependent_services.mojom",
+    "get_service_token.mojom",
+    "login.mojom",
+    "register.mojom",
+    "resend_verification_email.mojom",
+    "reset_password.mojom",
+  ]
 
   generate_java = true
+
   webui_module_path = "/"
+
+  if (!is_android && !is_ios) {
+    enabled_features = [ "is_desktop" ]
+  }
 }
 
 if (is_ios) {
   ios_objc_mojom_wrappers("mojom_objc") {
+    generate_namespace = false
     mojom_target = "//brave/components/brave_account/mojom"
-    sources = [ "brave_account.mojom" ]
+    sources = [
+      "brave_account.mojom",
+      "change_password.mojom",
+      "delete_account.mojom",
+      "dependent_services.mojom",
+      "get_service_token.mojom",
+      "login.mojom",
+      "register.mojom",
+      "resend_verification_email.mojom",
+      "reset_password.mojom",
+    ]
   }
 }

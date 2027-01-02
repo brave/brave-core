@@ -4,33 +4,35 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description: 'Pass containers storage partition config when restoring tabs'
-    re_pattern: 'tab_util::GetSiteInstanceForNewTab\(([\s\S]*?)\)\)'
-    replace: |-
-      tab_util::GetSiteInstanceForNewTab(
-                \1
-      #if BUILDFLAG(ENABLE_CONTAINERS)
-                ,
-                containers::GetStoragePartitionConfigToRestore(
-                    browser->profile(), navigations, selected_navigation)
-      #endif  // BUILDFLAG(ENABLE_CONTAINERS)
-        ))
+  - description: |-
+      Pin a restored tab into its container's storage partition.
+    regex:
+      re_pattern:
+        '(WebContents::CreateParams create_params\(browser->GetProfile\(\)\);)'
+      replace: |-
+        \1
+        #if BUILDFLAG(ENABLE_CONTAINERS)
+          MaybeSetContainerSiteInstance(browser, navigations, selected_navigation,
+                                        &create_params);
+        #endif  // BUILDFLAG(ENABLE_CONTAINERS)
 
   - description: |-
-      Try restoration of tree tab hierarchy when restoring a tab after calling 
+      Try restoration of tree tab hierarchy when restoring a tab after calling
       AddRestoredTabImpl()
-    re_pattern: 'return (AddRestoredTabImpl\(.*?\);)'
-    re_flags: [DOTALL]
-    replace: |-
-      content::WebContents* restored_contents = \1
-        return MaybeRestoreTabTreeHierarchy(browser, restored_contents, extra_data);
+    regex:
+      re_pattern: 'return (AddRestoredTabImpl\(.*?\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        content::WebContents* restored_contents = \1
+          return MaybeRestoreBraveExtraData(browser, restored_contents, extra_data);
 
   - description: |-
       Try restoration of tree tab hierarchy when restoring a tab in
       ReplaceRestoredTab() right before returning the new contents
-    re_pattern:
-      '(WebContents\*\ ReplaceRestoredTab\(.*?)(return\ raw_web_contents;)'
-    re_flags: [DOTALL]
-    replace: |-
-      \1MaybeRestoreTabTreeHierarchy(browser, raw_web_contents, extra_data);
-        \2
+    regex:
+      re_pattern:
+        '(WebContents\*\ ReplaceRestoredTab\(.*?)(return\ raw_web_contents;)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1MaybeRestoreBraveExtraData(browser, raw_web_contents, extra_data);
+          \2

@@ -20,22 +20,27 @@
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
+#include "ui/base/mojom/window_open_disposition.mojom-forward.h"
 
 class GURL;
 class PrefService;
 class TemplateURLService;
-enum class WindowOpenDisposition;
+class ChromeAutocompleteSchemeClassifier;
 
 namespace misc_metrics {
 class BraveSearchMetrics;
 class NavigationSourceMetrics;
 class NewTabMetrics;
 class PageMetrics;
-}
+}  // namespace misc_metrics
 
 namespace content {
 class WebContents;
 }
+
+namespace ntp_background_images {
+class SponsoredSitesProvider;
+}  // namespace ntp_background_images
 
 namespace brave_new_tab_page_refresh {
 
@@ -49,17 +54,21 @@ class VPNFacade;
 // be delegated to a helper class.
 class NewTabPageHandler : public mojom::NewTabPageHandler {
  public:
-  NewTabPageHandler(mojo::PendingReceiver<mojom::NewTabPageHandler> receiver,
-                    std::unique_ptr<CustomImageChooser> custom_image_chooser,
-                    std::unique_ptr<BackgroundFacade> background_facade,
-                    std::unique_ptr<TopSitesFacade> top_sites_facade,
-                    std::unique_ptr<VPNFacade> vpn_facade,
-                    content::WebContents& web_contents,
-                    PrefService& pref_service,
-                    TemplateURLService& template_url_service,
-                    misc_metrics::NewTabMetrics& new_tab_metrics,
-                    misc_metrics::PageMetrics* page_metrics,
-                    bool was_restored);
+  NewTabPageHandler(
+      mojo::PendingReceiver<mojom::NewTabPageHandler> receiver,
+      std::unique_ptr<CustomImageChooser> custom_image_chooser,
+      std::unique_ptr<BackgroundFacade> background_facade,
+      std::unique_ptr<ntp_background_images::SponsoredSitesProvider>
+          sponsored_sites_provider,
+      std::unique_ptr<TopSitesFacade> top_sites_facade,
+      std::unique_ptr<VPNFacade> vpn_facade,
+      std::unique_ptr<ChromeAutocompleteSchemeClassifier> scheme_classifier,
+      content::WebContents& web_contents,
+      PrefService& pref_service,
+      TemplateURLService& template_url_service,
+      misc_metrics::NewTabMetrics& new_tab_metrics,
+      misc_metrics::PageMetrics* page_metrics,
+      bool was_restored);
 
   ~NewTabPageHandler() override;
 
@@ -68,28 +77,34 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
   void GetBackgroundsEnabled(GetBackgroundsEnabledCallback callback) override;
   void SetBackgroundsEnabled(bool enabled,
                              SetBackgroundsEnabledCallback callback) override;
-  void GetSponsoredImagesEnabled(
-      GetSponsoredImagesEnabledCallback callback) override;
-  void SetSponsoredImagesEnabled(
+  void GetNewTabTakeoversEnabled(
+      GetNewTabTakeoversEnabledCallback callback) override;
+  void SetNewTabTakeoversEnabled(
       bool enabled,
-      SetSponsoredImagesEnabledCallback callback) override;
+      SetNewTabTakeoversEnabledCallback callback) override;
   void GetBraveBackgrounds(GetBraveBackgroundsCallback callback) override;
   void GetCustomBackgrounds(GetCustomBackgroundsCallback callback) override;
   void GetSelectedBackground(GetSelectedBackgroundCallback callback) override;
-  void GetSponsoredImageBackground(
-      GetSponsoredImageBackgroundCallback callback) override;
+  void GetNewTabTakeoverBackground(
+      GetNewTabTakeoverBackgroundCallback callback) override;
   void SelectBackground(mojom::SelectedBackgroundPtr background,
                         SelectBackgroundCallback callback) override;
   void ShowCustomBackgroundChooser(
       ShowCustomBackgroundChooserCallback callback) override;
   void RemoveCustomBackground(const std::string& background_url,
                               RemoveCustomBackgroundCallback callback) override;
-  void NotifySponsoredImageLogoClicked(
+  void NotifyNewTabTakeoverLogoClicked(
       const std::string& wallpaper_id,
       const std::string& creative_instance_id,
       const std::string& destination_url,
       brave_ads::mojom::NewTabPageAdMetricType mojom_ad_metric_type,
-      NotifySponsoredImageLogoClickedCallback callback) override;
+      NotifyNewTabTakeoverLogoClickedCallback callback) override;
+  void SuppressNewTabTakeoverDisclosureTooltipAutoDisplay(
+      SuppressNewTabTakeoverDisclosureTooltipAutoDisplayCallback callback)
+      override;
+  void NotifyNewTabTakeoverDisclosureTooltipAutoDisplayed(
+      NotifyNewTabTakeoverDisclosureTooltipAutoDisplayedCallback callback)
+      override;
 
   void GetShowSearchBox(GetShowSearchBoxCallback callback) override;
   void SetShowSearchBox(bool show_search_box,
@@ -121,6 +136,8 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
   void OpenURLFromSearch(const std::string& url,
                          mojom::EventDetailsPtr details,
                          OpenURLFromSearchCallback callback) override;
+  void GetUrlFromSearchInput(const std::string& input,
+                             GetUrlFromSearchInputCallback callback) override;
   void SetDefaultSearchEngineAsBraveSearch(
       SetDefaultSearchEngineAsBraveSearchCallback callback) override;
   void ReportSearchBoxHidden(ReportSearchBoxHiddenCallback callback) override;
@@ -133,6 +150,9 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
   void GetShowTopSites(GetShowTopSitesCallback callback) override;
   void SetShowTopSites(bool show_top_sites,
                        SetShowTopSitesCallback callback) override;
+  void GetShowSponsoredSites(GetShowSponsoredSitesCallback callback) override;
+  void SetShowSponsoredSites(bool show_sponsored_sites,
+                             SetShowSponsoredSitesCallback callback) override;
   void GetTopSitesListKind(GetTopSitesListKindCallback callback) override;
   void SetTopSitesListKind(mojom::TopSitesListKind list_kind,
                            SetTopSitesListKindCallback callback) override;
@@ -159,6 +179,7 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
       const std::string& url,
       IncludeMostVisitedTopSiteCallback callback) override;
   void RecordTopSiteClick(RecordTopSiteClickCallback callback) override;
+  void GetSponsoredSites(GetSponsoredSitesCallback callback) override;
   void GetShowClock(GetShowClockCallback callback) override;
   void SetShowClock(bool show_clock, SetShowClockCallback callback) override;
   void GetClockFormat(GetClockFormatCallback callback) override;
@@ -168,6 +189,8 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
   void SetShowShieldsStats(bool show_shields_stats,
                            SetShowShieldsStatsCallback callback) override;
   void GetShieldsStats(GetShieldsStatsCallback callback) override;
+  void GetShowRecapPromo(GetShowRecapPromoCallback callback) override;
+  void DismissRecapPromo(DismissRecapPromoCallback callback) override;
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
   void GetShowTalkWidget(GetShowTalkWidgetCallback callback) override;
   void SetShowTalkWidget(bool show_talk_widget,
@@ -187,23 +210,27 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
   void ReportVPNWidgetUsage(ReportVPNWidgetUsageCallback callback) override;
 
  private:
-  void OnGetSponsoredImageBackground(
-      GetSponsoredImageBackgroundCallback callback,
-      mojom::SponsoredImageBackgroundPtr sponsored_background);
+  void OnGetNewTabTakeoverBackground(
+      GetNewTabTakeoverBackgroundCallback callback,
+      mojom::NewTabTakeoverBackgroundPtr new_tab_takeover_background);
 
   void OnCustomBackgroundsSelected(ShowCustomBackgroundChooserCallback callback,
                                    std::vector<base::FilePath> paths);
 
   void OnUpdate(UpdateObserver::Source update_source);
-  void OpenGURL(const GURL& gurl, WindowOpenDisposition disposition);
+  void OnSponsoredSitesUpdate();
+  void OpenGURL(const GURL& gurl, ui::mojom::WindowOpenDisposition disposition);
 
   mojo::Receiver<mojom::NewTabPageHandler> receiver_;
   mojo::Remote<mojom::NewTabPage> page_;
   UpdateObserver update_observer_;
   std::unique_ptr<CustomImageChooser> custom_image_chooser_;
   std::unique_ptr<BackgroundFacade> background_facade_;
+  std::unique_ptr<ntp_background_images::SponsoredSitesProvider>
+      sponsored_sites_provider_;
   std::unique_ptr<TopSitesFacade> top_sites_facade_;
   std::unique_ptr<VPNFacade> vpn_facade_;
+  std::unique_ptr<ChromeAutocompleteSchemeClassifier> scheme_classifier_;
   raw_ref<content::WebContents> web_contents_;
   raw_ref<PrefService> pref_service_;
   raw_ref<TemplateURLService> template_url_service_;

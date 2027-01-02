@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import * as leo from '@brave/leo/tokens/css/variables'
+import * as leo from '@brave/nala/tokens/css/variables'
 import styled, { css } from 'styled-components'
 
 export const TileTitle = styled('p')<{}>`
@@ -202,7 +202,7 @@ export const TileMenuItem = styled('button')<{}>`
   }
 `
 
-export const TileAction = styled('button').attrs({ 'data-theme': 'light' })`
+export const TileAction = styled('button').attrs<{ 'data-theme'?: string }>({ 'data-theme': 'light' })`
   -webkit-appearance: none;
   box-sizing: border-box;
   transition: color 0.1s linear;

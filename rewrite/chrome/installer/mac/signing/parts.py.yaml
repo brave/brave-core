@@ -1,0 +1,22 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Modify signing parts for Brave in `get_parts`.
+    add_before_line:
+      line: return parts
+      code: |2-
+            parts = BraveModifyPartsForSigning(parts, config)
+
+  - description:
+      Generate Brave's Widevine signature file before signing the framework.
+    add_before_line:
+      line: '# Sign the framework bundle.'
+      code: |2-
+                GenerateBraveWidevineSigFile(paths, config, parts['framework'])
+
+  - description: Load the Brave chromium_src override.
+    inline_chromium_src_override:
+      file: //brave/chromium_src/chrome/installer/mac/signing/parts.py

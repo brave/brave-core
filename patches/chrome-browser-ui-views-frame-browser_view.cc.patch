@@ -1,20 +1,58 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index c5b196b2be31797fdcd3b41e8816db84b83705fa..a3913edde55c91ecd2c801f676c0e6d79f922d1a 100644
+index 27d263869758b35bb1b47480f81f2086bd2975b6..928ebb5804220c11b09fd22e92be4a74623bcd2a 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -636,6 +636,7 @@ bool ConvertedHitTest(views::View* src, views::View* dst, gfx::Point* point) {
-   DCHECK(src);
-   DCHECK(dst);
-   DCHECK(point);
-+  BRAVE_BROWSER_VIEW_LAYOUT_CONVERTED_HIT_TEST
-   views::View::ConvertPointToTarget(src, dst, point);
-   return dst->HitTestPoint(*point);
- }
-@@ -1919,6 +1920,7 @@ void BrowserView::OnActiveTabChanged(content::WebContents* old_contents,
-       !browser_->tab_strip_model()->closing_all() && GetWidget()->IsActive() &&
-       GetWidget()->IsVisible() && !tab_change_in_split_view;
+@@ -726,15 +726,15 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+   top_container_insertion_index_ = GetIndexOf(top_container_.get());
+ 
+   toolbar_ = top_container_->AddChildView(
+-      std::make_unique<ToolbarView>(browser_.get(), this));
++      std::make_unique<BraveToolbarView>(browser_.get(), this));
+ 
+   top_container_separator_ = top_container_->AddChildView(
+       ContentsSeparator::CreateContentsSeparator());
+   top_container_separator_->SetProperty(views::kElementIdentifierKey,
+                                         kContentsSeparatorTopEdgeElementId);
+ 
+-  auto multi_contents_view = std::make_unique<MultiContentsView>(
+-      this, std::make_unique<MultiContentsViewDelegateImpl>(*browser_));
++  auto multi_contents_view = std::make_unique<BraveMultiContentsView>(
++      this, std::make_unique<BraveMultiContentsViewDelegateImpl>(*browser_));
+   multi_contents_view_ = AddChildView(std::move(multi_contents_view));
+ 
+   set_contents_view(multi_contents_view_);
+@@ -742,7 +742,7 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+   // InfoBarContainer needs to be added as a child here for drop-shadow, but
+   // needs to come after toolbar in focus order (see EnsureFocusOrder()).
+   infobar_container_ =
+-      AddChildView(std::make_unique<InfoBarContainerView>(this));
++      AddChildView(std::make_unique<BraveInfoBarContainerView>(this));
+ 
+   // This frames some/all of the top container plus infobars, contents, and
+   // contents-height side panel when the toolbar-height side panel is visible.
+@@ -1842,6 +1842,16 @@ void BrowserView::OnActiveTabChanged(content::WebContents* old_contents,
+ #else
+   will_restore_focus &= GetWidget()->IsActive();
  #endif
-+  BRAVE_BROWSER_VIEW_ON_ACTIVE_TAB_CHANGED
++  if (multi_contents_view_) {
++    const bool web_panel_active =
++        sidebar::IsWebPanelTab(browser_, new_contents);
++    change_tab_contents &= !web_panel_active;
++    BraveMultiContentsView::From(multi_contents_view_)
++        ->set_web_panel_active(web_panel_active);
++    if (sidebar::IsWebPanelTab(browser_, old_contents)) {
++      active_contents_view = GetActiveContentsWebView();
++    }
++  }
    // Update various elements that are interested in knowing the current
    // WebContents.
  
+@@ -5281,7 +5291,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
+   }
+ 
+   if (!bookmark_bar_view_) {
+-    detached_bookmark_bar_view_ = std::make_unique<BookmarkBarView>(
++    detached_bookmark_bar_view_ = std::make_unique<BraveBookmarkBarView>(
+         browser_.get(),
+         DesktopBookmarkBarInjector::CreateBookmarkBarUIController(
+             browser_.get()),

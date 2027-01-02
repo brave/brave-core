@@ -10,10 +10,12 @@
 #include <utility>
 #include <vector>
 
+#include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/strings/strcat.h"
 #include "base/test/test_future.h"
+#include "build/build_config.h"
 #include "chrome/test/base/testing_profile.h"
 #include "content/public/test/test_renderer_host.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -180,5 +182,23 @@ TEST_F(TextFileExtractorTest, OnTextExtracted_NonStringReturnsNullopt) {
   auto result = future.Take();
   EXPECT_FALSE(result.has_value());
 }
+
+#if BUILDFLAG(IS_ANDROID)
+TEST(FileTextExtractorBaseTest, IsInTempFileDir) {
+  const auto temp_file_dir = FileTextExtractorBase::GetTempFileDir();
+  ASSERT_TRUE(temp_file_dir);
+
+  EXPECT_TRUE(FileTextExtractorBase::IsInTempFileDir(
+      temp_file_dir->AppendASCII("file.txt")));
+
+  EXPECT_FALSE(FileTextExtractorBase::IsInTempFileDir(*temp_file_dir));
+  EXPECT_FALSE(FileTextExtractorBase::IsInTempFileDir(
+      temp_file_dir->DirName().AppendASCII("file.txt")));
+  EXPECT_FALSE(FileTextExtractorBase::IsInTempFileDir(
+      temp_file_dir->AppendASCII("..").AppendASCII("file.txt")));
+  EXPECT_FALSE(FileTextExtractorBase::IsInTempFileDir(
+      base::FilePath(FILE_PATH_LITERAL("/sdcard/file.txt"))));
+}
+#endif  // BUILDFLAG(IS_ANDROID)
 
 }  // namespace ai_chat

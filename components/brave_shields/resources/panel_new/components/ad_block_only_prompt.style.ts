@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color } from '@brave/leo/tokens/css/variables'
+import { color } from '@brave/nala/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 
 export const style = scoped.css`
@@ -13,6 +13,12 @@ export const style = scoped.css`
     padding: 16px 24px;
     background: ${color.systemfeedback.infoBackground};
     color: ${color.systemfeedback.infoText};
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    white-space: nowrap;
   }
 
   .actions {

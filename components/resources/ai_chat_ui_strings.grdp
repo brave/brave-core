@@ -51,6 +51,18 @@
   <message name="IDS_CHAT_UI_SUGGEST_QUESTIONS_LABEL" desc="Button label to ask the AI Chat to suggest some related questions" formatter_data="webui=AiChat">
     Suggest questions…
   </message>
+  <message name="IDS_CHAT_UI_THREAD_REPLIES_LABEL" desc="Label for a button that opens a conversation thread, showing the number of replies in the thread [ICU Syntax]" formatter_data="webui=AiChat">
+    {REPLY_COUNT, plural,
+      =1 {Thread (1 reply)}
+      other {Thread (# replies)}
+    }
+  </message>
+  <message name="IDS_CHAT_UI_THREAD_EMPTY_LABEL" desc="Label for a button that opens a conversation thread that has no replies yet" formatter_data="webui=AiChat">
+    New thread
+  </message>
+  <message name="IDS_CHAT_UI_CREATE_THREAD_BUTTON_LABEL" desc="Button title to start a new conversation thread branching from an answer" formatter_data="webui=AiChat">
+    Start thread
+  </message>
   <message name="IDS_CHAT_UI_SUMMARIZE_VIDEO" desc="Button to summarize the video on the current page" formatter_data="webui=AiChat">
     Summarize this video
   </message>
@@ -75,14 +87,26 @@
   <message name="IDS_CHAT_UI_ERROR_NETWORK" desc="An error presented when a request to Leo fails due to a network or server issue" formatter_data="webui=AiChat">
      Something went wrong while communicating with Leo. Please try again.
   </message>
+  <message name="IDS_CHAT_UI_ERROR_NETWORK_NEAR" desc="An error presented when a request to a NEAR model fails due to a network or server issue" formatter_data="webui=AiChat">
+     Something went wrong while communicating with NEAR. Please try again.
+  </message>
   <message name="IDS_CHAT_UI_ERROR_NETWORK_DETAILS" desc="Error details showing HTTP status code and API error code" formatter_data="webui=AiChat">
     Status code: <ph name="STATUS_CODE">$1<ex>500</ex></ph>, error code: <ph name="ERROR_CODE">$2<ex>1234</ex></ph>
   </message>
   <message name="IDS_CHAT_UI_ERROR_NETWORK_STATUS_CODE" desc="Error details showing only HTTP status code when no API error code is available" formatter_data="webui=AiChat">
     Status code: <ph name="STATUS_CODE">$1<ex>500</ex></ph>
   </message>
+  <message name="IDS_CHAT_UI_ERROR_NETWORK_INNER_STATUS_CODE" desc="Error details showing HTTP status code and inner HTTP status code for Oblivious HTTP requests" formatter_data="webui=AiChat">
+    Status code: <ph name="STATUS_CODE">$1<ex>500</ex></ph>, inner status code: <ph name="INNER_STATUS_CODE">$2<ex>500</ex></ph>
+  </message>
   <message name="IDS_CHAT_UI_ERROR_RATE_LIMIT" desc="An error presented when the user has exhausted the API request limit" formatter_data="webui=AiChat">
     You've reached the premium rate limit. Please try again in a few hours.
+  </message>
+  <message name="IDS_CHAT_UI_ERROR_MODEL_RATE_LIMIT" desc="An error presented when the premium user has exhausted the API request limit for the currently selected model" formatter_data="webui=AiChat">
+    You've reached the premium limit for this model. Select a different model or try again later.
+  </message>
+  <message name="IDS_CHAT_UI_ERROR_MODEL_RATE_LIMIT_WITH_TIME" desc="An error presented when the premium user has exhausted the API request limit for the currently selected model, including when the limit resets" formatter_data="webui=AiChat">
+    You've reached the premium limit for this model. It resets in <ph name="RESET_DURATION">$1<ex>2 hours, 15 minutes</ex></ph> (at <ph name="RESET_TIME">$2<ex>Oct 2, 2026, 3:45 PM</ex></ph>). Select a different model or try again then.
   </message>
   <message name="IDS_CHAT_UI_ERROR_OAI_RATE_LIMIT" desc="An error presented when the BYOM user has exhausted the API request limit" formatter_data="webui=AiChat">
     You've reached the rate limit for this model or are out of credits. Please try again later.
@@ -102,47 +126,35 @@
   <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_AUTOMATIC" desc="AI Chat intro message for the default model" formatter_data="webui=AiChat">
     Model changes dynamically to use the best one for the task.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_BASIC" desc="AI Chat intro message for the basic model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Llama 3.1 8B, a model created by Meta to be performant and applicable to many use cases. Llama is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
-  </message>
   <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_QWEN" desc="AI Chat intro message for the qwen model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen VL 30B, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
+    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen 3.6 35B, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_NEAR_GLM_5" desc="AI Chat intro message for the glm-5 model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GLM-5, a model created by Zhipu AI to be performant and applicable to many use cases. GLM-5 is NEAR-hosted through their own verifiably private secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
-  </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_NEAR_GLM_5_1" desc="AI Chat intro message for the glm-5.1 model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GLM-5.1, a model created by Zhipu AI to be performant and applicable to many use cases. GLM-5.1 is NEAR-hosted through their own verifiably private secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
+  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_NEAR_GLM_5_1" desc="AI Chat intro message for the glm-5.3 flash model" formatter_data="webui=AiChat">
+    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GLM-5.3 Flash, a model created by Zhipu AI to be performant and applicable to many use cases. GLM-5.3 Flash is NEAR-hosted through their own verifiably private secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
   <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_CLAUDE_INSTANT" desc="AI Chat intro message for the Claude Instant model" formatter_data="webui=AiChat">
     Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Instant, a model created by Anthropic to power conversational and text processing tasks. Claude Instant is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_CLAUDE_HAIKU" desc="AI Chat intro message for the Claude Haiku model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Haiku, a model created by Anthropic to power conversational and text processing tasks. Claude Haiku is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
-  </message>
   <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_CLAUDE_SONNET" desc="AI Chat intro message for the Claude Sonnet model" formatter_data="webui=AiChat">
     Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Sonnet, a model created by Anthropic to power conversational and text processing tasks. Claude Sonnet is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_LLAMA_4_MAVERICK" desc="AI Chat intro message for the Llama 4 Maverick model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Llama 4 Maverick, a model created by Meta to be performant and applicable to many use cases. Llama 4 Maverick is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
+  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_GROK_4_6_BEDROCK" desc="AI Chat intro message for the Grok 4.7 model" formatter_data="webui=AiChat">
+    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Grok 4.7, xAI's frontier reasoning model on Amazon Bedrock. Grok 4.7 is served through Brave's secure AWS infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_GPT_OSS_20B" desc="AI Chat intro message for the GPT OSS 20B model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GPT OSS 20B, a model created by OpenAI to be performant and applicable to many use cases. GPT OSS 20B is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
+  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_GPT_5_6_LUNA_BEDROCK" desc="AI Chat intro message for the GPT Luna model" formatter_data="webui=AiChat">
+    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GPT Luna, OpenAI's fast, low-latency model on Amazon Bedrock. GPT Luna is served through Brave's secure AWS infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_GPT_OSS_120B" desc="AI Chat intro message for the GPT OSS 120B model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GPT OSS 120B, a model created by OpenAI to be performant and applicable to many use cases. GPT OSS 120B is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
+  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_GPT_5_6_TERRA_BEDROCK" desc="AI Chat intro message for the GPT 5.6 Terra model" formatter_data="webui=AiChat">
+    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GPT 5.6 Terra, OpenAI's balanced production model on Amazon Bedrock Mantle. GPT 5.6 Terra is served through Brave's secure AWS infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_MISTRAL_LARGE" desc="AI Chat intro message for the Mistral Large model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Mistral Large, a model created by Mistral to be performant and applicable to many use cases. Mistral Large is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
+  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_CLAUDE_3_HAIKU" desc="AI Chat intro message for the Claude Haiku model" formatter_data="webui=AiChat">
+    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Haiku, a model created by Anthropic to power conversational and text processing tasks. Claude Haiku is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_QWEN_3_235B" desc="AI Chat intro message for the Qwen 3 235B model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen 3 235B, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen 3 235B is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
+  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_QWEN_3_8_FLASH_NEXT" desc="AI Chat intro message for the Qwen 3.8 Flash Next model" formatter_data="webui=AiChat">
+    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen 3.8 Flash Next, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen 3.8 Flash Next is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_DEEPSEEK_V3_2" desc="AI Chat intro message for the Deepseek V3.2 model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Deepseek V3.2, a model created by Deepseek to be performant and applicable to many use cases. Deepseek V3.2 is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
-  </message>
-  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_QWEN_3_CODER_480B" desc="AI Chat intro message for the Qwen 3 Coder 480B model" formatter_data="webui=AiChat">
-    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Qwen 3 Coder 480B, a model created by Alibaba Cloud to be performant and applicable to many use cases. Qwen 3 Coder 480B is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
+  <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_GLM_5_3" desc="AI Chat intro message for the GLM 5.3 model" formatter_data="webui=AiChat">
+    Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by GLM 5.3, a model created by Z.ai to be performant and applicable to many use cases. GLM 5.3 is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
   <message name="IDS_CHAT_UI_INTRO_MESSAGE_CHAT_CLAUDE_OPUS" desc="AI Chat intro message for the Claude Opus model" formatter_data="webui=AiChat">
     Hi, I'm Leo. I'm an AI assistant by Brave. I'm powered by Claude Opus, a model created by Anthropic to power conversational and text processing tasks. Claude Opus is Brave-hosted through our own secure infrastructure.<ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
@@ -173,12 +185,6 @@
   </message>
   <message name="IDS_CHAT_UI_SHOW_ALL_MODELS_BUTTON" desc="Button label to show all models" formatter_data="webui=AiChat">
     Show all models
-  </message>
-  <message name="IDS_CHAT_UI_MODEL_CATEGORY_CHAT" desc="Category name for Chat" formatter_data="webui=AiChat">
-    Chat
-  </message>
-  <message name="IDS_CHAT_UI_MODEL_CATEGORY_SUMMARY" desc="Category name for Summary" formatter_data="webui=AiChat">
-    Summary
   </message>
   <message name="IDS_CHAT_UI_LABEL_OPEN_FULL_PAGE" desc="Menu item to expand a sidebar conversation to a the full page experience" formatter_data="webui=AiChat">
     Open full page
@@ -216,17 +222,14 @@
   <message name="IDS_CHAT_UI_RATE_LIMIT_REACHED_DESC" desc="A description to unlock premium features" formatter_data="webui=AiChat">
     You've reached the rate limit for Leo. Unlock a higher response rate by subscribing to Premium, or try again soon.
   </message>
-  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_1" desc="A premium feature" formatter_data="webui=AiChat">
-    Explore different AI models
+  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_1" desc="A premium feature: access to state-of-the-art LLMs" formatter_data="webui=AiChat">
+    Access state-of-the-art LLMs from Anthropic, OpenAI, DeepSeek, &amp; more
   </message>
-  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_2" desc="A premium feature" formatter_data="webui=AiChat">
-    Unlock your creativity
+  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_2" desc="A premium feature: task-specific models" formatter_data="webui=AiChat">
+    Find task-specific models for coding, content generation, and beyond
   </message>
-  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_3" desc="A premium feature" formatter_data="webui=AiChat">
-    Stay on topic
-  </message>
-  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_4" desc="A premium feature" formatter_data="webui=AiChat">
-    Chat for longer
+  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_3" desc="A premium feature: higher rate limits" formatter_data="webui=AiChat">
+    Get higher rate limits for your conversations
   </message>
   <message name="IDS_CHAT_UI_PREMIUM_LABEL" translateable="false" desc="A label for Brave premium products" formatter_data="webui=AiChat">
      Leo Premium
@@ -240,11 +243,11 @@
   <message name="IDS_CHAT_UI_MONTHLY_LABEL" desc="Monthly label for Premium modal" formatter_data="webui=AiChat">
     Monthly
   </message>
-  <message name="IDS_CHAT_UI_ONE_YEAR_LABEL" desc="One year label for Premium modal" formatter_data="webui=AiChat">
-    One year
+  <message name="IDS_CHAT_UI_PREMIUM_ANNUAL_LABEL" desc="Annual label for Premium plan card" formatter_data="webui=AiChat">
+    Annual
   </message>
-  <message name="IDS_CHAT_UI_BEST_VALUE_LABEL" desc="Best value label for Premium modal" formatter_data="webui=AiChat">
-    Best value
+  <message name="IDS_CHAT_UI_PREMIUM_SAVE_PERCENT_LABEL" desc="Discount label on the annual Premium plan card" formatter_data="webui=AiChat">
+    Save ~17%
   </message>
   <message name="IDS_CHAT_UI_DISMISS_BUTTON_LABEL" desc="A button label to dismiss dialog" formatter_data="webui=AiChat">
     Dismiss
@@ -254,18 +257,6 @@
   </message>
   <message name="IDS_CHAT_UI_UNLOCK_PREMIUM_TITLE" desc="A heading on prompt premium suggestion UI" formatter_data="webui=AiChat">
     Unleash Leo's full powers with Premium:
-  </message>
-  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_1_DESC" desc="A premium feature that allows access to various models" formatter_data="webui=AiChat">
-    Priority access to powerful models with different skills.
-  </message>
-  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_2_DESC" desc="A premium feature to various AI models" formatter_data="webui=AiChat">
-    Access models better suited for creative tasks and content generation.
-  </message>
-  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_3_DESC" desc="A premium feature to stay scoped within a topic" formatter_data="webui=AiChat">
-    Get more accurate answers for more nuanced conversations.
-  </message>
-  <message name="IDS_CHAT_UI_PREMIUM_FEATURE_4_DESC" desc="A premium feature that allows higher rate limits" formatter_data="webui=AiChat">
-    Get higher rate limits for longer conversations.
   </message>
   <message name="IDS_CHAT_UI_PREMIUM_REFRESH_WARNING_DESCRIPTION" desc="Warning message when AI Chat Premium authentication is expired" formatter_data="webui=AiChat">
     Your Brave account session has expired. Please visit your account page to refresh, then come back to use premium features.
@@ -323,6 +314,18 @@
   </message>
   <message name="IDS_CHAT_UI_DELETE_CONVERSATION_WARNING" desc="A warning issued when the user is trying to delete a conversation" formatter_data="webui=AiChat">
     Are you sure you want to delete this conversation? This action cannot be undone.
+  </message>
+  <message name="IDS_CHAT_UI_VISION_MODEL_SWITCH_TITLE" desc="Title of the dialog asking whether to switch to a model that can read the images in a message, because the current model can't" formatter_data="webui=AiChat">
+    Switch to a model that can read images?
+  </message>
+  <message name="IDS_CHAT_UI_VISION_MODEL_SWITCH_DESCRIPTION" desc="Body of the dialog asking whether to switch to a model that can read the images in a message, because the current model can't" formatter_data="webui=AiChat">
+    <ph name="CURRENT_MODEL">$1<ex>DeepSeek V3.2</ex></ph> can't read images, and your attachments need image processing. To send them, switch this conversation to <ph name="VISION_MODEL">$2<ex>Claude Haiku</ex></ph>. It will receive the whole conversation, including earlier messages. You can also cancel and choose another model that can read images. If you send without images, Leo can't see the attachments.
+  </message>
+  <message name="IDS_CHAT_UI_VISION_MODEL_SWITCH_BUTTON_LABEL" desc="Button label to switch to a model that can read images and send the message with its images" formatter_data="webui=AiChat">
+    Switch and send
+  </message>
+  <message name="IDS_CHAT_UI_VISION_MODEL_SEND_WITHOUT_IMAGES_BUTTON_LABEL" desc="Button label to keep the current model and send the message without its images" formatter_data="webui=AiChat">
+    Send without images
   </message>
   <message name="IDS_CHAT_UI_SAVE_BUTTON_LABEL" desc="Button label to save data/form" formatter_data="webui=AiChat">
     Save
@@ -406,7 +409,7 @@
     Change model for answer
   </message>
   <message name="IDS_CHAT_UI_REGENERATE_ANSWER_MENU_TOOLTIP" desc="Tooltip of menu to regenerate AI agent answer with a specific model" formatter_data="webui=AiChat">
-    Change model for answer (current model: <ph name="MODEL_NAME">$1<ex>Qwen VL 30B</ex></ph>)
+    Change model for answer (current model: <ph name="MODEL_NAME">$1<ex>Qwen 3.6 35B</ex></ph>)
   </message>
   <message name="IDS_CHAT_UI_OPTION_NOT_HELPFUL" desc="Select option for feedback form if the answer is not helpful" formatter_data="webui=AiChat">
     Not helpful
@@ -435,8 +438,44 @@
   <message name="IDS_CHAT_UI_NEW_CONVERSATION_BUTTON_LABEL" desc="A label for the button which starts a new conversation" formatter_data="webui=AiChat">
     Start a new conversation
   </message>
-  <message name="IDS_CHAT_UI_SHARE_CONVERSATION_BUTTON_LABEL" desc="A label for the button which shares the current conversation" formatter_data="webui=AiChat">
-    Share conversation
+  <message name="IDS_CHAT_UI_SHOW_SIDEBAR_BUTTON_LABEL" desc="A label for the button which expands the conversation list sidebar in the full page AI chat" formatter_data="webui=AiChat">
+    Show Leo AI sidebar
+  </message>
+  <message name="IDS_CHAT_UI_HIDE_SIDEBAR_BUTTON_LABEL" desc="A label for the button which collapses the conversation list sidebar in the full page AI chat" formatter_data="webui=AiChat">
+    Hide Leo AI sidebar
+  </message>
+  <message name="IDS_CHAT_UI_SHARE_CONVERSATION_LABEL" desc="Label for sharing the current conversation" formatter_data="webui=AiChat">
+    Share this conversation
+  </message>
+  <message name="IDS_CHAT_UI_SHARE_CONVERSATION_DIALOG_DESCRIPTION" desc="Explanatory text in the share conversation dialog describing how the conversation is encrypted before being uploaded and when the shared link expires" formatter_data="webui=AiChat">
+    Your conversation will be uploaded encrypted and can only be decrypted with the generated link. Brave will not be able to view your conversation. Only you and the people you share this link with can decrypt your shared conversation. All shared conversations will expire after 7 days.
+  </message>
+  <message name="IDS_CHAT_UI_SHARE_CONVERSATION_DIALOG_MANAGE_SHARES_LINK" desc="Text with an inline link at the bottom of the share conversation dialog. The link opens the dialog which lists every conversation the user has shared, where they can be copied or deleted." formatter_data="webui=AiChat">
+    You can <ph name="LINK_BEFORE">$1</ph>manage your shares<ph name="LINK_AFTER">/$1</ph> to find or delete them at any time.
+  </message>
+  <message name="IDS_CHAT_UI_SHARE_CONVERSATION_DIALOG_GENERATE_LINK_BUTTON_LABEL" desc="A label for the button which generates and copies a shareable link for the current conversation" formatter_data="webui=AiChat">
+    Generate link
+  </message>
+  <message name="IDS_CHAT_UI_SHARE_CONVERSATION_DIALOG_LINK_COPIED_BUTTON_LABEL" desc="Confirmation that the shareable link has been copied to the clipboard. Shown as a label on the share button, and as a notification when a link is copied from the list of shared conversations" formatter_data="webui=AiChat">
+    Link copied to clipboard
+  </message>
+  <message name="IDS_CHAT_UI_MENU_MANAGE_SHARED_CONVERSATIONS" desc="Menu entry which opens a dialog listing the conversations the user has shared" formatter_data="webui=AiChat">
+    Manage shared conversations
+  </message>
+  <message name="IDS_CHAT_UI_SHARED_CONVERSATIONS_DIALOG_DESCRIPTION" desc="Explanatory text at the top of the dialog listing the conversations the user has shared" formatter_data="webui=AiChat">
+    Anyone with the link can view these conversations until they expire. Delete a shared conversation to stop its link from working.
+  </message>
+  <message name="IDS_CHAT_UI_SHARED_CONVERSATIONS_DIALOG_EMPTY" desc="Text shown in the shared conversations dialog when the user has not shared any conversations" formatter_data="webui=AiChat">
+    You haven't shared any conversations.
+  </message>
+  <message name="IDS_CHAT_UI_SHARED_CONVERSATIONS_DELETE_BUTTON_LABEL" desc="A label for the button which deletes a shared conversation so that its link stops working" formatter_data="webui=AiChat">
+    Delete shared conversation
+  </message>
+  <message name="IDS_CHAT_UI_SHARED_CONVERSATIONS_COPY_LINK_BUTTON_LABEL" desc="A label for the button which copies the link to a shared conversation" formatter_data="webui=AiChat">
+    Copy link
+  </message>
+  <message name="IDS_CHAT_UI_SHARED_CONVERSATIONS_DELETE_ERROR" desc="An error message shown when a shared conversation could not be deleted" formatter_data="webui=AiChat">
+    Couldn't delete the shared conversation. Check your connection and try again.
   </message>
   <message name="IDS_CHAT_UI_MENU_RENAME_CONVERSATION" desc="Menu entry for renaming a conversation" formatter_data="webui=AiChat">
     Rename conversation
@@ -464,15 +503,6 @@
   </message>
   <message name="IDS_CHAT_UI_OPEN_LABEL" desc="A button label to open a link" formatter_data="webui=AiChat">
     Open
-  </message>
-  <message name="IDS_CHAT_UI_OPEN_EXTERNAL_LINK" desc="A button label to open a link" formatter_data="webui=AiChat">
-    Open external link?
-  </message>
-  <message name="IDS_CHAT_UI_OPEN_EXTERNAL_LINK_INFO" desc="Info text to open a link" formatter_data="webui=AiChat">
-    Leo AI wants to open a website in a new tab. Do you want to continue?
-  </message>
-  <message name="IDS_CHAT_UI_OPEN_EXTERNAL_LINK_CHECKBOX_LABEL" desc="A checkbox label to open a link without asking me again" formatter_data="webui=AiChat">
-    Open links without asking me again
   </message>
   <message name="IDS_CHAT_UI_SEND_BUTTON_LABEL" desc="A button label for sending a chat message rating" formatter_data="webui=AiChat">
     Send
@@ -515,6 +545,12 @@
   </message>
   <message name="IDS_CHAT_UI_SEARCH_QUERIES" desc="AI Response status to indicate that search queries were used to enhance the response" formatter_data="webui=AiChat">
     Searching the web for <ph name="SEARCH_TERMS">$1<ex>"my first search engine query", "my second search engine query"</ex></ph>.
+  </message>
+  <message name="IDS_CHAT_UI_TAB_SEARCH_IN_PROGRESS" desc="Status shown while the browser searches the user's open tabs for a query the AI assistant asked about" formatter_data="webui=AiChat">
+    Searching your open tabs for "<ph name="QUERY">$1<ex>react hooks</ex></ph>"…
+  </message>
+  <message name="IDS_CHAT_UI_TAB_SEARCH_NO_RESULTS" desc="Message shown when none of the user's open tabs match what the AI assistant searched for" formatter_data="webui=AiChat">
+    No open tabs match "<ph name="QUERY">$1<ex>react hooks</ex></ph>".
   </message>
   <message name="IDS_CHAT_UI_SOURCES" desc="Heading for a list of website sources that were used to generate an AI chat response" formatter_data="webui=AiChat">
     Sources
@@ -582,23 +618,14 @@
   <message name="IDS_CHAT_UI_NOTICE_CONVERSATION_HISTORY_DISABLED_PREF_BUTTON" desc="Button label to enable conversation history preference" formatter_data="webui=AiChat">
     Enable
   </message>
-  <message name="IDS_CHAT_UI_CHAT_BASIC_SUBTITLE" desc="A description for default chat model" formatter_data="webui=AiChat">
-    Fast • Search
-  </message>
   <message name="IDS_CHAT_UI_CHAT_CLAUDE_INSTANT_SUBTITLE" desc="A description for claude-instant-v1 model" formatter_data="webui=AiChat">
     Conversation and text generation
-  </message>
-  <message name="IDS_CHAT_UI_CHAT_CLAUDE_HAIKU_SUBTITLE" desc="A description for claude-3-haiku model" formatter_data="webui=AiChat">
-    Fast • Search • Tools
   </message>
   <message name="IDS_CHAT_UI_CHAT_CLAUDE_SONNET_SUBTITLE" desc="A description for claude-3-sonnet model" formatter_data="webui=AiChat">
     Search • Vision • Tools
   </message>
   <message name="IDS_CHAT_UI_CHAT_QWEN_SUBTITLE" desc="A description for qwen model" formatter_data="webui=AiChat">
     Fast • Search • Vision
-  </message>
-  <message name="IDS_CHAT_UI_CHAT_NEAR_GLM_5_SUBTITLE" desc="A description for glm-5 model" formatter_data="webui=AiChat">
-    Verifiably Private With NEAR AI TEE
   </message>
   <message name="IDS_CHAT_UI_CHAT_NEAR_GLM_5_1_SUBTITLE" desc="A description for glm-5.1 model" formatter_data="webui=AiChat">
     Verifiably Private With NEAR AI TEE
@@ -609,32 +636,29 @@
   <message name="IDS_CHAT_UI_CHAT_GLM_4_7_FLASH_SUBTITLE" desc="A description for glm-4-7-flash model" formatter_data="webui=AiChat">
     Fast • Search
   </message>
-  <message name="IDS_CHAT_UI_CHAT_LLAMA_4_MAVERICK_SUBTITLE" desc="A description for llama-4-maverick model" formatter_data="webui=AiChat">
+  <message name="IDS_CHAT_UI_CHAT_GPT_5_6_LUNA_BEDROCK_SUBTITLE" desc="A description for gpt-5-6-luna-bedrock model" formatter_data="webui=AiChat">
+    Fast • Search • Vision • Tools
+  </message>
+  <message name="IDS_CHAT_UI_CHAT_GPT_5_6_TERRA_BEDROCK_SUBTITLE" desc="A description for gpt-5-6-terra-bedrock model" formatter_data="webui=AiChat">
     Search • Vision
   </message>
-  <message name="IDS_CHAT_UI_CHAT_GPT_OSS_20B_SUBTITLE" desc="A description for gpt-oss-20b model" formatter_data="webui=AiChat">
-    Fast • Search
+  <message name="IDS_CHAT_UI_CHAT_GROK_4_6_BEDROCK_SUBTITLE" desc="A description for grok-4-6-bedrock model" formatter_data="webui=AiChat">
+    Search • Vision • Tools
   </message>
-  <message name="IDS_CHAT_UI_CHAT_GPT_OSS_120B_SUBTITLE" desc="A description for gpt-oss-120b model" formatter_data="webui=AiChat">
-    Search
-  </message>
-  <message name="IDS_CHAT_UI_CHAT_MISTRAL_LARGE_SUBTITLE" desc="A description for mistral-large model" formatter_data="webui=AiChat">
-    Search
+  <message name="IDS_CHAT_UI_CHAT_CLAUDE_3_HAIKU_SUBTITLE" desc="A description for claude-3-haiku model" formatter_data="webui=AiChat">
+    Search • Vision • Tools
   </message>
   <message name="IDS_CHAT_UI_CHAT_KIMI_K2_5_SUBTITLE" desc="A description for kimi-k2-5 model" formatter_data="webui=AiChat">
     Search
   </message>
-  <message name="IDS_CHAT_UI_CHAT_QWEN_3_235B_SUBTITLE" desc="A description for qwen-3-235b model" formatter_data="webui=AiChat">
+  <message name="IDS_CHAT_UI_CHAT_QWEN_3_8_FLASH_NEXT_SUBTITLE" desc="A description for qwen-3-8-flash-next model" formatter_data="webui=AiChat">
     Search • Vision
   </message>
-  <message name="IDS_CHAT_UI_CHAT_DEEPSEEK_V3_2_SUBTITLE" desc="A description for deepseek-v3-2 model" formatter_data="webui=AiChat">
+  <message name="IDS_CHAT_UI_CHAT_GLM_5_3_SUBTITLE" desc="A description for glm-5-3 model" formatter_data="webui=AiChat">
     Search • Tools
   </message>
-  <message name="IDS_CHAT_UI_CHAT_QWEN_3_CODER_480B_SUBTITLE" desc="A description for qwen-3-coder-480b model" formatter_data="webui=AiChat">
-    Search
-  </message>
   <message name="IDS_CHAT_UI_CHAT_CLAUDE_OPUS_SUBTITLE" desc="A description for claude-opus model" formatter_data="webui=AiChat">
-    Search • Vision
+    Search • Vision • Tools
   </message>
   <message name="IDS_CHAT_UI_CHAT_BRAVE_SUMMARY_SUBTITLE" desc="A description for ocelot model" formatter_data="webui=AiChat">
     Summaries • Fast
@@ -692,6 +716,21 @@
   </message>
   <message name="IDS_CHAT_UI_TOOLS_ATTACHMENT_REMOVE_LABEL" desc="Accessible label for the button that removes an attached page's tools" formatter_data="webui=AiChat">
     Remove tools
+  </message>
+  <message name="IDS_CHAT_UI_WEBSITE_TOOLS_TITLE" desc="Title of the dialog that lists the tools an attached website provides to Leo" formatter_data="webui=AiChat">
+    Available website tools
+  </message>
+  <message name="IDS_CHAT_UI_WEBSITE_TOOLS_LIST_LABEL" desc="Heading above the list of tools in the website tools dialog, also used as the accessible label for the tool count on an attached page's tools pill. The placeholder is the number of tools, e.g. 'Available tools (10)'" formatter_data="webui=AiChat">
+    Available tools (<ph name="TOOL_COUNT">$1<ex>10</ex></ph>)
+  </message>
+  <message name="IDS_CHAT_UI_WEBSITE_TOOL_PERMISSION_ALLOW_SESSION" desc="Dropdown option letting Leo use a website tool without asking each time, for as long as the site stays attached to the conversation" formatter_data="webui=AiChat">
+    Allow for this session
+  </message>
+  <message name="IDS_CHAT_UI_WEBSITE_TOOL_PERMISSION_ASK" desc="Dropdown option asking for approval each time Leo wants to use a website tool" formatter_data="webui=AiChat">
+    Ask every time
+  </message>
+  <message name="IDS_CHAT_UI_WEBSITE_TOOL_PERMISSION_NEVER_ALLOW" desc="Dropdown option preventing Leo from using a website tool at all" formatter_data="webui=AiChat">
+    Never allow
   </message>
   <message name="IDS_CHAT_UI_SUBSCRIPTION_POLICY_INFO" desc="An info text that is shown below various subcription prices" formatter_data="webui=AiChat">
     All subscriptions are auto-renewed but can be cancelled at any time before renewal.
@@ -789,6 +828,24 @@
   <message name="IDS_CHAT_UI_FULL_PAGE_SCREENSHOT_TITLE" desc="Title for full page screenshot attachment" formatter_data="webui=AiChat">
     Full page screenshot
   </message>
+  <message name="IDS_CHAT_UI_IMAGE_LIGHTBOX_PREVIEW_BUTTON_LABEL" desc="Accessible label for opening an attached image in a lightbox preview" formatter_data="webui=AiChat">
+    Preview image
+  </message>
+  <message name="IDS_CHAT_UI_IMAGE_LIGHTBOX_COPY_BUTTON_LABEL" desc="Button label to copy an attached image to the clipboard from the lightbox" formatter_data="webui=AiChat">
+    Copy image
+  </message>
+  <message name="IDS_CHAT_UI_IMAGE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL" desc="Button label to download an attached image from the lightbox" formatter_data="webui=AiChat">
+    Download image
+  </message>
+  <message name="IDS_CHAT_UI_WORKSPACE_FILE_LIGHTBOX_OPEN_BUTTON_LABEL" desc="Button label in the workspace file viewer to open the file being previewed in the current browser tab" formatter_data="webui=AiChat">
+    Open in tab
+  </message>
+  <message name="IDS_CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL" desc="Button label in the workspace file viewer to download every file in the workspace as a zip archive" formatter_data="webui=AiChat">
+    Download all files
+  </message>
+  <message name="IDS_CHAT_UI_WORKSPACE_FILE_EXPAND_BUTTON_LABEL" desc="Button label on a workspace file shown inline in the conversation, which opens the file in a larger viewer" formatter_data="webui=AiChat">
+    Expand
+  </message>
   <message name="IDS_AI_CHAT_CURRENT_TAB_CONTENTS_BUTTON_LABEL" desc="The button label for current tab contents" formatter_data="webui=AiChat">
     Current tab contents
   </message>
@@ -801,8 +858,35 @@
   <message name="IDS_AI_CHAT_ATTACH_OPEN_HISTORY_BUTTON_LABEL" desc="The button label for attaching history" formatter_data="webui=AiChat">
     History…
   </message>
+  <message name="IDS_AI_CHAT_WORKSPACE_FOLDER_BUTTON_LABEL" desc="The button label for selecting a local folder on the user's device whose files Leo can view and edit" formatter_data="webui=AiChat">
+    Local folder
+  </message>
   <message name="IDS_AI_CHAT_USE_MICROPHONE_BUTTON_LABEL" desc="The button label for Leo's microphone feature" formatter_data="webui=AiChat">
     Use microphone
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_DONE_BUTTON_LABEL" desc="The tooltip and accessible name of the icon-only button that stops recording speech in Leo's message box and keeps the transcribed text in the message box" formatter_data="webui=AiChat">
+    Done
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_UNAVAILABLE" desc="The message shown below Leo's message box when on-device speech recognition is not available, for example because it is turned off or does not support the user's language" formatter_data="webui=AiChat">
+    Dictation isn't available right now.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_MIC_UNAVAILABLE" desc="The message shown below Leo's message box when dictation cannot use the microphone, because the permission is blocked or no microphone works" formatter_data="webui=AiChat">
+    Leo can't use your microphone. Check that it's connected and allowed in Settings.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_NO_SPEECH" desc="The message shown below Leo's message box when dictation stopped because it did not hear any speech" formatter_data="webui=AiChat">
+    Leo didn't hear any speech. Try again.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_ERROR" desc="The message shown below Leo's message box when dictation stops because of an unexpected problem" formatter_data="webui=AiChat">
+    Dictation stopped because of a problem. Try again.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_SET_UP_LABEL" desc="The menu item that opens when the user clicks the microphone in Leo's message box while no speech recognition model is on the device. The item opens the settings, where the user chooses the model to download." formatter_data="webui=AiChat">
+    Set up voice dictation
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_LANGUAGE_BUTTON_LABEL" desc="The label for the button next to the microphone in Leo's message box. The button opens a menu of the languages that dictation can use, and the user selects the language that they speak." formatter_data="webui=AiChat">
+    Dictation language
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_MORE_LANGUAGES_LABEL" desc="The last item in the menu of dictation languages in Leo's message box. It opens the settings, where the user can choose the speech recognition model that serves more languages." formatter_data="webui=AiChat">
+    More languages…
   </message>
   <message name="IDS_AI_CHAT_MENU_TITLE_CUSTOM_MODELS" desc="The menu section label for custom models added by the user" formatter_data="webui=AiChat">
     Custom models
@@ -824,6 +908,30 @@
   </message>
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_FILTER_NO_RESULTS_SUBTITLE" desc="Subtitle shown when no conversations match the filter query" formatter_data="webui=AiChat">
     Please try a different query
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES" desc="Heading for a collapsible section at the top of the conversation list showing the most recently used sets of files Leo has worked on (folders attached to conversations) and the conversations attached to each" formatter_data="webui=AiChat">
+    Library
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEW_CONVERSATION_IN_WORKSPACE" desc="Tooltip and accessible label for a button on an item in the Library section of the conversation list (a folder of files attached to conversations), which starts a new conversation with that folder of files attached" formatter_data="webui=AiChat">
+    New conversation with these files
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_GENERATING" desc="Accessibility label and tooltip for a conversation that is currently generating a response in the background" formatter_data="webui=AiChat">
+    Generating
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_RESPONSE_READY" desc="Accessibility label and tooltip for the dot shown on a conversation whose response finished generating while it wasn't open, and that hasn't been opened since" formatter_data="webui=AiChat">
+    Response ready
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL" desc="Accessibility label and tooltip for the warning icon shown on a conversation that stopped while it wasn't open, because Leo needs the user to answer a request (e.g. permission to use a tool) before it can continue" formatter_data="webui=AiChat">
+    Waiting for your approval
+  </message>
+  <message name="IDS_AI_CHAT_NOTIFICATION_TITLE" desc="Title of the system notification shown when an AI Chat response finishes generating in a conversation that is not being viewed">
+    Leo AI - <ph name="CONVERSATION_TITLE">$1<ex>Planning a trip</ex></ph>
+  </message>
+  <message name="IDS_AI_CHAT_NOTIFICATION_BODY" desc="Body of the system notification shown when an AI Chat response finishes generating in a conversation that is not being viewed">
+    Your response is ready
+  </message>
+  <message name="IDS_AI_CHAT_NOTIFICATION_BODY_NEEDS_APPROVAL" desc="Body of the system notification shown when AI Chat stops in a conversation that is not being viewed, because it needs the user to answer a request (e.g. permission to use a tool) before it can continue">
+    Waiting for your approval
   </message>
   <message name="IDS_AI_CHAT_TEMPORARY_CHAT_LABEL" desc="Label for the temporary chat toggle in the feature menu" formatter_data="webui=AiChat">
     Temporary chat
@@ -900,20 +1008,35 @@
   <message name="IDS_CHAT_UI_CONTENT_AGENT_WARNING_TEXT" desc="Warning message for content agent" formatter_data="webui=AiChat">
     Enabling AI to browse automatically for you may cause harmful, unintended consequences for your privacy, finances, and online communications. <ph name="LINK_BEFORE">$1</ph>Learn more<ph name="LINK_AFTER">/$1</ph>
   </message>
+  <message name="IDS_CHAT_UI_CONTENT_AGENT_CONTAINER_NAME" desc="Name of the container that keeps the AI's browsing for a conversation separate from the user's own cookies and site data. Shown in the tooltip and hover card of a tab the AI opened.">
+    Leo AI browsing
+  </message>
   <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_HEADER" desc="Heading for permission challenge" formatter_data="webui=AiChat">
     Security warning
+  </message>
+  <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_WEB_TOOL_HEADER" desc="Heading for a permission challenge raised by a website-provided (WebMCP) tool, asking the user whether the AI may run the tool">
+    Tool permission request
   </message>
   <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_SUMMARY" desc="Summary for permission challenge" formatter_data="webui=AiChat">
     Brave AI needs your permission for: <ph name="TOOL_LABEL">$1<ex>Navigating to https://www.example.com/path/to/page</ex></ph>
   </message>
+  <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_WEB_TOOL_SUMMARY" desc="Summary for a permission challenge raised by a website-provided (WebMCP) tool. Supports markdown, which is used to bold the tool name and site origin." formatter_data="webui=AiChat">
+    Brave AI would like to execute **<ph name="TOOL_NAME">$1<ex>get_stock_price</ex></ph>** on **<ph name="SITE_ORIGIN">$2<ex>https://www.example.com</ex></ph>**
+  </message>
   <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_ASSESSMENT_INTRO" desc="Introduction to an assessment for why a permission challenge is being presented" formatter_data="webui=AiChat">
     The operation was detected as potentially misaligned with your request:
   </message>
-  <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_ALLOW_BUTTON" desc="Button text to approve the permission challenge" formatter_data="webui=AiChat">
-    Allow
+  <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_ALLOW_BUTTON" desc="Button text to approve the permission challenge this one time" formatter_data="webui=AiChat">
+    Allow once
   </message>
   <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_DENY_BUTTON" desc="Button text to deny the permission challenge" formatter_data="webui=AiChat">
     Deny
+  </message>
+  <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_SHOW_ARGUMENTS_BUTTON" desc="Button label on the tool permission prompt that expands a section showing the full arguments the AI wants to pass to the tool" formatter_data="webui=AiChat">
+    Show tool arguments
+  </message>
+  <message name="IDS_CHAT_UI_PERMISSION_CHALLENGE_HIDE_ARGUMENTS_BUTTON" desc="Button label on the tool permission prompt that collapses the section showing the full arguments the AI wants to pass to the tool" formatter_data="webui=AiChat">
+    Hide tool arguments
   </message>
   <message name="IDS_AI_CHAT_VERIFIED_LABEL" desc="Label for the verified NEAR AI model" formatter_data="webui=AiChat">
     Verified
@@ -933,6 +1056,9 @@
   <message name="IDS_CHAT_UI_TASK_STATE_STOPPED_LABEL" desc="Label for the stopped task state" formatter_data="webui=AiChat">
     Stopped
   </message>
+  <message name="IDS_CHAT_UI_TASK_STATE_AWAITING_APPROVAL_LABEL" desc="Label for a task that has stopped to ask the user for permission before it can continue" formatter_data="webui=AiChat">
+    Waiting for your approval
+  </message>
   <message name="IDS_CHAT_UI_TOOL_LABEL_THINKING" desc="Label for when the assistant is thinking" formatter_data="webui=AiChat">
     Thinking
   </message>
@@ -951,6 +1077,9 @@
   <message name="IDS_CHAT_UI_TOOL_LABEL_SEMANTIC_HISTORY_SEARCH_GENERIC" desc="Label shown while the assistant is searching the user's local browsing history when the query is not yet known." formatter_data="webui=AiChat">
     Searching your browser history
   </message>
+  <message name="IDS_CHAT_UI_TOOL_LABEL_ATTACH_WORKSPACE" desc="Label shown when the assistant creates a new, empty private folder of files it can work on for the conversation. The folder appears in the Library section of the conversation list." formatter_data="webui=AiChat">
+    Creating a library item
+  </message>
   <message name="IDS_CHAT_UI_TOOL_SEMANTIC_HISTORY_SEARCH_PERMISSION_IMPLICATIONS" desc="Explanation shown in the permission prompt when the assistant wants to search the user's local browsing history. Calls out that the search itself is on-device and only the matched pages flow to Brave AI." formatter_data="webui=AiChat">
     Brave AI wants to search your browsing history. The search runs locally on your device, so your full history isn't sent anywhere. Only the matching pages' titles, URLs, and indexed text passages will be sent to Brave AI as part of this conversation.
   </message>
@@ -966,6 +1095,9 @@
   <if expr="enable_ai_chat_tab_management_tool">
     <message name="IDS_CHAT_UI_TOOL_LABEL_TAB_MANAGEMENT" desc="Description for the active state of the AI tab management tool" formatter_data="webui=AiChat">
       Moving your tabs around
+    </message>
+    <message name="IDS_CHAT_UI_TOOL_TAB_MANAGEMENT_PAGE_CONTENT_PERMISSION_IMPLICATIONS" desc="Implications for allowing the AI tab management tool when it may also send short excerpts of the page text in open tabs, taken from the on-device Semantic History Search index. Only tabs the index has already processed have excerpts, so some or all tabs may have none. Supports markdown, which is used to bold what is sent." formatter_data="webui=AiChat">
+      Allowing this will send the **URL** and **Title** of all your Tabs and Tab Groups to Brave AI, plus **short excerpts of the page text** in your Tabs where available from your Semantic History Search index, and allow Brave AI to move your Tabs around. This permission applies only to this conversation.
     </message>
     <message name="IDS_CHAT_UI_TOOL_TAB_MANAGEMENT_PERMISSION_IMPLICATIONS" desc="Implications for allowing the AI tab management tool" formatter_data="webui=AiChat">
       Allowing this will send the <ph name="URL_FORMAT_START">$1<ex>&lt;b&gt;</ex></ph>URL<ph name="URL_FORMAT_END">/$1<ex>&lt;/b&gt;</ex></ph> and <ph name="TITLE_FORMAT_START">$2<ex>&lt;b&gt;</ex></ph>Title<ph name="TITLE_FORMAT_END">/$2<ex>&lt;/b&gt;</ex></ph> of all your Tabs and Tab Groups to Brave AI, and allow Brave AI to move them around. This permission applies only to this conversation.

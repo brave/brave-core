@@ -411,7 +411,7 @@ export function createInterfaceApi<
       type QArgs = ArgsOf<typeof name>
       type QData = DataOf<typeof name>
 
-      if (!queryOptions.staleTime) {
+      if (queryOptions.staleTime === undefined) {
         // The default for staleTime is 0, meaning a result is stale as soon
         // as it is received. That results in every useQuery call causing a
         // re-fetch after returning the stale data.
@@ -502,6 +502,10 @@ export function createInterfaceApi<
           || typeof old !== 'object'
         ) {
           // Technically we shouldn't allow this as it might just be partial
+          return update as QData
+        }
+        // Replace Maps and Sets rather than merging them as objects.
+        if (update instanceof Map || update instanceof Set) {
           return update as QData
         }
         // Objects can be combined
@@ -688,6 +692,11 @@ export function createInterfaceApi<
 
   type EventInternalData<T> = { payload: T; eventCount: number }
 
+  // Event data can't be refetched, so keep it after the last observer goes
+  // away: a component mounting later still gets the latest payload. It's
+  // removed by reset<Event>() or close().
+  const eventGcTime = Infinity
+
   function emitEvent<K extends EvAll>(
     eventName: K,
     ...argsAndPayload: [...KeyArgsOf<K>, PayloadOf<K>]
@@ -697,8 +706,13 @@ export function createInterfaceApi<
       0,
       argsAndPayload.length - 1,
     ) as KeyArgsOf<K>
+    const queryKey = [rootKey, eventName, ...keyArgs]
+    // setQueryData takes no gcTime, so create the query first with one.
+    queryClient
+      .getQueryCache()
+      .build(queryClient, { queryKey, gcTime: eventGcTime })
     queryClient.setQueryData<EventInternalData<PayloadOf<K>>>(
-      [rootKey, eventName, ...keyArgs],
+      queryKey,
       (old) => ({ payload, eventCount: (old?.eventCount ?? 0) + 1 }),
     )
   }
@@ -772,6 +786,7 @@ export function createInterfaceApi<
         {
           queryKey: [...keyBase, ...keyArgs],
           enabled: false,
+          gcTime: eventGcTime,
           queryFn: () =>
             Promise.reject(
               new Error(
@@ -798,6 +813,7 @@ export function createInterfaceApi<
       >(queryClient, {
         queryKey: [...keyBase, ...keyArgs],
         enabled: false,
+        gcTime: eventGcTime,
         queryFn: () =>
           Promise.reject(
             new Error(
@@ -960,7 +976,7 @@ export function createInterfaceApi<
     close: () => {
       // Cancel all pending queries for this API key
       queryClient.cancelQueries({ queryKey: [rootKey], exact: false })
-      // Queries will be gc with no subscribers but we can remove them immediately
+      // Event data is never gc'd, so remove everything for this API now
       queryClient.removeQueries({ queryKey: [rootKey], exact: false })
     },
   }

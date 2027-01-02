@@ -4,9 +4,10 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
+import("//brave/components/brave_vpn/common/v2/branding.gni")
+
 if (is_mac) {
   import("//build/config/mac/rules.gni")
-  import("//build/util/branding.gni")
   import("//build/util/process_version.gni")
 }
 if (is_win) {
@@ -19,6 +20,22 @@ source_set("core") {
   sources = [
     "agent_app.cc",
     "agent_app.h",
+    "agent_endpoint_impl.cc",
+    "agent_endpoint_impl.h",
+    "browser_host_impl.cc",
+    "browser_host_impl.h",
+    "browser_host_provider_impl.cc",
+    "browser_host_provider_impl.h",
+    "browser_registry.cc",
+    "browser_registry.h",
+    "connection_api.cc",
+    "connection_api.h",
+    "connection_api_simulator.cc",
+    "connection_api_simulator.h",
+    "connection_manager.cc",
+    "connection_manager.h",
+    "helper_client.cc",
+    "helper_client.h",
     "single_instance.h",
   ]
 
@@ -26,22 +43,38 @@ source_set("core") {
     sources += [ "win/single_instance_win.cc" ]
   }
 
-  if (is_mac) {
+  if (is_posix) {
     sources += [ "posix/single_instance_posix.cc" ]
   }
 
-  public_deps = [ "//base" ]
+  public_deps = [
+    "//base",
+    "//brave/components/brave_vpn/app/v2/shared",
+    "//brave/components/brave_vpn/common/mojom:agent",
+    "//brave/components/brave_vpn/common/mojom:helper",
+    "//brave/components/brave_vpn/common/v2:client",
+    "//components/named_mojo_ipc_server",
+    "//mojo/public/cpp/bindings",
+    "//mojo/public/cpp/platform",
+    "//net",
+  ]
+
+  deps = [
+    "//brave/components/brave_vpn/common/v2:common",
+    "//components/power_monitor",
+    "//mojo/core/embedder",
+  ]
 }
 
 if (is_win) {
   process_version_rc_template("version_resources") {
     sources = [ "win/agent.ver" ]
-    output = "$target_gen_dir/brave_vpn_agent_app.rc"
+    output = "$target_gen_dir/$vpn_agent_executable_name.rc"
   }
 }
 
 executable("agent") {
-  output_name = "brave_vpn_agent_app"
+  output_name = vpn_agent_executable_name
 
   configs += [ "//build/config/compiler:wexit_time_destructors" ]
   sources = [ "main.cc" ]
@@ -69,9 +102,6 @@ executable("agent") {
 }
 
 if (is_mac) {
-  vpn_agent_product_full_name = "$chrome_product_full_name VPN Agent"
-  vpn_agent_bundle_id = "$chrome_mac_bundle_id.vpn.agent"
-
   # Assembles the agent executable and Info.plist into an app bundle.
   mac_app_bundle("brave_vpn_agent_bundle") {
     info_plist = "mac/Info.plist"
@@ -131,14 +161,56 @@ if (is_mac) {
   }
 }
 
-source_set("unit_tests") {
+source_set("test_support") {
   testonly = true
-  sources = [ "single_instance_unittest.cc" ]
 
-  deps = [
+  sources = [
+    "test/fake_browser_endpoint.cc",
+    "test/fake_browser_endpoint.h",
+    "test/fake_browser_peer.h",
+    "test/fake_connection_api.cc",
+    "test/fake_connection_api.h",
+    "test/fake_connection_manager.cc",
+    "test/fake_connection_manager.h",
+    "test/fake_helper.cc",
+    "test/fake_helper.h",
+    "test/vpn_region_test_util.cc",
+    "test/vpn_region_test_util.h",
+  ]
+
+  public_deps = [
     ":core",
     "//base",
     "//base/test:test_support",
+    "//brave/components/brave_vpn/app/v2/shared:test_support",
+    "//brave/components/brave_vpn/common/mojom:agent",
+    "//mojo/public/cpp/bindings",
+  ]
+
+  deps = [ "//brave/components/brave_vpn/common/v2:test_support" ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "browser_host_impl_unittest.cc",
+    "browser_host_provider_impl_unittest.cc",
+    "browser_registry_unittest.cc",
+    "connection_manager_unittest.cc",
+    "helper_client_unittest.cc",
+    "single_instance_unittest.cc",
+  ]
+
+  deps = [
+    ":core",
+    ":test_support",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_vpn/app/v2/shared:test_support",
+    "//brave/components/brave_vpn/common/mojom:agent",
+    "//brave/components/brave_vpn/common/mojom:helper",
+    "//mojo/public/cpp/bindings",
+    "//net:test_support",
     "//testing/gtest",
   ]
 }

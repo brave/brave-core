@@ -6,7 +6,7 @@
 import * as React from 'react'
 import { render } from '@testing-library/react'
 
-import BraveCoreThemeProvider from '../../../../../common/BraveCoreThemeProvider'
+import { WalletTestThemeProvider } from '../../../../utils/test-utils'
 
 // Components
 import {
@@ -28,7 +28,7 @@ const activeOrigin = {
 describe('Connect with site header', () => {
   const renderComponent = () => {
     const { container } = render(
-      <BraveCoreThemeProvider>
+      <WalletTestThemeProvider>
         <DomainTextContainer
           data-key='domain-text-container'
           width='100px'
@@ -38,13 +38,10 @@ describe('Connect with site header', () => {
             {activeOrigin.eTldPlusOne}
           </SiteName>
           <SiteURL data-key='domain-text-origin'>
-            <CreateSiteOrigin
-              originSpec={activeOrigin.originSpec}
-              eTldPlusOne={activeOrigin.eTldPlusOne}
-            />
+            <CreateSiteOrigin originInfo={activeOrigin} />
           </SiteURL>
         </DomainTextContainer>
-      </BraveCoreThemeProvider>,
+      </WalletTestThemeProvider>,
     )
     return { container }
   }

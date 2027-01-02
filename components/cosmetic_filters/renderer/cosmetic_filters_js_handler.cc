@@ -6,6 +6,7 @@
 #include "brave/components/cosmetic_filters/renderer/cosmetic_filters_js_handler.h"
 
 #include <optional>
+#include <string_view>
 #include <utility>
 
 #include "base/check.h"
@@ -19,6 +20,7 @@
 #include "base/values.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/content_settings/renderer/brave_content_settings_agent_impl.h"
+#include "brave/components/cosmetic_filters/common/scriptlet_constants.h"
 #include "brave/components/cosmetic_filters/resources/grit/cosmetic_filters_generated.h"
 #include "content/public/renderer/render_frame.h"
 #include "gin/converter.h"
@@ -51,7 +53,8 @@ constexpr char kObservingScriptletEntryPoint[] =
 
 constexpr char kScriptletInitScript[] =
     R"((function() {
-          let text = '(function() {\nconst scriptletGlobals = (() => {\nconst forwardedMapMethods = ["has", "get", "set"];\nconst handler = {\nget(target, prop) { if (forwardedMapMethods.includes(prop)) { return Map.prototype[prop].bind(target) } return target.get(prop); },\nset(target, prop, value) { if (!forwardedMapMethods.includes(prop)) { target.set(prop, value); } }\n};\nreturn new Proxy(new Map(%s), handler);\n})();\nlet deAmpEnabled = %s;\n' + %s + '})()';
+          let text =
+              `(function() {\n%s\n` + %s + '})()';
           let script;
           try {
             script = document.createElement('script');
@@ -136,7 +139,7 @@ constexpr char kBtnQuitTextPropery[] = "btnQuitText";
 
 std::string LoadDataResource(const int id) {
   auto& resource_bundle = ui::ResourceBundle::GetSharedInstance();
-  if (resource_bundle.IsGzipped(id)) {
+  if (resource_bundle.IsCompressed(id)) {
     return resource_bundle.LoadDataResourceString(id);
   }
 
@@ -147,13 +150,14 @@ bool IsVettedSearchEngine(const GURL& url) {
   std::string domain_and_registry =
       net::registry_controlled_domains::GetDomainAndRegistry(
           url, net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
-  size_t registry_len = net::registry_controlled_domains::GetRegistryLength(
-      url, net::registry_controlled_domains::EXCLUDE_UNKNOWN_REGISTRIES,
-      net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
-  if (domain_and_registry.length() > registry_len + 1) {
+  std::optional<std::string_view> registry =
+      net::registry_controlled_domains::GetRegistry(
+          url, net::registry_controlled_domains::EXCLUDE_UNKNOWN_REGISTRIES,
+          net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
+  if (registry && domain_and_registry.length() > registry->length() + 1) {
     std::string_view host =
         std::string_view(domain_and_registry)
-            .substr(0, domain_and_registry.length() - registry_len - 1);
+            .substr(0, domain_and_registry.length() - registry->length() - 1);
     if (kVettedSearchEngines.contains(host)) {
       return true;
     }
@@ -626,14 +630,14 @@ bool CosmeticFiltersJSHandler::ProcessURL(
       render_frame_->GetBlinkPreferences().page_in_reader_mode;
   if (page_in_reader_mode ||
       (!force_cosmetic_filtering &&
-       !content_settings->IsCosmeticFilteringEnabled(url_))) {
+       !content_settings->IsCosmeticFilteringEnabled())) {
     return false;
   }
 
   enabled_1st_party_cf_ =
       force_cosmetic_filtering ||
       render_frame_->GetWebFrame()->IsCrossOriginToOutermostMainFrame() ||
-      content_settings->IsFirstPartyCosmeticFilteringEnabled(url_) ||
+      content_settings->IsFirstPartyCosmeticFilteringEnabled() ||
       net::registry_controlled_domains::SameDomainOrHost(
           url_,
           url::Origin::CreateFromNormalizedTuple("https", "youtube.com", 443),
@@ -677,6 +681,17 @@ void CosmeticFiltersJSHandler::OnUrlCosmeticResources(
   std::move(callback).Run();
 }
 
+bool CosmeticFiltersJSHandler::RunJS(std::string_view script) {
+  blink::WebLocalFrame* web_frame = render_frame_->GetWebFrame();
+  base::WeakPtr<CosmeticFiltersJSHandler> guard =
+      weak_ptr_factory_.GetWeakPtr();
+  web_frame->ExecuteScriptInIsolatedWorld(
+      isolated_world_id_,
+      blink::WebScriptSource(blink::WebString::FromUtf8(script)),
+      blink::BackForwardCacheAware::kAllow);
+  return static_cast<bool>(guard);
+}
+
 void CosmeticFiltersJSHandler::ApplyRules(bool de_amp_enabled) {
   blink::WebLocalFrame* web_frame = render_frame_->GetWebFrame();
   if (!resources_dict_ || web_frame->IsProvisional())
@@ -693,16 +708,16 @@ void CosmeticFiltersJSHandler::ApplyRules(bool de_amp_enabled) {
     const bool scriptlet_debug_enabled = base::FeatureList::IsEnabled(
         brave_shields::features::kBraveAdblockScriptletDebugLogs);
 
-    scriptlet_script =
-        absl::StrFormat(kScriptletInitScript,
-                        scriptlet_debug_enabled ? "[[\"canDebug\", true]]" : "",
-                        de_amp_enabled ? "true" : "false", scriptlet_script);
+    const std::string scriptlet_globals = GetScriptletGlobalsScript(
+        de_amp_enabled, /*can_debug=*/scriptlet_debug_enabled);
+    scriptlet_script = absl::StrFormat(kScriptletInitScript, scriptlet_globals,
+                                       scriptlet_script);
   }
+
   if (!scriptlet_script.empty()) {
-    web_frame->ExecuteScriptInIsolatedWorld(
-        isolated_world_id_,
-        blink::WebScriptSource(blink::WebString::FromUtf8(scriptlet_script)),
-        blink::BackForwardCacheAware::kAllow);
+    if (!RunJS(scriptlet_script)) {
+      return;
+    }
   }
 
   // Working on css rules
@@ -719,10 +734,9 @@ void CosmeticFiltersJSHandler::ApplyRules(bool de_amp_enabled) {
   std::string pre_init_script =
       absl::StrFormat(kPreInitScript, cosmetic_filtering_init_script);
 
-  web_frame->ExecuteScriptInIsolatedWorld(
-      isolated_world_id_,
-      blink::WebScriptSource(blink::WebString::FromUtf8(pre_init_script)),
-      blink::BackForwardCacheAware::kAllow);
+  if (!RunJS(pre_init_script)) {
+    return;
+  }
 
   const std::string* procedural_actions_script =
       resources_dict_->FindString("procedural_actions_script");
@@ -730,12 +744,17 @@ void CosmeticFiltersJSHandler::ApplyRules(bool de_amp_enabled) {
     v8::Isolate* isolate = web_frame->GetAgentGroupScheduler()->Isolate();
     v8::HandleScope handle_scope(isolate);
 
+    base::WeakPtr<CosmeticFiltersJSHandler> guard =
+        weak_ptr_factory_.GetWeakPtr();
     v8::Local<v8::Value> v8_stylesheet =
         web_frame->ExecuteScriptInIsolatedWorldAndReturnValue(
             isolated_world_id_,
             blink::WebScriptSource(
                 blink::WebString::FromUtf8(*procedural_actions_script)),
             blink::BackForwardCacheAware::kAllow);
+    if (!guard) {
+      return;
+    }
     if (!v8_stylesheet.IsEmpty() && v8_stylesheet->IsString()) {
       v8::Local<v8::String> v8_str = v8_stylesheet.As<v8::String>();
       int length = v8_str->Utf8LengthV2(isolate);
@@ -748,7 +767,9 @@ void CosmeticFiltersJSHandler::ApplyRules(bool de_amp_enabled) {
     }
   }
 
-  ExecuteObservingBundleEntryPoint();
+  if (!ExecuteObservingBundleEntryPoint()) {
+    return;
+  }
 
   CSSRulesRoutine(*resources_dict_);
 }
@@ -758,7 +779,6 @@ void CosmeticFiltersJSHandler::CSSRulesRoutine(
   SCOPED_UMA_HISTOGRAM_TIMER_MICROS("Brave.CosmeticFilters.CSSRulesRoutine");
   TRACE_EVENT1("brave.adblock", "CSSRulesRoutine", "url", url_.spec());
 
-  blink::WebLocalFrame* web_frame = render_frame_->GetWebFrame();
   const auto* cf_exceptions_list = resources_dict.FindList("exceptions");
   if (cf_exceptions_list) {
     for (const auto& item : *cf_exceptions_list) {
@@ -794,11 +814,9 @@ void CosmeticFiltersJSHandler::CSSRulesRoutine(
       // Building a script for stylesheet modifications
       std::string new_selectors_script =
           absl::StrFormat(kHideSelectorsInjectScript, json_selectors);
-      web_frame->ExecuteScriptInIsolatedWorld(
-          isolated_world_id_,
-          blink::WebScriptSource(
-              blink::WebString::FromUtf8(new_selectors_script)),
-          blink::BackForwardCacheAware::kAllow);
+      if (!RunJS(new_selectors_script)) {
+        return;
+      }
     }
   }
 
@@ -816,8 +834,11 @@ void CosmeticFiltersJSHandler::CSSRulesRoutine(
     InjectStylesheet(stylesheet);
   }
 
-  if (!enabled_1st_party_cf_)
-    ExecuteObservingBundleEntryPoint();
+  if (!enabled_1st_party_cf_) {
+    if (!ExecuteObservingBundleEntryPoint()) {
+      return;
+    }
+  }
 }
 
 void CosmeticFiltersJSHandler::OnHiddenClassIdSelectors(
@@ -862,7 +883,6 @@ void CosmeticFiltersJSHandler::OnHiddenClassIdSelectors(
     }
     InjectStylesheet(stylesheet);
   } else {
-    blink::WebLocalFrame* web_frame = render_frame_->GetWebFrame();
     std::string json_selectors;
     if (!base::JSONWriter::Write(*hide_selectors, &json_selectors) ||
         json_selectors.empty()) {
@@ -872,19 +892,20 @@ void CosmeticFiltersJSHandler::OnHiddenClassIdSelectors(
     std::string new_selectors_script =
         absl::StrFormat(kHideSelectorsInjectScript, json_selectors);
     if (hide_selectors->size() != 0) {
-      web_frame->ExecuteScriptInIsolatedWorld(
-          isolated_world_id_,
-          blink::WebScriptSource(
-              blink::WebString::FromUtf8(new_selectors_script)),
-          blink::BackForwardCacheAware::kAllow);
+      if (!RunJS(new_selectors_script)) {
+        return;
+      }
     }
 
-    if (!enabled_1st_party_cf_)
-      ExecuteObservingBundleEntryPoint();
+    if (!enabled_1st_party_cf_) {
+      if (!ExecuteObservingBundleEntryPoint()) {
+        return;
+      }
+    }
   }
 }
 
-void CosmeticFiltersJSHandler::ExecuteObservingBundleEntryPoint() {
+bool CosmeticFiltersJSHandler::ExecuteObservingBundleEntryPoint() {
   blink::WebLocalFrame* web_frame = render_frame_->GetWebFrame();
   CHECK(web_frame);
 
@@ -898,20 +919,19 @@ void CosmeticFiltersJSHandler::ExecuteObservingBundleEntryPoint() {
         LoadDataResource(IDR_COSMETIC_FILTERS_COSMETIC_FILTERS_BUNDLE_JS));
     bundle_injected_ = true;
 
-    web_frame->ExecuteScriptInIsolatedWorld(
-        isolated_world_id_,
-        blink::WebScriptSource(blink::WebString::FromUtf8(*s_observing_script)),
-        blink::BackForwardCacheAware::kAllow);
+    if (!RunJS(*s_observing_script)) {
+      return false;
+    }
 
     // kObservingScriptletEntryPoint was called by `s_observing_script`.
-    return;
+    return true;
   }
 
-  web_frame->ExecuteScriptInIsolatedWorld(
-      isolated_world_id_,
-      blink::WebScriptSource(
-          blink::WebString::FromUtf8(kObservingScriptletEntryPoint)),
-      blink::BackForwardCacheAware::kAllow);
+  if (!RunJS(kObservingScriptletEntryPoint)) {
+    return false;
+  }
+
+  return true;
 }
 
 }  // namespace cosmetic_filters

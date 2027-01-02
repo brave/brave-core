@@ -18,7 +18,7 @@ namespace brave_ads::database::table {
 
 AdEventInfo AdEventFromMojomRow(const mojom::DBRowInfoPtr& mojom_db_row) {
   CHECK(mojom_db_row);
-  CHECK_EQ(10U, mojom_db_row->column_values_union.size());
+  CHECK_EQ(12U, mojom_db_row->column_values_union.size());
 
   AdEventInfo ad_event;
 
@@ -36,6 +36,8 @@ AdEventInfo AdEventFromMojomRow(const mojom::DBRowInfoPtr& mojom_db_row) {
   if (!created_at.is_null()) {
     ad_event.created_at = created_at;
   }
+  ad_event.has_order_id = ColumnBool(mojom_db_row, 10);
+  ad_event.has_order_value = ColumnBool(mojom_db_row, 11);
 
   return ad_event;
 }

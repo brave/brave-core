@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//build/config/ios/ios_swift_framework_bundle.gni")
 import("//build/config/ios/rules.gni")
 
 nala_icons = [
@@ -27,6 +28,7 @@ nala_icons = [
   "leo.bar.chart.svg",
   "leo.biometric.login.svg",
   "leo.bitcoin.svg",
+  "leo.brave.ask.svg",
   "leo.brave.icon-monochrome.svg",
   "leo.brave.icon-outline.svg",
   "leo.browser.back.svg",
@@ -69,6 +71,7 @@ nala_icons = [
   "leo.currency.exchange.svg",
   "leo.disable.outline.svg",
   "leo.discover.svg",
+  "leo.dock.svg",
   "leo.download.svg",
   "leo.edit.box.svg",
   "leo.edit.pencil.svg",
@@ -80,6 +83,7 @@ nala_icons = [
   "leo.file.svg",
   "leo.file.warning.svg",
   "leo.filter.settings.svg",
+  "leo.finger.swipe-left.svg",
   "leo.folder.svg",
   "leo.folder.download.svg",
   "leo.folder.exchange.svg",
@@ -104,6 +108,7 @@ nala_icons = [
   "leo.help.outline.svg",
   "leo.history.svg",
   "leo.idea.svg",
+  "leo.image.svg",
   "leo.import.arrow.svg",
   "leo.info.filled.svg",
   "leo.info.ios-only.svg",
@@ -115,8 +120,10 @@ nala_icons = [
   "leo.keyboard.svg",
   "leo.laptop.svg",
   "leo.launch.svg",
+  "leo.leo.voice-input.svg",
   "leo.list.settings.svg",
   "leo.list.svg",
+  "leo.location.on.svg",
   "leo.lock.dots.svg",
   "leo.lock.open.svg",
   "leo.lock.plain.svg",
@@ -196,6 +203,7 @@ nala_icons = [
   "leo.rewind.filled.svg",
   "leo.rss.svg",
   "leo.safe.svg",
+  "leo.search.goggles.svg",
   "leo.search.history.svg",
   "leo.search.movie.svg",
   "leo.search.svg",
@@ -203,10 +211,12 @@ nala_icons = [
   "leo.search.zoom-in.svg",
   "leo.send.filled.svg",
   "leo.send.svg",
+  "leo.set.as-default.svg",
   "leo.settings.svg",
   "leo.share.macos.svg",
   "leo.share.svg",
   "leo.shield.block.svg",
+  "leo.shield.done-filled.svg",
   "leo.shield.done.svg",
   "leo.shred.data.svg",
   "leo.shuffle.off.svg",
@@ -255,53 +265,35 @@ action("make_symbols_asset_catalog") {
   args = [
     "--output",
     rebase_path("$target_gen_dir/NalaSymbols.xcassets"),
-    "--leo_sf_symbols_directory",
-    rebase_path("//brave/node_modules/@brave/leo-sf-symbols"),
+    "--nala_sf_symbols_directory",
+    rebase_path("//brave/node_modules/@brave/nala/icons-sf"),
     "--icons",
     string_join(",", nala_icons),
   ]
   outputs = [ "$target_gen_dir/NalaSymbols.xcassets" ]
-  inputs = rebase_path(nala_icons,
-                       ".",
-                       "//brave/node_modules/@brave/leo-sf-symbols/symbols")
-}
-
-nala_assets_public_headers = [ "public/nala_bundle.h" ]
-
-action("nala_assets_umbrella_header") {
-  script = "//build/config/ios/generate_umbrella_header.py"
-
-  full_header_path = target_gen_dir + "/NalaAssets.h"
-  outputs = [ full_header_path ]
-
-  args = [
-    "--output-path",
-    rebase_path(full_header_path, root_build_dir),
-  ]
-
-  args += rebase_path(nala_assets_public_headers, root_build_dir)
+  inputs =
+      rebase_path(nala_icons, ".", "//brave/node_modules/@brave/nala/icons-sf")
 }
 
 # Swift Package Manager cannot import a `.bundle` unfortunately so we have to
 # create a framework bundle instead
-ios_framework_bundle("nala_assets_framework") {
+ios_swift_framework_bundle("nala_assets_framework") {
   output_name = "NalaAssets"
   output_dir = root_out_dir
   info_plist = "Info.plist"
-  deps = [
-    ":nala_assets",
-    ":nala_assets_umbrella_header",
+  deps = [ ":nala_assets" ]
+  sources = [
+    "//brave/node_modules/@brave/nala/tokens/ios-swift/ColorSetAccessors.swift",
+    "//brave/node_modules/@brave/nala/tokens/ios-swift/Gradients.swift",
+    "nala_bundle.swift",
   ]
-  public_headers = get_target_outputs(":nala_assets_umbrella_header")
-  public_headers += nala_assets_public_headers
-  sources = [ "internal/nala_bundle.m" ] + nala_assets_public_headers
   frameworks = [ "Foundation.framework" ]
 }
 
 bundle_data("nala_assets") {
   sources = get_target_outputs(":make_symbols_asset_catalog")
   sources += [ rebase_path(
-          "//brave/node_modules/@brave/leo/tokens/ios-swift/Colors.xcassets") ]
+          "//brave/node_modules/@brave/nala/tokens/ios-swift/Colors.xcassets") ]
   outputs = [ "{{bundle_contents_dir}}/{{source_file_part}}" ]
   public_deps = [ ":make_symbols_asset_catalog" ]
 }

@@ -10,17 +10,24 @@
 
 #include "base/check.h"
 #include "base/functional/callback_helpers.h"
+#include "base/run_loop.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/focus_mode/focus_mode_controller.h"
 #include "brave/browser/ui/focus_mode/focus_mode_features.h"
+#include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_account/features.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/commander/common/buildflags/buildflags.h"
 #include "brave/components/email_aliases/buildflags/buildflags.h"
 #include "brave/components/skus/common/features.h"
 #include "brave/components/tor/buildflags/buildflags.h"
@@ -32,10 +39,18 @@
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+#include "chrome/browser/ui/browser_window.h"
+#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
+#include "chrome/browser/ui/immersive/immersive_mode_controller.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/toasts/api/toast_id.h"
+#include "chrome/browser/ui/toasts/toast_controller.h"
 #include "chrome/browser/ui/ui_features.h"
+#include "chrome/common/webui_url_constants.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/web_ui_mocha_browser_test.h"
 #include "components/policy/core/browser/browser_policy_connector.h"
 #include "components/policy/core/common/mock_configuration_policy_provider.h"
 #include "components/policy/core/common/policy_map.h"
@@ -43,11 +58,24 @@
 #include "components/prefs/pref_service.h"
 #include "components/saved_tab_groups/public/tab_group_sync_service.h"
 #include "components/sync/base/command_line_switches.h"
+#include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_controller.h"
 #include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_utils.h"
+#include "net/test/embedded_test_server/embedded_test_server.h"
+
+#if BUILDFLAG(IS_MAC)
+#include "ui/base/test/scoped_fake_nswindow_fullscreen.h"
+#endif
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/components/ai_chat/core/browser/utils.h"
+#endif
+
+#if BUILDFLAG(ENABLE_COMMANDER)
+#include "brave/components/commander/common/features.h"
 #endif
 
 #if BUILDFLAG(ENABLE_TOR)
@@ -62,11 +90,20 @@
 #include "brave/components/brave_vpn/common/pref_names.h"
 #endif
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+#include "brave/components/brave_rewards/core/rewards_util.h"
+#endif
+
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
+#endif
+
 #if BUILDFLAG(ENABLE_EMAIL_ALIASES)
 #include "brave/browser/ui/email_aliases/email_aliases_controller.h"
+#include "brave/browser/ui/webui/email_aliases/email_aliases_promo_ui.h"
+#include "brave/components/email_aliases/email_aliases.mojom.h"
 #include "brave/components/email_aliases/features.h"
 #include "brave/components/email_aliases/pref_names.h"
-#include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
 #endif
 
 #if defined(TOOLKIT_VIEWS)
@@ -103,7 +140,31 @@ class BraveBrowserCommandControllerTest : public InProcessBrowserTest {
                  policy::POLICY_LEVEL_MANDATORY, policy::POLICY_SCOPE_MACHINE,
                  policy::POLICY_SOURCE_PLATFORM, base::Value(!value), nullptr);
     provider_.UpdateChromePolicy(policies);
-    EXPECT_EQ(ai_chat::IsAIChatEnabled(browser()->profile()->GetPrefs()),
+    EXPECT_EQ(ai_chat::IsAIChatEnabled(browser()->GetProfile()->GetPrefs()),
+              !value);
+  }
+#endif
+
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+  void BlockRewardsByPolicy(bool value) {
+    policy::PolicyMap policies;
+    policies.Set(policy::key::kBraveRewardsDisabled,
+                 policy::POLICY_LEVEL_MANDATORY, policy::POLICY_SCOPE_USER,
+                 policy::POLICY_SOURCE_PLATFORM, base::Value(value), nullptr);
+    provider_.UpdateChromePolicy(policies);
+    EXPECT_EQ(brave_rewards::IsSupported(browser()->GetProfile()->GetPrefs()),
+              !value);
+  }
+#endif
+
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+  void BlockWalletByPolicy(bool value) {
+    policy::PolicyMap policies;
+    policies.Set(policy::key::kBraveWalletDisabled,
+                 policy::POLICY_LEVEL_MANDATORY, policy::POLICY_SCOPE_USER,
+                 policy::POLICY_SOURCE_PLATFORM, base::Value(value), nullptr);
+    provider_.UpdateChromePolicy(policies);
+    EXPECT_EQ(brave_wallet::IsAllowed(browser()->GetProfile()->GetPrefs()),
               !value);
   }
 #endif
@@ -115,14 +176,15 @@ class BraveBrowserCommandControllerTest : public InProcessBrowserTest {
                  policy::POLICY_SCOPE_MACHINE, policy::POLICY_SOURCE_PLATFORM,
                  base::Value(value), nullptr);
     provider_.UpdateChromePolicy(policies);
-    EXPECT_EQ(
-        brave_vpn::IsBraveVPNDisabledByPolicy(browser()->profile()->GetPrefs()),
-        value);
+    EXPECT_EQ(brave_vpn::IsBraveVPNDisabledByPolicy(
+                  browser()->GetProfile()->GetPrefs()),
+              value);
   }
 
-  void SetPurchasedUserForBraveVPN(Browser* browser, bool purchased) {
+  void SetPurchasedUserForBraveVPN(BrowserWindowInterface* browser,
+                                   bool purchased) {
     auto* service =
-        brave_vpn::BraveVpnServiceFactory::GetForProfile(browser->profile());
+        brave_vpn::BraveVpnServiceFactory::GetForProfile(browser->GetProfile());
     ASSERT_TRUE(!!service);
     auto target_state = purchased
                             ? brave_vpn::mojom::PurchasedState::PURCHASED
@@ -132,13 +194,13 @@ class BraveBrowserCommandControllerTest : public InProcessBrowserTest {
     // Call explicitely to update vpn commands status because mojo works in
     // async way.
     static_cast<chrome::BraveBrowserCommandController*>(
-        browser->command_controller())
+        chrome::BrowserCommandController::From(browser))
         ->OnPurchasedStateChanged(target_state, std::nullopt);
   }
 
-  void CheckBraveVPNCommands(Browser* browser) {
+  void CheckBraveVPNCommands(BrowserWindowInterface* browser) {
     // Only IDC_BRAVE_VPN_MENU command is changed based on purchased state.
-    auto* command_controller = browser->command_controller();
+    auto* command_controller = chrome::BrowserCommandController::From(browser);
     SetPurchasedUserForBraveVPN(browser, false);
     EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_VPN_PANEL));
     EXPECT_TRUE(command_controller->IsCommandEnabled(
@@ -166,8 +228,8 @@ class BraveBrowserCommandControllerTest : public InProcessBrowserTest {
     EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_TOGGLE_BRAVE_VPN));
   }
 
-  void CheckBraveVPNCommandsDisabledByPolicy(Browser* browser) {
-    auto* command_controller = browser->command_controller();
+  void CheckBraveVPNCommandsDisabledByPolicy(BrowserWindowInterface* browser) {
+    auto* command_controller = chrome::BrowserCommandController::From(browser);
     SetPurchasedUserForBraveVPN(browser, false);
     EXPECT_FALSE(
         command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_VPN_PANEL));
@@ -201,8 +263,9 @@ class BraveBrowserCommandControllerTest : public InProcessBrowserTest {
 #if defined(TOOLKIT_VIEWS)
   void WaitForSidePanelClose() {
     ASSERT_TRUE(base::test::RunUntil([&]() {
-      return browser()->GetBrowserView().side_panel()->state() ==
-             SidePanel::State::kClosed;
+      return BrowserView::GetBrowserViewForBrowser(browser())
+                 ->side_panel()
+                 ->state() == SidePanel::State::kClosed;
     }));
   }
 #endif  // #if defined(TOOLKIT_VIEWS)
@@ -225,24 +288,19 @@ class BraveBrowserCommandControllerTest : public InProcessBrowserTest {
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsEnableTest) {
   // Test normal browser's brave commands status.
-  auto* command_controller = browser()->command_controller();
-  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
 
-#if BUILDFLAG(ENABLE_TOR)
+  EXPECT_EQ(BUILDFLAG(ENABLE_BRAVE_REWARDS),
+            command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
+
   EXPECT_FALSE(
       command_controller->IsCommandEnabled(IDC_NEW_TOR_CONNECTION_FOR_SITE));
-  EXPECT_TRUE(
-      command_controller->IsCommandEnabled(IDC_NEW_OFFTHERECORD_WINDOW_TOR));
-#else
-  EXPECT_FALSE(
-      command_controller->IsCommandEnabled(IDC_NEW_TOR_CONNECTION_FOR_SITE));
-  EXPECT_FALSE(
-      command_controller->IsCommandEnabled(IDC_NEW_OFFTHERECORD_WINDOW_TOR));
-#endif
+  EXPECT_EQ(BUILDFLAG(ENABLE_TOR), command_controller->IsCommandEnabled(
+                                       IDC_NEW_OFFTHERECORD_WINDOW_TOR));
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
-  EXPECT_FALSE(
-      brave_vpn::IsBraveVPNDisabledByPolicy(browser()->profile()->GetPrefs()));
+  EXPECT_FALSE(brave_vpn::IsBraveVPNDisabledByPolicy(
+      browser()->GetProfile()->GetPrefs()));
   CheckBraveVPNCommands(browser());
   BlockVPNByPolicy(true);
   CheckBraveVPNCommandsDisabledByPolicy(browser());
@@ -250,15 +308,11 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   CheckBraveVPNCommands(browser());
 #endif
 
-  if (syncer::IsSyncAllowedByFlag()) {
-    EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_SYNC));
-  } else {
-    EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_SYNC));
-  }
+  EXPECT_EQ(syncer::IsSyncAllowedByFlag(),
+            command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_SYNC));
 
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET));
-#endif
+  EXPECT_EQ(BUILDFLAG(ENABLE_BRAVE_WALLET),
+            command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET));
 
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_ADD_NEW_PROFILE));
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_OPEN_GUEST_PROFILE));
@@ -266,31 +320,36 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
       command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WEBCOMPAT_REPORTER));
 
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_TOGGLE_SIDEBAR));
+
+  // Bookmarks and reading list side panels are always available in a normal
+  // window.
+  EXPECT_TRUE(
+      command_controller->IsCommandEnabled(IDC_TOGGLE_BOOKMARKS_SIDE_PANEL));
+  EXPECT_TRUE(
+      command_controller->IsCommandEnabled(IDC_TOGGLE_READING_LIST_SIDE_PANEL));
 }
 
 // Create private browser and test its brave commands status.
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsEnableTestPrivateWindow) {
   auto* private_browser = CreateIncognitoBrowser();
-  auto* command_controller = private_browser->command_controller();
-  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
+  auto* command_controller =
+      chrome::BrowserCommandController::From(private_browser);
 
-#if BUILDFLAG(ENABLE_TOR)
+  EXPECT_EQ(BUILDFLAG(ENABLE_BRAVE_REWARDS),
+            command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
+
   EXPECT_FALSE(
       command_controller->IsCommandEnabled(IDC_NEW_TOR_CONNECTION_FOR_SITE));
-  EXPECT_TRUE(
-      command_controller->IsCommandEnabled(IDC_NEW_OFFTHERECORD_WINDOW_TOR));
-#endif
+  EXPECT_EQ(BUILDFLAG(ENABLE_TOR), command_controller->IsCommandEnabled(
+                                       IDC_NEW_OFFTHERECORD_WINDOW_TOR));
 
-  if (syncer::IsSyncAllowedByFlag()) {
-    EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_SYNC));
-  } else {
-    EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_SYNC));
-  }
+  EXPECT_EQ(syncer::IsSyncAllowedByFlag(),
+            command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_SYNC));
 
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET));
-#endif
+  EXPECT_EQ(BUILDFLAG(ENABLE_BRAVE_WALLET),
+            command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET));
+
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_ADD_NEW_PROFILE));
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_OPEN_GUEST_PROFILE));
   EXPECT_TRUE(
@@ -306,10 +365,11 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   ui_test_utils::BrowserCreatedObserver browser_creation_observer;
   profiles::SwitchToGuestProfile(base::DoNothing());
 
-  Browser* guest_browser = browser_creation_observer.Wait();
+  BrowserWindowInterface* guest_browser = browser_creation_observer.Wait();
   DCHECK(guest_browser);
-  EXPECT_TRUE(guest_browser->profile()->IsGuestSession());
-  auto* command_controller = guest_browser->command_controller();
+  EXPECT_TRUE(guest_browser->GetProfile()->IsGuestSession());
+  auto* command_controller =
+      chrome::BrowserCommandController::From(guest_browser);
   EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
 
 #if BUILDFLAG(ENABLE_TOR)
@@ -339,10 +399,11 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsEnableTestPrivateTorWindow) {
   ui_test_utils::BrowserCreatedObserver tor_browser_creation_observer;
   brave::NewOffTheRecordWindowTor(browser());
-  Browser* tor_browser = tor_browser_creation_observer.Wait();
+  BrowserWindowInterface* tor_browser = tor_browser_creation_observer.Wait();
   DCHECK(tor_browser);
-  EXPECT_TRUE(tor_browser->profile()->IsTor());
-  auto* command_controller = tor_browser->command_controller();
+  EXPECT_TRUE(tor_browser->GetProfile()->IsTor());
+  auto* command_controller =
+      chrome::BrowserCommandController::From(tor_browser);
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
 
   EXPECT_TRUE(
@@ -369,7 +430,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
 
   // Check tor commands when tor is disabled.
   TorProfileServiceFactory::SetTorDisabled(true);
-  command_controller = browser()->command_controller();
+  command_controller = chrome::BrowserCommandController::From(browser());
   EXPECT_FALSE(
       command_controller->IsCommandEnabled(IDC_NEW_TOR_CONNECTION_FOR_SITE));
   EXPECT_FALSE(
@@ -380,9 +441,9 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
 #if BUILDFLAG(ENABLE_AI_CHAT)
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        ToggleAIChat_ControlledByPolicy) {
-  auto* command_controller = browser()->command_controller();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
   // Sanity check policy is enabled by default
-  EXPECT_TRUE(ai_chat::IsAIChatEnabled(browser()->profile()->GetPrefs()));
+  EXPECT_TRUE(ai_chat::IsAIChatEnabled(browser()->GetProfile()->GetPrefs()));
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_TOGGLE_AI_CHAT));
   // When AI Chat is blocked by policy, the commands should not be available
   BlockAIChatByPolicy(true);
@@ -393,9 +454,61 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
 }
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
 
+#if BUILDFLAG(ENABLE_BRAVE_REWARDS)
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       RewardsButton_HiddenWhenDisabledByPolicy) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  // Sanity check Rewards is enabled by default.
+  EXPECT_TRUE(brave_rewards::IsSupported(browser()->GetProfile()->GetPrefs()));
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
+
+  // When Rewards is disabled by policy, the app menu entry (and, downstream,
+  // the location bar button) should become unavailable, even though the
+  // window/command controller was already created before the policy change.
+  BlockRewardsByPolicy(true);
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
+
+  // Once the policy is lifted, the entry should become available again.
+  BlockRewardsByPolicy(false);
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_REWARDS));
+}
+#endif  // BUILDFLAG(ENABLE_BRAVE_REWARDS)
+
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       WalletButton_HiddenWhenDisabledByPolicy) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  // Sanity check Wallet is allowed by default.
+  EXPECT_TRUE(brave_wallet::IsAllowed(browser()->GetProfile()->GetPrefs()));
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET));
+  EXPECT_TRUE(
+      command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET_PANEL));
+  EXPECT_TRUE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_BRAVE_WALLET_PANEL));
+
+  // When Wallet is disabled by policy, the app menu entry should become
+  // unavailable, even though the window/command controller was already
+  // created before the policy change.
+  BlockWalletByPolicy(true);
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET));
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET_PANEL));
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_BRAVE_WALLET_PANEL));
+
+  // Once the policy is lifted, the entry should become available again.
+  BlockWalletByPolicy(false);
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET));
+  EXPECT_TRUE(
+      command_controller->IsCommandEnabled(IDC_SHOW_BRAVE_WALLET_PANEL));
+  EXPECT_TRUE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_BRAVE_WALLET_PANEL));
+}
+#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
+
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsCloseTabsToLeft) {
-  auto* command_controller = browser()->command_controller();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
 
   // Browser starts with a single about:blank page. Shouldn't be able to close
   // tabs to the left because there's nothing to the left.
@@ -416,7 +529,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_EQ(3, browser()->tab_strip_model()->count());
 
   command_controller->ExecuteCommand(IDC_WINDOW_CLOSE_TABS_TO_LEFT);
-  EXPECT_EQ(2, browser()->tab_strip_model()->count());
+  ASSERT_EQ(2, browser()->tab_strip_model()->count());
 
   EXPECT_EQ(t1,
             browser()->tab_strip_model()->GetWebContentsAt(0)->GetVisibleURL());
@@ -427,7 +540,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsCloseUnpinnedTabs) {
   auto* tsm = browser()->tab_strip_model();
-  auto* command_controller = browser()->command_controller();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
   // Should start with one open tab which isn't pinned.
   EXPECT_TRUE(
       command_controller->IsCommandEnabled(IDC_WINDOW_CLOSE_UNPINNED_TABS));
@@ -453,7 +566,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_EQ(3, tsm->count());
 
   command_controller->ExecuteCommand(IDC_WINDOW_CLOSE_UNPINNED_TABS);
-  EXPECT_EQ(2, tsm->count());
+  ASSERT_EQ(2, tsm->count());
 
   for (int i = 0; i < tsm->count(); ++i) {
     EXPECT_TRUE(tsm->IsTabPinned(i));
@@ -463,9 +576,198 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_EQ(will_pin, tsm->GetWebContentsAt(1)->GetVisibleURL());
 }
 
+// The element picker (and its command controller) is desktop-only.
+#if !BUILDFLAG(IS_ANDROID)
+class BraveBrowserCommandControllerElementPickerTest
+    : public BraveBrowserCommandControllerTest {
+ public:
+  BraveBrowserCommandControllerElementPickerTest() {
+    scoped_features_.InitAndEnableFeature(
+        brave_shields::features::kBraveShieldsElementPicker);
+  }
+  ~BraveBrowserCommandControllerElementPickerTest() override = default;
+
+ private:
+  base::test::ScopedFeatureList scoped_features_;
+};
+
+// The "Block elements" command (IDC_BLOCK_ELEMENTS) launches the element
+// picker, which can only run on http(s) pages. It should be enabled only while
+// such a page is active, and follow same-tab navigations.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerElementPickerTest,
+                       EnabledOnlyOnHttpPages) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+
+  // The initial tab isn't an http(s) page, so the command starts disabled.
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_BLOCK_ELEMENTS));
+
+  // Navigating to an http(s) page enables the command.
+  embedded_test_server()->ServeFilesFromSourceDirectory("chrome/test/data");
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/simple.html")));
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_BLOCK_ELEMENTS));
+
+  // Navigating to a non-http(s) page (a WebUI page) disables it again.
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), GURL("chrome://version")));
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_BLOCK_ELEMENTS));
+}
+
+class BraveBrowserCommandControllerElementPickerDisabledTest
+    : public BraveBrowserCommandControllerTest {
+ public:
+  BraveBrowserCommandControllerElementPickerDisabledTest() {
+    scoped_features_.InitAndDisableFeature(
+        brave_shields::features::kBraveShieldsElementPicker);
+  }
+  ~BraveBrowserCommandControllerElementPickerDisabledTest() override = default;
+
+ private:
+  base::test::ScopedFeatureList scoped_features_;
+};
+
+// When the element picker feature is disabled, the "Block elements" command
+// (IDC_BLOCK_ELEMENTS) should never be available, even on http(s) pages.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerElementPickerDisabledTest,
+                       CommandUnavailableWhenFeatureDisabled) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+
+  // Disabled on the initial (non-http) tab.
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_BLOCK_ELEMENTS));
+
+  // Still disabled after navigating to an http(s) page.
+  embedded_test_server()->ServeFilesFromSourceDirectory("chrome/test/data");
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/simple.html")));
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_BLOCK_ELEMENTS));
+}
+#endif  // !BUILDFLAG(IS_ANDROID)
+
+class BraveBrowserCommandControllerCommanderTest
+    : public BraveBrowserCommandControllerTest {
+#if BUILDFLAG(ENABLE_COMMANDER)
+ private:
+  base::test::ScopedFeatureList commander_feature_list_{
+      features::kBraveCommander};
+#endif
+};
+
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerCommanderTest,
+                       QuickCommandsDisabledForPopupWindow) {
+  EXPECT_EQ(BUILDFLAG(ENABLE_COMMANDER),
+            chrome::BrowserCommandController::From(browser())->IsCommandEnabled(
+                IDC_COMMANDER));
+
+  auto* popup = CreateBrowserWindow(BrowserWindowCreateParams(
+      BrowserWindowInterface::TYPE_POPUP, browser()->GetProfile(), true));
+  chrome::AddTabAt(popup, GURL("about:blank"), -1, true);
+  BrowserWindow::FromBrowser(popup)->Show();
+
+  // IDC_COMMANDER (Quick commands) should be disabled in popup windows
+  // because the omnibox is read-only.
+  EXPECT_FALSE(chrome::BrowserCommandController::From(popup)->IsCommandEnabled(
+      IDC_COMMANDER));
+}
+
+// Closes every duplicate across the whole tab strip, keeping the first
+// occurrence of each URL.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       BraveCommandsCloseAllDuplicateTabs) {
+  auto* tsm = browser()->tab_strip_model();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+
+  // Start with a single about:blank tab, so there are no duplicates.
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
+
+  const GURL a("https://a.com/");
+  const GURL b("https://b.com/");
+
+  // Two distinct URLs, so there are still no duplicates.
+  chrome::AddTabAt(browser(), a, -1, false);
+  chrome::AddTabAt(browser(), b, -1, false);
+  EXPECT_EQ(3, tsm->count());
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
+
+  // Add duplicates of both URLs, so the command becomes enabled.
+  chrome::AddTabAt(browser(), a, -1, false);
+  chrome::AddTabAt(browser(), b, -1, false);
+  chrome::AddTabAt(browser(), a, -1, false);
+  EXPECT_EQ(6, tsm->count());
+  EXPECT_TRUE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
+
+  command_controller->ExecuteCommand(IDC_CLOSE_ALL_DUPLICATE_TABS);
+
+  // Closing a WebContents can be asynchronous, so wait until the duplicates
+  // have actually been removed.
+  ASSERT_TRUE(base::test::RunUntil([&]() { return tsm->count() == 3; }));
+
+  // The first occurrence of each URL is kept, preserving the original order.
+  EXPECT_EQ(GURL("about:blank"), tsm->GetWebContentsAt(0)->GetVisibleURL());
+  EXPECT_EQ(a, tsm->GetWebContentsAt(1)->GetVisibleURL());
+  EXPECT_EQ(b, tsm->GetWebContentsAt(2)->GetVisibleURL());
+
+  // No duplicates remain, so the command is disabled again.
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS));
+}
+
+// Closes only the duplicates of the active tab, leaving other duplicate groups
+// untouched.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       BraveCommandsCloseDuplicatesOfActiveTab) {
+  auto* tsm = browser()->tab_strip_model();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+
+  // The lone active about:blank tab has no duplicates.
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
+
+  const GURL a("https://a.com/");
+  const GURL b("https://b.com/");
+
+  // Open 'a' in the foreground so it becomes the active tab, plus a 'b' tab.
+  chrome::AddTabAt(browser(), a, -1, true);
+  chrome::AddTabAt(browser(), b, -1, false);
+  ASSERT_EQ(a, tsm->GetActiveWebContents()->GetVisibleURL());
+  // The active tab has no duplicate yet.
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
+
+  // Add a duplicate of the active tab ('a') and of the inactive 'b' tab.
+  chrome::AddTabAt(browser(), a, 3, false);
+  chrome::AddTabAt(browser(), b, 4, false);
+  EXPECT_EQ(5, tsm->count());
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
+
+  command_controller->ExecuteCommand(IDC_CLOSE_DUPLICATE_TABS);
+
+  // Only the duplicate of the active tab is closed; the 'b' duplicates remain.
+  ASSERT_TRUE(base::test::RunUntil([&]() { return tsm->count() == 4; }));
+  EXPECT_FALSE(command_controller->IsCommandEnabled(IDC_CLOSE_DUPLICATE_TABS));
+
+  // The first (original) about:blank tab is left untouched.
+  EXPECT_EQ(GURL("about:blank"), tsm->GetWebContentsAt(0)->GetVisibleURL());
+
+  int a_count = 0;
+  int b_count = 0;
+  for (int i = 0; i < tsm->count(); ++i) {
+    const GURL url = tsm->GetWebContentsAt(i)->GetVisibleURL();
+    if (url == a) {
+      ++a_count;
+    } else if (url == b) {
+      ++b_count;
+    }
+  }
+  EXPECT_EQ(1, a_count);
+  EXPECT_EQ(2, b_count);
+}
+
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsAddAllToNewGroup) {
-  auto* command_controller = browser()->command_controller();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
   auto* tsm = browser()->tab_strip_model();
 
   // This test sometimes crashes on exit. The stack trace shows that when
@@ -477,7 +779,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   // the service being initialized and the browser being destroyed.
   tab_groups::TabGroupSyncService* service =
       tab_groups::TabGroupSyncServiceFactory::GetForProfile(
-          browser()->profile());
+          browser()->GetProfile());
   ASSERT_TRUE(service);
   service->SetIsInitializedForTesting(true);
   EXPECT_EQ(0u, service->GetAllGroups().size());
@@ -512,17 +814,20 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
       SidePanelEntry::Key(SidePanelEntryId::kChatUI);
   auto* side_panel_coordinator = SidePanelCoordinator::From(browser());
   ASSERT_TRUE(base::test::RunUntil([&]() {
-    return browser()->GetBrowserView().side_panel()->state() ==
-           SidePanel::State::kClosed;
+    return BrowserView::GetBrowserViewForBrowser(browser())
+               ->side_panel()
+               ->state() == SidePanel::State::kClosed;
   }));
 
   // initially no panel is showing
   EXPECT_FALSE(side_panel_coordinator->IsSidePanelEntryShowing(ai_chat_key));
   // after command, ai chat panel is showing
-  browser()->command_controller()->ExecuteCommand(IDC_TOGGLE_AI_CHAT);
+  chrome::BrowserCommandController::From(browser())->ExecuteCommand(
+      IDC_TOGGLE_AI_CHAT);
   EXPECT_TRUE(side_panel_coordinator->IsSidePanelEntryShowing(ai_chat_key));
   // after command again, no panel is showing
-  browser()->command_controller()->ExecuteCommand(IDC_TOGGLE_AI_CHAT);
+  chrome::BrowserCommandController::From(browser())->ExecuteCommand(
+      IDC_TOGGLE_AI_CHAT);
   WaitForSidePanelClose();
   EXPECT_FALSE(side_panel_coordinator->IsSidePanelEntryShowing(ai_chat_key));
 
@@ -532,10 +837,12 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   side_panel_coordinator->Toggle(bookmarks_key,
                                  SidePanelOpenTrigger::kToolbarButton);
   // after command, ai chat panel is showing
-  browser()->command_controller()->ExecuteCommand(IDC_TOGGLE_AI_CHAT);
+  chrome::BrowserCommandController::From(browser())->ExecuteCommand(
+      IDC_TOGGLE_AI_CHAT);
   EXPECT_TRUE(side_panel_coordinator->IsSidePanelEntryShowing(ai_chat_key));
   // after command again, no panel is showing
-  browser()->command_controller()->ExecuteCommand(IDC_TOGGLE_AI_CHAT);
+  chrome::BrowserCommandController::From(browser())->ExecuteCommand(
+      IDC_TOGGLE_AI_CHAT);
   WaitForSidePanelClose();
   EXPECT_FALSE(side_panel_coordinator->IsSidePanelEntryShowing(ai_chat_key));
 }
@@ -543,52 +850,196 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
 
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsToggleVerticalTabs) {
-  auto* command_controller = browser()->command_controller();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_TOGGLE_VERTICAL_TABS));
-  ASSERT_FALSE(tabs::utils::ShouldShowBraveVerticalTabs(browser()));
+  auto* vtc = VerticalTabController::From(browser());
+  ASSERT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 
   // Enable Vertical tabs
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
-  ASSERT_TRUE(tabs::utils::ShouldShowBraveVerticalTabs(browser()));
+  ASSERT_TRUE(vtc->ShouldShowBraveVerticalTabs());
 
   // Toggle back
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
-  ASSERT_FALSE(tabs::utils::ShouldShowBraveVerticalTabs(browser()));
+  ASSERT_FALSE(vtc->ShouldShowBraveVerticalTabs());
+}
+
+// Muting a tab only notifies an audio change, not a tab change.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       UnmuteAllTabsFollowsAudioChanges) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS));
+
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  contents->SetAudioMuted(true);
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS);
+  }));
+
+  contents->SetAudioMuted(false);
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return !command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS);
+  }));
+}
+
+// Closing the only muted tab is a tab strip change, with no audio change.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       UnmuteAllTabsFollowsTabStripChanges) {
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  chrome::AddTabAt(browser(), GURL("about:blank"), 1, false);
+  TabStripModel* tab_strip_model = browser()->tab_strip_model();
+  content::WebContents* contents = tab_strip_model->GetWebContentsAt(1);
+  // A mute with no reason is undone when the tab's navigation finishes.
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+  contents->SetAudioMuted(true);
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS);
+  }));
+
+  tab_strip_model->CloseWebContentsAt(1, TabCloseTypes::CLOSE_NONE);
+  EXPECT_FALSE(
+      command_controller->IsCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS));
 }
 
 #if BUILDFLAG(IS_MAC)
-// On macOS, we block vertical tab mode toggling in fullscreen.
-// Immersive fullscreen feeature is enabled by default but
-// it's not compatible with vertical tab now.
+// On macOS, vertical tabs can't be switched in place while the window is
+// fullscreen. IDC_TOGGLE_VERTICAL_TABS stays enabled there and is deferred
+// until the window leaves fullscreen (see VerticalTabToggleInFullscreen).
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        VerticalTabToggleEnabledState) {
-  EXPECT_FALSE(browser()->window()->IsFullscreen());
+  // Real macOS fullscreen transitions are unreliable on bots.
+  ui::test::ScopedFakeNSWindowFullscreen fake_fullscreen;
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  EXPECT_FALSE(BrowserWindow::FromBrowser(browser())->IsFullscreen());
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_TOGGLE_VERTICAL_TABS));
   EXPECT_TRUE(tabs::utils::IsVerticalTabToggleEnabled(browser()));
 
   // Enter browser fullscreen.
-  chrome::ToggleFullscreenMode(browser());
-  EXPECT_TRUE(browser()->window()->IsFullscreen());
-  browser()->command_controller()->FullscreenStateChanged();
+  ui_test_utils::ToggleFullscreenModeAndWait(browser());
+  ASSERT_TRUE(BrowserWindow::FromBrowser(browser())->IsFullscreen());
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_TOGGLE_VERTICAL_TABS));
   EXPECT_FALSE(tabs::utils::IsVerticalTabToggleEnabled(browser()));
 
   // Exit fullscreen.
-  chrome::ToggleFullscreenMode(browser());
-  EXPECT_FALSE(browser()->window()->IsFullscreen());
-  browser()->command_controller()->FullscreenStateChanged();
+  ui_test_utils::ToggleFullscreenModeAndWait(browser());
+  ASSERT_FALSE(BrowserWindow::FromBrowser(browser())->IsFullscreen());
+  EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_TOGGLE_VERTICAL_TABS));
   EXPECT_TRUE(tabs::utils::IsVerticalTabToggleEnabled(browser()));
+}
+
+// Like upstream Chrome does for its own vertical tabs, toggling vertical tabs
+// in fullscreen shows a toast and switches the tab strip once the window
+// leaves fullscreen.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       VerticalTabToggleInFullscreen) {
+  // Real macOS fullscreen transitions are unreliable on bots.
+  ui::test::ScopedFakeNSWindowFullscreen fake_fullscreen;
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
+  auto* vtc = VerticalTabController::From(browser());
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  auto* toast_controller = ToastController::From(browser());
+  ASSERT_TRUE(toast_controller);
+  ASSERT_FALSE(vtc->ShouldShowBraveVerticalTabs());
+
+  auto set_fullscreen = [&](bool fullscreen) {
+    ui_test_utils::ToggleFullscreenModeAndWait(browser());
+    ASSERT_EQ(fullscreen,
+              BrowserWindow::FromBrowser(browser())->IsFullscreen());
+    // Run the task posted to apply a pending toggle, if any.
+    base::RunLoop run_loop;
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, run_loop.QuitClosure());
+    run_loop.Run();
+  };
+  auto wait_for_toast = [&](ToastId id) {
+    return base::test::RunUntil(
+        [&] { return toast_controller->GetCurrentToastId() == id; });
+  };
+
+  // Toggling in fullscreen doesn't switch the tab strip yet, but shows a toast.
+  set_fullscreen(true);
+  EXPECT_TRUE(ImmersiveModeController::From(browser())->IsEnabled());
+  command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
+  EXPECT_TRUE(wait_for_toast(ToastId::kTabStripSwitchDelayedVertical));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
+  EXPECT_FALSE(vtc->ShouldShowBraveVerticalTabs());
+
+  // Toggling again repeats the same request rather than cancelling it, as
+  // nothing shows the pending switch.
+  command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
+  EXPECT_EQ(ToastId::kTabStripSwitchDelayedVertical,
+            toast_controller->GetCurrentToastId());
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
+
+  // The pending switch is applied when the window leaves fullscreen.
+  set_fullscreen(false);
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
+  EXPECT_TRUE(vtc->ShouldShowBraveVerticalTabs());
+
+  // Same the other way around. Immersive fullscreen isn't used with vertical
+  // tabs.
+  set_fullscreen(true);
+  EXPECT_FALSE(ImmersiveModeController::From(browser())->IsEnabled());
+  command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
+  EXPECT_TRUE(wait_for_toast(ToastId::kTabStripSwitchDelayedHorizontal));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
+  EXPECT_TRUE(vtc->ShouldShowBraveVerticalTabs());
+  set_fullscreen(false);
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
+  EXPECT_FALSE(vtc->ShouldShowBraveVerticalTabs());
+}
+
+// The vertical tabs toggle on the settings page does the same in fullscreen.
+// The page part is the BraveAppearanceTabsFullscreen suite in
+// chromium_src/chrome/test/data/webui/settings/appearance_page_test.ts.
+class BraveAppearanceTabsFullscreenWebUITest : public WebUIMochaBrowserTest {
+ protected:
+  BraveAppearanceTabsFullscreenWebUITest() {
+    set_test_loader_host(chrome::kChromeUISettingsHost);
+  }
+};
+
+IN_PROC_BROWSER_TEST_F(BraveAppearanceTabsFullscreenWebUITest,
+                       VerticalTabToggleFromSettings) {
+  // Real macOS fullscreen transitions are unreliable on bots.
+  ui::test::ScopedFakeNSWindowFullscreen fake_fullscreen;
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  auto* toast_controller = ToastController::From(browser());
+  ASSERT_TRUE(toast_controller);
+
+  ui_test_utils::ToggleFullscreenModeAndWait(browser());
+  ASSERT_TRUE(BrowserWindow::FromBrowser(browser())->IsFullscreen());
+
+  // Clicks the toggle, which shows a toast instead of switching.
+  RunTest("settings/appearance_page_test.js",
+          "runMochaSuite('BraveAppearanceTabsFullscreen')");
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return toast_controller->GetCurrentToastId() ==
+           ToastId::kTabStripSwitchDelayedVertical;
+  }));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
+
+  // The switch is applied once the window leaves fullscreen.
+  ui_test_utils::ToggleFullscreenModeAndWait(browser());
+  ASSERT_FALSE(BrowserWindow::FromBrowser(browser())->IsFullscreen());
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled); }));
 }
 #endif
 
 class BraveBrowserCommandControllerWithSideBySideTest
     : public BraveBrowserCommandControllerTest {
  public:
-  BraveBrowserCommandControllerWithSideBySideTest() {
-  }
+  BraveBrowserCommandControllerWithSideBySideTest() {}
   ~BraveBrowserCommandControllerWithSideBySideTest() override = default;
 
   TabStripModel* tab_strip_model() { return browser()->tab_strip_model(); }
 
-  CommandUpdater* command_updater() { return browser()->command_controller(); }
+  CommandUpdater* command_updater() {
+    return chrome::BrowserCommandController::From(browser());
+  }
 };
 
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerWithSideBySideTest,
@@ -673,26 +1124,28 @@ class BraveBrowserCommandControllerFocusModeTest
 
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerFocusModeTest,
                        FocusModeToggle) {
-  auto* controller = browser()->GetFeatures().focus_mode_controller();
+  auto* controller = FocusModeController::From(browser());
   ASSERT_TRUE(controller);
 
   EXPECT_FALSE(controller->IsEnabled());
 
-  browser()->command_controller()->ExecuteCommand(IDC_TOGGLE_FOCUS_MODE);
+  chrome::BrowserCommandController::From(browser())->ExecuteCommand(
+      IDC_TOGGLE_FOCUS_MODE);
   EXPECT_TRUE(controller->IsEnabled());
 
-  browser()->command_controller()->ExecuteCommand(IDC_TOGGLE_FOCUS_MODE);
+  chrome::BrowserCommandController::From(browser())->ExecuteCommand(
+      IDC_TOGGLE_FOCUS_MODE);
   EXPECT_FALSE(controller->IsEnabled());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerFocusModeTest,
                        FocusModeDisabledForPopupWindow) {
-  Browser* popup = Browser::Create(
-      Browser::CreateParams(Browser::TYPE_POPUP, browser()->profile(), true));
+  auto* popup = CreateBrowserWindow(BrowserWindowCreateParams(
+      BrowserWindowInterface::TYPE_POPUP, browser()->GetProfile(), true));
   chrome::AddTabAt(popup, GURL("about:blank"), -1, true);
-  popup->window()->Show();
-  EXPECT_FALSE(
-      popup->command_controller()->IsCommandEnabled(IDC_TOGGLE_FOCUS_MODE));
+  BrowserWindow::FromBrowser(popup)->Show();
+  EXPECT_FALSE(chrome::BrowserCommandController::From(popup)->IsCommandEnabled(
+      IDC_TOGGLE_FOCUS_MODE));
 }
 
 #if BUILDFLAG(ENABLE_EMAIL_ALIASES)
@@ -717,10 +1170,10 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerWithEmailAliasesTest,
                        EmailAliasesOpensSettings) {
   // Mark the promo as already shown so the command navigates directly to
   // settings instead of showing the promo dialog first.
-  browser()->profile()->GetPrefs()->SetBoolean(
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
       email_aliases::prefs::kPromoShown, true);
 
-  auto* command_controller = browser()->command_controller();
+  auto* command_controller = chrome::BrowserCommandController::From(browser());
   ASSERT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_EMAIL_ALIASES));
   command_controller->ExecuteCommand(IDC_SHOW_EMAIL_ALIASES);
   ASSERT_TRUE(base::test::RunUntil([&]() {
@@ -731,33 +1184,86 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerWithEmailAliasesTest,
   }));
 }
 
-// Check that closing the promo dialog navigates to the email aliases settings
-// page.
-IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerWithEmailAliasesTest,
-                       EmailAliasesPromoClosedOpensSettings) {
-  // kPromoShown defaults to false, so the command shows the promo dialog first.
-  // Prevent it from auto-closing on focus loss during the test.
-  email_aliases::EmailAliasesController::DisableAutoCloseBubbleForTesting(true);
-  absl::Cleanup restore_auto_close = [] {
-    email_aliases::EmailAliasesController::DisableAutoCloseBubbleForTesting(
-        false);
-  };
+class BraveBrowserCommandControllerEmailAliasesPromoTest
+    : public BraveBrowserCommandControllerWithEmailAliasesTest {
+ public:
+  void SetUpOnMainThread() override {
+    BraveBrowserCommandControllerWithEmailAliasesTest::SetUpOnMainThread();
+    embedded_test_server()->ServeFilesFromSourceDirectory("chrome/test/data");
+    ASSERT_TRUE(embedded_test_server()->Start());
+    // The active tab must not be an NTP/about:blank, otherwise opening the
+    // settings page reuses the current tab instead of adding a new one.
+    ASSERT_TRUE(ui_test_utils::NavigateToURL(
+        browser(), embedded_test_server()->GetURL("/simple.html")));
+  }
 
-  auto* command_controller = browser()->command_controller();
-  ASSERT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_EMAIL_ALIASES));
-  command_controller->ExecuteCommand(IDC_SHOW_EMAIL_ALIASES);
+  // Shows the promo (kPromoShown defaults to false).
+  void ShowPromo(email_aliases::EmailAliasesController** out_controller) {
+    auto* controller = email_aliases::EmailAliasesController::From(browser());
+    ASSERT_TRUE(controller);
+    chrome::BrowserCommandController::From(browser())->ExecuteCommand(
+        IDC_SHOW_EMAIL_ALIASES);
+    ASSERT_TRUE(controller->GetBubbleForTesting());
+    *out_controller = controller;
+  }
 
-  auto* controller = browser()->GetFeatures().email_aliases_controller();
-  ASSERT_NE(nullptr, controller->GetBubbleForTesting());
+  // Gets the browser-side promo handler, i.e. what the WebUI talks to when a
+  // button is clicked in the promo.
+  void GetPromoHandler(
+      email_aliases::EmailAliasesController* controller,
+      email_aliases::mojom::EmailAliasesPromoHandler** out_handler) {
+    auto* bubble = controller->GetBubbleForTesting();
+    ASSERT_TRUE(bubble);
+    auto* promo_ui =
+        bubble->GetWebUI()->GetController()->GetAs<EmailAliasesPromoUI>();
+    ASSERT_TRUE(promo_ui);
+    *out_handler = promo_ui;
+  }
 
-  // Closing the promo should record it as shown and navigate to settings.
-  controller->CloseBubble();
+  int GetTabCount() const { return browser()->tab_strip_model()->count(); }
 
-  ASSERT_TRUE(base::test::RunUntil([&]() {
+  bool IsSettingsActive() const {
     return browser()
                ->tab_strip_model()
                ->GetActiveWebContents()
                ->GetVisibleURL() == chrome::GetSettingsUrl("email-aliases");
-  }));
+  }
+};
+
+// Clicking "Get started" closes the promo and opens the email aliases
+// settings page.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerEmailAliasesPromoTest,
+                       GetStartedOpensSettings) {
+  email_aliases::EmailAliasesController* controller = nullptr;
+  ASSERT_NO_FATAL_FAILURE(ShowPromo(&controller));
+  const int initial_tab_count = GetTabCount();
+
+  email_aliases::mojom::EmailAliasesPromoHandler* handler = nullptr;
+  ASSERT_NO_FATAL_FAILURE(GetPromoHandler(controller, &handler));
+  handler->OnGetStarted();
+
+  EXPECT_EQ(nullptr, controller->GetBubbleForTesting());
+  ASSERT_TRUE(base::test::RunUntil([&]() { return IsSettingsActive(); }));
+  EXPECT_EQ(initial_tab_count + 1, GetTabCount());
+
+  // Continue to show the promo until the first login
+  EXPECT_FALSE(browser()->GetProfile()->GetPrefs()->GetBoolean(
+      email_aliases::prefs::kPromoShown));
+}
+
+// Dismissing the promo with the close button must not open the settings page.
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerEmailAliasesPromoTest,
+                       CloseButtonDoesNotOpenSettings) {
+  email_aliases::EmailAliasesController* controller = nullptr;
+  ASSERT_NO_FATAL_FAILURE(ShowPromo(&controller));
+  const int initial_tab_count = GetTabCount();
+
+  email_aliases::mojom::EmailAliasesPromoHandler* handler = nullptr;
+  ASSERT_NO_FATAL_FAILURE(GetPromoHandler(controller, &handler));
+  handler->OnPromoClosed();
+
+  EXPECT_EQ(nullptr, controller->GetBubbleForTesting());
+  EXPECT_EQ(initial_tab_count, GetTabCount());
+  EXPECT_FALSE(IsSettingsActive());
 }
 #endif  // BUILDFLAG(ENABLE_EMAIL_ALIASES)

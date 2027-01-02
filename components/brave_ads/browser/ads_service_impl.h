@@ -7,13 +7,13 @@
 #define BRAVE_COMPONENTS_BRAVE_ADS_BROWSER_ADS_SERVICE_IMPL_H_
 
 #include <cstdint>
-#include <map>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "base/callback_list.h"
 #include "base/files/file_path.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
@@ -23,12 +23,16 @@
 #include "base/task/cancelable_task_tracker.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "base/types/optional_ref.h"
 #include "base/values.h"
 #include "brave/components/brave_adaptive_captcha/brave_adaptive_captcha_service.h"
 #include "brave/components/brave_ads/browser/application_state/application_state_monitor.h"
 #include "brave/components/brave_ads/browser/application_state/application_state_observer.h"
+#include "brave/components/brave_ads/browser/application_state/shutdown_monitor.h"
 #include "brave/components/brave_ads/browser/component_updater/resource_component.h"
 #include "brave/components/brave_ads/browser/component_updater/resource_component_observer.h"
+#include "brave/components/brave_ads/browser/notification/notification_timeout_timers.h"
+#include "brave/components/brave_ads/browser/reminder/reminder_manager.h"
 #include "brave/components/brave_ads/core/browser/network/http_client.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
 #include "brave/components/brave_ads/core/browser/service/ads_service_callback.h"
@@ -40,6 +44,8 @@
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_rewards/core/mojom/rewards.mojom-forward.h"
 #include "brave/components/services/bat_ads/public/interfaces/bat_ads.mojom.h"
+#include "brave/components/sponsored_content/sponsored_content_service.h"
+#include "brave/components/sponsored_content/sponsored_content_service_observer.h"
 #include "components/content_settings/core/browser/content_settings_observer.h"
 #include "components/content_settings/core/browser/content_settings_type_set.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -69,7 +75,6 @@ class HostContentSettingsMap;
 class PrefService;
 
 namespace base {
-class OneShotTimer;
 class SequencedTaskRunner;
 }  // namespace base
 
@@ -87,15 +92,17 @@ class ResourceComponent;
 class ApplicationStateMonitor;
 class HttpClient;
 
-class AdsServiceImpl : public AdsService,
-                       public bat_ads::mojom::BatAdsClient,
-                       public bat_ads::mojom::BatAdsObserver,
-                       public ApplicationStateObserver,
-                       public ResourceComponentObserver,
+class AdsServiceImpl
+    : public AdsService,
+      public bat_ads::mojom::BatAdsClient,
+      public bat_ads::mojom::BatAdsObserver,
+      public ApplicationStateObserver,
+      public ResourceComponentObserver,
+      public sponsored_content::SponsoredContentServiceObserver,
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
-                       public brave_rewards::RewardsServiceObserver,
+      public brave_rewards::RewardsServiceObserver,
 #endif
-                       public content_settings::Observer {
+      public content_settings::Observer {
  public:
   // `http_client`, `history_service`, and `host_content_settings` can be
   // `nullptr` in tests. `rewards_service` can be `nullptr` when Rewards is
@@ -117,7 +124,9 @@ class AdsServiceImpl : public AdsService,
       std::unique_ptr<DeviceId> device_id,
       std::unique_ptr<BatAdsServiceFactory> bat_ads_service_factory,
       std::unique_ptr<ApplicationStateMonitor> application_state_monitor,
+      std::unique_ptr<ShutdownMonitor> shutdown_monitor,
       ResourceComponent& resource_component,
+      sponsored_content::SponsoredContentService& sponsored_content_service,
       history::HistoryService* history_service,
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
       brave_rewards::RewardsService* rewards_service,
@@ -129,7 +138,12 @@ class AdsServiceImpl : public AdsService,
 
   ~AdsServiceImpl() override;
 
+  // Runs the migration step for this service, registers the pref change
+  // registrars, and evaluates ads-eligibility to start the `bat_ads` service.
+  void Init();
+
   // AdsService:
+  base::WeakPtr<AdsService> GetWeakPtr() override;
   bool IsIneligibleToStart() const override;
   bool IsInitialized() const override;
 
@@ -148,9 +162,8 @@ class AdsServiceImpl : public AdsService,
   void UnregisterLanguageResourceComponent();
 
   bool UserHasJoinedBraveRewards() const;
-  bool UserHasOptedInToNewTabPageAds() const;
-  bool UserHasOptedInToNotificationAds() const;
-  bool UserHasOptedInToSearchResultAds() const;
+  bool IsSponsoredAdsEnabled() const;
+  bool IsNotificationAdsEnabled() const;
 
   bool CanStartBatAdsService() const;
   void MaybeStartBatAdsService();
@@ -175,11 +188,10 @@ class AdsServiceImpl : public AdsService,
                                                       bool shutdown_succeeded);
   void ClearAllPrefsAndAdsServiceDataAndMaybeRestart(ResultCallback callback,
                                                      bool shutdown_succeeded);
+  void ClearAdsPrefs();
   void ClearAdsServiceDataAndMaybeRestart(ResultCallback callback);
   void ClearAdsServiceDataAndMaybeRestartCallback(ResultCallback callback,
                                                   bool success);
-
-  void OnExternalWalletConnectedCallback(bool success);
 
   void SetSysInfo();
   void SetBuildChannel();
@@ -197,10 +209,12 @@ class AdsServiceImpl : public AdsService,
   void InitializePrefChangeRegistrar();
   void InitializeBraveRewardsPrefChangeRegistrar();
   void InitializeSubdivisionTargetingPrefChangeRegistrar();
-  void InitializeNewTabPageAdsPrefChangeRegistrar();
+  void InitializeNewTabPageBackgroundImagePrefChangeRegistrar();
   void InitializeNotificationAdsPrefChangeRegistrar();
-  void InitializeSearchResultAdsPrefChangeRegistrar();
+  void InitializeSponsoredAdsPrefChangeRegistrar();
   void OnAdsPrefChanged(const std::string& path);
+  bool ShouldClearAdsData(const std::string& path) const;
+  void MaybeClearAdsData(const std::string& path);
   void OnVariationsCountryPrefChanged();
   void NotifyPrefChanged(const std::string& path) const;
 
@@ -223,12 +237,16 @@ class AdsServiceImpl : public AdsService,
   bool StopNotificationAdTimeOutTimer(const std::string& placement_id);
   void NotificationAdTimedOut(const std::string& placement_id);
   void CloseAllNotificationAds();
+  void MaybeCloseAllNotificationAds();
+  void RegisterOrUnregisterLanguageResourceComponent();
+  void RegisterOrUnregisterSponsoredContentServiceObservation();
 
   // TODO(https://github.com/brave/brave-browser/issues/26193) Decouple open
   // new tab with ad business logic.
   void MaybeOpenNewTabWithAd();
   void OpenNewTabWithAd(const std::string& placement_id);
-  void OpenNewTabWithAdCallback(std::optional<base::DictValue> dict);
+  void OpenNewTabWithAdCallback(
+      brave_ads::mojom::NotificationAdInfoPtr notification_ad);
   void RetryOpeningNewTabWithAd(const std::string& placement_id);
   void OpenNewTabWithUrl(const GURL& url);
 
@@ -260,6 +278,12 @@ class AdsServiceImpl : public AdsService,
 
   void GetDiagnostics(GetDiagnosticsCallback callback) override;
 
+  void EvaluateConditionMatcher(
+      const std::string& pref_path,
+      const std::string& condition,
+      std::optional<std::string> test_value,
+      EvaluateConditionMatcherCallback callback) override;
+
   void GetStatementOfAccounts(GetStatementOfAccountsCallback callback) override;
 
   void ParseAndSaveNewTabPageAds(base::DictValue dict,
@@ -279,6 +303,11 @@ class AdsServiceImpl : public AdsService,
       mojom::CreativeSearchResultAdInfoPtr mojom_creative_ad,
       mojom::SearchResultAdEventType mojom_ad_event_type,
       ResultCallback callback) override;
+
+  void MaybeGetOrderPatterns(int32_t tab_id,
+                             const GURL& url,
+                             std::optional<std::string> detected_language,
+                             MaybeGetOrderPatternsCallback callback) override;
 
   void PurgeOrphanedAdEventsForType(mojom::AdType mojom_ad_type,
                                     ResultCallback callback) override;
@@ -311,7 +340,19 @@ class AdsServiceImpl : public AdsService,
                           bool is_restoring,
                           bool is_visible) override;
   void NotifyTabDidLoad(int32_t tab_id, int http_status_code) override;
+  void NotifyTabDidFailToLoad(int32_t tab_id) override;
   void NotifyDidCloseTab(int32_t tab_id) override;
+  void NotifyOrderExtractionHasResolved(
+      int32_t tab_id,
+      const GURL& extracted_for_url,
+      std::vector<std::string> id_extraction_campaign_ids,
+      std::vector<std::string> value_extraction_campaign_ids,
+      bool id_requested,
+      std::optional<std::string> id,
+      bool value_requested,
+      std::optional<std::string> value,
+      std::optional<std::string> currency) override;
+  void NotifyOrderExtractionWillNotResolve(int32_t tab_id) override;
 
   void NotifyUserGestureEventTriggered(int32_t page_transition) override;
 
@@ -332,7 +373,8 @@ class AdsServiceImpl : public AdsService,
   void CanShowNotificationAdsWhileBrowserIsBackgrounded(
       CanShowNotificationAdsWhileBrowserIsBackgroundedCallback callback)
       override;
-  void ShowNotificationAd(base::DictValue dict) override;
+  void ShowNotificationAd(
+      brave_ads::mojom::NotificationAdInfoPtr notification_ad) override;
   void CloseNotificationAd(const std::string& placement_id) override;
 
   void GetSiteHistory(int max_count,
@@ -396,10 +438,19 @@ class AdsServiceImpl : public AdsService,
   void OnBrowserDidBecomeActive() override;
   void OnBrowserDidResignActive() override;
 
+  // ShutdownMonitor:
+  void OnBrowserWillShutdown();
+
   // ResourceComponentObserver:
   void OnResourceComponentDidChange(const std::string& manifest_version,
                                     const std::string& id) override;
   void OnDidUnregisterResourceComponent(const std::string& id) override;
+
+  // SponsoredContentServiceObserver:
+  void OnSponsoredConversionConfigContentDidUpdate(
+      const base::FilePath& installed_dir,
+      base::optional_ref<const base::DictValue> dict) override;
+  void OnSponsoredContentComponentDidUnregister() override;
 
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   // RewardsServiceObserver:
@@ -434,8 +485,7 @@ class AdsServiceImpl : public AdsService,
   ui::IdleState last_idle_state_ = ui::IdleState::IDLE_STATE_ACTIVE;
   base::TimeDelta last_idle_time_;
 
-  std::map<std::string, std::unique_ptr<base::OneShotTimer>>
-      notification_ad_timers_;
+  NotificationTimeoutTimers notification_timeout_timers_;
 
   std::optional<std::string> retry_opening_new_tab_for_ad_with_placement_id_;
 
@@ -454,6 +504,12 @@ class AdsServiceImpl : public AdsService,
   const raw_ref<ResourceComponent> resource_component_;
   base::ScopedObservation<ResourceComponent, ResourceComponentObserver>
       resource_component_observation_{this};
+
+  const raw_ref<sponsored_content::SponsoredContentService>
+      sponsored_content_service_;
+  base::ScopedObservation<sponsored_content::SponsoredContentService,
+                          sponsored_content::SponsoredContentServiceObserver>
+      sponsored_content_service_observation_{this};
 
   const raw_ptr<history::HistoryService> history_service_;  // Not owned.
 
@@ -482,6 +538,11 @@ class AdsServiceImpl : public AdsService,
   std::unique_ptr<ApplicationStateMonitor> application_state_monitor_;
   base::ScopedObservation<ApplicationStateMonitor, ApplicationStateObserver>
       application_state_monitor_observation_{this};
+
+  std::unique_ptr<ShutdownMonitor> shutdown_monitor_;
+  base::CallbackListSubscription app_terminating_subscription_;
+
+  ReminderManager reminder_manager_;
 
   // Reset eagerly in Shutdown() so the observer is detached from
   // PolicyService before the destructor runs.

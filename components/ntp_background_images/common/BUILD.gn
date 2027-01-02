@@ -3,9 +3,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/brave_ads/buildflags/buildflags.gni")
+
 source_set("common") {
   sources = [
     "infobar_constants.h",
+    "new_tab_takeover_disclosure_constants.h",
     "pref_names.h",
     "url_constants.h",
     "view_counter_pref_names.h",
@@ -13,7 +16,12 @@ source_set("common") {
     "view_counter_pref_registry.h",
   ]
   deps = [
+    "//brave/components/brave_ads/buildflags",
     "//components/pref_registry",
     "//components/prefs",
   ]
+
+  if (enable_brave_ads) {
+    deps += [ "//brave/components/brave_ads/core/public:headers" ]
+  }
 }

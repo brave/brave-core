@@ -1,0 +1,21 @@
+diff --git a/components/browsing_data/core/pref_names.cc b/components/browsing_data/core/pref_names.cc
+index 7a288f5df4f5ef7baa6389bc8c1b6ebce9442b77..66a711c9a45c0c1201909083858f29dc0e435f45 100644
+--- a/components/browsing_data/core/pref_names.cc
++++ b/components/browsing_data/core/pref_names.cc
+@@ -12,6 +12,7 @@
+ namespace browsing_data::prefs {
+ 
+ void RegisterBrowserUserPrefs(user_prefs::PrefRegistrySyncable* registry) {
++  [&]() -> void {
+   registry->RegisterListPref(kBrowsingDataLifetime);
+   registry->RegisterBooleanPref(kClearBrowsingDataOnExitDeletionPending, false);
+   registry->RegisterListPref(kClearBrowsingDataOnExitList);
+@@ -49,6 +50,8 @@ void RegisterBrowserUserPrefs(user_prefs::PrefRegistrySyncable* registry) {
+ #endif  // BUILDFLAG(IS_IOS)
+ 
+   registry->RegisterBooleanPref(kQuickDeleteEverUsed, false);
++  }();
++  RegisterBraveUserPrefs(registry);
+ }
+ 
+ }  // namespace browsing_data::prefs

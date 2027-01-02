@@ -1,0 +1,31 @@
+diff --git a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java
+index 34ffaa47447d87613b049967d18683ca4d262c2d..389a01ede0a4a6372ed808f6715833645e8a0f8f 100644
+--- a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java
++++ b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java
+@@ -45,7 +45,7 @@ public class BottomBarCoordinator implements BottomBar, Destroyable {
+     private final BottomBarMediator mMediator;
+     private final BottomBarView mView;
+     private final PropertyModelChangeProcessor<PropertyModel, BottomBarView, PropertyKey> mMcp;
+-    private final BottomBarButtonManager mButtonManager;
++    protected final BottomBarButtonManager mButtonManager;
+     private final @Nullable BottomBarEducationCoordinator mEducationCoordinator;
+     private final BottomBarLongPressMenuHandler mLongPressMenuHandler;
+     private final NullableObservableSupplier<Tab> mTabSupplier;
+@@ -103,7 +103,7 @@ public class BottomBarCoordinator implements BottomBar, Destroyable {
+         mModel = new PropertyModel.Builder(BottomBarProperties.ALL_KEYS).build();
+ 
+         mButtonManager =
+-                new BottomBarButtonManager(configs, actionRegistry, mModel, ActionId.NEW_TAB);
++                new BraveBottomBarButtonManager(configs, actionRegistry, mModel, ActionId.NEW_TAB);
+ 
+         if (BottomBarConfigUtils.isEducationEnabled()) {
+             mEducationCoordinator =
+@@ -139,7 +139,7 @@ public class BottomBarCoordinator implements BottomBar, Destroyable {
+         mMcp = PropertyModelChangeProcessor.create(mModel, mView, BottomBarViewBinder::bind);
+     }
+ 
+-    private List<ActionConfig> createActionConfigs(BottomBarView view) {
++    protected List<ActionConfig> createActionConfigs(BottomBarView view) {
+         List<ActionConfig> configs = new ArrayList<>();
+ 
+         BottomBarButtonContainer homeContainer = view.getContainerForAction(ActionId.HOME_BUTTON);

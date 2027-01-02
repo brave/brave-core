@@ -1,48 +1,24 @@
 diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
-index b669d4f3ee5f390b5b30ea4343b0cf082b72ac02..e51230a7c4d503ee4b0262923bb5383d213c79c3 100644
+index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..0cef39a6fada001c3c0cddbb45c4f7516f72ced4 100644
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
-@@ -921,6 +921,7 @@ static_library("ui") {
-     # split out yet.
-     "//chrome/browser/webauthn:impl",
+@@ -1045,6 +1045,7 @@ source_set("accelerator_table") {
+   sources = [ "accelerator_table.cc" ]
+   public_deps = [ "//ui/actions:actions_headers" ]
+   deps = [
++    "//brave/components/commander/common/buildflags",
+     "//build:branding_buildflags",
+     "//chrome/app:command_ids",
+     "//chrome/browser/ui/actions:command_id_to_action_id",
+@@ -1455,8 +1456,11 @@ source_set("layout_constants") {
+   deps = [
+     ":ui_features",
+     "//base",
++    "//brave/browser/ui:brave_tab_prefs",
++    "//brave/browser/ui:ui_features",
+     "//chrome/common:chrome_features",
+     "//components/omnibox/common",
++    "//components/prefs",
+     "//ui/base",
+     "//ui/base:features",
    ]
-+  import("//brave/browser/sources.gni") import("//brave/components/brave_wallet/sources.gni") public_deps += [ "//brave/browser/ui" ] deps += brave_chrome_browser_ui_allow_circular_includes_from + brave_chrome_browser_ui_deps allow_circular_includes_from += brave_chrome_browser_ui_allow_circular_includes_from
- 
-   if (enable_vr && is_win) {
-     deps += [ "//chrome/browser/vr:vr_base" ]
-@@ -3371,7 +3372,10 @@ static_library("ui") {
-         "//chrome/updater/app/server/win:updater_legacy_idl",
-       ]
-     } else {
--      sources += [ "webui/help/version_updater_basic.cc" ]
-+      if (!is_official_build) {
-+        # In official build, //brave/browser/ui handles.
-+        sources += [ "webui/help/version_updater_basic.cc" ]
-+      }
-     }
-   }
- 
-@@ -5423,6 +5427,7 @@ group("ui_public_dependencies") {
-     "//components/enterprise/buildflags",
-     "//components/paint_preview/buildflags",
-     "//components/safe_browsing:buildflags",
-+    "//components/saved_tab_groups/public",
-     "//components/segmentation_platform/public",
-     "//components/sync",
-     "//components/sync_user_events",
-@@ -5435,6 +5440,7 @@ group("ui_public_dependencies") {
-   if (enable_extensions_core) {
-     public_deps += [ "//extensions/browser" ]
-   }
-+  public_deps += [ "//brave/browser/ui:ui_public_dependencies" ]
-   if (!is_android) {
-     public_deps += [
-       "//build:branding_buildflags",
-@@ -5550,6 +5556,7 @@ source_set("tab_search_feature") {
-     "//chrome/common:buildflags",
-     "//components/variations/service",
-   ]
-+  if (!is_android) { deps += [ "//chrome/browser/ui/tabs:features" ] }
- }
- 
- if (!is_android) {

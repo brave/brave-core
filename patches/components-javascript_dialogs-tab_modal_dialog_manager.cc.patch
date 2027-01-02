@@ -1,8 +1,8 @@
 diff --git a/components/javascript_dialogs/tab_modal_dialog_manager.cc b/components/javascript_dialogs/tab_modal_dialog_manager.cc
-index 7c6cf376decfd31b108d1b93081c9c2b910edcdf..0db7cbf2d223800a7e497f07610d81b907f13712 100644
+index a2a9830baf3de620f8b57bc5f439bff1baaebf44..217133eeaf69114dcface5253145450d75839b78 100644
 --- a/components/javascript_dialogs/tab_modal_dialog_manager.cc
 +++ b/components/javascript_dialogs/tab_modal_dialog_manager.cc
-@@ -253,6 +253,7 @@ void TabModalDialogManager::CancelDialogs(content::WebContents* web_contents,
+@@ -258,6 +258,7 @@ void TabModalDialogManager::CancelDialogs(content::WebContents* web_contents,
  
  void TabModalDialogManager::OnVisibilityChanged(
      content::Visibility visibility) {

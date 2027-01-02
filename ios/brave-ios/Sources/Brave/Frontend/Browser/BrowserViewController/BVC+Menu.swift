@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import AVKit
 import BraveCore
 import BraveShared
 import BraveUI
@@ -20,10 +21,10 @@ import os.log
 
 extension BrowserViewController {
   private var settingsController: SettingsViewController {
-    let isPrivateMode = privateBrowsingManager.isPrivateBrowsing
-    let keyringService = BraveWallet.KeyringServiceFactory.get(privateMode: isPrivateMode)
-    let walletService = BraveWallet.ServiceFactory.get(privateMode: isPrivateMode)
-    let rpcService = BraveWallet.JsonRpcServiceFactory.get(privateMode: isPrivateMode)
+    let profile = profileController.profile
+    let keyringService = BraveWallet.KeyringServiceFactory.get(profile: profile)
+    let walletService = BraveWallet.ServiceFactory.get(profile: profile)
+    let rpcService = BraveWallet.JsonRpcServiceFactory.get(profile: profile)
 
     var keyringStore: KeyringStore? = walletStore?.keyringStore
     if keyringStore == nil {
@@ -41,10 +42,7 @@ extension BrowserViewController {
 
     var cryptoStore: CryptoStore? = walletStore?.cryptoStore
     if cryptoStore == nil {
-      cryptoStore = CryptoStore.from(
-        ipfsApi: profileController.ipfsAPI,
-        privateMode: isPrivateMode
-      )
+      cryptoStore = CryptoStore.from(profile: profile)
     }
 
     let vc = SettingsViewController(
@@ -66,26 +64,19 @@ extension BrowserViewController {
 
   /// Presents Wallet without an origin (ex. from menu)
   func presentWallet() {
-    if FeatureList.kBraveWalletWebUIIOS?.enabled == true {
-      self.dismiss(animated: true) {
-        self.tabManager.addTabAndSelect(
-          URLRequest(url: .webUI.wallet.home),
-          isPrivate: self.privateBrowsingManager.isPrivateBrowsing
-        )
-      }
-    } else {
-      presentNativeWallet()
+    self.dismiss(animated: true) {
+      self.tabManager.addTabAndSelect(
+        URLRequest(url: .webUI.wallet.home),
+        isPrivate: self.privateBrowsingManager.isPrivateBrowsing
+      )
     }
   }
 
   /// Present Native Wallet from a Wallet WebUI Action
-  func presentNativeWallet(webUIAction: WalletWebUIAction? = nil) {
+  func presentNativeWallet(webUIAction: WalletWebUIAction) {
     guard let walletStore = self.walletStore ?? newWalletStore() else { return }
     walletStore.origin = nil
-    var presentingContext = PresentingContext.default(.portfolio)
-    if let webUIAction {
-      presentingContext = .webUI(action: webUIAction)
-    }
+    let presentingContext: PresentingContext = .webUI(action: webUIAction)
     let vc = WalletHostingViewController(
       walletStore: walletStore,
       webImageDownloader: profileController.webImageDownloader,
@@ -214,13 +205,8 @@ extension BrowserViewController {
         }
       }
     )
-    if UIDevice.current.userInterfaceIdiom == .pad {
-      browserMenu.modalPresentationStyle = .popover
-    }
     browserMenu.popoverPresentationController?.sourceView = sourceView
     browserMenu.popoverPresentationController?.sourceRect = sourceView.bounds
-    browserMenu.popoverPresentationController?.popoverLayoutMargins = .init(equalInset: 4)
-    browserMenu.popoverPresentationController?.permittedArrowDirections = [.up, .down]
     present(browserMenu, animated: true)
     return
   }
@@ -287,14 +273,31 @@ extension BrowserViewController {
           return .none
         }
       )
+      if AVPictureInPictureController.isPictureInPictureSupported() {
+        actions.append(
+          .init(
+            id: .pictureInPicture,
+            attributes: playlistActivity?.enabled == true ? [] : .disabled
+          ) { @MainActor [unowned self] _ in
+            self.dismiss(animated: true) {
+              self.tabManager.selectedTab?.evaluateJavaScriptUnsafe(
+                Self.requestPictureInPictureScript
+              )
+            }
+            return .none
+          }
+        )
+      }
     }
     if BraveCore.FeatureList.kBraveShredFeature.enabled {
-      let isShredAvailable = tabManager.selectedTab?.visibleURL?.isShredAvailable ?? false
+      let isShredAvailable = tabManager.selectedTab?.lastCommittedURL?.isShredAvailable ?? false
       actions.append(
         .init(id: .shredData, attributes: isShredAvailable ? [] : [.disabled]) {
           @MainActor [unowned self] _ in
           self.dismiss(animated: true) {
-            guard let tab = self.tabManager.selectedTab, let url = tab.visibleURL else { return }
+            guard let tab = self.tabManager.selectedTab, let url = tab.lastCommittedURL else {
+              return
+            }
             let alert = UIAlertController.shredDataAlert(url: url) { _ in
               self.shredData(for: url, in: tab)
             }
@@ -323,6 +326,24 @@ extension BrowserViewController {
     }
     return actions
   }
+
+  /// Requests Picture in Picture on the currently playing video element, falling back to the first
+  /// video on the page with media loaded if none are actively playing.
+  private static let requestPictureInPictureScript = """
+    (function() {
+      const videos = Array.from(document.querySelectorAll('video'));
+      const video = videos.find((v) => !v.paused && !v.ended && v.readyState > 2)
+        ?? videos.find((v) => v.readyState > 0);
+      if (!video) {
+        return;
+      }
+      if (document.pictureInPictureEnabled && !video.disablePictureInPicture) {
+        video.requestPictureInPicture().catch(() => {});
+      } else if (typeof video.webkitSetPresentationMode === 'function') {
+        video.webkitSetPresentationMode('picture-in-picture');
+      }
+    })();
+    """
 
   private var vpnMenuAction: Action {
     let alertForExpiredState: () -> UIAlertController? = { [unowned self] in
@@ -390,8 +411,9 @@ extension BrowserViewController {
           },
           installVPNProfile: { [weak self] in
             guard let self else { return }
-            self.popToBVC()
-            self.present(UIHostingController(rootView: InstallVPNProfileView()), animated: true)
+            self.popToBVC { [weak self] in
+              self?.present(UIHostingController(rootView: InstallVPNProfileView()), animated: true)
+            }
           }
         )
 
@@ -449,6 +471,8 @@ extension BrowserViewController {
         let vc = BookmarksViewController(
           folder: bookmarkManager.lastVisitedFolder(),
           bookmarkManager: bookmarkManager,
+          bookmarkImporter: BookmarkImporterFactory.get(profile: profileController.profile),
+          bookmarkExporter: .init(profile: profileController.profile),
           isPrivateBrowsing: privateBrowsingManager.isPrivateBrowsing
         )
         vc.toolbarUrlActionsDelegate = self

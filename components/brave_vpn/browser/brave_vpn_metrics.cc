@@ -6,9 +6,7 @@
 #include "brave/components/brave_vpn/browser/brave_vpn_metrics.h"
 
 #include "base/metrics/histogram_macros.h"
-#include "brave/components/brave_vpn/common/brave_vpn_constants.h"
 #include "brave/components/brave_vpn/common/pref_names.h"
-#include "brave/components/constants/pref_names.h"
 #include "brave/components/p3a_utils/bucket.h"
 #include "brave/components/p3a_utils/feature_usage.h"
 #include "components/prefs/pref_change_registrar.h"
@@ -22,6 +20,7 @@ constexpr int kWidgetUsageBuckets[] = {1, 10, 20};
 // Buckets are tenths of a percent: 0%, 0.5%, 5%, 33%
 constexpr int kVPNConnectedPercentageBuckets[] = {0, 5, 50, 330};
 constexpr base::TimeDelta kConnectionReportInterval = base::Minutes(1);
+constexpr int kP3AIntervalHours = 24;
 
 }  // namespace
 
@@ -41,7 +40,7 @@ BraveVpnMetrics::BraveVpnMetrics(
           prefs::kBraveVPNConnectedMinutesWeeklyStorage) {
   pref_change_registrar_.Init(profile_prefs);
   pref_change_registrar_.Add(
-      kNewTabPageShowBraveVPN,
+      prefs::kNewTabPageShowBraveVPN,
       base::BindRepeating(&BraveVpnMetrics::HandleShowWidgetChange,
                           base::Unretained(this)));
   RecordAllMetrics(false);
@@ -88,7 +87,7 @@ void BraveVpnMetrics::RecordAndroidBackgroundP3A(int64_t session_start_time_ms,
                                     static_cast<double>(session_end_time_ms))
                                     .LocalMidnight();
   for (base::Time day = session_start_time; day <= session_end_time;
-       day += base::Days(1)) {
+       day = day.NextLocalMidnight()) {
     bool is_last_day = day == session_end_time;
     // Call functions for each day in the last session to ensure
     // p3a_util functions produce the correct result
@@ -121,7 +120,7 @@ void BraveVpnMetrics::RecordWidgetUsage(bool new_usage) {
 }
 
 void BraveVpnMetrics::HandleShowWidgetChange() {
-  if (profile_prefs_->GetBoolean(kNewTabPageShowBraveVPN)) {
+  if (profile_prefs_->GetBoolean(prefs::kNewTabPageShowBraveVPN)) {
     return;
   }
   UMA_HISTOGRAM_BOOLEAN(kHideWidgetHistogramName, true);

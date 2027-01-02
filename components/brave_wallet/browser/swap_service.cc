@@ -20,7 +20,6 @@
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
-#include "net/base/load_flags.h"
 #include "net/base/url_util.h"
 #include "net/http/http_request_headers.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -71,15 +70,12 @@ bool IsNetworkSupportedByLiFi(const std::string& chain_id) {
   return (chain_id == mojom::kMainnetChainId ||
           chain_id == mojom::kOptimismMainnetChainId ||
           chain_id == mojom::kBnbSmartChainMainnetChainId ||
-          chain_id == mojom::kPolygonZKEVMChainId ||
           chain_id == mojom::kAvalancheMainnetChainId ||
           chain_id == mojom::kGnosisChainId ||
           chain_id == mojom::kArbitrumMainnetChainId ||
           chain_id == mojom::kPolygonMainnetChainId ||
           chain_id == mojom::kZkSyncEraChainId ||
           chain_id == mojom::kBaseMainnetChainId ||
-          chain_id == mojom::kFantomMainnetChainId ||
-          chain_id == mojom::kAuroraMainnetChainId ||
           chain_id == mojom::kSolanaMainnet);
 }
 
@@ -93,7 +89,6 @@ bool IsNetworkSupportedBySquid(const std::string& chain_id) {
           chain_id == mojom::kLineaChainId ||
           chain_id == mojom::kBnbSmartChainMainnetChainId ||
           chain_id == mojom::kFantomMainnetChainId ||
-          chain_id == mojom::kMoonbeamChainId ||
           chain_id == mojom::kCeloMainnetChainId ||
           chain_id == mojom::kScrollChainId ||
           chain_id == mojom::kFilecoinEthereumMainnetChainId ||
@@ -318,13 +313,13 @@ GURL SwapService::GetGate3StatusURL() {
   return GetGate3URL().Resolve("/api/swap/v1/status");
 }
 
-void SwapService::IsSwapSupported(const std::string& chain_id,
-                                  IsSwapSupportedCallback callback) {
-  std::move(callback).Run(IsNetworkSupportedByZeroEx(chain_id) ||
-                          IsNetworkSupportedByJupiter(chain_id) ||
-                          IsNetworkSupportedByLiFi(chain_id) ||
-                          IsNetworkSupportedBySquid(chain_id) ||
-                          IsNetworkSupportedByNearIntents(chain_id));
+// static
+bool SwapService::IsChainIdSupportedBySwap(const std::string& chain_id) {
+  return IsNetworkSupportedByZeroEx(chain_id) ||
+         IsNetworkSupportedByJupiter(chain_id) ||
+         IsNetworkSupportedByLiFi(chain_id) ||
+         IsNetworkSupportedBySquid(chain_id) ||
+         IsNetworkSupportedByNearIntents(chain_id);
 }
 
 // Method to fetch a quote for a swap or a bridge transaction.

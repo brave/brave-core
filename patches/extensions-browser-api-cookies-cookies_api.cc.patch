@@ -1,0 +1,20 @@
+diff --git a/extensions/browser/api/cookies/cookies_api.cc b/extensions/browser/api/cookies/cookies_api.cc
+index 84e808fd9563a5474238367eb92e7fece8d1de8e..dbbe543ed0e0a15a95f1a646fea0ffc47f452cad 100644
+--- a/extensions/browser/api/cookies/cookies_api.cc
++++ b/extensions/browser/api/cookies/cookies_api.cc
+@@ -168,6 +168,7 @@ CookiesEventRouter::~CookiesEventRouter() {
+ 
+ void CookiesEventRouter::OnCookieChange(bool otr,
+                                         const net::CookieChangeInfo& change) {
++  if (otr && !ExtensionsBrowserClient::Get()->HasOffTheRecordContext(browser_context_)) return;
+   DCHECK_CURRENTLY_ON(content::BrowserThread::UI);
+   // There is no way to represent non-serializable
+   // partition keys in JS so return to prevent a crash.
+@@ -240,6 +241,7 @@ void CookiesEventRouter::OnCookieChange(bool otr,
+ 
+ void CookiesEventRouter::OnRelatedOffTheRecordBrowserContextCreated(
+     content::BrowserContext& off_the_record_context) {
++  if (off_the_record_context.IsTor()) return;
+   // Start listening for cookie changes there. The OTR receiver may already
+   // be bound if MaybeStartListening() raced this callback (e.g. the
+   // off-the-record context already existed when StartObserving() was

@@ -12,17 +12,24 @@
 #include "base/check.h"
 #include "base/containers/to_vector.h"
 #include "base/functional/callback_helpers.h"
-#include "base/json/json_reader.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/run_loop.h"
 #include "base/test/bind.h"
+#include "base/test/gmock_callback_support.h"
+#include "base/test/run_until.h"
+#include "base/test/test_future.h"
+#include "base/test/values_test_util.h"
 #include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl.h"
 #include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl_helper_test_util.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_delegate_impl.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_provider_delegate.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
+#include "brave/components/brave_wallet/browser/permission_utils.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/solana_account_meta.h"
 #include "brave/components/brave_wallet/browser/solana_instruction.h"
@@ -36,11 +43,16 @@
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/permissions/permission_manager_factory.h"
 #include "chrome/test/base/testing_profile.h"
+#include "components/content_settings/core/browser/content_settings_observer.h"
+#include "components/content_settings/core/browser/content_settings_type_set.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/content_settings/core/common/content_settings_types.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/permissions/permission_manager.h"
 #include "components/permissions/permission_request_manager.h"
 #include "components/prefs/testing_pref_service.h"
+#include "components/tabs/public/mock_tab_interface.h"
+#include "components/tabs/public/tab_interface.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/test/browser_task_environment.h"
 #include "content/public/test/browser_test_utils.h"
@@ -52,6 +64,8 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "url/gurl.h"
+#include "url/origin.h"
 
 using testing::_;
 
@@ -76,8 +90,36 @@ class MockEventsListener : public mojom::SolanaEventsListener {
               (override));
   MOCK_METHOD(void, DisconnectEvent, (), (override));
 
+  // Expects exactly one AccountChangedEvent(|account|). Call WaitAndVerify()
+  // after the action that triggers it.
+  void ExpectAccountChangedEvent(const std::optional<std::string>& account) {
+    run_loop_ = std::make_unique<base::RunLoop>();
+    EXPECT_CALL(*this, AccountChangedEvent(account))
+        .WillOnce(base::test::RunClosure(run_loop_->QuitClosure()));
+  }
+
+  // Expects exactly one DisconnectEvent(). Call WaitAndVerify() after the
+  // action that triggers it.
+  void ExpectDisconnectEvent() {
+    run_loop_ = std::make_unique<base::RunLoop>();
+    EXPECT_CALL(*this, DisconnectEvent())
+        .WillOnce(base::test::RunClosure(run_loop_->QuitClosure()));
+  }
+
+  // Waits for the event set up by ExpectAccountChangedEvent() or
+  // ExpectDisconnectEvent() and verifies the expectations.
   void WaitAndVerify() {
-    base::RunLoop().RunUntilIdle();
+    ASSERT_TRUE(run_loop_);
+    run_loop_->Run();
+    run_loop_.reset();
+    testing::Mock::VerifyAndClearExpectations(this);
+  }
+
+  void VerifyNoEvents(SolanaProviderImpl& provider) {
+    // First deliver account changes to the provider, then deliver any events
+    // it emitted while processing those changes.
+    provider.FlushKeyringObserverForTesting();
+    observer_receiver_.FlushForTesting();
     testing::Mock::VerifyAndClearExpectations(this);
   }
 
@@ -87,6 +129,45 @@ class MockEventsListener : public mojom::SolanaEventsListener {
 
  private:
   mojo::Receiver<mojom::SolanaEventsListener> observer_receiver_{this};
+  std::unique_ptr<base::RunLoop> run_loop_;
+};
+
+class MockBraveWalletProviderDelegate : public BraveWalletProviderDelegate {
+ public:
+  MockBraveWalletProviderDelegate() = default;
+  ~MockBraveWalletProviderDelegate() override = default;
+
+  MOCK_METHOD(bool, IsTabVisible, (), (override));
+  MOCK_METHOD(void, ShowPanel, (const url::Origin&), (override));
+  MOCK_METHOD(void, ShowWalletBackup, (), (override));
+  MOCK_METHOD(void, UnlockWallet, (), (override));
+  MOCK_METHOD(void, WalletInteractionDetected, (), (override));
+  MOCK_METHOD(void,
+              ShowAccountCreation,
+              (mojom::CoinType, const url::Origin&),
+              (override));
+  MOCK_METHOD(void,
+              RequestPermissions,
+              (const std::vector<mojom::AccountIdPtr>&,
+               const url::Origin&,
+               RequestPermissionsCallback),
+              (override));
+  MOCK_METHOD(bool, IsAccountAllowed, (const mojom::AccountIdPtr&), (override));
+  MOCK_METHOD(std::vector<mojom::AccountIdPtr>,
+              GetAllowedAccounts,
+              (const std::vector<mojom::AccountIdPtr>&),
+              (override));
+  MOCK_METHOD(bool, IsPermissionDenied, (mojom::CoinType), (override));
+};
+
+class TestSolanaServiceDelegate : public TestBraveWalletServiceDelegate {
+ public:
+  bool HasPermission(const url::Origin& origin,
+                     const mojom::AccountIdPtr& account_id) override {
+    return permission_granted;
+  }
+
+  bool permission_granted = true;
 };
 
 }  // namespace
@@ -98,19 +179,21 @@ class SolanaProviderImplUnitTest : public testing::Test {
 
   void TearDown() override {
     provider_.reset();
+    brave_wallet_tab_helper_.reset();
     web_contents_.reset();
     profile_.SetPermissionControllerDelegate(nullptr);
-    BraveWalletServiceDelegateImpl::SetActiveWebContentsForTesting(nullptr);
   }
 
   void SetUp() override {
     brave_wallet::RegisterLocalStatePrefs(local_state_.registry());
     web_contents_ =
         content::TestWebContents::Create(browser_context(), nullptr);
-    BraveWalletServiceDelegateImpl::SetActiveWebContentsForTesting(
-        web_contents_.get());
-    brave_wallet::BraveWalletTabHelper::CreateForWebContents(
-        web_contents_.get());
+    ON_CALL(tab_, GetContents())
+        .WillByDefault(testing::Return(web_contents_.get()));
+    tabs::TabLookupFromWebContents::CreateForWebContents(web_contents_.get(),
+                                                         &tab_);
+    brave_wallet_tab_helper_ =
+        std::make_unique<brave_wallet::BraveWalletTabHelper>(tab_);
     brave_wallet_tab_helper()->SetSkipDelegateForTesting(true);
     permissions::PermissionRequestManager::CreateForWebContents(web_contents());
 
@@ -123,9 +206,10 @@ class SolanaProviderImplUnitTest : public testing::Test {
               R"({"jsonrpc": "2.0", "id": 1, "result": { "value": true }})");
         }));
 
+    auto service_delegate = std::make_unique<TestSolanaServiceDelegate>();
+    service_delegate_ = service_delegate.get();
     brave_wallet_service_ = std::make_unique<BraveWalletService>(
-        url_loader_factory_.GetSafeWeakWrapper(),
-        BraveWalletServiceDelegate::Create(browser_context()),
+        url_loader_factory_.GetSafeWeakWrapper(), std::move(service_delegate),
         profile_.GetPrefs(), &local_state_);
     json_rpc_service_ = brave_wallet_service_->json_rpc_service();
     json_rpc_service_->SetAPIRequestHelperForTesting(
@@ -142,6 +226,13 @@ class SolanaProviderImplUnitTest : public testing::Test {
   }
 
   void InitProvider() {
+    InitProvider(
+        std::make_unique<brave_wallet::BraveWalletProviderDelegateImpl>(
+            web_contents(),
+            web_contents()->GetPrimaryMainFrame()->GetGlobalId()));
+  }
+
+  void InitProvider(std::unique_ptr<BraveWalletProviderDelegate> delegate) {
     auto* host_content_settings_map =
         HostContentSettingsMapFactory::GetForProfile(browser_context());
     ASSERT_TRUE(host_content_settings_map);
@@ -149,10 +240,7 @@ class SolanaProviderImplUnitTest : public testing::Test {
         web_contents()->GetPrimaryMainFrame()->GetLastCommittedOrigin();
     provider_ = std::make_unique<SolanaProviderImpl>(
         *host_content_settings_map, brave_wallet_service_.get(),
-        std::make_unique<brave_wallet::BraveWalletProviderDelegateImpl>(
-            web_contents(),
-            web_contents()->GetPrimaryMainFrame()->GetGlobalId()),
-        origin);
+        std::move(delegate), origin);
     observer_ = std::make_unique<MockEventsListener>();
     provider_->Init(observer_->GetReceiver());
   }
@@ -161,8 +249,7 @@ class SolanaProviderImplUnitTest : public testing::Test {
   content::TestWebContents* web_contents() { return web_contents_.get(); }
 
   brave_wallet::BraveWalletTabHelper* brave_wallet_tab_helper() {
-    return brave_wallet::BraveWalletTabHelper::FromWebContents(
-        web_contents_.get());
+    return brave_wallet_tab_helper_.get();
   }
 
   void Navigate(const GURL& url) {
@@ -175,23 +262,19 @@ class SolanaProviderImplUnitTest : public testing::Test {
   }
 
   std::vector<mojom::SignMessageRequestPtr> GetPendingSignMessageRequests() {
-    base::RunLoop run_loop;
+    base::test::TestFuture<std::vector<mojom::SignMessageRequestPtr>> future;
+    brave_wallet_service_->GetPendingSignMessageRequests(future.GetCallback());
     std::vector<mojom::SignMessageRequestPtr> requests_out;
-    brave_wallet_service_->GetPendingSignMessageRequests(
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::SignMessageRequestPtr> requests) {
-              for (const auto& request : requests) {
-                ASSERT_TRUE(request->sign_data->is_solana_sign_data());
-                SCOPED_TRACE(
-                    request->sign_data->get_solana_sign_data()->message);
-                EXPECT_EQ(request->chain_id,
-                          json_rpc_service_->GetChainIdSync(
-                              mojom::CoinType::SOL, GetOrigin()));
-                requests_out.push_back(request.Clone());
-              }
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    for (const auto& request : future.Get()) {
+      if (!request->sign_data->is_solana_sign_data()) {
+        ADD_FAILURE() << "Expected Solana sign data";
+        continue;
+      }
+      SCOPED_TRACE(request->sign_data->get_solana_sign_data()->message);
+      EXPECT_EQ(request->chain_id, json_rpc_service_->GetChainIdSync(
+                                       mojom::CoinType::SOL, GetOrigin()));
+      requests_out.push_back(request.Clone());
+    }
     return requests_out;
   }
 
@@ -217,14 +300,10 @@ class SolanaProviderImplUnitTest : public testing::Test {
   }
 
   void SetSelectedAccount(const mojom::AccountIdPtr& account_id) {
-    base::RunLoop run_loop;
-    keyring_service_->SetSelectedAccount(
-        account_id.Clone(),
-        base::BindLambdaForTesting([&run_loop](bool success) {
-          EXPECT_TRUE(success);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<bool> future;
+    keyring_service_->SetSelectedAccount(account_id.Clone(),
+                                         future.GetCallback());
+    EXPECT_TRUE(future.Get());
   }
 
   mojom::AccountInfoPtr GetAccountByIndex(
@@ -240,60 +319,49 @@ class SolanaProviderImplUnitTest : public testing::Test {
 
   void LockWallet() {
     keyring_service_->Lock();
-    // Needed so KeyringServiceObserver::Locked handler can be hit
-    // which the provider object listens to for the accountsChanged event.
-    base::RunLoop().RunUntilIdle();
+    // Locking is synchronous and the provider only reads the lock state
+    // synchronously (it does not handle KeyringServiceObserver::Locked).
+    ASSERT_TRUE(keyring_service_->IsLockedSync());
   }
 
   void UnlockWallet() {
-    base::RunLoop run_loop;
-    keyring_service_->Unlock(
-        "brave", base::BindLambdaForTesting([&run_loop](bool success) {
-          ASSERT_TRUE(success);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<bool> future;
+    keyring_service_->Unlock("brave", future.GetCallback());
+    ASSERT_TRUE(future.Get());
   }
 
   bool RemoveHardwareAccount(const mojom::AccountIdPtr& account_id) {
-    bool success;
-    base::RunLoop run_loop;
+    base::test::TestFuture<bool> future;
     keyring_service_->RemoveAccount(account_id.Clone(), "",
-                                    base::BindLambdaForTesting([&](bool v) {
-                                      success = v;
-                                      run_loop.Quit();
-                                    }));
-    run_loop.Run();
-    return success;
+                                    future.GetCallback());
+    return future.Get();
   }
 
   void AddSolanaPermission(const mojom::AccountIdPtr& account_id) {
     EXPECT_TRUE(permissions::BraveWalletPermissionContext::AddPermission(
-        blink::PermissionType::BRAVE_SOLANA, browser_context(), GetOrigin(),
-        account_id->address));
+        browser_context(), GetOrigin(), account_id));
+  }
+
+  void ResetSolanaPermission(const mojom::AccountIdPtr& account_id) {
+    EXPECT_TRUE(permissions::BraveWalletPermissionContext::ResetPermission(
+        browser_context(), GetOrigin(), account_id));
   }
 
   std::string Connect(std::optional<base::DictValue> arg,
                       mojom::SolanaProviderError* error_out,
                       std::string* error_message_out) {
-    std::string account;
-    base::RunLoop run_loop;
-    provider_->Connect(
-        std::move(arg),
-        base::BindLambdaForTesting([&](mojom::SolanaProviderError error,
-                                       const std::string& error_message,
-                                       const std::string& public_key) {
-          if (error_out) {
-            *error_out = error;
-          }
-          if (error_message_out) {
-            *error_message_out = error_message;
-          }
-          account = public_key;
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return account;
+    base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                           const std::string&>
+        future;
+    provider_->Connect(std::move(arg), future.GetCallback());
+    auto [error, error_message, public_key] = future.Take();
+    if (error_out) {
+      *error_out = error;
+    }
+    if (error_message_out) {
+      *error_message_out = error_message;
+    }
+    return public_key;
   }
 
   std::string SignMessage(
@@ -305,25 +373,10 @@ class SolanaProviderImplUnitTest : public testing::Test {
       bool approve = true,
       mojom::EthereumSignatureBytesPtr hw_sig = nullptr,
       const std::optional<std::string>& err_in = std::nullopt) {
-    std::string signature_out;
-    base::RunLoop run_loop;
-    provider_->SignMessage(
-        blob_msg, display_encoding,
-        base::BindLambdaForTesting([&](mojom::SolanaProviderError error,
-                                       const std::string& error_message,
-                                       base::DictValue result) {
-          if (error_out) {
-            *error_out = error;
-          }
-          if (error_message_out) {
-            *error_message_out = error_message;
-          }
-          const std::string* signature = result.FindString("signature");
-          if (signature) {
-            signature_out = *signature;
-          }
-          run_loop.Quit();
-        }));
+    base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                           base::DictValue>
+        future;
+    provider_->SignMessage(blob_msg, display_encoding, future.GetCallback());
 
     if (run_notify) {
       brave_wallet_service_->NotifySignMessageRequestProcessed(
@@ -331,7 +384,18 @@ class SolanaProviderImplUnitTest : public testing::Test {
           std::move(hw_sig), err_in);
     }
 
-    run_loop.Run();
+    auto [error, error_message, result] = future.Take();
+    if (error_out) {
+      *error_out = error;
+    }
+    if (error_message_out) {
+      *error_message_out = error_message;
+    }
+    std::string signature_out;
+    const std::string* signature = result.FindString("signature");
+    if (signature) {
+      signature_out = *signature;
+    }
     return signature_out;
   }
 
@@ -339,23 +403,18 @@ class SolanaProviderImplUnitTest : public testing::Test {
       const std::string& encoded_serialized_message,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message) {
-    base::DictValue result_out;
-    base::RunLoop run_loop;
+    base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                           base::DictValue>
+        future;
     provider_->SignAndSendTransaction(
         mojom::SolanaSignTransactionParam::New(
             encoded_serialized_message,
             std::vector<mojom::SignaturePubkeyPairPtr>()),
-        std::nullopt,
-        base::BindLambdaForTesting([&](mojom::SolanaProviderError error,
-                                       const std::string& error_message,
-                                       base::DictValue result) {
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          result_out = std::move(result);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return result_out;
+        std::nullopt, future.GetCallback());
+    auto [error, error_message, result] = future.Take();
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
+    return std::move(result);
   }
 
   std::vector<uint8_t> SignTransaction(
@@ -366,21 +425,15 @@ class SolanaProviderImplUnitTest : public testing::Test {
       bool approve = true,
       mojom::SolanaSignaturePtr hw_sig = nullptr,
       const std::optional<std::string>& err_in = std::nullopt) {
-    std::vector<uint8_t> result_out;
-    base::RunLoop run_loop;
+    base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                           const std::vector<uint8_t>&,
+                           mojom::SolanaMessageVersion>
+        future;
     provider_->SignTransaction(
         mojom::SolanaSignTransactionParam::New(
             encoded_serialized_message,
             std::vector<mojom::SignaturePubkeyPairPtr>()),
-        base::BindLambdaForTesting([&](mojom::SolanaProviderError error,
-                                       const std::string& error_message,
-                                       const std::vector<uint8_t>& result,
-                                       mojom::SolanaMessageVersion version) {
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          result_out = std::move(result);
-          run_loop.Quit();
-        }));
+        future.GetCallback());
 
     if (run_notify) {
       brave_wallet_service_
@@ -396,8 +449,10 @@ class SolanaProviderImplUnitTest : public testing::Test {
               }));
     }
 
-    run_loop.Run();
-    return result_out;
+    auto [error, error_message, result, version] = future.Take();
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
+    return std::move(result);
   }
 
   std::vector<std::vector<uint8_t>> SignAllTransactions(
@@ -408,26 +463,17 @@ class SolanaProviderImplUnitTest : public testing::Test {
       bool approve = true,
       std::vector<mojom::SolanaSignaturePtr> hw_sigs = {},
       const std::optional<std::string>& err_in = std::nullopt) {
-    std::vector<std::vector<uint8_t>> result_out;
-    base::RunLoop run_loop;
+    base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                           const std::vector<std::vector<uint8_t>>&,
+                           const std::vector<mojom::SolanaMessageVersion>&>
+        future;
     std::vector<mojom::SolanaSignTransactionParamPtr> params;
     for (const auto& encoded_serialized_message : encoded_serialized_messages) {
       params.push_back(mojom::SolanaSignTransactionParam::New(
           encoded_serialized_message,
           std::vector<mojom::SignaturePubkeyPairPtr>()));
     }
-    provider_->SignAllTransactions(
-        std::move(params),
-        base::BindLambdaForTesting(
-            [&](mojom::SolanaProviderError error,
-                const std::string& error_message,
-                const std::vector<std::vector<uint8_t>>& result,
-                const std::vector<mojom::SolanaMessageVersion>& versions) {
-              EXPECT_EQ(error, expected_error);
-              EXPECT_EQ(error_message, expected_error_message);
-              result_out = std::move(result);
-              run_loop.Quit();
-            }));
+    provider_->SignAllTransactions(std::move(params), future.GetCallback());
 
     if (run_notify) {
       brave_wallet_service_
@@ -441,44 +487,26 @@ class SolanaProviderImplUnitTest : public testing::Test {
               }));
     }
 
-    run_loop.Run();
-    return result_out;
+    auto [error, error_message, result, versions] = future.Take();
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
+    return std::move(result);
   }
 
   base::DictValue Request(const std::string& json,
                           mojom::SolanaProviderError expected_error,
                           const std::string& expected_error_message) {
-    base::DictValue result_out;
-    auto value =
-        base::JSONReader::ReadDict(json, base::JSON_PARSE_CHROMIUM_EXTENSIONS);
-    if (!value) {
-      return result_out;
-    }
-    base::RunLoop run_loop;
-    provider_->Request(
-        std::move(value).value(),
-        base::BindLambdaForTesting([&](mojom::SolanaProviderError error,
-                                       const std::string& error_message,
-                                       base::DictValue result) {
-          EXPECT_EQ(error, expected_error);
-          EXPECT_EQ(error_message, expected_error_message);
-          result_out = std::move(result);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
-    return result_out;
+    base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                           base::DictValue>
+        future;
+    provider_->Request(base::test::ParseJsonDict(json), future.GetCallback());
+    auto [error, error_message, result] = future.Take();
+    EXPECT_EQ(error, expected_error);
+    EXPECT_EQ(error_message, expected_error_message);
+    return std::move(result);
   }
 
-  bool IsConnected() {
-    bool result = false;
-    base::RunLoop run_loop;
-    provider_->IsConnected(base::BindLambdaForTesting([&](bool is_connected) {
-      result = is_connected;
-      run_loop.Quit();
-    }));
-    run_loop.Run();
-    return result;
-  }
+  bool IsConnected() { return !!provider_->GetAndVerifyConnectedAccount(); }
 
  protected:
   std::unique_ptr<SolanaProviderImpl> provider_;
@@ -487,6 +515,8 @@ class SolanaProviderImplUnitTest : public testing::Test {
  private:
   TestingPrefServiceSimple local_state_;
   std::unique_ptr<content::TestWebContents> web_contents_;
+  tabs::MockTabInterface tab_;
+  std::unique_ptr<brave_wallet::BraveWalletTabHelper> brave_wallet_tab_helper_;
   content::BrowserTaskEnvironment browser_task_environment_;
   content::TestWebContentsFactory factory_;
   TestingProfile profile_;
@@ -497,6 +527,10 @@ class SolanaProviderImplUnitTest : public testing::Test {
 
  protected:
   raw_ptr<KeyringService> keyring_service_ = nullptr;
+  raw_ptr<TestSolanaServiceDelegate> service_delegate_ = nullptr;
+  BraveWalletService* brave_wallet_service() {
+    return brave_wallet_service_.get();
+  }
 };
 
 TEST_F(SolanaProviderImplUnitTest, Connect) {
@@ -535,22 +569,11 @@ TEST_F(SolanaProviderImplUnitTest, Connect) {
   EXPECT_TRUE(IsConnected());
 
   provider_->Disconnect();
-  mojom::SolanaProviderError pending_error;
-  std::string pending_error_message;
-  std::string pending_connect_account;
   LockWallet();
-  base::RunLoop run_loop;
-  provider_->Connect(std::nullopt, base::BindLambdaForTesting(
-                                       [&pending_error, &pending_error_message,
-                                        &pending_connect_account, &run_loop](
-                                           mojom::SolanaProviderError error,
-                                           const std::string& error_message,
-                                           const std::string& public_key) {
-                                         pending_error = error;
-                                         pending_error_message = error_message;
-                                         pending_connect_account = public_key;
-                                         run_loop.Quit();
-                                       }));
+  base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                         const std::string&>
+      pending_connect_future;
+  provider_->Connect(std::nullopt, pending_connect_future.GetCallback());
   // Request will be rejected because it is still waiting for wallet unlock.
   account = Connect(std::nullopt, &error, &error_message);
   EXPECT_TRUE(account.empty());
@@ -563,7 +586,8 @@ TEST_F(SolanaProviderImplUnitTest, Connect) {
   UnlockWallet();
 
   // Wait for Unlocked observer to pick up previous connect
-  run_loop.Run();
+  auto [pending_error, pending_error_message, pending_connect_account] =
+      pending_connect_future.Take();
   EXPECT_EQ(pending_connect_account, added_account->address);
   EXPECT_EQ(pending_error, mojom::SolanaProviderError::kSuccess);
   EXPECT_TRUE(pending_error_message.empty());
@@ -635,21 +659,28 @@ TEST_F(SolanaProviderImplUnitTest, EagerlyConnect) {
   EXPECT_TRUE(IsConnected());
 }
 
+// The provider isn't injected without a wallet, but one can be reset while a
+// page still holds it. Account creation must not be offered in that state.
+TEST_F(SolanaProviderImplUnitTest, ConnectWithNoWallet) {
+  Navigate(GURL("https://brave.com"));
+
+  base::test::TestFuture<std::string_view> account_creation_callback_future;
+  ScopedAccountCreationCallbackForTesting account_creation_callback(
+      account_creation_callback_future.GetCallback());
+
+  mojom::SolanaProviderError error;
+  std::string error_message;
+  EXPECT_TRUE(Connect(std::nullopt, &error, &error_message).empty());
+  EXPECT_EQ(error, mojom::SolanaProviderError::kInternalError);
+  EXPECT_FALSE(IsConnected());
+  EXPECT_FALSE(account_creation_callback_future.IsReady());
+}
+
 TEST_F(SolanaProviderImplUnitTest, ConnectWithNoSolanaAccount) {
-  bool onboarding_callback_called = false;
-  ScopedNewSetupNeededCallbackForTesting new_setup_callback(
-      base::BindLambdaForTesting([&]() { onboarding_callback_called = true; }));
   Navigate(GURL("https://brave.com"));
 
   mojom::SolanaProviderError error;
   std::string error_message;
-  // No wallet setup
-  std::string account = Connect(std::nullopt, &error, &error_message);
-  EXPECT_TRUE(account.empty());
-  EXPECT_EQ(error, mojom::SolanaProviderError::kInternalError);
-  EXPECT_FALSE(IsConnected());
-  EXPECT_TRUE(onboarding_callback_called);
-
   base::test::TestFuture<std::string_view> account_creation_callback_future;
   std::optional<ScopedAccountCreationCallbackForTesting>
       account_creation_callback;
@@ -658,13 +689,12 @@ TEST_F(SolanaProviderImplUnitTest, ConnectWithNoSolanaAccount) {
   // No solana account
   CreateWallet();
   keyring_service_->SetSelectedDappAccountInternal(mojom::CoinType::SOL, {});
-  account = Connect(std::nullopt, &error, &error_message);
+  std::string account = Connect(std::nullopt, &error, &error_message);
   EXPECT_TRUE(account.empty());
   EXPECT_EQ(error, mojom::SolanaProviderError::kInternalError);
   EXPECT_FALSE(IsConnected());
   EXPECT_TRUE(account_creation_callback_future.IsReady());
   EXPECT_EQ(account_creation_callback_future.Take(), "Solana");
-  EXPECT_TRUE(provider_->account_creation_shown_);
 
   // It should be shown at most once.
   account_creation_callback.emplace(
@@ -674,7 +704,35 @@ TEST_F(SolanaProviderImplUnitTest, ConnectWithNoSolanaAccount) {
   EXPECT_EQ(error, mojom::SolanaProviderError::kInternalError);
   EXPECT_FALSE(IsConnected());
   EXPECT_FALSE(account_creation_callback_future.IsReady());
-  EXPECT_TRUE(provider_->account_creation_shown_);
+}
+
+// The account approved in the connect prompt can be removed while the prompt is
+// open. Connect must fail rather than report success for a missing account.
+TEST_F(SolanaProviderImplUnitTest, ConnectApprovedAccountRemovedDuringPrompt) {
+  CreateWallet();
+  auto hw_account = AddHardwareAccount(kHardwareAccountAddr);
+  SetSelectedAccount(hw_account->account_id);
+
+  auto delegate =
+      std::make_unique<testing::NiceMock<MockBraveWalletProviderDelegate>>();
+  EXPECT_CALL(*delegate, RequestPermissions(_, _, _))
+      .WillOnce([&](const std::vector<mojom::AccountIdPtr>&, const url::Origin&,
+                    BraveWalletProviderDelegate::RequestPermissionsCallback
+                        callback) {
+        EXPECT_TRUE(RemoveHardwareAccount(hw_account->account_id));
+        std::vector<mojom::AccountIdPtr> granted;
+        granted.push_back(hw_account->account_id.Clone());
+        std::move(callback).Run(mojom::RequestPermissionsError::kNone,
+                                std::move(granted));
+      });
+  InitProvider(std::move(delegate));
+
+  mojom::SolanaProviderError error;
+  std::string error_message;
+  EXPECT_TRUE(Connect(std::nullopt, &error, &error_message).empty());
+  EXPECT_EQ(error, mojom::SolanaProviderError::kInternalError);
+  EXPECT_EQ(error_message, l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+  EXPECT_FALSE(IsConnected());
 }
 
 TEST_F(SolanaProviderImplUnitTest, Disconnect) {
@@ -689,25 +747,39 @@ TEST_F(SolanaProviderImplUnitTest, Disconnect) {
   ASSERT_TRUE(!account.empty());
   ASSERT_TRUE(IsConnected());
 
-  EXPECT_CALL(*observer_, DisconnectEvent());
+  observer_->ExpectDisconnectEvent();
   provider_->Disconnect();
   EXPECT_FALSE(IsConnected());
   observer_->WaitAndVerify();
 }
 
+TEST_F(SolanaProviderImplUnitTest, SelectedDappAccountChanged_NotConnected) {
+  CreateWallet();
+  auto added_account = AddAccount();
+  ASSERT_FALSE(IsConnected());
+
+  // Switching the selected dapp account while not connected must not emit
+  // AccountChangedEvent or DisconnectEvent: there is nothing to reconcile.
+  EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
+  EXPECT_CALL(*observer_, DisconnectEvent()).Times(0);
+  SetSelectedAccount(added_account->account_id);
+  observer_->VerifyNoEvents(*provider_);
+  EXPECT_FALSE(IsConnected());
+}
+
 TEST_F(SolanaProviderImplUnitTest,
        AccountChangedEvent_RemoveSelectedHardwareAccount) {
-  EXPECT_CALL(*observer_, AccountChangedEvent(std::optional<std::string>()));
+  EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
   CreateWallet();
-  observer_->WaitAndVerify();
+  observer_->VerifyNoEvents(*provider_);
 
   auto added_hw_account = AddHardwareAccount(kHardwareAccountAddr);
-  EXPECT_CALL(*observer_, AccountChangedEvent(std::optional<std::string>()));
-  observer_->WaitAndVerify();
+  EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
+  observer_->VerifyNoEvents(*provider_);
 
   EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
   SetSelectedAccount(added_hw_account->account_id);
-  observer_->WaitAndVerify();
+  observer_->VerifyNoEvents(*provider_);
 
   // Connect the account.
   Navigate(GURL("https://brave.com"));
@@ -717,26 +789,27 @@ TEST_F(SolanaProviderImplUnitTest,
   ASSERT_TRUE(IsConnected());
 
   // Account is empty because GetSelectedAccount returns std::nullopt.
-  EXPECT_CALL(*observer_, AccountChangedEvent(std::optional<std::string>()));
+  observer_->ExpectAccountChangedEvent(std::nullopt);
   // Remove selected hardware account.
   EXPECT_TRUE(RemoveHardwareAccount(added_hw_account->account_id));
   observer_->WaitAndVerify();
 }
 
 TEST_F(SolanaProviderImplUnitTest, AccountChangedEvent) {
-  EXPECT_CALL(*observer_, AccountChangedEvent(std::optional<std::string>()));
+  // No events should be triggered before wallet creation.
+  EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
   CreateWallet();
-  observer_->WaitAndVerify();
+  observer_->VerifyNoEvents(*provider_);
 
-  // since it is not connected, account is empty
-  EXPECT_CALL(*observer_, AccountChangedEvent(std::optional<std::string>()));
+  // Since it is not connected, account change does not happen.
+  EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
   auto added_account = AddAccount();
-  observer_->WaitAndVerify();
+  observer_->VerifyNoEvents(*provider_);
 
-  // selecting same account does not trigger any notifications.
+  // Selecting same account does not trigger any notifications.
   EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
   SetSelectedAccount(added_account->account_id);
-  observer_->WaitAndVerify();
+  observer_->VerifyNoEvents(*provider_);
 
   // connect the account
   Navigate(GURL("https://brave.com"));
@@ -745,27 +818,41 @@ TEST_F(SolanaProviderImplUnitTest, AccountChangedEvent) {
   ASSERT_TRUE(!account.empty());
   ASSERT_TRUE(IsConnected());
 
-  // add another account selects it, since it is not connected, account is empty
-  EXPECT_CALL(*observer_, AccountChangedEvent(std::optional<std::string>()));
+  // add another account selects it; since it is not permitted for this page,
+  // the page disconnects.
+  observer_->ExpectAccountChangedEvent(std::nullopt);
   auto added_another_account = AddAccount();
   observer_->WaitAndVerify();
+  EXPECT_FALSE(IsConnected());
 
   // selecting same account does not trigger any notifications.
   EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
   SetSelectedAccount(added_another_account->account_id);
-  observer_->WaitAndVerify();
+  observer_->VerifyNoEvents(*provider_);
 
-  EXPECT_CALL(*observer_, AccountChangedEvent(std::optional<std::string>(
-                              added_account->account_id->address)));
-  // now switch back to the account just connected
+  // Once disconnected, switching selection back to a permitted account must
+  // not silently reconnect the page - that requires an explicit connect().
+  EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
   SetSelectedAccount(added_account->account_id);
+  observer_->VerifyNoEvents(*provider_);
+  EXPECT_FALSE(IsConnected());
+
+  // Explicitly reconnect, then confirm account-change notifications resume
+  // now that the page is connected again.
+  account = Connect(std::nullopt, nullptr, nullptr);
+  ASSERT_TRUE(!account.empty());
+  ASSERT_TRUE(IsConnected());
+
+  observer_->ExpectAccountChangedEvent(std::nullopt);
+  SetSelectedAccount(added_another_account->account_id);
   observer_->WaitAndVerify();
+  EXPECT_FALSE(IsConnected());
 
   EXPECT_CALL(*observer_, AccountChangedEvent(_)).Times(0);
   // select non SOL account
   auto eth_account = GetAccountByIndex(0, mojom::KeyringId::kDefault);
   SetSelectedAccount(eth_account->account_id);
-  observer_->WaitAndVerify();
+  observer_->VerifyNoEvents(*provider_);
 }
 
 TEST_F(SolanaProviderImplUnitTest, NoSelectedAccount) {
@@ -792,8 +879,8 @@ TEST_F(SolanaProviderImplUnitTest, NoSelectedAccount) {
   const std::string signature =
       SignMessage({1, 2, 3, 4}, std::nullopt, &error, &error_message);
   EXPECT_TRUE(signature.empty());
-  EXPECT_EQ(error, mojom::SolanaProviderError::kInternalError);
-  EXPECT_EQ(error_message, l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+  EXPECT_EQ(error, mojom::SolanaProviderError::kUnauthorized);
+  EXPECT_EQ(error_message, l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED));
 }
 
 TEST_F(SolanaProviderImplUnitTest, SignMessage) {
@@ -877,7 +964,10 @@ TEST_F(SolanaProviderImplUnitTest, SignMessage) {
   provider_->SignMessage(message, "invalid", base::DoNothing());
 
   // wait for requests getting added
-  base::RunLoop().RunUntilIdle();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return brave_wallet_service()->GetPendingSignMessageRequestsSync().size() ==
+           4u;
+  }));
   auto requests = GetPendingSignMessageRequests();
   ASSERT_EQ(requests.size(), 4u);
   EXPECT_EQ(requests[0]->sign_data->get_solana_sign_data()->message, "BRAVE");
@@ -885,6 +975,136 @@ TEST_F(SolanaProviderImplUnitTest, SignMessage) {
   EXPECT_EQ(requests[2]->sign_data->get_solana_sign_data()->message,
             "0x4252415645");
   EXPECT_EQ(requests[3]->sign_data->get_solana_sign_data()->message, "BRAVE");
+}
+
+TEST_F(SolanaProviderImplUnitTest,
+       SignMessage_PermissionRevokedWhileQueued_RejectedBeforeSigning) {
+  CreateWallet();
+  auto added_account = AddAccount();
+  SetSelectedAccount(added_account->account_id);
+  GURL url("https://brave.com");
+  Navigate(url);
+  AddSolanaPermission(added_account->account_id);
+  Connect(std::nullopt, nullptr, nullptr);
+  ASSERT_TRUE(IsConnected());
+
+  base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                         base::DictValue>
+      future;
+  provider_->SignMessage({1, 2, 3, 4}, std::nullopt, future.GetCallback());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !brave_wallet_service()->GetPendingSignMessageRequestsSync().empty();
+  }));
+
+  // Revoke the site's authorization while the request is still queued.
+  // Clear HCSM, flip the service delegate's permission and trigger the
+  // drain manually (the test delegate doesn't observe HCSM).
+  ResetSolanaPermission(added_account->account_id);
+  service_delegate_->permission_granted = false;
+  brave_wallet_service()->OnContentSettingChanged(
+      ContentSettingsPattern(), ContentSettingsPattern(),
+      ContentSettingsTypeSet(ContentSettingsType::BRAVE_SOLANA));
+
+  auto [error, error_message, result] = future.Take();
+  std::string signature;
+  const std::string* sig = result.FindString("signature");
+  if (sig) {
+    signature = *sig;
+  }
+
+  EXPECT_TRUE(signature.empty());
+  EXPECT_EQ(error, mojom::SolanaProviderError::kUserRejectedRequest);
+  EXPECT_EQ(error_message,
+            l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
+}
+
+TEST_F(SolanaProviderImplUnitTest,
+       PermissionChangeQueueUntouched_NegativeCase) {
+  // Covers the negative paths of the permission-revocation drains:
+  // - an unrelated content settings type must not trigger any drain;
+  // - a wallet permission change while the origin is still permitted must
+  //   leave queued requests alone.
+  CreateWallet();
+  auto added_account = AddAccount();
+  SetSelectedAccount(added_account->account_id);
+  GURL url("https://brave.com");
+  Navigate(url);
+  AddSolanaPermission(added_account->account_id);
+  Connect(std::nullopt, nullptr, nullptr);
+  ASSERT_TRUE(IsConnected());
+
+  base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                         base::DictValue>
+      future;
+  provider_->SignMessage({1, 2, 3, 4}, std::nullopt, future.GetCallback());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !brave_wallet_service()->GetPendingSignMessageRequestsSync().empty();
+  }));
+
+  // A change of an unrelated content settings type early-returns.
+  brave_wallet_service()->OnContentSettingChanged(
+      ContentSettingsPattern(), ContentSettingsPattern(),
+      ContentSettingsTypeSet(ContentSettingsType::COOKIES));
+  ASSERT_EQ(brave_wallet_service()->GetPendingSignMessageRequestsSync().size(),
+            1u);
+
+  // A wallet-type change while the origin is still permitted drains nothing.
+  brave_wallet_service()->OnContentSettingChanged(
+      ContentSettingsPattern(), ContentSettingsPattern(),
+      ContentSettingsTypeSet(ContentSettingsType::BRAVE_SOLANA));
+  ASSERT_EQ(brave_wallet_service()->GetPendingSignMessageRequestsSync().size(),
+            1u);
+}
+
+TEST_F(SolanaProviderImplUnitTest,
+       SignTransaction_PermissionRevokedWhileQueued_RejectedBeforeSigning) {
+  CreateWallet();
+  auto added_account = AddAccount();
+  SetSelectedAccount(added_account->account_id);
+  GURL url("https://brave.com");
+  Navigate(url);
+  AddSolanaPermission(added_account->account_id);
+  Connect(std::nullopt, nullptr, nullptr);
+  ASSERT_TRUE(IsConnected());
+
+  SolanaInstruction instruction(
+      mojom::kSolanaSystemProgramId,
+      {SolanaAccountMeta(added_account->address, std::nullopt, true, true),
+       SolanaAccountMeta(added_account->address, std::nullopt, false, true)},
+      std::vector<uint8_t>({2, 0, 0, 0, 128, 150, 152, 0, 0, 0, 0, 0}));
+  auto msg = SolanaMessage::CreateLegacyMessage(
+      "9sHcv6xwn9YkB8nxTUGKDwPwNnmqVp5oAXxU8Fdkm4J6", 0, added_account->address,
+      {instruction});
+  ASSERT_TRUE(msg);
+  auto encoded_serialized_msg = Base58Encode(*msg->Serialize(nullptr));
+
+  base::test::TestFuture<mojom::SolanaProviderError, const std::string&,
+                         const std::vector<uint8_t>&,
+                         mojom::SolanaMessageVersion>
+      future;
+  provider_->SignTransaction(
+      mojom::SolanaSignTransactionParam::New(
+          encoded_serialized_msg, std::vector<mojom::SignaturePubkeyPairPtr>()),
+      future.GetCallback());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !brave_wallet_service()
+                ->GetPendingSignSolTransactionsRequestsSync()
+                .empty();
+  }));
+
+  // Revoke the site's authorization while the request is still queued and
+  // trigger the drain manually (the test delegate doesn't observe HCSM).
+  ResetSolanaPermission(added_account->account_id);
+  service_delegate_->permission_granted = false;
+  brave_wallet_service()->OnContentSettingChanged(
+      ContentSettingsPattern(), ContentSettingsPattern(),
+      ContentSettingsTypeSet(ContentSettingsType::BRAVE_SOLANA));
+
+  auto [error, error_message, result, version] = future.Take();
+
+  EXPECT_EQ(error, mojom::SolanaProviderError::kUserRejectedRequest);
+  EXPECT_EQ(error_message,
+            l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST));
 }
 
 TEST_F(SolanaProviderImplUnitTest, SignMessage_Hardware) {
@@ -1098,12 +1318,12 @@ TEST_F(SolanaProviderImplUnitTest, SignTransactionAPIs_Hardware) {
 TEST_F(SolanaProviderImplUnitTest, Request) {
   // no method
   base::DictValue result =
-      Request(R"({params: {}})", mojom::SolanaProviderError::kParsingError,
+      Request(R"({"params": {}})", mojom::SolanaProviderError::kParsingError,
               l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
   EXPECT_TRUE(result.empty());
 
   // params not dictionary
-  result = Request(R"({method: "connect", params: []})",
+  result = Request(R"({"method": "signTransaction", "params": []})",
                    mojom::SolanaProviderError::kParsingError,
                    l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
   EXPECT_TRUE(result.empty());
@@ -1111,36 +1331,48 @@ TEST_F(SolanaProviderImplUnitTest, Request) {
   // no params for non connect and disconnect
   for (const std::string& method : {"signTransaction", "signAndSendTransaction",
                                     "signAllTransactions", "signMessage"}) {
-    result = Request(content::JsReplace(R"({method: $1, params: {}})", method),
-                     mojom::SolanaProviderError::kParsingError,
-                     l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
+    result =
+        Request(content::JsReplace(R"({"method": $1, "params": {}})", method),
+                mojom::SolanaProviderError::kParsingError,
+                l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
     EXPECT_TRUE(result.empty());
   }
 
   // method not found
   result =
-      Request(R"({method: "newMethod", params: {}})",
+      Request(R"({"method": "newMethod", "params": {}})",
               mojom::SolanaProviderError::kMethodNotFound,
               l10n_util::GetStringUTF8(IDS_WALLET_REQUEST_PROCESSING_ERROR));
   EXPECT_TRUE(result.empty());
   result = Request(
-      R"({method: "newMethod"})", mojom::SolanaProviderError::kMethodNotFound,
+      R"({"method": "newMethod"})", mojom::SolanaProviderError::kMethodNotFound,
       l10n_util::GetStringUTF8(IDS_WALLET_REQUEST_PROCESSING_ERROR));
   EXPECT_TRUE(result.empty());
 
-  for (const std::string& method : {"signTransaction", "signAndSendTransaction",
-                                    "signAllTransactions", "signMessage"}) {
-    constexpr char json[] =
-        R"({method: %s,
-            params: {message: %s}
-        })";
-
-    // errors should be propagated
-    result = Request(absl::StrFormat(json, method, kEncodedSerializedMsg),
+  // errors should be propagated; no connected account exists here.
+  for (const std::string& method :
+       {"signTransaction", "signAndSendTransaction"}) {
+    result = Request(absl::StrFormat(R"({"method": "%s",
+                                         "params": {"message": "%s"}})",
+                                     method, kEncodedSerializedMsg),
                      mojom::SolanaProviderError::kUnauthorized,
                      l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED));
     EXPECT_TRUE(result.empty());
   }
+  result = Request(absl::StrFormat(R"({"method": "signAllTransactions",
+                                       "params": {"message": ["%s"]}})",
+                                   kEncodedSerializedMsg),
+                   mojom::SolanaProviderError::kUnauthorized,
+                   l10n_util::GetStringUTF8(IDS_WALLET_NOT_AUTHED));
+  EXPECT_TRUE(result.empty());
+
+  // signMessage requires a blob message, a string is a parsing error.
+  result = Request(absl::StrFormat(R"({"method": "signMessage",
+                                       "params": {"message": "%s"}})",
+                                   kEncodedSerializedMsg),
+                   mojom::SolanaProviderError::kParsingError,
+                   l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
+  EXPECT_TRUE(result.empty());
 }
 
 }  // namespace brave_wallet

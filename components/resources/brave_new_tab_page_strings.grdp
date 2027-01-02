@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <grit-part>
 
+  <message name="IDS_NEW_TAB_WHAT_ARE_SPONSORED_SITES_LABEL" desc="Label for 'What are sponsored sites?' link in sponsored site context menu" formatter_data="webui=BraveNewTabPage">
+    What are sponsored sites?
+  </message>
+
   <message name="IDS_NEW_TAB_ADD_TOP_SITE_LABEL" desc="Label button that opens the Add Site dialog" formatter_data="webui=BraveNewTabPage">
     Add site
   </message>
@@ -129,6 +133,18 @@
     Refresh on every new tab
   </message>
 
+  <message name="IDS_NEW_TAB_RECAP_PROMO_TEXT" desc="Description text for the Brave Shields recap promo widget on the new tab page. $1 is the link to open the recap page." formatter_data="webui=BraveNewTabPage">
+    Brave has been busy blocking the bad stuff for you! <ph name="LINK_BEGIN">$1</ph>See your recap<ph name="LINK_END">/$1</ph>
+  </message>
+
+  <message name="IDS_NEW_TAB_RECAP_PROMO_TITLE" desc="Title for the Brave Shields recap promo widget on the new tab page" formatter_data="webui=BraveNewTabPage">
+    Your Shields recap is ready
+  </message>
+
+  <message name="IDS_NEW_TAB_REMOVE_SPONSORED_SITES_LABEL" desc="Label for button that disables sponsored sites" formatter_data="webui=BraveNewTabPage">
+    Remove new tab page ads
+  </message>
+
   <message name="IDS_NEW_TAB_REMOVE_TOP_SITE_LABEL" desc="Label for button that removes a top site" formatter_data="webui=BraveNewTabPage">
     Remove
   </message>
@@ -218,11 +234,11 @@
   </message>
 
   <message name="IDS_NEW_TAB_SETTINGS_TITLE" desc="Title for settings dialog" formatter_data="webui=BraveNewTabPage">
-    Customize New Tab Page
+    Customize
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_BACKGROUNDS_LABEL" desc="Text for settings background option" formatter_data="webui=BraveNewTabPage">
-    Show Background Images
+    Show background images
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_CHAT_INPUT_LABEL" desc="Label for enabling the Leo AI chat input on the NTP" formatter_data="webui=BraveNewTabPage">
@@ -234,11 +250,11 @@
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_NEWS_WIDGET_LABEL" desc="Label for showing or hiding the Brave News widget on the NTP" formatter_data="webui=BraveNewTabPage">
-    Brave News
+    News
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_REWARDS_WIDGET_LABEL" desc="Label for enabling the Rewards widget on the NTP" formatter_data="webui=BraveNewTabPage">
-    Brave Rewards
+    Rewards
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_SEARCH_BOX_LABEL" desc="Label for enabling the searchbox on the NTP" formatter_data="webui=BraveNewTabPage">
@@ -246,19 +262,23 @@
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_SPONSORED_IMAGES_EARNING_TEXT" desc="Text describing earning for new tab page ads" formatter_data="webui=BraveNewTabPage">
-    With <ph name="LINK_BEGIN">$1</ph>Brave Rewards<ph name="LINK_END">/$1</ph>, you can earn for seeing new tab page ads.
+    With <ph name="REWARDS_LINK_BEGIN">$1</ph>Brave Rewards<ph name="REWARDS_LINK_END">/$1</ph>, you can earn for seeing New Tab Page ads. <ph name="LEARN_MORE_LINK_BEGIN">$2</ph>Learn more<ph name="LEARN_MORE_LINK_END">/$2</ph>.
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_SPONSORED_IMAGES_LABEL" desc="Text for setting to opt-in to Branded Wallpapers on New Tab Page" formatter_data="webui=BraveNewTabPage">
-    Show new tab page ads
+    Show Sponsored Ads
+  </message>
+
+  <message name="IDS_NEW_TAB_SHOW_SPONSORED_SITES_LABEL" desc="Label for control that toggles sponsored site visibility in top sites" formatter_data="webui=BraveNewTabPage">
+    Show Sponsored Ads
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_STATS_LABEL" desc="Label for showing or hiding Brave Stats on the NTP" formatter_data="webui=BraveNewTabPage">
-    Brave Stats
+    Stats
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_TALK_WIDGET_LABEL" desc="Label for showing or hiding the Brave Talk widget on the NTP" formatter_data="webui=BraveNewTabPage">
-    Brave Talk
+    Talk
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_TOP_SITES_LABEL" desc="Label for control that toggles top sites visibility" formatter_data="webui=BraveNewTabPage">
@@ -266,11 +286,23 @@
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_VPN_WIDGET_LABEL" desc="Label for showing or hiding the Brave VPN NTP widget" formatter_data="webui=BraveNewTabPage">
-    Brave VPN
+    VPN
   </message>
 
   <message name="IDS_NEW_TAB_SOLID_BACKGROUND_LABEL" desc="Solid background colors title" formatter_data="webui=BraveNewTabPage">
     Solid colors
+  </message>
+
+  <message name="IDS_NEW_TAB_SPONSORED_SITE_TOOLTIP_TEXT" desc="Tooltip text shown when hovering a sponsored site tile. $1 is the site name." formatter_data="webui=BraveNewTabPage">
+    New tab page ads help keep Brave free. If you use <ph name="SITE_NAME">$1<ex>Amazon</ex></ph>, you're supporting Brave's mission. Disable them anytime. <ph name="LINK_BEGIN">$2</ph>Learn more<ph name="LINK_END">/$2</ph>.
+  </message>
+
+  <message name="IDS_NEW_TAB_SPONSORED_SITES_DESCRIPTION" desc="Description shown below the toggle that controls sponsored site visibility in top sites, explaining what sponsored sites are." formatter_data="webui=BraveNewTabPage">
+    New tab page ads help keep Brave free. If you use them, you're supporting Brave's mission. <ph name="LINK_BEGIN">$1</ph>Learn more<ph name="LINK_END">/$1</ph>.
+  </message>
+
+  <message name="IDS_NEW_TAB_STATS_SHOW_RECAP" desc="Text for popup menu item linking to the Brave Recap page" formatter_data="webui=BraveNewTabPage">
+    Launch Brave recap
   </message>
 
   <message name="IDS_NEW_TAB_STATS_ADS_BLOCKED_TEXT" desc="Text for trackers and ads blocked stat" formatter_data="webui=BraveNewTabPage">
@@ -287,6 +319,14 @@
 
   <message name="IDS_NEW_TAB_STATS_TITLE" desc="Title for Brave Stats widget" formatter_data="webui=BraveNewTabPage">
     STATS
+  </message>
+
+  <message name="IDS_NEW_TAB_TAKEOVER_DISCLOSURE_LABEL" desc="Label shown on the new tab page when a New Tab Takeover is displayed" formatter_data="webui=BraveNewTabPage">
+    Sponsored
+  </message>
+
+  <message name="IDS_NEW_TAB_TAKEOVER_DISCLOSURE_TOOLTIP_TEXT" desc="Tooltip text shown when hovering the New Tab Takeover disclosure label. $1 is the learn more link." formatter_data="webui=BraveNewTabPage">
+    Help support Brave's mission to build an independent, user-first Web with Sponsored Ads. We measure ad performance privately, without identifying you. <ph name="LINK_BEGIN">$1</ph>Learn more/Opt-out choices<ph name="LINK_END">/$1</ph>.
   </message>
 
   <message name="IDS_NEW_TAB_TALK_ABOUT_DATA_LINK" desc="Text for link to page describing Brave Talk data policies" formatter_data="webui=BraveNewTabPage">
@@ -411,6 +451,10 @@
 
   <message name="IDS_NEW_TAB_VPN_STATUS_DISCONNECTING" desc="Text indicating that the VPN is disconnecting" formatter_data="webui=BraveNewTabPage">
     Disconnecting
+  </message>
+
+  <message name="IDS_NEW_TAB_VPN_STATUS_UNAVAILABLE" desc="Text indicating that the VPN is unavailable" formatter_data="webui=BraveNewTabPage">
+    Unavailable
   </message>
 
   <message name="IDS_NEW_TAB_VPN_WIDGET_TITLE" desc="Title of the Brave VPN NTP widget" formatter_data="webui=BraveNewTabPage">

@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "base/containers/fixed_flat_map.h"
 #include "base/containers/flat_set.h"
@@ -16,27 +17,84 @@
 #include "base/functional/bind.h"
 #include "base/notreached.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/string_split.h"
+#include "base/strings/string_util.h"
 #include "base/time/time_delta_from_string.h"
 #include "base/types/optional_util.h"
 #include "base/values.h"
 #include "brave/components/brave_ads/core/internal/ads_core/ads_core_util.h"
 #include "brave/components/brave_ads/core/internal/common/logging_util.h"
-#include "brave/components/brave_ads/core/internal/creatives/conversions/creative_set_conversion_database_table.h"
-#include "brave/components/brave_ads/core/internal/creatives/conversions/creative_set_conversion_info.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_database_table.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/new_tab_page_ads/creative_new_tab_page_ad_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/new_tab_page_ads/creative_new_tab_page_ad_wallpaper_type_constants.h"
 #include "brave/components/brave_ads/core/internal/creatives/new_tab_page_ads/creative_new_tab_page_ad_wallpaper_type_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/new_tab_page_ads/creative_new_tab_page_ads_database_table.h"
+#include "brave/components/brave_ads/core/internal/diagnostics/entries/new_tab_page_ads_schema_version_diagnostic_entry_util.h"
 #include "brave/components/brave_ads/core/internal/prefs/pref_util.h"
 #include "brave/components/brave_ads/core/internal/segments/segment_constants.h"
+#include "brave/components/brave_ads/core/internal/serving/targeting/condition_matcher/condition_matcher_util.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 #include "brave/components/brave_ads/core/public/ads_callback.h"
 #include "brave/components/brave_ads/core/public/common/url/url_util.h"
 #include "brave/components/brave_ads/core/public/prefs/pref_names.h"
+#include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
 
 namespace brave_ads {
 
 namespace {
+
+constexpr char kUndefinedAdCampaignType[] = "";
+constexpr char kFreeAdCampaignType[] = "free";
+constexpr char kPaidAdCampaignType[] = "paid";
+constexpr char kBarterAdCampaignType[] = "barter";
+constexpr char kMakeGoodAdCampaignType[] = "make_good";
+constexpr char kHouseAdCampaignType[] = "house";
+constexpr char kCauseAdCampaignType[] = "cause";
+constexpr char kFixedAdCampaignType[] = "fixed";
+constexpr char kTrialAdCampaignType[] = "trial";
+constexpr char kPreemptiveAdCampaignType[] = "preemptive";
+constexpr char kAffiliateAdCampaignType[] = "affiliate";
+constexpr char kSurveyAdCampaignType[] = "survey";
+constexpr char kProductAdCampaignType[] = "product";
+
+constexpr auto kStringToMojomCampaignTypeMap =
+    base::MakeFixedFlatMap<std::string_view, mojom::NewTabPageAdCampaignType>(
+        {{kUndefinedAdCampaignType,
+          mojom::NewTabPageAdCampaignType::kUndefined},
+         {kFreeAdCampaignType, mojom::NewTabPageAdCampaignType::kFree},
+         {kPaidAdCampaignType, mojom::NewTabPageAdCampaignType::kPaid},
+         {kBarterAdCampaignType, mojom::NewTabPageAdCampaignType::kBarter},
+         {kMakeGoodAdCampaignType, mojom::NewTabPageAdCampaignType::kMakeGood},
+         {kHouseAdCampaignType, mojom::NewTabPageAdCampaignType::kHouse},
+         {kCauseAdCampaignType, mojom::NewTabPageAdCampaignType::kCause},
+         {kFixedAdCampaignType, mojom::NewTabPageAdCampaignType::kFixed},
+         {kTrialAdCampaignType, mojom::NewTabPageAdCampaignType::kTrial},
+         {kPreemptiveAdCampaignType,
+          mojom::NewTabPageAdCampaignType::kPreemptive},
+         {kAffiliateAdCampaignType,
+          mojom::NewTabPageAdCampaignType::kAffiliate},
+         {kSurveyAdCampaignType, mojom::NewTabPageAdCampaignType::kSurvey},
+         {kProductAdCampaignType, mojom::NewTabPageAdCampaignType::kProduct}});
+
+constexpr auto kMojomCampaignTypeToStringMap =
+    base::MakeFixedFlatMap<mojom::NewTabPageAdCampaignType, std::string_view>(
+        {{mojom::NewTabPageAdCampaignType::kUndefined,
+          kUndefinedAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kFree, kFreeAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kPaid, kPaidAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kBarter, kBarterAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kMakeGood, kMakeGoodAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kHouse, kHouseAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kCause, kCauseAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kFixed, kFixedAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kTrial, kTrialAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kPreemptive,
+          kPreemptiveAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kAffiliate,
+          kAffiliateAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kSurvey, kSurveyAdCampaignType},
+         {mojom::NewTabPageAdCampaignType::kProduct, kProductAdCampaignType}});
 
 constexpr char kUndefinedAdMetricType[] = "";
 constexpr char kDisabledAdMetricType[] = "disabled";
@@ -57,6 +115,8 @@ constexpr auto kMojomToStringMap =
          kConfirmationAdMetricType},
     });
 
+constexpr std::string_view kAdEventVirtualPrefQueryName = "ad_events";
+
 // Schema keys.
 constexpr int kExpectedSchemaVersion = 2;
 constexpr char kSchemaVersionKey[] = "schemaVersion";
@@ -72,6 +132,8 @@ constexpr char kCampaignVersionKey[] = "version";
 constexpr char kCampaignIdKey[] = "campaignId";
 
 constexpr char kCampaignAdvertiserIdKey[] = "advertiserId";
+
+constexpr char kCampaignTypeKey[] = "type";
 
 constexpr char kCampaignMetricsKey[] = "metrics";
 
@@ -103,10 +165,9 @@ constexpr char kCreativeSetValueKey[] = "value";
 
 constexpr char kCreativeSetSegmentsKey[] = "segments";
 
-constexpr char kCreativeSetConversionsKey[] = "conversions";
-constexpr char kCreativeSetConversionUrlPatternKey[] = "urlPattern";
-constexpr char kCreativeSetConversionObservationWindowKey[] =
-    "observationWindow";
+constexpr char kCampaignConversionsKey[] = "conversions";
+constexpr char kCampaignConversionUrlPatternKey[] = "urlPattern";
+constexpr char kCampaignConversionObservationWindowKey[] = "observationWindow";
 // Creative keys.
 constexpr char kCreativesKey[] = "creatives";
 constexpr char kCreativeInstanceIdKey[] = "creativeInstanceId";
@@ -123,46 +184,56 @@ constexpr char kCreativeConditionMatchersKey[] = "conditionMatchers";
 constexpr char kCreativeConditionMatcherConditionKey[] = "condition";
 constexpr char kCreativeConditionMatcherPrefPathKey[] = "prefPath";
 
-void SaveCreativeSetConversions(
-    const CreativeSetConversionList& creative_set_conversions,
-    ResultCallback callback) {
-  database::table::CreativeSetConversions database_table;
-  database_table.Save(
-      creative_set_conversions,
-      base::BindOnce(
-          [](ResultCallback callback, bool success) {
-            if (!success) {
-              BLOG(0, "Failed to save creative set conversions");
-              return std::move(callback).Run(/*success=*/false);
-            }
-            BLOG(0, "Successfully saved creative set conversions");
+void SaveCampaignConversions(const CampaignConversionList& campaign_conversions,
+                             ResultCallback callback) {
+  database::table::CampaignConversions database_table;
+  database_table.Save(campaign_conversions,
+                      base::BindOnce(
+                          [](ResultCallback callback, bool success) {
+                            if (!success) {
+                              BLOG(0, "Failed to save campaign conversions");
+                              return std::move(callback).Run(/*success=*/false);
+                            }
+                            BLOG(1, "Successfully saved campaign conversions");
 
-            std::move(callback).Run(/*success=*/true);
-          },
-          std::move(callback)));
+                            std::move(callback).Run(/*success=*/true);
+                          },
+                          std::move(callback)));
 }
 
 void SaveCreativeNewTabPageAdsCallback(
-    const CreativeSetConversionList& creative_set_conversions,
+    const CampaignConversionList& campaign_conversions,
     ResultCallback callback,
     bool success) {
   if (!success) {
     BLOG(0, "Failed to save creative new tab page ads");
     return std::move(callback).Run(/*success=*/false);
   }
-  BLOG(0, "Successfully saved creative new tab page ads");
+  BLOG(1, "Successfully saved creative new tab page ads");
 
-  SaveCreativeSetConversions(creative_set_conversions, std::move(callback));
+  SaveCampaignConversions(campaign_conversions, std::move(callback));
 }
 
 }  // namespace
 
 void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
+  if (dict.empty()) {
+    // Save an empty creative ads list to purge previously stored new tab page
+    // ads and stop them from being served.
+    database::table::CreativeNewTabPageAds database_table;
+    database_table.Save(
+        /*creative_ads=*/{},
+        base::BindOnce(&SaveCreativeNewTabPageAdsCallback,
+                       CampaignConversionList(), std::move(callback)));
+    return;
+  }
+
   std::optional<int> schema_version = dict.FindInt(kSchemaVersionKey);
   if (schema_version != kExpectedSchemaVersion) {
     // Currently, only version 2 is supported. Update this code to maintain.
     return std::move(callback).Run(/*success=*/false);
   }
+  SetNewTabPageAdsSchemaVersionDiagnosticEntry(*schema_version);
 
   base::TimeDelta grace_period = base::Days(3);
   if (const std::string* const value = dict.FindString(kGracePeriodKey)) {
@@ -180,7 +251,7 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
   }
 
   CreativeNewTabPageAdList creative_ads;
-  CreativeSetConversionList creative_set_conversions;
+  CampaignConversionList campaign_conversions;
 
   // Campaigns.
   for (const auto& campaign_value : *campaign_list) {
@@ -203,6 +274,16 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
     if (!campaign_id) {
       BLOG(0, "Campaign ID is required, skipping campaign");
       continue;
+    }
+
+    // Campaigns predating this field, or carrying a type this browser
+    // version does not yet recognize, are treated as paid.
+    mojom::NewTabPageAdCampaignType mojom_ad_campaign_type =
+        mojom::NewTabPageAdCampaignType::kPaid;
+    if (const std::string* const value =
+            campaign_dict->FindString(kCampaignTypeKey)) {
+      mojom_ad_campaign_type = ToMojomNewTabPageAdCampaignType(*value).value_or(
+          mojom::NewTabPageAdCampaignType::kPaid);
     }
 
     mojom::NewTabPageAdMetricType mojom_ad_metric_type =
@@ -263,7 +344,7 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
       continue;
     }
 
-    base::flat_set<std::string> geo_targets;
+    absl::flat_hash_set<std::string> geo_targets;
     for (const auto& geo_target_value : *geo_target_list) {
       const std::string* const geo_target = geo_target_value.GetIfString();
       if (!geo_target) {
@@ -330,6 +411,7 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
       CreativeNewTabPageAdInfo creative_ad;
       creative_ad.campaign_id = *campaign_id;
       creative_ad.advertiser_id = *advertiser_id;
+      creative_ad.campaign_type = mojom_ad_campaign_type;
       creative_ad.metric_type = mojom_ad_metric_type;
       creative_ad.start_at = start_at;
       creative_ad.end_at = end_at;
@@ -371,7 +453,7 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
 
       // Conversions.
       const base::ListValue* const conversion_list =
-          creative_set_dict->FindList(kCreativeSetConversionsKey);
+          creative_set_dict->FindList(kCampaignConversionsKey);
       if (conversion_list) {
         // Conversions are optional.
         for (const auto& conversion_value : *conversion_list) {
@@ -382,31 +464,42 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
             continue;
           }
 
-          CreativeSetConversionInfo creative_set_conversion;
+          CampaignConversionInfo campaign_conversion;
 
-          creative_set_conversion.id = creative_ad.creative_set_id;
+          campaign_conversion.id = creative_ad.campaign_id;
 
           const std::string* const url_pattern =
-              conversion_dict->FindString(kCreativeSetConversionUrlPatternKey);
+              conversion_dict->FindString(kCampaignConversionUrlPatternKey);
           if (!url_pattern) {
             // URL pattern is required.
-            BLOG(0,
-                 "URL pattern is required, skipping creative set conversion");
+            BLOG(0, "URL pattern is required, skipping campaign conversion");
             continue;
           }
-          creative_set_conversion.url_pattern = *url_pattern;
+          campaign_conversion.thank_you_url_pattern = *url_pattern;
 
           const int observation_window =
-              conversion_dict
-                  ->FindInt(kCreativeSetConversionObservationWindowKey)
+              conversion_dict->FindInt(kCampaignConversionObservationWindowKey)
                   .value_or(7);
-          creative_set_conversion.observation_window =
+          campaign_conversion.observation_window =
               base::Days(observation_window);
 
-          creative_set_conversion.expire_at =
-              creative_ad.end_at + creative_set_conversion.observation_window;
+          campaign_conversion.expire_at =
+              creative_ad.end_at + campaign_conversion.observation_window;
 
-          creative_set_conversions.push_back(creative_set_conversion);
+          if (const base::DictValue* const order_dict =
+                  conversion_dict->FindDict("order")) {
+            campaign_conversion.should_extract_id =
+                order_dict->FindBool("extractId").value_or(false);
+            campaign_conversion.should_extract_value =
+                order_dict->FindBool("extractValue").value_or(false);
+
+            if (const std::string* const checkout_url_pattern =
+                    order_dict->FindString("checkoutUrlPattern")) {
+              campaign_conversion.checkout_url_pattern = *checkout_url_pattern;
+            }
+          }
+
+          campaign_conversions.push_back(campaign_conversion);
         }
       }
 
@@ -514,16 +607,8 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
             const base::DictValue* const condition_matcher_dict =
                 condition_matcher_value.GetIfDict();
             if (!condition_matcher_dict) {
-              BLOG(0,
+              BLOG(1,
                    "Malformed condition matcher, skipping condition matcher");
-              continue;
-            }
-
-            const std::string* const condition =
-                condition_matcher_dict->FindString(
-                    kCreativeConditionMatcherConditionKey);
-            if (!condition) {
-              BLOG(0, "Condition is required, skipping condition matcher");
               continue;
             }
 
@@ -531,11 +616,24 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
                 condition_matcher_dict->FindString(
                     kCreativeConditionMatcherPrefPathKey);
             if (!pref_path) {
-              BLOG(0, "Pref path is required, skipping condition matcher");
+              BLOG(1, "Pref path is required, skipping condition matcher");
               continue;
             }
 
-            condition_matchers.emplace(*pref_path, *condition);
+            // Condition is optional only for the "[pref path operator]"
+            // `[!]:` (does not exist) matcher, which has no condition to
+            // check (see `condition_matcher_util.h`). Any other pref path
+            // missing a condition is malformed.
+            const std::string* const condition =
+                condition_matcher_dict->FindString(
+                    kCreativeConditionMatcherConditionKey);
+            if (!condition && !HasNotOperator(*pref_path)) {
+              BLOG(0, "Condition is required, skipping condition matcher");
+              continue;
+            }
+
+            condition_matchers.emplace(*pref_path,
+                                       condition ? *condition : std::string());
           }
 
           creative_ad.condition_matchers = condition_matchers;
@@ -554,9 +652,24 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
 
   database::table::CreativeNewTabPageAds database_table;
   database_table.Save(
-      creative_ads,
-      base::BindOnce(&SaveCreativeNewTabPageAdsCallback,
-                     creative_set_conversions, std::move(callback)));
+      creative_ads, base::BindOnce(&SaveCreativeNewTabPageAdsCallback,
+                                   campaign_conversions, std::move(callback)));
+}
+
+std::optional<mojom::NewTabPageAdCampaignType> ToMojomNewTabPageAdCampaignType(
+    std::string_view value) {
+  return base::OptionalFromPtr(
+      base::FindOrNull(kStringToMojomCampaignTypeMap, value));
+}
+
+std::string_view ToString(mojom::NewTabPageAdCampaignType value) {
+  if (const auto* const string =
+          base::FindOrNull(kMojomCampaignTypeToStringMap, value)) {
+    return *string;
+  }
+
+  NOTREACHED() << "Unexpected value for mojom::NewTabPageAdCampaignType: "
+               << std::to_underlying(value);
 }
 
 std::optional<mojom::NewTabPageAdMetricType> ToMojomNewTabPageAdMetricType(
@@ -572,6 +685,51 @@ std::string_view ToString(mojom::NewTabPageAdMetricType value) {
 
   NOTREACHED() << "Unexpected value for mojom::NewTabPageAdMetricType: "
                << std::to_underlying(value);
+}
+
+base::flat_set<std::string> GetAdEventVirtualPrefQueryIds(
+    const ConditionMatcherMap& condition_matchers) {
+  base::flat_set<std::string> ad_event_virtual_pref_query_ids;
+
+  for (const auto& [pref_path, condition] : condition_matchers) {
+    std::optional<std::string_view> pref_path_without_prefix =
+        base::RemovePrefix(pref_path, "[virtual]:");
+    if (!pref_path_without_prefix) {
+      // Not a virtual pref path.
+      continue;
+    }
+
+    const std::vector<std::string> components =
+        base::SplitString(*pref_path_without_prefix, "|", base::TRIM_WHITESPACE,
+                          base::SPLIT_WANT_NONEMPTY);
+    if (components.empty()) {
+      // Invalid virtual pref query path.
+      continue;
+    }
+
+    if (components[0] == kAdEventVirtualPrefQueryName) {
+      if (components.size() == 3) {
+        // Only handle virtual pref query paths with exactly three
+        // components, i.e., `ad_events|<id>|<confirmation_type>`.
+        ad_event_virtual_pref_query_ids.insert(/*id=*/components[1]);
+      }
+    }
+  }
+
+  return ad_event_virtual_pref_query_ids;
+}
+
+base::flat_set<std::string> GetAdEventVirtualPrefQueryIds(
+    const CreativeNewTabPageAdList& creative_ads) {
+  base::flat_set<std::string> ad_event_virtual_pref_query_ids;
+
+  for (const auto& creative_ad : creative_ads) {
+    const base::flat_set<std::string> ids =
+        GetAdEventVirtualPrefQueryIds(creative_ad.condition_matchers);
+    ad_event_virtual_pref_query_ids.insert(ids.begin(), ids.end());
+  }
+
+  return ad_event_virtual_pref_query_ids;
 }
 
 }  // namespace brave_ads

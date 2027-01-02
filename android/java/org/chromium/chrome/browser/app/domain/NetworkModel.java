@@ -16,11 +16,9 @@ import androidx.lifecycle.MutableLiveData;
 import org.chromium.brave_wallet.mojom.AccountInfo;
 import org.chromium.brave_wallet.mojom.BraveWalletConstants;
 import org.chromium.brave_wallet.mojom.BraveWalletService;
-import org.chromium.brave_wallet.mojom.CoinType;
 import org.chromium.brave_wallet.mojom.JsonRpcService;
 import org.chromium.brave_wallet.mojom.JsonRpcServiceObserver;
 import org.chromium.brave_wallet.mojom.NetworkInfo;
-import org.chromium.chrome.browser.crypto_wallet.util.AndroidUtils;
 import org.chromium.chrome.browser.crypto_wallet.util.JavaUtils;
 import org.chromium.chrome.browser.crypto_wallet.util.NetworkUtils;
 import org.chromium.chrome.browser.crypto_wallet.util.WalletConstants;
@@ -34,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class NetworkModel implements JsonRpcServiceObserver {
+public abstract class NetworkModel implements JsonRpcServiceObserver {
     /**
      * A generic 1-argument callback.
      *
@@ -45,33 +43,26 @@ public class NetworkModel implements JsonRpcServiceObserver {
         void call(T1 arg1);
     }
 
-    private BraveWalletService mBraveWalletService;
-    private JsonRpcService mJsonRpcService;
+    protected BraveWalletService mBraveWalletService;
+    protected JsonRpcService mJsonRpcService;
     private final Object mLock = new Object();
-    private Mode mMode = Mode.WALLET_MODE;
 
-    private final MediatorLiveData<String> mMediatorChainId;
+    protected final MediatorLiveData<String> mMediatorChainId;
     private final MediatorLiveData<List<NetworkInfo>> mMediatorDefaultCoinCryptoNetworks;
     private final MutableLiveData<List<NetworkInfo>> mMutableCryptoNetworks;
-    private final CryptoSharedData mSharedData;
-    private final CryptoSharedActions mCryptoActions;
+    protected final CryptoSharedData mSharedData;
+    protected final CryptoSharedActions mCryptoActions;
     private final MediatorLiveData<Pair<String, List<NetworkInfo>>> mMediatorPairChainAndNetwork;
-    private final MediatorLiveData<NetworkInfo> mMediatorNeedToCreateAccountForNetwork;
+    protected final MediatorLiveData<NetworkInfo> mMediatorNeedToCreateAccountForNetwork;
     private final MediatorLiveData<NetworkInfo> mMediatorDefaultNetwork;
-    private final MediatorLiveData<String[]> mMediatorCustomNetworkIds;
-    private final MediatorLiveData<List<NetworkInfo>> mMediatorPrimaryNetworks;
-    private final MediatorLiveData<List<NetworkInfo>> mMediatorSecondaryNetworks;
 
     public final LiveData<String> mChainId;
     private final MutableLiveData<NetworkLists> mMutableNetworkLists;
-    public final LiveData<String[]> mCustomNetworkIds;
     public LiveData<NetworkInfo> mNeedToCreateAccountForNetwork;
     public final LiveData<Pair<String, List<NetworkInfo>>> mPairChainAndNetwork;
     public final LiveData<List<NetworkInfo>> mDefaultCoinCryptoNetworks;
     public final LiveData<List<NetworkInfo>> mCryptoNetworks;
     public final LiveData<NetworkInfo> mDefaultNetwork;
-    public final LiveData<List<NetworkInfo>> mPrimaryNetworks;
-    public final LiveData<List<NetworkInfo>> mSecondaryNetworks;
     public final LiveData<NetworkLists> mNetworkLists;
 
     @SuppressWarnings("NoStreams")
@@ -98,13 +89,6 @@ public class NetworkModel implements JsonRpcServiceObserver {
         mDefaultNetwork = mMediatorDefaultNetwork;
         mMediatorNeedToCreateAccountForNetwork = new MediatorLiveData<>();
         mNeedToCreateAccountForNetwork = mMediatorNeedToCreateAccountForNetwork;
-        mMediatorCustomNetworkIds = new MediatorLiveData<>();
-        mMediatorCustomNetworkIds.postValue(new String[0]);
-        mCustomNetworkIds = mMediatorCustomNetworkIds;
-        mMediatorPrimaryNetworks = new MediatorLiveData<>();
-        mPrimaryNetworks = mMediatorPrimaryNetworks;
-        mMediatorSecondaryNetworks = new MediatorLiveData<>();
-        mSecondaryNetworks = mMediatorSecondaryNetworks;
         jsonRpcService.addObserver(this);
         mMutableNetworkLists = new MutableLiveData<>();
         mNetworkLists = mMutableNetworkLists;
@@ -148,74 +132,9 @@ public class NetworkModel implements JsonRpcServiceObserver {
                                                         .collect(Collectors.toList())));
                             });
                 });
-
-        mMediatorCustomNetworkIds.addSource(
-                mSharedData.getCoinTypeLd(),
-                coinType -> {
-                    mJsonRpcService.getCustomNetworks(
-                            coinType, mMediatorCustomNetworkIds::postValue);
-                });
-        mMediatorPrimaryNetworks.addSource(
-                mCryptoNetworks,
-                networkInfos -> {
-                    List<NetworkInfo> primaryNws = new ArrayList<>();
-                    for (NetworkInfo networkInfo : networkInfos) {
-                        if (WalletConstants.SUPPORTED_TOP_LEVEL_CHAIN_IDS.contains(
-                                networkInfo.chainId)) {
-                            primaryNws.add(networkInfo);
-                        }
-                    }
-                    mMediatorPrimaryNetworks.postValue(primaryNws);
-                });
-        mMediatorSecondaryNetworks.addSource(
-                mCryptoNetworks,
-                networkInfos -> {
-                    List<NetworkInfo> secondaryNws = new ArrayList<>();
-                    for (NetworkInfo networkInfo : networkInfos) {
-                        if (!WalletConstants.SUPPORTED_TOP_LEVEL_CHAIN_IDS.contains(
-                                        networkInfo.chainId)
-                                && !WalletConstants.KNOWN_TEST_CHAIN_IDS.contains(
-                                        networkInfo.chainId)) {
-                            secondaryNws.add(networkInfo);
-                        }
-                    }
-                    mMediatorSecondaryNetworks.postValue(secondaryNws);
-                });
     }
 
-    private void updateChainId() {
-        if (mMode == Mode.WALLET_MODE) {
-            if (mJsonRpcService == null) {
-                return;
-            }
-            Integer coinBoxed = mSharedData.getCoinTypeLd().getValue();
-            // Unboxing a live data value directly may
-            // produce a null pointer exception, so it's required
-            // checking against null.
-            if (coinBoxed == null) {
-                return;
-            }
-            @CoinType.EnumType int coin = coinBoxed;
-            mJsonRpcService.getNetwork(
-                    coin,
-                    null,
-                    networkInfo -> {
-                        if (networkInfo != null) {
-                            mMediatorChainId.postValue(networkInfo.chainId);
-                        }
-                    });
-        } else if (mMode == Mode.PANEL_MODE) {
-            if (mBraveWalletService == null) {
-                return;
-            }
-            mBraveWalletService.getNetworkForSelectedAccountOnActiveOrigin(
-                    networkInfo -> {
-                        if (networkInfo != null) {
-                            mMediatorChainId.postValue(networkInfo.chainId);
-                        }
-                    });
-        }
-    }
+    abstract void updateChainId();
 
     public void setAccountInfosFromKeyRingModel(
             LiveData<List<AccountInfo>> accountInfosFromKeyRingModel) {
@@ -262,19 +181,9 @@ public class NetworkModel implements JsonRpcServiceObserver {
             return;
         }
         jsonRpcService.getAllNetworks(
-                networks -> {
+                allNetworks -> {
                     List<NetworkInfo> networkInfoList = new ArrayList<>();
-                    networkInfoList.addAll(Arrays.asList(networks));
-                    if (!AndroidUtils.isDebugBuild()) {
-                        networkInfoList =
-                                networkInfoList.stream()
-                                        .filter(
-                                                networkInfo ->
-                                                        !NetworkUtils.Filters.isLocalNetwork(
-                                                                networkInfo))
-                                        .collect(Collectors.toList());
-                    }
-
+                    networkInfoList.addAll(Arrays.asList(allNetworks.networks));
                     networkInfoList.sort(NetworkUtils.sSortNetworkByPriority);
                     callback.call(networkInfoList);
                 });
@@ -286,18 +195,17 @@ public class NetworkModel implements JsonRpcServiceObserver {
                 return;
             }
 
+            updateChainId();
+
             // Mark hidden networks as visible in preferences.
             for (Map.Entry<String, Integer> entry :
                     WalletConstants.KNOWN_TEST_CHAINS_MAP.entrySet()) {
-                if (!AndroidUtils.isDebugBuild()
-                        && entry.getKey().equals(BraveWalletConstants.LOCALHOST_CHAIN_ID)) {
-                    // Hide local host for non-debug builds.
-                    mJsonRpcService.addHiddenNetwork(
-                            entry.getValue(), entry.getKey(), result -> {/* No-op. */});
-                } else {
-                    mJsonRpcService.removeHiddenNetwork(
-                            entry.getValue(), entry.getKey(), result -> {/* No-op. */});
-                }
+                mJsonRpcService.removeHiddenNetwork(
+                        entry.getValue(),
+                        entry.getKey(),
+                        result -> {
+                            /* No-op. */
+                        });
             }
 
             getAllNetworks(
@@ -323,42 +231,6 @@ public class NetworkModel implements JsonRpcServiceObserver {
                         mMutableNetworkLists.postValue(networkLists);
                     });
         }
-    }
-
-    public void setNetworkWithAccountCheck(
-            NetworkInfo networkToBeSetAsSelected,
-            boolean setNetworkAsDefault,
-            Callback1<Boolean> callback) {
-        NetworkInfo selectedNetwork = mMediatorDefaultNetwork.getValue();
-        if (isSameNetwork(networkToBeSetAsSelected, selectedNetwork)) return;
-
-        mBraveWalletService.ensureSelectedAccountForChain(
-                networkToBeSetAsSelected.coin,
-                networkToBeSetAsSelected.chainId,
-                accountId -> {
-                    if (accountId == null) {
-                        mMediatorNeedToCreateAccountForNetwork.postValue(networkToBeSetAsSelected);
-                        callback.call(false);
-                        return;
-                    }
-                    if (setNetworkAsDefault) {
-                        setDefaultNetwork(networkToBeSetAsSelected, callback);
-                    } else {
-                        setNetworkForSelectedAccountOnActiveOrigin(
-                                networkToBeSetAsSelected, callback);
-                    }
-                });
-    }
-
-    public void setNetworkForSelectedAccountOnActiveOrigin(
-            NetworkInfo networkToBeSetAsSelected, Callback1<Boolean> callback) {
-        mBraveWalletService.setNetworkForSelectedAccountOnActiveOrigin(
-                networkToBeSetAsSelected.chainId,
-                success -> {
-                    callback.call(success);
-                    mCryptoActions.updateCoinType();
-                    init();
-                });
     }
 
     public void setDefaultNetwork(
@@ -389,13 +261,6 @@ public class NetworkModel implements JsonRpcServiceObserver {
         return null;
     }
 
-    private boolean isSameNetwork(
-            NetworkInfo networkToBeSetAsSelected, NetworkInfo selectedNetwork) {
-        return selectedNetwork != null
-                && selectedNetwork.chainId.equals(networkToBeSetAsSelected.chainId)
-                && selectedNetwork.coin == networkToBeSetAsSelected.coin;
-    }
-
     @Override
     public void chainChangedEvent(String chainId, int coin, Origin origin) {
         updateChainId();
@@ -411,16 +276,6 @@ public class NetworkModel implements JsonRpcServiceObserver {
 
     @Override
     public void close() {}
-
-    public void updateMode(Mode mode) {
-        mMode = mode;
-        updateChainId();
-    }
-
-    public enum Mode {
-        PANEL_MODE,
-        WALLET_MODE
-    }
 
     public static class NetworkLists {
         public List<NetworkInfo> mPrimaryNetworkList;

@@ -22,7 +22,7 @@ import globals from 'globals'
 //     in one section.
 //   - Each section should have a comment stating its purpose and which files
 //     it targets.
-// Verify changes with: npm run eslint (about 1 min).
+// Verify changes with: pnpm run eslint (about 1 min).
 export default defineConfig([
   // Setup project-wide language options.
   {
@@ -111,11 +111,14 @@ export default defineConfig([
   },
 
   globalIgnores([
-    '.storybook/*',
     'browser/*',
     'ui/webui/resources/*',
     '**/*.d.ts',
     'tools/chromium_src/lit_mangler/*.ts',
+
+    // Built and type-checked by GN's `build_webui_tests`, with `chrome://`
+    // path mappings that `tsconfig-lint.json` can't resolve.
+    'test/data/webui/',
 
     // External or vendored code; not maintained in this repo
     'vendor/',
@@ -130,6 +133,9 @@ export default defineConfig([
     'ios/brave-ios/Sources/AIChat/Components/Markdown/CodeHighlight/Scripts/highlight.min.js',
     'components/brave_wallet/resources/solana_web3_script.js',
     'test/data/ephemeral-storage/static/js/libs/js.cookie.min.js',
+
+    // Intentionally redefines/undefined browser globals.
+    'components/ai_chat/resources/code_sandbox/interface_removal.js',
   ]),
 
   {
@@ -304,6 +310,30 @@ export default defineConfig([
     },
   },
   {
+    // The isolate runner is copied out of the checkout and run on test hosts
+    // without node_modules, so it may only import Node.js built-ins and files
+    // of build/isolate/runner/.
+    files: [
+      'build/isolate/run.mts',
+      'build/isolate/runner/**/*.{js,cjs,mjs,ts,cts,mts}',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!node:|\\./(?:runner/)?[^/]+$)',
+              message:
+                'The isolate runner may only import node: built-ins and '
+                + 'files of build/isolate/runner/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Test data files; skips some non-important rules.
     files: ['test/data/**/*.js'],
     rules: {
@@ -327,8 +357,24 @@ export default defineConfig([
   },
   {
     files: ['chromium_src/**/*.ts'],
+    plugins: {
+      // Chromium's webui lint plugin isn't loaded here; stub the rule so
+      // `eslint-disable` comments for it in overridden files resolve.
+      '@webui-eslint': {
+        rules: { 'lit-element-structure': { create: () => ({}) } },
+      },
+    },
     rules: {
       '@eslint-community/eslint-comments/no-unlimited-disable': 'off',
     },
+  },
+  {
+    // The stub above never reports, so directives for it look
+    // unused.
+    files: [
+      'chromium_src/chrome/browser/resources/settings/**/*.ts',
+      'chromium_src/chrome/browser/resources/signin/**/*.ts',
+    ],
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
   },
 ])

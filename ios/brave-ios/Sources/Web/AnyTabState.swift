@@ -75,7 +75,6 @@ public class AnyTabState: TabState {
   public var visibleSecureContentState: SecureContentState { tab.visibleSecureContentState }
   public var serverTrust: SecTrust? { tab.serverTrust }
   public var faviconStatus: FaviconStatus? { tab.faviconStatus }
-  public var url: URL? { tab.url }
   public var visibleURL: URL? { tab.visibleURL }
   public var lastCommittedURL: URL? { tab.lastCommittedURL }
   public var previousCommittedURL: URL? { tab.previousCommittedURL }
@@ -86,7 +85,6 @@ public class AnyTabState: TabState {
   public var canGoBack: Bool { tab.canGoBack }
   public var canGoForward: Bool { tab.canGoForward }
   public var backForwardList: (any BackForwardListProxy)? { tab.backForwardList }
-  public var redirectChain: [URL] { tab.redirectChain }
   public var currentInitialURL: URL? { tab.currentInitialURL }
   public var currentUserAgentType: UserAgentType { tab.currentUserAgentType }
 
@@ -94,8 +92,8 @@ public class AnyTabState: TabState {
     tab.loadRequest(request)
   }
 
-  public func setVirtualURL(_ url: URL?) {
-    tab.setVirtualURL(url)
+  public func setLastKnownURL(_ url: URL?) {
+    tab.setLastKnownURL(url)
   }
 
   public func reload() {
@@ -162,8 +160,16 @@ public class AnyTabState: TabState {
     tab.takeSnapshot(rect: rect, handler: handler)
   }
 
-  public func createFullPagePDF() async throws -> Data? {
-    try await tab.createFullPagePDF()
+  public func createPDF(rect: CGRect) async throws -> Data? {
+    try await tab.createPDF(rect: rect)
+  }
+
+  public func downloadCurrentPage(to fileURL: URL) async throws {
+    try await tab.downloadCurrentPage(to: fileURL)
+  }
+
+  public func suggestedFilenameForCurrentPage(contentDisposition: String?) -> String {
+    tab.suggestedFilenameForCurrentPage(contentDisposition: contentDisposition)
   }
 
   public var isFindNavigatorVisible: Bool {

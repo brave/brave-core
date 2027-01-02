@@ -1,12 +1,29 @@
 diff --git a/chrome/browser/ui/views/side_panel/BUILD.gn b/chrome/browser/ui/views/side_panel/BUILD.gn
-index e55e58e78ff03f059b9a96cefbf668781f953cde..0b05dc0aa8e0116fc161c8ae81b7c7be918619c7 100644
+index 7c55c0b486eb80b80f4cab0811054c77a434018f..6c6339ae30e7b01beebcd1de2f4d727f82942e8d 100644
 --- a/chrome/browser/ui/views/side_panel/BUILD.gn
 +++ b/chrome/browser/ui/views/side_panel/BUILD.gn
-@@ -173,6 +173,7 @@ source_set("side_panel") {
+@@ -2,6 +2,8 @@
+ # Use of this source code is governed by a BSD - style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/browser/ui/views/side_panel/sources.gni")
++
+ assert(is_win || is_mac || is_linux || is_chromeos)
+ 
+ import("//chrome/common/features.gni")
+@@ -90,6 +92,7 @@ source_set("side_panel") {
+     "//ui/webui/resources/cr_components/history:mojo_bindings",
+     "//url",
+   ]
++  public_deps += brave_browser_ui_views_side_panel_public_deps
+   deps = [
+     "//base:i18n",
+     "//chrome/app:generated_resources",
+@@ -176,6 +179,7 @@ source_set("side_panel") {
+     "//ui/gfx/geometry:geometry_skia",
      "//ui/webui",
    ]
++  deps += brave_browser_ui_views_side_panel_deps
  
-+  import("//brave/browser/ui/views/side_panel/sources.gni") deps += brave_browser_ui_views_side_panel_deps public_deps += brave_browser_ui_views_side_panel_public_deps
-   if (enable_extensions) {
+   if (enable_extensions_core) {
      public_deps += [
-       "//extensions/browser",

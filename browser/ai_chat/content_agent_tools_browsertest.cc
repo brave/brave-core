@@ -7,26 +7,31 @@
 #include <string>
 #include <vector>
 
+#include "base/functional/bind.h"
 #include "base/json/json_writer.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/values.h"
 #include "brave/browser/ai_chat/ai_chat_agent_profile_helper.h"
-#include "brave/browser/ai_chat/ai_chat_enterprise_policy_checker.h"
 #include "brave/browser/ai_chat/content_agent_tool_provider.h"
 #include "brave/browser/ai_chat/tools/target_test_util.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/test_utils.h"
+#include "chrome/browser/actor/actor_keyed_service.h"
 #include "chrome/browser/actor/actor_keyed_service_factory.h"
+#include "chrome/browser/actor/actor_task.h"
+#include "chrome/browser/actor/execution_engine.h"
 #include "chrome/browser/actor/site_policy.h"
+#include "chrome/browser/actor/ui/actor_ui_state_manager.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/common/chrome_features.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/actor/core/actor_features.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "net/dns/mock_host_resolver.h"
@@ -53,7 +58,10 @@ class ContentAgentToolsTest : public InProcessBrowserTest {
   ContentAgentToolsTest() {
     scoped_feature_list_.InitWithFeatures(
         /*enabled_features=*/{features::kAIChatAgentProfile},
-        /*disabled_features=*/{actor::kGlicCrossOriginNavigationGating});
+        // kGlicConfirmTabClose: typed test navigations on the task tab would
+        // otherwise block on the "Leave site and end task?" dialog.
+        /*disabled_features=*/{actor::kGlicCrossOriginNavigationGating,
+                               ::features::kGlicConfirmTabClose});
   }
 
   ~ContentAgentToolsTest() override = default;
@@ -62,18 +70,24 @@ class ContentAgentToolsTest : public InProcessBrowserTest {
     InProcessBrowserTest::SetUpOnMainThread();
 
     host_resolver()->AddRule("*", "127.0.0.1");
+    embedded_https_test_server().SetCertHostnames(
+        {"chromewebstore.google.com", "example.com"});
+    embedded_test_server()->ServeFilesFromSourceDirectory(
+        "components/test/data");
+    embedded_https_test_server().ServeFilesFromSourceDirectory(
+        "components/test/data");
     ASSERT_TRUE(embedded_test_server()->Start());
     ASSERT_TRUE(embedded_https_test_server().Start());
 
     // Create the agent profile
-    auto* profile = browser()->profile();
+    auto* profile = browser()->GetProfile();
     SetUserOptedIn(profile->GetPrefs(), true);
-    base::test::TestFuture<Browser*> browser_future;
+    base::test::TestFuture<BrowserWindowInterface*> browser_future;
     OpenBrowserWindowForAIChatAgentProfileForTesting(
         *profile, browser_future.GetCallback());
-    Browser* browser = browser_future.Take();
+    BrowserWindowInterface* browser = browser_future.Take();
     ASSERT_NE(browser, nullptr);
-    agent_profile_ = browser->profile();
+    agent_profile_ = browser->GetProfile();
 
     // Get the actor service
     auto* actor_service =
@@ -81,8 +95,9 @@ class ContentAgentToolsTest : public InProcessBrowserTest {
     ASSERT_NE(actor_service, nullptr);
 
     // Get the browser tool provider
-    tool_provider_ =
-        std::make_unique<ContentAgentToolProvider>(GetProfile(), actor_service);
+    tool_provider_ = std::make_unique<ContentAgentToolProvider>(
+        GetProfile(), actor_service,
+        *actor::ui::ActorUiStateManager::Get(GetProfile()));
     ASSERT_NE(tool_provider_, nullptr);
   }
 
@@ -164,7 +179,15 @@ class ContentAgentToolsTest : public InProcessBrowserTest {
         tab_handle_future.GetCallback());
     tabs::TabHandle tab_handle = tab_handle_future.Take();
 
-    GURL test_url = embedded_test_server()->GetURL(file_path);
+    // Use the HTTPS server with a named host rather than the HTTP server's
+    // literal 127.0.0.1 IP. Page actions require HTTPS or localhost
+    // (DecisionSource::kRequireHttpsOrLocalhost), and with
+    // `kGlicActorLocalhostIsSensitive` (enabled by default) a literal loopback
+    // IP is treated as sensitive and blocked for page actions (unlike
+    // navigations). Upstream's own actor tool browser tests use the same
+    // pattern (see chrome/browser/actor/tools/type_tool_browsertest.cc).
+    GURL test_url =
+        embedded_https_test_server().GetURL("example.com", file_path);
     ASSERT_TRUE(
         content::NavigateToURL(tab_handle.Get()->GetContents(), test_url));
   }
@@ -377,16 +400,57 @@ IN_PROC_BROWSER_TEST_F(ContentAgentToolsTest, BlockExtensionStore) {
   EXPECT_EQ(initial_url, final_url);
 
   // Also verify that other actions won't be able to execute against tabs
-  // already on an extension store URL.
-  base::test::TestFuture<actor::MayActOnUrlBlockReason> allowed;
+  // already on an extension store URL. Upstream moved the URL gating check into
+  // ExecutionEngine (crrev.com/c/8111120), so we exercise it directly. The
+  // extension-store URL is rejected by Brave's check in
+  // ExecutionEngine::IsAcceptableNavigationDestination().
+  base::test::TestFuture<actor::MayActOnUrlBlockReason> block_reason;
   auto* actor_service =
       actor::ActorKeyedServiceFactory::GetActorKeyedService(agent_profile_);
-  ::actor::MayActOnUrl(
-      GURL("https://chromewebstore.google.com/example"), false, agent_profile_,
-      actor_service->GetJournal(), actor::TaskId(),
-      *AIChatEnterprisePolicyChecker::NoEnterprisePolicyChecker(),
-      allowed.GetCallback());
-  EXPECT_NE(allowed.Take(), actor::MayActOnUrlBlockReason::kAllowed);
+  actor::ActorTask* task = actor_service->GetTask(tool_provider_->GetTaskId());
+  ASSERT_TRUE(task);
+  task->GetExecutionEngine().IsAcceptableNavigationDestination(
+      GURL("https://chromewebstore.google.com/example"),
+      block_reason.GetCallback());
+  EXPECT_NE(block_reason.Take(), actor::MayActOnUrlBlockReason::kAllowed);
+}
+
+// Companion to BlockExtensionStore that covers the page-action entry point
+// (the inlined page-action check in SafetyChecksForNextAction) rather than
+// the navigation one. Both apply Brave's extension store check in
+// execution_engine.cc, but they are separate call sites, so each is exercised
+// on its own. Upstream removed the standalone MayActOnTab method
+// (crrev.com/c/8151383), so this is now exercised end to end via a tool call
+// rather than by calling the engine directly.
+IN_PROC_BROWSER_TEST_F(ContentAgentToolsTest, BlockExtensionStorePageAction) {
+  // Commit the task's tab on an extension store URL. host_resolver maps "*" to
+  // the test server (see SetUpOnMainThread), so the committed URL keeps the
+  // chromewebstore.google.com host that the page-action check reads and the
+  // hook checks.
+  content::WebContents* contents = web_contents();
+  const GURL webstore_url = embedded_https_test_server().GetURL(
+      "chromewebstore.google.com", "/actor/input.html");
+  ASSERT_TRUE(content::NavigateToURL(contents, webstore_url));
+
+  auto click_tool = FindToolByName("click_element");
+  ASSERT_TRUE(click_tool);
+
+  int input_node_id = GetDOMNodeId("#input");
+  auto target_dict = target_test_util::GetContentNodeTargetDict(
+      input_node_id, GetMainFrameDocumentIdentifier());
+
+  base::DictValue input;
+  input.Set("target", target_dict.Clone());
+  input.Set("click_type", "left");
+  input.Set("click_count", "single");
+
+  // A page action against a tab already on an extension store URL must be
+  // rejected by Brave's check in
+  // ExecutionEngine::SafetyChecksForExecutingTool().
+  auto result = ExecuteToolAndWait(click_tool, *base::WriteJson(input),
+                                   /*verify_success=*/false);
+  EXPECT_GT(result.size(), 0u);
+  EXPECT_THAT(result, ContentBlockText(testing::HasSubstr("Error")));
 }
 
 // Test drag and release tool with coordinates (since drag needs from/to)

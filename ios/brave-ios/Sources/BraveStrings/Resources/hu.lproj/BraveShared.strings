@@ -1,18 +1,6 @@
 /* About settings section title */
 "About" = "Névjegy";
 
-/* The title of the screen explaining Brave Shields */
-"AboutBraveShields" = "Bővebben a Brave Shieldsről";
-
-/* The body of the screen explaining Brave Shields */
-"AboutBraveShieldsBody" = "A webhelyek gyakran tartalmaznak cookie-kat és szkripteket, amelyek megpróbálják azonosítani Önt és eszközét. Ki akarják deríteni, hogy Ön kicsoda, és követni akarják Önt az interneten – minden webhelyen nyomon követik, mit csinál.\n\nA Brave letiltja ezeket a dolgokat, így anélkül böngészhet, hogy követnék.";
-
-/* See http://mzl.la/1G7uHo7 */
-"AccessPhotoDeniedAlertMessage" = "Ez lehetővé teszi a kép elmentését a kamerafotók közé.";
-
-/* See http://mzl.la/1G7uHo7 */
-"AccessPhotoDeniedAlertTitle" = "A Brave szeretne hozzáférni a fotóihoz";
-
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "addBookmarkTitle" = "Könyvjelző hozzáadása";
 
@@ -36,9 +24,6 @@
 
 /* Text for the toggle switch to clear 'Brave Ads' data in settings */
 "ads.braveAdsDataToggleOption" = "Brave hirdetések adatai";
-
-/* individual blocking statistic title */
-"AdsAndTrackers" = "Hirdetések és követők";
 
 /* Setting to always request the desktop version of a website. */
 "AlwaysRequestDesktopSite" = "Mindig kérjen asztali webhelyet";
@@ -73,11 +58,11 @@
 /* Username textbox in Authentication prompt */
 "AuthPromptAlertUsernamePlaceholderText" = "Felhasználónév";
 
-/* Settings autofill section title */
-"Autofill" = "Automatikus kitöltés";
-
 /* Label for account when indicating that a domain has multiple accounts */
 "autofill.managePassword.multipleAccounts" = "Fiókok";
+
+/* The reason string shown in the biometric/passcode authentication prompt when the user tries to access autofill management. */
+"autofill.managePasswords.authenticationReason" = "A jelszavai kezeléséhez hitelesítés szükséges.";
 
 /* Alert message warning the user that deleting non-synced passwords will permanently remove them */
 "autofill.managePasswords.deleteCredentialConfirmMessage" = "Ez eltávolítja a(z) %@ mentett jelszavait a szinkronizált blokkláncról és az eszközéről.";
@@ -87,6 +72,9 @@
 
 /* Label for the button used to delete the current login. */
 "autofill.managePasswords.deleteManagePasswordButtonTitle" = "Törlés";
+
+/* Label for the button used to confirm delete action for the current password. */
+"autofill.managePasswords.deleteManagePasswordConfrimButtonTitle" = "Jelszó törlése";
 
 /* Title for the section header in the Manage Passwords list screen, that lists the saved sites */
 "autofill.managePasswords.headerTitle" = "Mentve";
@@ -100,6 +88,18 @@
 /* Display text for the option to offer to save passwords */
 "autofill.managePasswords.offerToSavePasswords" = "Jelszavak mentésének felajánlása";
 
+/* Navigation title when creating a new saved login from password management */
+"autofill.managePasswords.passwordDetail.addCredentialTitle" = "Jelszó hozzáadása";
+
+/* Alert message warning the user that deleting the password will remove it from their sync chain and device */
+"autofill.managePasswords.passwordDetail.deleteConfirmMessage" = "Ez a jelszó eltávolításra kerül a szinkronizált blokkláncból és az eszközéről.";
+
+/* Placeholder for the password field when adding or editing a login */
+"autofill.managePasswords.passwordDetail.inputPasswordPlaceholder" = "Add meg a jelszót";
+
+/* Reveal password label */
+"autofill.managePasswords.passwordDetail.revealPassword" = "Felfedés";
+
 /* Prompt that is diplayed in the search bar of the Manage Passwords list screen */
 "autofill.managePasswords.searchWebsitesPrompt" = "Webhelyek keresése";
 
@@ -112,20 +112,17 @@
 /* Settings autofill section title */
 "autofill.settings.title" = "Automatikus kitöltés";
 
-/* This is a title for a setting toggle that enables/disables auto-redirect of Google's AMP (Accelerated Mobile Page) pages to the original (non-AMP) pages. The text 'AMP' is not to be translated. */
-"AutoRedirectAMPPages" = "AMP-oldalak automatikus átirányítása";
+/* A subtitle that appears in the dynamic island when a download is continuing while Brave is backgrounded. The %@'s are replaced with the current downloaded amount (e.g. '20MB') */
+"backgroundDownloadingSubtitle" = "%@";
 
-/* This is a description for a setting toggle that enables/disables auto-redirect of Google's AMP (Accelerated Mobile Page) pages to the original (non-AMP) pages. The text 'AMP' and 'Accelerated Mobile Page' is not to be translated. */
-"AutoRedirectAMPPagesDescription" = "A weblapok eredeti (nem AMP) URL-címeinek felkeresése minden esetben, a Google gyorsított mobilweblap (AMP) változatai helyett";
+/* A subtitle that appears in the dynamic island when a download is continuing while Brave is backgrounded. The %@'s are replaced with a progress and a file size. E.g. '1MB of 20MB' */
+"backgroundDownloadingSubtitleWithExpectedSize" = "%1$@/%2$@";
 
-/* This is a title for a setting toggle that enables/disables auto-redirection of tracking pages (Debouncing). Debouncing skips certain intermediate tracker pages and goes directly to the target without the intermediate tracker page. */
-"AutoRedirectTrackingURLs" = "Követő URL-ek automatikus átirányítása";
+/* A title that appears in the dynamic island when a download is continuing while Brave is backgrounded. %lld is replaced with the number of active downloads */
+"backgroundDownloadingTitleMultiDownload" = "%lld fájl letöltése";
 
-/* This is a description for a setting toggle that enables/disables auto-redirect of tracking URLs (i.e. Debouncing). */
-"AutoRedirectTrackingURLsDescription" = "Engedélyezi a felső szintű átirányításkövető URL-ek megkerülésének támogatását.";
-
-/* cookie settings option */
-"Block3rdPartyCookies" = "Harmadik fél sütijeinek blokkolása";
+/* A title that appears in the dynamic island when a download is continuing while Brave is backgrounded. %@ is replaced with a file name */
+"backgroundDownloadingTitleSingleDownload" = "\"%@\" letöltése";
 
 /* Title for setting to block all website cookies. */
 "BlockAllCookies" = "Az összes cookie letiltása";
@@ -142,29 +139,11 @@
 /* Message of alert displayed to user when block all cookie operation fails */
 "BlockAllCookiesFailedAlertMsg" = "Nem sikerült beállítani a preferenciát. Próbálja újra.";
 
-/* A title for a setting that enables cookie consent notices */
-"BlockCookieConsentNotices" = "Cookie-kkal kapcsolatos hozzájárulási értesítések letiltása";
-
-/* title for section showing page blocking statistics */
-"BlockingMonitor" = "Blokkolásfigyelő";
-
 /* Setting to enable popup blocking */
 "BlockPopups" = "Előugró ablakok blokkolása";
 
-/* No comment provided by engineer. */
-"BlockScripts" = "Szkriptek letiltása";
-
-/* No comment provided by engineer. */
-"BlockScriptsDescription" = "Blokkolja a JavaScriptet (megtörheti a webhelyeket).";
-
 /* Action item title of long press for Adding Bookmark for All Tabs in Tab List - The parameter indicates the number of tabs like Add Bookmark for 5 Tabs */
 "BookmarkAllTabsTitle" = "Könyvjelző hozzáadása a(z) %lld lapoknál";
-
-/* Bookmark Folder Section Title */
-"BookmarkFolder" = "Könyvjelző mappa";
-
-/* Bookmark Info Section Title */
-"BookmarkInfo" = "Könyvjelző adatok";
 
 /* Title for root level bookmarks cell */
 "BookmarkRootLevelCellTitle" = "Könyvjelzők";
@@ -221,49 +200,10 @@
 "braveSearchPromotion.braveSearchPromotionBannerDismissButtonTitle" = "Elvetés";
 
 /* No comment provided by engineer. */
-"BraveShieldsAdvancedControls" = "Speciális vezérlők";
-
-/* No comment provided by engineer. */
 "BraveShieldsAndPrivacy" = "Brave Shields és adatvédelem";
 
 /* No comment provided by engineer. */
 "BraveShieldsAndPrivacyTitle" = "Shields és adatvédelem";
-
-/* The number of ads and trackers blocked will be next to this */
-"BraveShieldsBlockedCountLabel" = "Blokkoltuk a hirdetéseket és más bizarr dolgokat";
-
-/* What the screen reader will read out when the user has VoiceOver on and taps on the question-mark info button on the shields panel */
-"BraveShieldsBlockedInfoButtonAccessibilityLabel" = "Tudj meg többet";
-
-/* No comment provided by engineer. */
-"BraveShieldsGlobalChangeButton" = "A Pajzsok globális alapértelmezéseinek módosítása";
-
-/* No comment provided by engineer. */
-"BraveShieldsGlobalControls" = "Globális vezérlők";
-
-/* Shields panel toggle label that would save webcompat report contact info data when enabled. */
-"BraveShieldsSaveContactInfo" = "Tárolja a kapcsolattartási adatokat a jövőbeli hibás weboldal-jelentésekhez";
-
-/* Description for shields panel toggle label that would save webcompat report contact info data when enabled. */
-"BraveShieldsSaveContactInfoDescription" = "Ha megadja az elérhetőségi adatokat, azokat a jövőbeli jelentésekhez tároljuk.";
-
-/* No comment provided by engineer. */
-"BraveShieldsSiteBroken" = "Ha ez a webhely hibásnak tűnik, próbálja ki a Pajzsok funkciót";
-
-/* Context: 'Brave Shields Up' or 'Brave Shields Down' */
-"BraveShieldsStatusTitle" = "Brave védelem";
-
-/* Context: The 'Down' in 'Brave Shields Down' */
-"BraveShieldsStatusValueDown" = "Lefelé";
-
-/* Context: The 'Up' in 'Brave Shields Up' */
-"BraveShieldsStatusValueUp" = "Fel";
-
-/* The accessibility hint spoken when focused on the main shields toggle */
-"BraveShieldsToggleHint" = "Koppintson duplán a Brave pajzsok átkapcsolásához";
-
-/* The name of the feature */
-"bravetalk.braveTalkTitle" = "Brave Talk";
 
 /* Title for the button that allows you go to the language selection screen, to select a language you want to translate to/from. */
 "BraveTranslate.languageSelectionButtonTitle" = "Nyelv kiválasztása";
@@ -451,14 +391,8 @@
 /* Section title in settings panel */
 "ClearPrivateData" = "Privát adatok törlése";
 
-/* The cancel button when confirming clear private data. */
-"ClearPrivateDataAlertCancelButtonTitle" = "Mégse";
-
 /* No comment provided by engineer. */
 "ClearPrivateDataAlertMessage" = "Biztos benne?";
-
-/* The button that clears private data. */
-"ClearPrivateDataAlertOkButtonTitle" = "OK";
 
 /* No comment provided by engineer. */
 "ClearPrivateDataAlertTitle" = "Adatok Törlése";
@@ -477,9 +411,6 @@
 
 /* The confirmation button that clears history even when Sync is connected. */
 "ClearSyncedHistoryAlertOkButtoTitle" = "OK";
-
-/* Client is in an invalid state which caused the error */
-"clientErrorMessage" = "Ügyfélhiba";
 
 /* Button title to close a menu. */
 "Close" = "Bezárás";
@@ -517,17 +448,11 @@
 /* A menu option available when long pressing on a link which allows you to copy a clean version of the url which strips out some query parameters. */
 "CopyCleanLink" = "Tiszta hivatkozás másolása";
 
-/* Context menu item for copying an image to the clipboard */
-"CopyImageActionTitle" = "Kép másolása";
-
 /* Context menu item for copying a link URL to the clipboard */
 "CopyLinkActionTitle" = "Hivatkozás másolása";
 
 /* Copy Tabs info to clipboard action sheet action. */
 "copyTabsDebugToClipboard" = "Lapok adatainak másolása a vágólapra.";
-
-/* Copy rewards internals info for support */
-"CopyWalletSupportInfo" = "Támogatási adatok másolása";
 
 /* Create PDF share action. */
 "CreatePDF" = "PDF létrehozása";
@@ -540,9 +465,6 @@
 
 /* Label explaining how to add search engine. */
 "customSearchEngine.addEngineDescription" = "Írja be a keresési URL-t, és cserélje le a lekérdezést erre: %1$s.\nPéldául: https://youtube.com/search?q=%2$s\n (Ha a webhely támogatja az OpenSearch szolgáltatást, a mező szerkesztése során lehetőség nyílik az automatikus hozzáadásra.)";
-
-/* Button title for Auto Add in header */
-"customSearchEngine.autoAddTitle" = "Automatikus hozzáadás";
 
 /* A title explaining that an error shown while adding custom search engine */
 "customSearchEngine.customSearchEngineAddErrorTitle" = "Hiba az egyéni keresőmotor hozzáadásakor";
@@ -626,12 +548,6 @@
 "defaultBrowserCallout.notificationTitle" = "Használja ki a Brave által nyújtott védelmet minden hivatkozásnál";
 
 /* No comment provided by engineer. */
-"defaultBrowserCalloutCloseAccesabilityLabel" = "Alapértelmezett böngésző kiemelésének bezárása";
-
-/* Name for default Brave theme. */
-"defaultThemeName" = "Brave alapértelmezett";
-
-/* No comment provided by engineer. */
 "Delete" = "Törlés";
 
 /* Message for the alert shown when the user tries to delete a bookmarks folder */
@@ -685,9 +601,6 @@
 /* Title for downloads menu item */
 "DownloadsMenuItem" = "Letöltések";
 
-/* Title for when a user has nothing downloaded onto their device, and the list is empty. */
-"DownloadsPanelEmptyStateTitle" = "A letöltött fájlok itt jelennek meg.";
-
 /* Action item title of long press for Opening the existing - active Tab url in a new Tab */
 "DuplicateActiveTab" = "Aktív lap duplikálása";
 
@@ -718,53 +631,32 @@
 /* Accessibility Title for the button that edits the quick-search engines list. */
 "EditQuickSearchEnginesAccessibilityTitle" = "Gyorskeresőmotorok szerkesztése";
 
+/* The message on an alert presented to the user after the app crashes */
+"EnableCrashReporterAlertMessage" = "Ha összeomlást vagy lefagyást tapasztal, a Brave automatikusan küldhet névtelen diagnosztikai jelentéseket a probléma megoldása érdekében. Ezt bármikor kikapcsolhatja később a Beállításokban.";
+
+/* The title on an alert presented to the user after the app crashes */
+"EnableCrashReporterAlertTitle" = "Automatikus összeomlási jelentések engedélyezése";
+
+/* The confirmation button title on an alert presented to the user after the app crashes which will enable crash reporting */
+"EnableCrashReporterConfirmButtonTitle" = "Engedélyezés";
+
+/* The button title on an alert presented to the user after the app crashes that ignores the alert */
+"EnableCrashReporterDenyButtonTitle" = "Ne most";
+
 /* Describes whether or not the feature that allows the user to pull down from the top of a web page a certain amount before it triggers a page refresh */
 "enablePullToRefresh" = "Lefelé húzva frissítés engedélyezése";
 
 /* Description for new folder popup */
 "EnterFolderName" = "Adja meg a mappa nevét";
 
-/* Additional warning text when clicking the Advanced button on error pages. %@ is a placeholder, do not localize it. Do not localize <br />. */
-"ErrorPagesAdvancedErrorPinningDetails" = "A(z) %1$@ általában titkosítást használ adatai védelme érdekében. Amikor a Brave megpróbált csatlakozni a(z) %2$@ oldalhoz, az szokatlan és hibás hitelesítő adatokat küldött vissza. Ez olyankor fordulhat elő, ha egy hacker a(z) %3$@-nak adja ki magát, vagy egy wifi bejelentkezési képernyő megszakítja a kapcsolatot. Adatai továbbra is biztonságban vannak, mert a Brave leállította a kapcsolatot, mielőtt adatcsere történt volna.<br />Jelenleg nem keresheti fel a(z) %4$@ weboldalt, mert az tanúsítványrögzítést alkalmaz. A hálózati hibák és támadások általában átmenetiek, így az oldal később valószínűleg működni fog.";
+/* Button to exclude a topsite url from the most visited list */
+"ExcludeMostVisitedSite" = "Eltávolítás";
 
-/* Additional warning text when clicking the Advanced button on error pages */
-"ErrorPagesAdvancedWarningDetails" = "A szerver nem tudta igazolni, hogy az valóban a(z) %@; biztonsági tanúsítványa nem megbízható az eszköze operációs rendszere számára. Ezt okozhatja helytelen konfiguráció, vagy az, hogy egy hacker megpróbálja lehallgatni a kapcsolatát.";
+/* Message for the alert shown before excluding a site from the most visited list */
+"ExcludeMostVisitedSiteAlertMessage" = "Ez az oldal nem fog megjelenni a Leggyakrabban látogatott listában, de nem lesz eltávolítva az előzményekből.";
 
-/* Warning text when clicking the Advanced button on error pages */
-"ErrorPagesAdvancedWarningTitle" = "Támadók megpróbálhatják ellopni az Ön adatait a következőről: %@ (például jelszavakat, üzeneteket vagy hitelkártyaadatokat).";
-
-/* Label for button to go back from the error page */
-"ErrorPagesBackToSafetyButton" = "Vissza a biztonsághoz";
-
-/* Title on the certificate error page */
-"ErrorPagesCertErrorTitle" = "Az oldal nem tud biztonságos kapcsolatot biztosítani";
-
-/* Title on the certificate error page */
-"ErrorPagesCertWarningTitle" = "Kapcsolata nem privát";
-
-/* Label for button to hide advanced actions on the error page */
-"ErrorPagesHideDetailsButton" = "Részletek elrejtése";
-
-/* Label for learn more link on error page */
-"ErrorPagesLearnMoreButton" = "Tudj meg többet";
-
-/* Label for button to perform advanced actions on the error page */
-"ErrorPagesMoreDetailsButton" = "További részletek";
-
-/* Title of the No Internet error page */
-"ErrorPagesNoInternetTitle" = "Nincs internethozzáférés";
-
-/* Text telling the user to Try: The following list of things */
-"ErrorPagesNoInternetTry" = "Úgy tűnik, Ön nem online. A probléma megoldásához próbálja meg a következőt:";
-
-/* List of things to try when internet is not working */
-"ErrorPagesNoInternetTryItem1" = "A hálózati kábelek, a modem és a router ellenőrzése";
-
-/* List of things to try when internet is not working */
-"ErrorPagesNoInternetTryItem2" = "Újracsatlakozás a Wi-Fi-hez";
-
-/* Button label to temporarily continue to the site from the certificate error page */
-"ErrorPagesProceedAnywayButton" = "Folytatás ide: %@ (nem biztonságos)";
+/* Title for the alert shown before excluding a site from the most visited list */
+"ExcludeMostVisitedSiteAlertTitle" = "Eltávolítás a Leggyakrabban látogatott listából?";
 
 /* %@ will launch an external application */
 "ExternalAppURLAlertMessage" = "A(z) %@ elindít egy külső alkalmazást";
@@ -790,38 +682,14 @@
 /* Share action title */
 "FindInPage" = "Keresés az oldalon";
 
-/* Done button in Find in Page Toolbar. */
-"FindInPageDoneButtonAccessibilityLabel" = "Kész";
-
 /* Find `search query` */
 "FindInPageFormat" = "Keresés ";
-
-/* Accessibility label for next result button in Find in Page Toolbar. */
-"FindInPageNextResultButtonAccessibilityLabel" = "Következő oldalon belüli eredmény";
-
-/* Accessibility label for previous result button in Find in Page Toolbar. */
-"FindInPagePreviousResultButtonAccessibilityLabel" = "Előző oldalon belüli találat";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "findInPageTitle" = "Keresés az oldalon";
 
-/* Label to display in the Discoverability overlay for keyboard shortcuts */
-"findNextTitle" = "Következő megkeresése";
-
 /* Section header for find in page option */
 "FindOnPageSectionHeader" = "Ezen az oldalon";
-
-/* Label to display in the Discoverability overlay for keyboard shortcuts */
-"findPreviousTitle" = "Előző megkeresése";
-
-/* individual blocking statistic title */
-"FingerprintingMethods" = "Ujjlenyomat-vételi módszerek";
-
-/* No comment provided by engineer. */
-"FingerprintingProtection" = "Lenyomatkészítés blokkolása";
-
-/* No comment provided by engineer. */
-"FingerprintingProtectionDescription" = "Megnehezíti a webhelyek számára az eszköz jellegzetes ismertetőjegyeinek felismerését. ";
 
 /* Setting to follow universal links */
 "FollowUniversalLinks" = "Az univerzális hivatkozások megnyitásának engedélyezése külső alkalmazásokban";
@@ -846,9 +714,6 @@
 
 /* Hides the rewards icon */
 "HideRewardsIcon" = "Brave Rewards ikon elrejtése";
-
-/* Hide the rewards icon explination. */
-"HideRewardsIconSubtitle" = "Elrejti a Brave jutalmak ikont, ha a Brave jutalmak nincs engedélyezve";
 
 /* Title for history menu item */
 "HistortMenuItem" = "Előzmények";
@@ -889,23 +754,11 @@
 /* No comment provided by engineer. */
 "Home" = "Főoldal";
 
-/* No comment provided by engineer. */
-"HTTPSEverywhere" = "Kapcsolatok bővítése HTTPS-re";
-
-/* No comment provided by engineer. */
-"HTTPSEverywhereDescription" = "Ha lehetséges, a weboldalakat HTTP helyett biztonságos HTTPS használatával nyitja meg.";
-
-/* individual blocking statistic title */
-"HTTPSUpgrades" = "HTTPS frissítések";
-
 /* Title of the button in settings where the user can import browsing data from other browsers. */
 "importBrowsingDataSettingsMenuTitle" = "Böngészési adatok importálása";
 
-/* title for per-site shield toggles */
-"IndividualControls" = "Egyéni vezérlők";
-
-/* Error message if details don't have the right type or values */
-"invalidDetailsMessage" = "Érvénytelen adatok a fizetési kérelemben";
+/* Title of a JavaScript alert, confirm, or prompt dialog shown by an embedded frame that has no displayable origin, such as a sandboxed iframe */
+"JavaScriptDialogEmbeddedPageTitle" = "Az ezen az oldalon beágyazott oldal";
 
 /* History tableview section header */
 "LastMonth" = "Előző hónap";
@@ -918,6 +771,9 @@
 
 /* Title for Brave Leo menu item. Brave Leo is the name of a product and should not be translated */
 "LeoMenuItem" = "Leo";
+
+/* Title for Brave Leo voice input menu item. Brave Leo is the name of a product and should not be translated */
+"LeoVoiceInputMenuItem" = "Leo Hangbemenet";
 
 /* The message displayed in alert when a login entry deleted */
 "login.loginEntryDeleteAlertMessage" = "A mentett bejelentkezés véglegesen törlődik.";
@@ -958,30 +814,6 @@
 /* The text for placeholder inside search bar in login list */
 "login.loginListSearchBarPlaceHolderTitle" = "Szűrő";
 
-/* Footer label describing when the current login was last modified with the timestamp as the parameter. */
-"LoginDetailLastModifiedCellFormatTitle" = "Utoljára módosítva: %@";
-
-/* Label displayed above the password row in Login Detail View. */
-"LoginDetailPasswordCellTitle" = "jelszó";
-
-/* Label displayed above the username row in Login Detail View. */
-"LoginDetailUsernameCellTitle" = "felhasználónév";
-
-/* Label displayed above the website row in Login Detail View. */
-"LoginDetailWebsiteCellTitle" = "webhely";
-
-/* Label for the button used to deselect all logins. */
-"LoginListDeselectAllButtonTitle" = "Összes kiválasztás megszüntetése";
-
-/* Label displayed when no logins are found after searching. */
-"LoginListNoLoginTitle" = "Nem találhatók bejelentkezési adatok";
-
-/* Title for Logins List View screen. */
-"LoginListScreenTitle" = "Bejelentkezések";
-
-/* Label for the button used to select all logins. */
-"LoginListSelectAllButtonTitle" = "Összes kiválasztása";
-
 /* Setting to allow media to play in the background */
 "MediaAutoBackgrounding" = "Háttérhang engedélyezése";
 
@@ -996,15 +828,6 @@
 
 /* Reveal password text selection menu item */
 "MenuItemRevealPasswordTitle" = "Felfedés";
-
-/* Abbreviation for 'Month', use full word' Month' if this word can't be shortened in your language */
-"monthAbbreviation" = "hó";
-
-/* No comment provided by engineer. */
-"MyFirstAdBody" = "További információért koppintson ide.";
-
-/* No comment provided by engineer. */
-"MyFirstAdTitle" = "Ez az első Brave hirdetése";
 
 /* Bookmark title / Device name */
 "Name" = "Név";
@@ -1081,9 +904,6 @@
 /* No comment provided by engineer. */
 "ntp.learnMoreAboutSI" = "Tudj meg többet a szponzorált képekről";
 
-/* A setting to enable or disable the device's keyboard from opening automatically when creating a new tab. */
-"ntp.settingsAutoOpenKeyboard" = "Billentyűzet automatikus megnyitása";
-
 /* A setting to enable or disable background on the NTP screen. */
 "ntp.settingsBackgroundImages" = "Háttér";
 
@@ -1092,9 +912,6 @@
 
 /* A selection to let the users only see a set of predefined, default images on the background of the app. */
 "ntp.settingsDefaultImagesOnly" = "Alapértelmezett képek";
-
-/* A selection to let the users see sponsored image and video backgrounds when opening a new tab. */
-"ntp.settingsSponsoredImagesAndVideosSelection" = "Szponzorált képek& videók";
 
 /* A selection to let the users see sponsored image backgrounds when opening a new tab. */
 "ntp.settingsSponsoredImagesSelection" = "Szponzorált képek";
@@ -1108,56 +925,23 @@
 /* No comment provided by engineer. */
 "ntp.sponsoredImageDescription" = "E szponzorált kép megtekintésével tartalomkészítőket és kiadókat támogat.";
 
+/* The title of a picker for user to pick which type of topsites to show in NTP */
+"ntp.topsites" = "Népszerű oldalak";
+
+/* Favorites type of topsites. Selection means NTP will display favorites tiles if there is any. */
+"ntp.topsitesTypeFavorites" = "Kedvencek";
+
+/* MostVisited type of topsites. Selection means NTP will display most visited tiles if there is any. */
+"ntp.topsitesTypeMostVisited" = "Gyakran látogatott";
+
+/* None type of topsites. Selection means there won't be any topsites tiles in NTP */
+"ntp.topsitesTypeNone" = "Nincs";
+
 /* The placeholder says 'Terms of Service'. So full sentence goes like: 'By turning Rewards, you agree to the Terms of Service'. */
 "ntp.turnRewardsTos" = "A Jutalmak funkció bekapcsolásával elfogadja a következőt: %@.";
 
-/* Message when opting into brave Ads when region becomes available */
-"OBAdsOptInMessage" = "Szerezzen tokeneket, és jutalmazza az alkotókat a nagyszerű tartalmakért böngészés közben.";
-
-/* Message when opting into brave Ads when region becomes available */
-"OBAdsOptInMessageJapan" = "Böngészés közben pontokat szerezhet, és jutalmazhatja az alkotókat a nagyszerű tartalmakért.";
-
-/* Title when opting into brave Ads when region becomes available */
-"OBAdsOptInTitle" = "A Brave Ads megérkezett!";
-
-/* Title for ads onboarding screen */
-"OBAdsTitle" = "A Brave ennyi idő múlva fogja mutatni az első hirdetésed:";
-
-/* Title for when the user completes onboarding */
-"OBCompleteTitle" = "Most készen áll az indulásra.";
-
-/* Button to show information on how to enable ads */
-"OBDidntSeeAdButton" = "Nem láttam hirdetést";
-
-/* A generic error body for onboarding */
-"OBErrorDetails" = "Hiba történt a pénztárca létrehozásakor. Kérjük, próbálja újra";
-
 /* No comment provided by engineer. */
 "OBErrorOkay" = "OK";
-
-/* A generic error title for onboarding */
-"OBErrorTitle" = "Elnézést";
-
-/* Button to finish onboarding and start using the app. */
-"OBFinishButton" = "Böngészés elkezdése";
-
-/* Button to join Brave Rewards. */
-"OBJoinButton" = "Csatlakozás";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentClipboardPermission" = "Engedélyezze a Brave-nek, hogy ellenőrizze a vágólapomon a megfelelő hivatkozási kódot";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentDetail" = "Lehetséges, hogy letöltötte a Brave alkalmazást az ajánló támogatására. Az ajánló megtalálásához a Brave egyszeri ellenőrzést végez a vágólapon, hogy megtalálja a megfelelő ajánlókódot. Ez az ellenőrzés csak a kódra korlátozódik, és semmilyen más személyes adat nem kerül továbbításra. Ha leiratkozik, ajánlója nem kap jutalmakat a Brave-től.";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentNoButton" = "Ne engedélyezze ezt az ellenőrzést";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentTitle" = "Névtelen ajánlókód ellenőrzése";
-
-/* No comment provided by engineer. */
-"OBPrivacyConsentYesButton" = "Egyszeri vágólap-ellenőrzés engedélyezése";
 
 /* Detail text for rewards agreement onboarding screen */
 "OBRewardsAgreementDetail" = "Az Igen gombra koppintva elfogadja a következőt:";
@@ -1174,32 +958,8 @@
 /* Detail text for rewards onboarding screen */
 "OBRewardsDetail" = "A Brave privát hirdetésekre történő feliratkozással minden megtekintett hirdetéssel támogatja a kiadókat és a tartalomkészítőket.";
 
-/* Detail text for rewards onboarding screen */
-"OBRewardsDetailInAdRegion" = "Szerezzen tokeneket, és jutalmazza az alkotókat a nagyszerű tartalmakért böngészés közben.";
-
 /* Detail text for rewards agreement onboarding screen */
 "OBRewardsPrivacyPolicyDetailLink" = "Adatvédelmi szabályzat";
-
-/* Title for rewards onboarding screen */
-"OBRewardsTitle" = "Brave jutalmak";
-
-/* Save button to save current selection */
-"OBSaveButton" = "Mentés";
-
-/* Detail text for search engine onboarding screen */
-"OBSearchEngineDetail" = "Válasszon alapértelmezett keresőmotort";
-
-/* Title for search engine onboarding screen */
-"OBSearchEngineTitle" = "Üdvözöljük a Brave böngészőben";
-
-/* Detail text for shields onboarding screen */
-"OBShieldsDetail" = "Blokkolja az adatvédelmet megsértő nyomkövetőket, így anélkül böngészhet, hogy követnék az interneten";
-
-/* Title for shields onboarding screen */
-"OBShieldsTitle" = "Brave védelem";
-
-/* Button to show the Brave Rewards Ads. */
-"OBShowMeButton" = "Mutassa meg nekem";
 
 /* Button to show Brave Rewards. */
 "OBTurnOnButton" = "Indítás";
@@ -1234,20 +994,11 @@
 /* Context menu item for opening all folder bookmarks */
 "OpenAllBookmarks" = "Összes megnyitása (%i)";
 
-/* Button title for opening the Brave Rewards panel to settings */
-"OpenBraveRewardsSettings" = "A Brave jutalmak beállításainak megnyitása";
-
 /* Error description when there is an error while navigating to Files App */
 "OpenDownloadsFolderErrorDescription" = "Ismeretlen hiba történt a Fájlok alkalmazás Letöltések mappájának megnyitásakor.";
 
-/* This will be used to indicate which website is calling the action. %s will replace the name of the website for instance: 'google.com says:' */
-"openExternalAppURLHost" = "A(z) %@ üzenete:";
-
 /* This will be used to indicate which website is calling the action. %@ will replace the name of the website for instance: 'Allow google.com to switch apps?' */
 "openExternalAppURLTitle" = "Engedélyezi az alkalmazásváltást a(z) %@ számára?";
-
-/* Context menu for opening image in new tab */
-"OpenImageInNewTab" = "Kép megnyitása új lapon";
 
 /* Context menu item for opening a link in a new private browsing window */
 "OpenInNewPrivateWindowTitle" = "Megnyitás új privát ablakban";
@@ -1384,12 +1135,6 @@
 /* Section name for other privacy settings */
 "OtherPrivacySettingsSection" = "Egyéb adatvédelmi beállítások";
 
-/* Section name for other settings. */
-"OtherSettingsSection" = "Egyéb beállítások";
-
-/* A button to proceed with the rest of the user onboarding after they see the P3A introduction. It means to continue browsing or continue with the rest of the onboarding */
-"p3a.continue" = "Folytatás";
-
 /* A subtitle shown on the setting that toggles analytics on Brave. */
 "p3a.settingSubtitle" = "Ezek a privát válaszok segítenek a Brave-nek megbecsülni bizonyos funkciók használatát, valamint fejleszteni a szolgáltatást.";
 
@@ -1420,12 +1165,6 @@
 /* Title for the section for the global/default zoom level */
 "pagezoom.settings.defaultZoomLevelSectionTitle" = "Alapértelmezett weblapnagyítási szint";
 
-/* Description for the empty Web-Page zoom view */
-"pagezoom.settings.emptyWebsitesDescription" = "Ha egy webhely nagyítási szintje megváltozik, a webhely megjelenik az itt található listán. Jelenleg nincs nagyított vagy kicsinyített webhely.";
-
-/* Title for the empty Web-Page zoom view */
-"pagezoom.settings.emptyWebsitesTitle" = "Nincsenek hozzáadva webhelyek";
-
 /* Title for the section for the Web-Page zoom level of other websites */
 "pagezoom.settings.otherWebsitesZoomLevelSectionTitle" = "Minden más webhely";
 
@@ -1450,12 +1189,6 @@
 /* Setting to allow the app to restore private browsing tabs */
 "PersistentPrivateBrowsing" = "Privát böngészés állandó visszaállítása";
 
-/* Persistent private browsing alert message to existing users */
-"PersistentPrivateBrowsingAlertMessage" = "Lehetővé teszi a Brave számára, hogy akkor is visszaállítsa a privát böngészést, amikor Ön bezárja/újra megnyitja az alkalmazást";
-
-/* Persistent private browsing alert title to existing users */
-"PersistentPrivateBrowsingAlertTitle" = "Privát lapok visszaállítása";
-
 /* Label that says who took a photograph that will be displayed to the user. '%@' is a placeholder and will include be a specific person's name, example 'Bill Gates'. */
 "PhotoBy" = "Fényképezte: %@";
 
@@ -1470,12 +1203,6 @@
 
 /* The title of the screen in CarPlay that contains all the audio/playback options */
 "playlist.carplayOptionsScreenTitle" = "Lejátszási lehetőségek";
-
-/* The already disabled button title with instructions telling the user they can tap it to enable playback. */
-"playlist.carplayRestartPlaybackButtonStateDisabled" = "Letiltva. Koppintson a lejátszás újraindításának engedélyezéséhez.";
-
-/* The already enabled button title with instructions telling the user they can tap it to disable playback. */
-"playlist.carplayRestartPlaybackButtonStateEnabled" = "Engedélyezve. Koppintson a lejátszás újraindításának letiltásához.";
 
 /* The description of the checkbox that allows the user to restart audio/video playback */
 "playlist.carplayRestartPlaybackOptionDetailsTitle" = "Eldöntheti, hogy egy már lejátszott elem kiválasztása újrakezdje-e a lejátszást, vagy ott folytassa a lejátszást, ahol utoljára abbamaradt";
@@ -1497,12 +1224,6 @@
 
 /* The title for the alert that shows up when an item is expired */
 "playList.expiredAlertTitle" = "Lejárt videó";
-
-/* Number of items in the playlsit folder. Example: '10 items' */
-"playlist.folderItemCountPlural" = "%d elem";
-
-/* Title for when there's a single item inside of a folder */
-"playlist.foldersCountSingular" = "%d elem";
 
 /* Description for load resources error alert */
 "playList.loadResourcesErrorAlertDescription" = "Hiba történt az erőforrás betöltésekor!";
@@ -1534,7 +1255,7 @@
 /* Title for the Playlist Settings Option for Enable/Disable Auto-Play */
 "playlist.playlistAutoPlaySettingsOptionTitle" = "Automatikus lejátszás";
 
-/* Auto Download turn Off Option */
+/* Auto Cache turn Off Option */
 "playlist.playlistAutoSaveOptionOff" = "Kikapcsolva";
 
 /* Auto Save turn On Option */
@@ -1543,10 +1264,10 @@
 /* Option Text for Auto Save Only Wi-Fi Option */
 "playlist.playlistAutoSaveOptionOnlyWifi" = "Csak Wi-Fi";
 
-/* Description for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi) */
-"playlist.playlistAutoSaveSettingsDescription" = "A video- és audiofájlok offline használatra való hozzáadása sok tárhelyet vehet igénybe az eszközön, és mobil adatforgalmat is felhasználhat";
+/* Description for the Playlist Settings Option for Auto Caching media (Off/On/Only Wi-fi) */
+"playlist.playlistAutoSaveSettingsDescription" = "A videó- és hangfájlok gyorsítótárazása mobiladatot és tárhelyet is fogyaszthat az eszközén";
 
-/* Footer Text for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi)) */
+/* Footer Text for the Playlist Settings Option for media Auto Cache (Off/On/Only Wi-fi)) */
 "playlist.playlistAutoSaveSettingsFooterText" = "Miután megnyitotta a lejátszási listát, ez a beállítás a megnyitott lejátszási lista elemeit megőrzi a készülékben, így internetkapcsolat nélkül is lejátszhatja azokat.";
 
 /* Title for the Playlist Settings Option for Auto Save Videos for Offline (Off/On/Only Wi-fi) */
@@ -1556,7 +1277,7 @@
 "playlist.playlistDiskSpaceAddAnywayButtonTitle" = "Mindenképp hozzáadás";
 
 /* When the user's disk space is almost full */
-"playlist.playlistDiskSpaceWarningMessage" = "Az eszközön kevés a hely. A videó Lejátszóhoz való hozzáadása meghiúsulhat vagy más letöltéseket érinthet.";
+"playlist.playlistDiskSpaceWarningMessage" = "Az eszközön kevés a hely. A videó Lejátszóhoz való hozzáadása meghiúsulhat vagy más gyorsítótárazott videókat érinthet.";
 
 /* When the user's disk space is almost full */
 "playlist.playlistDiskSpaceWarningTitle" = "A tárhely majdnem megtelt";
@@ -1567,20 +1288,17 @@
 /* Title for the Playlist Settings Option for long press gesture */
 "playlist.playlistLongPressSettingsOptionTitle" = "Hosszú megnyomás engedélyezése";
 
-/* Text for Playlist Media & Offline Data Toggle while clearing the offline data storage in settings */
-"playlist.playlistMediaAndOfflineDataToggleOption" = "Lejátszási listán szereplő média& offline adatok";
-
-/* Text for Playlist Offline Data Toggle while clearing the offline data storage in settings */
-"playlist.playlistOfflineDataToggleOption" = "Lejátszási lista offline adatai";
+/* Text for Playlist Data Toggle for clearing the cache in settings */
+"playlist.playlistOfflineDataToggleOption" = "Lejátszó adatai";
 
 /* Title of a button displayed when first adding some media to Playlist. Its shown next to the name of a folder that the item is recently added to to imply that you are changing the folder it was saved to */
 "playlist.playlistPopoverChangeFoldersButtonTitle" = "Módosítás";
 
-/* The title for the alert that shows up when removing all videos and their offline mode storage. */
+/* The title for the alert that shows up when removing all playlist data. */
 "playList.playlistResetAlertTitle" = "Alapállapot";
 
 /* Footer Text for the Playlist Settings Option for resetting Playlist. */
-"playlist.playlistResetPlaylistOptionFooterText" = "Ezzel az opcióval eltávolítja az összes videót a lejátszási listáról, valamint az offline mód tárhelyéről.";
+"playlist.playlistResetPlaylistOptionFooterText" = "Ez a lehetőség minden Lejátszó adatot eltávolít.";
 
 /* Title Playlist (used for back button, and playlist settings) */
 "playList.playListSettingTitle" = "Lejátszási lista";
@@ -1591,7 +1309,7 @@
 /* Title for the Playlist Settings Option for Enable/Disable ability to start playing from the point where user last left-off */
 "playlist.playlistStartPlaybackSettingsOptionTitle" = "Jegyezze meg a fájl lejátszási pozícióját";
 
-/* Title for removing offline mode storage */
+/* Title for removing cached media from the playlist */
 "playList.removeActionButtonTitle" = "Eltávolítás";
 
 /* A message shown when the user removes media from the playlist. '%@' will be replaced by the folder it was added to. Example: 'Removed from Play Later' */
@@ -1611,9 +1329,6 @@
 
 /* The title for the toast that shows up on a page containing a playlist item */
 "playList.toastAddToPlaylistTitle" = "Hozzáadás lejátszási listához";
-
-/* The title for the toast that shows up on a page when an item that has already been added, was updated. */
-"playList.toastExitingItemPlaylistTitle" = "Megtekintés a Brave lejátszási listában";
 
 /* A button title that when tapped will re-add the media item (undo the removal) that the user recently removed. */
 "playList.undoRemoveButtonTitle" = "Visszavonás";
@@ -1642,17 +1357,8 @@
 /* The title of the screen to create a new folder */
 "playlistFolders.newFolderScreenTitle" = "Új lejátszási lista";
 
-/* The sub-title of the folder. Example: This folder contains 10 Items. This folder contains 3 Items. */
-"playlistFolders.subtitleItemCount" = "%lld elem";
-
-/* The sub-title of the folder. Example: This folder contains ONE item. This folder contains 1 Item. */
-"playlistFolders.subtitleItemSingleCount" = "1 elem";
-
 /* The title of a folder when the user enters no name (untitled) */
 "playlistFolders.untitledFolderTitle" = "Cím nélküli lejátszási lista";
-
-/* Description for closing the `Brave Shields` popover menu that is displayed. */
-"PopoverShieldsMenuClose" = "Pajzsok menü bezárása";
 
 /* Settings privacy section title */
 "Privacy" = "Adatvédelem";
@@ -1703,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "Az Adatvédelmi központ adatainak törlése";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "Törli az összes védelmi adatot?";
+"privacyHub.clearAllDataPrompt" = "Törli az Adatvédelmi központ összes adatát?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "Elrejtés";
@@ -1744,9 +1450,6 @@
 /* Text of a button that opens up a Privacy Reports screen. */
 "privacyHub.onboardingButtonTitle" = "Az Adatvédelmi központ megnyitása";
 
-/* The title of the button action which open the privacy hub */
-"privacyHub.openPrivacyHubWidgetActionTitle" = "Az Adatvédelmi központ megnyitása";
-
 /* Text of a disclaimer that explains how the data for generating privacy reprots is stored. */
 "privacyHub.privacyReportsDisclaimer" = "Az Adatvédelmi központ adatait az alkalmazás helyben tárolja, és soha nem küldi el senkinek.";
 
@@ -1759,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "Webhely a legtöbb nyomkövetővel";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "Az Adatvédelmi központ adatainak törlése";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "Az Adatvédelmi központ megmutatja a Védelem által blokkolt elemek számát. A beállítás nem érinti a Védelem számlálóját az Új lap oldalon. A privát ablakokban végzett tevékenység nem számít bele a védelmi adatokba.";
 
@@ -1770,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "VPN-figyelmeztetések megjelenítése";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "Visszaállítja a Védelem összes blokkolási számlálóját.";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "Védelem adatainak törlése";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "Védelmek";
@@ -1816,32 +1516,38 @@
 /* Private button title */
 "Private" = "Privát";
 
-/* No comment provided by engineer. */
-"PrivateBrowsing" = "Privát böngészés";
-
 /* Setting to keep app in private mode */
 "PrivateBrowsingOnly" = "Csak privát böngészés";
 
 /* When 'Private Browsing Only' is enabled, we need to alert the user of their normal tabs being destroyed */
 "PrivateBrowsingOnlyWarning" = "A Csak privát böngészés mód bezárja az összes aktuális lapot, és kijelentkezteti Önt az összes webhelyről.";
 
-/* Private tab details */
-"PrivateTabBody" = "A Brave nem menti el a privát lapokat, de ezek nem teszik Önt névtelenné az interneten. A privát lapon meglátogatott webhelyek nem jelennek meg az előzményekben, és a cookie-jaik mindig eltűnnek, amikor bezárja őket – a Brave-ben nem marad nyomuk. A letöltések azonban mentésre kerülnek.\nMobilszolgáltatója (vagy annak a Wi-Fi-hálózatnak vagy VPN-nek a tulajdonosa, amelyhez csatlakozik) láthatja, hogy mely webhelyeket keresi fel, és ezek a webhelyek megtudják nyilvános IP-címét, még a Privát lapokon is.";
-
-/* Private tab detail text */
-"PrivateTabDetails" = "A Privát lapok használata csak azt változtatja meg, amit a Brave az Ön eszközén végez, mások viselkedését nem.\n\nA webhelyek mindig megismerik az Ön IP-címét, amikor meglátogatja őket. Ebből gyakran kitalálják, hogy nagyjából hol van – jellemzően a várost. Néha ez a helymeghatározás sokkal pontosabb lehet. A webhelyek mindent tudnak, amit kifejezetten elmond nekik, például a keresési kifejezéseket. Ha bejelentkezik egy webhelyre, tudni fogják, hogy Ön a fiók tulajdonosa. A Privát lapok bezárásakor továbbra is ki lesz jelentkezve, mert a Brave eldobja a cookie-t, amely bejelentkezve tartja Önt.\n\nBárki, aki csatlakoztatja Önt az internethez (az Ön internetszolgáltatója), láthatja az összes hálózati tevékenységét. Ez gyakran az Ön mobilszolgáltatója. Ha Wi-Fi hálózathoz csatlakozik, akkor ez a hálózat tulajdonosa, ha pedig VPN-t használ, akkor az, aki a VPN-t futtatja. Internetszolgáltatója láthatja, hogy mely webhelyeket keresi fel, amikor felkeresi azokat. Ha ezek a webhelyek HTTPS-t használnak, akkor nem tehetnek többet, mint megtippelik, hogy mit csinál ezeken a webhelyeken. Viszont ha egy webhely csak HTTP-t használ, akkor az internetszolgáltató mindent láthat: a keresési kifejezéseket, az olvasott oldalakat és a követett linkeket.\n\nHa egy munkáltató kezeli az eszközt, akkor azt is nyomon követheti, hogy Ön mit csinál vele. A Privát lapok használata valószínűleg nem akadályozza meg őket abban, hogy tudják, mely webhelyeket kereste fel. Valaki más, aki hozzáfér az eszközéhez, szintén telepíthetett olyan szoftvert, amely figyeli az Ön tevékenységét, és a Privát lapok sem védenek meg ettől.";
-
-/* Private tab information link */
-"PrivateTabLink" = "További információ a privát lapokról.";
-
 /* Default engine for private search. */
 "PrivateTabSearch" = "Privát fül";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "A Leo megkérdezése";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "Gyorskeresés szerkesztése";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "Gyorskeresők";
 
 /* Accessibility text for an icon button which will go back to the previous page in QuickView mode. */
 "quickview.back.accessibility.label" = "Előző oldal";
+
+/* Button title to keep opening links in QuickView after the confirmation alert. */
+"quickview.confirmation.alert.keep.button.title" = "A QuickView használatának folytatása";
+
+/* Message of the alert shown the first time a user closes QuickView, explaining the feature and where to change it. */
+"quickview.confirmation.alert.message" = "A QuickView lehetővé teszi a hivatkozások előnézetét anélkül, hogy elhagyná az oldalt. Ezt bármikor kikapcsolhatja a Beállításokban.";
+
+/* Title of the alert shown the first time a user closes QuickView, asking if they want to keep using it for future links. */
+"quickview.confirmation.alert.title" = "Folytatja a beszélgetési hivatkozások megnyitását a Quick View-ban?";
+
+/* Button title to stop opening links in QuickView after the confirmation alert. */
+"quickview.confirmation.alert.turnOff.button.title" = "Kikapcsolás";
 
 /* Accessibility text for an icon button which will go forward to the next page in QuickView mode. */
 "quickview.forward.accessibility.label" = "Következő oldal";
@@ -1879,12 +1585,6 @@
 /* Accessibility label for brightness adjustment slider in Reader Mode display settings */
 "ReaderModeBrightSliderAccessibilityLabel" = "Fényerő";
 
-/* Name for display settings button in reader mode. Display in the meaning of presentation, not monitor. */
-"ReaderModeDisplaySettingsButtonTitle" = "Megjelenítési beállítások";
-
-/* Error displayed when reader mode cannot be enabled */
-"ReaderModeErrorConvertDisplayText" = "Hiba történt az oldal konvertálásakor";
-
 /* Font type setting in the reading view settings */
 "ReaderModeFontButtonSansSerifTitle" = "Sans-serif";
 
@@ -1896,15 +1596,6 @@
 
 /* Accessibility hint for the font type buttons in reader mode display settings */
 "ReaderModeFontTypeButtonAccessibilityHint" = "Módosítja a betűtípust.";
-
-/* Message displayed when the reader mode page is loading. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModeLoadingContentDisplayText" = "Tartalom betöltése…";
-
-/* Link for going to the non-reader page when the reader view could not be loaded. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModeLoadOriginalLinkText" = "Eredeti oldal betöltése";
-
-/* Message displayed when the reader mode page could not be loaded. This message will appear only when sharing to Brave reader mode from another app. */
-"ReaderModePageCantShowDisplayText" = "Az oldal nem jeleníthető meg Olvasónézetben.";
 
 /* Title of a bar that show up when you enter reader mode. */
 "readerModeSettingsButton" = "Olvasó mód";
@@ -1927,14 +1618,8 @@
 /* Title for empty screen Recently Closed Tabs */
 "recently.closed.empty.list.title" = "Nincsenek nemrég bezárt lapok.";
 
-/* Open Tab action title */
-"recently.closed.open" = "Megnyitás";
-
 /* Re-open Last Tab action title */
 "recently.closed.reopen.latest" = "A legutóbb bezárt lap újbóli megnyitása";
-
-/* Description for alert to ask user for opening last closed tab in list */
-"recently.closed.shake.description" = "Megnyitja a legutóbbi zárt lapot?";
 
 /* Action item title of long press for Opening recently closed tab view */
 "recently.closed.title" = "Nemrég bezárt lapok";
@@ -2002,41 +1687,8 @@
 /* Button to remove a favorite */
 "RemoveFavorite" = "Kedvenc eltávolítása";
 
-/* No comment provided by engineer. */
-"ReportABrokenSite" = "Nem működő oldal jelentése";
-
 /* Providers the user an email page where they can submit a but report. */
 "ReportABug" = "Hiba bejelentése";
-
-/* A label for a text entry field where the user can provide additional details for a web-compatibility report */
-"ReportBrokenAdditionalDetails" = "További részletek (opcionális)";
-
-/* A label for a text entry field where the user can provide additional details for a web-compatibility report */
-"reportBrokenAdditionalDetailsRequired" = "További részletek";
-
-/* A label for a drop down where the user provides a category for a web-compatibility report */
-"reportBrokenCategory" = "Mi a fő probléma, amit lát?";
-
-/* A label for a text entry field where the user can provide contact details within a web-compatibilty report */
-"ReportBrokenContactMe" = "Kapcsolatba léphetnek velem itt: (opcionális)";
-
-/* Contact info storing description */
-"ReportBrokenContactMeDescription" = "Ha megadja az elérhetőségi adatokat, azokat tárolni fogjuk, hogy a jövőben jelenthessük a hibás oldalakat.";
-
-/* A placeholder for a text entry field within a web-compatibilty report which shows a few suggestions of what the user should enter for their contact contact details (in a 'Contact me at: (optional)' field). */
-"ReportBrokenContactMeSuggestions" = "E-mailben, Twitteren stb.";
-
-/* A placeholder for a drop down where the user provides a category for a web-compatibility report */
-"ReportBrokenPlaceholder" = "Válasszon ki egy lehetőséget";
-
-/* First part of the report a broken site copy. After the colon is a new line and then a website address */
-"ReportBrokenSiteBody1" = "Jelezze a Brave fejlesztőinek, ha ez a webhely nem működik megfelelően:";
-
-/* This is the info text that is presented when a user is submitting a web-compatibility report. */
-"ReportBrokenSiteBody2" = "Megjegyzés: A Brave szerverekre küldött jelentés tartalmazza a webhely címét, a Brave verziószámát, a Shields beállításokat, a VPN állapotát és a nyelvi beállításokat.";
-
-/* No comment provided by engineer. */
-"ReportBrokenSubmitButtonTitle" = "Elküldés";
 
 /* A title that appears on a permissions dialog on whether or not the user wants to allow a web page to access their device's camera & microphone. %@ will be replaced with the websites address (for example: "talk.brave.com") */
 "requestCameraAndMicrophonePermissionPrompt" = "A(z) „%@” szeretne hozzáférni a kamerához és a mikrofonhoz";
@@ -2053,12 +1705,6 @@
 /* A title that appears on a permissions dialog on whether or not the user wants to allow a web page to access their device's microphone. %@ will be replaced with the websites address (for example: "talk.brave.com") */
 "requestMicrophonePermissionPrompt" = "A(z) „%@” szeretne hozzáférni a mikrofonhoz";
 
-/* Name of folder where restored bookmarks are retrieved */
-"RestoredBookmarksFolderName" = "Visszaállított könyvjelzők";
-
-/* Name of folder where restored favorites are retrieved */
-"RestoredFavoritesFolderName" = "Visszaállított kedvencek";
-
 /* Restore Tabs Affirmative Action */
 "RestoreTabAffirmativeButtonTitle" = "Igen";
 
@@ -2070,21 +1716,6 @@
 
 /* Restore Tabs Prompt Title */
 "RestoreTabOnCrashAlertTitle" = "A Brave váratlanul bezárult.";
-
-/* Body for Brave Talk rewards opt-in screen */
-"rewards.braveTalkRewardsOptInBody" = "A Brave-jutalmakkal az adatvédelmet tiszteletben tartó hirdetéseket láthat, a Brave-hirdetések hálózatáról. Nincsenek nyomkövetők, nincs lassulás, az adatai pedig teljes biztonságban maradnak.";
-
-/* Title for Brave Talk rewards opt-in screen button */
-"rewards.braveTalkRewardsOptInButtonTitle" = "Rewards bekapcsolása";
-
-/* Body for successful Brave Talk rewards opt-in */
-"rewards.braveTalkRewardsOptInSuccessBody" = "Kattintson bárhova a képernyőn, hogy továbblépjen a Brave Talkhoz.";
-
-/* Title for successful Brave Talk rewards opt-in */
-"rewards.braveTalkRewardsOptInSuccessTitle" = "Most már indíthat ingyenes hívást";
-
-/* Title for Brave Talk rewards opt-in screen */
-"rewards.braveTalkRewardsOptInTitle" = "Ingyenes hívás indításához kapcsolja be a Brave Rewardsot";
 
 /* Displayed when Brave Rewards is disabled */
 "rewards.disabledBody" = "A bekapcsolással segíthet támogatni a Brave-et és a BAT közösséget.";
@@ -2098,8 +1729,14 @@
 /* Displayed in the status container when rewards is enabled but you're not currently supporting any publishers (0 AC count) */
 "rewards.enabledStatusBody" = "Köszönjük, hogy segít támogatni a Brave-et és a BAT közösséget!";
 
-/* The placeholders say 'Terms of Service' and 'Privacy Policy'. So full sentence goes like: 'By clicking, you agree to the Terms of Service and Privacy Policy...' */
-"rewards.optInDisclaimer" = "A kattintással elfogadja a következőket: %1$@ és %2$@. Ezt bármikor letilthatja a Beállításokban.";
+/* Message of a confirmation dialog shown before resetting Brave Rewards */
+"rewards.settingsResetConfirmationMessage" = "A visszaállítással a jelenlegi Brave jutalmak profilja törlődik, és a Brave jutalmak többé nem lesznek engedélyezve.";
+
+/* Title of a confirmation dialog shown before resetting Brave Rewards */
+"rewards.settingsResetConfirmationTitle" = "Brave Rewards újraállítása";
+
+/* Title of a button that resets the user's Brave Rewards profile */
+"rewards.settingsResetTitle" = "Alapállapot";
 
 /* No comment provided by engineer. */
 "rewards.settingsToggleMessage" = "Segítsen támogatni a Brave-et és a BAT közösséget a Brave-jutalmak engedélyezése és a Brave hirdetések megtekintése révén.";
@@ -2110,80 +1747,11 @@
 /* Displayed under verified publishers */
 "rewards.supportingPublisher" = "Ez a Brave tartalomkészítők által ellenőrzött tartalomkészítő";
 
-/* Displayed next to a number representing the total number of publishers supported */
-"rewards.totalSupportedCount" = "Azon tartalomkészítők száma, akiket Ön segít támogatni ebben a hónapban.";
-
 /* Displayed under unverified publishers */
 "rewards.unverifiedPublisher" = "Ez a tartalomkészítő még nem ellenőrzött, így nem részesülhet a tartalomkészítői támogatásból";
 
 /* No comment provided by engineer. */
 "RewardsInternalsAmount" = "Összeg";
-
-/* No comment provided by engineer. */
-"RewardsInternalsAnonymous" = "Névtelen";
-
-/* No comment provided by engineer. */
-"RewardsInternalsBalanceInfoHeader" = "Egyenleginformáció";
-
-/* No comment provided by engineer. */
-"RewardsInternalsClearLogsConfirmation" = "Biztosan törölni kívánja a Jutalmakkal kapcsolatos összes naplót?";
-
-/* No comment provided by engineer. */
-"RewardsInternalsClearLogsTitle" = "Naplók törlése";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionAmount" = "Hozzájárulás összege";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorBraveTokens" = "Brave-tokenek";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorNone" = "Nincs";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorUphold" = "Megerősítés";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionProcessorUserFunds" = "Felhasználói pénzeszközök";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepACOff" = "Automatikus hozzájárulás kikapcsolva";
-
-/* 'AC' refers to Auto-Contribute */
-"RewardsInternalsContributionsStepACTableEmpty" = "Az automatikus hozzájárulási tábla üres";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepCompleted" = "Kész";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepCreds" = "Hitelesítő adatok";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepExternalTransaction" = "Külső tranzakció";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepFailed" = "Sikertelen";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepNotEnoughFunds" = "Nincs elég pénzalap";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepPrepare" = "Készítse elő";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepReserve" = "Tartalék";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepRewardsOff" = "Jutalmak kikapcsolva";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsStepStart" = "Indítás";
-
-/* No comment provided by engineer. */
-"RewardsInternalsContributionsTitle" = "Hozzájárulások";
-
-/* No comment provided by engineer. */
-"RewardsInternalsCreatedAt" = "Létrehozva:";
 
 /* No comment provided by engineer. */
 "RewardsInternalsDeviceInfoHeader" = "Eszközinformáció";
@@ -2203,9 +1771,6 @@
 /* No comment provided by engineer. */
 "RewardsInternalsKeyInfoSeed" = "Fontos információk kezdőértéke";
 
-/* %d will be the number of logs currently being shown, i.e. '10 logs shown' */
-"RewardsInternalsLogsCount" = "%d napló látható";
-
 /* No comment provided by engineer. */
 "RewardsInternalsLogsTitle" = "Naplók";
 
@@ -2216,34 +1781,13 @@
 "RewardsInternalsNotSupported" = "Nem támogatott";
 
 /* No comment provided by engineer. */
-"RewardsInternalsProcessor" = "Processzor";
-
-/* No comment provided by engineer. */
 "RewardsInternalsPublisher" = "Kiadó";
-
-/* No comment provided by engineer. */
-"RewardsInternalsPublishers" = "Tartalomszolgáltatók";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRetryCount" = "Újrapróbálkozások száma";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeAutoContribute" = "Automatikus Támogatás";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeOneTimeTip" = "Egyszeri jatt";
-
-/* No comment provided by engineer. */
-"RewardsInternalsRewardsTypeRecurringTip" = "Ismétlődő jattküldés";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableBasicDescription" = "Profil, eszköz & jutalomegyenleg információk (mindig megosztva)";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableBasicTitle" = "Alapinformáció";
-
-/* No comment provided by engineer. */
-"RewardsInternalsSharableContributionsDescription" = "Bármilyen hozzájárulás, amelyet a tartalomszolgáltatóknak adott jatt vagy automatikus hozzájárulás útján";
 
 /* No comment provided by engineer. */
 "RewardsInternalsSharableDatabaseDescription" = "A belső adattár";
@@ -2279,9 +1823,6 @@
 "RewardsInternalsTitle" = "Jutalmak belső elemei";
 
 /* No comment provided by engineer. */
-"RewardsInternalsTotalAmount" = "Teljes összeg";
-
-/* No comment provided by engineer. */
 "RewardsInternalsTotalBalance" = "Teljes egyenleg";
 
 /* No comment provided by engineer. */
@@ -2308,23 +1849,14 @@
 /* Label for the button used to save data */
 "SaveButtonTitle" = "Mentés";
 
-/* Label for the button used to save changes in some text input. */
-"SaveChangesButtonTitle" = "Módosítások mentése";
-
 /* Settings item for clearing passwords and login data */
 "SavedLogins" = "Mentett bejelentkezések";
 
 /* The title for the folder created when all bookmarks are being */
 "SavedTabsFolderTitle" = "Mentett lapok";
 
-/* Context menu item for saving an image */
-"SaveImageActionTitle" = "Kép mentése";
-
 /* Setting to enable the built-in password manager */
 "SaveLogins" = "Bejelentkezések mentése";
-
-/* individual blocking statistic title */
-"ScriptsBlocked" = "Scriptek blokkolva";
 
 /* The placeholder text for bookmark search */
 "searchBookmarksTitle" = "Keresés a könyvjelzők között";
@@ -2335,23 +1867,8 @@
 /* Search engines section of settings */
 "SearchEngines" = "Keresők";
 
-/* Accessibility hint describing the action performed when a search suggestion is clicked */
-"SearchesForSuggestionButtonAccessibilityText" = "Javaslatot keres";
-
 /* Section header for history and bookmarks and open tabs option */
 "SearchHistorySectionHeader" = "Az Ön készülékén";
-
-/* Accessibility message e.g. spoken by VoiceOver after the user taps the close button in the search field to clear the search and exit search mode */
-"SearchInputViewClearButtonTitle" = "Keresett kifejezés törlése";
-
-/* Accessibility label for entering search mode for logins */
-"SearchInputViewOverlayAccessibilityLabel" = "Belépés keresési módba";
-
-/* Accessibility label for the search input field in the Logins list */
-"SearchInputViewTextFieldAccessibilityLabel" = "Keresési beviteli mező";
-
-/* Title for the search field at the top of the Logins list screen */
-"SearchInputViewTitle" = "Keresés ";
 
 /* The prefix of a user input search query displayed in the quick bar which is on the top of the search suggestion list. */
 "searchQuickBarPrefix" = "Keresés \"%@\"";
@@ -2365,9 +1882,6 @@
 /* Label for showing browser suggestion setting */
 "SearchSettingBrowserSuggestionCellTitle" = "Böngészőjavaslatok megjelenítése";
 
-/* Navigation title for search settings. */
-"SearchSettingNavTitle" = "Keresés ";
-
 /* Label for showing recent search setting. */
 "SearchSettingRecentSearchesCellTitle" = "Legutóbbi keresések megjelenítése";
 
@@ -2377,23 +1891,11 @@
 /* Label for show search suggestions setting. */
 "SearchSettingSuggestionCellTitle" = "Keresési javaslatok megjelenítése";
 
-/* Accessibility label for image of default search engine displayed left to the actual search suggestions from the engine. The parameter substituted for "%@" is the name of the search engine. E.g.: Search suggestions from Google */
-"SearchSuggestionFromFormatText" = "Keresési javaslatok innen: %@";
-
 /* Action title for open a playlist item in Playlist. */
 "searchSuggestionOpenPlaylistActionTitle" = "Megnyitás Lejátszási listában";
 
 /* Action title for Switching to an existing tab for the suggestion item shown on the table list */
 "searchSuggestionOpenTabActionTitle" = "Váltás erre a lapra";
-
-/* Section Title when showing search suggestions. The parameter substituted for "%@" is the name of the search engine. E.g.: Google Search */
-"SearchSuggestionSectionTitleFormat" = "%@-keresés";
-
-/* Section Title when showing search suggestions and the engine does not contain the word 'Search'. */
-"SearchSuggestionSectionTitleNoSearchFormat" = "Keresés ";
-
-/* Section header for search suggestions option */
-"SearchSuggestionsSectionHeader" = "Keresési javaslatok";
 
 /* Search suggestions optin subtitle when prompting to turn on suggestions */
 "searchSuggestionsSubtitle" = "Szeretné engedélyezni a keresési javaslatokat?";
@@ -2413,8 +1915,8 @@
 /* Used as a button label for crash dialog prompt */
 "SendReportButtonTitle" = "Jelentés küldése";
 
-/* No comment provided by engineer. */
-"setDefaultBrowserCalloutTitle" = "A Brave mostantól beállítható alapértelmezett böngészőként iOS rendszeren. Koppintson ide a beállítások megnyitásához.";
+/* A callout that explains how to set Brave as the default browser. This is a markdown string, the ** is for bold. */
+"setDefaultBrowserCalloutTitle" = "**Állítsa be a Brave-et alapértelmezett böngészőként, és blokkolja a hirdetéseket minden meglátogatott oldalon.** Koppintson ide a Beállítások megnyitásához, és állítsa be a Brave-et alapértelmezettként.";
 
 /* Settings item to set the Brave as a default browser on the iOS device. */
 "setDefaultBrowserSettingsCell" = "Beállítás alapértelmezett böngészőként";
@@ -2482,26 +1984,29 @@
 /* Title for the quality settings view */
 "settings.qualitySettings" = "Minőségi beállítások";
 
+/* Description to explain the send crash reports toggle */
+"settings.sendCrashReportsDescription" = "Küldjön anonim diagnosztikai jelentéseket, amikor a rendszer összeomlik vagy lefagy.";
+
+/* Title to explain the send crash reports toggle */
+"settings.sendCrashReportsTitle" = "Összeomlási jelentések küldése";
+
 /* Description to explain the daily usage ping toggle */
 "settings.sendUsagePingDescription" = "Ez a privát értesítés lehetővé teszi a Brave számára, hogy megbecsülje az aktív felhasználók számát.";
 
 /* Title to explain the daily usage ping toggle */
 "settings.sendUsagePingTitle" = "Napi használatról szóló értesítések automatikus küldése a Brave-be";
 
-/* Description to explain the survey panelist toggle */
-"settings.surveyPanelistDescription" = "Engedélyezi, hogy a Brave privát kérdőívekre mutató linkeket jelenítsen meg az új lapon. Ezek segítenek a funkciók fejlesztésében és a hirdetések hatékonyságának mérésében. [Tudjon meg többet](%@)";
+/* Markdown formatted description under the settings toggle that enables Sponsored Ads. %@ is replaced by a URL and should not be localized. */
+"settings.sponsoredAdsEnabledDescription" = "Támogassa a Brave küldetését, hogy egy független, felhasználó-központú webet építsen a szponzorált hirdetésekkel. A hirdetések teljesítményét privát módon mérjük, anélkül, hogy azonosítanánk Önt. [További információ](%@)";
 
-/* Title to explain the survey panelist toggle */
-"settings.surveyPanelistTitle" = "Brave felmérések engedélyezése";
+/* Title of the settings toggle that enables Sponsored Ads */
+"settings.sponsoredAdsEnabledTitle" = "Szponzorált hirdetések engedélyezése";
 
 /* Header for the YouTube settings section */
 "settings.youtube" = "YouTube";
 
 /* Row name for licenses. */
 "SettingsLicenses" = "Licencek";
-
-/* Title for settings menu item */
-"SettingsMenuItem" = "Beállítások";
 
 /* An option for the URL bar position. (Top Bar and Bottom Bar). Refers to the location of the url bar */
 "SettingsTabsOptionBottomBar" = "Alsó sáv";
@@ -2514,9 +2019,6 @@
 
 /* Context menu item for sharing a link URL */
 "ShareLinkActionTitle" = "Hivatkozás megosztása";
-
-/* Title for sharing url menu item */
-"ShareWithMenuItem" = "Megosztás...";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "shareWithTitle" = "Megosztás...";
@@ -2551,9 +2053,6 @@
 /* Action title for actionable Share warnings */
 "shieldEducation.shareTheNewsTitle" = "Ossza meg a hírt";
 
-/* Subtitle for Shield Education Tracker Ad Warning */
-"shieldEducation.trackerAdWarningSubTitle" = "A Brave-védelem épp segített megvédeni az Ön adatait.";
-
 /* Subtitle for Shield Education Tracker Count Share */
 "shieldEducation.trackerCountShareSubtitle" = "Gratulálunk, Ön igazán különleges!";
 
@@ -2566,20 +2065,17 @@
 /* Title for Shield Education Tracker Video Ad Block */
 "shieldEducation.videoAdBlockTitle" = "A reklámok blokkolva vannak, míg videót nézel ezen az oldalon.";
 
-/* Section title for adbblock, tracking protection, HTTPS-E, and cookies */
-"ShieldsDefaults" = "Brave pajzsok globális alapbeállításai";
+/* Title for the Brave Wallet shortcut. Brave Wallet is the name of a product and should not be translated */
+"shortcut.braveWallet" = "Brave Wallet";
 
-/* Section footer for global shields defaults */
-"ShieldsDefaultsFooter" = "Ezek az alapértelmezett Shields beállítások új oldalak esetén. Ezek módosítása nem lesz hatással a meglévő oldalankénti beállításokra.";
+/* Title for the private tab shortcut. */
+"shortcut.privateTab" = "Privát fül";
 
-/* No comment provided by engineer. */
-"ShieldsDownDisclaimer" = "A Brave adatvédelmi rendszere nélkül böngészel. Nem működik megfelelően ha be van kapcsolva Shields?";
+/* Title for the QR Code shortcut. */
+"shortcut.qrCode" = "QR-kód";
 
-/* shields overview message */
-"ShieldsOverview" = "A Webhelyvédelem segítségével szabályozhatja, hogy a hirdetések és a nyomkövetők blokkolva legyenek-e az egyes felkeresett webhelyeken. Ha egy adott webhelyen szeretne hirdetéseket látni, itt engedélyezheti őket.";
-
-/* shields overview footer message */
-"ShieldsOverviewFooter" = "Megjegyzés: Egyes webhelyeken szükség lehet a szkriptekre a megfelelő működéshez, ezért ez a védelem alapértelmezés szerint ki van kapcsolva.";
+/* Title for the Search shortcut. */
+"shortcut.search" = "Keresés ";
 
 /* Quick Action for 3D-Touch on the Application Icon */
 "ShortcutItemTitleNewPrivateTab" = "Új privát lap";
@@ -2740,14 +2236,8 @@
 /* No comment provided by engineer. */
 "shortcuts.shortcutSettingsTitle" = "Siri-parancsikonok";
 
-/* Button to show the bookmarks list */
-"ShowBookmarks" = "Könyvjelzők megjelenítése";
-
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "showDownloadsTitle" = "Letöltések megjelenítése";
-
-/* Button to show the history list */
-"ShowHistory" = "Előzmények megjelenítése";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
 "showHistoryTitle" = "Előzmények megjelenítése";
@@ -2766,15 +2256,6 @@
 
 /* Settings item for clearing site-specific settings and shields settings. */
 "SiteAndShieldsSettings" = "Webhely és pajzsok beállításai";
-
-/* No comment provided by engineer. */
-"SiteReportedBody" = "Köszönjük, hogy értesítette a Brave fejlesztőit arról, hogy valami hiba van az oldalon. Mindent megteszünk, hogy kijavítsuk!";
-
-/* No comment provided by engineer. */
-"SiteReportedTitle" = "Köszönjük";
-
-/* Brave panel topmost title */
-"SiteShieldSettings" = "Védelmek";
 
 /* Title used when in warning pop-over when domain specific data save appears */
 "socialSharing.domainSpecificDataSavedTitle" = "Minden nap spórolok az adatforgalmon, amikor a Brave-vel böngészek az interneten.";
@@ -2884,9 +2365,6 @@
 /* Information Text underneath the toggles for enable/disable different sync types for the device */
 "sync.configurationInformationText" = "Kezeld, hogy mely információkat  szeretnél szinkronizálni az eszközök között. Ezek a beállítások csak erre az eszközre vonatkoznak.";
 
-/* Copied action complete title */
-"sync.copied" = "Kimásolva!";
-
 /* Copied codewords title */
 "sync.copiedToClipboard" = "Vágólapra másolva!";
 
@@ -2929,14 +2407,8 @@
 /* Sync enter code words */
 "sync.enterCodeWords" = "Kódszavak beírása";
 
-/* Enter sync code words below */
-"sync.enterCodeWordsBelow" = "Adja meg a kódszavakat lentebb";
-
 /* Sync Error message for when the sync code is expired */
 "sync.expiredError" = "Ez a szinkronizálási kód lejárt. Hozzon létre új szinkronizálási kódot, és próbálja újra.";
-
-/* Generic Sync Error Description */
-"sync.genericError" = "Elnézést, valamilyen hiba történt";
 
 /* Grand camera access */
 "sync.grantCameraAccess" = "Kamera engedélyezése";
@@ -2966,7 +2438,7 @@
 "sync.maximumDeviceReachedErrorTitle" = "Eszközkorlát";
 
 /* New sync code button title */
-"sync.newSyncCode" = "Új szinkronlác indítása";
+"sync.newSyncCode" = "Új szinkronizálási lánc";
 
 /* No internet connection alert body. */
 "sync.noConnectionBody" = "Ellenőrizze az internetkapcsolatot, és próbálja újra.";
@@ -2979,9 +2451,6 @@
 
 /* Error title for when the sync code does not have the correct amount of words */
 "sync.notEnoughWordsTitle" = "Túl kevés szó";
-
-/* Sync pair device settings section title */
-"sync.pair" = "Párosítás";
 
 /* QR Code section title */
 "sync.qrCode" = "QR-kód";
@@ -3016,12 +2485,6 @@
 /* Title for removing other device from Sync */
 "sync.removeOtherDeviceTitle" = "Eltávolítja a következőt a szinkronizálási láncból: %@?";
 
-/* Sync remove device. */
-"sync.removeThisDevice" = "Eltávolítja ezt az eszközt";
-
-/* Sync remove device? */
-"sync.removeThisDeviceQuestionDesc" = "Ez az eszköz le lesz választva a szinkronizálási csoportról, és többé nem fogad vagy küld szinkronizálási adatokat. Minden meglévő adat az eszközön marad.";
-
 /* Scan sync code title */
 "sync.scan" = "Keresés";
 
@@ -3040,20 +2503,11 @@
 /* Title for Sync Settings Toggle Header */
 "sync.settingsTitle" = "Szinkronizálási beállítások";
 
-/* Show code words instead */
-"sync.showCodeWords" = "Helyettesítés kódszavakkal";
-
 /* Switch back to camera button */
 "sync.switchBackToCameraButton" = "Kamerámat használom...";
 
 /* Part 3 Description for Alert used action Delete Sync Account. */
 "sync.syncDeleteAccountAlertDescriptionPart3" = "Ez a törlés végleges, és nincs mód az adatok helyreállítására. Ha úgy dönt, hogy újra elkezdi használni a Szinkronizálást, létre kell hoznia egy új fiókot, és egyenként újra hozzá kell adnia az egyes eszközöket.";
-
-/* Sync you browser settings across devices. */
-"sync.Syncdevices" = "Eszközök& beállítások";
-
-/* Sync remove device? */
-"sync.syncRemoveThisDeviceQuestion" = "Eltávolítja ezt az eszközt?";
 
 /* Sync settings section title */
 "sync.syncTitle" = "Szinkronizálás";
@@ -3090,9 +2544,6 @@
 
 /* Word count title */
 "sync.wordCount" = "Szavak száma: %i";
-
-/* Accessibility label for action denoting closing a tab in tab list (tray) */
-"TabAccessibilityCloseActionLabel" = "Bezárás";
 
 /* Accessibility label for a close button that when tapped opens a new tab */
 "tabGrid.addTabAccessibilityLabel" = "Új lap";
@@ -3133,14 +2584,11 @@
 /* A title shown when in private browsing mode with no tabs open */
 "tabGrid.privateBrowsingInfoTitle" = "Privát fül";
 
-/* Accessibility label for the regular browsing option in the browsing mode picker */
-"tabGrid.privateBrowsingModeAccessibilityLabel" = "Privát böngészés";
+/* A label in the tab tray mode switcher for private browsing mode */
+"tabGrid.privateBrowsingModeTitle" = "Privát";
 
 /* A button title which when tapped will present settings for private tabs */
 "tabGrid.privateTabsSettingsTitle" = "Privát lapok beállítása";
-
-/* Accessibility label for the regular browsing option in the browsing mode picker */
-"tabGrid.regularBrowsingModeAccessibilityLabel" = "Normál böngészés";
 
 /* A text label showing how many tabs the user has currently selected in edit mode. It is shown next to the number of selected tabs e.g. "Selected tabs: 4" */
 "tabGrid.selectedTabs" = "Kiválasztott lapok";
@@ -3163,26 +2611,32 @@
 /* Accessibility label for a button that when tapped presents the users history & recently closed tabs */
 "tabGrid.viewHistoryAccessibilityLabel" = "Előzmények megtekintése";
 
+/* Label for history menu item button that when tapped presents the users history & recently closed tabs */
+"tabGrid.viewHistoryMenuItemLabel" = "Előzmények";
+
 /* Accessibility label for a button that when tapped presents the users synced tabs */
 "tabGrid.viewSyncedTabsAccessibilityLabel" = "Szinkronizált lapok megtekintése";
 
-/* Accessiblity hint for toggling on/off private mode */
-"TabPrivateModeToggleAccessibilityHint" = "A privát mód be- vagy kikapcsolása";
-
-/* Accessibility label for toggling on/off private mode */
-"TabPrivateModeToggleAccessibilityLabel" = "Privát mód";
-
-/* Toggled OFF accessibility value */
-"TabPrivateModeToggleAccessibilityValueOff" = "Kikapcsolva";
-
-/* Toggled ON accessibility value */
-"TabPrivateModeToggleAccessibilityValueOn" = "Be";
+/* Label for synced tabs menu item that when tapped presents the users synced tabs */
+"tabGrid.viewSyncedTabsMenuItemLabel" = "Szinkronizálás";
 
 /* The description of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardDescription" = "Automatikusan fókuszáljon a címsorra új lap létrehozásakor";
 
 /* The title of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardTitle" = "Billentyűzet automatikus megnyitása";
+
+/* A description next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar. Describes what gestures the user can perform and what will happen */
+"tabs.settings.enableToolbarGesturesDescription" = "Válts gyorsan a lapok között úgy, hogy az alsó eszköztáron balra vagy jobbra húzod az ujjad";
+
+/* A title next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar */
+"tabs.settings.enableToolbarGesturesTitle" = "Eszköztár-gesztusok engedélyezése";
+
+/* The description of the toggle for user to turn on open link in quick view mode. */
+"tabs.settings.openLinkInQuickViewModeDescription" = "Az Ask Brave és a Brave keresés linkjeinek megnyitása előnézeti lapokon";
+
+/* The title of the toggle for user to turn on open link in quick view mode. */
+"tabs.settings.openLinkInQuickViewModeTitle" = "Gyorsnézeti lapok engedélyezése";
 
 /* No comment provided by engineer. */
 "tabs.settings.persistentPrivateBrowsingDescription" = "Az alkalmazás bezárásakor nyitva tartja a privát böngészési lapokat, biztosítva, hogy a privát böngészési munkamenetek zökkenőmentesen folytatódhassanak.";
@@ -3232,9 +2686,6 @@
 /* Accessibility Label for the tab toolbar Forward button */
 "TabToolbarForwardButtonAccessibilityLabel" = "Előre";
 
-/* Accessibility label for the lock icon, which is only present if the connection is secure */
-"TabToolbarLockImageAccessibilityLabel" = "Biztonságos kapcsolat";
-
 /* Accessibility Label for the browser toolbar Menu button */
 "TabToolbarMenuButtonAccessibilityLabel" = "Menü";
 
@@ -3249,9 +2700,6 @@
 
 /* Accessibility label for the Reader View button */
 "TabToolbarReaderViewButtonAccessibilityLabel" = "Olvasó nézet";
-
-/* Accessibility label for action adding current page to reading list. */
-"TabToolbarReaderViewButtonTitle" = "Hozzáadás az olvasólistához";
 
 /* Accessibility Label for the tab toolbar Reload button */
 "TabToolbarReloadButtonAccessibilityLabel" = "Újratöltés";
@@ -3268,47 +2716,14 @@
 /* Accessibility Label for the tab toolbar voice search button */
 "tabToolbarVoiceSearchButtonAccessibilityLabel" = "Hangalapú keresés";
 
-/* Accessibility label for the lock icon, which is only present if the connection is insecure */
-"TabToolbarWarningImageAccessibilityLabel" = "Nem biztonságos kapcsolat";
-
-/* Accessibility label for the Tabs Tray view. */
-"TabTrayAccessibilityLabel" = "Lapok tálcája";
-
-/* Accessibility label for the Add Tab button in the Tab Tray. */
-"TabTrayAddTabAccessibilityLabel" = "Lap hozzáadása";
-
-/* Accessibility hint for tab tray's displayed tab. */
-"TabTrayCellCloseAccessibilityHint" = "Csúsztassa jobbra vagy balra három ujját a lap bezárásához.";
-
-/* Accessibility label (used by assistive technology) notifying the user that the tab is being closed. */
-"TabTrayClosingTabAccessibilityNotificationText" = "Lap bezárása";
-
-/* Message spoken by VoiceOver to indicate that there are no tabs in the Tabs Tray */
-"TabTrayEmptyVoiceOverText" = "Nincsenek lapok";
-
-/* Message spoken by VoiceOver saying the range of tabs that are currently visible in Tabs Tray, along with the total number of tabs. E.g. "Tabs 8 to 10 of 15" says tabs 8, 9 and 10 are visible, out of 15 tabs total. */
-"TabTrayMultiTabPositionFormatVoiceOverText" = "Lapok ettől: %1$@, eddig: %2$@, összesen: %3$@";
-
-/* Accessibility label for the New Tab button in the tab toolbar. */
-"TabTrayNewTabButtonAccessibilityLabel" = "Új lap";
-
 /* Title displayed for placeholder inside Search Bar in Tab Tray */
 "TabTraySearchBarTitle" = "Keresés a lapokon";
-
-/* Message spoken by VoiceOver saying the position of the single currently visible tab in Tabs Tray, along with the total number of tabs. E.g. "Tab 2 of 5" says that tab 2 is visible (and is the only visible tab), out of 5 tabs total. */
-"TabTraySingleTabPositionFormatVoiceOverText" = "Lap száma: %1$@, összesen: %2$@";
 
 /* No comment provided by engineer. */
 "TermsOfService" = "Szolgáltatási feltételek";
 
 /* Show Brave Browser TOS page from the Privacy section in the settings. */
 "TermsOfUse" = "Használati feltételek";
-
-/* Text for button to share referral's QR code. */
-"themeQRCodeShareButton" = "Megosztás...";
-
-/* Title for QR popup encouraging users to share the code with their friends. */
-"themeQRCodeShareTitle" = "Oszd meg a Brave-et barátaiddal!";
 
 /* Selection to automatically color/style the user interface. */
 "ThemesAutomaticOption" = "Automatikus";
@@ -3321,9 +2736,6 @@
 
 /* Selection to color/style the user interface with a light theme. */
 "ThemesLightOption" = "Világos";
-
-/* Name for app theme settings */
-"themesSettings" = "Témák";
 
 /* No comment provided by engineer. */
 "Title" = "Cím";
@@ -3454,9 +2866,6 @@
 /* A title at the top of the screen that shows a list of sources that are ranked the highest */
 "today.popularSourcesTitle" = "Népszerű források";
 
-/* A button title that is placed on promoted cards */
-"today.promoted" = "Promotált";
-
 /* Title for long press action sheet list which has item for rate / hide */
 "today.rateBraveCardActionSheetTitle" = "Értékelje a Brave-et az App Store-ban";
 
@@ -3511,14 +2920,8 @@
 /* Title of an action that allows the user to translate the current web-page to another language */
 "TranslatePage" = "Oldal lefordítása";
 
-/* Prompt shown before enabling provider search queries */
-"Turn on search suggestions?" = "Bekapcsolja a keresési javaslatokat?";
-
 /* No comment provided by engineer. */
 "UnlockButtonTitle" = "Feloldás";
-
-/* Error message if list of Payment Instruments doesn't include BAT */
-"unsupportedInstrumentMessage" = "Nem támogatott fizetési eszközök";
 
 /* Bookmark URL */
 "URL" = "URL";
@@ -3528,21 +2931,6 @@
 
 /* Setting title for option to automatically redirect a url to another url */
 "urlRedirectsSettings" = "Webhely-átirányítások";
-
-/* Error message if the payment workflow is canceled by the user */
-"userCancelledMessage" = "Felhasználó törölve";
-
-/* Setting to allow user in non-english locale to use adblock rules specifc to their language */
-"UseRegionalAdblock" = "Regionális hirdetésblokkoló használata";
-
-/* No comment provided by engineer. */
-"UserWalletCloseButtonTitle" = "Bezárás";
-
-/* No comment provided by engineer. */
-"UserWalletGenericErrorMessage" = "Hiba történt az Uphold-fiókjába való bejelentkezéskor. Kérjük, próbálja újra.";
-
-/* No comment provided by engineer. */
-"UserWalletGenericErrorTitle" = "Elnézést, valamilyen hiba történt";
 
 /* Message for error alert when a VCard contact file cannot be parsed or opened */
 "VCard.unableToOpenContactErrorMessage" = "A kontaktfájl nem olvasható. Előfordulhat, hogy sérült vagy nem támogatott formátumban van.";
@@ -3607,9 +2995,6 @@
 /* Title of the settings for widgets part */
 "widgets.widgetTitle" = "Widgetek";
 
-/* Abbreviation for 'Year', use full word' Yeara' if this word can't be shortened in your language */
-"yearAbbreviation" = "év";
-
 /* For search suggestions prompt. This string should be short so it fits nicely on the prompt row. */
 "Yes" = "Igen";
 
@@ -3619,20 +3004,11 @@
 /* History tableview section header */
 "Yesterday" = "Tegnap";
 
-/* Setting to enable high quality youtube videos */
-"YoutubeMediaQuality" = "Jó minőségű YouTube-videók engedélyezése";
-
-/* Description of setting to enable high quality youtube videos */
-"YoutubeMediaQualityDetails" = "Ha engedélyezi ezt a kísérleti funkciót, akkor a rendszer a maximális elérhető minőségben fogja lejátszani a videókat, és további adatmennyiséget fog használni.";
-
 /* Setting that disables highest quality video playback */
 "YoutubeMediaQualityOff" = "Kikapcsolva";
 
 /* Setting that enables high quality playback always */
 "YoutubeMediaQualityOn" = "Be";
-
-/* Title for youtube playback quality settings */
-"YoutubeMediaQualitySettingsTitle" = "YouTube-lejátszási minőség";
 
 /* Setting that enables high quality playback on wifi only */
 "YoutubeMediaQualityWifi" = "Engedélyezés Wi-Fi esetén";

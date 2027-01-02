@@ -8,6 +8,7 @@
 
 #include "base/timer/elapsed_timer.h"
 #include "base/timer/timer.h"
+#include "build/build_config.h"
 #include "chrome/browser/ui/views/overlay/video_overlay_window_views.h"
 #include "services/media_session/public/cpp/media_position.h"
 #include "ui/views/controls/slider.h"
@@ -21,12 +22,27 @@ class BraveVideoOverlayWindowViews : public VideoOverlayWindowViews {
       content::VideoPictureInPictureWindowController* controller);
   ~BraveVideoOverlayWindowViews() override;
 
+#if BUILDFLAG(IS_LINUX)
+  // views::Widget:
+  void Init(views::Widget::InitParams params) override;
+#endif  // BUILDFLAG(IS_LINUX)
+
   // VideoOverlayWindowViews:
+  void ShowInactive() override;
+  void Hide() override;
+  void Close() override;
+  void OnNativeWidgetDestroying() override;
   void SetUpViews() override;
   void OnUpdateControlsBounds() override;
   void OnKeyEvent(ui::KeyEvent* event) override;
 
  private:
+  // Upstream only remembers the window bounds per tab. These keep the most
+  // recent bounds per BrowserContext in memory, so a PiP window opened from any
+  // tab reuses them until the browser (or the private session) is closed.
+  void MaybeCacheBounds();
+  void MaybeRestoreCachedBounds();
+
   void UpdateControlIcons();
   void LayoutTopControls();
   void LayoutCenterControls();

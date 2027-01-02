@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { html, nothing } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import { html, nothing, repeat } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import { SettingsBraveContentContainersElement } from './containers.js'
 import { ContainersStrings } from '../brave_generated_resources_webui_strings.js'
 import { Icon } from '../containers.mojom-webui.js'
@@ -31,23 +31,53 @@ export function getHtml(this: SettingsBraveContentContainersElement) {
       </div>
 
       <settings-toggle-button
-        .checked="${this.containersEnabled_}"
+        pref-key="brave.containers.enabled"
         icon="container-on"
         label="$i18n{SETTINGS_CONTAINERS_ENABLED_LABEL}"
-        no-set-pref
-        @change="${this.onContainersEnabledChange_}"
       ></settings-toggle-button>
 
-      ${this.containersEnabled_
+      ${this.containersEnabledPref_?.value
         ? html`
+            <settings-toggle-button
+              pref-key="brave.tabs.always_use_mini_accent_icon"
+              icon="container-on"
+              label="$i18n{SETTINGS_CONTAINERS_ALWAYS_USE_MINI_ICON_LABEL}"
+            ></settings-toggle-button>
+            <div class="cr-row continuation">
+              <div
+                class="flex cr-padded-text"
+                aria-hidden="true"
+              >
+                $i18n{SETTINGS_CONTAINERS_NEW_TAB_TARGET_LABEL}
+              </div>
+              <settings-dropdown-menu
+                id="newTabTargetDropdown"
+                label="$i18n{SETTINGS_CONTAINERS_NEW_TAB_TARGET_LABEL}"
+                .value="${this.newTabTargetDropdownValue_()}"
+                .menuOptions="${this.newTabTargetMenuOptions_()}"
+                @settings-control-change="${this
+                  .onNewTabTargetSettingsControlChange_}"
+              ></settings-dropdown-menu>
+            </div>
             ${this.containersList_?.length
               ? html`
                   <div class="cr-row continuation">
-                    <div class="list">
-                      ${this.containersList_.map(
+                    <div
+                      class="list"
+                      @dragenter="${this.onListDragenter_}"
+                      @dragover="${this.onListDragover_}"
+                      @drop="${this.onListDrop_}"
+                    >
+                      ${repeat(
+                        this.dragReorderedItems_(this.containersList_),
+                        (item) => item.id,
                         (item) => html`
-                          <div class="container">
+                          <div
+                            class="container ${this.dragRowClass_(item.id)}"
+                            data-drag-id="${item.id}"
+                          >
                             <div class="icon-and-label">
+                              ${this.dragHandleTemplate_(item.id)}
                               <settings-brave-content-containers-icon
                                 icon="${item.icon}"
                                 background-color="${skColorToHexColor(
@@ -126,11 +156,11 @@ export function getHtml(this: SettingsBraveContentContainersElement) {
                     </div>
                     <div class="background-colors-list">
                       ${backgroundColors.map(
-                        (color) => html`
+                        (item) => html`
                           <settings-brave-content-containers-background-chip
-                            ?selected="${color.value
+                            ?selected="${item.value
                             === this.editingContainer_!.backgroundColor.value}"
-                            background-color="${skColorToHexColor(color)}"
+                            background-color="${skColorToHexColor(item)}"
                             @background-selected="${this
                               .onContainersBackgroundSelected_}"
                           ></settings-brave-content-containers-background-chip>
@@ -146,13 +176,13 @@ export function getHtml(this: SettingsBraveContentContainersElement) {
                       ${[...Array(Icon.MAX_VALUE - Icon.MIN_VALUE + 1).keys()]
                         .map((i) => Icon.MIN_VALUE + i)
                         .map(
-                          (icon) => html`
+                          (item) => html`
                             <settings-brave-content-containers-icon
                               background-color="${skColorToHexColor(
                                 this.editingContainer_!.backgroundColor,
                               )}"
-                              icon=${icon}
-                              ?selected="${icon === this.editingContainer_!.icon}"
+                              icon=${item}
+                              ?selected="${item === this.editingContainer_!.icon}"
                               @icon-selected="${this.onContainersIconSelected_}"
                             ></settings-brave-content-containers-icon>
                           `,

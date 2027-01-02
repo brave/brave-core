@@ -28,6 +28,27 @@ fn test_simple() {
 }
 
 #[test]
+fn test_clone_simple() {
+    let data = [1, 2, 3, 4, 5, 6, 7];
+    let mut vec = ArrayVec::from(data);
+    vec.pop();
+
+    let u = vec.clone();
+    assert_eq!(vec, u);
+    assert_eq!(&vec, &data[..data.len() - 1]);
+}
+
+#[test]
+fn test_clone_complex() {
+    let mut vec: ArrayVec<Vec<i32>,  3> = ArrayVec::new();
+
+    vec.push(vec![1, 2, 3, 4]);
+    vec.push(vec![10]);
+    let u = vec.clone();
+    assert_eq!(vec, u);
+}
+
+#[test]
 fn test_capacity_left() {
     let mut vec: ArrayVec<usize,  4> = ArrayVec::new();
     assert_eq!(vec.remaining_capacity(), 4);
@@ -94,6 +115,33 @@ fn test_iter() {
     assert_eq!(iter.next_back(), Some(2));
     assert_eq!(iter.size_hint(), (0, Some(0)));
     assert_eq!(iter.next_back(), None);
+}
+
+#[test]
+fn test_into_iter_slices() {
+    // Dropped moved-out prefix + one-past-the-end (`index == len == CAP`).
+    let mut iter = ArrayVec::from([Box::new(1), Box::new(2), Box::new(3)]).into_iter();
+    drop(iter.next().unwrap());
+    assert_eq!(iter.as_slice(), &[Box::new(2), Box::new(3)]);
+    *iter.as_mut_slice()[0] = 20;
+    assert_eq!(iter.clone().as_slice(), &[Box::new(20), Box::new(3)]);
+    assert_eq!(format!("{:?}", iter), "[20, 3]");
+    drop(iter.next().unwrap());
+    drop(iter.next().unwrap());
+    assert_eq!(iter.as_slice(), &[]);
+    assert_eq!(iter.as_mut_slice(), &[]);
+
+    // Live exclusive `&mut` in moved-out prefix must remain writable.
+    let (mut a, mut b) = (1, 2);
+    let mut iter = ArrayVec::from([&mut a, &mut b]).into_iter();
+    let first = iter.next().unwrap();
+    *first = 10;
+    assert_eq!(*iter.as_slice()[0], 2);
+    *iter.as_mut_slice()[0] = 20;
+    assert_eq!(format!("{:?}", iter), "[20]");
+    *first = 11;
+    drop(iter);
+    assert_eq!((a, b), (11, 20));
 }
 
 #[test]
@@ -390,6 +438,17 @@ fn test_retain() {
 
 #[test]
 #[should_panic]
+fn test_retain_panic() {
+    let mut v = ArrayVec::from([1, 2, 3]);
+    v.retain(|elt| match *elt {
+        1 => false,
+        2 => panic!("after something has been deleted"),
+        _ => true,
+    });
+}
+
+#[test]
+#[should_panic]
 fn test_drain_oob() {
     let mut v = ArrayVec::from([0; 8]);
     v.pop();
@@ -680,6 +739,7 @@ fn test_pop_at() {
 }
 
 #[test]
+#[cfg(not(target_pointer_width = "16"))]
 fn test_sizes() {
     let v = ArrayVec::from([0u8; 1 << 16]);
     assert_eq!(vec![0u8; v.len()], &v[..]);
@@ -716,6 +776,32 @@ fn test_extend_zst() {
 }
 
 #[test]
+fn test_extend_zst_with_drop_is_not_dropped_twice_via_safe_api() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static DROP_COUNT: AtomicUsize = AtomicUsize::new(0);
+
+    struct ZstWithSafeDrop;
+
+    impl Drop for ZstWithSafeDrop {
+        fn drop(&mut self) {
+            let previous = DROP_COUNT.fetch_add(1, Ordering::SeqCst);
+            // Extending with a single ZST moves one logical value into the ArrayVec.
+            // Its Drop implementation must run exactly once, when the ArrayVec drops.
+            if previous != 0 {
+                panic!("ZST value dropped more than once");
+            }
+        }
+    }
+
+    DROP_COUNT.store(0, Ordering::SeqCst);
+
+    let mut vec = ArrayVec::<ZstWithSafeDrop, 1>::new();
+    vec.extend(std::iter::once(ZstWithSafeDrop));
+    drop(vec);
+}
+
+#[test]
 fn test_try_from_argument() {
     use core::convert::TryFrom;
     let v = ArrayString::<16>::try_from(format_args!("Hello {}", 123)).unwrap();
@@ -729,21 +815,17 @@ fn allow_max_capacity_arrayvec_type() {
 }
 
 #[should_panic(expected="largest supported capacity")]
+#[cfg(not(any(target_pointer_width = "16", target_pointer_width = "32")))]
 #[test]
 fn deny_max_capacity_arrayvec_value() {
-    if mem::size_of::<usize>() <= mem::size_of::<u32>() {
-        panic!("This test does not work on this platform. 'largest supported capacity'");
-    }
     // this type is allowed to be used (but can't be constructed)
     let _v: ArrayVec<(), {usize::MAX}> = ArrayVec::new();
 }
 
 #[should_panic(expected="index out of bounds")]
+#[cfg(not(any(target_pointer_width = "16", target_pointer_width = "32")))]
 #[test]
 fn deny_max_capacity_arrayvec_value_const() {
-    if mem::size_of::<usize>() <= mem::size_of::<u32>() {
-        panic!("This test does not work on this platform. 'index out of bounds'");
-    }
     // this type is allowed to be used (but can't be constructed)
     let _v: ArrayVec<(), {usize::MAX}> = ArrayVec::new_const();
 }

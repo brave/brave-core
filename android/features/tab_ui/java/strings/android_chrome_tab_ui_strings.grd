@@ -173,14 +173,6 @@
   </translations>
   <release seq="1">
     <messages fallback_to_english="true">
-      <!-- Undo Bar -->
-      <message name="IDS_UNDO_BAR_GROUP_TAB_MESSAGE" desc="Message shown or announced when a group has been created with a single tab.">
-        <ph name="TABS_COUNT_ONE">%1$s<ex>1</ex></ph> tab grouped
-      </message>
-      <message name="IDS_UNDO_BAR_GROUP_TABS_MESSAGE" desc="Message shown or announced when a group has been created with multiple tabs.">
-        <ph name="TABS_COUNT_MANY">%1$s<ex>3</ex></ph> tabs grouped
-      </message>
-
       <!-- Bottom Tab Grid strings -->
       <message name="IDS_BOTTOM_TAB_GRID_TITLE_PLACEHOLDER" desc="Placeholder string for the BottomTabGrid toolbar title.">
         <!-- <ph name="TABS_COUNT">%1$d<ex>5</ex></ph> tabs -->
@@ -616,17 +608,6 @@
         Information about this store closed
       </message>
 
-      <!-- Close All Tabs Dialog Strings -->
-      <message name="IDS_CLOSE_ALL_TABS_DIALOG_TITLE" desc="When users click the menu item 'Close all tabs' in tab switcher, a dialog will pop up and this text is the title of the dialog.">
-        Close all tabs?
-      </message>
-      <message name="IDS_CLOSE_ALL_TABS_DIALOG_TITLE_INCOGNITO" desc="When users click the menu item 'Close all tabs' in Private tab switcher, a dialog will pop up and this text is the title of the dialog.">
-        Close all Private tabs?
-      </message>
-      <message name="IDS_CLOSE_ALL_TABS_DIALOG_MESSAGE_INCOGNITO" desc="When users click the menu item 'Close all tabs' in Private tab switcher, a dialog will pop up and this text is the message of the dialog.">
-        Your activity in these Private tabs will be removed from this device
-      </message>
-
       <!-- New Tab Group Dialog Strings -->
       <message name="IDS_TAB_GROUP_CREATION_DIALOG_TITLE" desc="When users create a new tab group, a dialog will pop up and this text is the title of the dialog. [CHAR_LIMIT=24]">
         New tab group
@@ -642,12 +623,7 @@
       <message name="IDS_ACCESSIBILITY_TAB_GROUP_COLOR_ICON_DESCRIPTION" desc="Accessibility string describing what color the current tab group color icon has. Tap this item to change the color.">
         <ph name="COLOR_NAME">%1$s<ex>Blue</ex></ph> tab group color icon
       </message>
-      <message name="IDS_ACCESSIBILITY_TAB_GROUP_COLOR_PICKER_COLOR_ITEM_SELECTED_DESCRIPTION" desc="Accessibility string describing the icon that indicates that this color item is the currently selected one.">
-        <ph name="COLOR_NAME">%1$s<ex>Blue</ex></ph> Selected
-      </message>
-      <message name="IDS_ACCESSIBILITY_TAB_GROUP_COLOR_PICKER_COLOR_ITEM_NOT_SELECTED_DESCRIPTION" desc="Accessibility string describing that no icon is shown to indicate that this color item is the currently selected one.">
-        <ph name="COLOR_NAME">%1$s<ex>Blue</ex></ph> Not selected
-      </message>
+
       <message name="IDS_ACCESSIBILITY_EXPAND_TAB_GROUP_WITH_COLOR" desc="The accessibility text to read when a card representing a tab group is clicked in grid tab switcher. NUMBER_OF_TABS is the number of tabs within this group. COLOR_NAME is the color of this group.">
         {NUMBER_OF_TABS, plural,
           =1 {Expand tab group with <ph name="TABS_COUNT_ONE">%1$d<ex>1</ex></ph> tab, color <ph name="COLOR_NAME">%2$s<ex>Blue</ex></ph>.}
@@ -721,6 +697,18 @@
       <!-- Tab Group Pane and Sync Strings -->
       <message name="IDS_ACCESSIBILITY_TAB_GROUPS" desc="Content description for the button to show tab groups UI.">
         Tab groups
+      </message>
+      <message name="IDS_ACCESSIBILITY_COLLAPSE_VERTICAL_TABS" desc="Content description for the button to collapse the vertical tabs rail.">
+        Collapse tabs
+      </message>
+      <message name="IDS_ACCESSIBILITY_EXPAND_VERTICAL_TABS" desc="Content description for the button to expand the vertical tabs rail.">
+        Expand tabs
+      </message>
+      <message name="IDS_ACCESSIBILITY_RESIZE_VERTICAL_TAB_RAIL" desc="Content description for the handle on the inner edge of the vertical tabs rail that the user drags to resize the rail.">
+        Resize vertical tab rail
+      </message>
+      <message name="IDS_VERTICAL_TABS_TAB_SEARCH" desc="Tooltip of the tab search button in the vertical tabs rail, also shown as the label next to the button while the rail is temporarily expanded because the mouse is hovering over it.">
+        Tab search
       </message>
       <message name="IDS_TAB_GROUPS_CREATED_AGO_NOW" desc="A subtitle on a row for a tab group. Explains the group was created less than a minute ago.">
         Created just now
@@ -826,17 +814,6 @@
       <message name="IDS_TAB_GROUP_RENAME_NEGATIVE_BUTTON_TEXT" desc="When users edit an existing tab group, a dialog will pop up and this text represents the button to decline the current selections. [CHAR_LIMIT=24]">
         Cancel
       </message>
-      <message name="IDS_CLOSE_ALL_TABS_AND_GROUPS_DIALOG_MESSAGE" desc="Description of the action of closing all tabs and groups, shown in a confirmation dialog.">
-        Your closed tabs and groups can be reopened from the Recent tabs section and the Tab groups section.
-      </message>
-      <message name="IDS_CLOSE_ALL_TABS_AND_GROUPS_DIALOG_MESSAGE_WITH_INCOGNITO_TABS" desc="Description of the action of closing all tabs and group, shown in a confirmation dialog. If there are any Private tabs opened this message would warn users that those Private tabs would be lost.">
-      {INCOGNITO_TABS_COUNT, plural,
-        =1 {Your closed tabs and groups can be reopened from the Recent tabs section and the Tab groups section. Your Private tab won't be available.}
-        other {Your closed tabs and groups can be reopened from the Recent tabs section and the Tab groups section. Your # Private tabs won't be available.}}
-      </message>
-      <message name="IDS_CLOSE_ALL_TABS_AND_GROUPS_ACTION" desc="Button text in a confirmation dialog which will close all tabs and groups.">
-        Close all tabs and groups
-      </message>
       <message name="IDS_CLOSE_TAB_GROUP_MENU_ITEM" desc="Menu item text which will prompt a confirmation dialog to close a tab group.">
         Close
       </message>
@@ -913,6 +890,12 @@
       </message>
       <message name="IDS_SHARE_TITLES_AND_URLS_WITH_OS_LEARN_MORE_SETTING_TEXT" desc="Text of the Learn more link.">
         <ph name="BEGIN_LINK1">&lt;link&gt;</ph>Learn more<ph name="END_LINK1">&lt;/link&gt;</ph>
+      </message>
+      <message name="IDS_CHROME_SUGGESTIONS_IN_OTHER_APPS_TITLE" desc="Title for the switch in tabs settings to toggle sharing browsing data to get suggestions in other apps.">
+        Get Brave suggestions in other apps
+      </message>
+      <message name="IDS_CHROME_SUGGESTIONS_IN_OTHER_APPS_SUMMARY" desc="Summary for the switch in tabs settings to toggle sharing browsing data to get suggestions in other apps.">
+        Share browsing data, such as your recent browsing history, to get suggestions on selected apps. This data is processed securely on your device.
       </message>
 
     <!-- Archived tabs strings -->
@@ -1070,6 +1053,12 @@
       <message name="IDS_TAB_HOVER_CARD_MEMORY_USAGE" desc="Text at the bottom of a hovercard that shows how much memory a specific tab is using.">
         Memory usage: <ph name="MEMORY_USAGE">%1$s<ex>300 MB</ex></ph>
       </message>
+      <message name="IDS_TAB_GROUP_HOVER_CARD_EXCESS_TABS" desc="Footer text in the tab group hover card showing the number of remaining tabs in the group that are not displayed in the preview list.">
+        {TABS_COUNT, plural,
+          =1 {+<ph name="TABS_COUNT_ONE">%1$d<ex>1</ex></ph> more}
+          other {+<ph name="TABS_COUNT_MANY">%1$d<ex>8</ex></ph> more}
+        }
+      </message>
 
       <!-- Tab context menu -->
       <message name="IDS_SELECT_TAB" desc="Content description for an action which selects a singular tab.">
@@ -1094,11 +1083,27 @@
           =1 {Move tab right}
           other {Move tabs right}}
       </message>
+      <message name="IDS_MOVE_TABS_UP" desc="Menu item for moving tab(s) up in the vertical tab order.">
+        {TAB_COUNT, plural,
+          =1 {Move tab up}
+          other {Move tabs up}}
+      </message>
+      <message name="IDS_MOVE_TABS_DOWN" desc="Menu item for moving tab(s) down in the vertical tab order.">
+        {TAB_COUNT, plural,
+          =1 {Move tab down}
+          other {Move tabs down}}
+      </message>
       <message name="IDS_MOVE_TAB_GROUP_LEFT" desc="Menu item for moving a tab group to the left in the tab strip order.">
         Move tab group left
       </message>
       <message name="IDS_MOVE_TAB_GROUP_RIGHT" desc="Menu item for moving a tab group to the right in the tab strip order.">
         Move tab group right
+      </message>
+      <message name="IDS_MOVE_TAB_GROUP_UP" desc="Menu item for moving a tab group up in the vertical tab order.">
+        Move tab group up
+      </message>
+      <message name="IDS_MOVE_TAB_GROUP_DOWN" desc="Menu item for moving a tab group down in the vertical tab order.">
+        Move tab group down
       </message>
       <message name="IDS_PIN_TABS_MENU_ITEM" desc="Content description for an action which pins a selection of tabs.">
         {TAB_COUNT, plural,
@@ -1165,6 +1170,12 @@
       <message name="IDS_SHOW_TABS_HORIZONTALLY" desc="Context menu item text to show the horizontal tabs.">
         Show tabs horizontally
       </message>
+      <message name="IDS_NEW_TAB_BELOW_MENU_ITEM" desc="Context menu item text to create a new tab below the selected tab.">
+        New tab below
+      </message>
+      <message name="IDS_CLOSE_TABS_BELOW_MENU_ITEM" desc="Context menu item text to close all tabs below the selected tab.">
+        Close tabs below
+      </message>
 
       <!-- Tab Group List Bottom Sheet -->
       <message name="IDS_TAB_GROUP_LIST_BOTTOM_SHEET_TITLE" desc="Title text for a bottom sheet which is used to add a tab to a tab group.">
@@ -1201,7 +1212,7 @@
         }
       </message>
 
-      <!-- Tab group media indicator accessibility strings -->
+      <!-- Tab group alert indicator accessibility strings -->
       <message name="IDS_ACCESSIBILITY_TAB_GROUP_AUDIBLE" desc="Accessibility description for a tab group that contains a tab that is playing audio.">
         Playing audio
       </message>

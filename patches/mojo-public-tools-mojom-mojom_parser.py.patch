@@ -1,11 +1,12 @@
 diff --git a/mojo/public/tools/mojom/mojom_parser.py b/mojo/public/tools/mojom/mojom_parser.py
-index 37f6a0d4af9e3f3b84e3a569e19f3beb2ce45043..b5c591ced56c2c1eb05c8a5f25e630ba5b26f6e8 100755
+index eb6c84ef475f06a03715b521be7b5a73abfa3050..45ca94d904971afa1722161ed4c05545149988a6 100755
 --- a/mojo/public/tools/mojom/mojom_parser.py
 +++ b/mojo/public/tools/mojom/mojom_parser.py
-@@ -498,6 +498,7 @@ already present in the provided output root.""")
+@@ -563,6 +563,8 @@ already present in the provided output root.""",
    logging.info('Finished')
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == '__main__':
    Run(sys.argv[1:])

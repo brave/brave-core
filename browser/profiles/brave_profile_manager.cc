@@ -21,19 +21,24 @@
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_p3a.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
+#include "brave/components/brave_shields/core/common/features.h"
+#include "brave/components/brave_shields/core/common/pref_names.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/constants/brave_constants.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/content_settings/core/browser/brave_content_settings_pref_provider.h"
-#include "brave/components/ntp_background_images/browser/ntp_p3a_util.h"
+#include "brave/components/local_ai/buildflags/buildflags.h"
 #include "brave/components/ntp_background_images/common/pref_names.h"
 #include "brave/components/request_otr/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile_attributes_entry.h"
 #include "chrome/browser/profiles/profile_attributes_storage.h"
+#include "chrome/browser/profiles/profile_selections.h"
 #include "chrome/browser/profiles/profiles_state.h"
+#include "chrome/browser/ssl/https_first_mode_settings_tracker.h"
 #include "chrome/common/chrome_paths.h"
 #include "chrome/common/pref_names.h"
 #include "components/bookmarks/common/bookmark_pref_names.h"
@@ -49,10 +54,16 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
 #include "brave/browser/brave_ads/ads_service_factory.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
+#include "brave/components/ntp_background_images/browser/ntp_p3a_util.h"
 #endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
 #include "brave/browser/brave_rewards/rewards_service_factory.h"
+#endif
+
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+#include "brave/browser/history_embeddings/brave_history_embeddings_status.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
@@ -67,11 +78,17 @@
 #include "brave/components/tor/tor_constants.h"
 #endif
 
+#if BUILDFLAG(IS_ANDROID)
+#include <memory>
+
+#include "brave/browser/password_manager/android/brave_account_to_profile_password_migration.h"
+#include "chrome/browser/ui/webui/theme_source.h"
+#include "content/public/browser/url_data_source.h"
+#endif
+
 using brave_shields::ControlType;
 using content::BrowserThread;
 using ntp_background_images::prefs::kNewTabPageShowBackgroundImage;
-using ntp_background_images::prefs::
-    kNewTabPageShowSponsoredImagesBackgroundImage;  // NOLINT
 
 namespace {
 
@@ -93,26 +110,58 @@ void MigrateHttpsUpgradeSettings(Profile* profile) {
                                                 GURL());
       prefs->SetBoolean(prefs::kHttpsOnlyModeEnabled, false);
     }
+    prefs->SetBoolean(brave_shields::prefs::kHttpsUpgradeSettingsMigrated,
+                      false);
   } else {
-    // Migrate backwards from HTTPS Upgrade Strict setting to HTTPS-Only Mode.
-    if (brave_shields::GetHttpsUpgradeControlType(map, GURL()) ==
-        ControlType::BLOCK) {
-      prefs->SetBoolean(prefs::kHttpsOnlyModeEnabled, true);
-      brave_shields::SetHttpsUpgradeControlType(
-          map, ControlType::BLOCK_THIRD_PARTY, GURL());
+    if (base::FeatureList::IsEnabled(
+            brave_shields::features::kTransitionToUpstreamHttpsUpgrades)) {
+      if (prefs->GetBoolean(
+              brave_shields::prefs::kHttpsUpgradeSettingsMigrated)) {
+        return;
+      }
+      HttpsFirstModeService* hfm_service =
+          HttpsFirstModeServiceFactory::GetForProfile(profile);
+      if (!hfm_service) {
+        return;
+      }
+      switch (brave_shields::GetHttpsUpgradeControlType(map, GURL())) {
+        case ControlType::ALLOW:
+          hfm_service->UpdatePrefs(HttpsFirstModeSetting::kDisabled);
+          break;
+        case ControlType::BLOCK:
+          hfm_service->UpdatePrefs(HttpsFirstModeSetting::kEnabledFull);
+          break;
+        case ControlType::BLOCK_THIRD_PARTY:
+          hfm_service->UpdatePrefs(HttpsFirstModeSetting::kEnabledBalanced);
+          break;
+        case ControlType::DEFAULT:
+          break;
+      }
+      prefs->SetBoolean(brave_shields::prefs::kHttpsUpgradeSettingsMigrated,
+                        true);
+    } else {
+      // Migrate backwards from HTTPS Upgrade Strict setting to HTTPS-Only Mode.
+      if (brave_shields::GetHttpsUpgradeControlType(map, GURL()) ==
+          ControlType::BLOCK) {
+        prefs->SetBoolean(prefs::kHttpsOnlyModeEnabled, true);
+        brave_shields::SetHttpsUpgradeControlType(
+            map, ControlType::BLOCK_THIRD_PARTY, GURL());
+      }
     }
   }
 }
 
 void RecordInitialP3AValues(Profile* profile) {
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
   // Preference is unregistered for some reason in profile_manager_unittest
   // TODO(bsclifton): create a proper testing profile
   if (!profile->GetPrefs()->FindPreference(kNewTabPageShowBackgroundImage) ||
       !profile->GetPrefs()->FindPreference(
-          kNewTabPageShowSponsoredImagesBackgroundImage)) {
+          brave_ads::prefs::kSponsoredEnabled)) {
     return;
   }
   ntp_background_images::RecordSponsoredImagesEnabledP3A(profile->GetPrefs());
+#endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
   if (profile->IsRegularProfile()) {
     auto* map = HostContentSettingsMapFactory::GetForProfile(profile);
     MaybeRecordInitialShieldsSettings(
@@ -175,6 +224,13 @@ void BraveProfileManager::InitProfileUserPrefs(Profile* profile) {
   brave::SetDefaultSearchVersion(profile, profile->IsNewProfile());
   brave::SetDefaultThirdPartyCookieBlockValue(profile);
   perf::MaybeEnableBraveFeaturesPrefsForPerfTesting(profile);
+
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+  // Capture the Semantic History Search setting before the embedding services
+  // are built on it.
+  history_embeddings::BraveHistoryEmbeddingsStatus::CreateForProfile(
+      profile, g_browser_process->local_state());
+#endif
 }
 
 void BraveProfileManager::DoFinalInitForServices(Profile* profile,
@@ -191,7 +247,10 @@ void BraveProfileManager::DoFinalInitForServices(Profile* profile,
   MigrateHttpsUpgradeSettings(profile);
 
   ProfileManager::DoFinalInitForServices(profile, go_off_the_record);
-  if (!do_final_services_init_) {
+  // Mirror the upstream guard so Brave services aren't created for profiles
+  // that have keyed services disabled (System Profile).
+  if (!do_final_services_init_ ||
+      AreKeyedServicesDisabledForProfileByDefault(profile)) {
     return;
   }
 
@@ -214,6 +273,13 @@ void BraveProfileManager::DoFinalInitForServices(Profile* profile,
   misc_metrics::ProfileMiscMetricsServiceFactory::GetServiceForContext(profile);
 #if BUILDFLAG(ENABLE_REQUEST_OTR)
   request_otr::RequestOTRServiceFactory::GetForBrowserContext(profile);
+#endif
+#if BUILDFLAG(IS_ANDROID)
+  // Serves chrome://theme/colors.css for nala.css, which is also pulled into
+  // upstream WebUIs that don't register it. Desktop gets this from
+  // InstantService (crbug.com/40757220), which doesn't exist on Android.
+  content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(profile));
+  brave_password_manager::MaybeMigrateAccountPasswordsToProfileStore(profile);
 #endif
 }
 

@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+import("//brave/components/tabs//buildflags/buildflags.gni")
 import("//build/config/ozone.gni")
 import("//build/config/ui.gni")
 
@@ -17,9 +18,17 @@ source_set("vertical_tabs") {
   if (is_mac) {
     sources += [ "vertical_tab_strip_region_view_mac.mm" ]
   }
+
+  public_deps = [
+    "//brave/browser/ui/focus_mode",
+    "//chrome/browser/ui/views/frame:horizontal_tab_strip_region_view",
+  ]
+
   deps = [
     "//base",
+    "//brave/app/vector_icons",
     "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:ui_features",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views/frame",
     "//brave/components/constants",
@@ -33,6 +42,7 @@ source_set("vertical_tabs") {
     "//chrome/browser/ui/exclusive_access",
     "//chrome/browser/ui/frame",
     "//chrome/browser/ui/tabs",
+    "//chrome/browser/ui/views:layout_provider",
     "//chrome/browser/ui/views/toolbar",
     "//chrome/common:constants",
     "//components/prefs",
@@ -51,23 +61,57 @@ source_set("browser_tests") {
 
   deps = [
     ":vertical_tabs",
+    "//base/i18n:test_support",
+    "//brave/browser:brave_browser_features",
+    "//brave/browser/ui",
+    "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
     "//brave/browser/ui/tabs:tab_menu",
+    "//brave/browser/ui/tabs:tab_strip",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views/frame",
+    "//brave/browser/ui/views/sidebar",
+    "//brave/components/sidebar/browser",
+    "//brave/components/tabs",
+    "//cc/paint",
     "//chrome/browser",
     "//chrome/browser/tab_group_sync:factories",
-    "//chrome/browser/ui",
+    "//chrome/browser/ui:browser_command_controller",
+    "//chrome/browser/ui:browser_commands",
+    "//chrome/browser/ui:browser_tabstrip",
+    "//chrome/browser/ui:browser_window_header",
+    "//chrome/browser/ui:view_ids",
+    "//chrome/browser/ui/browser_window:create_browser_window",
+    "//chrome/browser/ui/tabs:tab_menu",
+    "//chrome/browser/ui/views/animations",
     "//chrome/browser/ui/views/frame",
+    "//chrome/browser/ui/views/frame:browser_frame_view",
+    "//chrome/browser/ui/views/frame:custom_corners_background",
+    "//chrome/browser/ui/views/frame:custom_floating_corner",
+    "//chrome/browser/ui/views/frame:opaque_browser_frame_view",
+    "//chrome/browser/ui/views/frame:vertical_tab_strip_region_view",
     "//chrome/browser/ui/views/location_bar",
-    "//chrome/test:test_support_ui",
+    "//chrome/browser/ui/views/tabs:new_tab_button",
+    "//chrome/browser/ui/views/tabs:tab_strip",
+    "//chrome/browser/ui/views/tabs/common:impl",
+    "//chrome/browser/ui/views/tabs/tab",
+    "//chrome/browser/ui/views/tabs/vertical",
+    "//chrome/test/base:in_process_browser_test",
+    "//chrome/test/base:interactive_test_utils",
+    "//chrome/test/base:ui_test_utils",
     "//content/test:test_support",
     "//testing/gtest",
     "//ui/base",
     "//ui/base:test_support",
+    "//ui/compositor",
     "//ui/display:test_support",
     "//ui/views",
     "//ui/views:test_support",
   ]
+
+  if (is_win) {
+    deps += [ "//chrome/browser/ui/views/frame:browser_frame_view_win" ]
+  }
 
   if (use_aura) {
     deps += [ "//ui/aura:test_support" ]
@@ -79,4 +123,49 @@ source_set("browser_tests") {
       "//ui/platform_window/common",
     ]
   }
+
+  if (enable_brave_tree_tabs) {
+    sources += [ "upstream_tree_tabs_browsertest.cc" ]
+    deps += [
+      "//brave/app:brave_generated_resources_grit",
+      "//brave/browser/ui/tabs:tree_tab",
+      "//brave/browser/ui/views/tabs:tree_tab_view_utils",
+    ]
+  }
+}
+
+source_set("interactive_ui_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [
+    "upstream_tree_tabs_interactive_uitest.cc",
+    "vertical_tab_strip_interactive_ui_tests.cc",
+  ]
+
+  deps = [
+    ":vertical_tabs",
+    "//brave/browser:brave_browser_features",
+    "//brave/browser/ui",
+    "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
+    "//brave/browser/ui/tabs:tab_strip",
+    "//brave/browser/ui/tabs:tabs_public",
+    "//brave/browser/ui/tabs:tree_tab",
+    "//brave/browser/ui/views/frame",
+    "//brave/components/tabs",
+    "//chrome/browser",
+    "//chrome/browser/ui/exclusive_access",
+    "//chrome/browser/ui/views/frame:vertical_tab_strip_region_view",
+    "//chrome/browser/ui/views/tabs/common",
+    "//chrome/browser/ui/views/toolbar",
+    "//chrome/test/base:interactive_test_utils",
+    "//chrome/test/base:ui_test_utils",
+    "//chrome/test/interaction",
+    "//components/prefs",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//ui/views",
+  ]
 }

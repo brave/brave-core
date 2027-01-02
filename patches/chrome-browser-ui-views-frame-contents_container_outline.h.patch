@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/views/frame/contents_container_outline.h b/chrome/browser/ui/views/frame/contents_container_outline.h
+index 4ae90752d3cdc1cf4ccc84a315ac12901f657e3a..23d99283fb1e474e6a09fbb6e93b5c592277385f 100644
+--- a/chrome/browser/ui/views/frame/contents_container_outline.h
++++ b/chrome/browser/ui/views/frame/contents_container_outline.h
+@@ -42,7 +42,8 @@ class ContentsContainerOutline : public views::View,
+   void UpdateState(bool is_active, bool is_highlighted);
+ 
+  private:
+-  void SetClipPath();
++  friend class BraveContentsContainerOutline;
++  virtual void SetClipPath();
+ 
+   // views::View
+   void OnPaint(gfx::Canvas* canvas) override;

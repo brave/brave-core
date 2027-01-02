@@ -7,12 +7,12 @@
 
 #include <algorithm>
 
+#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/tabs/brave_tab_group_header.h"
-#include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/features.h"
-#include "chrome/browser/ui/views/tabs/tab_group_style.h"
+#include "chrome/browser/ui/views/tabs/tab_group_style_views.h"
 #include "chrome/browser/ui/views/tabs/tab_group_views.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/gfx/canvas.h"
@@ -22,7 +22,7 @@
 BraveTabGroupUnderline::BraveTabGroupUnderline(
     TabGroupViews* tab_group_views,
     const tab_groups::TabGroupId& group,
-    const TabGroupStyle& style)
+    const TabGroupStyleViews& style)
     : TabGroupUnderline(tab_group_views, group, style) {}
 
 BraveTabGroupUnderline::~BraveTabGroupUnderline() = default;
@@ -43,7 +43,7 @@ void BraveTabGroupUnderline::UpdateBounds(const views::View* leading_view,
   }
 
   SetBounds(0, tab_group_underline_bounds.y(),
-            TabGroupStyle::kStrokeThicknessForVerticalTabs,
+            TabGroupStyleViews::kStrokeThicknessForVerticalTabs,
             tab_group_underline_bounds.height());
 }
 
@@ -53,14 +53,10 @@ gfx::Insets BraveTabGroupUnderline::GetInsetsForUnderline(
     return {};
   }
 
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return TabGroupUnderline::GetInsetsForUnderline(sibling_view);
-  }
-
   // For horizontal tabs, the underline should be inset slightly within the
   // visual edges of the tab.
   int horizontal_inset =
-      TabGroupUnderline::kStrokeThickness + tabs::kHorizontalTabInset;
+      TabGroupUnderline::kStrokeThickness + tabs::GetHorizontalTabInset();
 
   return gfx::Insets::VH(0, horizontal_inset);
 }
@@ -91,10 +87,6 @@ gfx::Rect BraveTabGroupUnderline::CalculateTabGroupUnderlineBounds(
 }
 
 void BraveTabGroupUnderline::OnPaint(gfx::Canvas* canvas) {
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return TabGroupUnderline::OnPaint(canvas);
-  }
-
   SkColor color = tab_group_views_->GetGroupColor();
   if (!ShouldShowBraveVerticalTabs()) {
     color = SkColorSetA(color, 0.6 * 255);
@@ -109,16 +101,14 @@ void BraveTabGroupUnderline::OnPaint(gfx::Canvas* canvas) {
 }
 
 bool BraveTabGroupUnderline::ShouldShowBraveVerticalTabs() const {
-  return tabs::utils::ShouldShowBraveVerticalTabs(
+  auto* vtc = VerticalTabController::From(
       tab_group_views_->GetBrowserWindowInterface());
+  return vtc && vtc->ShouldShowBraveVerticalTabs();
 }
 
 // static
 int BraveTabGroupUnderline::GetStrokeInset() {
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return TabGroupUnderline::GetStrokeInset();
-  }
-  return tabs::kHorizontalTabInset;
+  return tabs::GetHorizontalTabInset();
 }
 
 BEGIN_METADATA(BraveTabGroupUnderline)

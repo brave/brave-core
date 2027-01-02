@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Danh sách đọc</translation>
 <translation id="4590997608186539865">Danh sách phát</translation>
 <translation id="8027460023387054992">Trình tóm tắt trò chuyện</translation>
-<translation id="8730621377337864115">Đã xong</translation>
-<translation id="730042046912793465">Đây là một</translation>
-<translation id="2055363275850890030">Cửa sổ Riêng tư</translation>
-<translation id="9133213713928851646">Brave không nhớ những gì bạn làm trong Cửa sổ Riêng tư. Các trang web bạn truy cập sẽ không hiển thị trong lịch sử của bạn, và các cookie sẽ bị xóa khi bạn duyệt xong. Mặc dù vậy, Cửa sổ Riêng tư không làm cho bạn hoàn toàn ẩn danh khi trực tuyến.</translation>
-<translation id="5280085559200511517">Brave không bao giờ ghi nhớ các hoạt động của bạn trong Cửa sổ Riêng tư. Các trang web bạn truy cập sẽ không xuất hiện trong lịch sử duyệt web. Cookie, dữ liệu biểu mẫu và dữ liệu trang web sẽ biến mất ngay khi bạn đóng tất cả cửa sổ riêng tư đang mở. Lưu ý rằng hoạt động của bạn vẫn có thể bị nhà cung cấp dịch vụ internet, các bên quan sát mạng thụ động hoặc nhà tuyển dụng của bạn (nếu bạn sử dụng máy tính hoặc mạng của công ty) theo dõi.</translation>
-<translation id="2517912602053665378">Để tăng tính riêng tư, hãy mở cửa sổ riêng tư với Tor.</translation>
-<translation id="8759753423332885148">Learn more.</translation>
-<translation id="8611976753572844841">Cửa sổ Riêng tư với Kết nối Tor</translation>
-<translation id="1645589858096839236">Brave không lưu trữ hoạt động duyệt web từ Cửa sổ riêng tư. Với kết nối Tor, các trang web khó có thể nhìn thấy địa chỉ IP thực của bạn và các quan sát viên mạng có thể biết được bạn truy cập vào những trang nào. Tuy nhiên, nếu sự an toàn cá nhân của bạn phụ thuộc vào việc ẩn danh, hãy sử dụng Trình duyệt Tor để thay thế.</translation>
-<translation id="7919374705736538787">Tìm kiếm Riêng tư với</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Với tìm kiếm riêng tư, Brave sẽ sử dụng DuckDuckGo để tìm kiếm trong Cửa sổ Riêng tư. DuckDuckGo không theo dõi lịch sử tìm kiếm của bạn, vì vậy bạn có thể tìm kiếm một cách riêng tư.</translation>
-<translation id="1925197199485958903">Trong Cửa số Riêng tư với Tor, công cụ tìm kiếm mặc định là DuckDuckGo. Một số công cụ tìm kiếm phổ biến khác khó sử dụng với Tor hơn. DuckDuckGo không theo dõi lịch sử tìm kiếm của bạn; và với Tor, DuckDuckGo thậm chí còn không biết địa chỉ IP của bạn.</translation>
-<translation id="4371533307685765155">Tìm kiếm với DuckDuckGo</translation>
-<translation id="548478195417408221">Tăng thêm sự riêng tư cho các Cửa sổ Riêng tư</translation>
-<translation id="3294503279952534143">Cửa sổ Riêng tư này có tính riêng tư hơn</translation>
-<translation id="6126226144537295436">với kết nối Tor</translation>
-<translation id="8541421872680304667">Tor giúp ẩn địa chỉ IP của bạn khỏi các website bạn truy cập, bằng cách gửi thông tin hoạt động duyệt web của bạn qua một số máy chủ Tor trước khi chúng đến được trang đích bạn muốn. Tor có thể làm chậm hoạt động duyệt web và một số website có thể sẽ không hoạt động.</translation>
-<translation id="8897548669448660973">Sử dụng Cửa sổ Riêng tư chỉ thay đổi những gì Brave thực hiện trên thiết bị của bạn — tính năng này không làm thay đổi hành vi của bất kỳ người nào khác. Tor ẩn địa chỉ IP của bạn khỏi các trang web mà bạn truy cập và khiến cho ISP hoặc chủ lao động của bạn phần nào khó khăn hơn, nhưng không phải là không thể biết được bạn đang truy cập những trang web nào. Mở một Cửa sổ Riêng tư với Tor từ trình đơn, hoặc bằng phím [[ key ]].</translation>
-<translation id="6975708438781948564">Tìm hiểu thêm về Tor trong Brave</translation>
-<translation id="4712050378540986986">Trạng thái Tor</translation>
-<translation id="1939334281379458295">Tor đã kết nối thành công</translation>
+<translation id="1493864413507930903">Đã thiết lập kết nối Tor</translation>
 <translation id="8030169304546394654">Đã ngắt kết nối</translation>
 <translation id="2701204441419443612">Vẫn đang kết nối...</translation>
 <translation id="8813986611396294203">Mạng Tor đang hơi chậm</translation>
 <translation id="2795840524629682765">Kết nối Tor không thành công</translation>
-<translation id="9102894004288640876">Tor đang kết nối... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Gặp sự cố khi kết nối? Thử <ph name="BEGIN_LINK"/>tắt<ph name="END_LINK"/> Cửa sổ Riêng tư với Tor và bật lại trong cài đặt.</translation>
+<translation id="5156472750652749040">Đang khởi tạo dịch vụ Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Mở <ph name="BEGIN_LINK"/>Cài đặt Brave<ph name="END_LINK"/>, tắt Cửa sổ Riêng tư có Tor, sau đó bật lại.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Bạn vẫn gặp vấn đề? <ph name="END_BOLD"/>Hãy thử sử dụng<ph name="BEGIN_BRIDGES_LINK"/>cầu<ph name="END_BRIDGES_LINK"/> hoặc<ph name="BEGIN_SUPPORT_LINK"/> liên hệ với bộ phận hỗ trợ<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Liên hệ hỗ trợ.</translation>
+<translation id="408336132633586393">Cửa sổ Riêng tư</translation>
+<translation id="3536812033901548623">Cửa sổ Tor</translation>
+<translation id="4005777494997050678">Ẩn thông tin</translation>
+<translation id="6907033119777296762">Hiện thông tin</translation>
+<translation id="944340256927461196">Không để lại dấu vết trên thiết bị của bạn</translation>
+<translation id="2063044449012253966">Các trang web bạn truy cập trong cửa sổ riêng tư sẽ không xuất hiện trong lịch sử của bạn. Cookie, dữ liệu biểu mẫu và dữ liệu trang web sẽ biến mất sau khi tất cả các cửa sổ riêng tư được đóng.</translation>
+<translation id="7395764193745523646">Độ hiển thị khi duyệt</translation>
+<translation id="8435098045013317895">Lưu ý rằng, ngay cả trong cửa sổ riêng tư, hoạt động duyệt web của bạn vẫn có thể bị ISP, người quan sát hệ thống mạng hoặc người thuê bạn làm việc (nếu bạn đang sử dụng máy/mạng công ty) nhìn thấy.</translation>
+<translation id="809108739754887762">An toàn và ẩn danh</translation>
+<translation id="2517912602053665378">Để tăng tính riêng tư, hãy mở cửa sổ riêng tư với Tor.</translation>
+<translation id="3084785415910541247">Giới thiệu về cửa sổ Tor</translation>
+<translation id="3834838357000243521">Với kết nối Tor, các trang web sẽ khó nhìn thấy địa chỉ IP thật của bạn hơn và những bên giám sát mạng cũng khó biết bạn truy cập những trang nào hơn.</translation>
+<translation id="198090922595821447">Nếu sự an toàn cá nhân của bạn phụ thuộc vào việc giữ ẩn danh, hãy dùng trình duyệt Tor.</translation>
 <translation id="4272382368346338917">Bộ lọc thêm</translation>
 <translation id="8949292968394988358">Lưu ý: Bật quá nhiều bộ lọc sẽ làm giảm hiệu năng</translation>
 <translation id="8686201964111147748">Tổng số quảng cáo và trình theo dõi đã chặn:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Đây là trang lỗi. Không thể báo cáo đây là trang web bị lỗi.</translation>
 <translation id="6367576083705149078">Nếu bạn cung cấp thông tin liên hệ, thông tin đó sẽ được lưu trữ cho các báo cáo trong tương lai.</translation>
 <translation id="6806248680442980382">Cảm ơn bạn đã giúp Brave trở nên tốt hơn cho tất cả mọi người. Báo cáo này sẽ chỉ chứa thông tin cần thiết để chúng tôi sửa trang web này.</translation>
+<translation id="8759753423332885148">Learn more.</translation>
 <translation id="8731661215617360873">Chọn một tùy chọn</translation>
 <translation id="2805770823691782631">Thông tin khác</translation>
 <translation id="8447940165862889275">(không bắt buộc)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900">Chờ xử lý cho đến <ph name="DATE"/></translation>
 <translation id="7849926087559412554">Ối! Trình duyệt của bạn không thể nhận Quảng cáo riêng tư Brave.</translation>
 <translation id="5177429570315095022">Trình duyệt của bạn cần được cập nhật để tiếp tục xem quảng cáo.</translation>
-<translation id="4593680147181354667">Mã chẩn đoán</translation>
-<translation id="3995471429906554168">Thông tin chẩn đoán</translation>
 <translation id="752216563428219524">Quảng cáo chưa được khởi tạo, vui lòng làm mới trang.</translation>
 <translation id="7422678632904904341">Số lượng:</translation>
 <translation id="6969783933307596818">Tự động làm mới sau mỗi 5 giây</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">Quốc gia Phần thưởng:</translation>
 <translation id="2152423226436243241">Tự động Đóng góp</translation>
 <translation id="7504352885209484360">Đóng góp định kỳ</translation>
-<translation id="916115051162298064">Chẩn đoán quảng cáo</translation>
 <translation id="7806880412350961625">Nhật ký sự kiện</translation>
 <translation id="4309915981827077375">Thông tin chung</translation>
 <translation id="3662406032239313663">Nhật ký</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">Ký quỹ</translation>
 <translation id="3866249974567520381">Mô tả</translation>
 <translation id="8605272644314973683">Phần thưởng Brave là</translation>
+<translation id="8730621377337864115">Đã xong</translation>
 <translation id="298067735430872465">Tiền kiếm được từ Quảng cáo</translation>
 <translation id="1418534671788496616">Xem lịch sử nạp tiền</translation>
 <translation id="3412655388715513818">Loại trừ trang web này</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">Đang tải xuống Thành phần...</translation>
 <translation id="4894106830958548828">Tôi hiểu</translation>
 <translation id="2729085694451916573">Test string for <ph name="PART_ONE"/>place holders<ph name="PART_ONE_END"/>. <ph name="PART_TWO"/>Learn more<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">Các tìm kiếm và nội dung trang của bạn được xử lý trên thiết bị này. Không có gì được gửi đến Brave hoặc được người đánh giá xem. Đây là tính năng thử nghiệm và sẽ không phải lúc nào cũng chính xác.</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="4492298165410552103">Bật hỗ trợ Unstoppable Domains trong Brave?</translation>
 <translation id="5015092481905019948">Brave sẽ sử dụng <ph name="PROVIDER_NAME"/> để giải quyết tên miền <ph name="DOMAIN_LIST"/> trên <ph name="DOMAIN_PROVIDER_NAME"/>. Brave ẩn địa chỉ IP của bạn. Nếu bạn bật tính năng này thì <ph name="PROVIDER_NAME"/> sẽ thấy ai đó đang cố truy cập những miền này chứ không phải gì khác. Xem<ph name="BEGIN_PROVIDER_TOU_LINK"/>điều khoản sử dụng<ph name="END_PROVIDER_TOU_LINK"/> và <ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>chính sách quyền riêng tư<ph name="END_PROVIDER_PRIVACY_LINK"/> của <ph name="PROVIDER_NAME"/>.</translation>
@@ -525,10 +513,9 @@
     }</translation>
 <translation id="3264975266761862670">Bạn đã sẵn sàng bắt đầu kiếm tiền chưa?</translation>
 <translation id="2784412028126205842">Kết nối tài khoản thanh toán</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-      =0 {Bạn đã xem <ph name="COUNT_BEGIN"/> # Quảng cáo<ph name="COUNT_END"/> tháng này}
-      =1 {Bạn có thể được trả tiền cho <ph name="COUNT_BEGIN"/> # Quảng cáo<ph name="COUNT_END"/> bạn đã xem tháng này.}
-      other {Bạn có thể được trả tiền cho <ph name="COUNT_BEGIN"/> # Quảng cáo<ph name="COUNT_END"/> bạn đã xem tháng này.}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+      =1 {Bạn đã xem <ph name="COUNT_BEGIN"/> # Quảng cáo<ph name="COUNT_END"/> trong tháng này}
+      other {Bạn đã xem <ph name="COUNT_BEGIN"/> # Quảng cáo<ph name="COUNT_END"/> trong tháng này}
     }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
       =0 {Bạn đã xem <ph name="COUNT_BEGIN"/> # Quảng cáo<ph name="COUNT_END"/> tháng này}
@@ -786,9 +773,7 @@
 <translation id="5486744676117070166">Tải giá trị số giao dịch tiếp theo không thành công</translation>
 <translation id="6180576227145734714">Dữ liệu giao dịch 'to' phải là địa chỉ hợp lệ khi được chỉ rõ</translation>
 <translation id="6688162556547723415">Phương thức và/hoặc tài khoản được yêu cầu chưa được người dùng cho phép.</translation>
-<translation id="8767749833522980474">Tiền điện tử</translation>
 <translation id="6122742277607781713">Danh mục</translation>
-<translation id="7020503656406658141">Giá</translation>
 <translation id="3586775666459823714">NFT</translation>
 <translation id="1987317783729300807">Tài khoản</translation>
 <translation id="3567988240819868195">Thị trường</translation>
@@ -815,8 +800,6 @@
 <translation id="223536150967420869">Mua</translation>
 <translation id="538450413584738399">Swap</translation>
 <translation id="6810855196544084176">Cầu nối</translation>
-<translation id="3488255243387417752">Bán</translation>
-<translation id="5223034545851554347">Bạn không có đủ <ph name="TOKEN_SYMBOL"/> trong tài khoản này.</translation>
 <translation id="6585419509320235293">Chọn tài sản để gửi</translation>
 <translation id="1018742998826182079">Chọn tài sản để hoán đổi</translation>
 <translation id="2791691551852500015">Nhập địa chỉ người nhận</translation>
@@ -874,6 +857,7 @@
 <translation id="1114725160772317155">Trạng thái nhà cung cấp</translation>
 <translation id="2351357639951873714">Xác nhận bảo vệ</translation>
 <translation id="7480044382160806610">Xác nhận hủy bảo vệ</translation>
+<translation id="6830542010524256586">Xác nhận di chuyển</translation>
 <translation id="8332923694292360653">Chi tiêu</translation>
 <translation id="3735740477244556633">Sắp xếp theo</translation>
 <translation id="6484605214219822434">Đánh giá cầu nối</translation>
@@ -912,7 +896,7 @@
 <translation id="1939235910515558387">Bắt đầu với Ví Brave trong một vài phút.</translation>
 <translation id="5844138175312846408">Đã có ví?</translation>
 <translation id="772643556080081594">Tôi cần một chiếc ví chỉ xem</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave và logo Brave là các thương hiệu đã đăng ký của Brave Software, Inc. Các tên sản phẩm và logo khác có thể là thương hiệu của các công ty tương ứng. Mọi quyền được bảo lưu.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave và logo Brave là các thương hiệu đã đăng ký của Brave Software, Inc. Các tên sản phẩm và logo khác có thể là thương hiệu của các công ty tương ứng. Mọi quyền được bảo lưu.</translation>
 <translation id="7501957181231305652">hoặc</translation>
 <translation id="375882617301124395">Sao lưu ví tiền mã hóa của bạn</translation>
 <translation id="5024543173656851695">Tôi hiểu rằng nếu tôi mất các từ khôi phục, tôi sẽ không thể truy cập vào ví tiền điện tử của mình.</translation>
@@ -955,6 +939,11 @@
 <translation id="4362717653795263052">Khôi phục tài khoản tiền mã hóa chính</translation>
 <translation id="3038077262567136741">Nhập cụm từ khôi phục của bạn để khôi phục tài khoản tiền mã hóa ví Brave của bạn.</translation>
 <translation id="955918646509748368">Cụm từ khôi phục nhập vào không hợp lệ.</translation>
+<translation id="7496330898672236908">Cụm từ phục hồi này không khớp với ví của bạn. Hãy kiểm tra lại cụm từ và thử lại.</translation>
+<translation id="3798792138617904098">Xóa các tài khoản đã nhập?</translation>
+<translation id="2960631345291747230">Các tài khoản đã nhập không được sao lưu bằng cụm từ phục hồi của bạn. Chúng sẽ bị xóa khỏi Ví Brave và bạn có thể mất vĩnh viễn quyền truy cập vào số tiền trong đó, trừ khi bạn đã sao lưu khóa riêng tư của chúng.</translation>
+<translation id="8898583604592472741">Xóa tài khoản</translation>
+<translation id="1577629163207045190">Nhập "<ph name="CONFIRMATION_PHRASE"/>" để xác nhận.</translation>
 <translation id="8107437138787377150">Dán cụm từ khôi phục từ khay nhớ tạm</translation>
 <translation id="4811736040444856406">Hiển thị cụm từ khôi phục</translation>
 <translation id="4359319875297001084">Nhập từ ví tiền mã hóa Brave cũ?</translation>
@@ -1055,6 +1044,8 @@
 <translation id="42126664696688958">Xuất khẩu</translation>
 <translation id="1366855498335432549">Ký quỹ</translation>
 <translation id="3852653589653889099">Ẩn tài khoản</translation>
+<translation id="7894551779794125350">Hiện lại tài khoản</translation>
+<translation id="4905092798795191201">Bỏ ẩn</translation>
 <translation id="790104325876206743">Cài đặt tài khoản</translation>
 <translation id="8856844353253421399">Đã cập nhật gần nhất <ph name="TIME_AGO"/> trước</translation>
 <translation id="6322030314101903925">Không có tài sản có sẵn</translation>
@@ -1076,7 +1067,6 @@
 <translation id="1530109021798294736">Mainnet</translation>
 <translation id="1613627717923045622">Kiểm trang mạng</translation>
 <translation id="6742767287935968736">Sepolia</translation>
-<translation id="6749024162985917640">Máy chủ cục bộ</translation>
 <translation id="3792938779249970121">Chọn tài khoản</translation>
 <translation id="6797737193502014008">Tìm kiếm tài khoản</translation>
 <translation id="3505920073976671674">Chọn mạng</translation>
@@ -1093,13 +1083,6 @@
 <translation id="3586931643579894722">Ẩn chi tiết</translation>
 <translation id="7702907602086592255">Miền</translation>
 <translation id="3586752056660754651">Ký nhận</translation>
-<translation id="4217653732094303705">Khóa mã hóa công khai</translation>
-<translation id="3484981968509595506">DApp đang yêu cầu khóa mã hóa công khai của bạn</translation>
-<translation id="2300240008330189182"><ph name="URL"/> đang yêu cầu khóa mã hóa công khai của ví của bạn. Nếu bạn đồng ý cung cấp khóa này, trang web sẽ có thể soạn tin nhắn được mã hóa cho bạn.</translation>
-<translation id="3340247553212049934">Cung cấp</translation>
-<translation id="1619778919922494944">DApp muốn đọc thông báo này để hoàn thành yêu cầu của bạn</translation>
-<translation id="714506544401754321">Giải mã tin nhắn</translation>
-<translation id="5039804452771397117">Cho phép</translation>
 <translation id="9032898664193335413">Cho phép ứng dụng này chi tiêu <ph name="TOKEN_SYMBOL"/>của bạn?</translation>
 <translation id="854606191596163710">Với việc cấp quyền này, bạn đang cho phép ứng dụng này rút <ph name="VALUE"/> của bạn và tự động hóa các giao dịch cho bạn.</translation>
 <translation id="8786100550345425552">Sửa quyền</translation>
@@ -1137,6 +1120,7 @@
 <translation id="793994607260936590">đầu tiên</translation>
 <translation id="4709524402122994378">transactions</translation>
 <translation id="4591079278963448049">Tài khoản mã thông báo liên kết chưa tồn tại. Một ít SOL sẽ được sử dụng để tạo và cấp vốn cho tài khoản này.</translation>
+<translation id="1468846486094099016">Tải trọng chữ ký ước tính</translation>
 <translation id="3240773103344793224">Yêu cầu thay đổi quyền sở hữu tài khoản</translation>
 <translation id="8041423758956015568">Giao dịch này sẽ chuyển nhượng lại quyền sở hữu tài khoản cho một chương trình mới. Hành động này là không thể đảo ngược và có thể dẫn đến mất tiền.</translation>
 <translation id="1426320910664514906">Hạn mức ga</translation>
@@ -1145,8 +1129,6 @@
 <translation id="1575262454612599115">Đã kết nối <ph name="NUMBER_OF_ACCOUNTS"/> tài khoản</translation>
 <translation id="4804818685124855865">Ngắt kết nối</translation>
 <translation id="4305817255990598646">Chuyển đổi</translation>
-<translation id="3423275441470187644">Tin cậy</translation>
-<translation id="2391762656119864333">Thu hồi</translation>
 <translation id="9218424917282368512">Thay đổi mạng</translation>
 <translation id="7526139040829362392">Đổi tài khoản</translation>
 <translation id="5565735124758917034">Đang hoạt động</translation>
@@ -1307,6 +1289,12 @@
 <translation id="4642769870132666012">Giao dịch tiếp theo</translation>
 <translation id="6917555475950364314">Giao dịch trước</translation>
 <translation id="5305367377612487857">Từ chối <ph name="QUEUE_LENGTH"/> giao dịch</translation>
+<translation id="4710049353908799000">Cấp quyền phê duyệt cho tất cả</translation>
+<translation id="2796975414977418832">Điều này cho phép bên chi tiêu bên dưới chuyển mọi NFT bạn sở hữu trong bộ sưu tập này, bao gồm cả những NFT bạn nhận được sau này.</translation>
+<translation id="1056898198331236512">Cảnh báo</translation>
+<translation id="5152736799984934236">Cấp cho trang web này quyền truy cập vào tất cả NFT của bạn?</translation>
+<translation id="8574800409133185056">Bạn sắp cho phép <ph name="ADDRESS"/> chuyển mọi NFT trong ví này, bao gồm cả những NFT bạn nhận được sau này.</translation>
+<translation id="6303123556343351243">Vẫn xác nhận</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Token tiêu chuẩn</translation>
 <translation id="9033453977881595182">Mã Token</translation>
@@ -1332,7 +1320,6 @@
 <translation id="4312994183947987913">Mua/Ký quỹ</translation>
 <translation id="5133421763709317473">Không tìm thấy tài sản nào phù hợp với tìm kiếm hoặc bộ lọc</translation>
 <translation id="6423985584914773314">Không phải là địa chỉ FIL hợp lệ</translation>
-<translation id="6153197326949684688">Bán với <ph name="OFFRAMP_PROVIDER"/></translation>
 <translation id="5795821518596541838">Đối tác giao dịch</translation>
 <translation id="1916136859742693273">Brave Wallet sử dụng Meld.io để giúp tổng hợp và đưa ra các lựa chọn nhà cung cấp tiền điện tử khác nhau cho khu vực của bạn. Chúng tôi sẽ chia sẻ thông tin với Meld.io để hoàn tất giao dịch, bao gồm địa chỉ ví và mã quốc gia của bạn. Để biết thêm thông tin, vui lòng đọc điều khoản sử dụng của Meld.</translation>
 <translation id="245827814248186739">Tôi đã đọc và đồng ý với <ph name="LINK_BEFORE"/>Điều khoản sử dụng của Meld<ph name="LINK_AFTER"/></translation>
@@ -1412,8 +1399,10 @@
 <translation id="5503843345634715425">Đã hoàn lại tiền</translation>
 <translation id="1778601041100951971">Đang bảo vệ <ph name="AMOUNT"/></translation>
 <translation id="6439110433198887239">Đang hủy bảo vệ <ph name="AMOUNT"/></translation>
+<translation id="6022412719565214018">Đang di chuyển <ph name="AMOUNT"/></translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> đã được bảo vệ</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> đã được hủy bảo vệ</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> đã được di chuyển</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {{PENDING_TRANSACTIONS} giao dịch đang chờ xử lý.}
       other {{PENDING_TRANSACTIONS} giao dịch đang chờ xử lý.}
@@ -1461,6 +1450,12 @@
 <translation id="3009178788565917040">Đầu ra</translation>
 <translation id="7953669802889559161">Đầu vào</translation>
 <translation id="4554024082642878647">Đầu ra</translation>
+<translation id="5371133472668945195">Đào</translation>
+<translation id="6298850625966818206">Rút tiền</translation>
+<translation id="797064699579611882">Hàm băm dữ liệu script</translation>
+<translation id="2317256716536338565">Tài sản thế chấp</translation>
+<translation id="4739988172452238850">Trả lại tài sản thế chấp</translation>
+<translation id="4695732358958704457">Tổng tài sản thế chấp</translation>
 <translation id="1965889974717516497">Mạng phụ</translation>
 <translation id="7691821949666755802">Mạng thử nghiệm</translation>
 <translation id="2816106784624007524">Giới hạn khí phải là một số nguyên lớn hơn 0</translation>
@@ -1520,7 +1515,6 @@
 <translation id="4100192671552260674">Đã đóng băng tài khoản</translation>
 <translation id="1865659351831046902">Tài khoản mã thông báo gốc</translation>
 <translation id="3430421677512658698">Mã thông báo đào</translation>
-<translation id="5371133472668945195">Đào</translation>
 <translation id="3591768665664470087">Người ký</translation>
 <translation id="2761935211528145049">Ủy quyền</translation>
 <translation id="5048094297412542354">Chủ sở hữu/Ủy quyền</translation>
@@ -1606,6 +1600,13 @@
 <translation id="5333225216561354793">Chúng tôi yêu cầu bạn công nhận các mục dưới đây</translation>
 <translation id="4284971227128011550">Tôi hiểu rằng đây là một chiếc ví tự lưu ký, và rằng tôi là người duy nhất chịu trách nhiệm đối với các quỹ, tài sản hoặc tài khoản liên kết, và đối với việc thực hiện bất kỳ hành động phù hợp nào để bảo mật, bảo vệ và sao lưu ví của mình. Tôi hiểu rằng Brave không thể truy cập ví của tôi hoặc đảo ngược các giao dịch thay mặt tôi, và rằng cụm từ khôi phục của tôi là cách DUY NHẤT để lấy lại quyền truy cập trong trường hợp mất mật khẩu, mất cắp thiết bị hoặc tình huống tương tự.</translation>
 <translation id="3604445540387095708">Tôi đã đọc và đồng ý với <ph name="LINK_BEFORE"/>Điều khoản sử dụng<ph name="LINK_AFTER"/>.</translation>
+<translation id="7298195798382681320">Đề xuất</translation>
+<translation id="5261730884092815272">12 từ</translation>
+<translation id="4937679440025366600">24 từ</translation>
+<translation id="7875799385764282380">Bảo mật mạnh và nhanh hơn để ghi lại. Được sử dụng bởi hầu hết các ví.</translation>
+<translation id="8157829085295816223">Biên độ bảo mật tối đa. Tốt cho việc sử dụng trong các ví khác (có thể yêu cầu cụm từ 24 từ).</translation>
+<translation id="4357180991717571915">Chọn độ dài cụm từ khôi phục của bạn</translation>
+<translation id="8997001537838391693">Cụm từ khôi phục của bạn khôi phục quyền truy cập ví nếu bạn quên mật khẩu hoặc mất thiết bị. Bạn sẽ lưu nó trong các bước tiếp theo.</translation>
 <translation id="1422451606553326863">Mua tiền điện tử</translation>
 <translation id="3887541341068007345">Đang kiểm tra các tiện ích mở rộng ví...</translation>
 <translation id="8407091560429310499">Chọn tài sản</translation>
@@ -1634,7 +1635,7 @@
 <translation id="6646456430109279404">Hai mươi hai</translation>
 <translation id="1961743941324393172">Hai mươi ba</translation>
 <translation id="9079035825546416393">Hai mươi tư</translation>
-<translation id="1558531209852594808">Đã phát hiện các ký tự không phải ASCII!</translation>
+<translation id="6980520267116175375">Đã phát hiện các ký tự không mong muốn</translation>
 <translation id="442709594176931966">Xem tin nhắn gốc</translation>
 <translation id="2239252396088484499">Xem tin nhắn ở dạng mã hóa ASCII</translation>
 <translation id="2894654529758326923">Thông tin</translation>
@@ -1723,6 +1724,9 @@
 <translation id="2077392865355605472">Bắt buộc nhập biểu tượng token</translation>
 <translation id="4636925020451566238">Bắt buộc điền số chữ số thập phân token của giá trị chính xác</translation>
 <translation id="3797613444743816037">Địa chỉ đào</translation>
+<translation id="6571966497164575098">Mã tài sản</translation>
+<translation id="2110442566771571217">Mã tài sản token không hợp lệ hoặc trống</translation>
+<translation id="4170599358417498979">Mạng này không hỗ trợ tài sản tùy chỉnh</translation>
 <translation id="7951915459354237451">Giới hạn phí được đặt thấp hơn mức phí cơ sở. Giao dịch của bạn có thể mất nhiều thời gian hoặc không thành công.</translation>
 <translation id="2227702748249086756">Không thể tìm nạp ước tính phí</translation>
 <translation id="3225624966527491351">Nhập khẩu NFT</translation>
@@ -1731,7 +1735,6 @@
 <translation id="9136462955850040542">Tương thích với NFT trên Solana (SPL) và Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Đã thu</translation>
 <translation id="8849001918648564819">Đã ẩn</translation>
-<translation id="4905092798795191201">Bỏ ẩn</translation>
 <translation id="6167809958646114660">Không hiển thị trong ví</translation>
 <translation id="6948667383954749033">Đánh dấu là không phải rác</translation>
 <translation id="5810047320613496595">Rác</translation>
@@ -1761,11 +1764,6 @@
 <translation id="5797060124625958778">Ưu tiên tốc độ</translation>
 <translation id="6213230117190778270">Nhận</translation>
 <translation id="6748108480210050150">Từ</translation>
-<translation id="4875290286426670462">Không giới hạn <ph name="ASSET_SYMBOL"/></translation>
-<translation id="6018568069962140636">Mã thông báo này không hợp lệ</translation>
-<translation id="8549067157732633185">Mã thông báo này đã được xác minh</translation>
-<translation id="2130170065617939165">Mã thông báo này đã được xác minh trên danh sách <ph name="NUMBER_OF_LISTS"/></translation>
-<translation id="1554316484739382186">Spender: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291">Tài khoản <ph name="PROVIDER"/></translation>
@@ -1782,11 +1780,6 @@
 <translation id="1531836666020185856">Nổi bật</translation>
 <translation id="3225021799163709119">Phổ biến</translation>
 <translation id="6854651431635060919">Tài khoản trên mạng thử nghiệm</translation>
-<translation id="626850389704042219">Bật mô phỏng giao dịch</translation>
-<translation id="7414944309396133072">Xem trước số dư ước tính thay đổi của bạn</translation>
-<translation id="2761574758015819991">Xác định các giao dịch độc hại tiềm ẩn</translation>
-<translation id="168533464844528463">Giúp phát hiện các nỗ lực lừa đảo</translation>
-<translation id="2410455471299328417">Dịch vụ này được cung cấp bởi <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> và tuân theo <ph name="TERMS_LINK_BEFORE"/>Điều khoản dịch vụ<ph name="TERMS_LINK_AFTER"/> và <ph name="PRIVACY_POLICY_LINK_BEFORE"/>Chính sách quyền riêng tư<ph name="PRIVACY_POLICY_LINK_AFTER"/></translation>
 <translation id="8688672835843460752">Khả dụng</translation>
 <translation id="5296640085393149413">Tiền có sẵn để bạn sử dụng.</translation>
 <translation id="2515906149804238711">Thay đổi đang chờ xử lý trong số dư ví của bạn.</translation>
@@ -1814,15 +1807,8 @@
 <translation id="2454691116905703258">Tên token cho NFT đề cập đến tên cụ thể được đặt cho một token không thể thay thế trong một bộ sưu tập hoặc dự án cụ thể. Tên này phân biệt NFT này với một NFT khác trong cùng một bộ sưu tập.</translation>
 <translation id="3212749868469431851">Biểu tượng NFT là mã định danh duy nhất được dùng để phân biệt bộ sưu tập hoặc dự án NFT.</translation>
 <translation id="8198838794018761504">Chỉ xem</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">Không tìm thấy DApps</translation>
-<translation id="4864082959618144988">Ví đang hoạt động</translation>
-<translation id="5445224754926400848">Truy cập <ph name="VALUE"/></translation>
-<translation id="8355371587927005068">Bộ lọc</translation>
-<translation id="803703704549420287">Xóa bộ lọc</translation>
-<translation id="1472675084647422956">Hiển thị thêm</translation>
 <translation id="4522570452068850558">Thông tin chi tiết</translation>
-<translation id="4583937519241190398">Đã được xác minh bởi DappRadar</translation>
+<translation id="7417602392941345608">Brave hiện đang chuyển sang Zcash NU6.3. Trong quá trình chuyển đổi này, chức năng Zcash sẽ bị giới hạn ở việc bỏ che chắn và gửi từ minh bạch đến minh bạch.</translation>
 <translation id="8713438253026855351">Đổi sang tài khoản có lá chắn</translation>
 <translation id="3526789880090101085">Tạo lá chắn cho tài khoản</translation>
 <translation id="3155166394760577549">Bật lá chắn để cải thiện tính riêng tư của giao dịch.</translation>
@@ -1848,6 +1834,8 @@
 <translation id="7716113567047550378">Vui lòng không đóng cửa sổ này cho đến khi quá trình đồng bộ hóa hoàn tất.</translation>
 <translation id="5123590959308755060">Tiếp tục sử dụng ví ở thẻ mới</translation>
 <translation id="4594014034647546191">Khối bắt đầu của tài khoản được bảo vệ</translation>
+<translation id="2242190818083876475">Đặt lại khối bắt đầu của tài khoản</translation>
+<translation id="5080237867196215050">Đặt lại khối bắt đầu của tài khoản sẽ yêu cầu đồng bộ lại toàn bộ. Nhập khối bắt đầu mới và nhấp vào "Đặt lại khối bắt đầu của tài khoản" để tiếp tục.</translation>
 <translation id="6666784075827260119">Khối bắt đầu phải lớn hơn <ph name="BLOCK_NUMBER"/></translation>
 <translation id="3102477628835823956">Khối bắt đầu phải nhỏ hơn <ph name="BLOCK_NUMBER"/></translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> khối còn thiếu</translation>
@@ -1855,50 +1843,19 @@
 <translation id="9086302186042011942">Đang đồng bộ hóa</translation>
 <translation id="99991973626409495">Kiểm tra khâu bảo vệ</translation>
 <translation id="6779429520470417361">Kiểm tra hủy bảo vệ</translation>
+<translation id="7861093868637278059">Xem lại di chuyển</translation>
 <translation id="3114681061018999547">Đang bảo vệ</translation>
 <translation id="1564172583156967455">Đang hủy bảo vệ</translation>
+<translation id="7040674372746105444">Đang di chuyển</translation>
 <translation id="8897189056319316783">Bảo vệ ZEC</translation>
 <translation id="508249542337194541">Hủy bảo vệ ZEC</translation>
+<translation id="3242332985109374549">Di chuyển ZEC</translation>
 <translation id="3382275793825152362">Bảo vệ tài sản</translation>
 <translation id="617149752238892649">Bỏ bảo vệ tài sản</translation>
 <translation id="8631765320256788981">Bạn đang chuyển tài sản từ tài khoản minh bạch sang tài khoản được bảo vệ của mình.</translation>
 <translation id="3860364671495430495">Bạn đang chuyển tài sản từ tài khoản được bảo vệ sang tài khoản minh bạch của mình.</translation>
+<translation id="9664108035970394">Bạn đang chuyển tài sản từ tài khoản kế thừa được bảo vệ sang tài khoản được bảo vệ của mình.</translation>
 <translation id="7144878232160441200">Thử lại</translation>
-<translation id="9094621390791852268">Xem trước giao dịch không thành công.</translation>
-<translation id="4982713341035600933">Số dư ước tính thay đổi</translation>
-<translation id="7197388583016272600">Chi tiết phê duyệt</translation>
-<translation id="3785613860627641047">Thay đổi thẩm quyền</translation>
-<translation id="5135378583369915147">Đang quét giao dịch</translation>
-<translation id="4744699166186440">Bên đặt cược</translation>
-<translation id="6313747204807079184">Bên rút tiền</translation>
-<translation id="4312670848214406213">Bạn đang cấp cho người khác quyền chuyển mã thông báo thay mặt bạn.</translation>
-<translation id="5465460394116463557">Điều này yêu cầu quyền chuyển nhiều mã thông báo, thường là hành vi trộm cắp.</translation>
-<translation id="7315935420455987651">Trang web này có thể là giả mạo.</translation>
-<translation id="7772576967285233002">DApp này sẽ có thể di chuyển mã thông báo từ tài khoản của bạn sau này.</translation>
-<translation id="438039795179295571">Trang web này được đánh dấu là có rủi ro cao và có khả năng sẽ cố gắng đánh cắp tiền của bạn.</translation>
-<translation id="4852394547793286745">Tên miền này chưa được xác minh. Chỉ tiếp tục nếu bạn tin tưởng trang web.</translation>
-<translation id="5832443872711287128">Hãy kiểm tra lại địa chỉ này vì địa chỉ này có thể đang mạo danh một thông tin liên lạc trước đây của bạn.</translation>
-<translation id="5317646355693663165">Thao tác này sẽ chuyển quyền sở hữu số dư mã thông báo của bạn cho người khác.</translation>
-<translation id="3459325260212799301">Trang web này được đánh dấu là không an toàn và/hoặc độc hại. Tiếp tục thực hiện có thể dẫn đến mất mát.</translation>
-<translation id="5409388443146954820">Điều này sẽ chấp thuận hơn 200 hành động. Trừ khi được lên kế hoạch trước còn không điều này có thể là hành động ác ý.</translation>
-<translation id="6187462466381633445">Điều này yêu cầu hơn 200 lần phê duyệt; thường là một nỗ lực để rút hết số dư của bạn.</translation>
-<translation id="3322526234603442338">Bạn đang trao đổi mã thông báo mà không nhận lại được gì. Đây có thể là một sai lầm.</translation>
-<translation id="4773052969794445878">Bạn đang gửi tiền đến địa chỉ của mã thông báo, nơi tiền sẽ bị mất mãi mãi.</translation>
-<translation id="8144820760826901598">Việc này sẽ chuyển quyền sở hữu tài khoản và số dư của bạn cho người khác.</translation>
-<translation id="6023771436430346631">Không đủ tiền để trang trải phí gas mạng.</translation>
-<translation id="4753738223346804632">Không đủ tiền để hoàn tất giao dịch.</translation>
-<translation id="8661124952575076441">Giao dịch có khả năng thất bại và thực hiện lại. Việc cố gắng thực hiện lại vẫn sẽ phải chịu chi phí gas.</translation>
-<translation id="7660840414862537846">Lỗi không mong muốn khi xem trước giao dịch. Việc phê duyệt có thể không an toàn.</translation>
-<translation id="4683335916231560287">Không phát hiện có thay đổi</translation>
-<translation id="6769279318856228158">Thay đổi quyền sở hữu tài khoản</translation>
-<translation id="3200658657457611958">Mô phỏng cách thức giao dịch sẽ hoạt động trước khi cho phép giao dịch</translation>
-<translation id="8311005737513179222">Mạng này không hỗ trợ xem trước giao dịch.</translation>
-<translation id="4282496974850444428">Bạn thấy thông báo này vì bạn đã chọn dịch vụ xem trước giao dịch.</translation>
-<translation id="6094399032955582807">Xem các mạng có sẵn</translation>
-<translation id="6644973832009582039">Quét tin nhắn EVM hiện không được hỗ trợ</translation>
-<translation id="5222675470118670784">Quét tin nhắn EVM là gì?</translation>
-<translation id="4085714860536252628">Tính năng quét tin nhắn EVM đảm bảo tính an toàn và chính xác bằng cách kiểm tra các tin nhắn được gửi từ Máy ảo Ethereum tương tác với hợp đồng thông minh hoặc bất kỳ hành động nào của bạn.</translation>
-<translation id="7800112661494546348">Giống như việc kiểm tra lại một lá thư để đảm bảo tính chính xác trước khi ký.</translation>
 <translation id="4750109510113597688">Giao dịch này có thể bao gồm phí tạo tài khoản</translation>
 <translation id="6201709949885884577">Cần phải nhập mật khẩu để thực hiện hành động này.</translation>
 <translation id="3435015606307655951">Chuyển tiền an toàn</translation>
@@ -1915,6 +1872,55 @@
 <translation id="2737084171727561244">Đi đến Danh mục</translation>
 <translation id="3499452861061048987">Thêm mã thông báo</translation>
 <translation id="5046066249040287308">Dịch vụ tiện ích Ví Brave</translation>
+<translation id="8767749833522980474">Tiền điện tử</translation>
+<translation id="4509084261025090951">Nhận thẻ của bạn</translation>
+<translation id="3624463584770657372">Xác minh danh tính của bạn để xem số thẻ và bắt đầu chi tiêu.</translation>
+<translation id="2508337767012636987">Nhấn để xác minh</translation>
+<translation id="703964541421486259">Ẩn số dư</translation>
+<translation id="302114796458112924">Hiển thị số dư</translation>
+<translation id="9083210401924577263">Thẻ Brave Phần thưởng</translation>
+<translation id="2433507940547922241">Hình thức</translation>
+<translation id="3435738964857648380">Bảo mật</translation>
+<translation id="6700561332544287722">Yêu cầu mở khóa vào lần sau</translation>
+<translation id="5605360570977617291">Ẩn <ph name="CARD_NAME"/> khỏi màn hình chính?</translation>
+<translation id="2721464457853369512">Số dư <ph name="CARD_NAME"/> của bạn không thay đổi. Việc này chỉ ẩn thẻ khỏi màn hình chính. Bạn có thể hiển thị lại bất cứ lúc nào trong phần Cài đặt, mục Ví.</translation>
+<translation id="1543259266592091784">Thêm tiền</translation>
+<translation id="6202621179510403111">Thẻ mới</translation>
+<translation id="2366365638711338487">Thu nhập <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">Lãi + <ph name="AMOUNT"/> BAT hoàn tiền</translation>
+<translation id="5124185664922725208">Chi tiêu</translation>
+<translation id="1591562245178063882">Tháng này</translation>
+<translation id="2781977263564899470">Nhận thẻ vật lý</translation>
+<translation id="3388543273143324626">Sử dụng tại cửa hàng và máy ATM</translation>
+<translation id="1985213995572254005">Xác minh thẻ</translation>
+<translation id="2337014485668045971">Trước khi bạn có thể xem số thẻ hoặc chi tiêu bằng Thẻ Phần thưởng Brave, Brave cần xác nhận đó là bạn. Quá trình này mất khoảng 2 phút.</translation>
+<translation id="2132090614799678284">Bắt buộc để phát hành thẻ</translation>
+<translation id="2354133342061642694">Kiểm tra danh tính giống như với mọi thẻ ghi nợ — để chỉ bạn mới có thể chi tiêu từ số dư Phần thưởng Brave của mình.</translation>
+<translation id="2340304584696196212">Ảnh giấy tờ tùy thân và ảnh selfie</translation>
+<translation id="7719863206024859058">Nhập một vài thông tin, chụp ảnh hộ chiếu hoặc giấy phép lái xe của bạn và chụp một bức ảnh selfie.</translation>
+<translation id="7244819353903542664">Tiếp tục trong thẻ mới</translation>
+<translation id="3250021779826199434">Hoàn tất ở đó, sau đó mở lại Ví Brave. Khi xác minh được phê duyệt, số thẻ trên thẻ này sẽ được mở khóa.</translation>
+<translation id="2605643000790781969">Trình duyệt của bạn. Ví của bạn. Tiền của bạn.</translation>
+<translation id="1926189282107219647">Ví Brave giúp bạn quản lý thẻ, tiền điện tử và Phần thưởng ở cùng một nơi. Thẻ Phần thưởng Brave của bạn dùng được ở bất cứ đâu chấp nhận Mastercard. Ví tự quản lý hỗ trợ Ethereum, các chuỗi EVM, Solana, Filecoin, bitcoin và nhiều hơn nữa.</translation>
+<translation id="983684149370309991">Bắt đầu với một tài khoản mới</translation>
+<translation id="4607493634052853691">Thiết lập Ví Brave chỉ trong vài phút.</translation>
+<translation id="7030074826345647106">Nhập cụm từ phục hồi từ bất kỳ ví nào.</translation>
+<translation id="6049908226336744328">Gặp gỡ <ph name="TEXT_BEFORE"/>Thẻ Brave<ph name="TEXT_AFTER"/> của bạn</translation>
+<translation id="2657721429706157462">Thêm ngay bây giờ và ví của bạn sẽ bắt đầu kiếm tiền từ ngày đầu tiên. Bạn có thể bỏ qua và bật bất cứ lúc nào từ ví của mình.</translation>
+<translation id="4392845893581178111">Thẻ của bạn đã sẵn sàng để kích hoạt</translation>
+<translation id="1343886829160211173">Nhận lại 1–5% BAT khi mua sắm</translation>
+<translation id="137730856121789363">Kiếm tiền từ Quảng cáo Brave khi bạn duyệt web</translation>
+<translation id="9139933811754364594">Nhận lãi suất 4,5% APY trên số dư của bạn</translation>
+<translation id="8955879524711835843">Không có phí hàng tháng hoặc hàng năm</translation>
+<translation id="7366202283814391889">Thêm Thẻ Brave</translation>
+<translation id="7852701490970071991">Ví của bạn đã sẵn sàng</translation>
+<translation id="6898163064315484203">Mọi thứ đã sẵn sàng. Hãy mở Ví để bắt đầu gửi, nhận và thanh toán với Brave.</translation>
+<translation id="8643021005896311803">Mở ví</translation>
+<translation id="9153261564927493725">Thẻ, tiền điện tử và Phần thưởng của bạn</translation>
+<translation id="7322924119179955724">Thiết lập ví của bạn để mở khóa Thẻ Phần thưởng Brave. Nhập các thẻ đã lưu và kiếm BAT.</translation>
+<translation id="4472575034687746823">Bắt đầu</translation>
+<translation id="5137902393144339192">Mất khoảng một phút</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Trình chạy Tor</translation>
 <translation id="3745016858329272300">Thông tin Chung</translation>
 <translation id="4045404575593562245">Sự kiện Kiểm soát Tor</translation>
@@ -1925,10 +1931,9 @@
 <translation id="6024292492796847324">Quá trình Khởi tạo Tor</translation>
 <translation id="8300751939969131609">Bật Brave Tin tức để không bỏ lỡ câu chuyện nào</translation>
 <translation id="7758665172236842395">Theo dõi các nguồn yêu thích của bạn, trong một nguồn cấp dữ liệu duy nhất. Chỉ cần mở một tab trong Brave, cuộn xuống và… đây rồi!</translation>
-<translation id="2376542729617592331">Brave Tin tức được hỗ trợ quảng cáo với các quảng cáo riêng tư, ẩn danh. <ph name="LINK_START"/>Tìm hiểu thêm.<ph name="LINK_END"/>.</translation>
 <translation id="1765217911817124376">Bật Tin tức Brave</translation>
 <translation id="1772301834467143364">Tin tức Brave</translation>
-<translation id="6265592479622441247">Quay lại <ph name="BEGIN_BOLD"/>Bảng điều khiển<ph name="END_BOLD"/></translation>
+<translation id="1717242776111689224">Kích hoạt Tin tức Brave</translation>
 <translation id="3169472444629675720">Khám phá</translation>
 <translation id="8981973962043893066">Tìm kiếm trang web, chủ đề hoặc nguồn cấp dữ liệu RSS</translation>
 <translation id="1498364270401875204">Kênh</translation>
@@ -1963,8 +1968,10 @@
 <translation id="736592699917579616">Đồ ăn</translation>
 <translation id="5104499318017527547">Hài</translation>
 <translation id="2228584369802328636">Game</translation>
+<translation id="1748819301509295490">Chính phủ</translation>
 <translation id="6941852195052765076">Y tế</translation>
 <translation id="2233040275795129413">Phong cách sống</translation>
+<translation id="4102567721634170493">Tin tức địa phương</translation>
 <translation id="5178222043222938163">Âm nhạc</translation>
 <translation id="1322083935398004629">Chính trị</translation>
 <translation id="8739620487574841501">Tin tức khu vực</translation>
@@ -1993,6 +2000,10 @@
 <translation id="7948579849190819732">Tab hiện tại</translation>
 <translation id="7056969230130642253">Bạn đã xem hết rồi</translation>
 <translation id="7292242212818928219">Nội dung mới có sẵn. Tải lại?</translation>
+<translation id="6007028324976222777">Nhập từ OPML</translation>
+<translation id="8871004282386501355">Xuất sang OPML</translation>
+<translation id="481478016164478903">Đã thêm <ph name="PUBLISHER_COUNT"/> nhà xuất bản, <ph name="FEED_COUNT"/> nguồn cấp trực tiếp và <ph name="CHANNEL_COUNT"/> kênh. Bỏ qua <ph name="SKIPPED_COUNT"/> đã được thêm.</translation>
+<translation id="5537748547202815718">Không thể nhập tệp đó. Đảm bảo rằng đó là tệp OPML hợp lệ.</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">Chuyển tiếp</translation>
 <translation id="1272079795634619415">Dừng</translation>
@@ -2000,6 +2011,9 @@
 <translation id="7211681214230730336">Tải lại xóa bộ nhớ đệm</translation>
 <translation id="1779766957982586368">Đóng cửa sổ</translation>
 <translation id="5210365745912300556">Đóng tab</translation>
+<translation id="8852436503814917529">Chuyển sang tab tiếp theo</translation>
+<translation id="1543046737011894871">Chuyển sang tab trước</translation>
+<translation id="8577900867298864393">Đóng tất cả các tab trùng lặp</translation>
 <translation id="2291643155573394834">Tab tiếp theo</translation>
 <translation id="7748528009589593815">Tab trước</translation>
 <translation id="3738690686686515962">Chọn tab 0</translation>
@@ -2017,7 +2031,6 @@
 <translation id="4841735924729216702">Menu cửa sổ</translation>
 <translation id="3649256019230929621">Thu nhỏ cửa sổ</translation>
 <translation id="906458777597946297">Phóng to cửa sổ</translation>
-<translation id="2082612610620888017">Hiển thị tất cả các cửa sổ</translation>
 <translation id="1111843722790053332">Mở trong cửa sổ PWA</translation>
 <translation id="907981618023904259">Cài đặt ứng dụng web</translation>
 <translation id="4138336125382947023">Thông tin ứng dụng web</translation>
@@ -2047,7 +2060,7 @@
 <translation id="418195046117003119">Ảnh chụp màn hình trung tâm chia sẻ</translation>
 <translation id="4712056949543885424">Hiển thị trình quản lý mật khẩu</translation>
 <translation id="8037472847879765671">Hiển thị phương thức thanh toán</translation>
-<translation id="7269867954894010756">Hiển thị địa chỉ</translation>
+<translation id="6262574309547773475">Hiển thị thông tin liên hệ</translation>
 <translation id="6799213269525079335">Tìm tiếp theo</translation>
 <translation id="8666632926482119393">Tìm trước đó</translation>
 <translation id="3567467864281922039">Đóng cửa sổ tìm hoặc dừng</translation>
@@ -2076,7 +2089,6 @@
 <translation id="7012611213801651252">Hiển thị menu hình đại diện</translation>
 <translation id="6263048902976129908">Đóng/mở cửa sổ Công cụ dành cho lập trình viên</translation>
 <translation id="1386786836007298307">Tắt/Bật thanh công cụ toàn màn hình</translation>
-<translation id="461433814913785913">Tùy chỉnh thanh cảm ứng</translation>
 <translation id="4722786500079380710">Tắt/Bật sự kiện JavaScript Apple</translation>
 <translation id="5825969867518399495">Cài đặt PWA</translation>
 <translation id="7888244262238732644">Hiển thị trang quản lý</translation>
@@ -2116,19 +2128,24 @@
 <translation id="6332027154313182926">Tắt/Bật Brave VPN</translation>
 <translation id="6539014233195996894">Tắt/Bật tắt tiếng tab</translation>
 <translation id="2682865834956428001">Tắt/Bật vị trí thanh bên</translation>
-<translation id="6105745639559695088">Tắt/Bật thanh bên</translation>
+<translation id="7095235686444800565">Bật/tắt thanh bên hiện tại</translation>
+<translation id="6330741325040551950">Bật/tắt thanh bên Dấu trang</translation>
+<translation id="1973174482432326058">Bật/tắt thanh bên Danh sách đọc</translation>
+<translation id="14910687022901840">Bật/tắt thanh bên Danh sách phát</translation>
+<translation id="3195191401552731345">Bật/tắt thanh bên Tin tức Brave</translation>
 <translation id="3488252265135539275">Tắt/Bật tab doc</translation>
 <translation id="7134064542341959603">Tắt/bật tiêu đề cửa sổ tab dọc</translation>
 <translation id="3067105725259639716">Cấu hình Brave Tin tức</translation>
 <translation id="6286510487460330478">Cấu hình phím tắt</translation>
 <translation id="9214819486716388964">Hiển thị Brave Trò chuyện</translation>
-<translation id="5950760360751948276">Luôn hiển thị thanh dấu trang</translation>
-<translation id="2960757369920422313">Hiển thị thanh dấu trang trên trang tab mới</translation>
-<translation id="522953399371747698">Ẩn thanh dấu trang</translation>
 <translation id="9079813619990532635">Xuất tất cả dấu trang</translation>
 <translation id="134184943774258988">Tắt/Bật hiển thị nút Tất cả dấu trang</translation>
 <translation id="2158862020143233462">Tắt/Bật khiên</translation>
 <translation id="3010280727642018218">Tắt/Bật JavaScript</translation>
+<translation id="8324318899000695659">Chặn các thành phần</translation>
+<translation id="1431178128425877663">Chụp màn hình vùng đã chọn</translation>
+<translation id="1996136784280719078">Chụp màn hình vùng hiển thị</translation>
+<translation id="8628246278890401031">Chụp màn hình toàn trang</translation>
 <translation id="188822869499214197">Hiển thị bong bóng danh sách phát</translation>
 <translation id="3202536111478033084">Tab nhóm trên nguồn gốc hiện tại</translation>
 <translation id="6002210667729577411">Di chuyển nhóm đến cửa sổ mới</translation>
@@ -2171,7 +2188,18 @@
 <translation id="2367972762794486313">Hiển thị ứng dụng</translation>
 <translation id="3142853026316054951">Bật/tắt chế độ tập trung</translation>
 <translation id="3468387898712904997">Bí danh email mới</translation>
+<translation id="4711475997833555304">Tạo một email ngẫu nhiên chuyển tiếp đến hộp thư của bạn.</translation>
+<translation id="5663901348199429994">Bí danh email của bạn</translation>
 <translation id="2796584247246518451">Vùng chứa tạm thời mới</translation>
+<translation id="3245820442044726291">Tab mới trong vùng chứa 1</translation>
+<translation id="2334911887877544075">Tab mới trong vùng chứa 2</translation>
+<translation id="1602946385055480380">Tab mới trong vùng chứa 3</translation>
+<translation id="63388135083857943">Tab mới trong vùng chứa 4</translation>
+<translation id="3315024844132513863">Tab mới trong vùng chứa 5</translation>
+<translation id="7106865918745667398">Tab mới trong vùng chứa 6</translation>
+<translation id="1013900941967500002">Tab mới trong vùng chứa 7</translation>
+<translation id="6106988913692168608">Tab mới trong vùng chứa 8</translation>
+<translation id="6193379559520495580">Tab mới trong vùng chứa 9</translation>
 <translation id="8591883849678260674">Xem bản gốc</translation>
 <translation id="1969654232209826429">phút đọc</translation>
 <translation id="4101707289420716287">Tắt Speedreader</translation>
@@ -2230,28 +2258,28 @@
 <translation id="8743383817154663379">Có vấn đề xảy ra khi xử lý yêu cầu của bạn. Vui lòng thử lại sau.</translation>
 <translation id="2712650703044366764">Mô hình này có điểm cuối không hợp lệ. Vui lòng kiểm tra cấu hình của bạn và thử lại.</translation>
 <translation id="7092656392206649236">Đã xảy ra sự cố khi giao tiếp với Leo. Vui lòng thử lại.</translation>
+<translation id="4539536233699928121">Đã xảy ra sự cố khi giao tiếp với NEAR. Vui lòng thử lại.</translation>
 <translation id="3552709750512842961">Mã trạng thái: <ph name="STATUS_CODE"/>, mã lỗi: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">Mã trạng thái: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">Mã trạng thái: <ph name="STATUS_CODE"/>, mã trạng thái nội bộ: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">Bạn đã đạt đến giới hạn premium. Vui lòng thử lại sau vài giờ nữa.</translation>
+<translation id="6873128487002733717">Bạn đã đạt giới hạn Premium cho mô hình này. Hãy chọn mô hình khác hoặc thử lại sau.</translation>
+<translation id="2688661132468689309">Bạn đã đạt giới hạn Premium cho mô hình này. Giới hạn sẽ được đặt lại sau <ph name="RESET_DURATION"/> (vào lúc <ph name="RESET_TIME"/>). Hãy chọn mô hình khác hoặc thử lại sau đó.</translation>
 <translation id="3683964919745779766">Bạn đã đạt giới hạn tần suất của mô hình này hoặc đã hết tín dụng. Vui lòng thử lại sau.</translation>
 <translation id="7692501701960747469">Khóa API được cấu hình cho mô hình này không hợp lệ. Vui lòng kiểm tra cấu hình của bạn và thử lại.</translation>
 <translation id="7905602379229309187">Điểm cuối hiện đang quá tải. Vui lòng thử lại sau.</translation>
 <translation id="8151638057146502721">Cấu hình</translation>
 <translation id="999273441077650169">Mô hình thay đổi động để sử dụng mô hình tốt nhất cho tác vụ này.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Llama 3.1 8B, một mô hình được tạo ra bởi Meta để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Llama được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Qwen VL 30B, một mô hình được tạo ra bởi Alibaba Cloud để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Qwen được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi GLM-5, một mô hình được tạo ra bởi Zhipu AI để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. GLM-5 được NEAR lưu trữ thông qua cơ sở hạ tầng bảo mật riêng của họ có thể xác minh.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">Xin chào, mình là Leo. Mình là trợ lý AI của Brave. Mình được vận hành bởi GLM-5.1, một mô hình do Zhipu AI phát triển nhằm mang lại hiệu suất cao và phù hợp với nhiều trường hợp sử dụng. GLM-5.1 được NEAR lưu trữ thông qua cơ sở hạ tầng bảo mật riêng tư có thể xác minh của họ.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Qwen 3.6 35B, một mô hình được tạo ra bởi Alibaba Cloud để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Qwen được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi GLM-5.3 Flash, một mô hình được tạo ra bởi Zhipu AI để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. GLM-5.3 Flash được NEAR lưu trữ thông qua cơ sở hạ tầng bảo mật riêng của họ có thể xác minh.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">Xin chào, tôi là Leo. Tôi là trợ lý AI của Brave. Tôi được cung cấp bởi Claude Instant, một mô hình do Anthropic phát triển để xử lý hội thoại và văn bản. Claude Instant được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật riêng.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Claude Haiku, một mô hình được tạo ra bởi Anthropic để hỗ trợ các công việc đàm thoại và xử lý văn bản. Claude Haiku được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Claude Sonnet, một mô hình được tạo ra bởi Anthropic để hỗ trợ các công việc đàm thoại và xử lý văn bản. Claude Sonnet được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Llama 4 Maverick, một mô hình được tạo ra bởi Meta để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Llama 4 Maverick được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi GPT OSS 20B, một mô hình được tạo ra bởi OpenAI để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. GPT OSS 20B được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi GPT OSS 120B, một mô hình được tạo ra bởi OpenAI để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. GPT OSS 120B được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Mistral Large, một mô hình được tạo ra bởi Mistral để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Mistral Large được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Qwen 3 235B, một mô hình được tạo ra bởi Alibaba Cloud để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Qwen 3 235B được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Deepseek V3.2, một mô hình được tạo ra bởi Deepseek để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Deepseek V3.2 được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Qwen 3 Coder 480B, một mô hình được tạo ra bởi Alibaba Cloud để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Qwen 3 Coder 480B được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Grok 4.7, mô hình suy luận tiên tiến của xAI trên Amazon Bedrock. Grok 4.7 được phục vụ thông qua cơ sở hạ tầng AWS bảo mật của Brave.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi GPT Luna, mô hình nhanh, độ trễ thấp của OpenAI trên Amazon Bedrock. GPT Luna được phục vụ thông qua cơ sở hạ tầng AWS bảo mật của Brave.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi GPT 5.6 Terra, mô hình sản xuất cân bằng của OpenAI trên Amazon Bedrock Mantle. GPT 5.6 Terra được phục vụ thông qua cơ sở hạ tầng AWS bảo mật của Brave.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Claude Haiku, một mô hình được tạo ra bởi Anthropic để hỗ trợ các công việc đàm thoại và xử lý văn bản. Claude Haiku được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Qwen 3.8 Flash Next, một mô hình được tạo ra bởi Alibaba Cloud để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Qwen 3.8 Flash Next được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi GLM 5.3, một mô hình được tạo ra bởi Z.ai để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. GLM 5.3 được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Claude Opus, một mô hình được tạo ra bởi Anthropic để hỗ trợ các công việc đàm thoại và xử lý văn bản. Claude Opus được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi GLM-4-7-Flash, một mô hình được tạo ra bởi Zhipu AI để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. GLM-4-7-Flash được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Xin chào, tôi là Leo. Tôi là một trợ lý AI của Brave. Tôi được hỗ trợ bởi Kimi K2.5, một mô hình được tạo ra bởi Moonshot AI để hoạt động hiệu quả và áp dụng cho nhiều trường hợp sử dụng. Kimi K2.5 được Brave lưu trữ thông qua cơ sở hạ tầng bảo mật của chúng tôi.<ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
@@ -2262,7 +2290,6 @@
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">Mô hình đề xuất</translation>
 <translation id="6568044140836233369">Hiển thị tất cả mô hình</translation>
-<translation id="6187065185557150870">Trò chuyện</translation>
 <translation id="4685048769603134644">Mở trang đầy đủ</translation>
 <translation id="2961040541145689181">Trò chuyện mới</translation>
 <translation id="7557539689487606886">Nâng cấp lên Premium</translation>
@@ -2274,20 +2301,15 @@
 <translation id="5543505256451301851">Dùng thử 7 ngày miễn phí</translation>
 <translation id="849535826888024304">Đã đạt đến giới hạn tốc độ phản hồi</translation>
 <translation id="2252128900328632803">Bạn đã đạt đến giới hạn tốc độ cho Leo. Mở khóa tỷ lệ phản hồi cao hơn bằng cách đăng ký Premium hoặc thử lại sớm.</translation>
-<translation id="4173478269537830374">Khám phá các mô hình AI khác nhau</translation>
-<translation id="3245401959451976966">Mở khóa sự sáng tạo của bạn</translation>
-<translation id="4165928407303989823">Tập trung vào chủ đề</translation>
-<translation id="2389665228467129817">Trò chuyện lâu hơn</translation>
+<translation id="8746303650199962589">Truy cập các LLM tiên tiến từ Anthropic, OpenAI, DeepSeek, &amp; hơn nữa</translation>
+<translation id="4366237751405135351">Tìm các mô hình dành riêng cho tác vụ để lập trình, tạo nội dung và hơn thế nữa</translation>
+<translation id="7494418589245805538">Nhận giới hạn chữ cao hơn cho các cuộc trò chuyện của bạn</translation>
 <translation id="8556044455877152001"><ph name="PRICE_VALUE"/> USD $/tháng</translation>
 <translation id="9031958221569934724"><ph name="PRICE_VALUE"/> USD $/năm</translation>
-<translation id="1028627582482425924">Một năm</translation>
-<translation id="36366199652730057">Giá trị tốt nhất</translation>
+<translation id="4955814292505481804">Hàng năm</translation>
+<translation id="7724435637185902140">Tiết kiệm ~17%</translation>
 <translation id="5151923271944811339">Chuyển sang mô hình miễn phí</translation>
 <translation id="5474757891469990756">Giải phóng toàn bộ sức mạnh của Leo với Premium:</translation>
-<translation id="3453542753968940696">Ưu tiên truy cập vào các mô hình mạnh mẽ với các kỹ năng khác nhau.</translation>
-<translation id="5031778211368112461">Các mô hình truy cập phù hợp hơn cho các nhiệm vụ sáng tạo và tạo nội dung.</translation>
-<translation id="298783097210745222">Nhận câu trả lời chính xác hơn cho các cuộc trò chuyện có nhiều sắc thái hơn.</translation>
-<translation id="4314705522985583059">Nhận giới hạn tốc độ cao hơn cho các cuộc trò chuyện dài hơn.</translation>
 <translation id="1068954060985569277">Phiên tài khoản Brave của bạn đã hết hạn. Vui lòng truy cập trang tài khoản của bạn để làm mới, sau đó quay lại để sử dụng các tính năng cao cấp.</translation>
 <translation id="94736968936709953">Phản hồi đã được gửi thành công</translation>
 <translation id="9109355817507033196">Câu trả lời không thích</translation>
@@ -2303,6 +2325,10 @@
 <translation id="3027575440738035995">Leo Premium cung cấp quyền truy cập vào bộ mô hình ngôn ngữ mở rộng để có được sắc thái câu trả lời thậm chí còn lớn hơn. <ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">Xóa</translation>
 <translation id="6574153208133461043">Bạn có chắc muốn xóa cuộc trò chuyện này? Hành động này không thể hoàn tác.</translation>
+<translation id="1020105790073039189">Chuyển sang mô hình có thể đọc hình ảnh?</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> không thể đọc hình ảnh, và các tệp đính kèm của bạn cần xử lý hình ảnh. Để gửi chúng, hãy chuyển cuộc trò chuyện này sang <ph name="VISION_MODEL"/>. Nó sẽ nhận toàn bộ cuộc trò chuyện, bao gồm cả các tin nhắn trước đó. Bạn cũng có thể hủy và chọn một mô hình khác có thể đọc hình ảnh. Nếu bạn gửi mà không có hình ảnh, Leo sẽ không thể xem các tệp đính kèm.</translation>
+<translation id="830353068401992697">Chuyển và gửi</translation>
+<translation id="369110003363071587">Gửi không kèm hình ảnh</translation>
 <translation id="7488762544858401571">Đã sửa</translation>
 <translation id="5604254791550001355">Chỉnh sửa câu lệnh</translation>
 <translation id="8115786586976830777">Sao chép câu lệnh</translation>
@@ -2337,6 +2363,17 @@
 <translation id="8742658901413346500">Cuộc trò chuyện này kéo dài và Leo có thể sẽ sớm quên đi mọi thứ. Bạn có thể có được cuộc trò chuyện dài hơn bằng cách chuyển sang mô hình premium hoặc bạn có thể xóa cuộc trò chuyện để thiết lập lại cuộc trò chuyện đó.</translation>
 <translation id="6495402307502950726">Xóa cuộc trò chuyện</translation>
 <translation id="903201991022343217">Bắt đầu cuộc trò chuyện mới</translation>
+<translation id="8742207701089910775">Chia sẻ cuộc trò chuyện này</translation>
+<translation id="4014016095804982975">Cuộc trò chuyện của bạn sẽ được tải lên dưới dạng mã hóa và chỉ có thể được giải mã bằng liên kết được tạo. Brave sẽ không thể xem cuộc trò chuyện của bạn. Chỉ bạn và những người bạn chia sẻ liên kết này mới có thể giải mã cuộc trò chuyện được chia sẻ của bạn. Tất cả cuộc trò chuyện được chia sẻ sẽ hết hạn sau 7 ngày.</translation>
+<translation id="2796028253343262770">Bạn có thể <ph name="LINK_BEFORE"/>quản lý các mục đã chia sẻ<ph name="LINK_AFTER"/> để tìm hoặc xóa chúng bất kỳ lúc nào.</translation>
+<translation id="1390174375123434798">Tạo liên kết</translation>
+<translation id="8904787158537906492">Đã sao chép liên kết vào khay nhớ tạm</translation>
+<translation id="8271640637943225289">Quản lý các cuộc trò chuyện đã chia sẻ</translation>
+<translation id="8560840376878438871">Bất kỳ ai có liên kết đều có thể xem những cuộc trò chuyện này cho đến khi chúng hết hạn. Xóa cuộc trò chuyện đã chia sẻ để ngừng hoạt động liên kết của nó.</translation>
+<translation id="4502471087710059721">Bạn chưa chia sẻ cuộc trò chuyện nào.</translation>
+<translation id="6181755214951367004">Xóa cuộc trò chuyện đã chia sẻ</translation>
+<translation id="3987993985790029246">Sao chép liên kết</translation>
+<translation id="5621789433179102273">Không thể xóa cuộc trò chuyện đã chia sẻ. Hãy kiểm tra kết nối của bạn và thử lại.</translation>
 <translation id="8171760814579050200">Đổi tên cuộc trò chuyện</translation>
 <translation id="402386227879573975">Sao chép toàn bộ cuộc trò chuyện</translation>
 <translation id="5397794290049113714">Bạn</translation>
@@ -2345,9 +2382,6 @@
 <translation id="4198859185714743678">Hoàn tất khâu lý luận</translation>
 <translation id="6140948187512243695">Hiển thị chi tiết</translation>
 <translation id="4881695831933465202">Mở</translation>
-<translation id="1625889395409731085">Mở liên kết bên ngoài?</translation>
-<translation id="4211063437291114749">Leo AI muốn mở một trang web trong thẻ mới. Bạn có muốn tiếp tục?</translation>
-<translation id="5526001300821542157">Mở liên kết và không cần hỏi lại tôi</translation>
 <translation id="1243966363662220847">Phản hồi góp ý</translation>
 <translation id="7417895556119762861">Việc thích hoặc không thích một câu trả lời sẽ gửi đánh giá, cuộc trò chuyện, mô hình, ngôn ngữ, phiên bản và trạng thái gói đăng ký tới Brave để cải thiện Leo. <ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">Gửi tin nhắn cho Leo</translation>
@@ -2361,6 +2395,8 @@
 <translation id="4370698775470316661">Cuộc trò chuyện này quá dài và không thể tiếp tục. Có thể có sẵn các mô hình khác mà Leo có khả năng duy trì độ chính xác cho các cuộc trò chuyện dài hơn.</translation>
 <translation id="4744144453035015075">Tìm kiếm trên web</translation>
 <translation id="8548351747582087191">Tìm kiếm trên web với địa chỉ <ph name="SEARCH_TERMS"/>.</translation>
+<translation id="4395536726196773278">Đang tìm kiếm trong các thẻ đang mở của bạn cho "<ph name="QUERY"/>"…</translation>
+<translation id="4724926708866789382">Không có thẻ đang mở nào khớp với "<ph name="QUERY"/>".</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/> khác…</translation>
 <translation id="8103700533980268469">Đóng thông báo này</translation>
 <translation id="3417835166382867856">Tìm thẻ</translation>
@@ -2380,13 +2416,13 @@
 <translation id="7821251979960635244">Lịch sử trò chuyện của bạn sẽ hiển thị ở đây khi bạn bắt đầu một cuộc trò chuyện.</translation>
 <translation id="887511360213807449">Lịch sử không được bật</translation>
 <translation id="5380979378058584412">Để xem các cuộc trò chuyện với Leo trước đây, bạn cần bật lịch sử trò chuyện.</translation>
-<translation id="7348809809749151120">Nhanh • Tìm kiếm</translation>
 <translation id="3185367320601718531">Cuộc trò chuyện và tạo văn bản</translation>
-<translation id="2793458212460902934">Nhanh • Tìm kiếm • Công cụ</translation>
 <translation id="8506027496671575183">Tìm kiếm • Thị giác • Công cụ</translation>
 <translation id="3184606955650139158">Nhanh • Tìm kiếm • Tầm nhìn</translation>
 <translation id="7465032796278724624">Riêng tư có thể xác minh với NEAR AI TEE</translation>
 <translation id="8782867266498869301">Mô hình thay đổi động để sử dụng mô hình tốt nhất cho tác vụ</translation>
+<translation id="7348809809749151120">Nhanh • Tìm kiếm</translation>
+<translation id="7711013627639951065">Nhanh • Tìm kiếm • Thị giác • Công cụ</translation>
 <translation id="3213834013136637671">Tìm kiếm • Thị giác</translation>
 <translation id="5276681919620506371">Tìm kiếm • Công cụ</translation>
 <translation id="7434375176361995333">Tóm tắt • Nhanh</translation>
@@ -2405,6 +2441,14 @@
 <translation id="9051226419897869406">Trò chuyện riêng với Brave Leo</translation>
 <translation id="2414904697165579184">Định hình câu trả lời dựa trên nội dung của thẻ</translation>
 <translation id="8258324391302611485">Nội dung của trang này sẽ được gửi tới Leo cùng tin nhắn của bạn.</translation>
+<translation id="443008484043213881">Công cụ</translation>
+<translation id="4343623396828510727">Các trang web này cung cấp công cụ mà Leo có thể sử dụng để gửi dữ liệu đến và từ trang web này. Không đính kèm hoặc phê duyệt các công cụ này nếu cuộc trò chuyện này chứa dữ liệu mà bạn không muốn trang web này thấy.</translation>
+<translation id="5021823940147712387">Xóa công cụ</translation>
+<translation id="8712279871321308580">Công cụ trang web có sẵn</translation>
+<translation id="3690996226559605619">Công cụ có sẵn (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">Cho phép trong phiên này</translation>
+<translation id="6240821072888636753">Hỏi mỗi lần</translation>
+<translation id="4290920330097335010">Không bao giờ cho phép</translation>
 <translation id="318819763888864209">Tất cả các đăng ký đều được tự động gia hạn nhưng có thể bị hủy bất kỳ lúc nào trước khi gia hạn.</translation>
 <translation id="5091223967610958">Chia sẻ tên máy chủ của trang bạn đang truy cập (<ph name="HOST_NAME"/>) để giúp chúng tôi cải thiện Leo.</translation>
 <translation id="8732450785281947197">Công cụ Leo AI</translation>
@@ -2436,10 +2480,16 @@
 <translation id="9088751620363630236">Chụp ảnh...</translation>
 <translation id="4250229828105606438">Ảnh chụp màn hình</translation>
 <translation id="7949596341600215809">Ảnh chụp màn hình toàn trang</translation>
+<translation id="3024277805447899099">Xem trước ảnh</translation>
+<translation id="6671495933530132209">Sao chép ảnh</translation>
+<translation id="6864459304226931083">Tải ảnh xuống</translation>
+<translation id="6323406350879995440">Mở trong tab</translation>
+<translation id="7937103756031239024">Tải xuống tất cả tệp</translation>
 <translation id="6332876390231524389">Nội dung thẻ hiện tại</translation>
 <translation id="6397861830483632092">Mở các tab…</translation>
 <translation id="802080272588201037">Dấu trang…</translation>
 <translation id="2716127283451902393">Lịch sử…</translation>
+<translation id="8888171900079152025">Thư mục không gian làm việc</translation>
 <translation id="49269513399674318">Sử dụng micrô</translation>
 <translation id="3895031624234442305">Mô hình tùy chỉnh</translation>
 <translation id="4572010449071015143">Bắt đầu cuộc trò chuyện mới</translation>
@@ -2447,6 +2497,13 @@
 <translation id="6287023598025162715">Cuộc trò chuyện mới</translation>
 <translation id="7230502562132448519">Lọc cuộc trò chuyện</translation>
 <translation id="821070843380699990">Vui lòng thử một truy vấn khác</translation>
+<translation id="241415280196701326">Không gian làm việc gần đây</translation>
+<translation id="5388053981690151266">Cuộc trò chuyện mới trong không gian làm việc này</translation>
+<translation id="8859000010726406494">Đang tạo</translation>
+<translation id="9092594036947304891">Phản hồi đã sẵn sàng</translation>
+<translation id="6099995078885859116">Đang chờ bạn phê duyệt</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Phản hồi của bạn đã sẵn sàng</translation>
 <translation id="7097822247923237815">Cuộc trò chuyện tạm thời</translation>
 <translation id="7481750859362986254">Cuộc trò chuyện này sẽ không được lưu vào lịch sử của bạn và sẽ không sử dụng bất kỳ lựa chọn tùy chỉnh nào hoặc ký ức của Leo.</translation>
 <translation id="4238305333951712482">Đã cập nhật bộ nhớ: <ph name="MEMORY_CONTENT"/></translation>
@@ -2471,10 +2528,16 @@
 <translation id="8266605059880650542">Ghi chép lại một số thông tin về trang web để sử dụng sau này.</translation>
 <translation id="5103625298494362646">Chế độ duyệt AI hoạt động với các mô hình hỗ trợ công cụ. Các mô hình không tương thích sẽ bị ẩn khỏi danh sách này.</translation>
 <translation id="3397808797783614750">Kích hoạt AI để tự động duyệt web thay cho bạn có thể dẫn đến hậu quả không mong muốn và gây hại cho quyền riêng tư, tài chính và giao tiếp trực tuyến của bạn. <ph name="LINK_BEFORE"/>Tìm hiểu thêm<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Duyệt web bằng Leo AI</translation>
 <translation id="4522025297473237294">Cảnh báo bảo mật</translation>
+<translation id="717245811623757038">Yêu cầu cấp quyền cho công cụ</translation>
 <translation id="6077070599873946984">Brave AI cần quyền của bạn cho: <ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI muốn thực thi **<ph name="TOOL_NAME"/>** trên **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Hoạt động này được phát hiện là có khả năng không phù hợp với yêu cầu của bạn:</translation>
+<translation id="5137568953923142260">Được cho phép một lần</translation>
 <translation id="3927932062596804919">Từ chối</translation>
+<translation id="4191349941249805855">Hiển thị đối số công cụ</translation>
+<translation id="7237059533128264835">Ẩn đối số công cụ</translation>
 <translation id="4569155249847375786">Đã xác minh</translation>
 <translation id="8200772114523450471">Tiếp tục</translation>
 <translation id="7607002721634913082">Tạm dừng</translation>
@@ -2483,10 +2546,16 @@
 <translation id="7918928051723770926">Nhiệm vụ đã hoàn thành</translation>
 <translation id="2113810663179257944">Thực thi mã</translation>
 <translation id="4838375634693651776">Chạy mã trong môi trường sandbox để hỗ trợ giải đáp thắc mắc của bạn</translation>
+<translation id="6990975553143971265">Đang tìm kiếm lịch sử trình duyệt của bạn cho "<ph name="QUERY"/>"</translation>
+<translation id="8302511726757276645">Đang tìm kiếm lịch sử trình duyệt của bạn</translation>
+<translation id="6727762439034900202">Đang tạo một không gian làm việc</translation>
+<translation id="261799307673205052">Không gian làm việc</translation>
+<translation id="8410699755320690690">Brave AI muốn tìm kiếm lịch sử duyệt web của bạn. Việc tìm kiếm chạy cục bộ trên thiết bị của bạn, do đó toàn bộ lịch sử của bạn không được gửi đi đâu. Chỉ có tiêu đề, URL và các đoạn văn bản được lập chỉ mục của các trang phù hợp sẽ được gửi đến Brave AI như một phần của cuộc trò chuyện này.</translation>
 <translation id="4379566111233326721">Mã:</translation>
 <translation id="3542130965673205258">Đầu ra:</translation>
 <translation id="6911817209337314910">Đưa ra một số lựa chọn để bạn tham khảo</translation>
 <translation id="5382076391290708074">Di chuyển các thẻ của bạn xung quanh</translation>
+<translation id="8717463977094156527">Cho phép điều này sẽ gửi **URL** và **Tiêu đề** của tất cả Thẻ và Nhóm Thẻ của bạn cho Brave AI, cộng với **các đoạn trích ngắn của nội dung văn bản trang** trong các Thẻ của bạn nếu có từ chỉ mục Tìm kiếm Lịch sử Ngữ nghĩa của bạn, và cho phép Brave AI di chuyển các Thẻ của bạn. Quyền này chỉ áp dụng cho cuộc trò chuyện này.</translation>
 <translation id="3862123464576147769">Cho phép điều này sẽ gửi <ph name="URL_FORMAT_START"/>URL<ph name="URL_FORMAT_END"/> và <ph name="TITLE_FORMAT_START"/>Tiêu đề<ph name="TITLE_FORMAT_END"/> của tất cả các Thẻ và Nhóm Thẻ của bạn đến Brave AI, và cho phép Brave AI di chuyển chúng xung quanh. Quyền này chỉ áp dụng cho cuộc trò chuyện này.</translation>
 <translation id="396165714586708444">Nghiên cứu Sâu</translation>
 <translation id="577747221882855891">Tìm kiếm: "<ph name="QUERY"/>"</translation>
@@ -2511,10 +2580,10 @@
 <translation id="3486480638399578250">Giữ riêng tư địa chỉ email cá nhân của bạn</translation>
 <translation id="7765422154906712751">Tạo các địa chỉ ngẫu nhiên, duy nhất chuyển tiếp đến email tài khoản Brave của bạn và có thể được xóa bất cứ lúc nào. Giữ cho địa chỉ email thực tế của bạn không bị tiết lộ hoặc sử dụng bởi các nhà quảng cáo.</translation>
 <translation id="71316462802471551">Bí danh email</translation>
+<translation id="7901376755618482277">Hiển thị gợi ý "Bí danh mới" trên các trường email</translation>
 <translation id="6002159997868894136">Bấm để sao chép bí danh</translation>
 <translation id="8105770564756958406">Được sử dụng bởi <ph name="DOMAINS"/></translation>
-<translation id="5006956315579221642">Tạo tối đa 5 bí danh email miễn phí để bảo vệ địa chỉ email thực của bạn.</translation>
-<translation id="5663901348199429994">Bí danh email của bạn</translation>
+<translation id="6776324888261353420">Tạo tối đa <ph name="MAX_ALIASES"/> bí danh email miễn phí để bảo vệ địa chỉ email thực của bạn.</translation>
 <translation id="9046133327037621173">Bí danh email mới</translation>
 <translation id="3768606658230902536">Tạo địa chỉ email ngẫu nhiên chuyển tiếp đến hộp thư đến của bạn và giữ bí mật email cá nhân của bạn.</translation>
 <translation id="4452721050684632493">Đã đạt đến giới hạn bí danh</translation>
@@ -2556,6 +2625,10 @@
 <translation id="367191282389216837">Phản hồi không hợp lệ từ dịch vụ Email Aliases</translation>
 <translation id="7203490731644771170">Lỗi dịch vụ Alias email: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">Lỗi: Tên gọi khác không khả dụng</translation>
+<translation id="1706715315466634757">Tên miền email</translation>
+<translation id="7087933122203937032">Tạo các địa chỉ ngẫu nhiên, duy nhất chuyển tiếp đến email tài khoản Brave của bạn và có thể được xóa bất cứ lúc nào. Giữ cho địa chỉ email thực tế của bạn không bị tiết lộ hoặc sử dụng bởi các nhà quảng cáo.</translation>
+<translation id="8057865981284642090">Để sử dụng Bí danh email, bạn cần đăng nhập vào tài khoản Brave của mình. Bắt đầu bằng cách nhấp vào nút bên dưới.</translation>
+<translation id="3000160751117721864">Trang được tài trợ là gì?</translation>
 <translation id="8370801182970639038">Tự động (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Công cụ tìm kiếm đã bật</translation>
 <translation id="8285901519864208412">Ẩn thẻ Phần thưởng</translation>
@@ -2571,20 +2644,26 @@
 <translation id="9173319813356700250">TIN TỨC</translation>
 <translation id="6543799171249004861">Ảnh chụp bởi <ph name="AUTHOR"/></translation>
 <translation id="2361906291514218784">Leo AI</translation>
+<translation id="7978582287767542276">Xóa quảng cáo trên trang thẻ mới</translation>
 <translation id="466214682712474574">Đăng nhập vào tài khoản <ph name="PROVIDER"/> để xem số dư của bạn</translation>
 <translation id="8332875111286275890">Đăng nhập để xem số dư của bạn</translation>
 <translation id="5430001801813715388">PHẦN THƯỞNG</translation>
 <translation id="988042349921505128">Tìm kiếm và AI</translation>
 <translation id="2430295257226173518">Hỏi, tìm nội dung bất kỳ…</translation>
-<translation id="167018310108390163">Tùy chỉnh Trang Thẻ Mới</translation>
+<translation id="4391352555758073798">Hiển thị hình nền</translation>
 <translation id="3500134717967948757">Hiển thị tiện ích Leo AI trong các thẻ mới</translation>
 <translation id="6851426306697017546">Hiển thị đồng hồ</translation>
 <translation id="4844370919312937270">Hiển thị tiện ích tìm kiếm trong thẻ mới</translation>
-<translation id="7328310113820087094">Với <ph name="LINK_BEGIN"/>Phần thưởng Brave<ph name="LINK_END"/>, bạn có thể có thu nhập khi xem quảng cáo trên trang thẻ mới.</translation>
-<translation id="4100520468072294616">Hiển thị quảng cáo trên trang thẻ mới</translation>
+<translation id="5088374130885640159">Với <ph name="REWARDS_LINK_BEGIN"/>Phần thưởng Brave<ph name="REWARDS_LINK_END"/>, bạn có thể có thu nhập khi xem quảng cáo trên trang thẻ mới. <ph name="LEARN_MORE_LINK_BEGIN"/>Tìm hiểu thêm<ph name="LEARN_MORE_LINK_END"/>.</translation>
+<translation id="7020410251711260841">Hiển thị Quảng cáo được Tài trợ</translation>
+<translation id="4983925687993168579">Thống kê</translation>
 <translation id="5009354496127441090">Hiển thị các trang hàng đầu</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">Quảng cáo trên trang thẻ mới giúp Brave luôn miễn phí. Nếu bạn sử dụng <ph name="SITE_NAME"/>, bạn đang ủng hộ sứ mệnh của Brave. Tắt chúng bất kỳ lúc nào. <ph name="LINK_BEGIN"/>Tìm hiểu thêm<ph name="LINK_END"/>.</translation>
+<translation id="5810241219736298115">Quảng cáo trên trang thẻ mới giúp Brave luôn miễn phí. Nếu bạn sử dụng chúng, bạn đang ủng hộ sứ mệnh của Brave. <ph name="LINK_BEGIN"/>Tìm hiểu thêm<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">THỐNG KÊ</translation>
+<translation id="1368293912421988271">Được tài trợ</translation>
+<translation id="149263073689134304">Hãy giúp hỗ trợ sứ mệnh của Brave trong việc xây dựng một Web độc lập, ưu tiên người dùng bằng Quảng cáo được tài trợ. Chúng tôi đo lường hiệu suất quảng cáo một cách riêng tư, không nhận dạng bạn. <ph name="LINK_BEGIN"/>Tìm hiểu thêm/Tùy chọn từ chối<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Cuộc gọi video được mã hóa với Brave Talk</translation>
 <translation id="2671474274417808910">Cuộc gọi ưu tiên quyền riêng tư</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2593,14 +2672,15 @@
 <translation id="1849266032237224734">Ẩn bớt</translation>
 <translation id="9125416311275819193">Hiển thị thêm</translation>
 <translation id="8425213833346101688">Thay đổi</translation>
-<translation id="755045397420611731">Quyền riêng tư &amp; bảo mật trực tuyến cao hơn</translation>
-<translation id="4520128772974831415">Ẩn IP và thay đổi vị trí của bạn</translation>
+<translation id="755045397420611731">Quyền riêng tư &amp; bảo mật online bổ sung</translation>
+<translation id="4520128772974831415">Ẩn IP &amp; thay đổi vị trí của bạn</translation>
 <translation id="6819278685469225453">Bảo vệ mọi ứng dụng ở thiết bị của bạn</translation>
 <translation id="8422279921836245017">Bạn đã mua?</translation>
 <translation id="8703188411226330709">Bắt đầu dùng thử miễn phí</translation>
 <translation id="8814357473522731680">Được hỗ trợ bởi</translation>
 <translation id="7143207342074048698">Đang kết nối</translation>
 <translation id="1202549130170287307">Đang ngắt kết nối</translation>
+<translation id="4989542687859782284">Không khả dụng</translation>
 <translation id="8941703009412168350">BRAVE VPN</translation>
 <translation id="6303294677342628402">Lá chắn</translation>
 <translation id="8458987127502506209">Bật Lá chắn Brave</translation>
@@ -2634,9 +2714,9 @@
 <translation id="9204041448536398473">Cài đặt Lá chắn toàn cục</translation>
 <translation id="2108334320919763866">Mặc định toàn cầu</translation>
 <translation id="1896472873031845605">Cài đặt Toàn cục</translation>
-<translation id="8324318899000695659">Chặn các thành phần</translation>
 <translation id="7205939464631857223">Xóa tất cả thành phần bị chặn</translation>
 <translation id="3440043456924990296">Cài đặt do tổ chức quản lý</translation>
+<translation id="5039804452771397117">Cho phép</translation>
 <translation id="7053983685419859001">Chặn</translation>
 <translation id="5716230673298034837">Cho phép toàn bộ</translation>
 <translation id="5279600392753459966">Chặn tất cả</translation>
@@ -2692,6 +2772,21 @@
 <translation id="7586067492365979844">Lá chắn Brave có ngôi nhà mới và thiết kế mới. Nó hiện được tích hợp với thông tin trang để có trải nghiệm một chiều.</translation>
 <translation id="9114542678887529043">Lá chắn Brave có ngôi nhà mới và thiết kế mới. Truy cập nó bằng cách nhấp vào biểu tượng trang trong thanh địa chỉ.</translation>
 <translation id="4242533952199664413">Mở cài đặt</translation>
+<translation id="3616113530831147358">Âm thanh</translation>
+<translation id="7972837668077967426">Canvas</translation>
+<translation id="2182250753201267390">Bộ nhớ thiết bị</translation>
+<translation id="1217374757325197995">Event Source Pool</translation>
+<translation id="1823768272150895732">Phông chữ</translation>
+<translation id="436315497893815819">Hardware Concurrency</translation>
+<translation id="7846634333498149051">Bàn phím</translation>
+<translation id="5302048478445481009">Ngôn ngữ</translation>
+<translation id="7986250835989845763">Thiết bị media</translation>
+<translation id="4267171000817377500">Plugin</translation>
+<translation id="3441653493275994384">Màn hình</translation>
+<translation id="1772612984983840854">Tổng hợp giọng nói</translation>
+<translation id="1167475333911019229">Số sê-ri thiết bị USB</translation>
+<translation id="6897140037006041989">User Agent</translation>
+<translation id="6433005682384591812">Web Sockets Pool</translation>
 <translation id="6294662480095808915">Riêng tư. Theo mặc định.</translation>
 <translation id="4366423156486478559">Được Brave bảo vệ trên mỗi liên kết bạn nhấp vào. Chỉ cần đặt Brave làm mặc định và duyệt. Riêng tư.</translation>
 <translation id="3830912418080848377">Nhập khẩu Cài đặt</translation>
@@ -2720,38 +2815,87 @@
 <translation id="6764845498618413165">Tìm hiểu thêm.</translation>
 <translation id="7818938154803162778">Chắc chắn rồi, tôi sẽ giúp</translation>
 <translation id="7207456302801184289">Chào mứng tới Brave</translation>
+<translation id="5341040774109629148">Sẵn sàng cho trải nghiệm duyệt web tốt nhất</translation>
+<translation id="6124979241984215095">Trải nghiệm web mà không bị theo dõi. Brave che chắn bạn khỏi các trình theo dõi, quảng cáo và fingerprinting, tất cả một cách tự động.</translation>
+<translation id="8722651357687610395">Đặt Brave làm trình duyệt mặc định</translation>
+<translation id="6385063238068436833">Bắt đầu từ đầu</translation>
+<translation id="2601678491007820794">Nhập mọi thứ từ trình duyệt cũ của bạn và làm cho quá trình chuyển đổi trở nên liền mạch.</translation>
+<translation id="5291297136536006359">Bạn cũng có thể làm điều này sau trong cài đặt của Brave.</translation>
+<translation id="701087249209337256">Mang theo nội dung trình duyệt cũ của bạn</translation>
+<translation id="142389341645668510">Tùy chỉnh Brave</translation>
+<translation id="112005628409144325">Cá nhân hóa trải nghiệm duyệt web của bạn với bố cục thẻ và chế độ màu mà bạn thích.</translation>
+<translation id="4428982101636000516">Tìm kiếm với Brave hoặc nhập URL</translation>
+<translation id="7376367936988732808">Bố cục thẻ</translation>
+<translation id="4734965478015604180">Ngang</translation>
+<translation id="490375751687810070">Dọc</translation>
+<translation id="6278428485366576908">Chủ đề</translation>
+<translation id="6965978654500191972">Thiết bị</translation>
+<translation id="1807246157184219062">Sáng</translation>
+<translation id="2414886740292270097">Tối</translation>
+<translation id="1297301331745007533">Xám (Mặc định)</translation>
+<translation id="7463724872882590240">Chọn trình duyệt trước đây của bạn</translation>
+<translation id="6091623542030502746">Bạn muốn nhập gì?</translation>
+<translation id="4740018245743691625">Kết quả nhập</translation>
+<translation id="5418312173593538711">Đang nhập nội dung của bạn</translation>
+<translation id="6865313869410766144">Dữ liệu biểu mẫu tự động điền</translation>
+<translation id="6786747875388722282">Tiện ích mở rộng</translation>
+<translation id="5869522115854928033">Mật khẩu đã lưu</translation>
+<translation id="4692623383562244444">Công cụ tìm kiếm</translation>
+<translation id="4820229477869533192">Chọn các tính năng bạn muốn hiển thị mặc định trên thanh công cụ chính. Bạn luôn có thể hiện hoặc ẩn chúng sau này trong Cài đặt.</translation>
+<translation id="3723975047960999626">Trợ lý AI thông minh được tích hợp ngay trong trình duyệt của bạn. Đặt câu hỏi, tóm tắt trang, tạo nội dung mới và nhiều hơn nữa.</translation>
+<translation id="108658397513441308">Ví Web3</translation>
+<translation id="277626258870089521">Ví tiền điện tử an toàn, tích hợp sẵn giúp tăng cường trình duyệt của bạn cho Web3.</translation>
+<translation id="9019025288391074918">Ủng hộ người sáng tạo nội dung và có thu nhập bằng token cho các quảng cáo bạn xem trong Brave.</translation>
+<translation id="3163354572023395604">Ẩn địa chỉ IP của bạn, che giấu vị trí của bạn và truy cập nội dung yêu thích của bạn khi di chuyển.</translation>
+<translation id="5561552922279152819">Xây dựng một mạng web tốt hơn cùng chúng tôi</translation>
+<translation id="2888496576732880897">Giúp Brave Tìm kiếm phát triển</translation>
+<translation id="3929158593488526786">Tham gia Web Discovery Project để giúp mở rộng chỉ mục và cải thiện kết quả tìm kiếm.</translation>
+<translation id="3772776117136934611">Giúp chúng tôi cải thiện trình duyệt</translation>
+<translation id="9171227192121024771">Chia sẻ thông tin chi tiết riêng tư và ẩn danh về các tính năng đang được người dùng Brave sử dụng</translation>
+<translation id="5298784657468199167">Gửi báo cáo sự cố</translation>
+<translation id="6718362830686703942">Gửi báo cáo chẩn đoán nếu bạn gặp sự cố hoặc đóng băng.</translation>
+<translation id="8012286900922253352">Giúp Brave tốt hơn và tạo ra các sản phẩm tốt hơn bằng cách bật các số liệu riêng tư này.</translation>
+<translation id="6058364846991826201">Bạn có thể thay đổi những lựa chọn này bất kỳ lúc nào trong Brave tại <ph name="SETTINGS_LINK"/>. Đọc toàn bộ <ph name="PRIVACY_POLICY_LINK_BEGIN"/>Chính sách Quyền riêng tư<ph name="PRIVACY_POLICY_LINK_END"/> của chúng tôi.</translation>
+<translation id="6871397658902960384">Bắt đầu duyệt</translation>
 <translation id="4988030440045495002">Chủ đề siêu tối</translation>
 <translation id="2422927186524098759">Thanh bên</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">Thanh công cụ</translation>
 <translation id="6225572914528673855">Thanh địa chỉ</translation>
 <translation id="6821966107067356137">Thêm nguồn cấp RSS</translation>
 <translation id="2478076885740497414">Cài đặt ứng dụng</translation>
 <translation id="8293206222192510085">Thêm Dấu trang</translation>
-<translation id="1010029336854254368">Menu Chia sẻ</translation>
 <translation id="7758460733045216901">Bảng dấu trang</translation>
+<translation id="9124418807119853058">Nút bật/tắt tab dọc</translation>
 <translation id="958268166261124668">Brave VPN: Đã kết nối</translation>
 <translation id="6021669293402055982">Brave VPN: Ngắt kết nối</translation>
 <translation id="3541307549916475335">Brave VPN Panel UI</translation>
 <translation id="2325196879156848326">Kết nối không thành công</translation>
+<translation id="6246488334766115273">Kết nối không khả dụng</translation>
 <translation id="745054660363064771">Không thể kết nối với máy chủ</translation>
 <translation id="3936826714240735937">Chọn một máy chủ khác</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> không thể kết nối đến máy chủ <ph name="REGION_NAME"/>. Vui lòng thử lại hoặc chọn quốc gia khác.</translation>
-<translation id="5753795690521538679">Bắt đầu dùng thử 7 ngày</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> không khả dụng. Nếu sự cố vẫn tiếp diễn, vui lòng cài đặt lại Brave hoặc liên hệ với đội ngũ hỗ trợ kỹ thuật của chúng tôi.</translation>
+<translation id="1776533911621317363">Bắt đầu dùng thử miễn phí 7 ngày</translation>
 <translation id="3357036723290257445">Đã mua Brave VPN?</translation>
 <translation id="8652175077544655965">Đóng cài đặt</translation>
 <translation id="5908163815855240493">Đi đến trang chủ</translation>
 <translation id="7805768142964895445">Trạng thái</translation>
 <translation id="5747552184818312860">Hết hạn</translation>
 <translation id="8421945428836418371">Tự động kết nối lại</translation>
+<translation id="803155888130637182">Cho phép lưu lượng LAN</translation>
+<translation id="312469806219696524">Cho phép bạn truy cập các thiết bị trong mạng gia đình hoặc văn phòng, chẳng hạn như máy in hoặc thư mục dùng chung.</translation>
 <translation id="1775187768313123375">Smart Proxy Routing</translation>
 <translation id="1729266073247927443">Có Smart Proxy Routing</translation>
 <translation id="8416695199565594645">Đảm bảo lưu lượng được định tuyến qua các máy chủ proxy chuyên dụng để cho phép truy cập vào nội dung/trang web thường bị hạn chế hoặc các dịch vụ của bên thứ ba.</translation>
 <translation id="434523916398030617">Liên hệ hỗ trợ kỹ thuật</translation>
 <translation id="1116694919640316211">About</translation>
-<translation id="2044418816479192294">Hàng trăm máy chủ trên toàn thế giới</translation>
-<translation id="7410504850864021600">Tốc độ kết nối cực nhanh</translation>
-<translation id="2422309687188612485">Bảo vệ tối đa 10 thiết bị với một gói</translation>
+<translation id="8998067240267949220">Truy cập nội dung yêu thích của bạn không giới hạn</translation>
+<translation id="8666111144393179185">Hàng trăm máy chủ trên toàn thế giới</translation>
+<translation id="8881997962573369342">Dễ dàng ẩn IP &amp; thay đổi vị trí của bạn</translation>
+<translation id="1513801084412881009">Tốc độ kết nối cực nhanh</translation>
+<translation id="6434859410115379558">Không ghi nhật ký, được kiểm toán độc lập</translation>
+<translation id="4886431881864826294">Một gói đăng ký bao gồm 10 thiết bị trên desktop, Android, &amp; iOS</translation>
+<translation id="3649011006120934011">Không ràng buộc, hủy bất kỳ lúc nào</translation>
 <translation id="1693568075761612600">Không tạo được thẻ hỗ trợ, vui lòng kiểm tra kết nối của bạn.</translation>
 <translation id="1407707415819020643">Chọn máy chủ của bạn</translation>
 <translation id="7406947191797765434"><ph name="CITY_COUNT"/> thành phố - <ph name="SERVER_COUNT"/> máy chủ</translation>
@@ -2822,6 +2966,7 @@ Chúng tôi sẽ giúp bạn kết nối!</translation>
 <translation id="8048263175525832621">Brave VPN - Đã ngắt kết nối</translation>
 <translation id="1498770726476841108">Quản lý tài khoản</translation>
 <translation id="6825718953004242472">Xóa biểu tượng</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">Quyền riêng tư &amp; bảo mật trực tuyến nâng cao.</translation>
 <translation id="3287942014983548982">Mở tại đây</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/>, đang mở,
@@ -2831,6 +2976,7 @@ Chúng tôi sẽ giúp bạn kết nối!</translation>
 <translation id="451189393813405346">Hỏi Leo</translation>
 <translation id="1602850501393095406">Nhấn ↑ để làm nổi bật</translation>
 <translation id="8367705492654390392">Hỏi bất kỳ điều gì</translation>
+<translation id="7244061187185055290">Mô tả ngắn gọn nội dung bạn đang tìm kiếm</translation>
 <translation id="8525248723479742219">Phát sau</translation>
 <translation id="1751249301761991853">Cá nhân</translation>
 <translation id="1122068467107743258">Công việc</translation>
@@ -2851,18 +2997,149 @@ Chúng tôi sẽ giúp bạn kết nối!</translation>
 <translation id="5816720995022674532">Origin miễn phí để sử dụng trên các thiết bị Linux, nhưng vẫn <ph name="BEGIN_LINK"/>có sẵn để mua<ph name="END_LINK"/> nếu bạn muốn hỗ trợ Brave như một doanh nghiệp. Việc mua cũng sẽ mở khóa khả năng sử dụng Origin trên các thiết bị Android, iOS, macOS và Windows.</translation>
 <translation id="3065220545261045367">Hỗ trợ Brave bằng cách mua Origin</translation>
 <translation id="2069499076031488636">Tiến hành sử dụng Origin miễn phí trên Linux</translation>
+<translation id="6820590295368504396">Không thể kết nối đến dịch vụ SKU</translation>
+<translation id="2525146368601152300">ID mua trống</translation>
+<translation id="7858444547014304753">ID mua không hợp lệ</translation>
+<translation id="2016076837307423164">Không thể lấy thông tin xác thực</translation>
+<translation id="3890481923176188801">Không tìm thấy giao dịch mua</translation>
+<translation id="1597517810257794849">Tổng kết Lá chắn Brave</translation>
+<translation id="6527203443168158308">Bản tổng kết Lá chắn Brave của bạn đã có!</translation>
+<translation id="7740269428140034641">Kể từ <ph name="MONTH_YEAR"/>, Lá chắn Brave đã giữ an toàn cho bạn bằng cách chặn quảng cáo và trình theo dõi của bên thứ ba</translation>
+<translation id="4435992432129519269">Vậy là bạn đã có <ph name="DAYS"/> duyệt web an tâm!</translation>
+<translation id="2690057392846590355">Lá chắn Brave giữ an toàn cho bạn bằng cách chặn quảng cáo và trình theo dõi của bên thứ ba</translation>
+<translation id="4884981877882378842">Về dữ liệu tổng kết của bạn</translation>
+<translation id="5115525904151228340">quảng cáo &amp; trình theo dõi bị chặn</translation>
+<translation id="6324794422329272807">Mỗi thứ đều muốn theo dõi, lập hồ sơ hoặc làm phiền bạn, và không thứ nào thành công</translation>
+<translation id="8907201353862732694">thời gian chờ đã tiết kiệm</translation>
+<translation id="7185713382620185902">Dành thời gian cho điều bạn cần, không phải cho những thứ đeo bám bạn</translation>
+<translation id="1751346303675532075">dữ liệu đã tiết kiệm</translation>
+<translation id="2969277568375686523">Mỗi quảng cáo đều tốn dữ liệu, và dữ liệu của bạn đã được dành cho những gì bạn thực sự muốn</translation>
+<translation id="607361999174882709">Brave không bao giờ thấy hoạt động duyệt web của bạn. Các số liệu ước tính này chỉ lưu trên thiết bị của bạn.</translation>
+<translation id="231099825924183065">Đăng lên X</translation>
+<translation id="5917543368595659622">Đăng lên Reddit</translation>
+<translation id="7593571244416615643">Chúng tôi sẽ sao chép hình ảnh của bạn để bạn có thể dán vào bài đăng.</translation>
+<translation id="8539624905858785076">Không thể sao chép hình ảnh. Hãy tải hình ảnh xuống.</translation>
+<translation id="6381093333392985514">Brave đã chặn <ph name="BLOCKED"/> quảng cáo và trình theo dõi cho tôi, tiết kiệm <ph name="TIME_SAVED"/> và <ph name="DATA_SAVED"/> dữ liệu. <ph name="HASHTAG"/>. Hãy dùng thử:</translation>
+<translation id="6826437818303194402">Brave đã chặn <ph name="BLOCKED"/> quảng cáo và trình theo dõi cho tôi</translation>
+<translation id="3981082468100234281">Tổng kết Brave của tôi</translation>
+<translation id="7469812725309524274">Từ <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Tải Brave tại brave.com</translation>
+<translation id="2943400156390503548">Các trang chiếu</translation>
+<translation id="6839011575209473747">Trang chiếu <ph name="NUMBER"/> trong số <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Chưa có gì để tổng kết</translation>
+<translation id="8906328741446243630">Brave chưa chặn được nhiều. Hãy duyệt web một lúc rồi quay lại để xem Lá chắn đã làm gì cho bạn.</translation>
+<translation id="9045581292218513357">Số quảng cáo còn nhiều hơn số phím trên một cây đàn piano</translation>
+<translation id="6974727000749313705">Đủ cả một ram giấy, mỗi tờ một quảng cáo</translation>
+<translation id="7846498484251570687">Bằng một nghìn con hạc giấy, đủ để thực hiện một điều ước ở Nhật Bản</translation>
+<translation id="2434726204808465716">Nhiều hơn tất cả các ngôi sao bạn có thể thấy trên bầu trời đêm</translation>
+<translation id="8677873140826691243">Tương đương mỗi ngày một cái trong suốt cuộc đời 68 năm</translation>
+<translation id="6227348687076790638">Tương đương mỗi sợi tóc trên đầu bạn một cái</translation>
+<translation id="3287289684488655844">Gần bằng số ghế của sân vận động lớn nhất thế giới</translation>
+<translation id="1966147410421897923">Khoảng bằng số hơi thở trong một tuần</translation>
+<translation id="496758040773230218">Tương đương mỗi giờ một cái trong suốt 20 năm qua</translation>
+<translation id="4337152537854285085">Nhiều hơn tất cả các hồ ở Phần Lan (mà Phần Lan có rất nhiều hồ)</translation>
+<translation id="4963019914165114841">Bằng số hạt gạo trong một túi gạo 5 kg</translation>
+<translation id="6348050699332696649">Nhiều hơn tất cả các hòn đảo của Thụy Điển (mà Thụy Điển có nhiều đảo hơn bất kỳ quốc gia nào trên Trái Đất)</translation>
+<translation id="3071610868903345321">Bằng cả đám đông tại Indy 500, sự kiện thể thao một ngày lớn nhất thế giới</translation>
+<translation id="3384736083564281908">Tương đương mỗi loài thực vật đã biết trên Trái Đất một cái</translation>
+<translation id="7743656085003222066">Mỗi quảng cáo một ki-lô-mét (đủ để đi đến tận Mặt Trăng)</translation>
+<translation id="7530730584118445417">Tức là mỗi quảng cáo nặng một ki-lô-gam, nặng hơn cả Trạm Vũ trụ Quốc tế</translation>
+<translation id="3939410155694318482">Con số này gần bằng số từ trong "Chiến tranh và Hòa bình"</translation>
+<translation id="8358697632864452273">Con số này bằng với số từ trong Từ điển tiếng Anh Oxford</translation>
+<translation id="5571305807913904637">Tương đương số nhịp tim đập trong một tuần</translation>
+<translation id="5579833340517085586">Tức là mỗi quảng cáo dài một ki-lô-mét (đủ để đi đến Mặt Trăng và quay về)</translation>
+<translation id="7501366198939721328">Gần bằng số từ Shakespeare từng viết</translation>
+<translation id="1456594665581376412">Gần bằng số điểm ảnh trên một màn hình HD</translation>
+<translation id="2525716261810784860">Tương đương 11 ngày đếm liên tục, mỗi giây một quảng cáo</translation>
+<translation id="602559126470298108">Nhiều hơn số viên gạch ốp trên các mái vòm của Nhà hát Con Sò Sydney</translation>
+<translation id="3153639327269683085">Bằng số đinh tán trên cả hai tháp của cầu Cổng Vàng</translation>
+<translation id="5932641238617513772">Bằng số từ trong "Đi tìm thời gian đã mất", cuốn tiểu thuyết dài nhất từng được viết</translation>
+<translation id="4718975759821064361">Bằng số linh dương đầu bò trong cuộc Đại di cư băng qua Serengeti</translation>
+<translation id="603654778693895576">Tương đương số dân sống ở Barcelona</translation>
+<translation id="5383502542328946675">Gần bằng số phiến đá dùng để xây Đại Kim tự tháp Giza</translation>
+<translation id="5005362119544844580">Vừa đúng một quảng cáo truyền hình bạn không phải ngồi chịu đựng</translation>
+<translation id="1693337562644712684">Đủ để bạn đánh răng cho đúng cách, ít nhất một lần</translation>
+<translation id="1763815414430408209">Vừa đủ pha xong một ấm cà phê French press, từ đầu đến cuối</translation>
+<translation id="2407596578797740219">Đủ cho một giấc ngủ ngắn, đi chợp mắt đi</translation>
+<translation id="8217725244629244987">Trọn vẹn một phiên tập trung Pomodoro</translation>
+<translation id="6977838567113347038">Một buổi học yoga dài một giờ, namaste</translation>
+<translation id="4147038589415996449">Trọn vẹn một trận bóng đá 90 phút</translation>
+<translation id="158321874624558225">Cả một bộ phim, kể cả phần danh đề cuối phim</translation>
+<translation id="3171377253733315701">Một chuyến bay chặng ngắn, từ cổng này đến cổng kia</translation>
+<translation id="2827741487657810958">Một nồi món hầm nấu lửa nhỏ, từ đầu đến cuối</translation>
+<translation id="853295293393920685">Một ổ bánh mì làm từ đầu, gồm cả thời gian ủ bột</translation>
+<translation id="1004485059175412945">Đủ để chơi trọn 18 lỗ golf</translation>
+<translation id="5719123152692630672">Tương đương một cuộc chạy marathon với tốc độ trung bình</translation>
+<translation id="1969185263998355368">Lâu hơn cả trận chung kết Wimbledon dài nhất từ trước đến nay</translation>
+<translation id="8684383984893273025">Đủ để leo lên đỉnh núi Phú Sĩ</translation>
+<translation id="5924289301323663242">Bằng một chuyến bay từ New York đến London</translation>
+<translation id="220362675409106521">Đủ cho một giấc ngủ trọn đêm</translation>
+<translation id="3159531662395695204">Đủ để xem trọn bộ ba phim Chúa tể những chiếc nhẫn</translation>
+<translation id="5655594403778275903">Đủ để xem hết một mùa phim 10 tập, không bỏ qua phần mở đầu</translation>
+<translation id="3388806602672635803">Bằng cả một ca làm việc 12 giờ</translation>
+<translation id="7830782014513518501">Tương đương một cuộc thi ba môn phối hợp Ironman với tốc độ trung bình</translation>
+<translation id="8112693810624718176">Bằng thời gian ngủ trưa mỗi ngày của một chú mèo</translation>
+<translation id="4668588238427629225">Đủ để xem trọn cả bốn vở opera trong bộ Chiếc nhẫn của Wagner</translation>
+<translation id="3704545821610725721">Bằng chuyến bay thẳng dài nhất thế giới</translation>
+<translation id="8505035986259394626">Đủ để học những điều cơ bản của một kỹ năng mới</translation>
+<translation id="498694198994218935">Bằng thời gian một chú koala ngủ trong một ngày</translation>
+<translation id="5856080379736729049">Bằng thời gian một tín hiệu vô tuyến cần để đến được Voyager 1</translation>
+<translation id="5320160216816356177">Bằng một ngày trọn vẹn trên Sao Hỏa</translation>
+<translation id="1483489262539510329">Đủ để đi bộ 100 km, đã tính cả thời gian nghỉ</translation>
+<translation id="6484843907796703401">Đủ để đọc hết Chúa tể những chiếc nhẫn từ đầu đến cuối</translation>
+<translation id="4339304541896324729">Nhiều bộ nhớ hơn cả chiếc máy tính đã đưa con người lên Mặt Trăng</translation>
+<translation id="8865135238581070775">Đầy một chiếc đĩa mềm (hỏi bố mẹ bạn xem)</translation>
+<translation id="1249722515253086408">Bằng cả một bài hát</translation>
+<translation id="3514591532903666971">Bằng cả một album, nghe không bỏ bài nào</translation>
+<translation id="4623094615984680179">Đầy một chiếc đĩa CD-ROM, còn nhớ những lần ghi đĩa chứ?</translation>
+<translation id="4907102046711959728">Bằng một giờ xem video trực tuyến</translation>
+<translation id="3274662616564832703">Chừng đó là đủ để cài đặt Windows XP</translation>
+<translation id="3287527818550171426">Chừng đó bằng lượng dữ liệu của kính viễn vọng không gian Hubble trong cả một ngày</translation>
+<translation id="4829397751264656861">Chừng đó bằng một cuộc gọi video HD kéo dài cả tiếng mà lẽ ra chỉ cần gửi một email</translation>
+<translation id="6655577269887585812">Chừng đó bằng toàn bộ bộ gen của bạn, viết ra từng chữ cái một</translation>
+<translation id="7945925231628802939">Chừng đó bằng khoảng 1.000 tấm ảnh chụp bằng điện thoại, đủ ghi lại trọn vẹn một chuyến du lịch không sót khoảnh khắc nào</translation>
+<translation id="1616594479194849858">Chừng đó bằng cả một bộ phim, bắp rang bơ thì bạn tự lo nhé</translation>
+<translation id="6802033850537993825">Chừng đó bằng cả chiếc iPod đời đầu: 1.000 bài hát trong túi bạn</translation>
+<translation id="620883899462257887">Chừng đó bằng cả một tệp ảnh cài đặt Linux</translation>
+<translation id="7054727553411890670">Tương đương một giờ xem video 4K</translation>
+<translation id="5879182366165117173">Bằng toàn bộ dung lượng lưu trữ của chiếc iPhone đời đầu</translation>
+<translation id="2282875203981150280">Tương đương một mùa phim 10 tập ở chất lượng SD</translation>
+<translation id="7954562209409372211">Đủ để nghe nhạc cả tuần mà không lặp lại bài nào</translation>
+<translation id="4205997318004479166">Tương đương một bộ phim dài hai tiếng ở chất lượng 4K</translation>
+<translation id="5280088023831496157">Bằng toàn bộ dung lượng của một tài khoản Google miễn phí</translation>
+<translation id="5526068413468035748">Đầy cả một chiếc Kindle: hàng nghìn cuốn sách</translation>
+<translation id="4237446067413104917">Tương đương lượng dữ liệu di động dùng trong một tháng của một chiếc điện thoại thông minh trung bình</translation>
+<translation id="3331754555276848252">Xấp xỉ toàn bộ văn bản của Wikipedia tiếng Anh</translation>
+<translation id="2433789487830518533">Bằng cả bộ ba phim Chúa tể những chiếc nhẫn, xem trực tuyến ở chất lượng HD</translation>
+<translation id="4252804940910585434">Chỉ bằng một bản cập nhật trò chơi điện tử đời mới, thật đấy</translation>
+<translation id="8345870985050303223">Bằng toàn bộ dung lượng lưu trữ của chiếc Nintendo Switch đời đầu</translation>
+<translation id="1301385220243628108">Tương đương 12 giờ cày phim HD, đủ cho cả cuối tuần</translation>
+<translation id="2887899798880693126">Khoảng 10.000 bức ảnh chụp bằng điện thoại, tương đương nhiều năm thư viện ảnh</translation>
+<translation id="1390316644084257473">Tương đương một giờ video 4K quay trực tiếp từ camera hành động</translation>
+<translation id="6694790227880525876">Gần bằng dữ liệu của cả một ngày từ Kính viễn vọng Không gian James Webb</translation>
 <translation id="5713644099811900409">Tài khoản Brave</translation>
 <translation id="2906576968270573525">Đăng nhập hoặc tạo tài khoản Brave</translation>
 <translation id="6972754398087986839">Get Started</translation>
 <translation id="5378207817582281342">Gần đến rồi!</translation>
 <translation id="3750210661641549834">Để tạo tài khoản của bạn, vui lòng xác minh địa chỉ email của bạn.</translation>
-<translation id="4129813507847680661">Nhập mã đăng ký</translation>
+<translation id="4351175281479794167">Nhập mã xác minh</translation>
 <translation id="1672793037892810340">Bạn sẽ nhận được một email chứa mã mà bạn cần phải nhập.</translation>
-<translation id="4821255729182569254">Gửi lại email xác nhận</translation>
 <translation id="5837679375142747484">Không thấy email? Hãy kiểm tra thư mục thư rác của bạn hoặc <ph name="BEGIN_LINK"/>gửi lại<ph name="END_LINK"/>.</translation>
-<translation id="1080588816740959885">Không thấy email? Hãy kiểm tra thư mục thư rác của bạn hoặc gửi lại.</translation>
 <translation id="1020730839570724178">Hủy đăng ký</translation>
+<translation id="7155125570724238786">Để đặt lại mật khẩu của bạn, vui lòng xác minh địa chỉ email của bạn.</translation>
+<translation id="816074628631172140">Email của bạn đã được xác minh. Hãy đặt mật khẩu mới để hoàn tất việc đặt lại mật khẩu.</translation>
+<translation id="7543374051303238869">Đặt mật khẩu mới</translation>
+<translation id="8378209932853841849">Hủy đặt lại mật khẩu</translation>
+<translation id="4405566535206792621">Để thay đổi mật khẩu của bạn, vui lòng xác minh địa chỉ email của bạn.</translation>
+<translation id="3135333563420939059">Email của bạn đã được xác minh. Hãy đặt mật khẩu mới để hoàn tất việc thay đổi mật khẩu.</translation>
+<translation id="4227581348172626540">Hủy thay đổi mật khẩu</translation>
+<translation id="7967687455715421528">Không thể thay đổi mật khẩu</translation>
+<translation id="7413006094063730650">Xóa tài khoản</translation>
 <translation id="4869737930995549965">Đăng xuất</translation>
+<translation id="4424262960694990728">Yêu cầu hành động</translation>
+<translation id="847260521336960132">Chi tiết tài khoản</translation>
+<translation id="5399593843842221768">Thông tin cá nhân về tài khoản Brave của bạn.</translation>
+<translation id="3423244189894451567">Bắt đầu - Tài khoản</translation>
 <translation id="5538654494923870167">Bắt đầu với tài khoản Brave của bạn</translation>
 <translation id="1544145635547515689">Tạo tài khoản Brave</translation>
 <translation id="3828644479849256404">Đã có tài khoản? Đăng nhập</translation>
@@ -2876,16 +3153,23 @@ Chúng tôi sẽ giúp bạn kết nối!</translation>
 <translation id="5486261815000869482">Xác nhận mật khẩu</translation>
 <translation id="7345706641791090287">Xác nhận mật khẩu của bạn</translation>
 <translation id="7114054701490058191">Mật khẩu không khớp</translation>
+<translation id="4277028893293644418">Đặt lại mật khẩu</translation>
+<translation id="9033485352495162741">Xác nhận thành công. Bây giờ hãy nhập mật khẩu mới bạn muốn:</translation>
+<translation id="808894953321890993">Thay đổi mật khẩu</translation>
 <translation id="1293857704520741614">Đăng nhập vào tài khoản của bạn</translation>
 <translation id="118617366439356381">Quên mật khẩu?</translation>
-<translation id="5183159033908953146">Xác nhận email tài khoản Brave của bạn và bạn sẽ nhận được một liên kết để đặt lại mật khẩu. Liên kết này chỉ có hiệu lực trong 30 phút.</translation>
-<translation id="3997368361371298873">Cảnh báo: vì bạn chưa đăng nhập trên thiết bị này, việc đặt lại mật khẩu sẽ <ph name="BEGIN_BOLD"/>xóa toàn bộ dữ liệu của bạn<ph name="END_BOLD"/> trên máy chủ. Nếu bạn có một thiết bị khác đang đăng nhập, hãy thay đổi mật khẩu từ thiết bị đó thay vì đặt lại mật khẩu.</translation>
+<translation id="5636406393070713097">Xác nhận email tài khoản Brave của bạn và bạn sẽ nhận được một mã để đặt lại mật khẩu. Mã này chỉ có hiệu lực trong 15 phút.</translation>
 <translation id="3674472551471103443">Đặt lại mật khẩu của bạn</translation>
 <translation id="2755539422340788311">Xác minh email của bạn</translation>
 <translation id="6641436078676327508">Bạn sẽ nhận được một email chứa mã ngắn. Vui lòng nhập mã đó tại đây để tiếp tục.</translation>
 <translation id="7228810962389847249">Nhập mã tại đây</translation>
 <translation id="4683390091376980486">Xác nhận mã</translation>
 <translation id="3970028678400797622">Gửi lại mã qua email</translation>
+<translation id="3653907916071208187">Xóa tài khoản Brave của bạn?</translation>
+<translation id="8216839865292766307">Xóa tài khoản Brave cũng sẽ xóa các bí danh email của tài khoản đó. Bạn có thể mất quyền truy cập vào các dịch vụ trực tuyến mà bạn đã dùng bí danh để đăng ký. Hành động này không thể hoàn tác.</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">Nhập <ph name="KEYWORD"/> để bật tính năng xóa tài khoản</translation>
+<translation id="536306385881145656">Xóa tài khoản Brave</translation>
 <translation id="2475982808118771221">Đã xảy ra lỗi</translation>
 <translation id="5430795854491041407">lỗi</translation>
 <translation id="2232323423357029857">Trình duyệt gặp phải một lỗi không mong muốn<ph name="ERROR_CODE"/>. Vui lòng khởi động lại trình duyệt và thử lại.</translation>
@@ -2896,10 +3180,13 @@ Chúng tôi sẽ giúp bạn kết nối!</translation>
 <translation id="7144067487084094749">Đã có tài khoản tồn tại cho địa chỉ email này. Hãy thử đăng nhập thay vì tạo tài khoản mới.</translation>
 <translation id="5288951359968156008">Tên miền của địa chỉ email này không được hỗ trợ. Vui lòng sử dụng một địa chỉ email khác.</translation>
 <translation id="7625678607509255072">Đã vượt quá giới hạn xác minh email. Vui lòng đợi 30 phút trước khi thử lại.</translation>
-<translation id="4582421696414628320">Xác minh đã hết hạn. Hãy bắt đầu lại quá trình đăng ký.</translation>
-<translation id="8439543211004394821">Đã nhập quá nhiều mã sai. Hãy bắt đầu lại quá trình đăng ký.</translation>
 <translation id="3229986152760633988">Mã sai, vui lòng thử lại.</translation>
 <translation id="818783632689113711">Đã có yêu cầu tạo tài khoản cho địa chỉ email này. Vui lòng kiểm tra hộp thư đến hoặc thử lại sau 30 phút.</translation>
+<translation id="4776810543245166572">Không tìm thấy tài khoản cho địa chỉ email này.</translation>
+<translation id="1542836798393843657">Quá nhiều lần thử xác minh cho địa chỉ email này. Hãy thử lại sau 24 giờ.</translation>
+<translation id="7572012011062736429">Lỗi nội bộ. Đóng hộp thoại, hủy xác minh và thử lại.</translation>
+<translation id="7502408214945538786">Một tài khoản Brave cho phép bạn tạo và quản lý các bí danh email của mình.</translation>
+<translation id="237081360011331787">Một tài khoản Brave cho phép bạn tạo và quản lý các bí danh email của mình. <ph name="BEGIN_LINK"/>Tìm hiểu thêm<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">Tài khoản Brave sẽ cho phép bạn dễ dàng truy cập các dịch vụ của Brave.</translation>
 <translation id="4902897635127068510">Có phải bạn muốn nói đến <ph name="SUGGESTION"/>?</translation>
 <translation id="8314772463905284467">Caps Lock đang bật</translation>
@@ -2908,9 +3195,17 @@ Chúng tôi sẽ giúp bạn kết nối!</translation>
 <translation id="2112559299194052697">Không thể gửi lại</translation>
 <translation id="7932611814134267012">Đã có quá nhiều email xác minh được gửi. Vui lòng kiểm tra thư mục thư rác của bạn.</translation>
 <translation id="1364223093800750401">Email đã được xác minh.</translation>
+<translation id="1054874027734589261">Bạn đã nhập quá nhiều mã không chính xác. Hủy xác minh và thử lại.</translation>
+<translation id="1353061468772282268">Mã xác minh đã hết hạn. Hủy xác minh và thử lại.</translation>
 <translation id="3353844160742960162">Tinh chỉnh cài đặt quyền riêng tư</translation>
 <translation id="528205534230423181">Trang web này cung cấp các cài đặt quyền riêng tư mà Brave có thể tự động điều chỉnh cho bạn. Đây là những gì chúng tôi khuyến nghị:</translation>
 <translation id="1063227610401477317">Áp dụng thay đổi</translation>
 <translation id="5539769255716491933">Báo cáo các bước thất bại</translation>
 <translation id="7562163394445060270">Không hoàn thành tác vụ</translation>
+<translation id="691082536326552372">Báo cáo các bước thất bại</translation>
+<translation id="2731141092023803480">Gửi báo cáo về các bước thất bại đến nhóm Brave. Báo cáo này sẽ chứa thông tin cần thiết để chúng tôi khắc phục sự cố. <ph name="LINK_BEFORE"/>Tìm hiểu thêm.<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">URL hiện tại</translation>
+<translation id="4739707522207259415">(Các) bước thất bại</translation>
+<translation id="1767991048059195456">Gửi báo cáo</translation>
+<translation id="2168036794078614559">Đã gửi báo cáo</translation>
 </translationbundle>

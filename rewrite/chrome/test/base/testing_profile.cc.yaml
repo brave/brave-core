@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Enable GCM in testing profiles.
+
+      Brave keeps GCM off unless `kBraveGCMChannelStatus` is set, so tests that
+      rely on GCM, such as push subscriptions, need it on.
+    add_after_line:
+      line: RegisterUserProfilePrefs(testing_prefs_->registry());
+      code: |2-
+          EnableBraveGCMForTesting(*testing_prefs_);

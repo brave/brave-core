@@ -3,9 +3,11 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/browser/sources.gni")
 import("//brave/browser/updater/buildflags.gni")
 import("//brave/build/config.gni")
 import("//brave/components/local_ai/buildflags/buildflags.gni")
+import("//brave/ui/webui/custom_profile_image/buildflags/buildflags.gni")
 import("//build/buildflag_header.gni")
 import("//build/config/features.gni")
 import("//chrome/common/features.gni")
@@ -25,7 +27,9 @@ if (enable_sparkle && !build_sparkle) {
 source_set("browser_process") {
   visibility = [
     "//brave/browser/*",
+    "//brave/test/*",
     "//chrome/browser/*",
+    "//chrome/test/*",
   ]
 
   sources = [ "brave_browser_process.h" ]
@@ -50,17 +54,89 @@ source_set("browser_process") {
 source_set("brave_global_features") {
   sources = [ "brave_global_features.h" ]
 
-  public_deps = [ "//chrome/browser:global_features" ]
+  public_deps = [ "//extensions/buildflags" ]
 }
 
 source_set("brave_global_features_impl") {
-  visibility = [ "//chrome/browser" ]
+  visibility = [ "//brave/browser:core" ]
   sources = [ "brave_global_features.cc" ]
 
+  # //chrome/browser's global_features.cc includes the header.
+  public_deps = [ "//brave/browser:brave_global_features" ]
+
   deps = [
-    "//brave/browser:brave_global_features",
-    "//chrome/browser:global_features",
+    "//base",
+    "//brave/components/extension_malware_blocklist/common",
+    "//extensions/buildflags",
   ]
+
+  if (enable_extensions) {
+    deps += [ "//brave/components/extension_malware_blocklist/browser" ]
+  }
+}
+
+source_set("brave_browser_features") {
+  sources = [
+    "brave_browser_features.cc",
+    "brave_browser_features.h",
+  ]
+
+  # //brave/browser/brave_stats only includes the header, not otherwise
+  # depending on :core (#41501). //brave/browser/extensions:extensions'
+  # Android implementation needs the same: it includes this header without
+  # otherwise depending on :core (which depends back on :extensions), so
+  # a direct dep here avoids a cycle.
+  public_deps = [
+    "//base",
+    "//brave/components/v8/buildflags",
+  ]
+}
+
+# Header-only so targets that can't depend on :core can use it.
+source_set("tab_helpers_header") {
+  sources = [ "brave_tab_helpers.h" ]
+}
+
+source_set("core") {
+  visibility = [ "//chrome/browser" ]
+
+  configs += [
+    "//build/config/compiler:wexit_time_destructors",
+    "//build/config:precompiled_headers",
+  ]
+
+  sources = brave_chrome_browser_sources
+  deps = brave_chrome_browser_deps + [
+           "//brave/browser/download:chromium_impl",
+           "//brave/browser/profiles:chromium_impl",
+           "//brave/browser/ssl:chromium_impl",
+           "//brave/browser/ui/sync:chromium_impl",
+           "//brave/browser/ui/webui:favicon_source_chromium_impl",
+           "//brave/browser/ui/window_feature_controller:chromium_impl",
+           "//brave/components/brave_search_conversion",
+           "//brave/components/sponsored_content",
+           "//brave/components/variations",
+           "//brave/ui/webui/custom_profile_image/buildflags",
+         ]
+  if (!is_android) {
+    deps += [ "//chrome/browser/ui/webui/side_panel/bookmarks:mojo_bindings" ]
+  }
+  if (enable_brave_custom_profile_image_webui) {
+    deps += [
+      "//brave/browser/profiles/custom_profile_image",
+      "//brave/browser/ui/webui/custom_profile_image",
+    ]
+  }
+  public_deps = [
+    ":tab_helpers_header",
+    "//brave/components/debounce/core/common",
+    "//brave/components/ephemeral_storage",
+    "//brave/components/psst/buildflags",
+    "//brave/components/url_sanitizer/core/browser",
+    "//chrome/browser:shell_integration",
+  ]
+  allow_circular_includes_from =
+      brave_chrome_browser_allow_circular_includes_from
 }
 
 group("browser") {
@@ -69,19 +145,7 @@ group("browser") {
     "//brave/browser/*",
     "//brave/components/brave_rewards/core/engine:headers",
     "//brave/test:*",
-
-    # these are layering violation and need to be fixed
-    "//brave/components/brave_rewards/content:testutil",
-    "//brave/components/brave_rewards/test:brave_rewards_unit_tests",
   ]
-
-  if (enable_sparkle) {
-    if (build_sparkle) {
-      deps = [ "//brave/vendor/sparkle:sparkle_framework_bundle_data" ]
-    } else {
-      deps = [ ":prebuilt_sparkle_framework_bundle_data" ]
-    }
-  }
 
   # Group depending on upstream's counterpart to make it easier to manage
   # dependencies in brave/ (//chrome/browser does not depend on this target

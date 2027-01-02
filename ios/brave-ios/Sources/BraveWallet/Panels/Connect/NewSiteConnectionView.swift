@@ -40,6 +40,21 @@ public struct NewSiteConnectionView: View {
   @State private var selectedAccounts: Set<BraveWallet.AccountInfo.ID> = []
   @State private var isConfirmationViewVisible: Bool = false
 
+  /// The origin whose `Next` button has been visible long enough to accept a
+  /// tap, so a tap aimed elsewhere cannot advance a prompt that was just drawn.
+  @State private var nextEnabledOrigin: String?
+  /// Whether the pushed confirmation screen has been visible long enough for
+  /// `Confirm` to accept a tap. Re-armed every time that screen appears.
+  @State private var isConfirmDelayed: Bool = true
+
+  private var originId: String {
+    origin.url?.absoluteString ?? ""
+  }
+
+  private var isNextDelayed: Bool {
+    nextEnabledOrigin != originId
+  }
+
   private var accountInfos: [BraveWallet.AccountInfo] {
     let allAccounts = keyringStore.allAccounts.filter { $0.coin == coin }
     return allAccounts.filter {
@@ -91,7 +106,7 @@ public struct NewSiteConnectionView: View {
   }
 
   public var body: some View {
-    NavigationView {
+    NavigationStack {
       List {
         Section {
           headerView
@@ -100,19 +115,8 @@ public struct NewSiteConnectionView: View {
         Section {
           ForEach(accountInfos) { account in
             Button {
-              switch coin {
-              case .eth:
-                if selectedAccounts.contains(account.id) {
-                  selectedAccounts.remove(account.id)
-                } else {
-                  selectedAccounts.insert(account.id)
-                }
-              case .sol, .ada:
-                // only allow selecting one Solana/Cardano account at a time
-                selectedAccounts = .init(arrayLiteral: account.id)
-              default:
-                break  // not supported
-              }
+              // only allow selecting one account at a time
+              selectedAccounts = .init(arrayLiteral: account.id)
             } label: {
               HStack {
                 AddressView(address: account.address) {
@@ -144,31 +148,26 @@ public struct NewSiteConnectionView: View {
         }
         Section {
           Button {
+            guard !isNextDelayed else { return }
             isConfirmationViewVisible = true
           } label: {
             Text(Strings.Wallet.next)
           }
           .buttonStyle(.filled)
           .controlSize(.large)
-          .disabled(selectedAccounts.isEmpty)
+          .disabled(selectedAccounts.isEmpty || isNextDelayed)
           .animation(.default, value: selectedAccounts.isEmpty)
           .frame(maxWidth: .infinity)
-          .background(
-            NavigationLink(
-              isActive: $isConfirmationViewVisible,
-              destination: {
-                confirmationView
-              },
-              label: {
-                EmptyView()
-              }
-            )
-            .hidden()
-          )
         }
         .listRowBackground(Color.clear)
       }
       .listStyle(InsetGroupedListStyle())
+      .navigationDestination(
+        isPresented: $isConfirmationViewVisible,
+        destination: {
+          confirmationView
+        }
+      )
       .navigationBarTitleDisplayMode(.inline)
       .navigationTitle(Strings.Wallet.newSiteConnectScreenTitle)
       .toolbar {
@@ -182,7 +181,6 @@ public struct NewSiteConnectionView: View {
         }
       }
     }
-    .navigationViewStyle(.stack)
     .onAppear {
       if accounts.contains(keyringStore.selectedAccount.address),
         keyringStore.selectedAccount.coin == coin
@@ -202,6 +200,12 @@ public struct NewSiteConnectionView: View {
           }
         }
       }
+    }
+    .task(id: originId) {
+      let originId = originId
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      nextEnabledOrigin = originId
     }
   }
 
@@ -240,6 +244,7 @@ public struct NewSiteConnectionView: View {
       .listRowBackground(Color.clear)
       Section {
         Button {
+          guard !isConfirmDelayed else { return }
           let accounts =
             accountInfos
             .filter { selectedAccounts.contains($0.id) }
@@ -251,12 +256,19 @@ public struct NewSiteConnectionView: View {
         .buttonStyle(.filled)
         .controlSize(.large)
         .frame(maxWidth: .infinity)
+        .disabled(isConfirmDelayed)
       }
       .listRowBackground(Color.clear)
     }
     .listStyle(InsetGroupedListStyle())
     .navigationTitle(Strings.Wallet.newSiteConnectScreenTitle)
     .navigationBarTitleDisplayMode(.inline)
+    .task {
+      isConfirmDelayed = true
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      isConfirmDelayed = false
+    }
   }
 }
 

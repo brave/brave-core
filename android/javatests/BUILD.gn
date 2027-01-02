@@ -8,7 +8,6 @@ import("//build/config/android/rules.gni")
 
 testonly = true
 
-# Contain all source code that is used by tests in a different package.
 android_library("brave_test_java_helper") {
   sources = [ "//chrome/android/javatests/src/org/chromium/chrome/browser/site_settings/SiteSettingsTestUtils.java" ]
   public_deps = [
@@ -97,6 +96,7 @@ android_library(
     "//base/test:public_transit_java",
     "//brave/browser/password_manager/android:test_support_java",
     "//chrome/android:chrome_app_java_resources",
+    "//chrome/browser/history:java",
     "//chrome/browser/password_manager/android:java",
     "//components/password_manager/core/browser:password_manager_java_enums",
     "//content/public/android:content_full_java",
@@ -134,7 +134,10 @@ android_library("brave_test_java_org.chromium.components.browser_ui.media") {
   deps = [
     ":brave_test_java_helper",
     "//brave/components/browser_ui/media/android:java",
+    "//components/browser_ui/media/android:java",
+    "//content/public/android:content_full_java",
     "//content/public/android:content_java",
+    "//content/public/test/android:content_java_test_support",
     "//third_party/android_deps:org_mockito_mockito_core_java",
     "//third_party/mockito:mockito_java",
     "//ui/android:ui_no_recycler_view_java",

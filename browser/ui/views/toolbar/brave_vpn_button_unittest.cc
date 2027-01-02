@@ -6,17 +6,22 @@
 #include "brave/browser/ui/views/toolbar/brave_vpn_button.h"
 
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "base/functional/callback_helpers.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/run_loop.h"
+#include "base/test/run_until.h"
+#include "brave/app/vector_icons/vector_icons.h"
 #include "brave/browser/brave_vpn/brave_vpn_service_factory.h"
 #include "brave/components/brave_vpn/browser/brave_vpn_service.h"
 #include "brave/components/skus/browser/skus_utils.h"
 #include "brave/test/base/testing_brave_browser_process.h"
 #include "chrome/browser/prefs/browser_prefs.h"
 #include "chrome/browser/themes/theme_service_factory.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/test/base/test_browser_window.h"
 #include "chrome/test/base/testing_browser_process.h"
@@ -43,12 +48,13 @@ class BraveVpnButtonUnitTest : public testing::Test {
   BraveVpnButtonUnitTest(const BraveVpnButtonUnitTest&) = delete;
   BraveVpnButtonUnitTest& operator=(const BraveVpnButtonUnitTest&) = delete;
 
-  Browser* GetBrowser() {
+  BrowserWindowInterface* GetBrowser() {
     if (!browser_) {
-      Browser::CreateParams params(profile(), true);
+      BrowserWindowCreateParams params(profile(), true);
       auto test_window = std::make_unique<TestBrowserWindow>();
       params.window = test_window.release();
-      browser_ = Browser::DeprecatedCreateOwnedForTesting(params);
+      browser_ =
+          DeprecatedCreateOwnedBrowserWindowForTesting(std::move(params));
     }
     return browser_.get();
   }
@@ -81,8 +87,8 @@ class BraveVpnButtonUnitTest : public testing::Test {
         ->SetBraveVPNConnectionManagerForTesting(std::move(manager));
 #endif  // BUILDFLAG(ENABLE_BRAVE_VPN_V1)
     ASSERT_TRUE(brave_vpn::BraveVpnServiceFactory::GetForProfile(
-        GetBrowser()->profile()));
-    ASSERT_TRUE(ThemeServiceFactory::GetForProfile(profile()));
+        GetBrowser()->GetProfile()));
+    ASSERT_TRUE(ThemeServiceFactory::GetForProfile(GetBrowser()->GetProfile()));
     button_ = std::make_unique<BraveVPNButton>(GetBrowser());
   }
 
@@ -100,27 +106,35 @@ class BraveVpnButtonUnitTest : public testing::Test {
     base::RunLoop().RunUntilIdle();
   }
 
-  bool IsErrorState() { return button_->IsErrorState(); }
+  BraveVpnService* service() {
+    return BraveVpnServiceFactory::GetForProfile(profile());
+  }
+
+  // The badge icon is what the button shows for its error state.
+  bool IsErrorState() const {
+    return &button_->GetBadgeIcon() == &kVpnIndicatorErrorIcon;
+  }
 
   void FireVpnState(mojom::ConnectionState state) {
     button_->SetVpnConnectionStateForTesting(state);
     button_->OnConnectionStateChanged(state);
   }
 
-  // Give button's visual connection state.
-  bool DoesButtonHaveConnectedState() const { return button_->is_connected_; }
+  // Give button's visual connection state, which is shown by its badge icon.
+  bool DoesButtonHaveConnectedState() const {
+    return &button_->GetBadgeIcon() == &kVpnIndicatorOnIcon;
+  }
 
   void SetPurchasedState(const std::string& env, mojom::PurchasedState state) {
-    button_->service_->SetPurchasedStateForTesting(env, state);
+    service()->SetPurchasedStateForTesting(env, state);
   }
 
   void SetConnectionState(mojom::ConnectionState state) {
-    button_->service_->SetConnectionStateForTesting(state);
+    service()->SetConnectionStateForTesting(state);
   }
 
-  bool IsOsVpnConnected() const {
-    return button_->service_->GetConnectionState() ==
-           mojom::ConnectionState::CONNECTED;
+  bool IsOsVpnConnected() {
+    return service()->GetConnectionState() == mojom::ConnectionState::CONNECTED;
   }
 
   content::BrowserTaskEnvironment task_environment_;
@@ -128,7 +142,7 @@ class BraveVpnButtonUnitTest : public testing::Test {
   ChromeLayoutProvider layout_provider_;
   network::TestURLLoaderFactory url_loader_factory_;
   scoped_refptr<network::SharedURLLoaderFactory> shared_url_loader_factory_;
-  std::unique_ptr<Browser> browser_;
+  std::unique_ptr<BrowserWindowInterface> browser_;
   std::unique_ptr<TestingProfile> profile_;
 };
 
@@ -157,20 +171,21 @@ TEST_F(BraveVpnButtonUnitTest, ButtonStateTestWithPurchasedState) {
   EXPECT_TRUE(IsOsVpnConnected());
 
   // Button should have not connected state when not purchased.
+  // The button starts without the connected state and it doesn't change here,
+  // so there is nothing to wait for.
   SetPurchasedState(env, mojom::PurchasedState::NOT_PURCHASED);
-  base::RunLoop().RunUntilIdle();
   EXPECT_FALSE(DoesButtonHaveConnectedState());
   EXPECT_TRUE(IsOsVpnConnected());
 
   // Button should have connected state when changed to purchased.
   SetPurchasedState(env, mojom::PurchasedState::PURCHASED);
-  base::RunLoop().RunUntilIdle();
-  EXPECT_TRUE(DoesButtonHaveConnectedState());
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return DoesButtonHaveConnectedState(); }));
   EXPECT_TRUE(IsOsVpnConnected());
 
   SetPurchasedState(env, mojom::PurchasedState::NOT_PURCHASED);
-  base::RunLoop().RunUntilIdle();
-  EXPECT_FALSE(DoesButtonHaveConnectedState());
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return !DoesButtonHaveConnectedState(); }));
   EXPECT_TRUE(IsOsVpnConnected());
 }
 

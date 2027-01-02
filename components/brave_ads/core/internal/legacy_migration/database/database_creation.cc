@@ -15,7 +15,7 @@
 #include "brave/components/brave_ads/core/internal/account/transactions/transactions_database_table.h"
 #include "brave/components/brave_ads/core/internal/common/database/database_transaction_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/campaigns_database_table.h"
-#include "brave/components/brave_ads/core/internal/creatives/conversions/creative_set_conversion_database_table.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_database_table.h"
 #include "brave/components/brave_ads/core/internal/creatives/creative_ads_database_table.h"
 #include "brave/components/brave_ads/core/internal/creatives/dayparts_database_table.h"
 #include "brave/components/brave_ads/core/internal/creatives/geo_targets_database_table.h"
@@ -23,12 +23,15 @@
 #include "brave/components/brave_ads/core/internal/creatives/notification_ads/creative_notification_ads_database_table.h"
 #include "brave/components/brave_ads/core/internal/creatives/segments_database_table.h"
 #include "brave/components/brave_ads/core/internal/history/ad_history_database_table.h"
+#include "brave/components/brave_ads/core/internal/targeting/behavioral/purchase_intent/resource/purchase_intent_signal_history_database_table.h"
+#include "brave/components/brave_ads/core/internal/targeting/contextual/text_classification/resource/text_classification_page_probabilities_database_table.h"
+#include "brave/components/brave_ads/core/internal/targeting/contextual/text_classification/resource/text_classification_probabilities_database_table.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_events_database_table.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom.h"
 
 namespace brave_ads::database {
 
-void Create(ResultCallback callback) {
+void Create(RunDBTransactionCallback callback) {
   mojom::DBTransactionInfoPtr mojom_db_transaction =
       mojom::DBTransactionInfo::New();
 
@@ -61,8 +64,8 @@ void Create(ResultCallback callback) {
   table::Deposits deposits_database_table;
   deposits_database_table.Create(mojom_db_transaction);
 
-  table::CreativeSetConversions creative_set_conversion_database_table;
-  creative_set_conversion_database_table.Create(mojom_db_transaction);
+  table::CampaignConversions campaign_conversion_database_table;
+  campaign_conversion_database_table.Create(mojom_db_transaction);
 
   table::CreativeNotificationAds creative_notification_ads_database_table;
   creative_notification_ads_database_table.Create(mojom_db_transaction);
@@ -78,6 +81,19 @@ void Create(ResultCallback callback) {
 
   table::Dayparts dayparts_database_table;
   dayparts_database_table.Create(mojom_db_transaction);
+
+  table::PurchaseIntentSignalHistory
+      purchase_intent_signal_history_database_table;
+  purchase_intent_signal_history_database_table.Create(mojom_db_transaction);
+
+  table::TextClassificationPageProbabilities
+      text_classification_page_probabilities_database_table;
+  text_classification_page_probabilities_database_table.Create(
+      mojom_db_transaction);
+
+  table::TextClassificationProbabilities
+      text_classification_probabilities_database_table;
+  text_classification_probabilities_database_table.Create(mojom_db_transaction);
 
   RunTransaction(FROM_HERE, std::move(mojom_db_transaction),
                  std::move(callback));

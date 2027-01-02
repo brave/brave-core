@@ -20,8 +20,6 @@ BASE_DECLARE_FEATURE(kBraveChangeActiveTabOnScrollEvent);
 
 BASE_DECLARE_FEATURE(kBraveSharedPinnedTabs);
 
-BASE_DECLARE_FEATURE(kBraveHorizontalTabsUpdate);
-
 BASE_DECLARE_FEATURE(kBraveVerticalTabScrollBar);
 
 BASE_DECLARE_FEATURE(kBraveVerticalTabHideCompletely);
@@ -30,7 +28,9 @@ BASE_DECLARE_FEATURE(kBraveTreeTab);
 
 BASE_DECLARE_FEATURE(kBraveScrollableTabStrip);
 
-bool HorizontalTabsUpdateEnabled();
+BASE_DECLARE_FEATURE(kBraveBringAllTabsToThisWindow);
+
+bool IsUpstreamVerticalTabsForceEnabled();
 
 }  // namespace tabs
 

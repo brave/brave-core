@@ -6,39 +6,70 @@
 import("//brave/build/config.gni")
 import("//brave/components/email_aliases/buildflags/buildflags.gni")
 
+# Header-only, so that users needing just the constants do not pull in the
+# service.
+source_set("constants") {
+  sources = [ "brave_account_constants.h" ]
+}
+
 source_set("brave_account") {
   sources = [
-    "brave_account_constants.h",
+    "brave_account_dependent_services.cc",
+    "brave_account_dependent_services.h",
     "brave_account_encryption.cc",
     "brave_account_encryption.h",
     "brave_account_service.cc",
     "brave_account_service.h",
     "brave_account_ui_base.h",
     "brave_account_utils.h",
-    "change_password.cc",
-    "change_password.h",
+    "flows/cancel_verification.cc",
+    "flows/cancel_verification.h",
+    "flows/change_password.cc",
+    "flows/change_password.h",
+    "flows/delete_account.cc",
+    "flows/delete_account.h",
+    "flows/flow_base.cc",
+    "flows/flow_base.h",
+    "flows/get_service_token.cc",
+    "flows/get_service_token.h",
+    "flows/log_out.cc",
+    "flows/log_out.h",
+    "flows/login.cc",
+    "flows/login.h",
+    "flows/make_error.h",
+    "flows/make_request.h",
+    "flows/register.cc",
+    "flows/register.h",
+    "flows/resend_verification_email.cc",
+    "flows/resend_verification_email.h",
+    "flows/reset_password.cc",
+    "flows/reset_password.h",
+    "flows/update_email.cc",
+    "flows/update_email.h",
+    "initializing_state.cc",
+    "initializing_state.h",
     "logged_in_state.cc",
     "logged_in_state.h",
     "logged_out_state.cc",
     "logged_out_state.h",
     "prefs.cc",
     "prefs.h",
-    "reset_password.cc",
-    "reset_password.h",
     "state_base.cc",
     "state_base.h",
-    "state_internal.h",
   ]
+
+  # brave_account_ui_base.h includes brave_account_constants.h.
+  public_deps = [ "//brave/components/brave_account:constants" ]
 
   deps = [
     "//base",
     "//brave/components/brave_account:features",
     "//brave/components/brave_account:internal",
-    "//brave/components/brave_account/endpoint_client",
     "//brave/components/brave_account/endpoints",
     "//brave/components/brave_account/mojom",
     "//brave/components/brave_account/resources",
     "//brave/components/constants",
+    "//brave/components/endpoint_client",
     "//brave/components/password_strength_meter",
     "//brave/components/password_strength_meter:mojom",
     "//brave/components/resources:static_resources_grit",
@@ -105,6 +136,10 @@ source_set("test_support") {
     "mock_brave_account_authentication.h",
     "mock_brave_account_authentication_observer.cc",
     "mock_brave_account_authentication_observer.h",
+    "mock_brave_account_dependent_service_registrar.cc",
+    "mock_brave_account_dependent_service_registrar.h",
+    "mock_brave_account_dependent_services_observer.cc",
+    "mock_brave_account_dependent_services_observer.h",
   ]
 
   deps = [
@@ -118,12 +153,21 @@ source_set("unit_tests") {
   testonly = true
 
   sources = [
+    "brave_account_dependent_services_unittest.cc",
     "brave_account_service_test.h",
     "brave_account_service_unittest.cc",
-    "change_password_unittest.cc",
+    "flows/cancel_verification_unittest.cc",
+    "flows/change_password_unittest.cc",
+    "flows/delete_account_unittest.cc",
+    "flows/flow_base_unittest.cc",
+    "flows/get_service_token_unittest.cc",
+    "flows/log_out_unittest.cc",
+    "flows/login_unittest.cc",
+    "flows/register_unittest.cc",
+    "flows/resend_verification_email_unittest.cc",
+    "flows/reset_password_unittest.cc",
+    "flows/update_email_unittest.cc",
     "prefs_unittest.cc",
-    "reset_password_unittest.cc",
-    "state_base_unittest.cc",
   ]
 
   deps = [
@@ -133,14 +177,15 @@ source_set("unit_tests") {
     "//brave/components/brave_account:features",
     "//brave/components/brave_account:internal",
     "//brave/components/brave_account:test_support",
-    "//brave/components/brave_account/endpoint_client",
-    "//brave/components/brave_account/endpoint_client:json_test_endpoint_bodies",
-    "//brave/components/brave_account/endpoint_client:test_support",
     "//brave/components/brave_account/endpoints",
     "//brave/components/brave_account/mojom",
+    "//brave/components/endpoint_client",
+    "//brave/components/endpoint_client:json_test_endpoint_bodies",
+    "//brave/components/endpoint_client:test_support",
     "//components/os_crypt/async/browser:test_support",
     "//components/os_crypt/async/common",
     "//components/prefs:test_support",
+    "//mojo/public/cpp/bindings",
     "//net",
     "//services/network:test_support",
     "//services/network/public/cpp",

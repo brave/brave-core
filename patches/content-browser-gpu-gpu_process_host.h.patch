@@ -1,0 +1,21 @@
+diff --git a/content/browser/gpu/gpu_process_host.h b/content/browser/gpu/gpu_process_host.h
+index 68d2f4d98e824db7f180a8c4bbb220074b1ee38d..48b6969b6348815461bf973ef3853fe308f29684 100644
+--- a/content/browser/gpu/gpu_process_host.h
++++ b/content/browser/gpu/gpu_process_host.h
+@@ -136,6 +136,16 @@ class GpuProcessHost final : public BrowserChildProcessHostDelegate,
+   }
+ #endif
+ 
++  #if BUILDFLAG(IS_WIN)
++  const std::string& executable_path() const { return executable_path_; }
++  #endif  // BUILDFLAG(IS_WIN)
++
++ protected:
++  #if BUILDFLAG(IS_WIN)
++  void DidGetExecutablePath(const std::string& path) override;
++  std::string executable_path_;
++  #endif  // BUILDFLAG(IS_WIN)
++
+  private:
+   enum class GpuTerminationOrigin {
+     kUnknownOrigin = 0,

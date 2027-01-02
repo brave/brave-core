@@ -1,12 +1,25 @@
 diff --git a/base/threading/thread_restrictions.h b/base/threading/thread_restrictions.h
-index 71f651ae10d849f5ede76144b57d445740f57111..751a92dc66f3b2ee8c700d4ee6db011690f78cb5 100644
+index 2fab04e1b9e5b0857897a25c0c635aa66156126a..60eed5267e7b6b512632650ce15de883a7ecfd9d 100644
 --- a/base/threading/thread_restrictions.h
 +++ b/base/threading/thread_restrictions.h
-@@ -743,6 +743,7 @@ class BASE_EXPORT ScopedAllowBaseSyncPrimitives {
-   ScopedAllowBaseSyncPrimitives& operator=(
+@@ -15,6 +15,11 @@
+ #include "base/location.h"
+ #include "build/build_config.h"
+ 
++class BraveBrowsingDataRemoverDelegate;
++namespace brave {
++class ProcessLauncher;
++}
++
+ // -----------------------------------------------------------------------------
+ // Usage documentation
+ // -----------------------------------------------------------------------------
+@@ -754,6 +759,8 @@ class BASE_EXPORT ScopedAllowBaseSyncPrimitives {
        const ScopedAllowBaseSyncPrimitives&) = delete;
  
-+  BRAVE_SCOPED_ALLOW_BASE_SYNC_PRIMITIVES_H
   private:
++  friend class ::BraveBrowsingDataRemoverDelegate;
++  friend class brave::ProcessLauncher;
    // This can only be instantiated by friends. Use
    // ScopedAllowBaseSyncPrimitivesForTesting in unit tests to avoid the friend
+   // requirement.

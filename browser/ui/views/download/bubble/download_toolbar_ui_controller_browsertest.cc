@@ -8,13 +8,15 @@
 #include "base/callback_list.h"
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
+#include "base/test/run_until.h"
 #include "chrome/browser/download/bubble/download_bubble_update_service.h"
 #include "chrome/browser/download/bubble/download_bubble_update_service_factory.h"
 #include "chrome/browser/download/download_item_model.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/download/download_display.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
-#include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
+#include "chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/download/public/common/download_item.h"
@@ -25,6 +27,11 @@
 #include "content/public/test/browser_test.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/models/image_model.h"
+#include "ui/color/color_id.h"
+#include "ui/color/color_provider.h"
+#include "ui/views/interaction/element_tracker_views.h"
+#include "ui/views/view_utils.h"
 
 using ::testing::NiceMock;
 using ::testing::Return;
@@ -55,7 +62,7 @@ class FakeDownloadBubbleUpdateService : public DownloadBubbleUpdateService {
   void AddItem(download::DownloadItem* item) { items_.push_back(item); }
 
  private:
-  std::vector<raw_ptr<download::DownloadItem, VectorExperimental>> items_;
+  std::vector<raw_ptr<download::DownloadItem>> items_;
 };
 
 std::unique_ptr<KeyedService> BuildFakeService(
@@ -86,21 +93,28 @@ class DownloadToolbarInsecureIconTest : public InProcessBrowserTest {
   FakeDownloadBubbleUpdateService* fake_service() {
     return static_cast<FakeDownloadBubbleUpdateService*>(
         DownloadBubbleUpdateServiceFactory::GetForProfile(
-            browser()->profile()));
+            browser()->GetProfile()));
   }
 
   ToolbarButton* download_button() {
-    return BrowserView::GetBrowserViewForBrowser(browser())
-        ->toolbar_button_provider()
-        ->GetDownloadButton();
+    return views::ElementTrackerViews::GetInstance()
+        ->GetFirstMatchingViewAs<ToolbarButton>(
+            kToolbarDownloadButtonElementId,
+            views::ElementTrackerViews::GetContextForView(
+                BrowserView::GetBrowserViewForBrowser(browser())));
   }
 
   DownloadToolbarUIController* controller() {
     return DownloadToolbarUIController::From(browser());
   }
 
+  // Outlives the test body: icon updates the controller posts can still read
+  // it through the fake service.
+  NiceMock<download::MockDownloadItem>& download_item() { return item_; }
+
  private:
   base::CallbackListSubscription subscription_;
+  NiceMock<download::MockDownloadItem> item_;
 };
 
 // Verifies that UpdateIcon_BraveImpl sets / clears the toolbar button colour
@@ -114,7 +128,7 @@ IN_PROC_BROWSER_TEST_F(DownloadToolbarInsecureIconTest, InsecureDownloadIcon) {
   auto* btn = download_button();
   ASSERT_NE(nullptr, btn) << "download button should be present after Show()";
 
-  NiceMock<download::MockDownloadItem> item;
+  NiceMock<download::MockDownloadItem>& item = download_item();
 
   // No insecure downloads — colour override must be absent.
   ctrl->UpdateDownloadIcon(
@@ -144,4 +158,62 @@ IN_PROC_BROWSER_TEST_F(DownloadToolbarInsecureIconTest, InsecureDownloadIcon) {
   EXPECT_TRUE(btn->HasIconEnabledColorsOverride()) << "state: BLOCK";
   EXPECT_EQ(&btn->GetVectorIcon(), &vector_icons::kNotSecureWarningOldIcon)
       << "state: BLOCK";
+}
+
+// A button created while there's an insecure download takes the warning icon
+// and color as it is created, without another download update.
+IN_PROC_BROWSER_TEST_F(DownloadToolbarInsecureIconTest,
+                       InsecureDownloadIconOnButtonCreated) {
+  auto* ctrl = controller();
+  ASSERT_NE(nullptr, ctrl);
+  ctrl->Show();
+  ASSERT_NE(nullptr, download_button());
+
+  NiceMock<download::MockDownloadItem>& item = download_item();
+  ON_CALL(item, GetInsecureDownloadStatus())
+      .WillByDefault(
+          Return(download::DownloadItem::InsecureDownloadStatus::WARN));
+  fake_service()->AddItem(&item);
+  ctrl->UpdateDownloadIcon(
+      {.new_state = DownloadDisplay::IconState::kProgress});
+
+  ctrl->Hide();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !download_button(); }));
+
+  ctrl->Show();
+  auto* btn = download_button();
+  ASSERT_NE(nullptr, btn);
+  EXPECT_TRUE(btn->HasIconEnabledColorsOverride());
+  EXPECT_EQ(&btn->GetVectorIcon(), &vector_icons::kNotSecureWarningOldIcon);
+}
+
+// Upstream's own icon refreshes, such as the one `SetEngagedIndicatorStyle()`
+// makes, keep the insecure-download colour while the action is engaged.
+IN_PROC_BROWSER_TEST_F(DownloadToolbarInsecureIconTest,
+                       InsecureDownloadColorSurvivesEngagedIconUpdate) {
+  auto* ctrl = controller();
+  ASSERT_NE(nullptr, ctrl);
+  ctrl->Show();
+  auto* btn = views::AsViewClass<PinnedActionToolbarButton>(download_button());
+  ASSERT_NE(nullptr, btn);
+
+  NiceMock<download::MockDownloadItem>& item = download_item();
+  ON_CALL(item, GetInsecureDownloadStatus())
+      .WillByDefault(
+          Return(download::DownloadItem::InsecureDownloadStatus::WARN));
+  fake_service()->AddItem(&item);
+  ctrl->UpdateDownloadIcon(
+      {.new_state = DownloadDisplay::IconState::kProgress});
+  ASSERT_TRUE(btn->HasIconEnabledColorsOverride());
+
+  btn->SetActionEngaged(true);
+  btn->SetEngagedIndicatorStyle(
+      ActionItemEngagedIndicatorStyle::kCircleHighlight);
+
+  const SkColor warning_color =
+      btn->GetColorProvider()->GetColor(ui::kColorAlertMediumSeverityIcon);
+  const std::optional<ui::ImageModel>& image =
+      btn->GetImageModel(views::Button::STATE_NORMAL);
+  ASSERT_TRUE(image.has_value());
+  EXPECT_TRUE(image->GetVectorIcon().color() == warning_color);
 }

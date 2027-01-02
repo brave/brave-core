@@ -1,8 +1,32 @@
 diff --git a/chrome/browser/resources/settings/people_page/sync_controls.ts b/chrome/browser/resources/settings/people_page/sync_controls.ts
-index 19d037da1ed8d050f500fbcf297840ca210ffec4..78783f7f1412914bd2848876e26467af9ffe1a22 100644
+index bb41fabcdb53507bb375ee5c400875de35f1f898..e6a435d8577a0926b57d75753db2a47221272c11 100644
 --- a/chrome/browser/resources/settings/people_page/sync_controls.ts
 +++ b/chrome/browser/resources/settings/people_page/sync_controls.ts
-@@ -167,7 +167,7 @@ export class SettingsSyncControlsElement extends
+@@ -100,6 +100,8 @@ export class SettingsSyncControlsElement extends
+       isAccountSettingsPage_: {type: Boolean},
+ 
+       batchUploadPromoHTML_: {type: String},
++
++      aiChatCheckboxLabel_: {type: String},
+     };
+   }
+ 
+@@ -122,6 +124,14 @@ export class SettingsSyncControlsElement extends
+   protected accessor batchUploadPromoHTML_: TrustedHTML =
+       window.trustedTypes!.emptyHTML;
+ 
++  protected readonly isAiChatSyncEnabled_: boolean =
++      loadTimeData.valueExists('isBraveSyncAIChatEnabled') &&
++      loadTimeData.getBoolean('isBraveSyncAIChatEnabled');
++  protected accessor aiChatCheckboxLabel_: string =
++      this.isAiChatSyncEnabled_ ?
++      loadTimeData.getString('aiChatCheckboxLabel') :
++      '';
++
+   override connectedCallback() {
+     super.connectedCallback();
+ 
+@@ -130,7 +140,7 @@ export class SettingsSyncControlsElement extends
  
      const router = Router.getInstance();
      const currentRoute = router.getCurrentRoute();
@@ -10,12 +34,26 @@ index 19d037da1ed8d050f500fbcf297840ca210ffec4..78783f7f1412914bd2848876e26467af
 +    if (currentRoute === routes.BRAVE_SYNC_SETUP) {
        this.syncBrowserProxy_.didNavigateToSyncPage();
      }
-     if (loadTimeData.getBoolean('replaceSyncPromosWithSignInPromos') &&
-@@ -362,6 +362,7 @@ export class SettingsSyncControlsElement extends
-   private disableTypeCheckBox_(
-       syncStatus: SyncStatus, syncAllDataTypes: boolean,
-       dataTypeManaged: boolean): boolean {
-+    if (dataTypeManaged) { return true; } if (!syncStatus || !this.syncPrefs) { return syncAllDataTypes }
-     if (!syncStatus) {
+     if (currentRoute === routes.ACCOUNT) {
+@@ -363,6 +373,12 @@ export class SettingsSyncControlsElement extends
+ 
+   protected disableTypeCheckBox_(dataTypeManaged: boolean|undefined|null):
+       boolean {
++    if (dataTypeManaged) {
++      return true;
++    }
++    if (!this.syncStatus || !this.syncPrefs) {
++      return !!this.syncPrefs?.syncAllDataTypes;
++    }
+     if (!this.syncStatus) {
        return true;
      }
+@@ -372,7 +388,7 @@ export class SettingsSyncControlsElement extends
+     }
+ 
+     if (this.syncStatus.signedInState === SignedInState.SYNCING) {
+-      return !!this.syncPrefs?.syncAllDataTypes;
++      return this.syncPrefs?.syncAllDataTypes;
+     }
+ 
+     // Toggles should be disabled on the account settings page if sync is

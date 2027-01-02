@@ -5,10 +5,12 @@
 
 #include "brave/components/brave_ads/core/internal/common/url/url_util_internal.h"
 
+#include "base/test/scoped_feature_list.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
-// npm run test -- brave_unit_tests --filter=BraveAds*
+// pnpm test brave_unit_tests --filter=BraveAds*
 
 namespace brave_ads::internal {
 
@@ -121,6 +123,47 @@ TEST(BraveAdsUrlUtilInternalTest,
 }
 
 TEST(BraveAdsUrlUtilInternalTest,
+     ShouldSupportInternalUrlWithChromeSchemeAndRecapHost) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(
+      brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_TRUE(ShouldSupportInternalUrl(GURL("chrome://recap")));
+}
+
+TEST(
+    BraveAdsUrlUtilInternalTest,
+    ShouldNotSupportInternalUrlWithChromeSchemeAndRecapHostIfFeatureIsDisabled) {
+  // Arrange
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitAndDisableFeature(brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportInternalUrl(GURL("chrome://recap")));
+}
+
+TEST(BraveAdsUrlUtilInternalTest,
+     ShouldNotSupportInternalUrlWithChromeSchemeAndRecapHostAndPath) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(
+      brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportInternalUrl(GURL("chrome://recap/foo")));
+}
+
+TEST(BraveAdsUrlUtilInternalTest,
+     ShouldNotSupportInternalUrlWithChromeSchemeAndRecapHostAndQuery) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(
+      brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportInternalUrl(GURL("chrome://recap?foo=bar")));
+}
+
+TEST(BraveAdsUrlUtilInternalTest,
      ShouldSupportInternalUrlWithChromeSchemeAndRewardsHost) {
   // Act & Assert
   EXPECT_TRUE(ShouldSupportInternalUrl(GURL("chrome://rewards")));
@@ -142,14 +185,6 @@ TEST(BraveAdsUrlUtilInternalTest,
      ShouldNotSupportInternalUrlWithChromeSchemeAndSettingsHostAndFooBarPath) {
   // Act & Assert
   EXPECT_FALSE(ShouldSupportInternalUrl(GURL("chrome://settings/foobar")));
-}
-
-TEST(
-    BraveAdsUrlUtilInternalTest,
-    ShouldSupportInternalUrlWithChromeSchemeAndSettingsHostAndSurveyPanelistPath) {
-  // Act & Assert
-  EXPECT_TRUE(
-      ShouldSupportInternalUrl(GURL("chrome://settings/surveyPanelist")));
 }
 
 TEST(

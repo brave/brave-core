@@ -6,6 +6,7 @@
 import '//resources/cr_elements/cr_icon_button/cr_icon_button.js'
 import '//resources/mojo/skia/public/mojom/skcolor.mojom-webui.js'
 import '//resources/brave/leo.bundle.js'
+import '../controls/settings_dropdown_menu.js'
 import '../controls/settings_toggle_button.js'
 
 import { I18nMixinLit } from '//resources/cr_elements/i18n_mixin_lit.js'
@@ -15,14 +16,19 @@ import {
   CrLitElement,
   PropertyValues,
 } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import { PrefServiceObserverMixinLit } from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
 
 import { ContainersStrings } from '../brave_generated_resources_webui_strings.js'
-import type { SettingsToggleButtonElement } from '../controls/settings_toggle_button.js'
 import {
   Container,
   ContainerOperationError,
   Icon,
+  NewTabTarget,
 } from '../containers.mojom-webui.js'
+import type {
+  DropdownMenuOptionList,
+  SettingsDropdownMenuElement,
+} from '../controls/settings_dropdown_menu.js'
 
 import backgroundColors from './background_colors.js'
 import { getCss } from './containers.css.js'
@@ -30,8 +36,17 @@ import { getHtml } from './containers.html.js'
 import type { ColorSelectedEvent } from './containers_background_chip.js'
 import { ContainersSettingsHandlerBrowserProxy } from './containers_browser_proxy.js'
 import type { IconSelectedEvent } from './containers_icon.js'
+import { DragReorderMixin, getDragReorderCss } from './drag_reorder_mixin.js'
 
-const SettingsBraveContentContainersElementBase = I18nMixinLit(CrLitElement)
+// Dropdown value for "new temporary container"; distinct from '' (no
+// container) and from any container id. Same sentinel traffic control uses.
+const kTemporaryContainerDropdownValue = '__temporary_container__'
+// Dropdown value for "ask every time" (the new-tab button shows the menu).
+const kAskEachTimeDropdownValue = '__ask_each_time__'
+
+const SettingsBraveContentContainersElementBase = DragReorderMixin(
+  PrefServiceObserverMixinLit(I18nMixinLit(CrLitElement)),
+)
 
 /**
  * 'settings-brave-content-containers' is the settings page containing settings for Containers
@@ -42,7 +57,7 @@ export class SettingsBraveContentContainersElement extends SettingsBraveContentC
   }
 
   static override get styles() {
-    return getCss()
+    return [getCss(), getDragReorderCss()]
   }
 
   override render() {
@@ -51,11 +66,14 @@ export class SettingsBraveContentContainersElement extends SettingsBraveContentC
 
   static override get properties() {
     return {
-      containersEnabled_: {
-        type: Boolean,
+      containersEnabledPref_: {
+        type: Object,
       },
       containersList_: {
         type: Array,
+      },
+      newTabTarget_: {
+        type: Object,
       },
       editingContainer_: {
         type: Object,
@@ -76,8 +94,12 @@ export class SettingsBraveContentContainersElement extends SettingsBraveContentC
   }
 
   private browserProxy = ContainersSettingsHandlerBrowserProxy.getInstance()
-  accessor containersEnabled_ = true
+  accessor containersEnabledPref_:
+    | chrome.settingsPrivate.PrefObject<boolean>
+    | undefined
   accessor containersList_: Container[] = []
+  // null means no container.
+  accessor newTabTarget_: NewTabTarget | null = null
   accessor editingContainer_: Container | undefined
   accessor deletingContainer_: Container | undefined
   accessor isEditDialogNameInvalid_ = false
@@ -86,42 +108,99 @@ export class SettingsBraveContentContainersElement extends SettingsBraveContentC
 
   override connectedCallback() {
     super.connectedCallback()
-    this.browserProxy.handler.getContainersEnabled().then(({ enabled }) => {
-      this.containersEnabled_ = enabled
-    })
     this.browserProxy.handler.getContainers().then(({ containers }) => {
       this.onContainersListUpdated_(containers)
     })
+    this.mirrorPref('brave.containers.enabled', 'containersEnabledPref_')
     this.browserProxy.callbackRouter.onContainersChanged.addListener(
       this.onContainersListUpdated_.bind(this),
     )
-    this.browserProxy.callbackRouter.onContainersEnabledChanged.addListener(
-      this.onContainersEnabledChanged_.bind(this),
+    this.browserProxy.handler.getNewTabTarget().then(({ target }) => {
+      this.newTabTarget_ = target
+    })
+    this.browserProxy.callbackRouter.onNewTabTargetChanged.addListener(
+      (target: NewTabTarget | null) => {
+        this.newTabTarget_ = target
+      },
     )
   }
 
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties)
     if (
-      changedProperties.has('containersEnabled_')
-      && !this.containersEnabled_
+      changedProperties.has('containersEnabledPref_')
+      && !this.containersEnabledPref_?.value
     ) {
       this.editingContainer_ = undefined
       this.deletingContainer_ = undefined
     }
   }
 
-  private onContainersEnabledChanged_(enabled: boolean) {
-    this.containersEnabled_ = enabled
-  }
-
-  onContainersEnabledChange_(e: Event) {
-    const toggle = e.target as SettingsToggleButtonElement
-    this.browserProxy.handler.setContainersEnabled(toggle.checked)
-  }
-
   onContainersListUpdated_(containers: Container[]) {
     this.containersList_ = containers
+    this.onReorderableItemsUpdated_()
+  }
+
+  override getReorderableIds_(): string[] {
+    return this.containersList_.map((c) => c.id)
+  }
+
+  override onItemsReordered_(orderedIds: string[]) {
+    this.browserProxy.handler
+      .reorderContainers(orderedIds)
+      .then(({ error }) => {
+        if (!error) {
+          this.onReorderableItemsUpdated_()
+        }
+      })
+      .catch(() => this.onReorderableItemsUpdated_())
+  }
+
+  newTabTargetMenuOptions_(): DropdownMenuOptionList {
+    return [
+      {
+        name: this.i18n(ContainersStrings.CXMENU_NO_CONTAINER),
+        value: '',
+      },
+      ...this.containersList_.map((c) => ({ name: c.name, value: c.id })),
+      {
+        name: this.i18n(ContainersStrings.CXMENU_NEW_TEMPORARY_CONTAINER),
+        value: kTemporaryContainerDropdownValue,
+      },
+      {
+        name: this.i18n(
+          ContainersStrings.SETTINGS_CONTAINERS_NEW_TAB_TARGET_ASK_LABEL,
+        ),
+        value: kAskEachTimeDropdownValue,
+      },
+    ]
+  }
+
+  newTabTargetDropdownValue_(): string {
+    if (this.newTabTarget_?.temporaryContainer !== undefined) {
+      return kTemporaryContainerDropdownValue
+    }
+    if (this.newTabTarget_?.askEachTime !== undefined) {
+      return kAskEachTimeDropdownValue
+    }
+    return this.newTabTarget_?.containerId ?? ''
+  }
+
+  async onNewTabTargetSettingsControlChange_(e: Event) {
+    const selected =
+      (e.target as SettingsDropdownMenuElement).getSelectedValue() ?? ''
+    let target: NewTabTarget | null = null
+    if (selected === kTemporaryContainerDropdownValue) {
+      target = { temporaryContainer: true }
+    } else if (selected === kAskEachTimeDropdownValue) {
+      target = { askEachTime: true }
+    } else if (selected) {
+      target = { containerId: selected }
+    }
+    const { error } = await this.browserProxy.handler.setNewTabTarget(target)
+    if (!error) {
+      this.newTabTarget_ = target
+    }
   }
 
   onAddContainerClick_() {

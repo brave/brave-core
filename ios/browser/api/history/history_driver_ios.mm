@@ -9,16 +9,16 @@
 
 #import "base/check.h"
 #import "components/browsing_data/core/history_notice_utils.h"
+#import "components/history/core/common/pref_names.h"
+#import "components/prefs/pref_service.h"
 #import "ios/chrome/browser/history/model/history_utils.h"
 
 using history::BrowsingHistoryService;
 
 #pragma mark - HistoryDriverIOS
 
-HistoryDriverIOS::HistoryDriverIOS(
-    WebHistoryServiceGetter history_service_getter)
-    : history_service_getter_(history_service_getter) {
-  DCHECK(!history_service_getter_.is_null());
+HistoryDriverIOS::HistoryDriverIOS(PrefService* prefs) : prefs_(prefs) {
+  CHECK(prefs_);
 }
 
 HistoryDriverIOS::~HistoryDriverIOS() = default;
@@ -55,15 +55,11 @@ void HistoryDriverIOS::HasOtherFormsOfBrowsingHistory(bool has_other_forms,
 }
 
 bool HistoryDriverIOS::AllowHistoryDeletions() {
-  return true;
+  return prefs_->GetBoolean(prefs::kAllowDeletingBrowserHistory);
 }
 
 bool HistoryDriverIOS::ShouldHideWebHistoryUrl(const GURL& url) {
   return !ios::CanAddURLToHistory(url);
-}
-
-history::WebHistoryService* HistoryDriverIOS::GetWebHistoryService() {
-  return history_service_getter_.Run();
 }
 
 void HistoryDriverIOS::ShouldShowNoticeAboutOtherFormsOfBrowsingHistory(

@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/webui/settings/site_settings_handler.h b/chrome/browser/ui/webui/settings/site_settings_handler.h
+index 443ac5325bc47fd6bf66fc9f933661d753426d48..29415d874a636758bc24f2b4d21d6a4f261a7ac0 100644
+--- a/chrome/browser/ui/webui/settings/site_settings_handler.h
++++ b/chrome/browser/ui/webui/settings/site_settings_handler.h
+@@ -251,6 +251,7 @@ class SiteSettingsHandler
+   BrowsingDataModel* GetBrowsingDataModelForTesting();
+ 
+  private:
++  friend class BraveSiteSettingsHandler;
+   friend class SiteSettingsHandlerBaseTest;
+   friend class SiteSettingsHandlerInfobarTest;
+   // TODO(crbug.com/40101962): Remove this friend class when the Persistent
+@@ -333,7 +334,7 @@ class SiteSettingsHandler
+   // to be removed when entries for |origins| are removed.
+   // TODO(crbug.com/40205603): This function is a temporary hack while the
+   // CookiesTreeModel is deprecated.
+-  void RemoveNonModelData(const std::vector<url::Origin>& origins);
++  virtual void RemoveNonModelData(const std::vector<url::Origin>& origins);
+ 
+   // Returns a dictionary containing the lists of the allowed permission
+   // grant objects granted via the File System Access API, per origin.

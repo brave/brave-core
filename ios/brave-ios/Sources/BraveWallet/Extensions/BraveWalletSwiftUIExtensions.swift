@@ -91,7 +91,7 @@ extension BraveWallet.NetworkInfo: @retroactive Identifiable {
       coingeckoId: "",
       chainId: chainId,
       coin: coin,
-      isShielded: false
+      zcashTokenType: .none
     )
   }
 
@@ -174,42 +174,20 @@ extension BraveWallet.CoinType: @retroactive Identifiable {
   }
 }
 
-extension BraveWallet.OnRampProvider: @retroactive Identifiable {
-  public var id: Int {
-    rawValue
-  }
-}
-
-extension BraveWallet.OnRampCurrency: @retroactive Identifiable {
-  public var id: String {
-    currencyCode
-  }
-
-  var symbol: String {
-    CurrencyCode.symbol(for: currencyCode)
-  }
-}
-
 extension BraveWallet.CoinMarket: @retroactive Identifiable {
   var uniqueId: String {
     "\(symbol)\(marketCapRank)"
   }
 }
 
-extension BraveWallet.MeldFiatCurrency: @retroactive Identifiable {
-  public var id: String {
-    currencyCode
-  }
-}
-
-extension BraveWallet.MeldServiceProvider: @retroactive Identifiable {
-  public var id: String {
-    serviceProvider
-  }
-}
-
-extension BraveWallet.MeldCryptoCurrency: @retroactive Identifiable {
-  public var id: String {
-    currencyCode
+extension View {
+  func readSize(onChange: @escaping (CGSize) -> Void) -> some View {
+    background(
+      GeometryReader { geometryProxy in
+        Color.clear
+          .preference(key: SizePreferenceKey.self, value: geometryProxy.size)
+      }
+    )
+    .onPreferenceChange(SizePreferenceKey.self, perform: onChange)
   }
 }

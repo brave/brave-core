@@ -4,10 +4,10 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import AlertCenter from '@brave/leo/react/alertCenter'
-import Button from '@brave/leo/react/button'
-import Dialog from '@brave/leo/react/dialog'
-import Icon from '@brave/leo/react/icon'
+import AlertCenter from '@brave/nala/react/alertCenter'
+import Button from '@brave/nala/react/button'
+import Dialog from '@brave/nala/react/dialog'
+import Icon from '@brave/nala/react/icon'
 import { getLocale } from '$web-common/locale'
 import classnames from '$web-common/classnames'
 import DragOverlay from '../drag_overlay'
@@ -19,11 +19,15 @@ import ConversationsList from '../conversations_list'
 import DeleteConversationModal from '../delete_conversation_modal'
 import { ConversationHeader } from '../header'
 import InputBox, { type InputBoxHandle } from '../input_box'
-import OpenExternalLinkModal from '../open_external_link_modal'
+import ImageLightbox from '../image_lightbox'
+import WorkspaceFileLightbox from '../workspace_file_lightbox'
 import RateMessagePrivacyModal from '../rate_message_privacy_modal'
 import SkillModal from '../skill_modal/skill_modal'
 import PrivacyMessage from '../privacy_message'
 import FeedbackForm from '../feedback_form'
+import ShareConversationModal from '../share_conversation_modal'
+import SharedConversationsModal from '../shared_conversations_modal'
+import VisionModelSwitchModal from '../vision_model_switch_modal'
 import ToolsMenu, {
   ExtendedActionEntry,
   getIsSkill,
@@ -32,7 +36,8 @@ import WelcomeGuide from '../welcome_guide'
 import styles from './style.module.scss'
 import Attachments from '../attachments'
 import useHasConversationStarted from '../../hooks/useHasConversationStarted'
-import { useExtractedQuery } from '../filter_menu/query'
+import useIsDocumentVisible from '../../hooks/useIsDocumentVisible'
+import { useExtractedQuery, useIsTriggerTyped } from '../filter_menu/query'
 import TabsMenu from '../filter_menu/attachments_menu'
 import { stringifyContent } from '../input_box/editable_content'
 
@@ -41,7 +46,36 @@ function Main() {
   const conversationContext = useConversation()
   const [isConversationListOpen, setIsConversationsListOpen] =
     React.useState(false)
+  const [isShareDialogOpen, setIsShareDialogOpen] = React.useState(false)
+  const [isSharedConversationsDialogOpen, setIsSharedConversationsDialogOpen] =
+    React.useState(false)
   const { isDragActive, isDragOver } = conversationContext
+
+  // Deleting the open conversation, usually from this list, starts a new one.
+  // Show it, as starting a new conversation from the list does.
+  conversationContext.api.useOnConversationDeleted(() => {
+    setIsConversationsListOpen(false)
+  }, [conversationContext.api])
+
+  // In the side panel the conversations list is an overlay that covers the
+  // whole conversation. In the full page it is beside it.
+  const isConversationListOverlayShown =
+    isConversationListOpen && !aiChatContext.isStandalone
+
+  // The conversation is viewed only while it is on screen: the page is visible
+  // and the list overlay doesn't cover it.
+  const isDocumentVisible = useIsDocumentVisible()
+  const { reportConversationIsVisible } =
+    conversationContext.api.conversationHandler
+  React.useEffect(() => {
+    reportConversationIsVisible(
+      isDocumentVisible && !isConversationListOverlayShown,
+    )
+  }, [
+    reportConversationIsVisible,
+    isDocumentVisible,
+    isConversationListOverlayShown,
+  ])
 
   const showAttachments = !!conversationContext.attachmentsDialog
 
@@ -56,6 +90,10 @@ function Main() {
   const hasConversationStarted = useHasConversationStarted(
     conversationContext.conversationUuid,
   )
+
+  const conversationTitle = aiChatContext.conversations.find(
+    (c) => c.uuid === conversationContext.conversationUuid,
+  )?.title
 
   const isHistoryPlaceholderData =
     conversationContext.api.useGetConversationHistory().isPlaceholderData
@@ -76,13 +114,14 @@ function Main() {
     return false
   }
 
-  const extractedQuery = useExtractedQuery(
-    stringifyContent(conversationContext.inputText),
-    {
-      onlyAtStart: true,
-      triggerCharacter: '/',
-    },
-  )
+  const input = stringifyContent(conversationContext.inputText)
+  const queryOptions = { onlyAtStart: true, triggerCharacter: '/' }
+  const extractedQuery = useExtractedQuery(input, queryOptions)
+
+  // Only filter tools for a / the user typed. Otherwise pasting text which
+  // starts with one (e.g. a file path) opens the menu over the input.
+  const [isSlashTyped, setIsSlashTyped] = useIsTriggerTyped(input, queryOptions)
+  const toolsQuery = isSlashTyped ? extractedQuery : null
 
   // Transform skills into ActionGroup format and append to actionList
   const categoriesWithSkills = React.useMemo(() => {
@@ -111,10 +150,12 @@ function Main() {
       requestAnimationFrame(() => {
         inputBoxRef.current?.focusInput()
       })
+      setIsSlashTyped(false)
     },
     [
       conversationContext.handleSkillClick,
       conversationContext.handleActionTypeClick,
+      setIsSlashTyped,
     ],
   )
 
@@ -146,7 +187,9 @@ function Main() {
 
   return (
     <main
-      data-testid='main'
+      data-testid={
+        aiChatContext.isStandalone ? 'standalone-main' : 'sidepanel-main'
+      }
       className={classnames({
         [styles.main]: true,
         [styles.mainPanel]: !aiChatContext.isStandalone,
@@ -156,8 +199,11 @@ function Main() {
       })}
     >
       <DragOverlay />
-      {isConversationListOpen && !aiChatContext.isStandalone && (
-        <div className={styles.conversationsList}>
+      {isConversationListOverlayShown && (
+        <div
+          className={styles.conversationsList}
+          data-testid='conversations-list'
+        >
           <div
             className={classnames({
               [styles.conversationsListHeader]: true,
@@ -174,6 +220,7 @@ function Main() {
             </Button>
           </div>
           <ConversationsList
+            coversConversation
             setIsConversationsListOpen={setIsConversationsListOpen}
           />
         </div>
@@ -182,9 +229,13 @@ function Main() {
       <ConversationHeader
         ref={headerElement}
         setIsConversationsListOpen={setIsConversationsListOpen}
+        startSharingConversation={() => setIsShareDialogOpen(true)}
+        manageSharedConversations={() =>
+          setIsSharedConversationsDialogOpen(true)
+        }
       />
       <AlertCenter
-        position='top-left'
+        position='top-center'
         className={styles.alertCenter}
       />
       {!aiChatContext.hasAcceptedAgreement && !hasConversationStarted ? (
@@ -198,20 +249,27 @@ function Main() {
         </div>
       ) : (
         <>
-          {conversationContext.isFeedbackFormVisible && (
-            <Dialog
-              isOpen
-              onClose={conversationContext.handleFeedbackFormCancel}
-              className={styles.attachmentsDialog}
-            >
-              <FeedbackForm />
-            </Dialog>
-          )}
-
           <aiChatContext.conversationEntriesComponent
             className={styles.conversationContainer}
           />
         </>
+      )}
+      {aiChatContext.isConversationShareEnabled && (
+        <ShareConversationModal
+          isOpen={isShareDialogOpen}
+          onClose={() => setIsShareDialogOpen(false)}
+          onManageShares={() => {
+            setIsShareDialogOpen(false)
+            setIsSharedConversationsDialogOpen(true)
+          }}
+        />
+      )}
+      {/* Mounted only while open so the list of shares is fetched fresh each
+      time the dialog is shown. */}
+      {isSharedConversationsDialogOpen && (
+        <SharedConversationsModal
+          onClose={() => setIsSharedConversationsDialogOpen(false)}
+        />
       )}
       {showAttachments && (
         <Dialog
@@ -230,7 +288,7 @@ function Main() {
             && conversationContext.isToolsMenuOpen
           }
           setIsOpen={conversationContext.setIsToolsMenuOpen}
-          query={extractedQuery}
+          query={toolsQuery}
           categories={categoriesWithSkills}
           isMobile={aiChatContext.isMobile}
           handleClick={handleToolsMenuClick}
@@ -247,8 +305,25 @@ function Main() {
         />
       </div>
       <DeleteConversationModal />
-      <OpenExternalLinkModal />
+      <VisionModelSwitchModal />
+      <ImageLightbox
+        file={conversationContext.previewUploadedFile}
+        onClose={() => conversationContext.setPreviewUploadedFile(null)}
+      />
+      <WorkspaceFileLightbox
+        file={conversationContext.previewWorkspaceFile}
+        onClose={() => conversationContext.setPreviewWorkspaceFile(null)}
+        conversationTitle={conversationTitle}
+        onOpen={(file) => {
+          aiChatContext.api.uiHandler.openWorkspaceFile(
+            { url: file.workspaceUrl },
+            file.filePath,
+          )
+          conversationContext.setPreviewWorkspaceFile(null)
+        }}
+      />
       <RateMessagePrivacyModal />
+      <FeedbackForm />
       {aiChatContext.skillDialog && <SkillModal />}
     </main>
   )

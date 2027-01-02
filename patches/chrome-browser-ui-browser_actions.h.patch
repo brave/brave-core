@@ -1,13 +1,27 @@
 diff --git a/chrome/browser/ui/browser_actions.h b/chrome/browser/ui/browser_actions.h
-index 8dda105f4a356467ba3a9e23f7663a42c0af86d1..875069eff6f73d29b24ae92ecacde8673bd23d57 100644
+index dc578ea21079663040366e006b914e51cd67fd29..830704394a5d8840ce811481838c2399b4b71f12 100644
 --- a/chrome/browser/ui/browser_actions.h
 +++ b/chrome/browser/ui/browser_actions.h
-@@ -24,7 +24,7 @@ class BrowserActions {
+@@ -31,12 +31,12 @@ class BrowserActions {
    explicit BrowserActions(BrowserWindowInterface* bwi);
    BrowserActions(const BrowserActions&) = delete;
    BrowserActions& operator=(const BrowserActions&) = delete;
 -  ~BrowserActions();
 +  virtual ~BrowserActions();
  
-   static std::u16string GetCleanTitleAndTooltipText(std::u16string string);
+   actions::ActionItem* root_action_item() const { return root_action_item_; }
  
+   // Initialization is separate from construction to allow more precise timing.
+-  void InitializeBrowserActions();
++  virtual void InitializeBrowserActions();
+ 
+   void set_root_action_item_for_testing(actions::ActionItem* item) {
+     root_action_item_ = item;
+@@ -46,6 +46,7 @@ class BrowserActions {
+       std::u16string_view synonyms);
+ 
+  private:
++  friend class BraveBrowserActions;
+   // Helper functions to initialize actions grouped roughly by their type.
+   void InitializeSidePanelActions();
+   void InitializePageActionIconActions();

@@ -4,7 +4,7 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
+import Button from '@brave/nala/react/button'
 
 // Selectors
 import { useSafeUISelector } from '../../../common/hooks/use-safe-selector'
@@ -35,8 +35,9 @@ import { SelectTokenModal } from '../composer_ui/select_token_modal/select_token
 import { QuoteInfo } from './components/swap/quote-info/quote-info'
 import { PrivacyModal } from './components/swap/privacy-modal/privacy-modal'
 import { ComposerControls } from '../composer_ui/composer_controls/composer_controls'
-import WalletPageWrapper from '../../../components/desktop/wallet-page-wrapper/wallet-page-wrapper'
-import { PanelActionHeader } from '../../../components/desktop/card-headers/panel-action-header'
+import WalletPageWrapper from '$wallet/page/components/wallet_page_wrapper/wallet_page_wrapper'
+import { DefaultPanelHeader } from '$wallet/page/components/card_headers/default_panel_header'
+import { PanelActionHeader } from '$wallet/page/components/card_headers/panel_action_header'
 import { SwapProviders } from './components/swap/swap_providers/swap_providers'
 import {
   BottomSheet, //
@@ -106,6 +107,7 @@ export const Swap = () => {
   // Selectors
   const isPanel = useSafeUISelector(UISelectors.isPanel)
   const isMobile = useSafeUISelector(UISelectors.isMobile)
+  const isSidePanel = useSafeUISelector(UISelectors.isSidePanel)
   const isMobileOrPanel = isMobile || isPanel
   const isIOS = useSafeUISelector(UISelectors.isIOS)
   const isKeyboardVisible = useIsKeyboardVisible()
@@ -140,22 +142,28 @@ export const Swap = () => {
     ? undefined
     : getDominantColorFromImageURL(toToken?.logo ?? '')
 
+  const title = isBridge
+    ? getLocale(S.BRAVE_WALLET_BRIDGE)
+    : getLocale(S.BRAVE_WALLET_SWAP)
+
   // render
   return (
     <>
       <WalletPageWrapper
         wrapContentInBox={true}
+        useCardInPanel={true}
         noCardPadding={true}
         noMinCardHeight={true}
-        hideNav={isMobileOrPanel}
+        hideNav={!isSidePanel && isMobileOrPanel}
         cardHeader={
-          isMobileOrPanel ? (
+          isSidePanel ? (
+            <DefaultPanelHeader
+              expandRoute={isBridge ? WalletRoutes.Bridge : WalletRoutes.Swap}
+              title={title}
+            />
+          ) : isMobileOrPanel ? (
             <PanelActionHeader
-              title={
-                isBridge
-                  ? getLocale('braveWalletBridge')
-                  : getLocale('braveWalletSwap')
-              }
+              title={title}
               expandRoute={isBridge ? WalletRoutes.Bridge : WalletRoutes.Swap}
             />
           ) : undefined
@@ -185,6 +193,7 @@ export const Swap = () => {
           tokenColor={tokenColor}
           fullWidth={true}
           justifyContent='space-between'
+          isSidePanel={isSidePanel}
         >
           <ToSectionWrapper fullWidth={true}>
             <ToAsset
@@ -247,7 +256,9 @@ export const Swap = () => {
                         justifyContent='flex-start'
                         gap='4px'
                       >
-                        {getLocale('braveWalletProviderNotSupported').replace(
+                        {getLocale(
+                          S.BRAVE_WALLET_PROVIDER_NOT_SUPPORTED,
+                        ).replace(
                           '$1',
                           SwapProviderNameMapping[selectedProvider],
                         )}
@@ -257,7 +268,7 @@ export const Swap = () => {
                             size='tiny'
                             onClick={() => setShowSwapProviders(true)}
                           >
-                            {getLocale('braveWalletChangeProvider')}
+                            {getLocale(S.BRAVE_WALLET_CHANGE_PROVIDER)}
                           </AlertMessageButton>
                         </div>
                       </AlertMessageWrapper>

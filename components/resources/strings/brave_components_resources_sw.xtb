@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Orodha ya Kusoma</translation>
 <translation id="4590997608186539865">Orodha ya kucheza</translation>
 <translation id="8027460023387054992">Kifanya Muhtasari wa Gumzo</translation>
-<translation id="8730621377337864115">Imekamilika</translation>
-<translation id="730042046912793465">Hili ni</translation>
-<translation id="2055363275850890030">Dirisha Binafsi</translation>
-<translation id="9133213713928851646">Brave hai’kumbuki kile unachofanya kwenye Dirisha Binafsi. Tovuti unazozitembelea hazitaonekana kwenye historia yako, na vidakuzi vinapotea unapokuwa ume’maliza. Madirisha Binafsi hata hivyo haya’kufanyi usitambulike kabisa mtandaoni.</translation>
-<translation id="5280085559200511517">Brave kamwe haikumbuki kile unachofanya kwenye Dirisha la Faragha. Tovuti unazotembelea haziwezi kuonekana kwenye historia yako. Vidakuzi, data za fomu, na data za tovuti hupotea mara tu unapofunga madirisha yote ya faragha. Kumbuka kuwa shughuli zako bado zinaweza kuonekana na mtoa huduma wako wa mtandao, waangalizi wapita njia, au mwajiri wako (ikiwa unatumia kompyuta au mtandao wa kazini).</translation>
-<translation id="2517912602053665378">Kwa faragha zaidi, fungua dirisha la faragha na Tor.</translation>
-<translation id="8759753423332885148">Jifunze zaidi.</translation>
-<translation id="8611976753572844841">Dirisha la Faragha lenye muunganisho wa Tor</translation>
-<translation id="1645589858096839236">Brave haihifadhi shughuli ya kuvinjari kutoka kwa Madirisha ya Faragha. Unapokuwa na muunganisho wa Tor, inakuwa vigumu zaidi kwa tovuti kuona anwani yako ya kweli ya IP na kwa wafuatiliaji wa mtandao kuona tovuti unazotembelea. Hata hivyo, ikiwa usalama wako wa kibinafsi unategemea kutojulikana, tumia Kivinjari cha Tor badala yake.</translation>
-<translation id="7919374705736538787">Vinjari kwa Usiri na</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Kwa kuvinjari kwa faragha, Brave itatumia DuckDuckGo kwa vivinjari katika Dirisha Binafsi. DuckDuckGo hakifuatilii historia yako ya kuvinjari, hivyo unaweza kuvinjari kwa faragha.</translation>
-<translation id="1925197199485958903">Katika Dirisha Binafsi na Tor, DuckDuckGo ni kivinjari chaguo msingi. Badhi ya vivinjari maarufu ni vigumu kutumia ukiwa na Tor. DuckDuckGo haifuatilii historia yako ya kuvinjari; na Tor, havijui hata anwani yako ya IP.</translation>
-<translation id="4371533307685765155">Vinjari na DuckDuckGo</translation>
-<translation id="548478195417408221">Fanya Madirisha ya Faragha kuwa ya faragha zaidi</translation>
-<translation id="3294503279952534143">Dirisha hili la Faragha ni la faragha zaidi</translation>
-<translation id="6126226144537295436">with Tor connectivity</translation>
-<translation id="8541421872680304667">Tor huficha anwani yako ya IP isifikiwe na tovuti unazotembelea, kwa kupeleka uvinjari wako kupitia seva mbalimbali kabla haijafikia eneo lako. Tor inaweza kupunguza kasi ya uvinjari wako na baadhi ya tovuti huenda zisifanye kazi kabisa.</translation>
-<translation id="8897548669448660973">Kutumia Madirisha ya Faragha hubadilisha tu kile ambacho Brave inafanya kwenye kifaa chako — hakubadilishi tabia ya mtu yeyote. Tor huficha anwani yako ya IP dhidi ya tovuti nyingine unazotembelea na kwa kiasi fulani hufanya kuwa vigumu zaidi, lakini si kutowezekana, kwa ISP au mwajiri wako kuona tovuti unazotembelea. Fungua Dirisha la Faragha lenye Tor kutoka kwenye menyu, au kwa [[ key ]].</translation>
-<translation id="6975708438781948564">Jifunze zaidi kuhusu Tor kwenye Brave</translation>
-<translation id="4712050378540986986">Hali ya Tor</translation>
-<translation id="1939334281379458295">Tor imeunganishwa kwa ufanisi</translation>
+<translation id="1493864413507930903">Muunganisho wa Tor umeanzishwa</translation>
 <translation id="8030169304546394654">Imeondolewa</translation>
 <translation id="2701204441419443612">Bado inaunganisha...</translation>
 <translation id="8813986611396294203">Kuna kupungua fulani kwa kasi katika mtandao wa Tor</translation>
 <translation id="2795840524629682765">Muunganisho wa Tor umekatika</translation>
-<translation id="9102894004288640876">Tor inaunganisha... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Unakumbana na tatizo la kuunganisha? Jaribu<ph name="BEGIN_LINK"/>kuzima<ph name="END_LINK"/> Dirisha la Faragha kwenye Tor na kuliwasha tena katika mipangilio.</translation>
+<translation id="5156472750652749040">Inaanzisha huduma ya Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Fungua <ph name="BEGIN_LINK"/>Mipangilio ya Brave<ph name="END_LINK"/>, zima Dirisha la Faragha kwa Tor, kisha uwashe tena.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Bado unatatizika?<ph name="END_BOLD"/> Jaribu kutumia <ph name="BEGIN_BRIDGES_LINK"/>madaraja ya<ph name="END_BRIDGES_LINK"/> au <ph name="BEGIN_SUPPORT_LINK"/>wasiliana na wasaidizi<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Wasiliana na wasaidizi.</translation>
+<translation id="408336132633586393">Dirisha la binafsi</translation>
+<translation id="3536812033901548623">Dirisha la Tor</translation>
+<translation id="4005777494997050678">Ficha maelezo</translation>
+<translation id="6907033119777296762">Onyesha maelezo</translation>
+<translation id="944340256927461196">Usiachi athari yoyote kwenye kifaa chako</translation>
+<translation id="2063044449012253966">Tovuti unazotembelea kwenye dirisha la faragha hazitaonekana kwenye historia yako. Vidakuzi, data ya fomu, na data ya tovuti vitatoweka mara tu madirisha yote ya faragha yatakapofungwa.</translation>
+<translation id="7395764193745523646">Mwonekano wa kuvinjari</translation>
+<translation id="8435098045013317895">Tambua kuwa—hata katika madirisha ya faragha—shughuli yako ya kuvinjari bado inaweza kuonekana kwa ISP wako, wachunguzi wa mtandao, au mwajiri wako (ikiwa unatumia kifaa/mtandao wa kazi).</translation>
+<translation id="809108739754887762">Usalama na kutotambulika</translation>
+<translation id="2517912602053665378">Kwa faragha zaidi, fungua dirisha la faragha na Tor.</translation>
+<translation id="3084785415910541247">Kuhusu madirisha ya Tor</translation>
+<translation id="3834838357000243521">Kwa muunganisho wa Tor, inakuwa vigumu zaidi kwa tovuti kuona anwani yako halisi ya IP na kwa waangalizi wa mtandao kuona tovuti unazotembelea.</translation>
+<translation id="198090922595821447">Ikiwa usalama wako binafsi unategemea kubaki bila kutambulika, tumia Tor Browser.</translation>
 <translation id="4272382368346338917">Vichujio vya Ziada</translation>
 <translation id="8949292968394988358">Onyo: Kuwasha vichujio vingi sana kutahafifisha ufanisi</translation>
 <translation id="8686201964111147748">Jumla ya matangazo na vifuatiliaji vilivyozuiwa:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Huu ni ukurasa wa hitilafu. Hauwezi kuripotiwa kama tovuti iliyo na kasoro.</translation>
 <translation id="6367576083705149078">Ikiwa utatoa maelezo ya mawasiliano yatahifadhiwa kwa ripoti za baadaye.</translation>
 <translation id="6806248680442980382">Asante kwa kusaidia kuboresha Brave kwa wote. Ripoti hii itakuwa tu na taarifa zinazohitajika ili kutuwezesha kurekebisha tovuti hii.</translation>
+<translation id="8759753423332885148">Jifunze zaidi.</translation>
 <translation id="8731661215617360873">Chagua chaguo moja</translation>
 <translation id="2805770823691782631">Maelezo ya ziada</translation>
 <translation id="8447940165862889275">(si Lazima)</translation>
@@ -262,8 +253,6 @@
 <translation id="1892970806832316900">Inasubiri hadi <ph name="DATE"/></translation>
 <translation id="7849926087559412554">Lo! Kivinjari chako hakiwezi kupokea Matangazo ya Faragha  ya Brave.</translation>
 <translation id="5177429570315095022">Kivinjari chako kinahitaji kusasishwa ili kuendelea kuona matangazo.</translation>
-<translation id="4593680147181354667">Kitambulisho cha Utambuzi</translation>
-<translation id="3995471429906554168">Maelezo ya Utambuzi</translation>
 <translation id="752216563428219524">Matangazo hayajaanzishwa, tafadhali uonyeshe upya ukurasa.</translation>
 <translation id="7422678632904904341">Kiasi:</translation>
 <translation id="6969783933307596818">Onyesha upya kiotomatiki kila baada ya sekunde 5</translation>
@@ -309,7 +298,6 @@
 <translation id="8118649457152178086">Nchi ya Zawadi:</translation>
 <translation id="2152423226436243241">Changa Kiotomatiki</translation>
 <translation id="7504352885209484360">Michango inayojirudia</translation>
-<translation id="916115051162298064">Utambuzi wa matangazo</translation>
 <translation id="7806880412350961625">Kumbukumbu ya matukio</translation>
 <translation id="4309915981827077375">Maelezo ya jumla</translation>
 <translation id="3662406032239313663">Rekodi</translation>
@@ -353,6 +341,7 @@
 <translation id="3552003743293281224">Fedha zilizopo kwenye akaunti</translation>
 <translation id="3866249974567520381">Maelezo</translation>
 <translation id="8605272644314973683">Zawadi za Brave ni</translation>
+<translation id="8730621377337864115">Imekamilika</translation>
 <translation id="298067735430872465">Mapato kutokana na Matangazo</translation>
 <translation id="1418534671788496616">Tazama historia amana</translation>
 <translation id="3412655388715513818">Ondoa tovuti hii</translation>
@@ -436,7 +425,6 @@
 <translation id="412480955826088549">Inapakua Kipengele...</translation>
 <translation id="4894106830958548828">Ninaelewa</translation>
 <translation id="2729085694451916573">Kipengee cha jaribio cha <ph name="PART_ONE"/>vishika nafasi<ph name="PART_ONE_END"/>. <ph name="PART_TWO"/>Pata maelezo zaidi<ph name="PART_TWO_END"/></translation>
-<translation id="6705666103672654256">Utafutaji wako na yaliyomo ya ukurasa huchakatwa kwenye kifaa hiki. Hakuna kinachotumwa kwa Brave au kuonekana na wakaguzi wa kibinadamu. Hii ni kipengele cha majaribio na haitafanya kazi sahihi kila wakati.</translation>
 <translation id="7534079972563542000">Vikoa Visivyoweza Kusimamishwa</translation>
 <translation id="4492298165410552103">Wezesha utumiaji wa Vikoa Visivyoweza Kusimamishwa katika Brave?</translation>
 <translation id="5015092481905019948">Brave itakuwa ikitumia <ph name="PROVIDER_NAME"/> kutatua majina ya vikoa vya <ph name="DOMAIN_LIST"/> yaliyo katika <ph name="DOMAIN_PROVIDER_NAME"/>. Brave huficha anwani yako ya IP. Ukiwezesha hii, <ph name="PROVIDER_NAME"/> itaona kuwa kuna mtu anayejaribu kutembelea vikoa hivi lakini haitaona zaidi ya hilo. Angalia masharti ya matumizi ya <ph name="PROVIDER_NAME"/> <ph name="BEGIN_PROVIDER_TOU_LINK"/><ph name="END_PROVIDER_TOU_LINK"/> na<ph name="BEGIN_PROVIDER_PRIVACY_LINK"/>sera ya faragha<ph name="END_PROVIDER_PRIVACY_LINK"/>.</translation>
@@ -525,10 +513,9 @@
     }</translation>
 <translation id="3264975266761862670">Uko tayari kuanza kupokea mapato?</translation>
 <translation id="2784412028126205842">Unganisha akaunti ya malipo</translation>
-<translation id="1789518312567918588">{ADS_VIEWED, plural,
-      =0 {Umeona matangazo <ph name="COUNT_BEGIN"/>#<ph name="COUNT_END"/> mwezi huu}
-      =1 {Unaweza kulipwa kwa tangazo <ph name="COUNT_BEGIN"/>#<ph name="COUNT_END"/> ambalo umeona mwezi huu.}
-      other {Unaweza kulipwa kwa matangazo <ph name="COUNT_BEGIN"/>#<ph name="COUNT_END"/> ambayo umeona mwezi huu.}
+<translation id="4083788716319248418">{ADS_VIEWED, plural,
+      =1 {Umeona tangazo <ph name="COUNT_BEGIN"/># <ph name="COUNT_END"/> mwezi huu}
+      other {Umeona matangazo <ph name="COUNT_BEGIN"/># <ph name="COUNT_END"/> mwezi huu}
     }</translation>
 <translation id="1100743684843603297">{ADS_VIEWED, plural,
       =0 {Umeona matangazo <ph name="COUNT_BEGIN"/>#<ph name="COUNT_END"/> mwezi huu}
@@ -786,9 +773,7 @@
 <translation id="5486744676117070166">Imeshindwa kupata thamani ya nonsi inayofuata</translation>
 <translation id="6180576227145734714">Data ya muamala 'kwa' lazima iwe anwani sahihi inapobainishwa</translation>
 <translation id="6688162556547723415">Mbinu iliyoombwa na/au akaunti haijaidhinishwa na mtumiaji.</translation>
-<translation id="8767749833522980474">Fedha ya kidijitali</translation>
 <translation id="6122742277607781713">Potifolio</translation>
-<translation id="7020503656406658141">Bei</translation>
 <translation id="3586775666459823714">NFT</translation>
 <translation id="1987317783729300807">Akaunti</translation>
 <translation id="3567988240819868195">Soko</translation>
@@ -815,8 +800,6 @@
 <translation id="223536150967420869">Nunua</translation>
 <translation id="538450413584738399">Swap</translation>
 <translation id="6810855196544084176">Bridge</translation>
-<translation id="3488255243387417752">Uza</translation>
-<translation id="5223034545851554347">Huna <ph name="TOKEN_SYMBOL"/> za kutosha katika akaunti hii.</translation>
 <translation id="6585419509320235293">Chagua mali ya kutuma</translation>
 <translation id="1018742998826182079">Chagua mali ya kubadilisha</translation>
 <translation id="2791691551852500015">Ingiza anwani ya mpokeaji</translation>
@@ -874,6 +857,7 @@
 <translation id="1114725160772317155">Hali ya mtoa huduma</translation>
 <translation id="2351357639951873714">Thibitisha kinga</translation>
 <translation id="7480044382160806610">Thibitisha ondoa kinga</translation>
+<translation id="6830542010524256586">Thibitisha kuhamisha</translation>
 <translation id="8332923694292360653">Tumia</translation>
 <translation id="3735740477244556633">Panga kwa</translation>
 <translation id="6484605214219822434">Kagua kiunganishi</translation>
@@ -912,7 +896,7 @@
 <translation id="1939235910515558387">Anza kutumia Pochi ya Brave baada ya dakika chache.</translation>
 <translation id="5844138175312846408">Je, tayari una pochi?</translation>
 <translation id="772643556080081594">Ninahitaji pochi ya ufuatiliaji tu</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Nembo ya Brave na Brave ni rajamu zilizosajiliwa za Brave Software, Inc. Majina ya bidhaa na nembo zingine zinaweza kuwa rajamu za kampuni zao husika. Haki zote zinamilikiwa.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Nembo ya Brave na Brave ni rajamu zilizosajiliwa za Brave Software, Inc. Majina ya bidhaa na nembo zingine zinaweza kuwa rajamu za kampuni zao husika. Haki zote zinamilikiwa.</translation>
 <translation id="7501957181231305652">au</translation>
 <translation id="375882617301124395">Cheleza pochi yako ya crypto</translation>
 <translation id="5024543173656851695">Ninaelewa kuwa nikipoteza maneno yangu ya urejeshaji, sitaweza kufikia pochi yangu ya crypto.</translation>
@@ -955,6 +939,11 @@
 <translation id="4362717653795263052">Rejesha akaunti za crypto za msingi</translation>
 <translation id="3038077262567136741">Weka kauli yako ya urejeshaji ili urejeshe akaunti yako ya Brave wallet crypto.</translation>
 <translation id="955918646509748368">Kauli ya urejeshaji iliyowekwa si sahihi.</translation>
+<translation id="7496330898672236908">Kifungu hiki cha kurejesha hakilingani na pochi yako. Kagua kifungu na ujaribu tena.</translation>
+<translation id="3798792138617904098">Ondoa akaunti zilizohamishwa?</translation>
+<translation id="2960631345291747230">Akaunti zilizohamishwa hazijahifadhiwa nakala na kifungu chako cha kurejesha. Zitaondolewa kutoka Brave Wallet, na huenda ukapoteza ufikiaji wa fedha zake kabisa isipokuwa umehifadhi nakala ya funguo zake za faragha.</translation>
+<translation id="8898583604592472741">Ondoa akaunti</translation>
+<translation id="1577629163207045190">Andika "<ph name="CONFIRMATION_PHRASE"/>" ili kuthibitisha.</translation>
 <translation id="8107437138787377150">Bandika kauli ya urejeshaji kutoka kwenye ubao nakili</translation>
 <translation id="4811736040444856406">Onyesha kaulisiri ya urejeshaji</translation>
 <translation id="4359319875297001084">Leta kutoka kwenye pochi za jadi za crypto ya Brave?</translation>
@@ -1055,6 +1044,8 @@
 <translation id="42126664696688958">Hamisha</translation>
 <translation id="1366855498335432549">Weka Pesa</translation>
 <translation id="3852653589653889099">Ficha akaunti</translation>
+<translation id="7894551779794125350">Acha kuficha akaunti</translation>
+<translation id="4905092798795191201">Fichua</translation>
 <translation id="790104325876206743">Mipangilio ya akaunti</translation>
 <translation id="8856844353253421399">Mara ya mwisho ilisasishwa <ph name="TIME_AGO"/> iliyopita</translation>
 <translation id="6322030314101903925">Hakuna mali zinazopatikana</translation>
@@ -1076,7 +1067,6 @@
 <translation id="1530109021798294736">Mainnet</translation>
 <translation id="1613627717923045622">Jaribu Mtandao</translation>
 <translation id="6742767287935968736">Sepolia</translation>
-<translation id="6749024162985917640">Localhost</translation>
 <translation id="3792938779249970121">Teua akaunti</translation>
 <translation id="6797737193502014008">Tafuta akaunti</translation>
 <translation id="3505920073976671674">Teua mtandao</translation>
@@ -1093,13 +1083,6 @@
 <translation id="3586931643579894722">Ficha maelezo</translation>
 <translation id="7702907602086592255">Kikoa</translation>
 <translation id="3586752056660754651">Ingia kwenye akaunti</translation>
-<translation id="4217653732094303705">Ufunguo wa umma wa usimbaji</translation>
-<translation id="3484981968509595506">DApp inaomba ufunguo wako wa usimbaji fiche wa umma</translation>
-<translation id="2300240008330189182"><ph name="URL"/> inaomba ufunguo wa pochi yako wa usimbaji fiche wa umma. Ukikubali kutoa ufunguo huu, tovuti hiyo itaweza kukuandikia ujumbe uliosimbwa.</translation>
-<translation id="3340247553212049934">Kutoa</translation>
-<translation id="1619778919922494944">DApp ingependa kusoma ujumbe huu ili kukamilisha ombi lako</translation>
-<translation id="714506544401754321">Ficha ujumbe</translation>
-<translation id="5039804452771397117">Ruhusu</translation>
 <translation id="9032898664193335413">Ruhusu programu hii kutumia <ph name="TOKEN_SYMBOL"/> yako?</translation>
 <translation id="854606191596163710">Kwa kutoa ruhusa hii, unaruhusu programu hii kutoa <ph name="VALUE"/> yako na kufanya miamala yako kuwa otomatiki.</translation>
 <translation id="8786100550345425552">Hariri ruhusa</translation>
@@ -1137,6 +1120,7 @@
 <translation id="793994607260936590">kwanza</translation>
 <translation id="4709524402122994378">miamala</translation>
 <translation id="4591079278963448049">Akunti ya tokeni inayohusishwa haipatikani bado. Kiasi kidogo cha SOL kitatumiwa kuifungua na kuifadhili.</translation>
+<translation id="1468846486094099016">Mzigo wa Sahihi Uliokadiriwa</translation>
 <translation id="3240773103344793224">Ombi la kubadilisha umiliki wa akaunti limetumwa</translation>
 <translation id="8041423758956015568">Muamala huu utakabidhi upya umiliki wa akaunti kwa programu mpya. Hatua hii haiwezi kutenduliwa na inaweza kusababisha kupoteza pesa.</translation>
 <translation id="1426320910664514906">Kikomo cha Gesi</translation>
@@ -1145,8 +1129,6 @@
 <translation id="1575262454612599115">Akaunti <ph name="NUMBER_OF_ACCOUNTS"/> zimeunganishwa</translation>
 <translation id="4804818685124855865">Ondoa</translation>
 <translation id="4305817255990598646">Badilisha</translation>
-<translation id="3423275441470187644">Trust</translation>
-<translation id="2391762656119864333">Kufuta</translation>
 <translation id="9218424917282368512">Badilisha mtandao</translation>
 <translation id="7526139040829362392">Badilisha akaunti</translation>
 <translation id="5565735124758917034">Inatumika</translation>
@@ -1307,6 +1289,12 @@
 <translation id="4642769870132666012">Muamala unaofuata</translation>
 <translation id="6917555475950364314">Muamala uliopita</translation>
 <translation id="5305367377612487857">Kataa <ph name="QUEUE_LENGTH"/> miamala</translation>
+<translation id="4710049353908799000">Weka idhini kwa zote</translation>
+<translation id="2796975414977418832">Hii inamruhusu mtumiaji aliye hapa chini kuhamisha kila NFT unayomiliki katika mkusanyiko huu. Hii inajumuisha NFT zozote utakazopokea baadaye.</translation>
+<translation id="1056898198331236512">Ilani</translation>
+<translation id="5152736799984934236">Ungependa kuipa tovuti hii ufikiaji wa NFT zako zote?</translation>
+<translation id="8574800409133185056">Unakaribia kumruhusu <ph name="ADDRESS"/> kuhamisha kila NFT katika pochi hii, ikiwa ni pamoja na zozote utakazopokea baadaye.</translation>
+<translation id="6303123556343351243">Thibitisha hata hivyo</translation>
 <translation id="4378475168089649292">Mtungo wa rekodi</translation>
 <translation id="1904295039023858291">Kiwango cha tokeni</translation>
 <translation id="9033453977881595182">Kitambulisho cha Tokeni</translation>
@@ -1332,7 +1320,6 @@
 <translation id="4312994183947987913">Nunua/Weka Mali</translation>
 <translation id="5133421763709317473">Hakuna mali yanayolingana na utafutaji au kichujio yaliyopatikana</translation>
 <translation id="6423985584914773314">Sio anwani halali ya FIL</translation>
-<translation id="6153197326949684688">Uza kwa <ph name="OFFRAMP_PROVIDER"/></translation>
 <translation id="5795821518596541838">Mshirika wa miamala</translation>
 <translation id="1916136859742693273">Brave Wallet hutumia Meld.io kusaidia kujumlisha na kuonyesha watoa huduma mbalimbali za crypto kwa maeneo yako. Tutashiriki taarifa na Meld.io kukamilisha muamala, ikiwa ni pamoja na anwani yako ya pochi na nambari ya nchi. Kwa maelezo zaidi soma sheria za matumizi za Meld.</translation>
 <translation id="245827814248186739">Nimesoma na kukubaliana na <ph name="LINK_BEFORE"/>Masharti ya matumizi ya Meld<ph name="LINK_AFTER"/></translation>
@@ -1412,8 +1399,10 @@
 <translation id="5503843345634715425">Kurudishwa pesa</translation>
 <translation id="1778601041100951971">Kuficha <ph name="AMOUNT"/></translation>
 <translation id="6439110433198887239">Kuficha <ph name="AMOUNT"/></translation>
+<translation id="6022412719565214018">Inahamisha <ph name="AMOUNT"/></translation>
 <translation id="5549369333299694936"><ph name="AMOUNT"/> imefichwa</translation>
 <translation id="3860973324426281816"><ph name="AMOUNT"/> imefichwa</translation>
+<translation id="7338153249873692854"><ph name="AMOUNT"/> imehamishwa</translation>
 <translation id="6622332794280225311">{PENDING_TRANSACTIONS, plural,
       =1 {muamala {PENDING_TRANSACTIONS} zaidi unasubiri.}
       other {miamala {PENDING_TRANSACTIONS} zaidi inasubiri.}
@@ -1461,6 +1450,12 @@
 <translation id="3009178788565917040">Toleo</translation>
 <translation id="7953669802889559161">Vingizo</translation>
 <translation id="4554024082642878647">Matokeo</translation>
+<translation id="5371133472668945195">Mint</translation>
+<translation id="6298850625966818206">Utoaji</translation>
+<translation id="797064699579611882">Heshi ya Data ya Skripti</translation>
+<translation id="2317256716536338565">Dhamana</translation>
+<translation id="4739988172452238850">Kurudishwa kwa Dhamana</translation>
+<translation id="4695732358958704457">Jumla ya Dhamana</translation>
 <translation id="1965889974717516497">Mitandao ya ziada</translation>
 <translation id="7691821949666755802">Jaribu mitandao</translation>
 <translation id="2816106784624007524">Kiwango cha gesi lazima kiwe namba kamili inayozidi 0</translation>
@@ -1520,7 +1515,6 @@
 <translation id="4100192671552260674">Akaunti Iliyowekewa Vikomo</translation>
 <translation id="1865659351831046902">Akaunti ya Tokeni Asili</translation>
 <translation id="3430421677512658698">Mint ya Tokeni</translation>
-<translation id="5371133472668945195">Mint</translation>
 <translation id="3591768665664470087">Watia Sahihi</translation>
 <translation id="2761935211528145049">Mjumbe</translation>
 <translation id="5048094297412542354">Mmiliki/Mjumbe</translation>
@@ -1606,6 +1600,13 @@
 <translation id="5333225216561354793">Tunahitaji ukiri vipengee vilivyo hapa chini</translation>
 <translation id="4284971227128011550">Ninaelewa kuwa hii ni pochi ya uangalizi wa binafsi na kwamba ni mimi pekee ninawajibika kwa fedha, mali au akaunti zozote zinazohusiana, na kuchukua hatua inayofaa ili kulinda, kutunza na kucheleza pochi yangu. Ninaelewa kuwa Brave haiwezi kufikia pochi yangu au kubatilisha miamala kwa niaba yangu na kwamba kaulisiri yangu ya kurejesha ufikiaji ndiyo njia ya PEKEE ya kupata tena ufikiaji ikiwa nenosiri litapotea, kifaa kitaibiwa au hali kama hiyo.</translation>
 <translation id="3604445540387095708">Nimesoma na ninakubaliana na <ph name="LINK_BEFORE"/>Sheria za matumizi<ph name="LINK_AFTER"/>.</translation>
+<translation id="7298195798382681320">Inapendekezwa</translation>
+<translation id="5261730884092815272">Maneno 12</translation>
+<translation id="4937679440025366600">Maneno 24</translation>
+<translation id="7875799385764282380">Usalama thabiti na wa haraka kuandika. Unatumiwa na pochi nyingi.</translation>
+<translation id="8157829085295816223">Ukingo wa juu zaidi wa usalama. Nzuri kwa matumizi katika pochi zingine (ambazo zinaweza kuhitaji kaulisiri ya maneno 24).</translation>
+<translation id="4357180991717571915">Chagua urefu wa kaulisiri yako ya kurejesha ufikiaji</translation>
+<translation id="8997001537838391693">Kaulisiri yako ya kurejesha ufikiaji hurejesha ufikiaji wa pochi ikiwa utasahau nenosiri lako au kupoteza kifaa chako. Utaihifadhi katika hatua zinazofuata.</translation>
 <translation id="1422451606553326863">Nunua crypto</translation>
 <translation id="3887541341068007345">Inatafuta viendelezi vya pochi...</translation>
 <translation id="8407091560429310499">Chagua mali</translation>
@@ -1634,7 +1635,7 @@
 <translation id="6646456430109279404">Ya ishirini na mbili</translation>
 <translation id="1961743941324393172">Ya ishirini na tatu</translation>
 <translation id="9079035825546416393">Ya ishirini na nne</translation>
-<translation id="1558531209852594808">Vibambo visivyo vya ASCII vimegunduliwa!</translation>
+<translation id="6980520267116175375">Vibambo visivyotarajiwa vimegunduliwa</translation>
 <translation id="442709594176931966">Tazama ujumbe asili</translation>
 <translation id="2239252396088484499">Tazama ujumbe katika usimbaji wa ASCII</translation>
 <translation id="2894654529758326923">Habari</translation>
@@ -1723,6 +1724,9 @@
 <translation id="2077392865355605472">Alama ya tokeni inahitajika</translation>
 <translation id="4636925020451566238">Desimali za tokeni za thamani ya usahihi zinahitjika</translation>
 <translation id="3797613444743816037">Anwani ya Mint</translation>
+<translation id="6571966497164575098">Kitambulisho cha rasilimali</translation>
+<translation id="2110442566771571217">Kitambulisho cha rasilimali ya tokeni si sahihi au ni tupu</translation>
+<translation id="4170599358417498979">Rasilimali maalum hazitumiki kwenye mtandao huu</translation>
 <translation id="7951915459354237451">Kikomo cha ada kimewekwa chini ya ada ya msingi. Muamala wako unaweza kuchukua muda mrefu au ukashindwa.</translation>
 <translation id="2227702748249086756">Imeshindwa kuleta makadirio ya ada</translation>
 <translation id="3225624966527491351">Hamisha NFT</translation>
@@ -1731,7 +1735,6 @@
 <translation id="9136462955850040542">Zinaweza Kuchukuana na NFT kwenye Solana (SPL) na Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Imekusanywa</translation>
 <translation id="8849001918648564819">Imefichwa</translation>
-<translation id="4905092798795191201">Fichua</translation>
 <translation id="6167809958646114660">Usionyeshe katika pochi</translation>
 <translation id="6948667383954749033">Tia alama kuwa si taka</translation>
 <translation id="5810047320613496595">Taka</translation>
@@ -1761,11 +1764,6 @@
 <translation id="5797060124625958778">Kipaumbele cha kasi</translation>
 <translation id="6213230117190778270">Pokea</translation>
 <translation id="6748108480210050150">Kutoka</translation>
-<translation id="4875290286426670462"><ph name="ASSET_SYMBOL"/> Zisizo na Kikomo</translation>
-<translation id="6018568069962140636">Tokeni hii haijathibitishwa</translation>
-<translation id="8549067157732633185">Tokeni hii imethibitishwa</translation>
-<translation id="2130170065617939165">Tokeni hii imethibitishwa kwenye orodha za <ph name="NUMBER_OF_LISTS"/></translation>
-<translation id="1554316484739382186">Mtumiaji: <ph name="ADDRESS"/></translation>
 <translation id="8533411848724153701">Gemini</translation>
 <translation id="4265415116535094892">Zebpay</translation>
 <translation id="3026353765778463291">Akaunti ya <ph name="PROVIDER"/></translation>
@@ -1782,11 +1780,6 @@
 <translation id="1531836666020185856">Inayoangaziwa</translation>
 <translation id="3225021799163709119">Maarufu</translation>
 <translation id="6854651431635060919">Akaunti ya Mtandao wa Majaribio</translation>
-<translation id="626850389704042219">Washa igizo la muamala</translation>
-<translation id="7414944309396133072">Angalia pitio la kadirio la mabadiliko ya salio lako</translation>
-<translation id="2761574758015819991">Tambua shughuli za malipo zinazoweza kuwa hatari</translation>
-<translation id="168533464844528463">Saidia kugundua majaribio ya wizi wa data ya binafsi</translation>
-<translation id="2410455471299328417">Huduma hii inatolewa na <ph name="BOLD_BEFORE"/>Blowfish.xyz<ph name="BOLD_AFTER"/> na inafuata <ph name="TERMS_LINK_BEFORE"/>Masharti yao ya Huduma<ph name="TERMS_LINK_AFTER"/> na <ph name="PRIVACY_POLICY_LINK_BEFORE"/>Sera ya Faragha<ph name="PRIVACY_POLICY_LINK_AFTER"/></translation>
 <translation id="8688672835843460752">Inapatikana</translation>
 <translation id="5296640085393149413">Fedha zinapatikana kwa matumizi.</translation>
 <translation id="2515906149804238711">Mabadiliko ambayo hayajakamilishwa katika salio lako la pochi.</translation>
@@ -1814,15 +1807,8 @@
 <translation id="2454691116905703258">Jina la tokeni la NFT linarejelea jina mahususi lililokabidhiwa kwa tokeni isiyobadilika ndani ya mkusanyiko au mradi maalum. Jina hili hutofautisha NFT moja kutoka kwa nyingine ndani ya mkusanyiko sawa.</translation>
 <translation id="3212749868469431851">Alama ya NFT inarejelea kitambulishi cha kipekee kinachotumika kutofautisha mkusanyiko au mradi wa NFT.</translation>
 <translation id="8198838794018761504">Ya kutazama tu</translation>
-<translation id="193368604235852218">Web3</translation>
-<translation id="3417321754118442366">Hakuna programu huria zilizopatikana</translation>
-<translation id="4864082959618144988">Pochi zinazotumika</translation>
-<translation id="5445224754926400848">Tembelea <ph name="VALUE"/></translation>
-<translation id="8355371587927005068">Vichujio</translation>
-<translation id="803703704549420287">Futa vichujio</translation>
-<translation id="1472675084647422956">Onyesha zaidi</translation>
 <translation id="4522570452068850558">Maelezo</translation>
-<translation id="4583937519241190398">Imethibitishwa na DappRadar</translation>
+<translation id="7417602392941345608">Brave kwa sasa inahamia kwenye Zcash NU6.3. Wakati wa uhamiaji huu, utendaji wa Zcash utakuwa mdogo kwa kuondoa kinga na kutuma kutoka kwa uwazi hadi uwazi.</translation>
 <translation id="8713438253026855351">Badilisha akaunti iliyofichwa</translation>
 <translation id="3526789880090101085">Ficha akaunti</translation>
 <translation id="3155166394760577549">Washaza ulinzi ili kuboresha faragha ya miamala yako.</translation>
@@ -1848,6 +1834,8 @@
 <translation id="7716113567047550378">Tafadhali usifunge dirisha hili mpaka usawazishaji umalizike.</translation>
 <translation id="5123590959308755060">Endelea kutumia pochi kwenye kichupo kipya</translation>
 <translation id="4594014034647546191">Bloku ya kuzaliwa ya akaunti iliyolindwa</translation>
+<translation id="2242190818083876475">Weka upya siku ya kuzaliwa ya akaunti</translation>
+<translation id="5080237867196215050">Kuweka upya siku ya kuzaliwa ya akaunti yako kutahitaji usawazishaji kamili upya. Weka bloku mpya ya kuzaliwa na ubofye "Weka upya siku ya kuzaliwa ya akaunti" ili kuendelea.</translation>
 <translation id="6666784075827260119">Siku ya kuzaliwa ya akaunti lazima iwe kubwa kuliko <ph name="BLOCK_NUMBER"/></translation>
 <translation id="3102477628835823956">Siku ya kuzaliwa ya akaunti lazima iwe ndogo kuliko <ph name="BLOCK_NUMBER"/></translation>
 <translation id="6850229669854962550"><ph name="BLOCKS"/> bloku nyuma</translation>
@@ -1855,50 +1843,19 @@
 <translation id="9086302186042011942">Inasawazisha</translation>
 <translation id="99991973626409495">Pitia kinga</translation>
 <translation id="6779429520470417361">Pitia kinga</translation>
+<translation id="7861093868637278059">Kagua uhamishaji</translation>
 <translation id="3114681061018999547">Kufunika</translation>
 <translation id="1564172583156967455">Kufunua</translation>
+<translation id="7040674372746105444">Inahamisha</translation>
 <translation id="8897189056319316783">Kinga ZEC</translation>
 <translation id="508249542337194541">Funua ZEC</translation>
+<translation id="3242332985109374549">Hamisha ZEC</translation>
 <translation id="3382275793825152362">Lindavifungashio</translation>
 <translation id="617149752238892649">Fungua fedha za Shields</translation>
 <translation id="8631765320256788981">Unatuma fedha kutoka kwa akaunti yako ya wazi kwenda kwenye akaunti yako iliyolindwa.</translation>
 <translation id="3860364671495430495">Unatuma fedha kutoka kwenye akaunti yako iliyofichwa kwenda kwenye akaunti yako ya wazi.</translation>
+<translation id="9664108035970394">Unatuma fedha kutoka kwa akaunti yako ya zamani iliyolindwa kwenda kwenye akaunti yako iliyolindwa.</translation>
 <translation id="7144878232160441200">Jaribu tena</translation>
-<translation id="9094621390791852268">Pitio la muamala halijafaulu.</translation>
-<translation id="4982713341035600933">Kadirio la mabadiliko ya salio</translation>
-<translation id="7197388583016272600">Maelezo ya idhini</translation>
-<translation id="3785613860627641047">Mabadiliko ya mamlaka</translation>
-<translation id="5135378583369915147">Inachanganua muamala</translation>
-<translation id="4744699166186440">Muweka Dau</translation>
-<translation id="6313747204807079184">Aliyetoa</translation>
-<translation id="4312670848214406213">Unampa mtu mwingine ruhusa ya kuhamisha tokeni kwa niaba yako.</translation>
-<translation id="5465460394116463557">Hii inaomba ruhusa ya kuhamisha tokeni nyingi, ambayo kwa kawaida huwa ni jaribio la wizi.</translation>
-<translation id="7315935420455987651">Tovuti hii inaweza kuwa ya bandia.</translation>
-<translation id="7772576967285233002">DApp hii itaweza kuhamisha tokeni kutoka kwenye akaunti yako baadaye.</translation>
-<translation id="438039795179295571">Tovuti hii imealamishwa kuwa yenye hatari kubwa na kuna uwezekano kuwa itajaribu kuiba pesa zako.</translation>
-<translation id="4852394547793286745">Kikoa hiki bado hakijathibitishwa. Endelea tu ikiwa unaamini tovuti.</translation>
-<translation id="5832443872711287128">Angalia tena anwani hii kwani inaweza kuwa inaiga mwasiliani wako wa awali.</translation>
-<translation id="5317646355693663165">Hii huhamisha umiliki wa salio lako la tokeni kwa mtu mwingine.</translation>
-<translation id="3459325260212799301">Tovuti hii imealamishwa kuwa si salama na/au ni hasidi. Kuendelea kunaweza kusababisha hasara.</translation>
-<translation id="5409388443146954820">Hii itaidhinisha zaidi ya vitendo 200. Isipokuwa hili limepangwa, jambo hili linaweza kuwa la nia mbaya.</translation>
-<translation id="6187462466381633445">Hii huomba zaidi ya idhini 200; ambalo kwa kawaida ni jaribio la kumaliza masalio yako.</translation>
-<translation id="3322526234603442338">Unabadilishana tokeni bila malipo yoyote. Kuna uwezekano kwamba hili ni kosa.</translation>
-<translation id="4773052969794445878">Unatuma pesa kwenye anwani ya tokeni ambapo zitapotea milele.</translation>
-<translation id="8144820760826901598">Hii huhamisha umiliki wa akaunti yako na masalio kwa mtu mwingine.</translation>
-<translation id="6023771436430346631">Hakuna pesa za kutosha kulipia ada ya gesi ya mtandao.</translation>
-<translation id="4753738223346804632">Hakuna pesa za kutosha kukamilisha muamala huu.</translation>
-<translation id="8661124952575076441">Muamala una uwezekano wa kutofaulu na kubatilishwa. Jaribio bado litatozwa gharama za gesi.</translation>
-<translation id="7660840414862537846">Hitilafu isiyotarajiwa kwenye pitio la muamala. Kuidhinisha kunaweza kutokuwa salama.</translation>
-<translation id="4683335916231560287">Hakuna mabadiliko yaliyogunduliwa</translation>
-<translation id="6769279318856228158">Mabadiliko ya umiliki wa akaunti</translation>
-<translation id="3200658657457611958">Weka igizo la jinsi muamala utakavyofanya kabla ya kuuidhinisha</translation>
-<translation id="8311005737513179222">Pitio la muamala halitumiki kwenye mtandao huu.</translation>
-<translation id="4282496974850444428">Unaona ujumbe huu kwa sababu ulijiandikisha katika huduma ya pitio la muamala.</translation>
-<translation id="6094399032955582807">Angalia mitandao inayopatikana</translation>
-<translation id="6644973832009582039">Uchanganuzi wa ujumbe wa EVM hautumiki kwa sasa</translation>
-<translation id="5222675470118670784">Uchanganuzi wa ujumbe wa EVM ni nini?</translation>
-<translation id="4085714860536252628">Huhakikisha usalama na usahihi kwa kuchunguza ujumbe unaotumwa kutoka kwa Ethereum Virtual Machine ambao huingiliana na mkataba mahiri wako au vitendo vyovyote.</translation>
-<translation id="7800112661494546348">Ni kama kuangalia barua tena ili kuhakikisha iko sawa kabisa kabla ya kuitia sahihi.</translation>
 <translation id="4750109510113597688">Muamala huu unaweza kujumuisha ada ya kuunda akaunti</translation>
 <translation id="6201709949885884577">Nenosiri linahitajika ili kuchukua hatua hii.</translation>
 <translation id="3435015606307655951">Uhamishaji Salama</translation>
@@ -1915,6 +1872,55 @@
 <translation id="2737084171727561244">Nenda kwenye Wasifu</translation>
 <translation id="3499452861061048987">Ongeza tokeni</translation>
 <translation id="5046066249040287308">Huduma ya Matumizi ya Brave Wallet</translation>
+<translation id="8767749833522980474">Fedha ya kidijitali</translation>
+<translation id="4509084261025090951">Pata kadi yako</translation>
+<translation id="3624463584770657372">Thibitisha utambulisho wako ili uone nambari za kadi na uanze kutumia.</translation>
+<translation id="2508337767012636987">Gusa ili kuthibitisha</translation>
+<translation id="703964541421486259">Ficha masalio</translation>
+<translation id="302114796458112924">Onyesha masalio</translation>
+<translation id="9083210401924577263">Kadi ya Tuzo za Brave</translation>
+<translation id="2433507940547922241">Sura</translation>
+<translation id="3435738964857648380">Usalama</translation>
+<translation id="6700561332544287722">Hitaji kufungua wakati ujao</translation>
+<translation id="5605360570977617291">Ficha <ph name="CARD_NAME"/> kutoka nyumbani?</translation>
+<translation id="2721464457853369512">Salio lako la <ph name="CARD_NAME"/> halijabadilika. Hii inaficha tu kadi kutoka nyumbani. Unaweza kuionyesha tena wakati wowote katika Mipangilio, chini ya Wallet.</translation>
+<translation id="1543259266592091784">Ongeza fedha</translation>
+<translation id="6202621179510403111">Kadi mpya</translation>
+<translation id="2366365638711338487">Mapato <ph name="DATE_BEGIN"/>(<ph name="DATE"/>)<ph name="DATE_END"/></translation>
+<translation id="4938547503015386493">Riba + <ph name="AMOUNT"/> BAT cashback</translation>
+<translation id="5124185664922725208">Matumizi</translation>
+<translation id="1591562245178063882">Mwezi huu</translation>
+<translation id="2781977263564899470">Pata kadi halisi</translation>
+<translation id="3388543273143324626">Tumia katika maduka na ATM</translation>
+<translation id="1985213995572254005">Thibitisha kadi</translation>
+<translation id="2337014485668045971">Kabla ya kuona nambari za kadi au kutumia Kadi yako ya Brave Rewards, Brave inahitaji kuthibitisha kuwa ni wewe. Hii inachukua takriban dakika 2.</translation>
+<translation id="2132090614799678284">Inahitajika ili kutoa kadi</translation>
+<translation id="2354133342061642694">Uthibitishaji wa utambulisho sawa na kadi yoyote ya malipo—ili wewe pekee uweze kutumia salio lako la Brave Rewards.</translation>
+<translation id="2340304584696196212">Kitambulisho chenye picha na selfie</translation>
+<translation id="7719863206024859058">Weka maelezo machache, piga picha ya pasipoti au leseni yako, na upige selfie.</translation>
+<translation id="7244819353903542664">Inaendelea kwenye kichupo kipya</translation>
+<translation id="3250021779826199434">Kamilisha huko, kisha ufungue tena Brave Wallet. Uthibitishaji ulioidhinishwa hufungua nambari za kadi kwenye kadi hii.</translation>
+<translation id="2605643000790781969">Kivinjari chako. Pochi yako. Pesa zako.</translation>
+<translation id="1926189282107219647">Brave Wallet huweka kadi zako, crypto, na Rewards pamoja. Kadi yako ya Brave Rewards inafanya kazi popote Mastercard inapokubaliwa. Pochi ya kujihifadhia inasaidia Ethereum, mitandao ya EVM, Solana, Filecoin, Bitcoin na zaidi.</translation>
+<translation id="983684149370309991">Anza na akaunti mpya</translation>
+<translation id="4607493634052853691">Sanidi Pochi ya Brave baada ya dakika chache.</translation>
+<translation id="7030074826345647106">Leta kaulisiri ya kurejesha kutoka kwa pochi yoyote.</translation>
+<translation id="6049908226336744328">Kutana na <ph name="TEXT_BEFORE"/>Brave Card<ph name="TEXT_AFTER"/> yako</translation>
+<translation id="2657721429706157462">Iongeze sasa na pochi yako itaanza kupata mapato tangu siku ya kwanza. Unaweza kuruka hatua hii na kuiwasha kutoka kwenye pochi yako wakati wowote unapotaka.</translation>
+<translation id="4392845893581178111">Kadi yako, tayari kuwashwa</translation>
+<translation id="1343886829160211173">Rudishiwa 1–5% ya BAT kwenye manunuzi</translation>
+<translation id="137730856121789363">Pata mapato kutoka Brave Ads unapovinjari</translation>
+<translation id="9139933811754364594">Pata APY ya 4.5% kwenye salio lako</translation>
+<translation id="8955879524711835843">Hakuna ada za kila mwezi wala za mwaka</translation>
+<translation id="7366202283814391889">Ongeza Brave Card</translation>
+<translation id="7852701490970071991">Pochi yako iko tayari</translation>
+<translation id="6898163064315484203">Kila kitu kiko tayari. Fungua Pochi ili uanze kutuma, kupokea, na kulipa ukitumia Brave.</translation>
+<translation id="8643021005896311803">Fungua pochi</translation>
+<translation id="9153261564927493725">Kadi zako, crypto, na Rewards</translation>
+<translation id="7322924119179955724">Sanidi pochi yako ili kufungua Brave Rewards Card. Leta kadi ulizohifadhi na upate BAT.</translation>
+<translation id="4472575034687746823">Anza</translation>
+<translation id="5137902393144339192">Inachukua takriban dakika moja</translation>
+<translation id="8869714146950527099">•••• 5028</translation>
 <translation id="3155170474926428993">Kifungua Tor</translation>
 <translation id="3745016858329272300">Maelezo ya Jumla</translation>
 <translation id="4045404575593562245">Matukio ya Udhibiti wa Tor</translation>
@@ -1925,10 +1931,9 @@
 <translation id="6024292492796847324">Tor Maendeleo ya Uanzishaji</translation>
 <translation id="8300751939969131609">Washa Habari za Brave, na usiwahi kukosa tukio</translation>
 <translation id="7758665172236842395">Fuata vyanzo unavyovipenda, kwa mlisho mmoja. Fungua tu kichupo kwenye Brave, telezesha chini, na... umefika!</translation>
-<translation id="2376542729617592331">Habari za Brave hufadhiliwa na matangazo kwa matangazo ya faragha, ambayo hayabainishi utambulisho.<ph name="LINK_START"/>Jifunze zaidi.<ph name="LINK_END"/>.</translation>
 <translation id="1765217911817124376">Washa Taarifa za Brave</translation>
 <translation id="1772301834467143364">Taarifa za Brave</translation>
-<translation id="6265592479622441247">Rudi kwenye <ph name="BEGIN_BOLD"/>Dashibodi<ph name="END_BOLD"/></translation>
+<translation id="1717242776111689224">Wezesha Brave News</translation>
 <translation id="3169472444629675720">Gundua</translation>
 <translation id="8981973962043893066">Tafuta tovuti, mada, au mlisho wa RSS</translation>
 <translation id="1498364270401875204">Vituo</translation>
@@ -1963,8 +1968,10 @@
 <translation id="736592699917579616">Chakula</translation>
 <translation id="5104499318017527547">Kujifurahisha</translation>
 <translation id="2228584369802328636">Michezo</translation>
+<translation id="1748819301509295490">Serikali</translation>
 <translation id="6941852195052765076">Afya</translation>
 <translation id="2233040275795129413">Mtindo wa Maisha</translation>
+<translation id="4102567721634170493">Habari za Karibu</translation>
 <translation id="5178222043222938163">Muziki</translation>
 <translation id="1322083935398004629">Siasa</translation>
 <translation id="8739620487574841501">Habari za Kanda</translation>
@@ -1993,6 +2000,10 @@
 <translation id="7948579849190819732">Kichupo cha sasa</translation>
 <translation id="7056969230130642253">Nyote mmeshikika.</translation>
 <translation id="7292242212818928219">Kuna maudhui mapya yanayopatikana. Pakia upya?</translation>
+<translation id="6007028324976222777">Leta kutoka OPML</translation>
+<translation id="8871004282386501355">Hamisha kwenda OPML</translation>
+<translation id="481478016164478903">Imeongeza wachapishaji <ph name="PUBLISHER_COUNT"/>, milisho ya moja kwa moja <ph name="FEED_COUNT"/> na chaneli <ph name="CHANNEL_COUNT"/>. Imeruka <ph name="SKIPPED_COUNT"/> zilizoongezwa tayari.</translation>
+<translation id="5537748547202815718">Haikuweza kuleta faili hiyo. Hakikisha ni faili halali ya OPML.</translation>
 <translation id="3924145049010392604">Meta</translation>
 <translation id="7481312909269577407">Mbele</translation>
 <translation id="1272079795634619415">Simamisha</translation>
@@ -2000,6 +2011,9 @@
 <translation id="7211681214230730336">Pakia tena kufuta akiba</translation>
 <translation id="1779766957982586368">Funga dirisha</translation>
 <translation id="5210365745912300556">Funga kichupo</translation>
+<translation id="8852436503814917529">Nenda kwenye kichupo kinachofuata</translation>
+<translation id="1543046737011894871">Nenda kwenye kichupo cha awali</translation>
+<translation id="8577900867298864393">Funga vichupo vyote rudufu</translation>
 <translation id="2291643155573394834">Kichupo kinachofuata</translation>
 <translation id="7748528009589593815">Kichupo kilichotangulia</translation>
 <translation id="3738690686686515962">Chagua kichupo 0</translation>
@@ -2017,7 +2031,6 @@
 <translation id="4841735924729216702">Menyu ya dirisha</translation>
 <translation id="3649256019230929621">Punguza kidirisha</translation>
 <translation id="906458777597946297">Ongeza kidirisha</translation>
-<translation id="2082612610620888017">Onyesha madirisha yote</translation>
 <translation id="1111843722790053332">Fungua katika dirisha la PWA</translation>
 <translation id="907981618023904259">Mipangilio ya programu ya wavuti</translation>
 <translation id="4138336125382947023">Maelezo ya programu ya wavuti</translation>
@@ -2047,7 +2060,7 @@
 <translation id="418195046117003119">Picha ya skrini ya kituo cha kushiriki</translation>
 <translation id="4712056949543885424">Onyesha kidhibiti cha manenosiri</translation>
 <translation id="8037472847879765671">Onyesha njia za kulipa</translation>
-<translation id="7269867954894010756">Onyesha anwani</translation>
+<translation id="6262574309547773475">Onyesha maelezo ya mawasiliano</translation>
 <translation id="6799213269525079335">Tafuta ifuatayo</translation>
 <translation id="8666632926482119393">Tafuta iliyopita</translation>
 <translation id="3567467864281922039">Funga utafutaji au sitisha</translation>
@@ -2076,7 +2089,6 @@
 <translation id="7012611213801651252">Onyesha menyu ya ishara</translation>
 <translation id="6263048902976129908">Onyesha zana za usanidi programu</translation>
 <translation id="1386786836007298307">Onyesha upau wa vidhibiti wa skprini nzima</translation>
-<translation id="461433814913785913">Weka mapendeleo upau</translation>
 <translation id="4722786500079380710">Geuza Matukio ya Javascript Apple</translation>
 <translation id="5825969867518399495">Sakinisha PWA</translation>
 <translation id="7888244262238732644">Onyesha ukurasa wa kudhibiti</translation>
@@ -2116,19 +2128,24 @@
 <translation id="6332027154313182926">Geuza VPN ya Brave</translation>
 <translation id="6539014233195996894">Geuza kunyamazisha kichupo</translation>
 <translation id="2682865834956428001">Geuza eneo la upau wa pembeni</translation>
-<translation id="6105745639559695088">Geuza upau wa pembeni</translation>
+<translation id="7095235686444800565">Geuza upau wa pembeni wa sasa</translation>
+<translation id="6330741325040551950">Geuza upau wa pembeni wa Alamisho</translation>
+<translation id="1973174482432326058">Geuza upau wa pembeni wa Orodha ya Kusoma</translation>
+<translation id="14910687022901840">Geuza upau wa pembeni wa Playlist</translation>
+<translation id="3195191401552731345">Geuza upau wa pembeni wa Brave News</translation>
 <translation id="3488252265135539275">Geuza vichupo vya wima</translation>
 <translation id="7134064542341959603">Geuza jina la dirisha la vichupo vya wima</translation>
 <translation id="3067105725259639716">Weka Mipangilio ya Habari za Brave</translation>
 <translation id="6286510487460330478">Weka mipangilio ya njia mkato</translation>
 <translation id="9214819486716388964">Onyesha Mazungumzo ya Brave</translation>
-<translation id="5950760360751948276">Onyesha upau wa alamisho kila wakati</translation>
-<translation id="2960757369920422313">Onyesha upau wa alamisho kwenye NTP</translation>
-<translation id="522953399371747698">Ficha upau wa alamisho</translation>
 <translation id="9079813619990532635">Hamisha alama zote za vitabu</translation>
 <translation id="134184943774258988">Geuza mwonekano wa kitufe cha Maalamisho yote</translation>
 <translation id="2158862020143233462">Geuza ngao</translation>
 <translation id="3010280727642018218">Geuza Javascript</translation>
+<translation id="8324318899000695659">Zuia vipengele</translation>
+<translation id="1431178128425877663">Picha ya skrini ya eneo lililochaguliwa</translation>
+<translation id="1996136784280719078">Picha ya skrini ya eneo linaloonekana</translation>
+<translation id="8628246278890401031">Picha ya skrini ya ukurasa mzima</translation>
 <translation id="188822869499214197">Onyesha kiputo cha orodha ya kucheza</translation>
 <translation id="3202536111478033084">Vichupo vya kundi kwenye asili ya sasa</translation>
 <translation id="6002210667729577411">Hamisha kundi kwa dirisha jipya</translation>
@@ -2171,7 +2188,18 @@
 <translation id="2367972762794486313">Onyesha programu</translation>
 <translation id="3142853026316054951">Washa/zima hali ya kuzingatia</translation>
 <translation id="3468387898712904997">Jina bandia jipya la barua pepe</translation>
+<translation id="4711475997833555304">Unda barua pepe ya nasibu inayotuma mbele kwenye kikasha chako.</translation>
+<translation id="5663901348199429994">Majina yako bandia ya barua pepe</translation>
 <translation id="2796584247246518451">Kontena mpya ya muda</translation>
+<translation id="3245820442044726291">Kichupo kipya katika kontena 1</translation>
+<translation id="2334911887877544075">Kichupo kipya katika kontena 2</translation>
+<translation id="1602946385055480380">Kichupo kipya katika kontena 3</translation>
+<translation id="63388135083857943">Kichupo kipya katika kontena 4</translation>
+<translation id="3315024844132513863">Kichupo kipya katika kontena 5</translation>
+<translation id="7106865918745667398">Kichupo kipya katika kontena 6</translation>
+<translation id="1013900941967500002">Kichupo kipya katika kontena 7</translation>
+<translation id="6106988913692168608">Kichupo kipya katika kontena 8</translation>
+<translation id="6193379559520495580">Kichupo kipya katika kontena 9</translation>
 <translation id="8591883849678260674">Tazama asili</translation>
 <translation id="1969654232209826429">usomaji wa dakika</translation>
 <translation id="4101707289420716287">Zima Speedreader</translation>
@@ -2224,28 +2252,28 @@
 <translation id="8743383817154663379">Kuna tatizo wakati wa kushughulikia ombi lako. Tafadhali jaribu tena baadaye.</translation>
 <translation id="2712650703044366764">Muundo huu una mwisho batili. Tafadhali hakikisha usanidi wako na ujaribu tena.</translation>
 <translation id="7092656392206649236">Kuna tatizo wakati wa kuwasiliana na Leo. Tafadhali jaribu tena.</translation>
+<translation id="4539536233699928121">Kuna tatizo wakati wa kuwasiliana na NEAR. Tafadhali jaribu tena.</translation>
 <translation id="3552709750512842961">Msimbo wa hali: <ph name="STATUS_CODE"/>, msimbo wa hitilafu: <ph name="ERROR_CODE"/></translation>
 <translation id="9215978379284690246">Msimbo wa hali: <ph name="STATUS_CODE"/></translation>
+<translation id="5820497878628354073">Msimbo wa hali: <ph name="STATUS_CODE"/>, msimbo wa hali wa ndani: <ph name="INNER_STATUS_CODE"/></translation>
 <translation id="1996126325390835277">Umefikia kikomo cha kiwango cha toleo la kulipia. Tafadhali jaribu tena baada ya saa chache.</translation>
+<translation id="6873128487002733717">Umefikia kikomo cha premium kwa muundo huu. Teua muundo tofauti au ujaribu tena baadaye.</translation>
+<translation id="2688661132468689309">Umefikia kikomo cha premium kwa muundo huu. Inajiweka upya baada ya <ph name="RESET_DURATION"/> (saa <ph name="RESET_TIME"/>). Teua muundo tofauti au ujaribu tena wakati huo.</translation>
 <translation id="3683964919745779766">Umefikia kikomo cha kiwango kwa muundo huu au huna mikopo. Tafadhali jaribu tena baadaye.</translation>
 <translation id="7692501701960747469">Ufunguo wa API uliowekwa kwa muundo huu si sahihi. Tafadhali angalia usanidi wako na ujaribu tena.</translation>
 <translation id="7905602379229309187">Sehemu ya mwisho ya huduma iliyojaa sana. Tafadhali jaribu tena baadaye.</translation>
 <translation id="8151638057146502721">Sanidi</translation>
 <translation id="999273441077650169">Mfano hubadilika kwa nguvu ili kutumia bora zaidi kwa kazi.<ph name="LINK_BEFORE"/>Jifunze zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="1238020084128916796">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Llama 3.1 8B, muundo ulioundwa na Meta kufanya kazi na kutumika katika hali nyingi za matumizi. Llama inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="3852808100039989429">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Qwen VL 30B, muundo ulioundwa na Alibaba Cloud kufanya kazi na kutumika katika hali nyingi za matumizi. Qwen inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="3812564134126884433">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GLM-5, muundo ulioundwa na Zhipu AI kufanya kazi na kutumika katika hali nyingi za matumizi. GLM-5 imewekwa na NEAR kupitia miundombinu yao binafsi na salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="784931275560506522">Habari, mimi ni Leo. Mimi ni msaidizi wa AI kutoka Brave. Nimewezeshwa na GLM-5.1, mfano uliotengenezwa na Zhipu AI ili uwe na utendaji wa hali ya juu na uweze kutumika katika matumizi mengi. GLM-5.1 inahifadhiwa kwenye NEAR kupitia miundombinu yao binafsi, salama na inayoweza kuthibitishwa.<ph name="LINK_BEFORE"/>Jifunze zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="8218534413919828549">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Qwen 3.6 35B, muundo ulioundwa na Alibaba Cloud kufanya kazi na kutumika katika hali nyingi za matumizi. Qwen inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="8659225822055186905">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GLM-5.3 Flash, muundo ulioundwa na Zhipu AI kufanya kazi na kutumika katika hali nyingi za matumizi. GLM-5.3 Flash imewekwa na NEAR kupitia miundombinu yao binafsi na salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="8932568551552504373">Habari, mimi ni Leo. Mimi ni msaidizi wa AI kutoka Brave. Ninaendeshwa na Claude Instant, mfano ulioundwa na Anthropic kwa ajili ya kazi za mazungumzo na uchakataji maandishi. Claude Instant unaendesha ndani ya miundombinu salama ya Brave.<ph name="LINK_BEFORE"/>Jifunze zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="3789772321824682783">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Claude Haiku, muundo ulioundwa na Anthropic kuwezesha mazungumzo na kazi za kuchakata maandishi. Claude Haiku inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="1778885220602472158">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Claude Sonnet, muundo ulioundwa na Anthropic kuwezesha mazungumzo na kazi za kuchakata maandishi. Claude Sonnet inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="6277330815126859513">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Llama 4 Maverick, muundo ulioundwa na Meta kufanya kazi na kutumika katika hali nyingi za matumizi. Llama 4 Maverick inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="5833148755396048122">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GPT OSS 20B, muundo ulioundwa na OpenAI kufanya kazi na kutumika katika hali nyingi za matumizi. GPT OSS 20B inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="5414593137581221307">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GPT OSS 120B, muundo ulioundwa na OpenAI kufanya kazi na kutumika katika hali nyingi za matumizi. GPT OSS 120B inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Mistral Large, muundo ulioundwa na Mistral kufanya kazi na kutumika katika hali nyingi za matumizi. Mistral Large inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="4026902371301997261">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Qwen 3 235B, muundo ulioundwa na Alibaba Cloud kufanya kazi na kutumika katika hali nyingi za matumizi. Qwen 3 235B inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Deepseek V3.2, muundo ulioundwa na Deepseek kufanya kazi na kutumika katika hali nyingi za matumizi. Deepseek V3.2 inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="3767678495358551728">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Qwen 3 Coder 480B, muundo ulioundwa na Alibaba Cloud kufanya kazi na kutumika katika hali nyingi za matumizi. Qwen 3 Coder 480B inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="3934503473603661122">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Grok 4.7, muundo bora wa kutafakari wa xAI kwenye Amazon Bedrock. Grok 4.7 inahudumiwa kupitia miundombinu salama ya AWS ya Brave.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="8983215701788462580">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GPT Luna, muundo wa haraka na wenye ucheleweshaji mdogo wa OpenAI kwenye Amazon Bedrock. GPT Luna inahudumiwa kupitia miundombinu salama ya AWS ya Brave.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="5278969721580944810">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GPT 5.6 Terra, muundo wa uzalishaji uliosawazishwa wa OpenAI kwenye Amazon Bedrock Mantle. GPT 5.6 Terra inahudumiwa kupitia miundombinu salama ya AWS ya Brave.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Claude Haiku, muundo ulioundwa na Anthropic kuwezesha mazungumzo na kazi za kuchakata maandishi. Claude Haiku inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="5475035333915581972">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Qwen 3.8 Flash Next, muundo ulioundwa na Alibaba Cloud kufanya kazi na kutumika katika hali nyingi za matumizi. Qwen 3.8 Flash Next inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GLM 5.3, muundo ulioundwa na Z.ai kufanya kazi na kutumika katika hali nyingi za matumizi. GLM 5.3 inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Claude Opus, muundo ulioundwa na Anthropic kuwezesha mazungumzo na kazi za kuchakata maandishi. Claude Opus inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GLM-4-7-Flash, muundo ulioundwa na Zhipu AI kufanya kazi na kutumika katika hali nyingi za matumizi. GLM-4-7-Flash inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Kimi K2.5, muundo ulioundwa na Moonshot AI kufanya kazi na kutumika katika hali nyingi za matumizi. Kimi K2.5 inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
@@ -2256,7 +2284,6 @@
 <translation id="4773408460773097271">Ollama</translation>
 <translation id="631371844654031449">Nyingi zilizopendekezwa</translation>
 <translation id="6568044140836233369">Onyesha miundo yote</translation>
-<translation id="6187065185557150870">Gumzo</translation>
 <translation id="4685048769603134644">Fungua ukurasa mzima</translation>
 <translation id="2961040541145689181">Gumzo jipya</translation>
 <translation id="7557539689487606886">Tumia Toleo la Kulipiwa</translation>
@@ -2268,20 +2295,15 @@
 <translation id="5543505256451301851">Jaribu kwa siku 7 bila malipo</translation>
 <translation id="849535826888024304">Kikomo cha kiwango cha majibu kimefikiwa</translation>
 <translation id="2252128900328632803">Umefikia kikomo cha kiwango cha Leo. Fungua kiwango cha juu cha majibu kwa kujisajili kwenye Toleo la Kulipia au ujaribu tena karibuni.</translation>
-<translation id="4173478269537830374">Gundua miundo tofauti ya AI</translation>
-<translation id="3245401959451976966">Wezesha ubunifu wako</translation>
-<translation id="4165928407303989823">Zingatia mada.</translation>
-<translation id="2389665228467129817">Piga gumzo kwa muda mrefu</translation>
+<translation id="8746303650199962589">Fikia LLM za kisasa zaidi kutoka Anthropic, OpenAI, DeepSeek, na zaidi</translation>
+<translation id="4366237751405135351">Pata miundo mahususi ya kazi kwa uandishi wa msimbo, uzalishaji wa maudhui, na zaidi</translation>
+<translation id="7494418589245805538">Pata vikomo vya kiwango cha juu kwa mazungumzo yako</translation>
 <translation id="8556044455877152001">Dola <ph name="PRICE_VALUE"/> za Marekani/mwezi</translation>
 <translation id="9031958221569934724">USD $ <ph name="PRICE_VALUE"/> /mwaka</translation>
-<translation id="1028627582482425924">Mwaka mmoja</translation>
-<translation id="36366199652730057">Thamani bora</translation>
+<translation id="4955814292505481804">Kila mwaka</translation>
+<translation id="7724435637185902140">Okoa ~17%</translation>
 <translation id="5151923271944811339">Badilisha hadi kwa hali isiyo ya malipo</translation>
 <translation id="5474757891469990756">Furahia uwezo kamili wa Leo kwa kutumia usajili wa Premium.</translation>
-<translation id="3453542753968940696">Ufikiaji mkuu kwa miundo thabiti zaidi na ujuzi tofauti.</translation>
-<translation id="5031778211368112461">Fikia miundo inayofaa kwa kazi za ubunifu na uzalishaji wa maudhui.</translation>
-<translation id="298783097210745222">Pata majibu sahihi zaidi kwa mazungumzo ya undani zaidi.</translation>
-<translation id="4314705522985583059">Pata vikomo vya kiwango cha juu kwa mazungumzo marefu zaidi.</translation>
 <translation id="1068954060985569277">Kipindi cha akaunti yako ya Brave kimeisha muda. Tafadhali tembelea ukurasa wako wa akaunti ili kufungua upya, kisha urudi ili kutumia vipengele vinavyolipiwa.</translation>
 <translation id="94736968936709953">Maoni yametumwa kwa mafanikio</translation>
 <translation id="9109355817507033196">Jibu limekosa kupendwa</translation>
@@ -2297,6 +2319,10 @@
 <translation id="3027575440738035995">Leo Inayolipiwa hutoa ufikiaji wa seti pana ya miundo ya lugha ili kutoa hata usahihi zaidi wa majibu. <ph name="LINK_BEFORE"/>Pata habari zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="8261506727792406068">Futa</translation>
 <translation id="6574153208133461043">Je, una uhakika unataka kufuta mazungumzo haya? Hatua hii haiwezi kutenduliwa.</translation>
+<translation id="1020105790073039189">Ubadilishe muundo unaoweza kusoma picha?</translation>
+<translation id="3797128260474242570"><ph name="CURRENT_MODEL"/> haiwezi kusoma picha, na viambatisho vyako vinahitaji uchakataji wa picha. Ili kuvituma, badilisha mazungumzo haya kuwa <ph name="VISION_MODEL"/>. Itapokea mazungumzo yote, ikiwa ni pamoja na ujumbe wa awali. Unaweza pia kughairi na kuchagua muundo mwingine unaoweza kusoma picha. Ukituma bila picha, Leo hawezi kuona viambatisho.</translation>
+<translation id="830353068401992697">Badilisha na utume</translation>
+<translation id="369110003363071587">Tuma bila picha</translation>
 <translation id="7488762544858401571">Imehaririwa</translation>
 <translation id="5604254791550001355">Hariri amri</translation>
 <translation id="8115786586976830777">Nakili amri</translation>
@@ -2331,6 +2357,17 @@
 <translation id="8742658901413346500">Mazungumzo haya ni marefu na Leo anaweza kuanza kusahau mambo karibuni. Unaweza kupata mazungumzo marefu kwa kubadili hadi muundo unaolipiwa, au unaweza kufuta gumzo ili kuweka upya.</translation>
 <translation id="6495402307502950726">Futa mazungumzo</translation>
 <translation id="903201991022343217">Anza mazungumzo mapya</translation>
+<translation id="8742207701089910775">Shiriki mazungumzo haya</translation>
+<translation id="4014016095804982975">Mazungumzo yako yatapakiwa yakiwa yamesimbwa kwa njia fiche na yanaweza tu kusimbuliwa kwa kiungo kilichozalishwa. Brave haitaweza kuona mazungumzo yako. Wewe tu na watu unaowashirikisha kiungo hiki wanaweza kusimbua mazungumzo yako yaliyoshirikiwa. Mazungumzo yote yaliyoshirikiwa yataisha muda baada ya siku 7.</translation>
+<translation id="2796028253343262770">Unaweza <ph name="LINK_BEFORE"/>kudhibiti mishirikiano yako<ph name="LINK_AFTER"/> ili kuipata au kuifuta wakati wowote.</translation>
+<translation id="1390174375123434798">Zalisha kiungo</translation>
+<translation id="8904787158537906492">Kiungo kimenakiliwa kwenye ubao wa kunakili</translation>
+<translation id="8271640637943225289">Dhibiti mazungumzo yaliyoshirikiwa</translation>
+<translation id="8560840376878438871">Mtu yeyote aliye na kiungo anaweza kuona mazungumzo haya hadi yatakapoisha muda wake. Futa mazungumzo yaliyoshirikiwa ili kuzuia kiungo chake kufanya kazi.</translation>
+<translation id="4502471087710059721">Hujashiriki mazungumzo yoyote.</translation>
+<translation id="6181755214951367004">Futa mazungumzo yaliyoshirikiwa</translation>
+<translation id="3987993985790029246">Nakili kiungo</translation>
+<translation id="5621789433179102273">Haikuweza kufuta mazungumzo yaliyoshirikiwa. Angalia muunganisho wako kisha ujaribu tena.</translation>
 <translation id="8171760814579050200">Badilisha jina la mazungumzo</translation>
 <translation id="402386227879573975">Nakili mazungumzo yote</translation>
 <translation id="5397794290049113714">Wewe</translation>
@@ -2339,9 +2376,6 @@
 <translation id="4198859185714743678">Kurekebisha kukamilika</translation>
 <translation id="6140948187512243695">Onyesha maelezo</translation>
 <translation id="4881695831933465202">Fungua</translation>
-<translation id="1625889395409731085">Fungua kiungo cha nje?</translation>
-<translation id="4211063437291114749">Leo AI anataka kufungua tovuti katika kichupo kipya. Je, unataka kuendelea?</translation>
-<translation id="5526001300821542157">Fungua viungo bila kuniuliza tena</translation>
 <translation id="1243966363662220847">Mrejesho wa Jibu</translation>
 <translation id="7417895556119762861">Kupenda au kutopenda jibu kutatuma alama, mazungumzo, muundo, lugha, toleo, na hali ya malipo kwa Brave ili kuboresha Leo. <ph name="LINK_BEFORE"/>Jifunze zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="7494736170250048402">Tumia Leo ujumbe</translation>
@@ -2355,6 +2389,8 @@
 <translation id="4370698775470316661">Mazungumzo haya ni marefu sana na hayawezi kuendelea. Kunaweza kuwa na miundo mingine inayopatikana ambako Leo ana uwezo wa kudumisha usahihi kwa mazungumzo marefu.</translation>
 <translation id="4744144453035015075">Kutafuta mtandaoni</translation>
 <translation id="8548351747582087191">Kutafuta mtandaoni kwa <ph name="SEARCH_TERMS"/>.</translation>
+<translation id="4395536726196773278">Inatafuta tabu zako zilizofunguliwa kwa "<ph name="QUERY"/>"…</translation>
+<translation id="4724926708866789382">Hakuna tabu zilizofunguliwa zinazolingana na "<ph name="QUERY"/>".</translation>
 <translation id="7307396647043599949"><ph name="COUNT"/> zaidi…</translation>
 <translation id="8103700533980268469">Funga ilani hii</translation>
 <translation id="3417835166382867856">Tafuta vichupo</translation>
@@ -2374,13 +2410,13 @@
 <translation id="7821251979960635244">Historia ya mazungumzo yako itaonekana hapa mara tu unapoanza mazungumzo.</translation>
 <translation id="887511360213807449">Historia imezimwa</translation>
 <translation id="5380979378058584412">Ili kuona mazungumzo yako ya awali na Leo, unahitaji kuwezesha historia ya mazungumzo.</translation>
-<translation id="7348809809749151120">Haraka • Tafuta</translation>
 <translation id="3185367320601718531">Uzalishaji wa mazungumzo na matini</translation>
-<translation id="2793458212460902934">Haraka • Tafuta • Zana</translation>
 <translation id="8506027496671575183">Tafuta • Maono • Zana</translation>
 <translation id="3184606955650139158">Haraka • Tafuta • Uono</translation>
 <translation id="7465032796278724624">Faragha Iliyothibitishwa kwa NEAR AI TEE</translation>
 <translation id="8782867266498869301">Mfano hubadilika kwa nguvu ili kutumia bora zaidi kwa kazi</translation>
+<translation id="7348809809749151120">Haraka • Tafuta</translation>
+<translation id="7711013627639951065">Haraka • Tafuta • Maono • Zana</translation>
 <translation id="3213834013136637671">Tafuta • Maono</translation>
 <translation id="5276681919620506371">Tafuta • Zana</translation>
 <translation id="7434375176361995333">Muhtasari • Haraka</translation>
@@ -2399,6 +2435,14 @@
 <translation id="9051226419897869406">Piga Gumzo kwa Faragha kwa Kutumia Brave Leo</translation>
 <translation id="2414904697165579184">Tengeneza majibu kulingana na maudhui ya kichupo/vichupo</translation>
 <translation id="8258324391302611485">Maudhui ya ukurasa huu yatatumwa kwa Leo pamoja na ujumbe wako.</translation>
+<translation id="443008484043213881">Zana</translation>
+<translation id="4343623396828510727">Tovuti hizi hufichua zana ambazo Leo anaweza kutumia kutuma data kwenda na kutoka kwa tovuti hii. Usiambatanishe au kuidhinisha zana hizi ikiwa mazungumzo haya yana data ambayo hutaki tovuti hii ione.</translation>
+<translation id="5021823940147712387">Ondoa zana</translation>
+<translation id="8712279871321308580">Zana za tovuti zinazopatikana</translation>
+<translation id="3690996226559605619">Zana zinazopatikana (<ph name="TOOL_COUNT"/>)</translation>
+<translation id="1467936490716897691">Ruhusu kwa kipindi hiki</translation>
+<translation id="6240821072888636753">Uliza kila wakati</translation>
+<translation id="4290920330097335010">Usiruhusu kamwe</translation>
 <translation id="318819763888864209">Usajili wote husasishwa kiotomatiki lakini unaweza kukatishwa wakati wowote kabla ya kusasishwa.</translation>
 <translation id="5091223967610958">Shiriki jina la mpangishaji la ukurasa uliko (<ph name="HOST_NAME"/>) ili kutusaidia kufanya Leo kuwa bora zaidi.</translation>
 <translation id="8732450785281947197">Zana za AI za Leo</translation>
@@ -2430,10 +2474,16 @@
 <translation id="9088751620363630236">Piga picha...</translation>
 <translation id="4250229828105606438">Screenshot</translation>
 <translation id="7949596341600215809">Picha yote ya ukurasa</translation>
+<translation id="3024277805447899099">Onyesha kihakiki cha picha</translation>
+<translation id="6671495933530132209">Nakili picha</translation>
+<translation id="6864459304226931083">Pakua picha</translation>
+<translation id="6323406350879995440">Fungua katika kichupo</translation>
+<translation id="7937103756031239024">Pakua faili zote</translation>
 <translation id="6332876390231524389">Maudhui ya kichupo cha sasa</translation>
 <translation id="6397861830483632092">Fungua vichupo…</translation>
 <translation id="802080272588201037">Vialamisho…</translation>
 <translation id="2716127283451902393">Historia…</translation>
+<translation id="8888171900079152025">Folda ya nafasi ya kazi</translation>
 <translation id="49269513399674318">Tumia maikrofoni</translation>
 <translation id="3895031624234442305">Miundo maalum</translation>
 <translation id="4572010449071015143">Anzisha mazungumzo mapya</translation>
@@ -2441,6 +2491,13 @@
 <translation id="6287023598025162715">Mazungumzo mapya</translation>
 <translation id="7230502562132448519">Chuja mazungumzo</translation>
 <translation id="821070843380699990">Tafadhali jaribu hoja tofauti</translation>
+<translation id="241415280196701326">Maeneo ya kazi ya hivi karibuni</translation>
+<translation id="5388053981690151266">Mazungumzo mapya katika eneo hili la kazi</translation>
+<translation id="8859000010726406494">Inazalisha</translation>
+<translation id="9092594036947304891">Jibu liko tayari</translation>
+<translation id="6099995078885859116">Inasubiri idhini yako</translation>
+<translation id="408134486121818409">Leo AI - <ph name="CONVERSATION_TITLE"/></translation>
+<translation id="3623960963607140977">Jibu lako liko tayari</translation>
 <translation id="7097822247923237815">Gumzo la muda</translation>
 <translation id="7481750859362986254">Gumzo hili halitawekwa kwenye historia yako wala kutumia marekebisho yoyote ya Leo.</translation>
 <translation id="4238305333951712482">Kumbukumbu imesasishwa: <ph name="MEMORY_CONTENT"/></translation>
@@ -2465,10 +2522,16 @@
 <translation id="8266605059880650542">Kuweka taarifa fulani kwa ajili ya baadaye kuhusu ukurasa</translation>
 <translation id="5103625298494362646">Njia ya wakala inafanya kazi na miundo yenye msaada wa zana. Miundo isiyooana haionyeshwi katika orodha hii.</translation>
 <translation id="3397808797783614750">Kuwezesha AI kufuatilia moja kwa moja kwa niaba yako kunaweza kusababisha madhara, matokeo yasiyotarajiwa kwa faragha yako, fedha zako, na mawasiliano ya mtandaoni. <ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Kuvinjari kwa Leo AI</translation>
 <translation id="4522025297473237294">Tahadhari ya usalama</translation>
+<translation id="717245811623757038">Ombi la ruhusa ya zana</translation>
 <translation id="6077070599873946984">Brave AI inahitaji ruhusa yako kwa: <ph name="TOOL_LABEL"/></translation>
+<translation id="908175046303050847">Brave AI ingependa kutekeleza **<ph name="TOOL_NAME"/>** kwenye **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Hatua hii imegunduliwa ikiwa inaweza kuwa si sawa na ombi lako:</translation>
+<translation id="5137568953923142260">Ruhusu mara moja</translation>
 <translation id="3927932062596804919">Kataa</translation>
+<translation id="4191349941249805855">Onyesha hoja za zana</translation>
+<translation id="7237059533128264835">Ficha hoja za zana</translation>
 <translation id="4569155249847375786">Imethibitishwa</translation>
 <translation id="8200772114523450471">Endelea</translation>
 <translation id="7607002721634913082">Imesitishwa</translation>
@@ -2477,10 +2540,16 @@
 <translation id="7918928051723770926">Kazi imekamilika</translation>
 <translation id="2113810663179257944">Utekelezaji wa Msimbo</translation>
 <translation id="4838375634693651776">Kutekeleza msimbo katika sandbox ili kusaidia na ombi lako</translation>
+<translation id="6990975553143971265">Inatafuta historia ya kivinjari chako kwa "<ph name="QUERY"/>"</translation>
+<translation id="8302511726757276645">Inatafuta historia ya kivinjari chako</translation>
+<translation id="6727762439034900202">Inaunda eneo la kazi</translation>
+<translation id="261799307673205052">Eneo la kazi</translation>
+<translation id="8410699755320690690">Brave AI inataka kutafuta historia ya kivinjari chako. Utafutaji unafanywa kienyeji kwenye kifaa chako, kwa hivyo historia yako yote haitumwi mahali popote. Ni majina, URL, na vifungu vya maandishi vilivyoorodheshwa vya kurasa zinazolingana pekee vitakavyotumwa kwa Brave AI kama sehemu ya mazungumzo haya.</translation>
 <translation id="4379566111233326721">Msimbo:</translation>
 <translation id="3542130965673205258">Toleo:</translation>
 <translation id="6911817209337314910">Kutengeneza chaguzi kadhaa kwako kuchagua</translation>
 <translation id="5382076391290708074">Kuhamisha vichupo vyako</translation>
+<translation id="8717463977094156527">Kuruhusu hili kutatuma **URL** na **Kichwa** cha Vichupo vyako vyote na Vikundi vya Vichupo kwa Brave AI, pamoja na **vipande vifupi vya maandishi ya ukurasa** katika Vichupo vyako pale inapopatikana kutoka kwa faharasa yako ya Semantic History Search, na kuruhusu Brave AI kuhamisha Vichupo vyako. Ruhusa hii inatumika tu kwa mazungumzo haya.</translation>
 <translation id="3862123464576147769">Kwa kuruhusu hii, kutakuwa kusambazwa kwa hii <ph name="URL_FORMAT_START"/>Anwani<ph name="URL_FORMAT_END"/> na <ph name="TITLE_FORMAT_START"/>Kichwa<ph name="TITLE_FORMAT_END"/> ya vichupo vyako vyote na vikundi vya vichupo kwa Brave AI, na kuruhusu Brave AI kuzivuta. Ruhusa hii inatumika tu kwa mazungumzo haya.</translation>
 <translation id="396165714586708444">Uchunguzi Malalim</translation>
 <translation id="577747221882855891">Kutafuta: "<ph name="QUERY"/>"</translation>
@@ -2505,10 +2574,10 @@
 <translation id="3486480638399578250">Hifadhi anwani yako ya barua pepe binafsi</translation>
 <translation id="7765422154906712751">Unda anwani za kipekee, za nasibu ambazo zinaelekeza kwa barua pepe ya akaunti yako ya Brave na zinaweza kufutwa wakati wowote. Hifadhi anwani yako halisi ya barua pepe isijulikane au kutumika na watangazaji.</translation>
 <translation id="71316462802471551">Miendenisho ya Barua Pepe</translation>
+<translation id="7901376755618482277">Onyesha dokezo la "Alias Mpya" kwenye sehemu za barua pepe</translation>
 <translation id="6002159997868894136">Bofya kunakili jina la bandia</translation>
 <translation id="8105770564756958406">Inatumika na <ph name="DOMAINS"/></translation>
-<translation id="5006956315579221642">Tengeneza majina bandia ya barua pepe hadi 5 bila malipo ili kulinda anwani yako halisi ya barua pepe.</translation>
-<translation id="5663901348199429994">Majina yako bandia ya barua pepe</translation>
+<translation id="6776324888261353420">Tengeneza majina bandia ya barua pepe hadi <ph name="MAX_ALIASES"/> bila malipo ili kulinda anwani yako halisi ya barua pepe.</translation>
 <translation id="9046133327037621173">Jina bandia jipya la barua pepe</translation>
 <translation id="3768606658230902536">Tengeneza anwani ya barua pepe isiyo ya kawaida ambayo inaelekeza kwa kisanduku chako cha barua pepe huku ukihifadhi barua pepe yako binafsi kwa faragha.</translation>
 <translation id="4452721050684632493">Kikomo cha lakabu kimefikiwa</translation>
@@ -2550,6 +2619,10 @@
 <translation id="367191282389216837">Majibu batili kutoka kwa huduma ya Email Aliases</translation>
 <translation id="7203490731644771170">Hitilafu ya huduma ya Email Aliases: <ph name="ERROR"/></translation>
 <translation id="8767862600155091621">Hitilafu: Alias haipatikani</translation>
+<translation id="1706715315466634757">Miendenisho ya Barua Pepe</translation>
+<translation id="7087933122203937032">Unda anwani za kipekee, za nasibu ambazo zinaelekeza kwa barua pepe ya akaunti yako ya Brave na zinaweza kufutwa wakati wowote. Hifadhi anwani yako halisi ya barua pepe isijulikane au kutumika na watangazaji.</translation>
+<translation id="8057865981284642090">Ili kutumia Aliases za barua pepe, unahitaji kuwa umeingia katika akaunti yako ya Brave. Anza kwa kubofya kitufe hapa chini.</translation>
+<translation id="3000160751117721864">Tovuti zilizodhaminiwa ni nini?</translation>
 <translation id="8370801182970639038">Otomatiki (<ph name="LOCALE"/>)</translation>
 <translation id="8343473178272604223">Injini za utafutaji zilizowezeshwa</translation>
 <translation id="8285901519864208412">Ficha kadi ya Vocha</translation>
@@ -2565,20 +2638,26 @@
 <translation id="9173319813356700250">NEWS</translation>
 <translation id="6543799171249004861">Picha imepigwa na <ph name="AUTHOR"/></translation>
 <translation id="2361906291514218784">Leo AI</translation>
+<translation id="7978582287767542276">Ondoa matangazo ya ukurasa mpya wa tab</translation>
 <translation id="466214682712474574">Ingia kwenye <ph name="PROVIDER"/> akaunti yako ili kuona usawa wako</translation>
 <translation id="8332875111286275890">Ingia ili kuona usawa wako</translation>
 <translation id="5430001801813715388">REWARDS</translation>
 <translation id="988042349921505128">Tafuta na AI</translation>
 <translation id="2430295257226173518">Uliza chochote, pata chochote…</translation>
-<translation id="167018310108390163">Badilisha Ukurasa Mpya</translation>
+<translation id="4391352555758073798">Onyesha picha za usuli</translation>
 <translation id="3500134717967948757">Onyesha widget ya Leo AI katika vichupo vipya</translation>
 <translation id="6851426306697017546">Onyesha saa</translation>
 <translation id="4844370919312937270">Onyesha widget ya utafutaji katika vichupo vipya</translation>
-<translation id="7328310113820087094">Pamoja na <ph name="LINK_BEGIN"/>Zawadi za Brave<ph name="LINK_END"/>, unaweza kupata kwa kuona matangazo ya ukurasa mpya wa tab.</translation>
-<translation id="4100520468072294616">Onyesha matangazo ya ukurasa mpya wa tab</translation>
+<translation id="5088374130885640159">Pamoja na <ph name="REWARDS_LINK_BEGIN"/>Zawadi za Brave<ph name="REWARDS_LINK_END"/>, unaweza kupata kwa kuona matangazo ya Ukurasa Mpya wa Tab. <ph name="LEARN_MORE_LINK_BEGIN"/>Jifunze zaidi<ph name="LEARN_MORE_LINK_END"/>.</translation>
+<translation id="7020410251711260841">Onyesha Matangazo Yaliyodhaminiwa</translation>
+<translation id="4983925687993168579">Takwimu</translation>
 <translation id="5009354496127441090">Onyesha tovuti za juu</translation>
-<translation id="3960619311638643872">Brave VPN</translation>
+<translation id="7705524343798198388">VPN</translation>
+<translation id="2910653812138226931">Matangazo ya ukurasa mpya wa tab husaidia kuweka Brave bila malipo. Ukitumia <ph name="SITE_NAME"/>, unaunga mkono dhamira ya Brave. Yalemaze wakati wowote. <ph name="LINK_BEGIN"/>Jifunze zaidi<ph name="LINK_END"/>.</translation>
+<translation id="5810241219736298115">Matangazo ya ukurasa mpya wa tab husaidia kuweka Brave bila malipo. Ukiyatumia, unaunga mkono dhamira ya Brave. <ph name="LINK_BEGIN"/>Jifunze zaidi<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATS</translation>
+<translation id="1368293912421988271">Imefadhiliwa</translation>
+<translation id="149263073689134304">Saidia dhamira ya Brave ya kujenga Wavuti huru inayoweka mtumiaji kwanza kwa Matangazo Yaliyofadhiliwa. Tunapima utendaji wa matangazo kwa faragha, bila kukutambua. <ph name="LINK_BEGIN"/>Pata maelezo zaidi/Chaguo za kujiondoa<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Mikutano ya video iliyosimbwa kwa siri na Brave Talk</translation>
 <translation id="2671474274417808910">Simu za Kwanza-Zaidi za Faragha</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2588,13 +2667,14 @@
 <translation id="9125416311275819193">Onyesha vitu zaidi</translation>
 <translation id="8425213833346101688">Badilisha</translation>
 <translation id="755045397420611731">Faragha na usalama wa ziada mtandaoni</translation>
-<translation id="4520128772974831415">Ficha IP yako na ubadilishe eneo lako</translation>
+<translation id="4520128772974831415">Ficha IP yako na ubadilishe mahali ulipo</translation>
 <translation id="6819278685469225453">Linda kila programu kwenye kifaa chako</translation>
 <translation id="8422279921836245017">Tayari umenunua?</translation>
 <translation id="8703188411226330709">Anza kutumia jaribio lisilolipishwa</translation>
 <translation id="8814357473522731680">Inaendeshwa na</translation>
 <translation id="7143207342074048698">Inaunganisha</translation>
 <translation id="1202549130170287307">Inaondolewa</translation>
+<translation id="4989542687859782284">Haipatikani</translation>
 <translation id="8941703009412168350">BRAVE VPN</translation>
 <translation id="6303294677342628402">Ulinzi</translation>
 <translation id="8458987127502506209">Wezesha Ulinzi wa Brave</translation>
@@ -2628,9 +2708,9 @@
 <translation id="9204041448536398473">Mipangilio ya Ulinzi</translation>
 <translation id="2108334320919763866">Machaguo msingi ya kimataifa</translation>
 <translation id="1896472873031845605">Mipangilio ya Kimataifa</translation>
-<translation id="8324318899000695659">Zuia vipengele</translation>
 <translation id="7205939464631857223">Futa vipengee vyote vilivyofungiwa</translation>
 <translation id="3440043456924990296">Mipangilio inayodhibitiwa na shirika</translation>
+<translation id="5039804452771397117">Ruhusu</translation>
 <translation id="7053983685419859001">Zuia</translation>
 <translation id="5716230673298034837">Ruhusu yote</translation>
 <translation id="5279600392753459966">Zuia vyote</translation>
@@ -2686,6 +2766,21 @@
 <translation id="7586067492365979844">Brave Shields ina nyumba mpya na muundo. Sasa inachanganya na taarifa ya tovuti kwa uzoefu mmoja.</translation>
 <translation id="9114542678887529043">Brave Shields ina nyumba mpya na muundo. Fikiriahai kwa kubofya aikoni ya tovuti kwenye upau wa anwani.</translation>
 <translation id="4242533952199664413">Fungua mipangilio</translation>
+<translation id="3616113530831147358">Sauti</translation>
+<translation id="7972837668077967426">Canvas</translation>
+<translation id="2182250753201267390">Kumbukumbu ya Kifaa</translation>
+<translation id="1217374757325197995">Event Source Pool</translation>
+<translation id="1823768272150895732">Fonti</translation>
+<translation id="436315497893815819">Hardware Concurrency</translation>
+<translation id="7846634333498149051">Kibodi</translation>
+<translation id="5302048478445481009">Lugha</translation>
+<translation id="7986250835989845763">Vifaa vya Media</translation>
+<translation id="4267171000817377500">Programu-jalizi</translation>
+<translation id="3441653493275994384">Skrini</translation>
+<translation id="1772612984983840854">Speech Synthesis</translation>
+<translation id="1167475333911019229">Nambari ya Ufuatiliaji ya Kifaa cha USB</translation>
+<translation id="6897140037006041989">User Agent</translation>
+<translation id="6433005682384591812">Web Sockets Pool</translation>
 <translation id="6294662480095808915">Faragha. Kwa Chuguo-msingi.</translation>
 <translation id="4366423156486478559">Pata ulinzi wa Brave kwenye kila kiungo unachobofya. Weka tu Brave kama chaguo-msingi na uvinjari. Kwa faragha.</translation>
 <translation id="3830912418080848377">Hamisha Mipangilio</translation>
@@ -2714,38 +2809,87 @@
 <translation id="6764845498618413165">Pata Maelezo Zaidi.</translation>
 <translation id="7818938154803162778">Sawa, nitashiriki</translation>
 <translation id="7207456302801184289">Karibu kwenye Brave</translation>
+<translation id="5341040774109629148">Jiandae kwa uzoefu bora zaidi wa kuvinjari</translation>
+<translation id="6124979241984215095">Pata uzoefu wa wavuti bila kuangaliwa. Brave inakukinga na wafuatiliaji, matangazo, na fingerprinting, yote kiotomatiki.</translation>
+<translation id="8722651357687610395">Weka Brave kuwa chaguomsingi</translation>
+<translation id="6385063238068436833">Anza kutoka mwanzo</translation>
+<translation id="2601678491007820794">Leta kila kitu kutoka kwa kivinjari chako cha zamani na ufanye mpito uwe rahisi.</translation>
+<translation id="5291297136536006359">Unaweza pia kufanya hili baadaye katika Mipangilio ya Brave.</translation>
+<translation id="701087249209337256">Leta maudhui ya kivinjari chako cha zamani</translation>
+<translation id="142389341645668510">Boresha Brave</translation>
+<translation id="112005628409144325">Binafsisha uzoefu wako wa kuvinjari kwa mpangilio wa tab na modi za rangi unazopendelea.</translation>
+<translation id="4428982101636000516">Tafuta na Brave au andika URL</translation>
+<translation id="7376367936988732808">Mpangilio wa tab</translation>
+<translation id="4734965478015604180">Mlalo</translation>
+<translation id="490375751687810070">Wima</translation>
+<translation id="6278428485366576908">Mandhari</translation>
+<translation id="6965978654500191972">Kifaa</translation>
+<translation id="1807246157184219062">Mwanga</translation>
+<translation id="2414886740292270097">Giza</translation>
+<translation id="1297301331745007533">Kijivu (Chaguomsingi)</translation>
+<translation id="7463724872882590240">Chagua kivinjari chako cha awali</translation>
+<translation id="6091623542030502746">Unataka kuleta nini?</translation>
+<translation id="4740018245743691625">Matokeo ya kuleta</translation>
+<translation id="5418312173593538711">Kuleta maudhui yako</translation>
+<translation id="6865313869410766144">Data ya fomu ya kujaza kiotomatiki</translation>
+<translation id="6786747875388722282">Viendelezi</translation>
+<translation id="5869522115854928033">Manenosiri yaliyohifadhiwa</translation>
+<translation id="4692623383562244444">Mitambo ya utafutaji</translation>
+<translation id="4820229477869533192">Chagua vipengele ungependa vionyeshwe kwa chaguomsingi kwenye upau mkuu wa vidhibiti. Unaweza kuvionyesha au kuvificha baadaye katika Mipangilio.</translation>
+<translation id="3723975047960999626">Msaidizi mahiri wa AI aliyejengwa moja kwa moja kwenye kivinjari chako. Uliza maswali, fanya muhtasari wa kurasa, unda maudhui mapya, na zaidi.</translation>
+<translation id="108658397513441308">Pochi ya Web3</translation>
+<translation id="277626258870089521">Pochi salama ya crypto iliyojengwa ndani inayoboresha kivinjari chako kwa Web3.</translation>
+<translation id="9019025288391074918">Unga mkono waundaji wa maudhui na upate tokeni kwa matangazo unayoyaona katika Brave.</translation>
+<translation id="3163354572023395604">Ficha anwani yako ya IP, ficha eneo lako, na upate maudhui unayopendelea popote uendako.</translation>
+<translation id="5561552922279152819">Jenga wavuti bora pamoja nasi</translation>
+<translation id="2888496576732880897">Saidiya Brave Search ikue</translation>
+<translation id="3929158593488526786">Jisajili kwenye Web Discovery Project ili kusaidia kukuza orodha na kuboresha matokeo ya utafutaji.</translation>
+<translation id="3772776117136934611">Tusaidie kufanya kivinjari kuwa bora zaidi</translation>
+<translation id="9171227192121024771">Shiriki maarifa ya bidhaa ya faragha na yasiyokutambulisha kuhusu ni vipengele vipi vinavyotumiwa na watumiaji wa Brave</translation>
+<translation id="5298784657468199167">Tuma ripoti za kubembuka</translation>
+<translation id="6718362830686703942">Tuma ripoti za uchunguzi wa kubainisha matatizo ikiwa utakabiliwa na programu kuacha kufanya kazi vyema au kukwama.</translation>
+<translation id="8012286900922253352">Saidia Brave kuwa bora na kuunda bidhaa bora zaidi kwa kuwezesha vipimo hivi vya faragha.</translation>
+<translation id="6058364846991826201">Unaweza kubadilisha uteuzi huu wakati wowote katika Brave katika <ph name="SETTINGS_LINK"/>. Soma <ph name="PRIVACY_POLICY_LINK_BEGIN"/>Sera ya Faragha<ph name="PRIVACY_POLICY_LINK_END"/> yetu kamili.</translation>
+<translation id="6871397658902960384">Anza kuvinjari</translation>
 <translation id="4988030440045495002">Mandhari yenye giza sana</translation>
 <translation id="2422927186524098759">Upau upande</translation>
-<translation id="7705524343798198388">VPN</translation>
 <translation id="8000020256436988724">Upau wa zana</translation>
 <translation id="6225572914528673855">Upau wa anwani</translation>
 <translation id="6821966107067356137">Ongeza mlisho wa RSS</translation>
 <translation id="2478076885740497414">Sakinisha programu</translation>
 <translation id="8293206222192510085">Ongeza Alamisho</translation>
-<translation id="1010029336854254368">Menyu ya Kushiriki</translation>
 <translation id="7758460733045216901">Paneli ya Alama za Vichupo</translation>
+<translation id="9124418807119853058">Kitufe cha kugeuza vichupo wima</translation>
 <translation id="958268166261124668">Brave VPN: Imeunganishwa</translation>
 <translation id="6021669293402055982">Brave VPN: Haijaunganishwa</translation>
 <translation id="3541307549916475335">UI ya Paneli ya VPN ya Brave</translation>
 <translation id="2325196879156848326">Muunganisho Haujafaulu</translation>
+<translation id="6246488334766115273">Muunganisho haupatikani</translation>
 <translation id="745054660363064771">Haiwezi kuunganisha kwenye seva</translation>
 <translation id="3936826714240735937">Chagua seva nyingine</translation>
 <translation id="2606728814652041300"><ph name="PRODUCT_NAME"/> haikuweza kuunganishwa kwenye seva ya <ph name="REGION_NAME"/>. Tafadhali jaribu tena au uchague nchi nyingine.</translation>
-<translation id="5753795690521538679">Anza jaribio la siku 7 la bila malipo</translation>
+<translation id="4872940635040426686"><ph name="PRODUCT_NAME"/> haipatikani. Ikiwa tatizo litaendelea, tafadhali sakinisha tena Brave au wasiliana na timu yetu ya usaidizi wa kiufundi.</translation>
+<translation id="1776533911621317363">Anza jaribio lako la siku 7 la bila malipo</translation>
 <translation id="3357036723290257445">Tayari umenunua Brave VPN?</translation>
 <translation id="8652175077544655965">Funga mipangilio</translation>
 <translation id="5908163815855240493">Nenda kwenye kuu</translation>
 <translation id="7805768142964895445">Hali</translation>
 <translation id="5747552184818312860">Muda wake unakwisha</translation>
 <translation id="8421945428836418371">Unganisha tena kiotomatiki</translation>
+<translation id="803155888130637182">Ruhusu trafiki ya LAN</translation>
+<translation id="312469806219696524">Hukuwezesha kufikia vifaa kwenye mtandao wako wa nyumbani au ofisini, kama vile vichapishi au folda zilizoshirikiwa.</translation>
 <translation id="1775187768313123375">Usambazaji mahiri wa wakala</translation>
 <translation id="1729266073247927443">Usambazaji Mahiri wa Wakala unapatikana</translation>
 <translation id="8416695199565594645">Hakikisha trafiki inapitishwa kupitia seva za wakala maalum ili kuruhusu ufikiaji wa maudhui/tovuti au huduma za wahusika wa tatu ambazo kawaida huzuia.</translation>
 <translation id="434523916398030617">Wasiliana na usaidizi wa kiufundi</translation>
 <translation id="1116694919640316211">Kuhusu</translation>
-<translation id="2044418816479192294">Mamia ya seva kote ulimwenguni</translation>
-<translation id="7410504850864021600">Kasi za muunganisho za upesi mno</translation>
-<translation id="2422309687188612485">Linda hadi vifaa 10 kwa mpango mmoja</translation>
+<translation id="8998067240267949220">Fikia maudhui unayoyapenda bila mipaka</translation>
+<translation id="8666111144393179185">Mamia ya seva kote ulimwenguni</translation>
+<translation id="8881997962573369342">Ficha IP yako kwa urahisi na ubadilishe mahali ulipo</translation>
+<translation id="1513801084412881009">Kasi za muunganisho za upesi mno</translation>
+<translation id="6434859410115379558">Hakuna kuweka kumbukumbu, imekaguliwa kwa uhuru</translation>
+<translation id="4886431881864826294">Usajili mmoja unafunika vifaa 10 katika desktop, Android, na iOS</translation>
+<translation id="3649011006120934011">Hakuna ahadi, ghairi wakati wowote</translation>
 <translation id="1693568075761612600">Imeshindwa kuunda tiketi ya usaidizi, angalia muunganisho wako.</translation>
 <translation id="1407707415819020643">Chagua seva yako</translation>
 <translation id="7406947191797765434">Majiji <ph name="CITY_COUNT"/> - seva <ph name="SERVER_COUNT"/></translation>
@@ -2816,6 +2960,7 @@ Turuhusu tukuunganishe!</translation>
 <translation id="8048263175525832621">Brave VPN - Imetenganishwa</translation>
 <translation id="1498770726476841108">Dhibiti Akaunti</translation>
 <translation id="6825718953004242472">Ondoa ikoni</translation>
+<translation id="3960619311638643872">Brave VPN</translation>
 <translation id="4295077644587784828">Faragha na usalama wa ziada mtandaoni.</translation>
 <translation id="3287942014983548982">Fungua hapa</translation>
 <translation id="8234327602319965815"><ph name="OPEN_HERE_SUFFIX"/>, imefunguliwa kwa sasa,
@@ -2825,6 +2970,7 @@ Turuhusu tukuunganishe!</translation>
 <translation id="451189393813405346">Uliza Leo</translation>
 <translation id="1602850501393095406">Bonyeza ↑ ili kuangazia</translation>
 <translation id="8367705492654390392">Uliza chochote</translation>
+<translation id="7244061187185055290">Kwa maneno machache, eleza unachotafuta</translation>
 <translation id="8525248723479742219">Cheza Baadaye</translation>
 <translation id="1751249301761991853">Binafsi</translation>
 <translation id="1122068467107743258">Kazi</translation>
@@ -2845,18 +2991,149 @@ Turuhusu tukuunganishe!</translation>
 <translation id="5816720995022674532">Origin ni bure kwa ajili ya kutumia kwenye vifaa vya Linux, lakini bado <ph name="BEGIN_LINK"/>inapatikana kwa ununuzi<ph name="END_LINK"/> ikiwa ungependa kusaidia Brave kama biashara. Ununuzi pia ungelazimika uwezo wa kutumia Origin kwenye Android, iOS, macOS, na vifaa vya Windows.</translation>
 <translation id="3065220545261045367">Saidia Brave kwa ununuzi wa Origin</translation>
 <translation id="2069499076031488636">Endelea na Origin bure kwenye Linux</translation>
+<translation id="6820590295368504396">Imeshindwa kuunganisha huduma ya SKU</translation>
+<translation id="2525146368601152300">Kitambulisho cha ununuzi ni tupu</translation>
+<translation id="7858444547014304753">Kitambulisho cha ununuzi si sahihi</translation>
+<translation id="2016076837307423164">Imeshindwa kupata maelezo ya utambulisho</translation>
+<translation id="3890481923176188801">Ununuzi haujapatikana</translation>
+<translation id="1597517810257794849">Muhtasari wa Vilinzi vya Brave</translation>
+<translation id="6527203443168158308">Muhtasari wako wa Vilinzi vya Brave uko hapa!</translation>
+<translation id="7740269428140034641">Tangu <ph name="MONTH_YEAR"/>, Vilinzi vya Brave vimekuwa vikikulinda kwa kuzuia matangazo na vifuatiliaji vya wahusika wengine</translation>
+<translation id="4435992432129519269">Hiyo ni <ph name="DAYS"/> za kuvinjari kwa amani ya akili!</translation>
+<translation id="2690057392846590355">Vilinzi vya Brave hukulinda kwa kuzuia matangazo na vifuatiliaji vya wahusika wengine</translation>
+<translation id="4884981877882378842">Kuhusu data ya muhtasari wako</translation>
+<translation id="5115525904151228340">matangazo na vifuatiliaji vimezuiwa</translation>
+<translation id="6324794422329272807">Kila kimoja kilitaka kukuchunguza, kukuwekea wasifu au kukukatiza, na hakuna kilichofanikiwa</translation>
+<translation id="8907201353862732694">za kusubiri zimeokolewa</translation>
+<translation id="7185713382620185902">Muda uliotumika kwa ulichokuja kutafuta, si kwa kile kilichokuja kukutafuta</translation>
+<translation id="1751346303675532075">ya data imeokolewa</translation>
+<translation id="2969277568375686523">Kila tangazo hutumia data, na data yako ilienda kwa kile ulichokitaka hasa</translation>
+<translation id="607361999174882709">Brave haioni kamwe unavyovinjari. Hesabu hizi za kukadiria hubaki kwenye kifaa chako.</translation>
+<translation id="231099825924183065">Chapisha kwenye X</translation>
+<translation id="5917543368595659622">Chapisha kwenye Reddit</translation>
+<translation id="7593571244416615643">Tutanakili picha yako ili uweze kuibandika kwenye chapisho lako.</translation>
+<translation id="8539624905858785076">Imeshindwa kunakili picha. Ipakue badala yake.</translation>
+<translation id="6381093333392985514">Brave imezuia matangazo na vifuatiliaji <ph name="BLOCKED"/> kwa ajili yangu, ikiokoa <ph name="TIME_SAVED"/> na <ph name="DATA_SAVED"/> za data. <ph name="HASHTAG"/>. Ijaribu:</translation>
+<translation id="6826437818303194402">Brave imezuia matangazo na vifuatiliaji <ph name="BLOCKED"/> kwa ajili yangu</translation>
+<translation id="3981082468100234281">Muhtasari wangu wa Brave</translation>
+<translation id="7469812725309524274">Tangu <ph name="MONTH_YEAR"/></translation>
+<translation id="1005486315445940267">Pata Brave kwenye brave.com</translation>
+<translation id="2943400156390503548">Slaidi</translation>
+<translation id="6839011575209473747">Slaidi ya <ph name="NUMBER"/> kati ya <ph name="COUNT"/></translation>
+<translation id="1293859590569326814">Hakuna cha kufupisha bado</translation>
+<translation id="8906328741446243630">Brave bado haijazuia mengi. Vinjari kwa muda kisha urudi kuona Shields imekufanyia nini.</translation>
+<translation id="9045581292218513357">Hayo ni matangazo mengi kuliko funguo za piano</translation>
+<translation id="6974727000749313705">Hiyo ni rimu kamili ya karatasi, tangazo moja kwa kila karatasi</translation>
+<translation id="7846498484251570687">Hiyo ni korongo elfu moja za karatasi, za kutosha kwa kutimiza ombi huko Japani</translation>
+<translation id="2434726204808465716">Hayo ni zaidi ya nyota zote unazoweza kuziona angani usiku</translation>
+<translation id="8677873140826691243">Hilo ni moja kwa kila siku ya maisha ya miaka 68</translation>
+<translation id="6227348687076790638">Hilo ni moja kwa kila unywele kichwani mwako</translation>
+<translation id="3287289684488655844">Hiyo ni karibu kila kiti katika uwanja mkubwa zaidi duniani</translation>
+<translation id="1966147410421897923">Hiyo ni takriban pumzi za wiki nzima</translation>
+<translation id="496758040773230218">Hilo ni moja kwa kila saa ya miaka 20 iliyopita</translation>
+<translation id="4337152537854285085">Hayo ni zaidi ya maziwa yote ya Ufini (na Ufini ina maziwa mengi sana)</translation>
+<translation id="4963019914165114841">Hiyo ni kila punje ya mchele katika mfuko wa kilo 5</translation>
+<translation id="6348050699332696649">Hayo ni zaidi ya visiwa vyote vya Uswidi (na Uswidi ina visiwa vingi kuliko nchi yoyote duniani)</translation>
+<translation id="3071610868903345321">Huo ni umati mzima katika Indy 500, tukio kubwa zaidi la michezo la siku moja duniani</translation>
+<translation id="3384736083564281908">Hilo ni moja kwa kila aina ya mmea inayojulikana duniani</translation>
+<translation id="7743656085003222066">Hiyo ni kilomita moja kwa kila tangazo (inatosha kufika mwezini kabisa)</translation>
+<translation id="7530730584118445417">Hiyo ni kilo moja kwa kila tangazo, nzito kuliko Kituo cha Kimataifa cha Anga za Juu</translation>
+<translation id="3939410155694318482">Hiyo ni karibu moja kwa kila neno la "War and Peace"</translation>
+<translation id="8358697632864452273">Hiyo ni sawa na idadi ya maneno katika Kamusi ya Kiingereza ya Oxford</translation>
+<translation id="5571305807913904637">Hiyo ni moja kwa kila mpigo wa moyo ndani ya wiki moja</translation>
+<translation id="5579833340517085586">Hiyo ni kilomita moja kwa kila tangazo (inatosha kufika mwezini na kurudi)</translation>
+<translation id="7501366198939721328">Hiyo ni karibu moja kwa kila neno ambalo Shakespeare aliwahi kuandika</translation>
+<translation id="1456594665581376412">Hiyo ni karibu moja kwa kila pikseli kwenye skrini ya HD</translation>
+<translation id="2525716261810784860">Hiyo ni siku 11 mfululizo za kuhesabu, tangazo moja kila sekunde</translation>
+<translation id="602559126470298108">Hiyo ni zaidi ya kila kigae kwenye matanga ya Sydney Opera House</translation>
+<translation id="3153639327269683085">Hiyo ni kila riveti kwenye minara yote miwili ya Daraja la Golden Gate</translation>
+<translation id="5932641238617513772">Hayo ni kila neno la "In Search of Lost Time", riwaya ndefu zaidi kuwahi kuandikwa</translation>
+<translation id="4718975759821064361">Hao ni kila nyumbu katika Uhamaji Mkuu kuvuka Serengeti</translation>
+<translation id="603654778693895576">Hiyo ni moja kwa kila mtu anayeishi Barcelona</translation>
+<translation id="5383502542328946675">Hiyo ni karibu idadi ileile ya mawe yaliyotumika katika Piramidi Kuu ya Giza</translation>
+<translation id="5005362119544844580">Hilo ni tangazo moja kamili la TV ambalo hukulazimika kulivumilia</translation>
+<translation id="1693337562644712684">Hiyo inatosha kupiga mswaki vizuri, angalau kwa mara moja</translation>
+<translation id="1763815414430408209">Hiyo ni French press moja, tangu mwanzo hadi mwisho</translation>
+<translation id="2407596578797740219">Huo ni usingizi mfupi wa kuburudisha, nenda ukaupate</translation>
+<translation id="8217725244629244987">Hiyo ni Pomodoro nzima ya umakini</translation>
+<translation id="6977838567113347038">Hicho ni kipindi cha yoga cha saa moja, namaste</translation>
+<translation id="4147038589415996449">Hiyo ni mechi kamili ya mpira wa miguu ya dakika 90</translation>
+<translation id="158321874624558225">Hiyo ni filamu nzima, pamoja na majina ya waigizaji mwishoni</translation>
+<translation id="3171377253733315701">Hiyo ni safari fupi ya ndege, kutoka lango hadi lango</translation>
+<translation id="2827741487657810958">Huo ni mchuzi uliopikwa taratibu, tangu mwanzo hadi mwisho</translation>
+<translation id="853295293393920685">Huo ni mkate uliotengenezwa kuanzia mwanzo, pamoja na muda wa kuumuka</translation>
+<translation id="1004485059175412945">Hayo ni mashimo yote 18 ya gofu</translation>
+<translation id="5719123152692630672">Hizo ni mbio za marathon kwa kasi ya wastani</translation>
+<translation id="1969185263998355368">Hiyo ni zaidi ya fainali ndefu zaidi ya Wimbledon kuwahi kutokea</translation>
+<translation id="8684383984893273025">Huo ni upandaji hadi kilele cha Mlima Fuji</translation>
+<translation id="5924289301323663242">Hiyo ni safari ya ndege kutoka New York hadi London</translation>
+<translation id="220362675409106521">Huo ni usingizi kamili wa usiku mzima</translation>
+<translation id="3159531662395695204">Hiyo ni trilojia nzima ya filamu za Lord of the Rings</translation>
+<translation id="5655594403778275903">Huo ni msimu mzima wa vipindi 10, bila kuruka utangulizi</translation>
+<translation id="3388806602672635803">Huo ni zamu kamili ya saa 12 kazini</translation>
+<translation id="7830782014513518501">Huo ni mbio za Ironman triathlon kwa kasi ya wastani</translation>
+<translation id="8112693810624718176">Huo ni ratiba ya kila siku ya usingizi wa paka</translation>
+<translation id="4668588238427629225">Huo ni opera zote nne za Ring Cycle ya Wagner</translation>
+<translation id="3704545821610725721">Huo ni safari ndefu zaidi duniani ya ndege bila kutua</translation>
+<translation id="8505035986259394626">Huo unatosha kujifunza misingi ya ujuzi mpya</translation>
+<translation id="498694198994218935">Huo ndio muda ambao koala hulala kwa siku</translation>
+<translation id="5856080379736729049">Huo ndio muda ambao mawimbi ya redio huchukua kufika Voyager 1</translation>
+<translation id="5320160216816356177">Huo ni siku nzima kwenye Mirihi</translation>
+<translation id="1483489262539510329">Huo unatosha kutembea kilomita 100, pamoja na mapumziko</translation>
+<translation id="6484843907796703401">Huo ni The Lord of the Rings yote, kuanzia ukurasa wa kwanza hadi wa mwisho</translation>
+<translation id="4339304541896324729">Hiyo ni kumbukumbu kubwa kuliko kompyuta iliyowatua wanadamu Mwezini</translation>
+<translation id="8865135238581070775">Hiyo ni diski ya floppy nzima (waulize wazazi wako)</translation>
+<translation id="1249722515253086408">Hiyo ni wimbo mzima</translation>
+<translation id="3514591532903666971">Hiyo ni albamu nzima, bila kuruka wimbo wowote</translation>
+<translation id="4623094615984680179">Hiyo ni CD-ROM nzima, unakumbuka kuzichoma hizo?</translation>
+<translation id="4907102046711959728">Hiyo ni saa moja ya video ya kutiririsha</translation>
+<translation id="3274662616564832703">Hiyo inatosha kusakinisha Windows XP</translation>
+<translation id="3287527818550171426">Hiyo ni data ya siku nzima ya Darubini ya Anga ya Hubble</translation>
+<translation id="4829397751264656861">Hiyo ni simu ya video ya HD ya saa moja ambayo ingeweza kuwa barua pepe</translation>
+<translation id="6655577269887585812">Hiyo ni jenomu yako yote, ikiandikwa herufi kwa herufi</translation>
+<translation id="7945925231628802939">Hiyo ni takriban picha 1,000 za simu, likizo moja iliyopigwa picha kwa kina</translation>
+<translation id="1616594479194849858">Hiyo ni filamu nzima, popcorn ni juu yako</translation>
+<translation id="6802033850537993825">Hiyo ni iPod ya kwanza kabisa: nyimbo 1,000 mfukoni mwako</translation>
+<translation id="620883899462257887">Hiyo ni sawa na faili zima la kusakinisha Linux</translation>
+<translation id="7054727553411890670">Hiyo ni saa moja ya kutiririsha video za 4K</translation>
+<translation id="5879182366165117173">Hiyo ni hifadhi yote ya iPhone ya kwanza kabisa</translation>
+<translation id="2282875203981150280">Hiyo ni msimu mzima wa vipindi 10 katika SD</translation>
+<translation id="7954562209409372211">Hiyo ni wiki nzima ya muziki bila wimbo hata mmoja kurudiwa</translation>
+<translation id="4205997318004479166">Hiyo ni filamu ya saa mbili katika 4K</translation>
+<translation id="5280088023831496157">Hiyo ni kila kitu ambacho akaunti ya bure ya Google inaweza kuhifadhi</translation>
+<translation id="5526068413468035748">Hiyo ni Kindle nzima: maelfu ya vitabu</translation>
+<translation id="4237446067413104917">Hiyo ni data ya simu ya mwezi mmoja kwa simu janja ya kawaida</translation>
+<translation id="3331754555276848252">Hiyo ni takriban maandishi yote ya Wikipedia ya Kiingereza</translation>
+<translation id="2433789487830518533">Hiyo ni mfululizo mzima wa filamu tatu za Lord of the Rings, ukitiririshwa katika HD</translation>
+<translation id="4252804940910585434">Hiyo ni sasisho moja tu la mchezo wa kisasa wa video, kweli kabisa</translation>
+<translation id="8345870985050303223">Hiyo ni hifadhi yote ya Nintendo Switch ya kwanza kabisa</translation>
+<translation id="1301385220243628108">Hiyo ni kutazama kwa saa 12 mfululizo katika HD, wikendi imeshapangwa</translation>
+<translation id="2887899798880693126">Hiyo ni takriban picha 10,000 za simu, miaka ya picha kwenye kamera</translation>
+<translation id="1390316644084257473">Hiyo ni saa moja ya video za 4K moja kwa moja kutoka kwenye kamera ya matukio</translation>
+<translation id="6694790227880525876">Hiyo ni karibu siku nzima ya data kutoka Darubini ya Anga ya James Webb</translation>
 <translation id="5713644099811900409">Akaunti ya Brave</translation>
 <translation id="2906576968270573525">Ingia au tengeneza akaunti ya Brave</translation>
 <translation id="6972754398087986839">Anza</translation>
 <translation id="5378207817582281342">Karibu kufika!</translation>
 <translation id="3750210661641549834">Ili kuunda akaunti yako, tafadhali thibitisha anwani yako ya barua pepe.</translation>
-<translation id="4129813507847680661">Weka msimbo wa usajili</translation>
+<translation id="4351175281479794167">Weka msimbo wa uthibitisho</translation>
 <translation id="1672793037892810340">Unapaswa kuwa umepokea barua pepe yenye msimbo ambao utahitaji kuingiza.</translation>
-<translation id="4821255729182569254">Tuma tena barua pepe ya uthibitisho</translation>
 <translation id="5837679375142747484">Hauoni barua pepe? Angalia folda yako ya barua taka au <ph name="BEGIN_LINK"/>tuma tena<ph name="END_LINK"/>.</translation>
-<translation id="1080588816740959885">Hauoni barua pepe? Angalia folda yako ya barua taka au tuma tena.</translation>
 <translation id="1020730839570724178">Batilisha usajili</translation>
+<translation id="7155125570724238786">Ili kuweka upya nenosiri lako, tafadhali thibitisha anwani yako ya barua pepe.</translation>
+<translation id="816074628631172140">Barua pepe yako imethibitishwa. Weka nenosiri jipya ili kukamilisha kuweka upya nenosiri lako.</translation>
+<translation id="7543374051303238869">Weka nenosiri jipya</translation>
+<translation id="8378209932853841849">Ghairi kuweka upya nenosiri</translation>
+<translation id="4405566535206792621">Ili kubadilisha nenosiri lako, tafadhali thibitisha anwani yako ya barua pepe.</translation>
+<translation id="3135333563420939059">Barua pepe yako imethibitishwa. Weka nenosiri jipya ili kukamilisha kubadilisha nenosiri lako.</translation>
+<translation id="4227581348172626540">Ghairi kubadilisha nenosiri</translation>
+<translation id="7967687455715421528">Imeshindwa kubadilisha nenosiri</translation>
+<translation id="7413006094063730650">Futa akaunti</translation>
 <translation id="4869737930995549965">Ondoka</translation>
+<translation id="4424262960694990728">Hatua inahitajika</translation>
+<translation id="847260521336960132">Maelezo ya akaunti</translation>
+<translation id="5399593843842221768">Taarifa binafsi kuhusu akaunti yako ya Brave.</translation>
+<translation id="3423244189894451567">Anza - Akaunti</translation>
 <translation id="5538654494923870167">Anza na akaunti yako ya Brave</translation>
 <translation id="1544145635547515689">Unda akaunti ya Brave</translation>
 <translation id="3828644479849256404">Tayari una akaunti? Ingia</translation>
@@ -2870,16 +3147,23 @@ Turuhusu tukuunganishe!</translation>
 <translation id="5486261815000869482">Thibitisha nenosiri</translation>
 <translation id="7345706641791090287">Thibitisha nenosiri lako</translation>
 <translation id="7114054701490058191">Manenosiri hayalingani</translation>
+<translation id="4277028893293644418">Weka upya nenosiri</translation>
+<translation id="9033485352495162741">Uthibitisho umefaulu. Sasa weka nenosiri jipya unalotaka:</translation>
+<translation id="808894953321890993">Badilisha nenosiri</translation>
 <translation id="1293857704520741614">Ingia kwenye akaunti yako</translation>
 <translation id="118617366439356381">Umesahau nenosiri lako?</translation>
-<translation id="5183159033908953146">Thibitisha barua pepe ya akaunti yako ya Brave kisha utapokea kiungo cha kuweka upya nenosiri lako. Kiungo kitafanya kazi kwa dakika 30 tu.</translation>
-<translation id="3997368361371298873">Onyo: kwa kuwa hujaingia kwenye kifaa hiki, kuweka upya nenosiri lako kutafuta <ph name="BEGIN_BOLD"/>data yako yote<ph name="END_BOLD"/> kwenye seva. Ikiwa una kifaa kingine ambapo umeingia, badilisha nenosiri lako kutoka kifaa hicho badala ya kuweka upya nenosiri lako.</translation>
+<translation id="5636406393070713097">Thibitisha barua pepe ya akaunti yako ya Brave kisha utapokea msimbo wa kuweka upya nenosiri lako. Msimbo utafanya kazi kwa dakika 15 tu.</translation>
 <translation id="3674472551471103443">Weka upya nenosiri lako</translation>
 <translation id="2755539422340788311">Thibitisha barua pepe yako</translation>
 <translation id="6641436078676327508">Unapaswa kuwa umepokea barua pepe yenye msimbo mfupi. Tafadhali uweke hapa ili kuendelea.</translation>
 <translation id="7228810962389847249">Weka msimbo hapa</translation>
 <translation id="4683390091376980486">Thibitisha msimbo</translation>
 <translation id="3970028678400797622">Tuma tena msimbo wa barua pepe</translation>
+<translation id="3653907916071208187">Futa akaunti yako ya Brave?</translation>
+<translation id="8216839865292766307">Kufuta akaunti ya Brave kutafuta pia lakabu zake za barua pepe. Unaweza kupoteza ufikiaji wa huduma za mtandaoni ambazo ulizitumia lakabu kujisajili. Kitendo hiki hakiwezi kutenduliwa.</translation>
+<translation id="3672274694560812974">DELETE</translation>
+<translation id="1886662169666501462">Andika <ph name="KEYWORD"/> ili kuwezesha ufutaji wa akaunti</translation>
+<translation id="536306385881145656">Futa akaunti ya Brave</translation>
 <translation id="2475982808118771221">Hitilafu imetokea</translation>
 <translation id="5430795854491041407">hitilafu</translation>
 <translation id="2232323423357029857">Kivinjari kimekutana na hitilafu isiyotarajiwa<ph name="ERROR_CODE"/>. Tafadhali anzisha kivinjari upya na ujaribu tena.</translation>
@@ -2890,10 +3174,13 @@ Turuhusu tukuunganishe!</translation>
 <translation id="7144067487084094749">Akaunti tayari ipo kwa anwani hii ya barua pepe. Jaribu kuingia badala ya kuunda akaunti.</translation>
 <translation id="5288951359968156008">Kikoa cha anwani hii ya barua pepe hakitumiki. Tafadhali tumia anwani tofauti ya barua pepe.</translation>
 <translation id="7625678607509255072">Kikomo cha uthibitisho wa barua pepe kimezidi. Tafadhali subiri dakika 30 kabla ya kujaribu tena.</translation>
-<translation id="4582421696414628320">Uthibitisho umeisha muda. Anza mchakato wa usajili tena.</translation>
-<translation id="8439543211004394821">Misimbo isiyo sahihi mingi sana iliwekwa. Anza mchakato wa usajili tena.</translation>
 <translation id="3229986152760633988">Msimbo si sahihi, tafadhali jaribu tena.</translation>
 <translation id="818783632689113711">Akaunti tayari imeombwa kwa anwani hii ya barua pepe. Tafadhali angalia barua pepe yako au jaribu tena baada ya dakika 30.</translation>
+<translation id="4776810543245166572">Hakuna akaunti iliyopatikana kwa anwani hii ya barua pepe.</translation>
+<translation id="1542836798393843657">Majaribio mengi sana ya uthibitisho kwa anwani hii ya barua pepe. Jaribu tena baada ya saa 24.</translation>
+<translation id="7572012011062736429">Hitilafu ya ndani. Funga kidirisha, ghairi uthibitisho, na ujaribu tena.</translation>
+<translation id="7502408214945538786">Akaunti ya Brave inakuwezesha kuunda na kudhibiti aliases zako za barua pepe.</translation>
+<translation id="237081360011331787">Akaunti ya Brave inakuwezesha kuunda na kudhibiti aliases zako za barua pepe. <ph name="BEGIN_LINK"/>Pata maelezo zaidi<ph name="END_LINK"/></translation>
 <translation id="4178004989875422946">Akaunti ya Brave itakuruhusu kufikia huduma za Brave kwa urahisi.</translation>
 <translation id="4902897635127068510">Je, ulimaanisha <ph name="SUGGESTION"/>?</translation>
 <translation id="8314772463905284467">Caps Lock imewashwa</translation>
@@ -2902,9 +3189,17 @@ Turuhusu tukuunganishe!</translation>
 <translation id="2112559299194052697">Imeshindwa kutuma tena</translation>
 <translation id="7932611814134267012">Barua pepe nyingi sana za uthibitisho zimetumwa tayari. Tafadhali angalia folda yako ya barua taka.</translation>
 <translation id="1364223093800750401">Barua pepe tayari imethibitishwa.</translation>
+<translation id="1054874027734589261">Umeweka misimbo mingi mno isiyo sahihi. Ghairi uthibitisho na ujaribu tena.</translation>
+<translation id="1353061468772282268">Msimbo wa uthibitisho umeisha muda. Ghairi uthibitisho na ujaribu tena.</translation>
 <translation id="3353844160742960162">Urekebishaji wa Mipangilio ya Faragha</translation>
 <translation id="528205534230423181">Tovuti hii inatoa mipangilio ya faragha ambayo Brave anaweza kuirekebisha kiotomatiki kwa ajili yako. Hivi ndivyo tunavyopendekeza:</translation>
 <translation id="1063227610401477317">Tekeleza Mabadiliko</translation>
 <translation id="5539769255716491933">Ripoti Hatua Zilizoshindwa</translation>
 <translation id="7562163394445060270">Utekelezaji wa kazi umeshindikana</translation>
+<translation id="691082536326552372">Ripoti hatua zilizoshindwa</translation>
+<translation id="2731141092023803480">Tuma ripoti ya hatua zilizoshindwa kwa timu ya Brave. Ripoti hii itakuwa na taarifa tunazohitaji kurekebisha tatizo. <ph name="LINK_BEFORE"/>Pata maelezo zaidi.<ph name="LINK_AFTER"/></translation>
+<translation id="6439064699013106117">URL ya sasa</translation>
+<translation id="4739707522207259415">Hatua zilizoshindwa</translation>
+<translation id="1767991048059195456">Tuma ripoti</translation>
+<translation id="2168036794078614559">Ripoti imetumwa</translation>
 </translationbundle>

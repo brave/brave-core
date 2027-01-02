@@ -5,19 +5,19 @@
 
 #include "brave/browser/android/youtube_script_injector/youtube_script_injector_tab_helper.h"
 
-#include <memory>
 #include <string>
 
 #include "base/android/android_info.h"
 #include "base/feature_list.h"
-#include "base/supports_user_data.h"
 #include "brave/browser/android/youtube_script_injector/brave_youtube_script_injector_native_helper.h"
 #include "brave/browser/android/youtube_script_injector/features.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "brave/components/constants/pref_names.h"
+#include "brave/content/public/browser/navigation_entry_fullscreen.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
@@ -91,6 +91,301 @@ constexpr char16_t kYoutubePictureInPictureSupport[] =
         modifyYtcfgFlags();
       }
     }, true);
+  }
+}());
+)";
+
+// m.youtube.com has a bug whereby taps of the video's gear icon no-ops.
+// Work around this by forcibly exiting fullscreen, then replay the player
+// settings icon tap through YouTube's handler. See
+// https://github.com/brave/brave-browser/issues/57763.
+constexpr char16_t kYoutubeFullscreenSettingsWorkaround[] =
+    uR"(
+(function() {
+  let pending = false;
+  document.addEventListener('click', async (event) => {
+    const playerSettingsIcon = event.target instanceof Element
+        ? event.target.closest('button.player-settings-icon') : null;
+    if (!playerSettingsIcon || !document.fullscreenElement) {
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (pending) {
+      return;
+    }
+    pending = true;
+    try {
+      await document.exitFullscreen();
+      document.querySelector('button.player-settings-icon')?.click();
+    } catch (error) {
+      // The document may have become inactive during the fullscreen exit.
+    } finally {
+      pending = false;
+    }
+  }, true);
+}());
+)";
+
+// Fit the mobile video to the fullscreen viewport instead of YouTube's inline
+// size and offsets. See https://github.com/brave/brave-browser/issues/56763.
+constexpr char16_t kYoutubeFullscreenVideoFitWorkaround[] =
+    uR"(
+(function() {
+  const style = document.createElement('style');
+  style.textContent = `
+    #player-container-id:fullscreen video.html5-main-video {
+      width: 100% !important;
+      height: 100dvh !important;
+      left: 0 !important;
+      top: 0 !important;
+      object-fit: contain !important;
+    }
+  `;
+  document.documentElement.appendChild(style);
+}());
+)";
+
+// On m.youtube.com, Next in the media notification or on the lock screen plays
+// a recommended video and drops the playlist, while the page's own Next works.
+// Previous goes back in history, so repeated presses can leave the playlist.
+// Those controls call the page's navigator.mediaSession 'nexttrack' and
+// 'previoustrack' handlers, so wrap the handlers YouTube registers: when a
+// playlist is playing, follow the URL of the page's own Next or Previous video
+// button, taken from YouTube's watch data, through a link click so YouTube
+// navigates in-page as it would for a tap. Click the playlist panel's link for
+// that item when the panel has rendered it: after a click on a link of our own
+// while the device is locked, the page reverts to the previous item on unlock
+// while the new video plays. The panel renders only some items, so otherwise
+// click a link of our own. While the watch data is unreadable or lacks the
+// button, click the link of the panel item next to the one playing. As in
+// music players, Previous first restarts the item if it's more than a few
+// seconds in, and on the first item always restarts it. On the last item
+// YouTube disables the Next button, so Next is removed. Ignore both while the
+// watch data still describes the previous video. Otherwise (no playlist, or
+// unreadable watch data and no neighbouring panel item), call YouTube's
+// handler unchanged.
+// YouTube registers its handlers only after an in-page navigation, so the
+// first playlist item played had no controls. Register Next whenever the
+// playlist has a next item, and Previous whenever a playlist is playing,
+// rechecking as playback progresses because the watch data can load after a
+// video starts playing.
+// See https://github.com/brave/brave-browser/issues/61748.
+constexpr char16_t kYoutubePlaylistMediaControlsWorkaround[] =
+    uR"(
+(function() {
+  const mediaSession = navigator.mediaSession;
+  if (!mediaSession) {
+    return;
+  }
+  const buttonKeys = {
+    nexttrack: 'nextButtonVideo',
+    previoustrack: 'previousButtonVideo',
+  };
+  // After a navigation the URL names the new video a second or two before the
+  // watch data does; following the old data's button would replay that video,
+  // and if the old video wasn't in this playlist, YouTube's handler would leave
+  // it. Unreadable watch data is 'unknown' so YouTube's handlers still run.
+  function readPlaylist() {
+    const params = new URLSearchParams(location.search);
+    const list = params.get('list');
+    const videoId = params.get('v');
+    if (!list || !videoId) {
+      return {state: 'none'};
+    }
+    const player = document.getElementById('movie_player');
+    const response = player?.getWatchNextResponse?.();
+    const responseVideoId =
+        response?.currentVideoEndpoint?.watchEndpoint?.videoId;
+    if (!responseVideoId) {
+      return {state: 'unknown'};
+    }
+    if (responseVideoId !== videoId) {
+      return {state: 'stale'};
+    }
+    const playlist =
+        response.contents?.singleColumnWatchNextResults?.playlist?.playlist;
+    if (playlist?.playlistId !== list) {
+      return {state: 'none'};
+    }
+    return {state: 'ready', playlist};
+  }
+  function playlistButton(playlist, action) {
+    if (playlist.state !== 'ready') {
+      return null;
+    }
+    return playlist.playlist[buttonKeys[action]]?.buttonRenderer ?? null;
+  }
+  function buttonUrl(button) {
+    if (!button || button.isDisabled) {
+      return null;
+    }
+    return button.command?.commandMetadata?.webCommandMetadata?.url ?? null;
+  }
+  function playlistPanelLink(url) {
+    const target = new URL(url, location.href).searchParams;
+    for (const link of document.querySelectorAll(
+             'ytm-playlist-panel-video-renderer a[href]')) {
+      const params = new URL(link.href).searchParams;
+      if (['v', 'list', 'index'].every(
+              key => params.get(key) === target.get(key))) {
+        return link;
+      }
+    }
+    return null;
+  }
+  // The panel item for the URL's video, if exactly one is rendered, and the
+  // link of the item before or after it, if rendered.
+  function playlistPanelNeighbour(action) {
+    const params = new URLSearchParams(location.search);
+    const items = [...document.querySelectorAll(
+        'ytm-playlist-panel-video-renderer')];
+    const itemLink = item => item?.querySelector('a[href]') ?? null;
+    const current = items.filter(item => {
+      const link = itemLink(item);
+      if (!link) {
+        return false;
+      }
+      const linkParams = new URL(link.href).searchParams;
+      return linkParams.get('v') === params.get('v') &&
+          linkParams.get('list') === params.get('list');
+    });
+    if (current.length !== 1) {
+      return null;
+    }
+    const offset = action === 'nexttrack' ? 1 : -1;
+    return {link: itemLink(items[items.indexOf(current[0]) + offset])};
+  }
+  const restartThresholdSeconds = 3;
+  const youtubeHandlers = {};
+  const setActionHandler = mediaSession.setActionHandler.bind(mediaSession);
+  function handleTrack(details) {
+    const action = details.action;
+    const playlist = readPlaylist();
+    if (playlist.state === 'stale') {
+      return;
+    }
+    if (playlist.state === 'none') {
+      return youtubeHandlers[action]?.call(this, details);
+    }
+    // After a navigation while the device is locked, the watch data can be
+    // unreadable or lack the buttons for several seconds, while the panel
+    // still lists the items.
+    const url = buttonUrl(playlistButton(playlist, action));
+    const neighbour = url ? null : playlistPanelNeighbour(action);
+    if (playlist.state === 'unknown' && !neighbour?.link) {
+      return youtubeHandlers[action]?.call(this, details);
+    }
+    // In a playlist, don't fall through to YouTube's handlers: Previous goes
+    // back in history and Next plays a recommendation, both leaving it.
+    const player = document.getElementById('movie_player');
+    if (action === 'previoustrack' &&
+        (player?.getCurrentTime?.() > restartThresholdSeconds ||
+         !(url || neighbour?.link))) {
+      player?.seekTo?.(0);
+      return;
+    }
+    if (neighbour?.link) {
+      neighbour.link.click();
+      return;
+    }
+    if (url) {
+      const panelLink = playlistPanelLink(url);
+      if (panelLink) {
+        panelLink.click();
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = url;
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+  }
+  const trackHandlerEnabled = {};
+  function updateTrackHandler(action) {
+    const playlist = readPlaylist();
+    // Wait for readable, current watch data before disabling a control.
+    if ((playlist.state === 'stale' || playlist.state === 'unknown') &&
+        !youtubeHandlers[action]) {
+      return;
+    }
+    // In a playlist the watch data decides: Previous can always restart the
+    // current item, and Next is removed on the last item, where YouTube
+    // disables the button and pressing it would do nothing. After a navigation
+    // the watch data can lack the buttons for several seconds while locked, so
+    // don't remove Next until the button is present.
+    const button = playlistButton(playlist, action);
+    if (playlist.state === 'ready' && action === 'nexttrack' && !button) {
+      return;
+    }
+    const enabled = playlist.state === 'ready' ?
+        (action === 'previoustrack' || Boolean(buttonUrl(button))) :
+        Boolean(youtubeHandlers[action]);
+    if (trackHandlerEnabled[action] === enabled) {
+      return;
+    }
+    trackHandlerEnabled[action] = enabled;
+    setActionHandler(action, enabled ? handleTrack : null);
+  }
+  function updateTrackHandlers() {
+    Object.keys(buttonKeys).forEach(updateTrackHandler);
+  }
+  mediaSession.setActionHandler = function(action, handler) {
+    if (Object.hasOwn(buttonKeys, action)) {
+      youtubeHandlers[action] = handler;
+      updateTrackHandler(action);
+      return;
+    }
+    return setActionHandler(action, handler);
+  };
+  document.addEventListener('timeupdate', updateTrackHandlers, true);
+}());
+)";
+
+// m.youtube.com has no manifest, so Add to Home screen would generate a
+// monogram icon. Declare one mirroring www.youtube.com's; that one can't be
+// linked directly as it isn't served with CORS headers.
+constexpr char16_t kYoutubeManifest[] =
+    uR"(
+(function() {
+  function addManifest() {
+    if (document.querySelector('head > link[rel~="manifest"]')) {
+      return;
+    }
+    const origin = location.origin;
+    const icons = 'https://www.gstatic.com/youtube/img';
+    const manifest = {
+      name: 'YouTube',
+      short_name: 'YouTube',
+      start_url: origin + '/?feature=ytca',
+      scope: origin + '/',
+      display: 'minimal-ui',
+      background_color: '#FFFFFF',
+      theme_color: '#FF0033',
+      icons: [
+        {src: icons + '/branding/favicon/favicon_144x144_v2.png',
+         sizes: '144x144', type: 'image/png'},
+        {src: icons + '/branding/favicon/favicon_192x192_v2.png',
+         sizes: '192x192', type: 'image/png'},
+        {src: icons + '/web/maskable/logo_192x192.png',
+         sizes: '192x192', type: 'image/png', purpose: 'maskable'},
+        {src: icons + '/web/maskable/logo_512x512.png',
+         sizes: '512x512', type: 'image/png', purpose: 'maskable'},
+      ],
+    };
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = 'data:application/manifest+json,'
+        + encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(link);
+  }
+  // Blink only reads manifest links that are children of <head>.
+  if (document.head) {
+    addManifest();
+  } else {
+    document.addEventListener('DOMContentLoaded', addManifest, {once: true});
   }
 }());
 )";
@@ -301,12 +596,6 @@ bool IsAndroidPictureInPictureSupported() {
          base::android::android_info::SDK_VERSION_R;
 }
 
-// Only the address of this key identifies the user data; the string value is
-// incidental and never read. This follows the Chromium SupportsUserData key
-// idiom, e.g. kBackgroundSyncUserDataKey in
-// content/browser/background_sync/background_sync_manager.cc.
-const char kPictureInPictureRequestKey[] = "PictureInPictureRequest";
-
 // Marks a NavigationEntry as having a pending Picture-in-Picture request. The
 // state is attached to the NavigationEntry rather than the tab helper so its
 // lifetime matches the page the user acted on: same document navigations,
@@ -314,28 +603,37 @@ const char kPictureInPictureRequestKey[] = "PictureInPictureRequest";
 // leak onto a different page. This is what keeps fullscreen and
 // Picture-in-Picture in lockstep across the async gap between injecting the
 // script and the media actually going fullscreen.
-// Callers pass the last committed NavigationEntry, which is contractually
-// non-null in WebContentsObserver callbacks once the FrameTree is initialized.
+//
+// The flag is stored through content's fullscreen NavigationEntry helpers so
+// the content-layer BraveScreenOrientationDelegateAndroid can read the same
+// state (it cannot depend on this browser-layer helper) and suppress the
+// orientation lock/unlock that would otherwise flash the phone into landscape
+// while entering or leaving PiP. Callers pass the last committed
+// NavigationEntry, which is contractually non-null in WebContentsObserver
+// callbacks once the FrameTree is initialized.
 void SetPictureInPictureRequested(content::NavigationEntry& entry,
                                   bool requested) {
-  if (requested) {
-    entry.SetUserData(kPictureInPictureRequestKey,
-                      std::make_unique<base::SupportsUserData::Data>());
-  } else {
-    entry.RemoveUserData(kPictureInPictureRequestKey);
-  }
+  content::SetNavigationEntryFullscreenRequested(&entry, requested);
 }
 
 bool IsPictureInPictureRequested(content::NavigationEntry& entry) {
-  return entry.GetUserData(kPictureInPictureRequestKey);
+  return content::IsNavigationEntryFullscreenRequested(&entry);
 }
 
 }  // namespace
 
+DEFINE_USER_DATA(YouTubeScriptInjectorTabHelper);
+
+// static
+YouTubeScriptInjectorTabHelper* YouTubeScriptInjectorTabHelper::From(
+    tabs::TabInterface* tab) {
+  return tab ? Get(tab->GetUnownedUserDataHost()) : nullptr;
+}
+
 YouTubeScriptInjectorTabHelper::YouTubeScriptInjectorTabHelper(
-    content::WebContents* contents)
-    : WebContentsObserver(contents),
-      content::WebContentsUserData<YouTubeScriptInjectorTabHelper>(*contents) {}
+    tabs::TabInterface& tab)
+    : tabs::ContentsObservingTabFeature(tab),
+      scoped_unowned_user_data_(tab.GetUnownedUserDataHost(), *this) {}
 
 YouTubeScriptInjectorTabHelper::~YouTubeScriptInjectorTabHelper() {}
 
@@ -389,6 +687,27 @@ void YouTubeScriptInjectorTabHelper::PrimaryMainDocumentElementAvailable() {
     contents->GetPrimaryMainFrame()->ExecuteJavaScript(
         kYoutubePictureInPictureSupport, base::NullCallback());
   }
+  if (!IsYouTubeDomain(/*mobileOnly=*/true)) {
+    return;
+  }
+  if (base::FeatureList::IsEnabled(
+          preferences::features::kBraveYoutubeFullscreenSettingsWorkaround)) {
+    contents->GetPrimaryMainFrame()->ExecuteJavaScript(
+        kYoutubeFullscreenSettingsWorkaround, base::NullCallback());
+  }
+  if (base::FeatureList::IsEnabled(
+          preferences::features::kBraveYoutubeFullscreenVideoFitWorkaround)) {
+    contents->GetPrimaryMainFrame()->ExecuteJavaScript(
+        kYoutubeFullscreenVideoFitWorkaround, base::NullCallback());
+  }
+  if (base::FeatureList::IsEnabled(
+          preferences::features::
+              kBraveYoutubePlaylistMediaControlsWorkaround)) {
+    contents->GetPrimaryMainFrame()->ExecuteJavaScript(
+        kYoutubePlaylistMediaControlsWorkaround, base::NullCallback());
+  }
+  contents->GetPrimaryMainFrame()->ExecuteJavaScript(kYoutubeManifest,
+                                                     base::NullCallback());
 }
 
 void YouTubeScriptInjectorTabHelper::
@@ -563,5 +882,3 @@ void YouTubeScriptInjectorTabHelper::EnsureBound(
   rfh->GetRemoteAssociatedInterfaces()->GetInterface(&script_injector_remote_);
   script_injector_remote_.reset_on_disconnect();
 }
-
-WEB_CONTENTS_USER_DATA_KEY_IMPL(YouTubeScriptInjectorTabHelper);

@@ -1,0 +1,10 @@
+Name: adblock
+URL: https://crates.io/crates/adblock
+Version: 0.14.0
+Revision: c69c8156e8eaa3bdf66545127e3c1915fe7dd7a9
+License: MPL-2.0
+License File: //brave/third_party/rust/chromium_crates_io/vendor/adblock-v0_14/LICENSE
+Shipped: yes
+Security Critical: yes
+
+Description: Native Rust module for Adblock Plus syntax (e.g. EasyList, EasyPrivacy) filter parsing and matching.

@@ -21,6 +21,7 @@ const string kAssistantDetailStorageToolName = "assistant_detail_storage";
 const string kMemoryStorageToolName = "memory_storage_tool";
 const string kCodeExecutionToolName = "code_execution_tool";
 const string kSemanticHistorySearchToolName = "semantic_history_search";
+const string kAttachWorkspaceToolName = "attach_workspace";
 
 [EnableIf=enable_ai_chat_tab_management_tool]
 const string kTabManagementToolName = "tab_management";
@@ -64,6 +65,18 @@ const string kFullPageScreenshotPrefix = "fullscreenshot_";
 const uint32 MAX_IMAGES = 20;
 const uint32 MAX_DOCUMENTS = 5;
 const uint32 MAX_DOCUMENT_SIZE_BYTES = 4718592; // 4.5MB
+// Text files bigger than this are rejected before they're read, so large
+// binary files (e.g. videos) aren't copied into memory just to be rejected.
+const uint32 MAX_TEXT_FILE_SIZE_BYTES = 5242880; // 5MB
+
+// The state of a conversation that isn't idle. Idle conversations are left out
+// of the generation state maps.
+enum ConversationGenerationState {
+  kGenerating,
+  kCompletedNotViewed,
+  // Stopped on a permission challenge.
+  kAwaitingUserInput,
+};
 
 
 struct Conversation {
@@ -107,7 +120,30 @@ struct ContentArchive {
 
 struct ConversationArchive {
   array<ConversationTurn> entries;
+  array<Thread> threads;
   array<ContentArchive> associated_content;
+};
+
+// A conversation the user has uploaded to the sharing server, as recorded
+// locally when the share was created.
+struct ConversationShare {
+  // Identifies the share on the sharing server. It is the last path component
+  // of the shared link, so it lets the user match a record with a link they
+  // have already sent to someone.
+  string share_id;
+
+  // The conversation this share was made from. Viewing the share doesn't need
+  // it - the uploaded copy is self-contained - but it relates the share back to
+  // the conversation it came from, which may since have been deleted.
+  string conversation_uuid;
+
+  // Title of the conversation at the time it was shared. The conversation may
+  // since have been renamed or deleted.
+  string conversation_title;
+
+  // When the conversation was shared. The sharing server deletes shares after
+  // a fixed period, so this also indicates when the link will stop working.
+  mojo_base.mojom.Time created_time;
 };
 
 struct Skill {
@@ -169,8 +205,50 @@ interface Service {
   // not-visible-in-sidebar conversation.
   ConversationExists(string conversation_uuid) => (bool exists);
 
-  // Bind ability to send events to the UI and receive current state
-  BindObserver(pending_remote<ServiceObserver> ui) => (ServiceState state);
+  // Uploads client-encrypted conversation contents to the Brave sharing server
+  // so the user can share a link to view them. |encrypted_contents| is the
+  // base64-encoded blob (12-byte AES-GCM IV followed by the ciphertext)
+  // produced by the UI. |key_fragment| is the URL-safe-base64 decryption key
+  // which is never sent to the sharing server; it is appended to the server's
+  // viewer URL as a fragment to build the full shareable link.
+  // |conversation_uuid| and |conversation_title| are recorded alongside the
+  // share so the user can recognize it in the share management UI and so the
+  // share can be related back to the conversation it came from. When
+  // |copy_to_clipboard| is true, the full link is written to the system
+  // clipboard marked as confidential (excluded from clipboard history and other
+  // data-leak-prevention surfaces) - this must happen in the browser process
+  // because the renderer cannot set clipboard confidentiality flags. Returns
+  // the full shareable URL (including the key fragment), or null if sharing
+  // failed.
+  ShareConversation(string encrypted_contents,
+                    string key_fragment,
+                    string conversation_uuid,
+                    string conversation_title,
+                    bool copy_to_clipboard)
+      => (url.mojom.Url? shared_conversation_url);
+
+  // Metadata for every conversation the user has shared and which hasn't yet
+  // expired, most recently shared first.
+  GetConversationShares() => (array<ConversationShare> shares);
+
+  // Asks the sharing server to delete the shared conversation identified by
+  // |share_id| and forgets the local record of it. Returns false if the server
+  // could not be reached, in which case the record is kept so the user can
+  // retry.
+  DeleteConversationShare(string share_id) => (bool success);
+
+  // Copies the link of an existing share to the system clipboard, marked as
+  // confidential in the same way as when the share was created. The link
+  // includes the conversation's decryption key, so it is not returned to the
+  // caller - keys for past shares stay in the browser process. Does nothing if
+  // there is no record of |share_id|.
+  CopyConversationShareLink(string share_id);
+
+  // Bind ability to send events to the UI and receive current state, including
+  // the generation state of conversations that aren't idle.
+  BindObserver(pending_remote<ServiceObserver> ui)
+      => (ServiceState state,
+          map<string, ConversationGenerationState> generation_states);
 
   // Bind specified Conversation for 2-way communication
   BindConversation(
@@ -186,6 +264,10 @@ interface ServiceObserver {
   OnConversationListChanged(array<Conversation> conversations);
   OnStateChanged(ServiceState state);
   OnSkillsChanged(array<Skill> skills);
+  // The generation state of every conversation that isn't idle, keyed by
+  // conversation uuid. Sent whenever any of them changes.
+  OnConversationGenerationStateChanged(
+    map<string, ConversationGenerationState> generation_states);
 };
 
 // Browser-side handler for general AI Chat UI functions, implemented
@@ -232,6 +314,29 @@ interface AIChatUIHandler {
   // Get a plural string for the given key and count.
   GetPluralString(string key, int32 count) => (string plural_string);
 
+  // Get the favicon which the browser has stored for a page as a data URL, so
+  // that it can be included in data which will be displayed outside of the
+  // browser, e.g. a shared conversation. Null if the browser doesn't have one.
+  // The UI renders favicons from the browser's favicon service directly
+  // (chrome://favicon2), so this is only needed when the image data itself is
+  // required.
+  GetFaviconDataURL(url.mojom.Url page_url) => (string? data_url);
+
+  // Shows a native folder picker so the user can choose a local "workspace"
+  // folder for the given conversation. The local workspace tools then operate
+  // on the selected folder. Returns the chosen absolute path, or null if the
+  // user cancelled. Only meaningful when the AIChatWorkspaceTools feature is
+  // enabled.
+  ShowWorkspaceFolderPicker(string conversation_uuid)
+      => (string? selected_path);
+
+  // Opens `file_path` from the workspace identified by `workspace_url`
+  // (workspace://<uuid>) in the workspace's viewer page. From the side panel
+  // this navigates the active tab; from a full-page AI Chat the conversation
+  // is moved to the side panel (when supported) and the file opens in a tab
+  // in its place.
+  OpenWorkspaceFile(url.mojom.Url workspace_url, string file_path);
+
   // This might be a no-op if the UI isn't closeable
   CloseUI();
 
@@ -256,9 +361,11 @@ interface AIChatUIHandler {
   DisassociateContent(AssociatedContent content, string conversation_uuid);
 
   // Make a completely new conversation, which may
-  // be bound to the associated conversation, if this UI has a target
+  // be bound to the associated conversation, if this UI has a target, with the
+  // existing workspace at |workspace_url| attached.
   NewConversation(pending_receiver<ConversationHandler> conversation,
-      pending_remote<ConversationUI> conversation_ui);
+      pending_remote<ConversationUI> conversation_ui,
+      url.mojom.Url? workspace_url);
 };
 
 // UI-side handler for messages from the browser WebUI
@@ -269,6 +376,9 @@ interface ChatUI {
   // if any.
   OnNewDefaultConversation(int32? content_id);
   OnChildFrameBound(pending_receiver<ParentUIFrame> receiver);
+
+  // Notifies that the display mode has changed - standalone vs side panel
+  OnDisplayModeChanged(bool is_standalone);
 };
 
 struct ConversationState {
@@ -298,6 +408,24 @@ struct ConversationState {
 
   // Which of the available capabilities are enabled for this conversation
   array<ConversationCapability> capabilities_enabled;
+
+  // Set while a submission waits for the user to decide whether to switch to
+  // this vision model, because it has images the current model can't read.
+  string? vision_model_switch_key;
+
+  // The user's choice, only meaningful when
+  // |ServiceState.is_content_agent_user_selectable|. Distinct from
+  // CONTENT_AGENT being in |capabilities_enabled|: the choice is recorded even
+  // where the content agent cannot yet take effect.
+  bool is_content_agent_chosen;
+};
+
+// How the user answered the prompt to switch to a vision model.
+enum VisionModelSwitchDecision {
+  // Switch the conversation to the offered model and send the images.
+  kSwitch,
+  // Keep the current model and send the submission without its images.
+  kSendWithoutImages,
 };
 
 // Browser-side handler for a Conversation
@@ -315,32 +443,42 @@ interface ConversationHandler {
 
   GetIsRequestInProgress() => (bool is_request_in_progress);
 
-  // Get all visible history entries, including in-progress responses
+  // Get all visible history entries in main conversation, including in-progress responses.
   GetConversationHistory() => (array<ConversationTurn> conversation_history);
 
   SubmitHumanConversationEntry(
-      string input, array<UploadedFile>? uploaded_files);
-  SubmitHumanConversationEntryWithAction(string input, ActionType action_type);
+      string input, array<UploadedFile>? uploaded_files, string? thread_uuid);
+  SubmitHumanConversationEntryWithAction(
+      string input, ActionType action_type, string? thread_uuid);
   SubmitHumanConversationEntryWithSkill(
-      string input, string skill_id, array<UploadedFile>? uploaded_files);
+      string input, string skill_id, array<UploadedFile>? uploaded_files,
+      string? thread_uuid);
 
   // Get associated page information. If there is none then |associated_content|
   // will be empty.
   GetAssociatedContentInfo() => (
       array<AssociatedContent> associated_content);
 
-  // Reset the current error state and returns the
-  // most recent message from the conversation to the caller.
-  ClearErrorAndGetFailedMessage() => (ConversationTurn turn);
+  // Reset the current error state and returns the most recent message from
+  // the conversation, or from the thread when |thread_uuid| is set, to the
+  // caller. |turn| is null if |thread_uuid| is invalid or the history is empty.
+  ClearErrorAndGetFailedMessage(string? thread_uuid)
+      => (ConversationTurn? turn);
 
   // Stops a generation and if the last entry was a human entry returns it
   // to the caller.
   StopGenerationAndMaybeGetHumanEntry() => (ConversationTurn? human_entry);
 
+  // Resumes the submission waiting on |vision_model_switch_key|.
+  // StopGenerationAndMaybeGetHumanEntry cancels it instead, returning the
+  // waiting human entry.
+  RespondToVisionModelSwitch(VisionModelSwitchDecision decision);
+
   // Send a user-rating for a chat
   // message. |turn_id| is the index of the message in the
-  // specified conversation.
-  RateMessage(bool is_liked, string turn_uuid)
+  // specified conversation. |thread_uuid| is the thread the turn belongs to,
+  // or null for the root conversation.
+  RateMessage(bool is_liked, string turn_uuid, string? thread_uuid)
       => (string? rating_id);
   SendFeedback(
       string category,
@@ -372,6 +510,27 @@ interface ConversationHandler {
   // tools pill's close button uses this to detach a content's tools by passing
   // false.
   SetToolsAttached(AssociatedContent content, bool tools_attached);
+
+  // Gets the tools the associated content with |content_uuid| currently
+  // exposes, for the tools pill's dialog. Empty if it's no longer associated.
+  GetContentTools(string content_uuid) => (array<ToolInfo> tools);
+
+  // Records |tool.permission| for every tool named |tool.name| from the
+  // content's origin, for the lifetime of this conversation. |tool| is the
+  // tool as the user was shown it: an allow choice stops applying if the site
+  // changes the tool's description.
+  SetContentToolPermission(string content_uuid, ToolInfo tool);
+
+  // Records whether the user wants the content agent for this conversation.
+  // A no-op unless |ServiceState.is_content_agent_user_selectable|. The
+  // choice lasts as long as the conversation is loaded and is not persisted,
+  // and takes effect from the next turn, not the one in progress.
+  SetContentAgentChosen(bool chosen);
+
+  // Reports whether this client's UI shows the conversation on screen, when it
+  // binds and whenever that changes. The conversation counts as viewed only
+  // while a client reports it visible.
+  ReportConversationIsVisible(bool visible);
 };
 
 interface ConversationUI {
@@ -403,6 +562,26 @@ interface ConversationUI {
   // Associated page information has changed. If there is none then |associated_content|
   // will be |null|.
   OnAssociatedContentInfoChanged(array<AssociatedContent> associated_content);
+
+  // The tools exposed by the associated content with |content_uuid|, after a
+  // change the browser made to them - currently only a permission choice.
+  // Pushed rather than invalidated so every open UI for this conversation
+  // settles on the same list without each one re-asking the page.
+  OnContentToolsChanged(string content_uuid, array<ToolInfo> tools);
+
+  // A submission started or stopped waiting for the user to decide whether
+  // to switch to the vision model |model_key|.
+  OnVisionModelSwitchChanged(string? model_key);
+  // The user's content agent choice changed, with the capability set it now
+  // amounts to. Pushed rather than invalidated so that every open UI for this
+  // conversation agrees on the choice.
+  OnContentAgentChanged(bool is_content_agent_chosen,
+                        array<ConversationCapability> capabilities_enabled);
+
+  // Called when a thread is removed, e.g. because the root conversation entry
+  // it originated from was removed.
+  OnConversationThreadRemoved(string thread_uuid);
+
   OnConversationDeleted();
 };
 

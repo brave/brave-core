@@ -17,6 +17,7 @@ import {
   stringifyContent,
 } from '../../../page/components/input_box/editable_content'
 import { useUntrustedConversationContext } from '../../untrusted_conversation_context'
+import type { ModelIntroMarker } from '../conversation/useModelIntroMarkers'
 import AssistantReasoning from '../assistant_reasoning'
 import ContextActionsAssistant from '../context_actions_assistant'
 import ContextMenuHuman from '../context_menu_human'
@@ -28,11 +29,12 @@ import {
 import AssistantResponse from '../assistant_response'
 import EditInput from '../edit_input'
 import EditIndicator from '../edit_indicator'
+import ThreadIndicator from '../thread_indicator'
 import {
   getGroupAllowedLinks,
   getReasoningText,
   getToolArtifacts,
-  groupConversationEntries,
+  getPairedConversationGroups,
   isAssistantGroupTask,
 } from './conversation_entries_utils'
 import useConversationEventClipboardCopyHandler from './use_conversation_event_clipboard_copy_handler'
@@ -41,6 +43,7 @@ import AssistantTask from '../assistant_task/assistant_task'
 import ProgressBubble, {
   ProgressBubbleContextProvider,
 } from '../progress_bubble/progress_bubble'
+import ModelIntro from '../model_intro'
 
 const escape = (text: string): string => (RegExp as any).escape(text)
 
@@ -175,45 +178,17 @@ const makeEditContent = (
  */
 function usePairedConversationGroups() {
   const conversationContext = useUntrustedConversationContext()
-  const groupedEntries = React.useMemo<Mojom.ConversationTurn[][]>(
-    () => groupConversationEntries(conversationContext.conversationHistory),
+  return React.useMemo(
+    () => getPairedConversationGroups(conversationContext.conversationHistory),
     [conversationContext.conversationHistory],
   )
-
-  // This pairs a human turn with the following (potentially grouped) assistant turn.
-  const pairedEntries = React.useMemo(() => {
-    const result: Mojom.ConversationTurn[][][] = []
-    for (let i = 0; i < groupedEntries.length; i++) {
-      const entry = groupedEntries[i][0]
-
-      // Free hanging assistant turn - just leave it be.
-      if (entry.characterType !== Mojom.CharacterType.HUMAN) {
-        result.push([groupedEntries[i]])
-        continue
-      }
-
-      const nextEntry = groupedEntries[i + 1]?.[0]
-      // Free hanging or last human turn - just leave it be.
-      if (
-        !nextEntry
-        || nextEntry.characterType !== Mojom.CharacterType.ASSISTANT
-      ) {
-        result.push([groupedEntries[i]])
-        continue
-      }
-
-      // Pair the human turn with the grouped assistant turns.
-      result.push([groupedEntries[i], groupedEntries[i + 1]])
-      // we've already processed the next entry, so skip it.
-      i++
-    }
-    return result
-  }, [groupedEntries])
-
-  return pairedEntries
 }
 
-function ConversationEntries(props: { scrollToBottom: () => void }) {
+function ConversationEntries(props: {
+  modelIntroMarkers?: ModelIntroMarker[]
+  scrollToBottom?: () => void
+}) {
+  const { modelIntroMarkers = [], scrollToBottom } = props
   const conversationContext = useUntrustedConversationContext()
 
   const [hoverMenuButtonId, setHoverMenuButtonId] = React.useState<number>()
@@ -245,10 +220,11 @@ function ConversationEntries(props: { scrollToBottom: () => void }) {
       (c): c is Extract<Content[number], { type: string }> =>
         typeof c !== 'string' && c.type === 'skill',
     )
-    conversationContext.conversationHandler?.modifyConversation(
+    conversationContext.userActions?.modifyConversation(
       entryUuid,
       text,
       skillNode?.id ?? null,
+      null,
     )
     setEditInputId(undefined)
   }
@@ -262,6 +238,7 @@ function ConversationEntries(props: { scrollToBottom: () => void }) {
     // Split this component up to make it more readable.
     const firstEntry = group[0]
     const firstEntryEdit = firstEntry.edits?.at(-1) ?? group[0]
+    const lastEntry = group.at(-1)
     const lastEditedTime = firstEntryEdit.createdTime
     const isAIAssistant =
       firstEntryEdit.characterType === Mojom.CharacterType.ASSISTANT
@@ -299,6 +276,10 @@ function ConversationEntries(props: { scrollToBottom: () => void }) {
           (m) => m.key === firstEntryEdit.modelKey,
         )?.key ?? undefined)
       : undefined
+
+    // A thread branches from a specific assistant entry. Show an indicator for
+    // each child thread on the group's last assistant entry.
+    const childThreadUuids = lastEntry?.childThreadUuids ?? []
 
     const turnClass = classnames({
       [styles.turn]: true,
@@ -345,7 +326,6 @@ function ConversationEntries(props: { scrollToBottom: () => void }) {
               <AssistantTask
                 assistantEntries={group}
                 isActiveTask={isActiveGroup}
-                isLeoModel={conversationContext.isLeoModel}
                 allowedLinks={allowedLinks}
               />
             )}
@@ -383,7 +363,6 @@ function ConversationEntries(props: { scrollToBottom: () => void }) {
                           }
                           isEntryInProgress={isEntryInProgress}
                           allowedLinks={allowedLinks}
-                          isLeoModel={conversationContext.isLeoModel}
                           toolArtifacts={
                             i === group.length - 1 ? toolArtifacts : null
                           }
@@ -437,12 +416,18 @@ function ConversationEntries(props: { scrollToBottom: () => void }) {
                                     key={c.contentId}
                                     url={c.url.url}
                                     title={c.title}
+                                    faviconUrl={c.faviconUrl}
                                   />
                                 ))}
                                 <AttachmentUploadItems
                                   uploadedFiles={
                                     firstEntryEdit.uploadedFiles || []
                                   }
+                                  onPreview={(file) => {
+                                    conversationContext.parentUiFrame?.showImageLightbox(
+                                      file,
+                                    )
+                                  }}
                                 />
                               </div>
                             )}
@@ -531,17 +516,31 @@ function ConversationEntries(props: { scrollToBottom: () => void }) {
             && !firstEntryEdit.selectedText
             && !showEditInput && (
               <ContextActionsAssistant
-                turnUuid={firstEntryEdit.uuid}
-                turnModelKey={turnModelKey}
-                turnNEARVerified={
-                  group.at(-1)?.nearVerificationStatus?.verified
-                }
+                firstTurnUuid={firstEntryEdit.uuid}
+                lastTurnUuid={lastEntry?.uuid}
+                firstTurnModelKey={turnModelKey}
+                turnNEARVerified={lastEntry?.nearVerificationStatus?.verified}
                 onEditAnswerClicked={
                   canEditEntry ? () => setEditInputId(entryNumber) : undefined
                 }
                 onCopyTextClicked={handleCopyText}
+                childThreadCount={childThreadUuids.length}
+                onThreadCreated={(threadUuid) => {
+                  // Make the new thread indicator visible for the active group.
+                  if (isActiveGroup) {
+                    scrollToBottom?.()
+                  }
+                  conversationContext.parentUiFrame?.openThread(threadUuid)
+                }}
               />
             )}
+          {isAIAssistant
+            && childThreadUuids.map((threadUuid) => (
+              <ThreadIndicator
+                key={threadUuid}
+                threadUuid={threadUuid}
+              />
+            ))}
         </div>
       </div>
     )
@@ -557,7 +556,7 @@ function ConversationEntries(props: { scrollToBottom: () => void }) {
           className={styles.entryPair}
           ref={
             pairIndex === entryPairs.length - 1 && hasGenerated.current
-              ? props.scrollToBottom
+              ? scrollToBottom
               : undefined
           }
         >
@@ -579,6 +578,14 @@ function ConversationEntries(props: { scrollToBottom: () => void }) {
               </React.Fragment>
             ))}
           </ProgressBubbleContextProvider>
+          {modelIntroMarkers
+            .filter((marker) => marker.afterPairIndex === pairIndex)
+            .map((marker) => (
+              <ModelIntro
+                key={marker.id}
+                modelKey={marker.modelKey}
+              />
+            ))}
         </div>
       ))}
     </div>

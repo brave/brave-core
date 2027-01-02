@@ -46,9 +46,6 @@ bool HasInsecureDownloads(BrowserView* browser_view) {
   });
 }
 
-// Forward-declaring this customisation point as it depends on
-// `GetDownloadsButton`, which is declared in the unamed namespace of the
-// shadowed source.
 void UpdateIcon_BraveImpl(BrowserView* browser_view,
                           const gfx::VectorIcon& icon,
                           DownloadDisplay::IconState state,
@@ -66,28 +63,15 @@ void UpdateIcon_BraveImpl(BrowserView* browser_view,
                           DownloadDisplay::IconState state,
                           DownloadDisplay::IconActive active,
                           actions::ActionItem* action_item) {
-  if (!action_item) {
-    return;
-  }
-
-  auto* button = GetDownloadsButton(browser_view);
-  if (!button) {
-    return;
-  }
-
   // Use an exclamation point icon while there's an insecure download in the
   // download models.
   if (HasInsecureDownloads(browser_view)) {
     auto icon_color = browser_view->GetColorProvider()->GetColor(
         ui::kColorAlertMediumSeverityIcon);
-    button->SetIconEnabledColorsOverride(icon_color);
-    button->SetVectorIcon(vector_icons::kNotSecureWarningOldIcon);
-    const gfx::VectorIcon* new_icon = &vector_icons::kNotSecureWarningOldIcon;
     const int icon_size = action_item->GetImage().Size().height();
-    action_item->SetImage(
-        ui::ImageModel::FromVectorIcon(*new_icon, icon_color, icon_size));
+    action_item->SetImage(ui::ImageModel::FromVectorIcon(
+        vector_icons::kNotSecureWarningOldIcon, icon_color, icon_size));
   } else {
-    button->SetIconEnabledColorsOverride(std::nullopt);
     action_item->SetImage(ui::ImageModel::FromVectorIcon(
         icon, GetIconColor(state, active, browser_view->GetColorProvider())));
   }

@@ -2,6 +2,12 @@
 <grit-part>
   <part file="omnibox_pedal_ui_strings_override.grdp" />
 
+  <if expr="is_ios">
+    </if>
+  <if expr="use_titlecase">
+    </if>
+  <if expr="not use_titlecase">
+    </if>
   <if expr="use_titlecase">
     </if>
   <if expr="not use_titlecase">
@@ -17,7 +23,7 @@
     <if expr="is_android or enable_vr">
       </if>
   </if>
-  <if expr="is_android">
+  <if expr="is_android or is_ios">
     </if>
   <if expr="not is_ios and not is_android">
     </if>

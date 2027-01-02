@@ -9,9 +9,11 @@
 #include <optional>
 
 #include "base/containers/to_vector.h"
+#include "base/notreached.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/test/bind.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
@@ -25,6 +27,8 @@
 
 namespace brave_wallet {
 
+using SpamFilter = SimpleHashClient::SpamFilter;
+
 class SimpleHashClientUnitTest : public testing::Test {
  public:
   SimpleHashClientUnitTest()
@@ -37,27 +41,21 @@ class SimpleHashClientUnitTest : public testing::Test {
         url_loader_factory_.GetSafeWeakWrapper());
   }
 
-  void SetInterceptor(const GURL& intended_url, const std::string& content) {
-    url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
-        [&, intended_url, content](const network::ResourceRequest& request) {
-          if (request.url.spec() == intended_url) {
-            url_loader_factory_.ClearResponses();
-            url_loader_factory_.AddResponse(request.url.spec(), content);
-          }
-        }));
-  }
-
   void SetInterceptors(std::map<GURL, std::string> responses) {
     url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
         [&, responses](const network::ResourceRequest& request) {
           // If the request url is in responses, add that response
           auto it = responses.find(request.url);
-          if (it != responses.end()) {
-            // Get the response string
-            std::string response = it->second;
-            url_loader_factory_.ClearResponses();
-            url_loader_factory_.AddResponse(request.url.spec(), response);
+          if (it == responses.end()) {
+            ADD_FAILURE() << "Unexpected request: " << request.url.spec();
+            url_loader_factory_.AddResponse(request.url.spec(), "",
+                                            net::HTTP_NOT_FOUND);
+            return;
           }
+          // Get the response string
+          std::string response = it->second;
+          url_loader_factory_.ClearResponses();
+          url_loader_factory_.AddResponse(request.url.spec(), response);
         }));
   }
 
@@ -78,16 +76,12 @@ class SimpleHashClientUnitTest : public testing::Test {
     auto chain_ids = base::ToVector(chain_ids_str, [&](auto& item) {
       return mojom::ChainId::New(coin, item);
     });
-    base::RunLoop run_loop;
+    base::test::TestFuture<std::vector<mojom::BlockchainTokenPtr>> future;
     simple_hash_client_->FetchAllNFTsFromSimpleHash(
-        account_address, std::move(chain_ids),
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::BlockchainTokenPtr> nfts) {
-              ASSERT_EQ(nfts.size(), expected_nfts.size());
-              EXPECT_EQ(nfts, expected_nfts);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+        account_address, std::move(chain_ids), future.GetCallback());
+    auto nfts = future.Take();
+    ASSERT_EQ(nfts.size(), expected_nfts.size());
+    EXPECT_EQ(nfts, expected_nfts);
   }
 
   void TestFetchNFTsFromSimpleHash(
@@ -95,84 +89,65 @@ class SimpleHashClientUnitTest : public testing::Test {
       const std::vector<std::string>& chain_ids_str,
       mojom::CoinType coin,
       std::optional<std::string> cursor,
-      bool skip_spam,
-      bool only_spam,
+      SpamFilter spam_filter,
       const std::vector<mojom::BlockchainTokenPtr>& expected_nfts,
       std::optional<std::string> expected_cursor) {
     auto chain_ids = base::ToVector(chain_ids_str, [&](auto& item) {
       return mojom::ChainId::New(coin, item);
     });
-    base::RunLoop run_loop;
+    base::test::TestFuture<std::vector<mojom::BlockchainTokenPtr>,
+                           const std::optional<std::string>&>
+        future;
     simple_hash_client_->FetchNFTsFromSimpleHash(
-        account_address, std::move(chain_ids), cursor, skip_spam, only_spam,
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::BlockchainTokenPtr> nfts,
-                const std::optional<std::string>& returned_cursor) {
-              ASSERT_EQ(nfts.size(), expected_nfts.size());
-              EXPECT_EQ(returned_cursor, expected_cursor);
-              EXPECT_EQ(nfts, expected_nfts);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+        account_address, std::move(chain_ids), cursor, spam_filter,
+        future.GetCallback());
+    auto [nfts, returned_cursor] = future.Take();
+    ASSERT_EQ(nfts.size(), expected_nfts.size());
+    EXPECT_EQ(returned_cursor, expected_cursor);
+    EXPECT_EQ(nfts, expected_nfts);
   }
 
   void TestFetchSolCompressedNftProofData(
       const std::string& token_address,
       const std::optional<SolCompressedNftProofData>& expected_proof_data) {
-    base::RunLoop run_loop;
-    simple_hash_client_->FetchSolCompressedNftProofData(
-        token_address, base::BindLambdaForTesting(
-                           [&](std::optional<SolCompressedNftProofData> proof) {
-                             EXPECT_EQ(proof, expected_proof_data);
-                             run_loop.Quit();
-                           }));
-    run_loop.Run();
+    base::test::TestFuture<std::optional<SolCompressedNftProofData>> future;
+    simple_hash_client_->FetchSolCompressedNftProofData(token_address,
+                                                        future.GetCallback());
+    EXPECT_EQ(future.Take(), expected_proof_data);
   }
 
   void TestGetNfts(
       std::vector<mojom::NftIdentifierPtr> nft_identifiers,
       const std::vector<mojom::BlockchainTokenPtr>& expected_nfts) {
-    base::RunLoop run_loop;
-    simple_hash_client_->GetNfts(
-        std::move(nft_identifiers),
-        base::BindLambdaForTesting(
-            [&](std::vector<mojom::BlockchainTokenPtr> nfts) {
-              ASSERT_EQ(nfts.size(), expected_nfts.size());
-              EXPECT_EQ(nfts, expected_nfts);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    base::test::TestFuture<std::vector<mojom::BlockchainTokenPtr>> future;
+    simple_hash_client_->GetNfts(std::move(nft_identifiers),
+                                 future.GetCallback());
+    auto nfts = future.Take();
+    ASSERT_EQ(nfts.size(), expected_nfts.size());
+    EXPECT_EQ(nfts, expected_nfts);
   }
 
   void TestGetNftMetadatas(
       std::vector<mojom::NftIdentifierPtr> nft_identifiers,
       const base::expected<std::vector<mojom::NftMetadataPtr>, std::string>&
           expected) {
-    base::RunLoop run_loop;
-    simple_hash_client_->GetNftMetadatas(
-        std::move(nft_identifiers),
-        base::BindLambdaForTesting(
-            [&](base::expected<std::vector<mojom::NftMetadataPtr>, std::string>
-                    metadatas) {
-              ASSERT_EQ(metadatas, expected);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    base::test::TestFuture<
+        base::expected<std::vector<mojom::NftMetadataPtr>, std::string>>
+        future;
+    simple_hash_client_->GetNftMetadatas(std::move(nft_identifiers),
+                                         future.GetCallback());
+    EXPECT_EQ(future.Take(), expected);
   }
 
   void TestGetNftBalances(
       const std::string& wallet_address,
       std::vector<mojom::NftIdentifierPtr> nft_identifiers,
       const base::expected<std::vector<uint64_t>, std::string>& expected) {
-    base::RunLoop run_loop;
+    base::test::TestFuture<base::expected<std::vector<uint64_t>, std::string>>
+        future;
     simple_hash_client_->GetNftBalances(
-        wallet_address, std::move(nft_identifiers),
-        base::BindLambdaForTesting(
-            [&](base::expected<std::vector<uint64_t>, std::string> balances) {
-              ASSERT_EQ(balances, expected);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+        wallet_address, std::move(nft_identifiers), future.GetCallback());
+    EXPECT_EQ(future.Take(), expected);
   }
 
   network::TestURLLoaderFactory url_loader_factory_;
@@ -182,20 +157,22 @@ class SimpleHashClientUnitTest : public testing::Test {
 
 TEST_F(SimpleHashClientUnitTest, GetSimpleHashNftsByWalletUrl) {
   // Empty address yields empty URL
-  EXPECT_EQ(
-      simple_hash_client_->GetSimpleHashNftsByWalletUrl(
-          "", test::MakeVectorFromArgs(EthMainnetChainId()), std::nullopt),
-      GURL(""));
+  EXPECT_EQ(simple_hash_client_->GetSimpleHashNftsByWalletUrl(
+                "", test::MakeVectorFromArgs(EthMainnetChainId()), std::nullopt,
+                SpamFilter::kAll),
+            GURL(""));
 
   // Empty chains yields empty URL
   EXPECT_EQ(simple_hash_client_->GetSimpleHashNftsByWalletUrl(
-                "0x0000000000000000000000000000000000000000", {}, std::nullopt),
+                "0x0000000000000000000000000000000000000000", {}, std::nullopt,
+                SpamFilter::kAll),
             GURL());
 
   // One valid chain yields correct URL
   EXPECT_EQ(simple_hash_client_->GetSimpleHashNftsByWalletUrl(
                 "0x0000000000000000000000000000000000000000",
-                test::MakeVectorFromArgs(EthMainnetChainId()), std::nullopt),
+                test::MakeVectorFromArgs(EthMainnetChainId()), std::nullopt,
+                SpamFilter::kAll),
             GURL("https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
                  "owners?chains=ethereum&wallet_addresses="
                  "0x0000000000000000000000000000000000000000"));
@@ -207,7 +184,7 @@ TEST_F(SimpleHashClientUnitTest, GetSimpleHashNftsByWalletUrl) {
                     EthMainnetChainId(),
                     mojom::ChainId::New(mojom::CoinType::ETH,
                                         mojom::kOptimismMainnetChainId)),
-                std::nullopt),
+                std::nullopt, SpamFilter::kAll),
             GURL("https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
                  "owners?chains=ethereum%2Coptimism&wallet_addresses="
                  "0x0000000000000000000000000000000000000000"));
@@ -218,7 +195,7 @@ TEST_F(SimpleHashClientUnitTest, GetSimpleHashNftsByWalletUrl) {
           "0x0000000000000000000000000000000000000000",
           test::MakeVectorFromArgs(mojom::ChainId::New(
               mojom::CoinType::ETH, "chain ID not supported by SimpleHash")),
-          std::nullopt),
+          std::nullopt, SpamFilter::kAll),
       GURL());
 
   // One valid chain with cursor yields correct URL
@@ -226,7 +203,8 @@ TEST_F(SimpleHashClientUnitTest, GetSimpleHashNftsByWalletUrl) {
   EXPECT_EQ(
       simple_hash_client_->GetSimpleHashNftsByWalletUrl(
           "0x0000000000000000000000000000000000000000",
-          test::MakeVectorFromArgs(EthMainnetChainId()), cursor),
+          test::MakeVectorFromArgs(EthMainnetChainId()), cursor,
+          SpamFilter::kAll),
       GURL("https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
            "owners?chains=ethereum&wallet_addresses="
            "0x0000000000000000000000000000000000000000&cursor=example_cursor"));
@@ -239,23 +217,42 @@ TEST_F(SimpleHashClientUnitTest, GetSimpleHashNftsByWalletUrl) {
               EthMainnetChainId(),
               mojom::ChainId::New(mojom::CoinType::ETH,
                                   mojom::kOptimismMainnetChainId)),
-          cursor),
+          cursor, SpamFilter::kAll),
       GURL("https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
            "owners?chains=ethereum%2Coptimism&wallet_addresses="
            "0x0000000000000000000000000000000000000000&cursor=example_cursor"));
+
+  // kExclude asks gate3 to exclude spam
+  EXPECT_EQ(simple_hash_client_->GetSimpleHashNftsByWalletUrl(
+                "0x0000000000000000000000000000000000000000",
+                test::MakeVectorFromArgs(EthMainnetChainId()), std::nullopt,
+                SpamFilter::kExclude),
+            GURL("https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
+                 "owners?chains=ethereum&wallet_addresses="
+                 "0x0000000000000000000000000000000000000000&spam=exclude"));
+
+  // kOnly asks gate3 for spam only
+  EXPECT_EQ(simple_hash_client_->GetSimpleHashNftsByWalletUrl(
+                "0x0000000000000000000000000000000000000000",
+                test::MakeVectorFromArgs(EthMainnetChainId()), cursor,
+                SpamFilter::kOnly),
+            GURL("https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
+                 "owners?chains=ethereum&wallet_addresses="
+                 "0x0000000000000000000000000000000000000000&spam=only"
+                 "&cursor=example_cursor"));
 }
 
 TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
   // Missing 'nfts' key yields nullopt
   std::string json = R"({"foo": "bar"})";
   auto result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_FALSE(result);
 
   // Dictionary type 'nfts' key yields nullopt
   json = R"({"nfts": {}})";
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_FALSE(result);
 
   // Missing next_cursor yields empty next_cursor
@@ -280,7 +277,7 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
     ]
   })";
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_TRUE(result);
   ASSERT_FALSE(result->first);
 
@@ -307,7 +304,7 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
     ]
   })";
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_TRUE(result);
   EXPECT_EQ(result->first, std::nullopt);
 
@@ -334,15 +331,15 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
     ]
   })";
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
 
   // Valid, 1 ETH NFT
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_TRUE(result);
   ASSERT_TRUE(result->first);
   EXPECT_EQ(result->first, "abc123");
-  EXPECT_EQ(result->second.size(), 1u);
+  ASSERT_EQ(result->second.size(), 1u);
   EXPECT_EQ(result->second[0]->contract_address,
             "0x1111111111111111111111111111111111111111");
   EXPECT_EQ(result->second[0]->name, "Token #1");
@@ -398,11 +395,11 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
     ]
   })";
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_TRUE(result);
   ASSERT_TRUE(result->first);
   EXPECT_EQ(result->first, "abc123");
-  EXPECT_EQ(result->second.size(), 2u);
+  ASSERT_EQ(result->second.size(), 2u);
   EXPECT_EQ(result->second[0]->contract_address,
             "0x1111111111111111111111111111111111111111");
   EXPECT_EQ(result->second[0]->name, "Token #1");
@@ -524,7 +521,7 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
     ]
   })";
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_TRUE(result);
   EXPECT_EQ(result->second.size(), 1u);
 
@@ -557,9 +554,9 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
   })";
 
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_TRUE(result);
-  EXPECT_EQ(result->second.size(), 1u);
+  ASSERT_EQ(result->second.size(), 1u);
   EXPECT_EQ(result->second[0]->contract_address,
             "AvdAUsR4qgsT5HgyKCVeGjimmyu8xrG3RudFqm5txDDE");
   EXPECT_EQ(result->second[0]->name, "y00t #2623");
@@ -606,9 +603,9 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
     ]
   })";
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_TRUE(result);
-  EXPECT_EQ(result->second.size(), 1u);
+  ASSERT_EQ(result->second.size(), 1u);
   EXPECT_EQ(result->second[0]->contract_address,
             "g9qugQPwCsw6JEUEXSJ2ngQ7TTqzdv69pDGfDaQ2oCe");
   EXPECT_EQ(result->second[0]->name, "Boba Guys @ Solana Clubhouse");
@@ -657,9 +654,9 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
     ]
   })";
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_TRUE(result);
-  EXPECT_EQ(result->second.size(), 1u);
+  ASSERT_EQ(result->second.size(), 1u);
   EXPECT_EQ(result->second[0]->contract_address,
             "BHWBJ7XtBqJJbg9SrAUH4moeF8VpJo3WXyDh6vc1qqLG");
   EXPECT_EQ(result->second[0]->name, "Mad Lads #8752");
@@ -728,36 +725,29 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
     ]
   })";
 
-  // When skip_spam is true and only_spam is false, non spam token should be
-  // parsed
+  // kExclude keeps only the non-spam token
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, false);
+      base::test::ParseJsonDict(json), SpamFilter::kExclude);
   ASSERT_TRUE(result);
   ASSERT_EQ(result->second.size(), 1u);
   EXPECT_EQ(result->second[0]->contract_address,
             "BHWBJ7XtBqJJbg9SrAUH4moeF8VpJo3WXyDh6vc1qqLG");
   EXPECT_FALSE(result->second[0]->is_spam);
 
-  // When skip_spam is false and only_spam is true, spam token should be parsed
+  // kOnly keeps only the spam token
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), false, true);
+      base::test::ParseJsonDict(json), SpamFilter::kOnly);
   ASSERT_TRUE(result);
-  EXPECT_EQ(result->second.size(), 1u);
+  ASSERT_EQ(result->second.size(), 1u);
   EXPECT_EQ(result->second[0]->contract_address,
             "AvdAUsR4qgsT5HgyKCVeGjimmyu8xrG3RudFqm5txDDE");
   EXPECT_FALSE(result->second[0]->is_spam);
 
-  // When only_spam is set and skip_spam is set, parsing should fail
+  // kAll keeps both spam and non-spam
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), true, true);
-  ASSERT_FALSE(result);
-
-  // When only_spam is false and skip_spam is false, spam and non spam should be
-  // parsed
-  result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), false, false);
+      base::test::ParseJsonDict(json), SpamFilter::kAll);
   ASSERT_TRUE(result);
-  EXPECT_EQ(result->second.size(), 2u);
+  ASSERT_EQ(result->second.size(), 2u);
   EXPECT_EQ(result->second[0]->contract_address,
             "AvdAUsR4qgsT5HgyKCVeGjimmyu8xrG3RudFqm5txDDE");
   EXPECT_FALSE(result->second[0]->is_spam);
@@ -820,9 +810,9 @@ TEST_F(SimpleHashClientUnitTest, ParseNFTsFromSimpleHash) {
     ]
   })";
   result = simple_hash_client_->ParseNFTsFromSimpleHash(
-      base::test::ParseJsonDict(json), false, false);
+      base::test::ParseJsonDict(json), SpamFilter::kAll);
   ASSERT_TRUE(result);
-  EXPECT_EQ(result->second.size(), 1u);
+  ASSERT_EQ(result->second.size(), 1u);
   EXPECT_EQ(result->second[0]->contract_address,
             "6FoSmkL9Z6yoFtTrhsC8Zq4w4PDpsMfGRXSgiR3ri66n");
   EXPECT_EQ(result->second[0]->is_compressed, true);
@@ -970,7 +960,7 @@ TEST_F(SimpleHashClientUnitTest, FetchAllNFTsFromSimpleHash) {
   url = GURL(
       "https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
       "owners?chains=ethereum%2Coptimism&wallet_addresses="
-      "0x0000000000000000000000000000000000000000");
+      "0x0000000000000000000000000000000000000000&spam=exclude");
   responses[url] = json;
   SetInterceptors(responses);
   TestFetchAllNFTsFromSimpleHash(
@@ -1004,7 +994,7 @@ TEST_F(SimpleHashClientUnitTest, FetchAllNFTsFromSimpleHash) {
   GURL next_url = GURL(
       "https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
       "owners?chains=ethereum%2Coptimism&wallet_addresses="
-      "0x0000000000000000000000000000000000000000&cursor=abc123");
+      "0x0000000000000000000000000000000000000000&spam=exclude&cursor=abc123");
   json2 = R"({
     "next": null,
     "previous": null,
@@ -1064,18 +1054,20 @@ TEST_F(SimpleHashClientUnitTest, FetchNFTsFromSimpleHash) {
   // Test unsupported coin type
   TestFetchNFTsFromSimpleHash("0x0000000000000000000000000000000000000000",
                               {mojom::kMainnetChainId}, mojom::CoinType::FIL,
-                              std::nullopt, true, false, {}, std::nullopt);
+                              std::nullopt, SpamFilter::kExclude, {},
+                              std::nullopt);
 
   // Test invalid URL
   TestFetchNFTsFromSimpleHash("", {mojom::kMainnetChainId},
-                              mojom::CoinType::ETH, std::nullopt, true, false,
-                              {}, std::nullopt);
+                              mojom::CoinType::ETH, std::nullopt,
+                              SpamFilter::kExclude, {}, std::nullopt);
 
   // Non 2xx response yields empty expected_nfts
   SetHTTPRequestTimeoutInterceptor();
   TestFetchNFTsFromSimpleHash("0x0000000000000000000000000000000000000000",
                               {mojom::kMainnetChainId}, mojom::CoinType::ETH,
-                              std::nullopt, true, false, {}, std::nullopt);
+                              std::nullopt, SpamFilter::kExclude, {},
+                              std::nullopt);
 
   // Single NFT fetched without cursor argument
   std::vector<mojom::BlockchainTokenPtr> expected_nfts;
@@ -1114,20 +1106,20 @@ TEST_F(SimpleHashClientUnitTest, FetchNFTsFromSimpleHash) {
   url = GURL(
       "https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
       "owners?chains=ethereum&wallet_addresses="
-      "0x0000000000000000000000000000000000000000");
+      "0x0000000000000000000000000000000000000000&spam=exclude");
   responses[url] = json;
   SetInterceptors(responses);
 
   TestFetchNFTsFromSimpleHash("0x0000000000000000000000000000000000000000",
                               {mojom::kMainnetChainId}, mojom::CoinType::ETH,
-                              std::nullopt, true, false, expected_nfts,
+                              std::nullopt, SpamFilter::kExclude, expected_nfts,
                               std::nullopt);
 
   // Single NFT fetched with cursor argument also returning a cursor
   url = GURL(
       "https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
       "owners?chains=ethereum&wallet_addresses="
-      "0x0000000000000000000000000000000000000000&cursor=abc123");
+      "0x0000000000000000000000000000000000000000&spam=exclude&cursor=abc123");
   json = R"({
     "next": null,
     "next_cursor": "def456",
@@ -1151,13 +1143,14 @@ TEST_F(SimpleHashClientUnitTest, FetchNFTsFromSimpleHash) {
   SetInterceptors(responses);
   TestFetchNFTsFromSimpleHash("0x0000000000000000000000000000000000000000",
                               {mojom::kMainnetChainId}, mojom::CoinType::ETH,
-                              "abc123", true, false, expected_nfts, "def456");
+                              "abc123", SpamFilter::kExclude, expected_nfts,
+                              "def456");
 
   // Test fetching only spam NFTs
   url = GURL(
       "https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
       "owners?chains=ethereum&wallet_addresses="
-      "0x0000000000000000000000000000000000000000");
+      "0x0000000000000000000000000000000000000000&spam=only");
   std::string json2 = R"({
     "next": null,
     "previous": null,
@@ -1207,7 +1200,7 @@ TEST_F(SimpleHashClientUnitTest, FetchNFTsFromSimpleHash) {
 
   TestFetchNFTsFromSimpleHash("0x0000000000000000000000000000000000000000",
                               {mojom::kMainnetChainId}, mojom::CoinType::ETH,
-                              std::nullopt, false, true,
+                              std::nullopt, SpamFilter::kOnly,
                               expected_nfts_only_spam, std::nullopt);
 }
 
@@ -1223,6 +1216,37 @@ TEST_F(SimpleHashClientUnitTest, GetNftsUrl) {
   nft_id->token_id = "";
 
   std::vector<mojom::NftIdentifierPtr> nft_ids;
+  nft_ids.push_back(std::move(nft_id));
+  url = SimpleHashClient::GetNftsUrl(nft_ids);
+  EXPECT_EQ(
+      url,
+      GURL("https://gate3.wallet.brave.com/simplehash/api/v0/nfts/assets"
+           "?nft_ids=solana.BoSDWCAWmZEM7TQLg2gawt5wnurGyQu7c77tAcbtzfDG"));
+  nft_ids.clear();
+
+  // Solana NFT with a mint address that is not a base58 pubkey yields empty URL
+  nft_id = mojom::NftIdentifier::New();
+  nft_id->chain_id = SolMainnetChainId();
+  nft_id->contract_address =
+      "0x1668E0FB0Dd39e54fE33f80a9F37c4dBF172E1b0x1668E0FB0Dd39e54fE33f80a9F37c"
+      "4dBF172E1b11";
+  nft_id->token_id = "";
+  nft_ids.push_back(std::move(nft_id));
+  url = SimpleHashClient::GetNftsUrl(nft_ids);
+  EXPECT_EQ(url, GURL());
+  nft_ids.clear();
+
+  // Solana NFT with an invalid mint address is skipped, keeping the rest of
+  // the batch
+  nft_id = mojom::NftIdentifier::New();
+  nft_id->chain_id = SolMainnetChainId();
+  nft_id->contract_address = "invalid";
+  nft_id->token_id = "";
+  nft_ids.push_back(std::move(nft_id));
+  nft_id = mojom::NftIdentifier::New();
+  nft_id->chain_id = SolMainnetChainId();
+  nft_id->contract_address = "BoSDWCAWmZEM7TQLg2gawt5wnurGyQu7c77tAcbtzfDG";
+  nft_id->token_id = "";
   nft_ids.push_back(std::move(nft_id));
   url = SimpleHashClient::GetNftsUrl(nft_ids);
   EXPECT_EQ(
@@ -2015,7 +2039,7 @@ TEST_F(SimpleHashClientUnitTest, GetNftBalances) {
   auto nft_identifier2 = mojom::NftIdentifier::New();
   nft_identifier2->chain_id = SolMainnetChainId();
   nft_identifier2->contract_address =
-      "2izbbrgnlveezh6jdsansto66s2uxx7dtchvwku8oisr";
+      "2iZBbRGnLVEEZH6JDsaNsTo66s2uxx7DTchVWKU8oisR";
   nft_identifier2->token_id = "";
   nft_identifiers.push_back(std::move(nft_identifier2));
 
@@ -2023,7 +2047,7 @@ TEST_F(SimpleHashClientUnitTest, GetNftBalances) {
   responses[GURL(
       "https://gate3.wallet.brave.com/simplehash/api/v0/nfts/"
       "assets?nft_ids=solana.3knghmwnuaMxkiuqXrqzjL7gLDuRw6DkkZcW7F4mvkK8%"
-      "2Csolana.2izbbrgnlveezh6jdsansto66s2uxx7dtchvwku8oisr")] = json;
+      "2Csolana.2iZBbRGnLVEEZH6JDsaNsTo66s2uxx7DTchVWKU8oisR")] = json;
 
   // Add the expected balances
   std::vector<uint64_t> expected_balances;
