@@ -6,10 +6,15 @@
 #include "brave/components/brave_shields/core/browser/content_hash_list.h"
 
 #include <limits>
+#include <string>
 
+#include "base/files/file_util.h"
+#include "base/files/scoped_temp_dir.h"
 #include "base/scoped_observation.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "brave/components/brave_shields/core/common/content_hash_size_filter.h"
 #include "crypto/hash.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -28,6 +33,12 @@ class CountingObserver : public ContentHashList::Observer {
  public:
   void OnContentHashListUpdated() override { ++count; }
   int count = 0;
+};
+
+class UpdateObserver : public ContentHashList::Observer {
+ public:
+  void OnContentHashListUpdated() override { updated.SetValue(); }
+  base::test::TestFuture<void> updated;
 };
 
 }  // namespace
@@ -101,6 +112,51 @@ TEST_F(ContentHashListTest, OutOfRangeSizesAlwaysFallBackToHashing) {
   EXPECT_TRUE(list()->MayMatchSize(kLimit - 1));
   EXPECT_TRUE(list()->MayMatchSize(kLimit));
   EXPECT_TRUE(list()->MayMatchSize(kHuge));
+}
+
+TEST_F(ContentHashListTest, PrefixIndexRequiresAllVerifiedBodies) {
+  base::test::TaskEnvironment tasks;
+  base::ScopedTempDir dir;
+  ASSERT_TRUE(dir.CreateUniqueTempDir());
+  const std::string body(80, '\0');
+  const std::string miss(80, 'x');
+  const auto hash = base::HexEncodeLower(crypto::hash::Sha256(body));
+  const auto path = dir.GetPath().AppendASCII("list");
+  const auto fixture = dir.GetPath().AppendASCII(hash);
+  ASSERT_TRUE(base::WriteFile(
+      path, base::StrCat({hash, ",80,/a.js\n", kHashB, ",1,/b.js\n"})));
+  auto reload = [&]() {
+    UpdateObserver observer;
+    base::ScopedObservation<ContentHashList, ContentHashList::Observer>
+        observation(&observer);
+    observation.Observe(list());
+    list()->LoadFromFile(path, dir.GetPath());
+    EXPECT_TRUE(observer.updated.Wait());
+    return ContentHashSizeFilter::Memory::MapReadOnlyRegion(
+        list()->DuplicateSizeFilter());
+  };
+  ASSERT_TRUE(base::WriteFile(fixture, body));
+  auto incomplete = reload();
+  ASSERT_TRUE(incomplete);
+  EXPECT_TRUE(incomplete->ReadOnlyRef().MayMatchPrefix(miss));
+  ASSERT_TRUE(base::WriteFile(dir.GetPath().AppendASCII(kHashB), "b"));
+  auto verified = reload();
+  ASSERT_TRUE(verified);
+  EXPECT_TRUE(verified->ReadOnlyRef().MayMatchPrefix(body));
+  EXPECT_TRUE(verified->ReadOnlyRef().MayMatchPrefix(body.substr(0, 64) + "x"));
+  EXPECT_TRUE(verified->ReadOnlyRef().MayMatchPrefix(miss.substr(0, 63)));
+  EXPECT_FALSE(verified->ReadOnlyRef().MayMatchPrefix(miss));
+  ASSERT_TRUE(base::WriteFile(fixture, miss));
+  auto corrupt = reload();
+  ASSERT_TRUE(corrupt);
+  EXPECT_TRUE(corrupt->ReadOnlyRef().MayMatchPrefix(miss));
+  EXPECT_TRUE(verified->ReadOnlyRef().MayMatchPrefix(miss));
+  EXPECT_TRUE(list()->Find(crypto::hash::Sha256(body)));
+  ASSERT_TRUE(base::WriteFile(fixture, body));
+  ASSERT_TRUE(base::WriteFile(path, base::StrCat({hash, ",79,/a.js\n"})));
+  auto wrong_length = reload();
+  ASSERT_TRUE(wrong_length);
+  EXPECT_TRUE(wrong_length->ReadOnlyRef().MayMatchPrefix(miss));
 }
 
 TEST_F(ContentHashListTest, SkipsMalformedLines) {

@@ -7,6 +7,7 @@
 #define BRAVE_RENDERER_BRAVE_RENDER_THREAD_OBSERVER_H_
 
 #include <cstdint>
+#include <string_view>
 
 #include "base/memory/read_only_shared_memory_region.h"
 #include "brave/common/brave_renderer_configuration.mojom.h"
@@ -44,6 +45,7 @@ class BraveRenderThreadObserver
 
   // Consult the current mapping on the render thread at end of body.
   static bool ContentHashMayMatchSize(uint64_t size);
+  static bool ContentHashMayMatchPrefix(std::string_view body);
 
  private:
   // content::RenderThreadObserver:

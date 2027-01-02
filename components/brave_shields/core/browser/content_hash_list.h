@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/containers/span.h"
 #include "base/files/file_path.h"
@@ -60,8 +61,10 @@ class ContentHashList {
 
   // Replaces the list with the parsed `contents`. Malformed lines are skipped.
   void Load(std::string_view contents);
-  // Reads `path` on a background thread, then calls Load().
-  void LoadFromFile(const base::FilePath& path);
+  // Local experiment only: an optional directory of decoded bodies named by
+  // digest. Missing or unverifiable bodies disable early release for the list.
+  void LoadFromFile(const base::FilePath& path,
+                    const base::FilePath& prefix_bodies = {});
   // Installed-component entry point.
   void OnComponentReady(const base::FilePath& install_dir);
 
@@ -83,6 +86,10 @@ class ContentHashList {
   ContentHashList();
   ~ContentHashList();
 
+  void LoadInternal(std::string_view contents,
+                    base::span<const uint32_t> verified_prefixes);
+
+  uint64_t load_generation_ = 0;
   absl::flat_hash_map<Hash, Entry> entries_;
   uint64_t max_size_ = 0;
   std::optional<ContentHashSizeFilter::Memory> size_filter_;

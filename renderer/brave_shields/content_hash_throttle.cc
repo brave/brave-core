@@ -118,7 +118,8 @@ std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateContentHashThrottle(
       base::BindRepeating(&CheckInBrowser, local_frame_token.value(),
                           document_token, base::OwnedRef(std::move(checker))),
       max_size, &BraveRenderThreadObserver::ContentHashMayMatchSize,
-      "Brave.Shields.ContentHash"));
+      "Brave.Shields.ContentHash",
+      &BraveRenderThreadObserver::ContentHashMayMatchPrefix));
   return throttle;
 }
 

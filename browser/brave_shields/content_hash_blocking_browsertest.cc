@@ -11,11 +11,15 @@
 #include <vector>
 
 #include "base/base64.h"
+#include "base/files/file_util.h"
+#include "base/files/scoped_temp_dir.h"
 #include "base/functional/bind.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
+#include "base/threading/thread_restrictions.h"
 #include "brave/browser/brave_browser_process.h"
 #include "brave/browser/brave_shields/ad_block_service_browsertest.h"
 #include "brave/components/brave_shields/content/browser/content_hash_checker.h"
@@ -82,6 +86,7 @@ enum class ContentHashResult {
   kBlocked = 2,
   kReplaced = 3,
   kSizeMismatch = 4,
+  kPrefixMismatch = 5,
 };
 
 // Resolves to the value the script set, or "error" if it failed to load.
@@ -150,13 +155,21 @@ constexpr char kStartWorker[] = R"(
     worker.onerror = () => resolve('error');
   }))";
 
+std::string LargeScript(char fill) {
+  return base::StrCat({"/*", std::string(200000, fill), "*/", kUnlistedScript});
+}
+
 std::unique_ptr<net::test_server::HttpResponse> HandleScriptRequest(
     const net::test_server::HttpRequest& request) {
   const GURL url = request.GetURL();
   const std::string_view path = url.path();
   std::string_view body;
+  std::string large_body;
   if (path == kListedScriptPath) {
     body = kListedScript;
+  } else if (path == "/prefix.js" || path == "/prefix-hit.js") {
+    large_body = LargeScript(path == "/prefix.js" ? 'x' : 'a');
+    body = large_body;
   } else if (path == kUnlistedScriptPath) {
     body = kUnlistedScript;
   } else if (path == kListedServiceWorkerPath ||
@@ -293,10 +306,57 @@ class ContentHashBlockingTestBase : public AdBlockServiceTest {
 };
 
 class ContentHashFrameOnlyTest : public ContentHashBlockingTestBase {
+ protected:
+  void LoadVerifiedFixture() {
+    const auto body = LargeScript('a');
+    const auto digest = crypto::hash::Sha256(body);
+    const auto hash = base::HexEncodeLower(digest);
+    auto* list = brave_shields::ContentHashList::GetInstance();
+    base::ScopedAllowBlockingForTesting allow_blocking;
+    base::ScopedTempDir dir;
+    ASSERT_TRUE(dir.CreateUniqueTempDir());
+    const auto path = dir.GetPath().AppendASCII("list");
+    ASSERT_TRUE(base::WriteFile(dir.GetPath().AppendASCII(hash), body));
+    ASSERT_TRUE(base::WriteFile(
+        path, base::StrCat({hash, ",", base::NumberToString(body.size()), ",",
+                            kCanonicalPath, "\n"})));
+    list->LoadFromFile(path, dir.GetPath());
+    ASSERT_TRUE(
+        base::test::RunUntil([&]() { return list->Find(digest) != nullptr; }));
+  }
+
  private:
   base::test::ScopedFeatureList feature_list_{
       brave_shields::features::kBraveAdblockContentHashBlocking};
 };
+
+IN_PROC_BROWSER_TEST_F(ContentHashFrameOnlyTest, PrefixMissPreservesAllBytes) {
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  NavigateToURL(PageURL());
+  // SRI checks the buffered prefix and every byte streamed through afterwards.
+  const auto integrity = base::StrCat(
+      {"sha256-", base::Base64Encode(crypto::hash::Sha256(LargeScript('x')))});
+  EXPECT_EQ("unlisted",
+            content::EvalJs(web_contents(), content::JsReplace(R"(
+    new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = '/prefix.js';
+      script.integrity = $1;
+      script.onload = () => resolve(window.carbResult);
+      script.onerror = () => resolve('error');
+      document.head.appendChild(script);
+    }))",
+                                                               integrity)));
+  ExpectContentHashResult(ContentHashResult::kPrefixMismatch);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashFrameOnlyTest, PrefixHitStillBlocks) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  NavigateToURL(PageURL());
+  EXPECT_EQ("error", LoadScript("b.com", "/prefix-hit.js"));
+  ExpectContentHashResult(ContentHashResult::kBlocked);
+}
 
 IN_PROC_BROWSER_TEST_F(ContentHashFrameOnlyTest, WorkersSkippedByDefault) {
   UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));

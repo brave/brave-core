@@ -5,6 +5,9 @@
 
 #include "brave/components/brave_shields/content/common/content_hash_body_handler.h"
 
+#include <string>
+#include <string_view>
+
 #include "base/functional/callback_helpers.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -50,6 +53,50 @@ TEST_F(ContentHashBodyHandlerTest, OversizeStillReleasesBeforeCompletion) {
 TEST_F(ContentHashBodyHandlerTest, EmptyBypassesTransform) {
   EXPECT_EQ(Action::kComplete, handler_.OnBodyUpdated("", true));
   EXPECT_FALSE(handler_.IsTransformer());
+}
+
+TEST_F(ContentHashBodyHandlerTest, SplitPrefixMissStopsHoldingAt64) {
+  ContentHashBodyHandler handler(
+      {}, base::DoNothing(), 128, [](uint64_t) { return true; }, "Test",
+      [](std::string_view body) {
+        EXPECT_EQ(64u, body.size());
+        return false;
+      });
+  std::string bytes(63, '\0');
+  EXPECT_EQ(Action::kContinue, handler.OnBodyUpdated(bytes, false));
+  EXPECT_TRUE(handler.IsTransformer());
+  bytes.push_back('x');
+  EXPECT_EQ(Action::kComplete, handler.OnBodyUpdated(bytes, false));
+  EXPECT_FALSE(handler.IsTransformer());
+}
+
+TEST_F(ContentHashBodyHandlerTest, SharedPrefixStillNeedsFullCheck) {
+  ContentHashBodyHandler handler(
+      {}, base::DoNothing(), 128, [](uint64_t size) { return size == 128; },
+      "Test",
+      [](std::string_view body) {
+        EXPECT_EQ(64u, body.size());
+        return true;
+      });
+  EXPECT_EQ(Action::kContinue,
+            handler.OnBodyUpdated(std::string(64, 'a'), false));
+  EXPECT_EQ(Action::kContinue,
+            handler.OnBodyUpdated(std::string(128, 'a'), false));
+  EXPECT_EQ(Action::kComplete,
+            handler.OnBodyUpdated(std::string(128, 'a'), true));
+  EXPECT_TRUE(handler.IsTransformer());
+}
+
+TEST_F(ContentHashBodyHandlerTest, ShortHitNeverUsesPrefix) {
+  ContentHashBodyHandler handler(
+      {}, base::DoNothing(), 128, [](uint64_t) { return true; }, "Test",
+      [](std::string_view) {
+        ADD_FAILURE();
+        return false;
+      });
+  EXPECT_EQ(Action::kContinue, handler.OnBodyUpdated("short", false));
+  EXPECT_EQ(Action::kComplete, handler.OnBodyUpdated("short", true));
+  EXPECT_TRUE(handler.IsTransformer());
 }
 
 }  // namespace

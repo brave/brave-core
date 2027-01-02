@@ -27,9 +27,8 @@ class BodySnifferThrottle;
 namespace brave_shields {
 
 // Content-aware resource blocking (CARB) body handler, shared by the renderer
-// (frame scripts) and the browser (worker main scripts). Holds a body until it
-// is complete (or exceeds the hash list's largest entry). Only hashes and
-// checks completed bodies whose decoded length could match.
+// (frame scripts) and the browser (worker main scripts). A definite size or
+// verified prefix miss can release an incomplete response unchanged.
 class ContentHashBodyHandler : public body_sniffer::BodyHandler {
  public:
   struct CheckRequest {
@@ -54,6 +53,7 @@ class ContentHashBodyHandler : public body_sniffer::BodyHandler {
   // Reads the current filter synchronously. No per-request copy or borrowed
   // reference to a mapping that might be replaced while the body arrives.
   using MayMatchSize = bool (*)(uint64_t size);
+  using MayMatchPrefix = bool (*)(std::string_view body);
 
   // `histogram_prefix` names the Result, HashTime and CheckTime histograms.
   ContentHashBodyHandler(
@@ -61,7 +61,8 @@ class ContentHashBodyHandler : public body_sniffer::BodyHandler {
       CheckCallback check,
       uint64_t max_size,
       MayMatchSize may_match_size,
-      std::string_view histogram_prefix);
+      std::string_view histogram_prefix,
+      MayMatchPrefix may_match_prefix = nullptr);
   ~ContentHashBodyHandler() override;
 
   // body_sniffer::BodyHandler:
@@ -69,7 +70,7 @@ class ContentHashBodyHandler : public body_sniffer::BodyHandler {
   bool ShouldProcess(const GURL& response_url,
                      network::mojom::URLResponseHead* response_head,
                      bool* defer) override;
-  void OnBeforeSending() override {}
+  void OnBeforeSending() override;
   void OnComplete() override {}
   Action OnBodyUpdated(const std::string& body, bool is_complete) override;
   bool IsTransformer() const override;
@@ -89,6 +90,10 @@ class ContentHashBodyHandler : public body_sniffer::BodyHandler {
   const CheckCallback check_;
   const uint64_t max_size_;
   const MayMatchSize may_match_size_;
+  MayMatchPrefix may_match_prefix_;
+  base::TimeTicks hold_start_;
+  size_t held_bytes_ = 0;
+  bool prefix_miss_ = false;
   const std::string histogram_prefix_;
   GURL url_;
   std::optional<std::string> devtools_request_id_;

@@ -45,6 +45,13 @@ bool BraveRenderThreadObserver::ContentHashMayMatchSize(uint64_t size) {
   return !filter || filter->ReadOnlyRef().MayMatch(size);
 }
 
+// static
+bool BraveRenderThreadObserver::ContentHashMayMatchPrefix(
+    std::string_view body) {
+  const auto& filter = GetSizeFilter();
+  return !filter || filter->ReadOnlyRef().MayMatchPrefix(body);
+}
+
 void BraveRenderThreadObserver::RegisterMojoInterfaces(
     blink::AssociatedInterfaceRegistry* associated_interfaces) {
   associated_interfaces->AddInterface<brave::mojom::BraveRendererConfiguration>(

@@ -29,13 +29,7 @@ namespace {
 
 constexpr char kListFileName[] = "content_hash_list.txt";
 
-std::optional<std::string> ReadFile(const base::FilePath& path) {
-  std::string contents;
-  if (!base::ReadFileToString(path, &contents)) {
-    return std::nullopt;
-  }
-  return contents;
-}
+constexpr char kPrefixBodiesSwitch[] = "brave-content-hash-prefix-bodies";
 
 // Strict, so a line can only name a plain host: no port, credentials or
 // anything GURL would rewrite.
@@ -64,6 +58,55 @@ bool ParseCanonical(std::string_view canonical, ContentHashList::Entry& entry) {
   return true;
 }
 
+struct ListFile {
+  std::string contents;
+  std::vector<uint32_t> prefixes;
+};
+
+// Verify the complete decoded fixtures off the UI thread. The directory is
+// supplied explicitly for local measurements, never by a component or page.
+std::vector<uint32_t> VerifyPrefixes(std::string_view contents,
+                                     const base::FilePath& directory) {
+  std::vector<uint32_t> keys;
+  size_t remaining = 32 * 1024 * 1024;
+  for (std::string_view line : base::SplitStringPiece(
+           contents, "\n", base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY)) {
+    if (line.starts_with('#')) {
+      continue;
+    }
+    auto fields = base::SplitStringPiece(line, ",", base::TRIM_WHITESPACE,
+                                         base::SPLIT_WANT_ALL);
+    ContentHashList::Hash hash;
+    size_t size = 0;
+    if (fields.size() != 3 || !base::HexStringToSpan(fields[0], hash) ||
+        !base::StringToSizeT(fields[1], &size) || !size || size > remaining ||
+        size > 1024 * 1024 || keys.size() >= 4096) {
+      return {};
+    }
+    const auto path = directory.AppendASCII(base::HexEncodeLower(hash));
+    std::string body;
+    if (!base::ReadFileToStringWithMaxSize(path, &body, size) ||
+        body.size() != size || crypto::hash::Sha256(body) != hash) {
+      return {};
+    }
+    remaining -= size;
+    keys.push_back(ContentHashSizeFilter::PrefixKey(body));
+  }
+  return keys;
+}
+
+std::optional<ListFile> ReadFile(const base::FilePath& path,
+                                 const base::FilePath& directory) {
+  ListFile file;
+  if (!base::ReadFileToString(path, &file.contents)) {
+    return std::nullopt;
+  }
+  if (!directory.empty()) {
+    file.prefixes = VerifyPrefixes(file.contents, directory);
+  }
+  return file;
+}
+
 }  // namespace
 
 // static
@@ -77,13 +120,22 @@ ContentHashList::ContentHashList() {
   if (base::FeatureList::IsEnabled(
           features::kBraveAdblockContentHashBlocking) &&
       command_line->HasSwitch(kContentHashListSwitch)) {
-    LoadFromFile(command_line->GetSwitchValuePath(kContentHashListSwitch));
+    LoadFromFile(command_line->GetSwitchValuePath(kContentHashListSwitch),
+                 command_line->GetSwitchValuePath(kPrefixBodiesSwitch));
   }
 }
 
 ContentHashList::~ContentHashList() = default;
 
 void ContentHashList::Load(std::string_view contents) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  ++load_generation_;
+  LoadInternal(contents, {});
+}
+
+void ContentHashList::LoadInternal(
+    std::string_view contents,
+    base::span<const uint32_t> verified_prefixes) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   // Even a renderer still waiting for the update must stop relying on old
   // negatives before we change the list. Never reuse a published region.
@@ -119,6 +171,11 @@ void ContentHashList::Load(std::string_view contents) {
       }
     }
     if (size_filter_) {
+      // A rejected row or duplicate digest disables the entire shortcut.
+      if (verified_prefixes.size() == entries_.size()) {
+        size_filter_->WritableRef().AddVerifiedPrefixes(verified_prefixes);
+        VLOG(1) << "CARB: verified prefixes " << verified_prefixes.size();
+      }
       size_filter_->WritableRef().Publish();
     }
   }
@@ -127,21 +184,27 @@ void ContentHashList::Load(std::string_view contents) {
   observers_.Notify(&Observer::OnContentHashListUpdated);
 }
 
-void ContentHashList::LoadFromFile(const base::FilePath& path) {
+void ContentHashList::LoadFromFile(const base::FilePath& path,
+                                   const base::FilePath& prefix_bodies) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  const uint64_t generation = ++load_generation_;
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
-      base::BindOnce(&ReadFile, path),
+      base::BindOnce(&ReadFile, path, prefix_bodies),
       base::BindOnce(
-          [](ContentHashList* list, base::FilePath path,
-             std::optional<std::string> contents) {
-            if (!contents) {
+          [](ContentHashList* list, uint64_t generation, base::FilePath path,
+             std::optional<ListFile> file) {
+            if (generation != list->load_generation_) {
+              return;
+            }
+            if (!file) {
               LOG(ERROR) << "Failed to read content hash list: " << path;
               return;
             }
-            list->Load(*contents);
+            list->LoadInternal(file->contents, file->prefixes);
           },
           // Never destroyed.
-          base::Unretained(this), path));
+          base::Unretained(this), generation, path));
 }
 
 void ContentHashList::OnComponentReady(const base::FilePath& install_dir) {

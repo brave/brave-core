@@ -12,6 +12,7 @@
 #include "base/metrics/histogram_functions.h"
 #include "base/strings/strcat.h"
 #include "brave/components/body_sniffer/body_sniffer_throttle.h"
+#include "brave/components/brave_shields/core/common/content_hash_size_filter.h"
 #include "net/base/net_errors.h"
 #include "net/http/http_response_headers.h"
 #include "services/network/public/cpp/resource_request.h"
@@ -28,7 +29,8 @@ enum class ContentHashResult {
   kBlocked = 2,
   kReplaced = 3,
   kSizeMismatch = 4,
-  kMaxValue = kSizeMismatch,
+  kPrefixMismatch = 5,
+  kMaxValue = kPrefixMismatch,
 };
 
 }  // namespace
@@ -44,11 +46,13 @@ ContentHashBodyHandler::ContentHashBodyHandler(
     CheckCallback check,
     uint64_t max_size,
     MayMatchSize may_match_size,
-    std::string_view histogram_prefix)
+    std::string_view histogram_prefix,
+    MayMatchPrefix may_match_prefix)
     : throttle_(std::move(throttle)),
       check_(std::move(check)),
       max_size_(max_size),
       may_match_size_(may_match_size),
+      may_match_prefix_(may_match_prefix),
       histogram_prefix_(histogram_prefix) {}
 
 ContentHashBodyHandler::~ContentHashBodyHandler() = default;
@@ -69,6 +73,9 @@ bool ContentHashBodyHandler::ShouldProcess(
     return false;
   }
   url_ = response_url;
+  if (VLOG_IS_ON(1)) {
+    hold_start_ = base::TimeTicks::Now();
+  }
   *defer = true;
   return true;
 }
@@ -76,6 +83,10 @@ bool ContentHashBodyHandler::ShouldProcess(
 body_sniffer::BodyHandler::Action ContentHashBodyHandler::OnBodyUpdated(
     const std::string& body,
     bool is_complete) {
+  if (!hold_body_) {
+    return Action::kComplete;
+  }
+  held_bytes_ = body.size();
   if (body.size() > max_size_) {
     // Can't match anything on the list; stop holding and stream the rest.
     hold_body_ = false;
@@ -84,6 +95,20 @@ body_sniffer::BodyHandler::Action ContentHashBodyHandler::OnBodyUpdated(
     return Action::kComplete;
   }
   if (!is_complete) {
+    // Consult the current snapshot once. A possible match follows the usual
+    // completed-size, full digest and browser policy checks.
+    if (may_match_prefix_ &&
+        body.size() >= ContentHashSizeFilter::kPrefixSize) {
+      const auto may_match = std::exchange(may_match_prefix_, nullptr);
+      if (!may_match(body)) {
+        hold_body_ = false;
+        prefix_miss_ = true;
+        base::UmaHistogramEnumeration(
+            base::StrCat({histogram_prefix_, ".Result"}),
+            ContentHashResult::kPrefixMismatch);
+        return Action::kComplete;
+      }
+    }
     return Action::kContinue;
   }
   if (body.empty()) {
@@ -96,6 +121,14 @@ body_sniffer::BodyHandler::Action ContentHashBodyHandler::OnBodyUpdated(
                                   ContentHashResult::kSizeMismatch);
   }
   return Action::kComplete;
+}
+
+void ContentHashBodyHandler::OnBeforeSending() {
+  if (!hold_start_.is_null()) {
+    const auto elapsed = base::TimeTicks::Now() - hold_start_;
+    VLOG(1) << "CARB: release " << (prefix_miss_ ? "prefix" : "normal")
+            << " bytes=" << held_bytes_ << " us=" << elapsed.InMicroseconds();
+  }
 }
 
 bool ContentHashBodyHandler::IsTransformer() const {

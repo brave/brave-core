@@ -19,6 +19,7 @@ static_library("common") {
   ]
 
   deps = [
+    "//brave/components/brave_shields/core/common",
     "//net",
     "//services/network/public/cpp",
     "//services/network/public/mojom",
