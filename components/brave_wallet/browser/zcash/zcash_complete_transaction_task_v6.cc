@@ -200,10 +200,15 @@ void ZCashCompleteTransactionTaskV6::CalculateWitnessV6(OrchardPool pool) {
     ScheduleWorkOnTask();
     return;
   }
+  if (!context_.account_internal_addr) {
+    error_ = l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR);
+    ScheduleWorkOnTask();
+    return;
+  }
   context_.sync_state
-      ->AsyncCall(&OrchardSyncState::CalculateWitnessForCheckpoint)
-      .WithArgs(pool, context_.account_id.Clone(), shielded.inputs,
-                shielded.anchor_block_height.value())
+      ->AsyncCall(&OrchardSyncState::CalculateWitnessForLatestAnchor)
+      .WithArgs(pool, context_.account_id.Clone(),
+                context_.account_internal_addr.value(), shielded.inputs)
       .Then(base::BindOnce(
           &ZCashCompleteTransactionTaskV6::OnWitnessCalculateResultV6,
           weak_ptr_factory_.GetWeakPtr(), pool));
@@ -211,13 +216,16 @@ void ZCashCompleteTransactionTaskV6::CalculateWitnessV6(OrchardPool pool) {
 
 void ZCashCompleteTransactionTaskV6::OnWitnessCalculateResultV6(
     OrchardPool pool,
-    base::expected<std::vector<OrchardInput>, OrchardStorage::Error> result) {
+    base::expected<OrchardSyncState::WitnessBundle, OrchardStorage::Error>
+        result) {
   if (!result.has_value()) {
     error_ = l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR);
     ScheduleWorkOnTask();
     return;
   }
-  PoolRefV6(pool).inputs = result.value();
+  auto& shielded = PoolRefV6(pool);
+  shielded.inputs = std::move(result->inputs);
+  shielded.anchor_block_height = result->anchor_block_id;
   v6_signing_state_[pool].witness_done = true;
   ScheduleWorkOnTask();
 }

@@ -36,6 +36,7 @@ namespace {
 
 constexpr char kConsensusBranchId[] = "37a5165b";
 constexpr uint32_t kAnchorHeight = 3446634u;
+constexpr uint32_t kLatestAnchorHeight = kAnchorHeight + 2;
 constexpr uint32_t kChainTipHeight = 3446639u;
 
 class MockZCashRPC : public ZCashRpc {
@@ -62,6 +63,14 @@ class MockOrchardSyncState : public OrchardSyncState {
   explicit MockOrchardSyncState(const base::FilePath& path_to_database)
       : OrchardSyncState(path_to_database) {}
   ~MockOrchardSyncState() override = default;
+
+  MOCK_METHOD3(
+      GetSpendableNotes,
+      base::expected<std::optional<OrchardSyncState::SpendableNotesBundle>,
+                     OrchardStorage::Error>(
+          OrchardPool pool,
+          const mojom::AccountIdPtr& account_id,
+          const OrchardAddrRawPart& change_address));
 
   MOCK_METHOD4(CalculateWitnessForCheckpoint,
                base::expected<std::vector<OrchardInput>, OrchardStorage::Error>(
@@ -173,7 +182,20 @@ class ZCashCompleteTransactionTaskV6Test : public testing::Test {
         });
   }
 
+  void SetLatestAnchor(uint32_t anchor_block_id) {
+    ON_CALL(mock_orchard_sync_state(), GetSpendableNotes(_, _, _))
+        .WillByDefault(
+            [anchor_block_id](OrchardPool pool,
+                              const mojom::AccountIdPtr& account_id,
+                              const OrchardAddrRawPart& change_address) {
+              OrchardSyncState::SpendableNotesBundle bundle;
+              bundle.anchor_block_id = anchor_block_id;
+              return bundle;
+            });
+  }
+
   void SetupSuccessfulWitnessDefault() {
+    SetLatestAnchor(kAnchorHeight);
     ON_CALL(mock_orchard_sync_state(),
             CalculateWitnessForCheckpoint(_, _, _, _))
         .WillByDefault(
@@ -302,6 +324,23 @@ TEST_F(ZCashCompleteTransactionTaskV6Test, WitnessCalculateError) {
   auto result = RunTask(MakeShieldedV6Transaction(account_id()));
   ASSERT_FALSE(result.has_value());
   EXPECT_EQ(result.error(), InternalErrorString());
+}
+
+TEST_F(ZCashCompleteTransactionTaskV6Test, UsesLatestAnchor) {
+  SetLatestAnchor(kLatestAnchorHeight);
+
+  EXPECT_CALL(mock_orchard_sync_state(),
+              CalculateWitnessForCheckpoint(_, _, _, kLatestAnchorHeight));
+  EXPECT_CALL(mock_zcash_rpc(), GetTreeState(_, _, _))
+      .WillOnce([](const std::string& chain_id,
+                   zcash::mojom::BlockIDPtr block_id,
+                   ZCashRpc::GetTreeStateCallback callback) {
+        EXPECT_EQ(block_id->height, kLatestAnchorHeight);
+        std::move(callback).Run(
+            base::unexpected<std::string>("tree state unavailable"));
+      });
+
+  EXPECT_FALSE(RunTask(MakeShieldedV6Transaction(account_id())).has_value());
 }
 
 TEST_F(ZCashCompleteTransactionTaskV6Test, GetTreeStateError) {
