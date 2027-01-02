@@ -85,6 +85,12 @@ ContentHashList::~ContentHashList() = default;
 
 void ContentHashList::Load(std::string_view contents) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // Even a renderer still waiting for the update must stop relying on old
+  // negatives before we change the list. Never reuse a published region.
+  if (size_filter_) {
+    size_filter_->WritableRef().Invalidate();
+    size_filter_.reset();
+  }
   entries_.clear();
   max_size_ = 0;
   for (std::string_view line : base::SplitStringPiece(
@@ -101,8 +107,20 @@ void ContentHashList::Load(std::string_view contents) {
         !ParseCanonical(fields[2], entry)) {
       continue;
     }
-    max_size_ = std::max(max_size_, entry.size);
     entries_.insert_or_assign(hash, std::move(entry));
+  }
+  // Derive both values from the final entries (last valid duplicate wins).
+  if (!entries_.empty()) {
+    size_filter_ = ContentHashSizeFilter::Memory::Create();
+    for (const auto& [hash, entry] : entries_) {
+      max_size_ = std::max(max_size_, entry.size);
+      if (size_filter_) {
+        size_filter_->WritableRef().Add(entry.size);
+      }
+    }
+    if (size_filter_) {
+      size_filter_->WritableRef().Publish();
+    }
   }
   VLOG(1) << "Content hash list loaded: " << entries_.size()
           << " entries, max size " << max_size_;
@@ -145,6 +163,17 @@ const ContentHashList::Entry* ContentHashList::Find(
 uint64_t ContentHashList::max_size() const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   return max_size_;
+}
+
+bool ContentHashList::MayMatchSize(uint64_t size) const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return !size_filter_ || size_filter_->ReadOnlyRef().MayMatch(size);
+}
+
+base::ReadOnlySharedMemoryRegion ContentHashList::DuplicateSizeFilter() const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return size_filter_ ? size_filter_->DuplicateReadOnlyRegion()
+                      : base::ReadOnlySharedMemoryRegion();
 }
 
 void ContentHashList::AddObserver(Observer* observer) {

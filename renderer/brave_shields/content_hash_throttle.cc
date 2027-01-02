@@ -27,17 +27,36 @@
 #include "services/network/public/cpp/resource_request.h"
 #include "third_party/blink/public/common/loader/url_loader_throttle.h"
 #include "third_party/blink/public/platform/browser_interface_broker_proxy.h"
+#include "third_party/blink/public/web/web_document.h"
 #include "third_party/blink/public/web/web_local_frame.h"
 
 namespace brave_shields {
 
 namespace {
 
-void CheckInBrowser(mojo::Remote<mojom::ContentHashChecker>* checker,
+void CheckInBrowser(const blink::LocalFrameToken& frame_token,
+                    const std::optional<blink::DocumentToken>& document_token,
+                    mojo::Remote<mojom::ContentHashChecker>& checker,
                     ContentHashBodyHandler::CheckRequest request,
                     ContentHashBodyHandler::ResultCallback callback) {
+  // Bind only after the size check. Don't retain a frame pointer across the
+  // download or ask a new document's broker about the old document's script.
+  if (document_token) {
+    auto* frame = blink::WebLocalFrame::FromFrameToken(frame_token);
+    const auto document = frame ? frame->GetDocument() : blink::WebDocument();
+    if (document.IsNull() || document.Token() != *document_token) {
+      // Resume asynchronously outside Transform, as for a disconnected broker.
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE,
+          base::BindOnce(std::move(callback), mojom::ContentHashAction::kAllow,
+                         std::optional<std::string>()));
+      return;
+    }
+    frame->GetBrowserInterfaceBroker().GetInterface(
+        checker.BindNewPipeAndPassReceiver());
+  }
   // If the browser drops the call (e.g. navigation away), let the script run.
-  (*checker)->CheckScript(
+  checker->CheckScript(
       request.url,
       std::vector<uint8_t>(request.sha256.begin(), request.sha256.end()),
       request.size, request.devtools_request_id,
@@ -81,16 +100,25 @@ std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateContentHashThrottle(
     return nullptr;
   }
 
-  auto checker = std::make_unique<mojo::Remote<mojom::ContentHashChecker>>();
-  render_frame->GetBrowserInterfaceBroker().GetInterface(
-      checker->BindNewPipeAndPassReceiver());
+  mojo::Remote<mojom::ContentHashChecker> checker;
+  std::optional<blink::DocumentToken> document_token;
+  const auto document = web_frame->GetDocument();
+  if (document.IsNull()) {
+    // Without a document identity, preserve the original eager binding.
+    render_frame->GetBrowserInterfaceBroker().GetInterface(
+        checker.BindNewPipeAndPassReceiver());
+  } else {
+    document_token = document.Token();
+  }
 
   auto throttle = std::make_unique<body_sniffer::BodySnifferThrottle>(
       base::SequencedTaskRunner::GetCurrentDefault());
   throttle->AddHandler(std::make_unique<ContentHashBodyHandler>(
       throttle->GetWeakPtr(),
-      base::BindRepeating(&CheckInBrowser, base::Owned(std::move(checker))),
-      max_size, "Brave.Shields.ContentHash"));
+      base::BindRepeating(&CheckInBrowser, local_frame_token.value(),
+                          document_token, base::OwnedRef(std::move(checker))),
+      max_size, &BraveRenderThreadObserver::ContentHashMayMatchSize,
+      "Brave.Shields.ContentHash"));
   return throttle;
 }
 

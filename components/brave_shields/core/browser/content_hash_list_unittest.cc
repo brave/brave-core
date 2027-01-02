@@ -5,8 +5,12 @@
 
 #include "brave/components/brave_shields/core/browser/content_hash_list.h"
 
+#include <limits>
+
 #include "base/scoped_observation.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
+#include "brave/components/brave_shields/core/common/content_hash_size_filter.h"
 #include "crypto/hash.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -49,6 +53,54 @@ TEST_F(ContentHashListTest, ParsesEntriesAndMaxSize) {
 
   EXPECT_EQ(4096u, list()->max_size());
   EXPECT_FALSE(list()->Find(crypto::hash::Sha256("c")));
+}
+
+TEST_F(ContentHashListTest, SizeFilterUsesFinalValidEntries) {
+  list()->Load(base::StrCat({kHashA, ",100,/old.js\n", kHashA, ",7,/a.js\n",
+                             kHashB, ",8,/b.js\n", kHashB, ",6,invalid\n"}));
+  EXPECT_EQ(8u, list()->max_size());
+  EXPECT_FALSE(list()->MayMatchSize(6));
+  EXPECT_TRUE(list()->MayMatchSize(7));
+  EXPECT_TRUE(list()->MayMatchSize(8));
+  EXPECT_FALSE(list()->MayMatchSize(100));
+}
+
+TEST_F(ContentHashListTest, InvalidateRendererFilterEvenWhenMaxIsUnchanged) {
+  list()->Load(base::StrCat({kHashA, ",1,/a.js\n", kHashB, ",8,/b.js\n"}));
+  auto previous = ContentHashSizeFilter::Memory::MapReadOnlyRegion(
+      list()->DuplicateSizeFilter());
+  ASSERT_TRUE(previous);
+  EXPECT_TRUE(previous->ReadOnlyRef().MayMatch(1));
+  EXPECT_FALSE(previous->ReadOnlyRef().MayMatch(2));
+
+  list()->Load(base::StrCat({kHashA, ",2,/a.js\n", kHashB, ",8,/b.js\n"}));
+  // A renderer that hasn't processed the update yet must still hash size 2.
+  EXPECT_TRUE(previous->ReadOnlyRef().MayMatch(2));
+  EXPECT_TRUE(list()->MayMatchSize(2));
+  EXPECT_FALSE(list()->MayMatchSize(1));
+  auto current = ContentHashSizeFilter::Memory::MapReadOnlyRegion(
+      list()->DuplicateSizeFilter());
+  ASSERT_TRUE(current);
+  EXPECT_FALSE(current->ReadOnlyRef().MayMatch(1));
+  EXPECT_TRUE(current->ReadOnlyRef().MayMatch(2));
+
+  list()->Load("");
+  EXPECT_TRUE(current->ReadOnlyRef().MayMatch(1));
+  EXPECT_FALSE(list()->DuplicateSizeFilter().IsValid());
+  EXPECT_TRUE(list()->MayMatchSize(1));
+}
+
+TEST_F(ContentHashListTest, OutOfRangeSizesAlwaysFallBackToHashing) {
+  constexpr uint64_t kLimit = ContentHashSizeFilter::kSizeLimit;
+  constexpr uint64_t kHuge = std::numeric_limits<uint64_t>::max();
+  list()->Load(
+      base::StrCat({kHashA, ",", base::NumberToString(kLimit - 1), ",/a.js\n",
+                    kHashB, ",", base::NumberToString(kHuge), ",/b.js\n"}));
+  EXPECT_EQ(kHuge, list()->max_size());
+  EXPECT_FALSE(list()->MayMatchSize(kLimit - 2));
+  EXPECT_TRUE(list()->MayMatchSize(kLimit - 1));
+  EXPECT_TRUE(list()->MayMatchSize(kLimit));
+  EXPECT_TRUE(list()->MayMatchSize(kHuge));
 }
 
 TEST_F(ContentHashListTest, SkipsMalformedLines) {

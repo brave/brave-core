@@ -27,7 +27,8 @@ enum class ContentHashResult {
   kAllowed = 1,
   kBlocked = 2,
   kReplaced = 3,
-  kMaxValue = kReplaced,
+  kSizeMismatch = 4,
+  kMaxValue = kSizeMismatch,
 };
 
 }  // namespace
@@ -42,10 +43,12 @@ ContentHashBodyHandler::ContentHashBodyHandler(
     base::WeakPtr<body_sniffer::BodySnifferThrottle> throttle,
     CheckCallback check,
     uint64_t max_size,
+    MayMatchSize may_match_size,
     std::string_view histogram_prefix)
     : throttle_(std::move(throttle)),
       check_(std::move(check)),
       max_size_(max_size),
+      may_match_size_(may_match_size),
       histogram_prefix_(histogram_prefix) {}
 
 ContentHashBodyHandler::~ContentHashBodyHandler() = default;
@@ -85,6 +88,12 @@ body_sniffer::BodyHandler::Action ContentHashBodyHandler::OnBodyUpdated(
   }
   if (body.empty()) {
     hold_body_ = false;
+  } else if (!may_match_size_(body.size())) {
+    // Only the complete decoded bytes have a comparable length. Neither a
+    // partial buffer nor the response's Content-Length is sufficient.
+    hold_body_ = false;
+    base::UmaHistogramEnumeration(base::StrCat({histogram_prefix_, ".Result"}),
+                                  ContentHashResult::kSizeMismatch);
   }
   return Action::kComplete;
 }

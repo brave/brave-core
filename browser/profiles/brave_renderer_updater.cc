@@ -312,8 +312,9 @@ void BraveRendererUpdater::UpdateRenderer(
   params->de_amp_enabled = de_amp_enabled;
   params->widevine_enabled = widevine_enabled;
   params->playlist_enabled = playlist_enabled;
-  params->content_hash_list_max_size =
-      brave_shields::ContentHashList::GetInstance()->max_size();
+  const auto* list = brave_shields::ContentHashList::GetInstance();
+  params->content_hash_list_max_size = list->max_size();
 
-  (*renderer_configuration)->SetConfiguration(std::move(params));
+  (*renderer_configuration)
+      ->SetConfiguration(std::move(params), list->DuplicateSizeFilter());
 }

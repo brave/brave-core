@@ -5,11 +5,22 @@
 
 #include "brave/renderer/brave_render_thread_observer.h"
 
+#include <optional>
 #include <utility>
 
+#include "base/no_destructor.h"
+#include "brave/components/brave_shields/core/common/content_hash_size_filter.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_registry.h"
 
 namespace {
+
+using SizeFilterMemory = brave_shields::ContentHashSizeFilter::Memory;
+
+std::optional<SizeFilterMemory::ReadOnlyMapping>& GetSizeFilter() {
+  static base::NoDestructor<std::optional<SizeFilterMemory::ReadOnlyMapping>>
+      mapping;
+  return *mapping;
+}
 
 brave::mojom::DynamicParams* GetDynamicConfigParams() {
   static brave::mojom::DynamicParams dynamic_params;
@@ -26,6 +37,12 @@ BraveRenderThreadObserver::~BraveRenderThreadObserver() = default;
 const brave::mojom::DynamicParams&
 BraveRenderThreadObserver::GetDynamicParams() {
   return *GetDynamicConfigParams();
+}
+
+// static
+bool BraveRenderThreadObserver::ContentHashMayMatchSize(uint64_t size) {
+  const auto& filter = GetSizeFilter();
+  return !filter || filter->ReadOnlyRef().MayMatch(size);
 }
 
 void BraveRenderThreadObserver::RegisterMojoInterfaces(
@@ -60,7 +77,14 @@ void BraveRenderThreadObserver::SetInitialConfiguration(
 }
 
 void BraveRenderThreadObserver::SetConfiguration(
-    brave::mojom::DynamicParamsPtr params) {
+    brave::mojom::DynamicParamsPtr params,
+    base::ReadOnlySharedMemoryRegion size_filter) {
+  GetSizeFilter().reset();
+  if (size_filter.IsValid() &&
+      size_filter.GetSize() == sizeof(brave_shields::ContentHashSizeFilter)) {
+    GetSizeFilter() =
+        SizeFilterMemory::MapReadOnlyRegion(std::move(size_filter));
+  }
   *GetDynamicConfigParams() = std::move(*params);
 }
 

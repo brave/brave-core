@@ -5,6 +5,8 @@
 
 module brave.mojom;
 
+import "mojo/public/mojom/base/shared_memory.mojom";
+
 // The renderer configuration parameters which can change post renderer launch.
 struct DynamicParams {
   [EnableIf=enable_brave_wallet]
@@ -33,6 +35,8 @@ interface BraveRendererConfiguration {
   // Configures the renderer with settings that won't change.
   SetInitialConfiguration(bool is_tor_process, bool is_brave_wallet_available,
                           bool is_backup_results_process);
-  // Update renderer configuration with settings that can change.
-  SetConfiguration(DynamicParams params);
+  // The optional size filter accompanies content_hash_list_max_size. Keep
+  // the move-only handle outside the copyable DynamicParams.
+  SetConfiguration(DynamicParams params,
+                   mojo_base.mojom.ReadOnlySharedMemoryRegion? size_filter);
 };

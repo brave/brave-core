@@ -81,6 +81,7 @@ enum class ContentHashResult {
   kAllowed = 1,
   kBlocked = 2,
   kReplaced = 3,
+  kSizeMismatch = 4,
 };
 
 // Resolves to the value the script set, or "error" if it failed to load.
@@ -653,6 +654,41 @@ IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest,
   // stored different bytes, and no cache means the original didn't run.
   EXPECT_EQ("none", UpdateServiceWorker(kListedServiceWorkerPath));
   ExpectWorkerResult(ContentHashResult::kReplaced);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, ScriptSizeMismatchThenReload) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  LoadWorkerContentHashList();  // Script size falls between the two sizes.
+  NavigateToURL(PageURL());
+
+  EXPECT_EQ("unlisted", LoadScript("b.com", kUnlistedScriptPath));
+  ExpectContentHashResult(ContentHashResult::kSizeMismatch);
+  histogram_tester_.ExpectTotalCount("Brave.Shields.ContentHash.HashTime", 0);
+  histogram_tester_.ExpectTotalCount("Brave.Shields.ContentHash.CheckTime", 0);
+
+  // Same renderer and maximum; the newly eligible size must reach the checker.
+  LoadContentHashList({{kListedServiceWorker, kCanonicalPath},
+                       {kListedScript, kCanonicalPath}});
+  EXPECT_EQ("error", LoadScript("b.com", kListedScriptPath));
+  content::FetchHistogramsFromChildProcesses();
+  metrics::SubprocessMetricsProvider::MergeHistogramDeltasForTesting();
+  histogram_tester_.ExpectBucketCount(kResultHistogram,
+                                      ContentHashResult::kBlocked, 1);
+  histogram_tester_.ExpectTotalCount("Brave.Shields.ContentHash.HashTime", 1);
+  histogram_tester_.ExpectTotalCount("Brave.Shields.ContentHash.CheckTime", 1);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, WorkerSizeMismatch) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  LoadContentHashList({{kListedServiceWorker, kCanonicalPath}});
+  NavigateToURL(HttpsPageURL());
+
+  EXPECT_EQ("original", StartWorker(kListedWorkerPath));
+  ExpectWorkerResult(ContentHashResult::kSizeMismatch);
+  histogram_tester_.ExpectTotalCount(
+      "Brave.Shields.ContentHash.Worker.HashTime", 0);
+  histogram_tester_.ExpectTotalCount(
+      "Brave.Shields.ContentHash.Worker.CheckTime", 0);
 }
 
 IN_PROC_BROWSER_TEST_F(ContentHashBlockingTest, DedicatedWorkerBlocked) {

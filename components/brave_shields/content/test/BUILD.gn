@@ -8,12 +8,19 @@ import("//testing/test.gni")
 source_set("unit_tests") {
   testonly = true
 
-  sources = [ "adblock_stub_response_unittest.cc" ]
+  sources = [
+    "adblock_stub_response_unittest.cc",
+    "content_hash_body_handler_unittest.cc",
+  ]
 
   deps = [
+    "//base",
     "//brave/components/brave_shields/content/browser",
+    "//brave/components/brave_shields/content/common",
     "//chrome/test:test_support",
     "//components/sync_preferences:test_support",
+    "//services/network/public/mojom",
     "//testing/gtest",
+    "//url",
   ]
 }

@@ -8,15 +8,18 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 
 #include "base/containers/span.h"
 #include "base/files/file_path.h"
+#include "base/memory/read_only_shared_memory_region.h"
 #include "base/no_destructor.h"
 #include "base/observer_list.h"
 #include "base/observer_list_types.h"
 #include "base/sequence_checker.h"
+#include "brave/components/brave_shields/core/common/content_hash_size_filter.h"
 #include "crypto/hash.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_map.h"
 
@@ -67,6 +70,10 @@ class ContentHashList {
   // this can never match, so renderers stop holding them past this size.
   uint64_t max_size() const;
 
+  // Optional acceleration for worker and renderer checks, respectively.
+  bool MayMatchSize(uint64_t size) const;
+  base::ReadOnlySharedMemoryRegion DuplicateSizeFilter() const;
+
   void AddObserver(Observer* observer);
   void RemoveObserver(Observer* observer);
 
@@ -78,6 +85,7 @@ class ContentHashList {
 
   absl::flat_hash_map<Hash, Entry> entries_;
   uint64_t max_size_ = 0;
+  std::optional<ContentHashSizeFilter::Memory> size_filter_;
   base::ObserverList<Observer> observers_;
 
   SEQUENCE_CHECKER(sequence_checker_);

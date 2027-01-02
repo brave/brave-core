@@ -6,6 +6,9 @@
 #ifndef BRAVE_RENDERER_BRAVE_RENDER_THREAD_OBSERVER_H_
 #define BRAVE_RENDERER_BRAVE_RENDER_THREAD_OBSERVER_H_
 
+#include <cstdint>
+
+#include "base/memory/read_only_shared_memory_region.h"
 #include "brave/common/brave_renderer_configuration.mojom.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "content/public/renderer/render_thread_observer.h"
@@ -39,6 +42,9 @@ class BraveRenderThreadObserver
   // render process is running.
   static const brave::mojom::DynamicParams& GetDynamicParams();
 
+  // Consult the current mapping on the render thread at end of body.
+  static bool ContentHashMayMatchSize(uint64_t size);
+
  private:
   // content::RenderThreadObserver:
   void RegisterMojoInterfaces(
@@ -50,7 +56,8 @@ class BraveRenderThreadObserver
   void SetInitialConfiguration(bool is_tor_process,
                                bool is_brave_wallet_available,
                                bool is_backup_results_process) override;
-  void SetConfiguration(brave::mojom::DynamicParamsPtr params) override;
+  void SetConfiguration(brave::mojom::DynamicParamsPtr params,
+                        base::ReadOnlySharedMemoryRegion size_filter) override;
 
   void OnRendererConfigurationAssociatedRequest(
       mojo::PendingAssociatedReceiver<brave::mojom::BraveRendererConfiguration>

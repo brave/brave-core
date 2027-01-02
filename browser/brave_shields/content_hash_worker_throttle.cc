@@ -133,7 +133,11 @@ std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateContentHashWorkerThrottle(
       throttle->GetWeakPtr(),
       base::BindRepeating(&Check, base::Owned(std::move(checker)),
                           std::move(context)),
-      max_size, "Brave.Shields.ContentHash.Worker"));
+      max_size,
+      [](uint64_t size) {
+        return ContentHashList::GetInstance()->MayMatchSize(size);
+      },
+      "Brave.Shields.ContentHash.Worker"));
   return throttle;
 }
 

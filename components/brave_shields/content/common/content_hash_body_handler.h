@@ -28,8 +28,8 @@ namespace brave_shields {
 
 // Content-aware resource blocking (CARB) body handler, shared by the renderer
 // (frame scripts) and the browser (worker main scripts). Holds a body until it
-// is complete (or exceeds the hash list's largest entry), hashes it, and asks
-// `check` whether to allow, block, or replace it.
+// is complete (or exceeds the hash list's largest entry). Only hashes and
+// checks completed bodies whose decoded length could match.
 class ContentHashBodyHandler : public body_sniffer::BodyHandler {
  public:
   struct CheckRequest {
@@ -51,12 +51,16 @@ class ContentHashBodyHandler : public body_sniffer::BodyHandler {
   // lifetime; runs at most once.
   using CheckCallback = base::RepeatingCallback<void(CheckRequest request,
                                                      ResultCallback callback)>;
+  // Reads the current filter synchronously. No per-request copy or borrowed
+  // reference to a mapping that might be replaced while the body arrives.
+  using MayMatchSize = bool (*)(uint64_t size);
 
   // `histogram_prefix` names the Result, HashTime and CheckTime histograms.
   ContentHashBodyHandler(
       base::WeakPtr<body_sniffer::BodySnifferThrottle> throttle,
       CheckCallback check,
       uint64_t max_size,
+      MayMatchSize may_match_size,
       std::string_view histogram_prefix);
   ~ContentHashBodyHandler() override;
 
@@ -84,11 +88,11 @@ class ContentHashBodyHandler : public body_sniffer::BodyHandler {
   base::WeakPtr<body_sniffer::BodySnifferThrottle> throttle_;
   const CheckCallback check_;
   const uint64_t max_size_;
+  const MayMatchSize may_match_size_;
   const std::string histogram_prefix_;
   GURL url_;
   std::optional<std::string> devtools_request_id_;
-  // Cleared once the body exceeds `max_size_`, so body_sniffer forwards it
-  // without waiting for the rest.
+  // Cleared to forward unmodified bytes without scheduling Transform().
   bool hold_body_ = true;
 
   base::WeakPtrFactory<ContentHashBodyHandler> weak_factory_{this};
