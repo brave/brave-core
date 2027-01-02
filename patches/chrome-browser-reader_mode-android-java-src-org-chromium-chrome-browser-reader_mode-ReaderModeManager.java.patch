@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/reader_mode/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeManager.java b/chrome/browser/reader_mode/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeManager.java
+index 356433c7576484f19e38d7451a0960b4551db037..1cc1ec3c2ee9a405b75ab29995f78bfb61cce15d 100644
+--- a/chrome/browser/reader_mode/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeManager.java
++++ b/chrome/browser/reader_mode/android/java/src/org/chromium/chrome/browser/reader_mode/ReaderModeManager.java
+@@ -223,7 +223,7 @@ public class ReaderModeManager extends TabWebContentsUserData
+     // Used to keep track of the browser theme.
+     private final NightModeStateProvider mNightModeStateProvider;
+ 
+-    private ReaderModeManager(
++    ReaderModeManager(
+             Tab tab, Supplier<@Nullable MessageDispatcher> messageDispatcherSupplier) {
+         super(tab);
+         mTab = tab;

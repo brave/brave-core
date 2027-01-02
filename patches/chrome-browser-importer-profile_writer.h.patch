@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/importer/profile_writer.h b/chrome/browser/importer/profile_writer.h
-index f609d99dde302a8226a246c9b51870c8f27ffab7..8a76ae3faf445bdfaee40a3613dc78f251848466 100644
+index b68376f80794ed79a9d724a44b8b3ea066ffba63..7aa80e74036f78e8711d9fe77b06c09a9d26c6de 100644
 --- a/chrome/browser/importer/profile_writer.h
 +++ b/chrome/browser/importer/profile_writer.h
-@@ -92,6 +92,12 @@ class ProfileWriter : public base::RefCountedThreadSafe<ProfileWriter> {
+@@ -106,6 +106,12 @@ class ProfileWriter : public base::RefCountedThreadSafe<ProfileWriter> {
    virtual void AddAutocompleteFormDataEntries(
        const std::vector<autofill::AutocompleteEntry>& autocomplete_entries);
  

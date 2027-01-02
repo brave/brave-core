@@ -4,13 +4,6 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description: Add the Brave settings web components.
-    add_literal_to_list:
-      target: build
-      list_name: web_component_files
-      literal: brave_settings_web_component_files
-      import: //brave/browser/resources/settings/sources.gni
-
   - description: Add the Brave settings TypeScript files.
     add_literal_to_list:
       target: build

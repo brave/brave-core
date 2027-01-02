@@ -1,8 +1,8 @@
 diff --git a/net/tools/transport_security_state_generator/input_file_parsers.cc b/net/tools/transport_security_state_generator/input_file_parsers.cc
-index cb55172e8dd3a92ca06c62659977c29b3a644ae8..ef7e5159435c849c934cd9b7667b0a02f4dc8762 100644
+index 35cd392977f21fe04a7c9796b68b639b1769f7fa..617b3ece00c1520c5ecfab33a4310e801a13d136 100644
 --- a/net/tools/transport_security_state_generator/input_file_parsers.cc
 +++ b/net/tools/transport_security_state_generator/input_file_parsers.cc
-@@ -175,6 +175,7 @@ static constexpr char kPolicyJSONKey[] = "policy";
+@@ -183,6 +183,7 @@ static constexpr char kPolicyJSONKey[] = "policy";
  bool ParseCertificatesFile(std::string_view certs_input,
                             Pinsets* pinsets,
                             base::Time* timestamp) {
@@ -10,18 +10,18 @@ index cb55172e8dd3a92ca06c62659977c29b3a644ae8..ef7e5159435c849c934cd9b7667b0a02
    if (certs_input.find("\r\n") != std::string_view::npos) {
      LOG(ERROR) << "CRLF line-endings found in the pins file. All files must "
                    "use LF (unix style) line-endings.";
-@@ -309,6 +310,7 @@ bool ParseCertificatesFile(std::string_view certs_input,
+@@ -389,6 +390,7 @@ std::optional<base::DictValue> ParseJsonHostEntries(
  
  bool ParseHstsJson(std::string_view hsts_json,
                     TransportSecurityStateEntries* entries) {
 +  bool parsed = [&]() -> bool {
-   static constexpr auto valid_hsts_keys =
-       base::MakeFixedFlatSet<std::string_view>({
-           kNameJSONKey,
-@@ -393,11 +395,18 @@ bool ParseHstsJson(std::string_view hsts_json,
-   }
- 
-   return true;
+   static constexpr std::array<std::string_view, 5> kValidHstsKeys = {
+       kNameJSONKey, kPolicyJSONKey, kIncludeSubdomainsJSONKey,
+       kModeJSONKey, kPinsJSONKey,
+@@ -430,11 +432,18 @@ bool ParseHstsJson(std::string_view hsts_json,
+                return true;
+              })
+       .has_value();
 +  }();
 +  if (!parsed || hsts_json == kBraveHstsJson) {
 +    return parsed;
@@ -34,6 +34,6 @@ index cb55172e8dd3a92ca06c62659977c29b3a644ae8..ef7e5159435c849c934cd9b7667b0a02
                    PinEntries* pin_entries,
                    Pinsets* pinsets) {
 +  pins_json = kBravePinsJson;
-   static constexpr auto valid_pins_keys =
-       base::MakeFixedFlatSet<std::string_view>({
-           kNameJSONKey,
+   static constexpr std::array<std::string_view, 3> kValidPinsKeys = {
+       kNameJSONKey,
+       kIncludeSubdomainsJSONKey,

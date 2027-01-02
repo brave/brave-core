@@ -95,6 +95,7 @@ class PrChecksTest(unittest.TestCase):
         data = {
             'number': 41074,
             'headRefName': 'cr159',
+            'baseRefName': 'cr158',
             'headRefOid': 'a' * 40,
             'statusCheckRollup': [
                 {'context': 'a', 'state': 'ERROR', 'targetUrl': _JENKINS}
@@ -107,9 +108,11 @@ class PrChecksTest(unittest.TestCase):
         view_pr.assert_called_once_with(
             'cr159',
             repo='brave/brave-core',
-            fields='number,headRefName,headRefOid,statusCheckRollup',
+            fields='number,headRefName,baseRefName,headRefOid,'
+            'statusCheckRollup',
         )
         self.assertEqual(checks.number, 41074)
+        self.assertEqual(checks.base, 'cr158')
         self.assertEqual(checks.head, 'a' * 40)
         self.assertEqual(
             checks.in_state(State.FAILURE),

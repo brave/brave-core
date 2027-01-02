@@ -52,13 +52,9 @@ def RunSteps(api: DEPS):
 
 def GenTests(api: TEST_DEPS):
     # Every option: extra dirs, pre-approved tools, files to read in full, and
-    # the models.
+    # the model.
     yield api.test(
         'full',
-        api.properties.environ(
-            ANTHROPIC_DEFAULT_OPUS_MODEL='opus-profile',
-            ANTHROPIC_DEFAULT_SONNET_MODEL='sonnet-profile',
-        ),
         api.claude_cli.prompt_matches('claude', r'Fix the build\..*`src`\.'),
         api.post_process(post_process.StatusSuccess),
     )

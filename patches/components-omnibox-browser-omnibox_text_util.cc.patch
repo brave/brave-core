@@ -1,8 +1,8 @@
 diff --git a/components/omnibox/browser/omnibox_text_util.cc b/components/omnibox/browser/omnibox_text_util.cc
-index 8203a5a643ecfb0afc41ba04a6322ace6821b7af..26d6c48b737860caa3462e95f9bab792b3c41f0f 100644
+index 9f4f4ee6156542057b8f50a9a2be9e5483d457a1..980f9accd9852bdf6e11412b63f9b6acf865bc78 100644
 --- a/components/omnibox/browser/omnibox_text_util.cc
 +++ b/components/omnibox/browser/omnibox_text_util.cc
-@@ -152,6 +152,7 @@ GURL GetUrlForCopyOfUnmodifiedText(
+@@ -168,6 +168,7 @@ GURL GetUrlForCopyOfUnmodifiedText(
      const GURL& navigation_entry_url,
      const GURL& contextual_tasks_inner_frame_url) {
    GURL url = navigation_entry_url;

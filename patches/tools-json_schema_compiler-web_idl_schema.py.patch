@@ -1,8 +1,8 @@
 diff --git a/tools/json_schema_compiler/web_idl_schema.py b/tools/json_schema_compiler/web_idl_schema.py
-index 7da485a66a89065950822e3303fbc2c4d9c3f5b0..b039220a98f1b8efcbb4a8554b03901b1707c040 100755
+index a0c7310daa655817cd57d08984fbba7bec9f260e..1182e49bbe57b086bf5c93f73502ec58468bb5d3 100755
 --- a/tools/json_schema_compiler/web_idl_schema.py
 +++ b/tools/json_schema_compiler/web_idl_schema.py
-@@ -1245,5 +1245,7 @@ def Main():
+@@ -1241,5 +1241,7 @@ def Main():
      print(json.dumps(schema, indent=2))
  
  

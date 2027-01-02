@@ -6,13 +6,15 @@
 import 'chrome://resources/cr_elements/cr_button/cr_button.js';
 import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {BaseMixin} from '../base_mixin.js'
-import {getTemplate} from './brave_vpn_page.html.js'
-import {WebUiListenerMixin, WebUiListenerMixinInterface} from '../web_ui_listener_mixin.js';
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {getCss} from './brave_vpn_page.css.js'
+import {getHtml} from './brave_vpn_page.html.js'
+// <if expr="is_win">
 import {BraveVPNBrowserProxy, BraveVPNBrowserProxyImpl} from './brave_vpn_browser_proxy.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
 import {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js'
+// </if>
 
 export interface SettingsBraveVpnPageElement {
   $: {
@@ -23,12 +25,7 @@ export interface SettingsBraveVpnPageElement {
 }
 
 const SettingsBraveVpnPageElementBase =
-  BaseMixin(I18nMixin(WebUiListenerMixin(
-    PolymerElement))) as {
-    new(): PolymerElement &
-           WebUiListenerMixinInterface &
-           I18nMixinInterface
-  }
+  I18nMixinLit(WebUiListenerMixinLit(CrLitElement))
 
 /**
  * 'settings-brave-vpn-page' is the settings page containing
@@ -41,28 +38,34 @@ export class SettingsBraveVpnPageElement
     return 'settings-brave-vpn-page'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
+      toggleWireguardSubLabel_: {type: String},
+      braveVpnConnected_: {type: Boolean},
       // <if expr="is_win">
-      showInSystemTray_: Boolean
+      showInSystemTray_: {type: Boolean},
       // </if>
     }
   }
 
-  private toggleWireguardSubLabel_: String;
-  private braveVpnConnected_: Boolean = false;
+  protected accessor toggleWireguardSubLabel_: string = '';
+  protected accessor braveVpnConnected_: boolean = false;
   // <if expr="is_win">
-  declare showInSystemTray_: boolean;
-  // </if>
+  protected accessor showInSystemTray_: boolean = false;
   private vpnBrowserProxy_: BraveVPNBrowserProxy =
     BraveVPNBrowserProxyImpl.getInstance();
+  // </if>
 
-  override ready() {
-    super.ready();
+  override connectedCallback() {
+    super.connectedCallback();
     this.addWebUiListener('brave-vpn-state-change',
       this.onVpnStateChange.bind(this))
     // <if expr="is_win">
@@ -80,7 +83,7 @@ export class SettingsBraveVpnPageElement
   }
 
   // <if expr="is_win">
-  onToggleShowInSystemTrayChange_ () {
+  protected onShowInSystemTraySettingsBooleanControlChange_ () {
     this.vpnBrowserProxy_.
       setShowInSystemTray(this.$.toggleShowInSystemTray.checked)
   }

@@ -1,8 +1,8 @@
 diff --git a/components/permissions/permission_manager.h b/components/permissions/permission_manager.h
-index eedc3dc6023a4227d73802d71bfd0ec3afcd1838..93f2c24ed2a492c4847e9e94c3602a952b692788 100644
+index b8f9c59b6f041fe2049e6129da86a9c1678d0c52..feb9f8fffbaee2fb5f7538f940d60cc2b947c8e2 100644
 --- a/components/permissions/permission_manager.h
 +++ b/components/permissions/permission_manager.h
-@@ -76,6 +76,11 @@ class PermissionManager : public KeyedService,
+@@ -84,6 +84,11 @@ class PermissionManager : public KeyedService,
      return permission_contexts_;
    }
  

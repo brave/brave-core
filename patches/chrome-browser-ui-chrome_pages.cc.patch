@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/chrome_pages.cc b/chrome/browser/ui/chrome_pages.cc
-index 7826c64b1336bc016ba5f75d4129689b28d25493..d0511cb454d100368db827dc5deef0d83ef75c1d 100644
+index 8e7c36ac1acf8b1fde14d7d92bb7b4ea4d844d43..f4f46f457d460b780cf12aceb4ae4245dc234500 100644
 --- a/chrome/browser/ui/chrome_pages.cc
 +++ b/chrome/browser/ui/chrome_pages.cc
-@@ -442,6 +442,9 @@ void ShowSlow(BrowserWindowInterface* browser) {
+@@ -438,6 +438,9 @@ void ShowBetaForum(BrowserWindowInterface* browser) {
  }
  
  GURL GetSettingsUrl(std::string_view sub_page) {

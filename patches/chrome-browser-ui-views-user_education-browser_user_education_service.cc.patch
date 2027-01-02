@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/user_education/browser_user_education_service.cc b/chrome/browser/ui/views/user_education/browser_user_education_service.cc
-index bd7b7bc35ec11e8231135adea4c0045d77d1b6b8..7f490ed93c8c5b7db74a220cb37592d443ff5765 100644
+index 2128f034eb0a9ff9868aa3f5c19403a330b7f2d2..8f001bd22b368f9b1bbc959d16caf5eb856f2362 100644
 --- a/chrome/browser/ui/views/user_education/browser_user_education_service.cc
 +++ b/chrome/browser/ui/views/user_education/browser_user_education_service.cc
-@@ -482,6 +482,7 @@ void MaybeRegisterChromeFeaturePromos(
+@@ -550,6 +550,7 @@ void MaybeRegisterChromeFeaturePromos(
            feature_engagement::kIPHWebUiHelpBubbleTestFeature)) {
      return;
    }

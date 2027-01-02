@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/updater/extension_updater.cc b/chrome/browser/extensions/updater/extension_updater.cc
-index 07ddb9203ef5a1d976f425eb64f3719cc3ba8f78..dbfcca61dd66e3fda2bb01ab8ac4ad36ff5c7f85 100644
+index b986d6a3db4d219628fd0fae0954d7b261c76155..3b23b6dcf2c4d2089c6cbf08cf9c01e6be10cecc 100644
 --- a/chrome/browser/extensions/updater/extension_updater.cc
 +++ b/chrome/browser/extensions/updater/extension_updater.cc
-@@ -218,7 +218,8 @@ void ExtensionUpdater::Start() {
+@@ -219,7 +219,8 @@ void ExtensionUpdater::Start() {
    CHECK(registry_, base::NotFatalUntil::M161);
    alive_ = true;
    // Check soon, and set up the first delayed check.
@@ -12,7 +12,7 @@ index 07ddb9203ef5a1d976f425eb64f3719cc3ba8f78..dbfcca61dd66e3fda2bb01ab8ac4ad36
      CheckSoon();
      ScheduleNextCheck();
    }
-@@ -257,6 +258,8 @@ void ExtensionUpdater::ScheduleNextCheck() {
+@@ -258,6 +259,8 @@ void ExtensionUpdater::ScheduleNextCheck() {
  }
  
  void ExtensionUpdater::NextCheck() {

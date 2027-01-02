@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { html, nothing } from '//resources/lit/v3_0/lit.rollup.js'
+import { html } from '//resources/lit/v3_0/lit.rollup.js'
 import { loadTimeData } from '//resources/js/load_time_data.js'
 
 import { BraveAccountLoggedOutRowElement } from './brave_account_logged_out_row.js'
@@ -81,7 +81,7 @@ export function getHtml(this: BraveAccountLoggedOutRowElement) {
                     BraveAccountSettingsStrings.BRAVE_ACCOUNT_RESEND_EMAIL_CODE_BUTTON_LABEL,
                   )}
                 </leo-button>`
-              : nothing
+              : ''
           }
 </if>
           <leo-button

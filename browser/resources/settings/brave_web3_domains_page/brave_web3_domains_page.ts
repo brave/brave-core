@@ -3,39 +3,45 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+
 import {DropdownMenuOptionList} from '../controls/settings_dropdown_menu.js';
-import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from '../pref_service_observer_mixin.js';
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 
 import {BraveWeb3DomainsBrowserProxyImpl} from './brave_web3_domains_browser_proxy.js'
-import {getTemplate} from './brave_web3_domains_page.html.js'
+import {getCss} from './brave_web3_domains_page.css.js'
+import {getHtml} from './brave_web3_domains_page.html.js'
 
-const SettingBraveWeb3DomainsPageElementBase = PrefServiceObserverMixin(PolymerElement) as {
-  new (): PolymerElement & PrefServiceObserverMixinInterface
-}
+const SettingsBraveWeb3DomainsPageElementBase =
+  PrefServiceObserverMixinLit(CrLitElement)
 
-export class SettingBraveWeb3DomainsPageElement
-  extends SettingBraveWeb3DomainsPageElementBase {
+export class SettingsBraveWeb3DomainsPageElement
+  extends SettingsBraveWeb3DomainsPageElementBase {
   static get is() {
     return 'settings-brave-web3-domains-page'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      resolveMethod_: Array,
-      ensOffchainResolveMethod_: Array,
-      showEnsOffchainLookupRow_: Boolean,
+      resolveMethod_: {type: Array},
+      ensOffchainResolveMethod_: {type: Array},
+      showEnsOffchainLookupRow_: {type: Boolean},
     }
   }
 
   private browserProxy_ = BraveWeb3DomainsBrowserProxyImpl.getInstance()
-  declare resolveMethod_: DropdownMenuOptionList
-  declare ensOffchainResolveMethod_: DropdownMenuOptionList
-  declare showEnsOffchainLookupRow_: boolean
+  protected accessor resolveMethod_: DropdownMenuOptionList = []
+  protected accessor ensOffchainResolveMethod_: DropdownMenuOptionList = []
+  protected accessor showEnsOffchainLookupRow_: boolean = false
 
   override connectedCallback() {
     super.connectedCallback()
@@ -45,8 +51,8 @@ export class SettingBraveWeb3DomainsPageElement
     })
   }
 
-  override ready() {
-    super.ready()
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
 
     this.browserProxy_.getDecentralizedDnsResolveMethodList().then(list => {
       this.resolveMethod_ = list
@@ -57,5 +63,11 @@ export class SettingBraveWeb3DomainsPageElement
   }
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-web3-domains-page': SettingsBraveWeb3DomainsPageElement
+  }
+}
+
 customElements.define(
-  SettingBraveWeb3DomainsPageElement.is, SettingBraveWeb3DomainsPageElement)
+  SettingsBraveWeb3DomainsPageElement.is, SettingsBraveWeb3DomainsPageElement)

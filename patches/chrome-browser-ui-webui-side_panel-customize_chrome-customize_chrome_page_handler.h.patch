@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h
-index 8749c069189215674c6f0eda61fe5064f4471ccf..cd06c42ae125bc8787346268a2eaa076b7d67018 100644
+index 322c104b1fbce9da97ee5175c00deadd4b0eb6b6..db256c1d1b393373246a350e354c674ad7606810 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h
-@@ -67,8 +67,8 @@ enum class NtpChromeWebStoreOpen {
+@@ -68,8 +68,8 @@ enum class NtpChromeWebStoreOpen {
    kMaxValue = kHomePage,
  };
  
@@ -13,9 +13,9 @@ index 8749c069189215674c6f0eda61fe5064f4471ccf..cd06c42ae125bc8787346268a2eaa076
        public NtpBackgroundServiceObserver,
        public ui::NativeThemeObserver,
        public ThemeServiceObserver,
-@@ -90,8 +90,8 @@ class CustomizeChromePageHandler
-       NtpCustomBackgroundService* ntp_custom_background_service,
-       Profile* profile);
+@@ -98,8 +98,8 @@ class CustomizeChromePageHandler
+   static void SetCloseSidePanelCallback(content::WebContents* web_contents,
+                                         base::RepeatingClosure callback);
  
 -  CustomizeChromePageHandler(
 -      mojo::PendingReceiver<side_panel::mojom::CustomizeChromePageHandler>
@@ -24,7 +24,7 @@ index 8749c069189215674c6f0eda61fe5064f4471ccf..cd06c42ae125bc8787346268a2eaa076
            pending_page_handler,
        mojo::PendingRemote<side_panel::mojom::CustomizeChromePage> pending_page,
        NtpCustomBackgroundService* ntp_custom_background_service,
-@@ -100,11 +100,11 @@ class CustomizeChromePageHandler
+@@ -108,11 +108,11 @@ class CustomizeChromePageHandler
        std::optional<base::RepeatingCallback<void(const GURL&)>>
            open_url_callback = std::nullopt);
  
@@ -39,15 +39,15 @@ index 8749c069189215674c6f0eda61fe5064f4471ccf..cd06c42ae125bc8787346268a2eaa076
  
    // Passes ScrollToSection calls to the CustomizeChromePage.
    void ScrollToSection(CustomizeChromeSection section);
-@@ -160,6 +160,7 @@ class CustomizeChromePageHandler
-   void UpdateNtpManagedByName() override;
+@@ -169,6 +169,7 @@ class CustomizeChromePageHandler
+   void CloseSidePanel() override;
  
   private:
 +  friend class ::CustomizeChromePageHandler;
    void MaybeDisableExtensionOverridingNtp();
+   void NotifyCustomizationApplied();
    void LogEvent(NTPLoggingEventType event);
-   void UpdatePrefAndLogEvent(const char* pref_name,
-@@ -265,12 +266,12 @@ class CustomizeChromePageHandler
+@@ -275,12 +276,12 @@ class CustomizeChromePageHandler
  #endif  // BUILDFLAG(IS_ANDROID)
  
    mojo::Remote<side_panel::mojom::CustomizeChromePage> page_;

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/settings/browser_lifetime_handler.cc b/chrome/browser/ui/webui/settings/browser_lifetime_handler.cc
-index d7a133cff0cfa0baadb372f410470a968d527f4e..21711125b37774d9bcad9c35e8d635af974dbe5e 100644
+index 56d4fb0a48eba27ff04da692ee99ce2a8b0c35ea..3909ddb183cffb7b3e6ac20cf792ffec44110e3d 100644
 --- a/chrome/browser/ui/webui/settings/browser_lifetime_handler.cc
 +++ b/chrome/browser/ui/webui/settings/browser_lifetime_handler.cc
 @@ -102,6 +102,11 @@ void BrowserLifetimeHandler::HandleRestart(const base::ListValue& args) {
@@ -11,6 +11,6 @@ index d7a133cff0cfa0baadb372f410470a968d527f4e..21711125b37774d9bcad9c35e8d635af
 +    return;
 +  }
 +  #endif
-   chrome::AttemptRelaunch();
+   chrome::AttemptRelaunch(chrome::RestartReason::kSettingsRelaunch);
  }
  

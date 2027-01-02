@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc b/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
-index a09eb48f14d5ef045f76e4b90e8ab68f4db6d0af..645546c1a4217a5de18406b28d19b1956700548b 100644
+index a21095f68456830d2c69d570c47f3472754fb222..4fe9cba9990fc4ff41e8ae08e47f74a73cdfcfab 100644
 --- a/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
 +++ b/chrome/browser/browsing_data/chrome_browsing_data_remover_delegate.cc
 @@ -1627,6 +1627,8 @@ void ChromeBrowsingDataRemoverDelegate::OnTaskComplete(

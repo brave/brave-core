@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/common/client_hints/client_hints.cc b/third_party/blink/common/client_hints/client_hints.cc
-index db513e531ed2131f90270399f44b328344a4ce99..f270f631563bb851f8375e7e4167f9a6596d46d8 100644
+index 1f6acd8c52b9ca6ad75759a17f74c7f2dd458074..d41ad6212daaa56c1a638719de18b6fb564fad25 100644
 --- a/third_party/blink/common/client_hints/client_hints.cc
 +++ b/third_party/blink/common/client_hints/client_hints.cc
 @@ -21,6 +21,7 @@

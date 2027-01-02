@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc b/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
-index e0a1557cae79c1a97bb1fa1681dc7ed0cf45e375..27e3ff0b93c36f4ad30932a5ee6f537eb30d2608 100644
+index d60f463a0cfcca65e41601db7b3aebd41473fc7d..5852ad91731d0657dc575b1d5b6425126f3a92df 100644
 --- a/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
 +++ b/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
 @@ -104,9 +104,9 @@ void BrowserAppMenuButton::ShowMenuWithFlags(int run_types) {

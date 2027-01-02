@@ -17,7 +17,7 @@ substitutions:
         if (browser_) {
           auto* contents = chrome::AddWebContents(
               browser_.get(), source, std::move(new_contents), target_url,
-              WindowOpenDisposition::kNewPopup, window_features,
+              ui::mojom::WindowOpenDisposition::kNewPopup, window_features,
               NavigateParams::WindowAction::kShowWindow, user_gesture);
           if (!contents) {
             return nullptr;

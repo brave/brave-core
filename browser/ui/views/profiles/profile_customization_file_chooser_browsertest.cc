@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include <optional>
 #include <vector>
 
 #include "base/files/file_path.h"
@@ -34,7 +35,6 @@
 #include "ui/events/keycodes/dom/dom_key.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/shell_dialogs/fake_select_file_dialog.h"
-#include "ui/shell_dialogs/select_file_dialog.h"
 #include "url/gurl.h"
 
 namespace {
@@ -73,11 +73,16 @@ class ProfileCustomizationFileChooserBrowserTest : public InProcessBrowserTest {
       delegate->CloseModalSignin();
       watcher.Wait();
     }
-    ui::SelectFileDialog::SetFactory(nullptr);
+    dialog_factory_.reset();
     InProcessBrowserTest::TearDownOnMainThread();
   }
 
  protected:
+  // Replaces any previous factory, so GetLastDialog() starts out null.
+  ui::FakeSelectFileDialog::ScopedFactory& RegisterDialogFactory() {
+    return dialog_factory_.emplace();
+  }
+
   void CreateProfileCustomizationDialog(
       bool is_local_profile_creation,
       base::Location location = base::Location::Current()) {
@@ -116,14 +121,14 @@ class ProfileCustomizationFileChooserBrowserTest : public InProcessBrowserTest {
           blink::mojom::FileChooserParams::Mode::kOpen,
       base::Location location = base::Location::Current()) {
     SCOPED_TRACE(location.ToString());
-    auto* factory = ui::FakeSelectFileDialog::RegisterFactory();
-    factory->SetOpenCallback(base::DoNothing());
+    auto& factory = RegisterDialogFactory();
+    factory.SetOpenCallback(base::DoNothing());
     auto listener = base::MakeRefCounted<FileSelectListener>();
     blink::mojom::FileChooserParams params;
     params.mode = mode;
     web_contents()->GetDelegate()->RunFileChooser(frame, listener, params);
     EXPECT_TRUE(listener->canceled()) << "Ineligible request was not canceled";
-    EXPECT_EQ(nullptr, factory->GetLastDialog())
+    EXPECT_EQ(nullptr, factory.GetLastDialog())
         << "Ineligible request opened a native chooser";
   }
 
@@ -153,6 +158,7 @@ class ProfileCustomizationFileChooserBrowserTest : public InProcessBrowserTest {
  private:
   base::test::ScopedFeatureList feature_list_;
   raw_ptr<SigninViewControllerDelegate> delegate_ = nullptr;
+  std::optional<ui::FakeSelectFileDialog::ScopedFactory> dialog_factory_;
 };
 
 class ProfileCustomizationFileChooserEnabledBrowserTest
@@ -174,9 +180,9 @@ IN_PROC_BROWSER_TEST_F(ProfileCustomizationFileChooserEnabledBrowserTest,
   ASSERT_NO_FATAL_FAILURE(CreateProfileCustomizationDialog(true));
   ASSERT_NO_FATAL_FAILURE(OpenAvatarPicker());
 
-  auto* factory = ui::FakeSelectFileDialog::RegisterFactory();
+  auto& factory = RegisterDialogFactory();
   base::test::TestFuture<void> opened;
-  factory->SetOpenCallback(opened.GetRepeatingCallback());
+  factory.SetOpenCallback(opened.GetRepeatingCallback());
 
   ASSERT_EQ(true, content::EvalJs(web_contents(), R"(
     (async () => {
@@ -198,8 +204,8 @@ IN_PROC_BROWSER_TEST_F(ProfileCustomizationFileChooserEnabledBrowserTest,
                             /*control=*/false, /*shift=*/false,
                             /*alt=*/false, /*command=*/false);
   ASSERT_TRUE(opened.Wait()) << "Upload did not open the native chooser";
-  ASSERT_NE(nullptr, factory->GetLastDialog());
-  factory->GetLastDialog()->CallFileSelectionCanceled();
+  ASSERT_NE(nullptr, factory.GetLastDialog());
+  factory.GetLastDialog()->CallFileSelectionCanceled();
   EXPECT_EQ(true, content::EvalJs(web_contents(), "window.fileInputCanceled"));
 }
 
@@ -207,18 +213,18 @@ IN_PROC_BROWSER_TEST_F(ProfileCustomizationFileChooserEnabledBrowserTest,
                        SelectedFileRendersPreview) {
   ASSERT_NO_FATAL_FAILURE(CreateProfileCustomizationDialog(true));
   ASSERT_NO_FATAL_FAILURE(OpenAvatarPicker());
-  auto* factory = ui::FakeSelectFileDialog::RegisterFactory();
+  auto& factory = RegisterDialogFactory();
   base::test::TestFuture<void> opened;
-  factory->SetOpenCallback(opened.GetRepeatingCallback());
+  factory.SetOpenCallback(opened.GetRepeatingCallback());
   ASSERT_TRUE(content::ExecJs(web_contents(), R"(
     document.querySelector('profile-customization-app').shadowRoot
         .querySelector('br-custom-profile-image-row').shadowRoot
         .querySelector('#uploadButton').click();
   )"));
   ASSERT_TRUE(opened.Wait()) << "Upload did not open the native chooser";
-  ASSERT_NE(nullptr, factory->GetLastDialog());
+  ASSERT_NE(nullptr, factory.GetLastDialog());
   const auto test_data = base::PathService::CheckedGet(chrome::DIR_TEST_DATA);
-  ASSERT_TRUE(factory->GetLastDialog()->CallFileSelected(
+  ASSERT_TRUE(factory.GetLastDialog()->CallFileSelected(
       test_data.AppendASCII("image_decoding/droids.png"), "png"));
 
   // Use real file bytes and decoding to cover the modal's file access and CSP.
@@ -302,10 +308,10 @@ IN_PROC_BROWSER_TEST_F(ProfileCustomizationFileChooserEnabledBrowserTest,
                        CancelsFileInputFromOtherOrigin) {
   ASSERT_NO_FATAL_FAILURE(CreateDialogOnOtherOrigin());
   content::SimulateEndOfPaintHoldingOnPrimaryMainFrame(web_contents());
-  auto* factory = ui::FakeSelectFileDialog::RegisterFactory();
-  factory->SetOpenCallback(base::BindLambdaForTesting([factory] {
+  auto& factory = RegisterDialogFactory();
+  factory.SetOpenCallback(base::BindLambdaForTesting([&factory] {
     ADD_FAILURE() << "Another origin opened a native chooser";
-    scoped_refptr<ui::FakeSelectFileDialog> dialog = factory->GetLastDialog();
+    scoped_refptr<ui::FakeSelectFileDialog> dialog = factory.GetLastDialog();
     dialog->CallFileSelectionCanceled();
   }));
 
@@ -334,7 +340,7 @@ IN_PROC_BROWSER_TEST_F(ProfileCustomizationFileChooserEnabledBrowserTest,
   EXPECT_EQ(true, content::EvalJs(web_contents(), "window.fileInputCanceled",
                                   content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
                                   ISOLATED_WORLD_ID_BRAVE_INTERNAL));
-  EXPECT_EQ(nullptr, factory->GetLastDialog())
+  EXPECT_EQ(nullptr, factory.GetLastDialog())
       << "Another origin opened a native chooser";
 }
 

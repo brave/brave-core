@@ -1,0 +1,22 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Let Sparkle handle a restart.
+
+      On macOS builds with Sparkle, a pending update is installed by
+      relaunching through Sparkle instead of Chromium's restart.
+    preempt_function_impl:
+      function_name: AttemptRestart
+      return_if: 'RelaunchHandledBySparkle()'
+
+  - description: |-
+      Let Sparkle handle a relaunch that ignores unload handlers.
+
+      As for `AttemptRestart()` above.
+    preempt_function_impl:
+      function_name: RelaunchIgnoreUnloadHandlers
+      return_if: 'RelaunchHandledBySparkle()'

@@ -167,11 +167,12 @@ class CampaignIndex:
             return False
         text = override.read_bytes().decode('utf-8', 'replace')
         # A WebUI override imports the original, which the build renames to
-        # `<name>-chromium.<rest>` (`app.ts` imports `./app-chromium.js`).
-        if path.endswith(('.ts', '.js')):
-            first = override.name.split('.')[0]
+        # `<name>-chromium.<rest>` (`app.ts` imports `./app-chromium.js`, a
+        # css_wrapper `.css` names `#import=./item-chromium.css.js`).
+        if path.endswith(('.ts', '.js', '.css')):
+            first = re.escape(override.name.split('.')[0])
             return not re.search(
-                rf"""['"]\./{re.escape(first)}-chromium\.[\w.]*js['"]""", text
+                rf"""(?:['"]|#import=)\./{first}-chromium\.[\w.]*js""", text
             )
         includes = (self._INCLUDE.match(line) for line in text.splitlines())
         return not any(

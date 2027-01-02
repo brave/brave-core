@@ -78,7 +78,9 @@ void WidevinePermissionRequest::PermissionDecided(
       if (!is_test_) {
         // Try relaunch after handling permission grant logics in this turn.
         base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-            FROM_HERE, base::BindOnce(&chrome::AttemptRelaunch));
+            FROM_HERE,
+            base::BindOnce(&chrome::AttemptRelaunch,
+                           chrome::RestartReason::kConfigurationChanged));
       }
     }
     // Permission denied

@@ -1,5 +1,5 @@
 diff --git a/content/browser/renderer_host/clipboard_host_impl.h b/content/browser/renderer_host/clipboard_host_impl.h
-index 393c8920a6cbfb967206a4ed580e0669239f8efb..266546079fa491277d67981fa013194800392dc0 100644
+index 7b7a2b296ca4b5e32828114de432b405a4f40b16..f8c826936bf0194e8db920014f0348f876cbc976 100644
 --- a/content/browser/renderer_host/clipboard_host_impl.h
 +++ b/content/browser/renderer_host/clipboard_host_impl.h
 @@ -110,6 +110,7 @@ class CONTENT_EXPORT ClipboardHostImpl : public blink::mojom::ClipboardHost,

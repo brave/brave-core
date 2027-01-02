@@ -1,0 +1,18 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Make revoking the sync consent a no-op.
+
+      Brave Sync has no Chrome sync consent to revoke, so leaving the sync
+      chain must not sign the primary account out.
+    regex:
+      re_pattern:
+        '(void
+        PrimaryAccountManager::RevokeSyncConsent\(\s*signin_metrics::ProfileSignout
+        signout_source_metric\) \{)\n.*?\n\}'
+      re_flags: [DOTALL]
+      replace: '\1}'

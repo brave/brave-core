@@ -4,69 +4,73 @@
  * you can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import '../search_page/search_engine_icon.js';
-import '../settings_shared.css.js'
-import '../settings_vars.css.js'
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {RouteObserverMixin, Router} from '../router.js'
+import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {RouteObserverMixinLit, Router} from '../router.js'
 import {routes} from '../route.js'
 import {loadTimeData} from '../i18n_setup.js'
 import {BraveSearchEnginesPageBrowserProxyImpl} from './brave_search_engines_page_browser_proxy.js'
-import {getTemplate} from './brave_search_engines_page.html.js'
+import {getCss} from './brave_search_engines_page.css.js'
+import {getHtml} from './brave_search_engines_page.html.js'
 import type {CrToastElement} from 'chrome://resources/cr_elements/cr_toast/cr_toast.js'
 import type {SearchEngine} from '../search_page/search_engines_browser_proxy.js'
-import {PrefServiceObserverMixin} from '../pref_service_observer_mixin.js'
 
-const BraveSearchEnginesPageBase =
-  WebUiListenerMixin(PrefServiceObserverMixin(I18nMixin(RouteObserverMixin(PolymerElement))))
+const SettingsBraveSearchEnginesPageElementBase =
+  WebUiListenerMixinLit(PrefServiceObserverMixinLit(
+    I18nMixinLit(RouteObserverMixinLit(CrLitElement))))
 
-class BraveSearchEnginesPage extends BraveSearchEnginesPageBase {
+export class SettingsBraveSearchEnginesPageElement extends
+    SettingsBraveSearchEnginesPageElementBase {
   static get is() {
-    return 'settings-brave-search-page'
+    return 'settings-brave-search-engines-page'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
       // The list of private search engines.
-      privateSearchEngines_: {
-        readOnly: false,
-        type: Array
-      },
+      privateSearchEngines_: {type: Array},
 
       // The selected default private search engine.
-      defaultPrivateSearchEngine_: {
-        type: Object,
-        computed: 'computeDefaultPrivateSearchEngine_(privateSearchEngines_)',
-      },
+      defaultPrivateSearchEngine_: {type: Object},
 
       // Boolean to check whether we need to show the dialog or not.
-      showPrivateSearchEngineListDialog_: Boolean,
+      showPrivateSearchEngineListDialog_: {type: Boolean},
 
       // The label of the confirmation toast that is displayed when the user
       // chooses a default private search engine.
-      confirmationToastLabel_: String,
+      confirmationToastLabel_: {type: String},
 
       // The default search provider pref, used to detect enforcement.
-      defaultSearchProviderPref_: Object,
+      defaultSearchProviderPref_: {type: Object},
 
-      webDiscoveryEnabledPref_: Object,
+      // <if expr="enable_web_discovery">
+      webDiscoveryEnabledPref_: {type: Object},
+      // </if>
     }
   }
 
-  private declare privateSearchEngines_: SearchEngine[]
-  private declare showPrivateSearchEngineListDialog_: boolean
-  private declare defaultPrivateSearchEngine_: SearchEngine|null
-  private declare confirmationToastLabel_: string
-  private declare defaultSearchProviderPref_:
+  accessor privateSearchEngines_: SearchEngine[] = []
+  protected accessor showPrivateSearchEngineListDialog_: boolean = false
+  protected accessor defaultPrivateSearchEngine_: SearchEngine|undefined
+  protected accessor confirmationToastLabel_: string = ''
+  protected accessor defaultSearchProviderPref_:
     chrome.settingsPrivate.PrefObject|undefined
-  private declare webDiscoveryEnabledPref_:
+  // <if expr="enable_web_discovery">
+  protected accessor webDiscoveryEnabledPref_:
     chrome.settingsPrivate.PrefObject<boolean>|undefined
+  // </if>
 
   browserProxy_ = BraveSearchEnginesPageBrowserProxyImpl.getInstance()
 
@@ -76,15 +80,13 @@ class BraveSearchEnginesPage extends BraveSearchEnginesPageBase {
     this.mirrorPrefs({
       'default_search_provider_data.template_url_data':
         'defaultSearchProviderPref_',
+      // <if expr="enable_web_discovery">
       'brave.web_discovery_enabled': 'webDiscoveryEnabledPref_',
+      // </if>
     })
-  }
-
-  override ready() {
-    super.ready()
 
     const updatePrivateSearchEngines = (list: SearchEngine[]) => {
-      this.set('privateSearchEngines_', list)
+      this.privateSearchEngines_ = list
     }
 
     this.browserProxy_.getPrivateSearchEnginesList().then(updatePrivateSearchEngines)
@@ -92,31 +94,41 @@ class BraveSearchEnginesPage extends BraveSearchEnginesPageBase {
       'private-search-engines-changed', updatePrivateSearchEngines)
   }
 
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties)
+
+    if (changedProperties.has('privateSearchEngines_')) {
+      this.defaultPrivateSearchEngine_ =
+        this.computeDefaultPrivateSearchEngine_()
+    }
+  }
+
   override currentRouteChanged() {
     this.showPrivateSearchEngineListDialog_ =
       Router.getInstance().getCurrentRoute() === routes.PRIVATE_SEARCH
   }
 
-  private onOpenPrivateDialogButtonClick_() {
+  protected onOpenPrivateDialogButtonClick_() {
     Router.getInstance().navigateTo(routes.PRIVATE_SEARCH)
   }
 
-  private onPrivateSearchEngineListDialogClose_() {
+  protected onPrivateSearchEngineListDialogClose_() {
     Router.getInstance().navigateTo(routes.SEARCH)
   }
 
-  private onPrivateSearchEngineChangedInDialog_(e: CustomEvent) {
+  protected onPrivateSearchEngineChanged_(
+      e: CustomEvent<{searchEngine: SearchEngine}>) {
     this.confirmationToastLabel_ = this.i18n(
       'privateSearchEnginesConfirmationToastLabel', e.detail.searchEngine.name)
-    this.shadowRoot!.querySelector<CrToastElement>(
+    this.shadowRoot.querySelector<CrToastElement>(
       '#confirmationToast')!.show()
   }
 
-  private shouldShowSearchSuggestToggle_() {
+  protected shouldShowSearchSuggestToggle_() {
     return !loadTimeData.getBoolean('isGuest')
   }
 
-  private shouldShowPrivateSearchProvider_(
+  protected shouldShowPrivateSearchProvider_(
     pref: chrome.settingsPrivate.PrefObject|undefined)
   {
     // When default search engine is enforced, configured provider is not used.
@@ -125,24 +137,23 @@ class BraveSearchEnginesPage extends BraveSearchEnginesPageBase {
     return !loadTimeData.getBoolean('isGuest') && !this.isPrefManaged_(pref)
   }
 
-  private isPrefManaged_(pref: chrome.settingsPrivate.PrefObject|undefined) {
+  // eslint-disable-next-line @webui-eslint/lit-member-visibility
+  protected isPrefManaged_(pref: chrome.settingsPrivate.PrefObject|undefined) {
     return !!pref &&
         pref.enforcement === chrome.settingsPrivate.Enforcement.ENFORCED
   }
 
-  private isWebDiscoveryNativeEnabled_() {
-    return loadTimeData.getBoolean('isWebDiscoveryNativeEnabled');
-  }
-
   private computeDefaultPrivateSearchEngine_() {
-    return this.privateSearchEngines_.find(engine => engine.default)!
+    return this.privateSearchEngines_.find(engine => engine.default)
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'settings-brave-search-page': BraveSearchEnginesPage
+    'settings-brave-search-engines-page': SettingsBraveSearchEnginesPageElement
   }
 }
 
-customElements.define(BraveSearchEnginesPage.is, BraveSearchEnginesPage)
+customElements.define(
+    SettingsBraveSearchEnginesPageElement.is,
+    SettingsBraveSearchEnginesPageElement)

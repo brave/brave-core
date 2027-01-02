@@ -26,7 +26,12 @@ class BraveMainDelegate : public ChromeMainDelegate {
   // of the executable was entered. On Windows, StartupTimestamps contains
   // timing information for calls to base::PreReadFile. `timestamps`' lifetime
   // does not need to last beyond the constructor call.
+#if BUILDFLAG(IS_WIN) && !defined(BUILDING_CHROME_RENDERER)
+  explicit BraveMainDelegate(const StartupTimestamps& timestamps,
+                             bool launched_from_main_dll_loader = false);
+#else
   explicit BraveMainDelegate(const StartupTimestamps& timestamps);
+#endif
   ~BraveMainDelegate() override;
 
  protected:

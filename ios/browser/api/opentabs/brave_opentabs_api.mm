@@ -218,11 +218,10 @@ SyncDeviceFormFactor const SyncDeviceFormFactorTablet =
   if (open_tabs_delegate) {
     // Iterating through all remote sessions, then retrieving the tabs to
     // display to the user.
-    std::vector<raw_ptr<const sync_sessions::SyncedSession, DanglingUntriaged>>
-        sessions;
-    open_tabs_delegate->GetAllForeignSessions(
-        &sessions,
-        sync_sessions::OpenTabsUIDelegate::ForeignSessionFilter::kPresentable);
+    std::vector<const sync_sessions::SyncedSession*> sessions =
+        open_tabs_delegate->GetAllForeignSessions(
+            sync_sessions::OpenTabsUIDelegate::ForeignSessionFilter::
+                kPresentable);
 
     for (const sync_sessions::SyncedSession* session : sessions) {
       // Create a distant session
@@ -234,9 +233,8 @@ SyncDeviceFormFactor const SyncDeviceFormFactorTablet =
                                session->GetDeviceFormFactor())];
 
       // Add tabs to the distant session
-      std::vector<const sessions::SessionTab*> open_tabs;
-      open_tabs_delegate->GetForeignSessionTabs(session->GetSessionTag(),
-                                                &open_tabs);
+      std::vector<const sessions::SessionTab*> open_tabs =
+          open_tabs_delegate->GetForeignSessionTabs(session->GetSessionTag());
       for (const sessions::SessionTab* session_tab : open_tabs) {
         [distant_session addTab:*session_tab
                      sessionTag:session->GetSessionTag()];

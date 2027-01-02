@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h
-index 89baa30bf2a982d8c2d2ae0d898b96dcb52666e3..063a7fa2f15e8287899dfc9cbbcb8317a1ac86a3 100644
+index 9ac4f4b388b1e2987c43ecf5b93b2348487bf5a5..e268cfd9bc2aaf723371d742577cfc31afe3cea6 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h
 @@ -35,6 +35,7 @@

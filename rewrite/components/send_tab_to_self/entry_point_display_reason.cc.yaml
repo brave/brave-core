@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Hide the entry points that suggest signing in.
+
+      Brave doesn't offer signing in to a Google account, so the sign-in offer
+      and the no-target-device notice are dropped from the computed reason.
+    after_function_impl:
+      function_name: GetEntryPointDisplayReason
+      result_var: reason
+      code: |-
+        return BraveFilterEntryPointDisplayReason(reason);

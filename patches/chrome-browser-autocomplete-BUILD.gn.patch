@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/autocomplete/BUILD.gn b/chrome/browser/autocomplete/BUILD.gn
-index bb6d9db614459a380fe58d8bd6dc48e066cbbe41..52152a135473672e270da6a1da1b90b7fd167533 100644
+index 8b4114124e0d5067b33c78124a5dab3332a67b2a..862800aeda2782f34ab133e5d419c53fa626e457 100644
 --- a/chrome/browser/autocomplete/BUILD.gn
 +++ b/chrome/browser/autocomplete/BUILD.gn
 @@ -2,6 +2,7 @@

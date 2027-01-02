@@ -7,12 +7,15 @@ substitutions:
   - description: |
       Tag NTP searchbox Brave Search navigations with `source=newtab`.
 
-      Wrap the params handed to the destination `OpenUrlAsync()` call within
-      `OnAutocompleteAccept()` with `MaybeOverrideURLParams()` (defined in the
-      chromium_src shadow), which appends the source marker for Brave Search
-      keyword matches. Anchored on `OnAutocompleteAccept` so the
-      identically-shaped `OpenUrlAsync()` call in `OpenUrl()` is left untouched.
+      Wrap the params `OnAutocompleteAccept()` opens the destination with in
+      `MaybeOverrideURLParams()` (defined in the chromium_src shadow), which
+      appends the source marker for Brave Search keyword matches. Anchored on
+      `OnAutocompleteAccept` so the identically-shaped params in `OpenUrl()`
+      are left untouched.
     regex:
-      re_pattern: '(SearchboxOmniboxClient::OnAutocompleteAccept\(.*?OpenUrlAsync\(\s*web_contents_,\s*)(content::OpenURLParams(?:::CreateBrowserInitiated)?\((?:[^()]|\([^()]*\))*\))'
+      re_pattern:
+        '(SearchboxOmniboxClient::OnAutocompleteAccept\(.*?content::OpenURLParams
+        open_url_params
+        =\s*)(content::OpenURLParams(?:::CreateBrowserInitiated)?\((?:[^()]|\([^()]*\))*\))'
       re_flags: [DOTALL]
       replace: '\1MaybeOverrideURLParams(\2, match, GetTemplateURLService())'

@@ -5,7 +5,9 @@
 
 #include "brave/components/commands/browser/accelerator_pref_manager.h"
 
+#include <optional>
 #include <string>
+#include <utility>
 
 #include "base/check.h"
 #include "base/containers/flat_map.h"
@@ -51,6 +53,24 @@ AcceleratorPrefManager::Accelerators GetAcceleratorsFromPref(
   }
 
   return result;
+}
+
+// Renames the `from_command_id` key of the dictionary pref `pref`.
+void MoveCommandEntry(PrefService* prefs,
+                      const char* pref,
+                      int from_command_id,
+                      int to_command_id) {
+  const std::string from = base::NumberToString(from_command_id);
+  if (!prefs->GetDict(pref).contains(from)) {
+    return;
+  }
+
+  ScopedDictPrefUpdate update(prefs, pref);
+  std::optional<base::Value> entry = update->Extract(from);
+  const std::string to = base::NumberToString(to_command_id);
+  if (entry && !update->contains(to)) {
+    update->Set(to, std::move(*entry));
+  }
 }
 
 }  // namespace
@@ -128,6 +148,16 @@ void AcceleratorPrefManager::SetDefaultAccelerators(
       items->Append(ToCodesString(accelerator));
     }
   }
+}
+
+void AcceleratorPrefManager::MigrateCommandId(int from_command_id,
+                                              int to_command_id) {
+  MoveCommandEntry(prefs_, kAcceleratorsPrefs, from_command_id, to_command_id);
+  // Move the defaults too, otherwise `AcceleratorService` sees the new
+  // command's defaults as newly added and re-adds them next to a shortcut the
+  // user customised or removed.
+  MoveCommandEntry(prefs_, kDefaultAcceleratorsPrefs, from_command_id,
+                   to_command_id);
 }
 
 }  // namespace commands

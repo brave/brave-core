@@ -1,17 +1,8 @@
 diff --git a/media/base/media_switches.cc b/media/base/media_switches.cc
-index e6128e40e70ccd0f2d6ae31d02d575905cba7ea0..f8d39be1f0bfb3de2cbb49843d4e8eab3e63c69e 100644
+index e78cea508de317c12cc278dc4d47cf48e05d6158..d589812a73ea8fe06a8f4291f968c76cad364368 100644
 --- a/media/base/media_switches.cc
 +++ b/media/base/media_switches.cc
-@@ -409,7 +409,7 @@ BASE_FEATURE(kAutoPictureInPictureSurveys, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- // Allows media to autoplay without a user gesture if the site has been
- // granted microphone or camera permissions.
--BASE_FEATURE(kAutoplayBypassForMicCamera, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_OVERRIDDEN_FEATURE(kAutoplayBypassForMicCamera, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- // Whether we should show a setting to disable autoplay policy.
- BASE_FEATURE(kAutoplayDisableSettings, base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -551,7 +551,7 @@ BASE_FEATURE(kDocumentPictureInPictureReparenting,
+@@ -563,7 +563,7 @@ BASE_FEATURE(kDocumentPictureInPictureReparenting,
  BASE_FEATURE(kEnableRtcpReporting, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Enables user control over muting tab audio from the tab strip.
@@ -20,7 +11,7 @@ index e6128e40e70ccd0f2d6ae31d02d575905cba7ea0..f8d39be1f0bfb3de2cbb49843d4e8eab
  
  // Enables tracking the occlusion of HW secure encrypted video elements.
  // The HW secure check is OS agnostic, but this switch is currently only
-@@ -621,8 +621,8 @@ BASE_FEATURE(kForceSoftwareForRtcLowResolutions,
+@@ -633,8 +633,8 @@ BASE_FEATURE(kForceSoftwareForRtcLowResolutions,
  //
  // TODO(crbug.com/420406085): Remove after January 2028.
  // Keep this flag around at least until that date.
@@ -31,7 +22,7 @@ index e6128e40e70ccd0f2d6ae31d02d575905cba7ea0..f8d39be1f0bfb3de2cbb49843d4e8eab
  
  // Auto-dismiss global media controls.
  BASE_FEATURE(kGlobalMediaControlsAutoDismiss, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -728,7 +728,7 @@ BASE_FEATURE(kInternalMediaSession,
+@@ -745,7 +745,7 @@ BASE_FEATURE(kInternalMediaSession,
  );
  
  // Enables the Live Caption feature on supported devices.
@@ -40,7 +31,7 @@ index e6128e40e70ccd0f2d6ae31d02d575905cba7ea0..f8d39be1f0bfb3de2cbb49843d4e8eab
  
  // Enable automatic downloading of speech recognition language packs.
  BASE_FEATURE(kLiveCaptionAutomaticLanguageDownload,
-@@ -1321,7 +1321,7 @@ BASE_FEATURE(kMediaCodecLowDelayMode, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1342,7 +1342,7 @@ BASE_FEATURE(kMediaCodecColorSpaceCleanup, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Enables MediaDrmBridge to call into MediaDrm API to query HDCP Status to
  // support the CDM API GetStatusForPolicy.

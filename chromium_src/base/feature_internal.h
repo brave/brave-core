@@ -16,13 +16,12 @@ namespace base::internal {
 
 // A set of all compile overridden features.
 inline constexpr auto kCompileOverriddenFeatures =
-    base::MakeFixedFlatSet<std::string_view>(base::sorted_unique,
-                                             {
+    base::MakeFixedFlatSet<std::string_view>({
 // CHROMIUM_SRC_NOLINT
 #define X(name) name,
 #include "brave/base/compile_overridden_features.inc"
 #undef X
-                                             });
+    });
 
 constexpr bool IsCompileOverriddenFeature(std::string_view feature_name) {
   return kCompileOverriddenFeatures.contains(feature_name);

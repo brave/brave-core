@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/cocoa/BUILD.gn b/chrome/browser/ui/cocoa/BUILD.gn
-index a39cadf8cf4f5fe94c7054b4d8185f4381ca69f8..65d90d0a5b8529d555efafd07d6139beb85ef7c3 100644
+index 405da1b6691cc4bac9605df6504d9d21ec9203b7..8be769831891dc89a093c6e2934d9ef93ce10d71 100644
 --- a/chrome/browser/ui/cocoa/BUILD.gn
 +++ b/chrome/browser/ui/cocoa/BUILD.gn
-@@ -118,6 +118,11 @@ source_set("cocoa") {
+@@ -120,6 +120,11 @@ source_set("cocoa") {
    public_deps = [ "//chrome/browser/ui:browser_live_tab_context" ]
  
    deps = [

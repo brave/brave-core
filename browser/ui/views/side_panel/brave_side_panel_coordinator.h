@@ -25,7 +25,7 @@ class BraveSidePanelCoordinator : public SidePanelCoordinator {
               SidePanelOpenTrigger open_trigger) override;
 
   // SidePanelUIBase overrides:
-  void Show(const UniqueKey& entry,
+  void Show(UniqueKey entry,
             std::optional<SidePanelOpenTrigger> open_trigger,
             bool suppress_animations) override;
   void Close(SidePanelEntryHideReason hide_reason,

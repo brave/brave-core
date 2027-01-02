@@ -49,6 +49,10 @@ class FakeCli:
         return subprocess.CompletedProcess(cmd, 0, 'queued', '')
 
 
+# A build with no failed tests.
+_NO_TESTS = {'/app/rest/testOccurrences': {}}
+
+
 def _builds(*builds):
     return {'build': list(builds)}
 
@@ -122,7 +126,7 @@ class FailedStepLogTest(unittest.TestCase):
                 'Process exited with code 0',
             ]
         )
-        cli = FakeCli(_log_messages(7, lines))
+        cli = FakeCli({**_log_messages(7, lines), **_NO_TESTS})
         tail = (
             teamcity.TeamCityCi(run=cli).failed_step_log(_url(7)).splitlines()
         )
@@ -132,7 +136,10 @@ class FailedStepLogTest(unittest.TestCase):
         )
         # One page, ending at the exit line, and no whole log.
         paths = [cmd[-1] for cmd, _ in cli.calls]
-        self.assertEqual(len(paths), 2)
+        self.assertEqual(
+            len([path for path in paths if '/app/messages' in path]), 2
+        )
+        paths = [path for path in paths if '/app/messages' in path]
         self.assertIn('&messageId=104&count=100', paths[1])
         self.assertFalse(any('downloadBuildLog' in path for path in paths))
 
@@ -142,7 +149,7 @@ class FailedStepLogTest(unittest.TestCase):
             'Step 2/2: lint',
             'Process exited with code 2',
         ]
-        cli = FakeCli(_log_messages(7, lines, step=2))
+        cli = FakeCli({**_log_messages(7, lines, step=2), **_NO_TESTS})
         self.assertEqual(
             teamcity.TeamCityCi(run=cli).failed_step_log(_url(7)),
             'Step 2/2: lint\nProcess exited with code 2',
@@ -156,7 +163,7 @@ class FailedStepLogTest(unittest.TestCase):
             ' [38;2;241;97;97m=> Failed to build the preview [39m',
             'Process exited with code 1',
         ]
-        cli = FakeCli(_log_messages(7, lines))
+        cli = FakeCli({**_log_messages(7, lines), **_NO_TESTS})
         self.assertEqual(
             teamcity.TeamCityCi(run=cli).failed_step_log(_url(7)),
             'Step 1/1: storybook\n[tsl] ERROR in x.ts(1,2)\n'
@@ -186,6 +193,41 @@ class FailedStepLogTest(unittest.TestCase):
         (path,) = [cmd[-1] for cmd, _ in cli.calls if 'testOcc' in cmd[-1]]
         self.assertIn('muted:false', path)
 
+    def test_failed_tests_follow_the_end_of_a_failed_step(self):
+        lines = (
+            ['Step 1/1: test']
+            + [f'spew {i}' for i in range(100)]
+            + ['Process exited with code 1']
+        )
+        output = '\n'.join(
+            ['[ RUN      ] Suite.Test']
+            + [f'    noise {i}' for i in range(100)]
+            + ['ui_test.cc:12: Failure', 'Expected: 1', 'Which is: 2']
+            + [f'    more noise {i}' for i in range(100)]
+        )
+        tests = [
+            {'name': f'unit: Suite.Test{i}', 'details': output}
+            for i in range(failures.LOG_TAIL_LINES)
+        ]
+        cli = FakeCli(
+            {
+                **_log_messages(7, lines),
+                '/app/rest/testOccurrences?locator=build:(id:7)': {
+                    'testOccurrence': tests
+                },
+            }
+        )
+        log = teamcity.TeamCityCi(run=cli).failed_step_log(_url(7))
+        self.assertIn('Process exited with code 1\n\nFailed tests:', log)
+        # The assertion is kept, though the step's tail is far from it.
+        self.assertIn('ui_test.cc:12: Failure', log)
+        self.assertNotIn('noise 50', log)
+        self.assertEqual(teamcity._HISTORY_TESTS, log.count('unit: Suite.Test'))
+        self.assertIn(
+            f'[... {len(tests) - teamcity._HISTORY_TESTS} more failed tests]',
+            log,
+        )
+
     def test_nothing_without_a_failed_step_or_test(self):
         cli = FakeCli(
             {
@@ -209,6 +251,57 @@ class CliTest(unittest.TestCase):
             teamcity.TeamCityError, r'exited with 1: Error: 502 Bad Gateway'
         ):
             teamcity.TeamCityCi(run=run).full_log(_url(7))
+
+    def test_a_rejected_token_is_a_credentials_error(self):
+        def run(cmd, **kwargs):
+            raise subprocess.CalledProcessError(
+                1,
+                cmd,
+                output='',
+                stderr='Error: Could not authenticate with provided token\n',
+            )
+
+        with self.assertRaisesRegex(
+            teamcity.TeamCityCredentialsError,
+            r'TEAMCITY_TOKEN.*expired',
+        ) as raised:
+            teamcity.TeamCityCi(run=run).full_log(_url(7))
+        self.assertIsInstance(raised.exception, failures.CredentialsError)
+        self.assertIsInstance(raised.exception, teamcity.TeamCityError)
+
+    def _check(self, error=None):
+        calls = []
+
+        def run(cmd, **_):
+            calls.append(cmd)
+            if error:
+                raise error(cmd)
+            return subprocess.CompletedProcess(cmd, 0, '{"username": "x"}', '')
+
+        return teamcity.TeamCityCi(run=run).check_credentials(), calls
+
+    def test_checking_the_token_asks_who_it_is(self):
+        why, calls = self._check()
+        self.assertEqual('', why)
+        self.assertIn('/app/rest/users/current', calls[0][-1])
+
+    def test_checking_a_rejected_token_raises(self):
+        def rejected(cmd):
+            return subprocess.CalledProcessError(
+                1, cmd, output='', stderr='Could not authenticate\n'
+            )
+
+        with self.assertRaises(teamcity.TeamCityCredentialsError):
+            self._check(rejected)
+
+    def test_checking_says_why_the_server_would_not_answer(self):
+        def down(cmd):
+            return subprocess.CalledProcessError(
+                1, cmd, output='', stderr='Error: 502 Bad Gateway\n'
+            )
+
+        why, _ = self._check(down)
+        self.assertIn('502 Bad Gateway', why)
 
     def test_calls_time_out(self):
         timeouts = []
@@ -567,6 +660,78 @@ class FailedBuildsTest(unittest.TestCase):
             cmd[-1] for cmd, _ in cli.calls if 'locator=test:' in cmd[-1]
         ]
         self.assertIn('branch:(name:($base64:Y3IxNTg%3D))', history_path)
+
+    def _history_on(self, base_runs):
+        """The history lines of a failed test of a `cr158` build, read with
+        `cr157` as the base branch, whose runs of the test are `base_runs`."""
+
+        def run(status):
+            core = 'https://github.com/brave/brave-core'
+            return {
+                'status': status,
+                'build': {
+                    'buildTypeId': 'Mac_Test',
+                    'revisions': {
+                        'revision': [
+                            {
+                                'version': 'a' * 40,
+                                'vcs-root-instance': {'name': core},
+                            }
+                        ]
+                    },
+                },
+            }
+
+        cli = FakeCli(
+            {
+                '/app/rest/builds?locator=': {},
+                '/app/rest/builds/id:30': {
+                    'id': 30,
+                    'buildTypeId': 'Mac_Test',
+                    'branchName': 'cr158',
+                },
+                '/app/rest/problemOccurrences': {},
+                '/app/rest/testOccurrences?locator=build:': {
+                    'testOccurrence': [
+                        {
+                            'name': 'unit_tests: Suite.Flaky',
+                            'status': 'FAILURE',
+                            'test': {'id': '77'},
+                        }
+                    ]
+                },
+                # The base's runs, found by its branch.
+                (
+                    '/app/rest/testOccurrences?locator=test:(id:77),'
+                    'branch:(name:($base64:Y3IxNTc%3D))'
+                ): {'testOccurrence': [run(s) for s in base_runs]},
+                '/app/rest/testOccurrences?locator=test:(id:77)': {
+                    'testOccurrence': [run('FAILURE'), run('SUCCESS')]
+                },
+            }
+        )
+        (build,) = teamcity.TeamCityCi(run=cli).failed_builds(
+            _url(30), base='cr157'
+        )
+        return build.tests[0].history
+
+    def test_reads_a_failed_tests_history_on_the_base_too(self):
+        self.assertEqual(
+            (
+                '`Mac_Test` on `cr158`: failed 1 of 2, on `aaaaaaaaaa` (1 of 2)',
+                '`Mac_Test` on `cr157`: failed 3 of 4, on `aaaaaaaaaa` (3 of 4)',
+            ),
+            self._history_on(['FAILURE', 'FAILURE', 'FAILURE', 'SUCCESS']),
+        )
+
+    def test_says_when_the_base_has_no_runs_of_a_test(self):
+        self.assertEqual(
+            (
+                '`Mac_Test` on `cr158`: failed 1 of 2, on `aaaaaaaaaa` (1 of 2)',
+                'no runs on `cr157`',
+            ),
+            self._history_on([]),
+        )
 
     def test_names_dependencies_and_the_previous_build(self):
         cli = FakeCli(

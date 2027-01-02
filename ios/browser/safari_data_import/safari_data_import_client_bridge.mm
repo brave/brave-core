@@ -24,8 +24,14 @@ void BraveSafariDataImportClientBridge::OnTotalFailure() {
 void BraveSafariDataImportClientBridge::OnBookmarksReady(
     user_data_importer::CountOrError result) {
   if (delegate_) {
-    [delegate_ onBookmarksReady:static_cast<NSInteger>(
-                                    result.has_value() ? result.value() : 0)];
+    [delegate_ onBookmarksReady:static_cast<NSInteger>(result.value_or(0))];
+  }
+}
+
+void BraveSafariDataImportClientBridge::OnReadingListReady(
+    user_data_importer::CountOrError result) {
+  if (delegate_) {
+    [delegate_ onReadingListReady:static_cast<NSInteger>(result.value_or(0))];
   }
 }
 
@@ -67,6 +73,12 @@ void BraveSafariDataImportClientBridge::OnPaymentCardsReady(
 void BraveSafariDataImportClientBridge::OnBookmarksImported(size_t count) {
   if (delegate_) {
     [delegate_ onBookmarksImported:static_cast<NSInteger>(count)];
+  }
+}
+
+void BraveSafariDataImportClientBridge::OnReadingListImported(size_t count) {
+  if (delegate_) {
+    [delegate_ onReadingListImported:static_cast<NSInteger>(count)];
   }
 }
 

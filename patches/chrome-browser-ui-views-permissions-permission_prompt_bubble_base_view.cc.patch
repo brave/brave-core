@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
-index ce603d5375a2a90756d126d1442a4769261e8a00..88783c89b1469e0dfa96db4c4f824259a8ae7081 100644
+index b145fc14a19442b9221122032c775f03d1179524..84b28a31de527c4a768108773785a9bfba913d42 100644
 --- a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 +++ b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.cc
 @@ -90,6 +90,7 @@ PermissionPromptBubbleBaseView::~PermissionPromptBubbleBaseView() = default;
@@ -31,7 +31,7 @@ index ce603d5375a2a90756d126d1442a4769261e8a00..88783c89b1469e0dfa96db4c4f824259
  }
  
  void PermissionPromptBubbleBaseView::CreateExtraTextLabel(
-@@ -203,6 +218,7 @@ void PermissionPromptBubbleBaseView::Show() {
+@@ -204,6 +219,7 @@ void PermissionPromptBubbleBaseView::Show() {
  }
  
  void PermissionPromptBubbleBaseView::CreateWidget() {
@@ -39,7 +39,7 @@ index ce603d5375a2a90756d126d1442a4769261e8a00..88783c89b1469e0dfa96db4c4f824259
    CHECK(GetNativeWindow());
  
    UpdateAnchorPosition();
-@@ -217,6 +233,8 @@ void PermissionPromptBubbleBaseView::CreateWidget() {
+@@ -218,6 +234,8 @@ void PermissionPromptBubbleBaseView::CreateWidget() {
    }
  
    widget->SetZOrderSublevel(ChromeWidgetSublevel::kSublevelSecurity);

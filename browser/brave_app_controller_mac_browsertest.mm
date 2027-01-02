@@ -273,8 +273,8 @@ IN_PROC_BROWSER_TEST_F(BraveAppControllerBrowserTest, TorItemEnabled) {
   EXPECT_TRUE(tor_menu.enabled);
   EXPECT_FALSE(tor_menu.isHidden);
 
-  // Executing the item should create a new incognito window with Tor
-  [ac executeCommand:tor_menu withProfile:browser()->GetProfile()];
+  // Choosing the item in the Dock should create a new incognito window with Tor
+  [ac commandFromDock:tor_menu];
   ASSERT_TRUE(base::test::RunUntil([]() {
     BrowserWindowInterface* last_active =
         GetLastActiveBrowserWindowInterfaceWithAnyProfile();

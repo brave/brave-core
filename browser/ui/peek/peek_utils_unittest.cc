@@ -10,8 +10,8 @@
 #include "content/public/browser/page_navigator.h"
 #include "content/public/common/referrer.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/mojom/window_open_disposition.mojom-shared.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -38,7 +38,7 @@ TEST(PeekUtilsTest, IsPeekableURL) {
 
 TEST(PeekUtilsTest, IsShiftClickOpen) {
   const GURL url("https://example.org/");
-  auto make_params = [&](WindowOpenDisposition disposition,
+  auto make_params = [&](ui::mojom::WindowOpenDisposition disposition,
                          bool renderer_initiated) {
     content::OpenURLParams params(url, content::Referrer(), disposition,
                                   ui::PAGE_TRANSITION_LINK, renderer_initiated);
@@ -46,21 +46,23 @@ TEST(PeekUtilsTest, IsShiftClickOpen) {
     return params;
   };
 
-  EXPECT_TRUE(IsShiftClickOpen(make_params(WindowOpenDisposition::kNewWindow,
-                                           /*renderer_initiated=*/true)));
-  // "Open link in new window" from the context menu is browser-initiated.
-  EXPECT_FALSE(IsShiftClickOpen(make_params(WindowOpenDisposition::kNewWindow,
-                                            /*renderer_initiated=*/false)));
-  EXPECT_FALSE(
-      IsShiftClickOpen(make_params(WindowOpenDisposition::kNewForegroundTab,
+  EXPECT_TRUE(
+      IsShiftClickOpen(make_params(ui::mojom::WindowOpenDisposition::kNewWindow,
                                    /*renderer_initiated=*/true)));
+  // "Open link in new window" from the context menu is browser-initiated.
+  EXPECT_FALSE(
+      IsShiftClickOpen(make_params(ui::mojom::WindowOpenDisposition::kNewWindow,
+                                   /*renderer_initiated=*/false)));
+  EXPECT_FALSE(IsShiftClickOpen(
+      make_params(ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+                  /*renderer_initiated=*/true)));
 
-  auto no_gesture = make_params(WindowOpenDisposition::kNewWindow,
+  auto no_gesture = make_params(ui::mojom::WindowOpenDisposition::kNewWindow,
                                 /*renderer_initiated=*/true);
   no_gesture.user_gesture = false;
   EXPECT_FALSE(IsShiftClickOpen(no_gesture));
 
-  auto non_http = make_params(WindowOpenDisposition::kNewWindow,
+  auto non_http = make_params(ui::mojom::WindowOpenDisposition::kNewWindow,
                               /*renderer_initiated=*/true);
   non_http.url = GURL("chrome://settings");
   EXPECT_FALSE(IsShiftClickOpen(non_http));
@@ -81,10 +83,11 @@ TEST(PeekUtilsTest, IsPeekableInitiator) {
 }
 
 TEST(PeekUtilsTest, CanOpenInPeek) {
-  content::OpenURLParams params(GURL("https://b.com/"), content::Referrer(),
-                                WindowOpenDisposition::kNewForegroundTab,
-                                ui::PAGE_TRANSITION_LINK,
-                                /*is_renderer_initiated=*/true);
+  content::OpenURLParams params(
+      GURL("https://b.com/"), content::Referrer(),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+      ui::PAGE_TRANSITION_LINK,
+      /*is_renderer_initiated=*/true);
   params.initiator_navigation_state =
       base::MakeRefCounted<FakeInitiatorNavigationState>();
   // Without an initiator the load would look browser-initiated.

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/download/bubble/download_bubble_ui_controller.cc b/chrome/browser/download/bubble/download_bubble_ui_controller.cc
-index 6ca247edea880f3aa712b9fc7b1457721de097ec..3dde38ef39d282f8f0ff63cc71a16e321f950d43 100644
+index d2abce0c4ff19fd73e9a7cbca526d96e2a2f780f..be19064b0fc05c1e11252e376eb1f6bd743930f6 100644
 --- a/chrome/browser/download/bubble/download_bubble_ui_controller.cc
 +++ b/chrome/browser/download/bubble/download_bubble_ui_controller.cc
-@@ -266,7 +266,7 @@ void DownloadBubbleUIController::ProcessDownloadButtonPress(
+@@ -269,7 +269,7 @@ void DownloadBubbleUIController::ProcessDownloadButtonPress(
    }
    download::DownloadItem* item = model->GetDownloadItem();
    DownloadCommands commands(model);
@@ -11,7 +11,7 @@ index 6ca247edea880f3aa712b9fc7b1457721de097ec..3dde38ef39d282f8f0ff63cc71a16e32
    DownloadItemWarningData::WarningSurface warning_surface =
        is_main_view ? DownloadItemWarningData::WarningSurface::BUBBLE_MAINPAGE
                     : DownloadItemWarningData::WarningSurface::BUBBLE_SUBPAGE;
-@@ -345,6 +345,7 @@ void DownloadBubbleUIController::ProcessDownloadButtonPress(
+@@ -348,6 +348,7 @@ void DownloadBubbleUIController::ProcessDownloadButtonPress(
      case DownloadCommands::ALWAYS_OPEN_TYPE:
      case DownloadCommands::CANCEL_DEEP_SCAN:
      case DownloadCommands::OPEN_SAFE_BROWSING_SETTING:

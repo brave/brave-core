@@ -1,8 +1,8 @@
 diff --git a/components/autofill/core/browser/studies/autofill_experiments.cc b/components/autofill/core/browser/studies/autofill_experiments.cc
-index 8e5d4aff034ba4606f662b911c18d42921f0fa1d..185cda035516998c3173d0a7e0a8e0a1727f708d 100644
+index a277c323892be6be841a0eea8b6ce4a56bc0a6f1..28e820db7ebcca0bb259c7712f2a82a6fb26e8d2 100644
 --- a/components/autofill/core/browser/studies/autofill_experiments.cc
 +++ b/components/autofill/core/browser/studies/autofill_experiments.cc
-@@ -98,6 +98,9 @@ bool IsCreditCardUploadEnabled(
+@@ -97,6 +97,9 @@ bool IsCreditCardUploadEnabled(
      const std::string& user_country,
      AutofillMetrics::PaymentsSigninState signin_state_for_metrics,
      LogManager* log_manager) {

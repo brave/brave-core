@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
-index 613d9b9633f15f0e0b721e80ed9bb5e1239d1872..b06adee6512c83969b8d263db8eda5dea9926d5f 100644
+index 230ab87b5ac4b4f8c6dc8e605f626678d323c0db..1a6586c2ba770da8aec2d5fb8abdd61e5417d3a7 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
 @@ -343,7 +343,8 @@ void TabStripCollectionController::SelectTab(

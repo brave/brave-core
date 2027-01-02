@@ -1,9 +1,9 @@
 diff --git a/chrome/browser/resources/bookmarks/command_manager.ts b/chrome/browser/resources/bookmarks/command_manager.ts
-index 149d91aaa572aa2087969e261966fd9e1cab2860..0fcd9f537b20ccd352a6cb83a5f76b337ea05a1b 100644
+index 898f426f933bf1f8b5cf16d987b5319721d16896..8ea2d07307f2f9c6c57c233f368d2d678e5daba1 100644
 --- a/chrome/browser/resources/bookmarks/command_manager.ts
 +++ b/chrome/browser/resources/bookmarks/command_manager.ts
-@@ -536,7 +536,7 @@ export class BookmarksCommandManagerElement extends
-         chrome.bookmarkManagerPrivate.export();
+@@ -610,7 +610,7 @@ export class BookmarksCommandManagerElement extends
+         BookmarkManagerApiProxyImpl.getInstance().exportBookmarks();
          break;
        case Command.HELP_CENTER:
 -        window.open('https://support.google.com/chrome/?p=bookmarks');

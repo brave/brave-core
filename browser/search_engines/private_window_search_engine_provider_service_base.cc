@@ -74,8 +74,9 @@ void PrivateWindowSearchEngineProviderServiceBase::
         extensions::ExtensionPrefs::Get(otr_profile_->GetOriginalProfile());
     auto time = extensions::GetLastUpdateTime(prefs, extension_id);
 
-    auto turl =
-        std::make_unique<TemplateURL>(data, type, extension_id, time, true);
+    auto turl = std::make_unique<TemplateURL>(
+        data, type, extension_id, time, true,
+        extension_provider_url->GetExtensionInfo()->is_agent_extension);
 
     otr_template_url_service_->Add(std::move(turl));
   }

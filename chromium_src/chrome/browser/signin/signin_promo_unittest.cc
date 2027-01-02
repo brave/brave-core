@@ -9,11 +9,10 @@ namespace signin {
 
 #if BUILDFLAG(ENABLE_DICE_SUPPORT)
 
-// Creating a derived class, so disabling
-// `ShowSigninPromoTestExplicitBrowserSignin` in filter files won't affect these
-// disable tests.
+// Creating a derived class, so disabling `ShowPromoTest` in filter files won't
+// affect these disable tests.
 class ShowSigninPromoTestExplicitBrowserSigninIsDisabled
-    : public ShowSigninPromoTestWithFeatureFlags {};
+    : public ShowPromoTest {};
 
 TEST_F(ShowSigninPromoTestExplicitBrowserSigninIsDisabled,
        ShowPromoWithNoAccount) {

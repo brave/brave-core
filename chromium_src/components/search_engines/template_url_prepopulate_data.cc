@@ -8,7 +8,6 @@
 #include <vector>
 
 #include "brave/components/search_engines/brave_prepopulated_engines.h"
-#include "components/search_engines/search_engines_pref_names.h"
 
 #define GetDataVersion GetDataVersion_ChromiumImpl
 #define GetPrepopulatedFallbackSearch GetPrepopulatedFallbackSearch_Unused
@@ -25,21 +24,14 @@ namespace TemplateURLPrepopulateData {
 // prepopulated_engines.json and is bumped every time the json file is
 // modified. Since we add our own engines we need to keep track of our
 // version as well and combine it with Chromium's version.
-int GetDataVersion(PrefService* prefs) {
-  int data_version = GetDataVersion_ChromiumImpl(prefs);
-  // Check if returned version was from preferences override and if so return
-  // that version.
-  if (prefs && prefs->HasPrefPath(prefs::kSearchProviderOverridesVersion)) {
-    return data_version;
-  }
-  return (data_version + kBraveCurrentDataVersion);
+int GetDataVersion() {
+  return GetDataVersion_ChromiumImpl() + kBraveCurrentDataVersion;
 }
 
 // Chromium picks Google (if on the list, otherwise the first prepopulated on
 // the list). We should return the default engine by country, or Brave.
 std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
     BravePrepopulatedEngineID default_engine_id,
-    PrefService& prefs,
     const std::vector<raw_ptr<const PrepopulatedEngine>>&
         regional_prepopulated_engines) {
   if (regional_prepopulated_engines.empty()) {
@@ -66,7 +58,6 @@ std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
 }
 
 std::unique_ptr<TemplateURLData> GetPrepopulatedEngine(
-    PrefService& prefs,
     const std::vector<raw_ptr<const PrepopulatedEngine>>&
         regional_prepopulated_engines,
     int prepopulated_id) {

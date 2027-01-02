@@ -33,6 +33,13 @@
 -NativeChromeColorMixerLinuxChipTest.DarkToolbarDarkModeReadable
 -NativeChromeColorMixerLinuxChipTest.LightToolbarLightModeReadable
 
+# #flaky-dice-startup-isolation
+# This test fails its final EXPECTs on about 1 in 4 Linux CI runs. It passes
+# locally (40 of 40 runs) and is stable upstream (is_upstream_flake.py: no flaky
+# verdict on any variant), and no Brave code is on its path. Root cause not
+# identified.
+-DiceWebSigninInterceptorSessionStartupTest.IncomingStartupIsolatedFromOutgoingInterception
+
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -ChromePaths.*

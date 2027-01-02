@@ -68,7 +68,7 @@ IN_PROC_BROWSER_TEST_F(RelaunchToUpdateSparkleBrowserTest,
   EXPECT_CALL(mock_relaunch_callback_, Run(testing::_)).Times(0);
   SimulateSparkleUpdateWillBeInstalledOnQuit(glue_, updater_);
 
-  chrome::AttemptRestart();
+  chrome::AttemptRestart(chrome::RestartReason::kMenuRelaunch);
 
   ExpectSparkleInstalled();
 }
@@ -78,7 +78,7 @@ IN_PROC_BROWSER_TEST_F(RelaunchToUpdateSparkleBrowserTest,
   EXPECT_CALL(mock_relaunch_callback_, Run(testing::_)).Times(0);
   SimulateSparkleUpdateWillBeInstalledOnQuit(glue_, updater_);
 
-  chrome::RelaunchIgnoreUnloadHandlers();
+  chrome::RelaunchIgnoreUnloadHandlers(chrome::RestartReason::kMenuRelaunch);
 
   ExpectSparkleInstalled();
 }

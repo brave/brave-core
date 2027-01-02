@@ -207,9 +207,6 @@
           Show all bookmarks button
         </message>
       </if>
-      <message name="IDS_COPY_CLEAN_LINK_SHARING_HUB" desc="The name of the Sharing Hub's menu item to copy clean link">
-        Copy clean link
-      </message>
       <if expr="use_titlecase">
         <message name="IDS_BRAVE_NEW_INCOGNITO_WINDOW" desc="The text label of a menu item for opening a new Private window">
           New &amp;Private Window
@@ -645,6 +642,9 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       <!-- Screenshot feature strings -->
       <message name="IDS_BRAVE_SCREENSHOT_TOOLBAR_BUTTON_TOOLTIP" desc="Tooltip for the screenshot toolbar button">
         Take a screenshot
+      </message>
+      <message name="IDS_BRAVE_SCREENSHOT_APP_MENU_ITEM" desc="The screenshot item in the app menu's Save and share submenu">
+        Screenshot
       </message>
       <message name="IDS_BRAVE_SCREENSHOT_BUBBLE_TITLE" desc="Title of the screenshot capture bubble">
         Capture screenshot

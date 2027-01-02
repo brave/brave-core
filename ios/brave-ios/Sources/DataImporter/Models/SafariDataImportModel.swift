@@ -133,6 +133,10 @@ public class SafariDataImportModel: SafariDataImportClientDelegate {
     readyTypes.insert(.bookmarks)
   }
 
+  public func onReadingListReady(_ count: Int) {
+    // The Reading List isn't shown in the import UI.
+  }
+
   public func onHistoryReady(_ estimatedCount: Int) {
     readyTypes.insert(.history)
   }
@@ -151,6 +155,10 @@ public class SafariDataImportModel: SafariDataImportClientDelegate {
 
   public func onBookmarksImported(_ count: Int) {
     importedTypes.insert(.bookmarks)
+  }
+
+  public func onReadingListImported(_ count: Int) {
+    // The Reading List isn't shown in the import UI.
   }
 
   public func onHistoryImported(_ count: Int) {

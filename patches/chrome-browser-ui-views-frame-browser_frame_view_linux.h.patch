@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.h b/chrome/browser/ui/views/frame/browser_frame_view_linux.h
-index 382436b045585da44597845a9f2b74434673b2b1..7c1a2d19767742b64d48301ee211f83d86480438 100644
+index 48808813597b0b828c562ecbbc1413631d42b5db..4cf90f99fd1310bae8e15d317892e3a5aac58c8a 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_linux.h
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.h
-@@ -17,9 +17,9 @@ class LinuxUi;
+@@ -19,9 +19,9 @@ class LinuxUi;
  
  // A specialization of OpaqueBrowserFrameView that is also able to
  // render client side decorations (shadow, border, and rounded corners).

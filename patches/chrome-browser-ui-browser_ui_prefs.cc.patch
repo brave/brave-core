@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_ui_prefs.cc b/chrome/browser/ui/browser_ui_prefs.cc
-index 4d00217ff848382b1e5a68aeaa52114f4dc06125..5bc22ebbcd0ab5278d9c0531813581f2790fadee 100644
+index c2a64b6a9e4b39a52815611b31ea3fd23a19931a..47060b8b080cebd5f52c85b81db9dbf6ba340cf6 100644
 --- a/chrome/browser/ui/browser_ui_prefs.cc
 +++ b/chrome/browser/ui/browser_ui_prefs.cc
 @@ -144,7 +144,7 @@ void RegisterBrowserUserPrefs(user_prefs::PrefRegistrySyncable* registry) {

@@ -361,7 +361,7 @@ void ShieldsPanelDataHandler::OnTabStripModelChanged(
     }
 
     if (auto* shields_data_controller =
-            BraveShieldsTabHelper::From(selection.new_tab)) {
+            BraveShieldsTabHelper::From(selection.new_state.active_tab())) {
       active_shields_data_controller_ = shields_data_controller->GetWeakPtr();
       active_shields_data_controller_->AddObserver(this);
 

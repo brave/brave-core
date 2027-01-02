@@ -51,7 +51,7 @@ class BraveWebClient : public ChromeWebClient {
                                    NSURLRequest* request) override;
   bool ShouldBlockUniversalLinks(web::WebState* web_state,
                                  NSURLRequest* request) override;
-  bool ShouldBlockUniversalLinksForURL(web::BrowserState* browser_state,
+  bool ShouldBlockUniversalLinksForURL(web::WebState* web_state,
                                        const GURL& url) const override;
   bool IsGlobalPrivacyControlEnabled(web::BrowserState* browser_state) override;
   NSURLRequest* GetAlternateRequest(web::WebState* web_state,
@@ -61,7 +61,8 @@ class BraveWebClient : public ChromeWebClient {
       API_AVAILABLE(ios(18.4));
   void RunOpenPanel(web::WebState* web_state,
                     WKOpenPanelParameters* parameters,
-                    WKFrameInfo* frame,
+                    const url::Origin& frame_origin,
+                    bool is_main_frame,
                     base::OnceCallback<void(NSArray<NSURL*>*)> completion)
       const override API_AVAILABLE(ios(18.4));
 

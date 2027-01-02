@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/build/scripts/make_instrumenting_probes.py b/third_party/blink/renderer/build/scripts/make_instrumenting_probes.py
-index 3838d5031901804f10de380fe0f7aaaed2aaf85a..3472b35b650bff18c342cb95eccefa28bcf66e62 100644
+index e5ed6dde4ec6728ca1e037e19962112f4c98419f..505a7016d763798b016f0f3e48a3807f42b397c5 100644
 --- a/third_party/blink/renderer/build/scripts/make_instrumenting_probes.py
 +++ b/third_party/blink/renderer/build/scripts/make_instrumenting_probes.py
-@@ -319,5 +319,7 @@ def main():
+@@ -308,5 +308,7 @@ def main():
          h_file.close()
  
  

@@ -1,0 +1,12 @@
+diff --git a/ios/chrome/browser/personal_context/model/ios_personal_context_eligibility_service_factory.mm b/ios/chrome/browser/personal_context/model/ios_personal_context_eligibility_service_factory.mm
+index 0e92bfd7fccb6222417bf58750b8f3417f2c8d39..e89a077d61ba861c28e45ff51ad6ef8cf85ba6e8 100644
+--- a/ios/chrome/browser/personal_context/model/ios_personal_context_eligibility_service_factory.mm
++++ b/ios/chrome/browser/personal_context/model/ios_personal_context_eligibility_service_factory.mm
+@@ -46,6 +46,7 @@ IOSPersonalContextEligibilityServiceFactory::
+ std::unique_ptr<KeyedService>
+ IOSPersonalContextEligibilityServiceFactory::BuildServiceInstanceFor(
+     ProfileIOS& profile) const {
++  if (/* DISABLES CODE */ (true)) return nullptr;
+   account_settings::AccountSettingService* account_settings_service =
+       IOSAccountSettingServiceFactory::GetForProfile(profile);
+   signin::IdentityManager* identity_manager =

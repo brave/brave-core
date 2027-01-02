@@ -265,8 +265,9 @@ void BraveBrowserTabStripController::OnTabStripModelChanged(
   }
 
   if (selection.selection_changed()) {
-    for (const auto& index : selection.new_model.selected_indices()) {
-      auto node = tabstrip_->tab_at(index)->tree_tab_node();
+    for (const tabs::TabHandle tab : selection.new_state.selected_tabs()) {
+      auto node = tabstrip_->tab_at(tab_strip_model->GetIndexOfTab(tab))
+                      ->tree_tab_node();
       if (!node) {
         // If newly selected tabs are newly created, they don't have a tree tab
         // node yet, so we skip it here. In this case, OnTreeTabChanged will be

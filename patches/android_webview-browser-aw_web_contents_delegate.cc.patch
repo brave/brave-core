@@ -1,8 +1,8 @@
 diff --git a/android_webview/browser/aw_web_contents_delegate.cc b/android_webview/browser/aw_web_contents_delegate.cc
-index 2231881ea8bb2c8da52bc3661c2daba87927c28b..c6455bd8ad07757032aaa49a303674c11e552c6e 100644
+index 41a236508645b03b27caa5b31aa5e8ea1204c75e..9f940cd1f2bfff96bc28ce54dfcab8c33fb5dcf1 100644
 --- a/android_webview/browser/aw_web_contents_delegate.cc
 +++ b/android_webview/browser/aw_web_contents_delegate.cc
-@@ -280,6 +280,9 @@ bool AwWebContentsDelegate::CheckMediaAccessPermission(
+@@ -296,6 +296,9 @@ bool AwWebContentsDelegate::CheckMediaAccessPermission(
      content::RenderFrameHost* render_frame_host,
      const url::Origin& security_origin,
      blink::mojom::MediaStreamType type) {

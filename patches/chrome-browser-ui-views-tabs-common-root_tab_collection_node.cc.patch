@@ -1,13 +1,12 @@
 diff --git a/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc b/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
-index 6e6537ab59e8cdd2eb25fa4529e4b501ba2022ba..cbc81b88d48b52b487986f45e255ebef1d259118 100644
+index 9ec429173de31da007655900ebb96aba96895346..54e9a76167385e59185453b62450bf9d7ba908d8 100644
 --- a/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
 +++ b/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
-@@ -263,6 +263,8 @@ void RootTabCollectionNode::OnTabStripModelChanged(
-       changed_tabs.insert(selection.new_tab);
+@@ -250,6 +250,7 @@ void RootTabCollectionNode::OnTabStripModelChanged(
+       changed_tabs.insert(new_tab);
      }
-     on_active_tab_changed_callback_list_.Notify(selection.new_tab);
-+    tree_tab_view_utils::ExpandCollapsedTreeTabAncestorsAsync(
-+        selection.new_tab);
+     on_active_tab_changed_callback_list_.Notify(new_tab);
++    tree_tab_view_utils::ExpandCollapsedTreeTabAncestorsAsync(new_tab);
    }
  
    if (selection.selection_changed()) {

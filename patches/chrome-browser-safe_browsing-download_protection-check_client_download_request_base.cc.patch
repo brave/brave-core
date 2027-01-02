@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/safe_browsing/download_protection/check_client_download_request_base.cc b/chrome/browser/safe_browsing/download_protection/check_client_download_request_base.cc
-index 0e180e114bcd47cf35323103ceeb7c977dcc98ed..8241164ecc8190dc76c44da2ed75f350317d65ef 100644
+index 81c4a3ffa6eeaf49648906d2e06910650b1f60df..57360458ca2bd3506f53b8a60c5bcd8c6ae39703 100644
 --- a/chrome/browser/safe_browsing/download_protection/check_client_download_request_base.cc
 +++ b/chrome/browser/safe_browsing/download_protection/check_client_download_request_base.cc
-@@ -338,6 +338,7 @@ void CheckClientDownloadRequestBase::OnRequestBuilt(
+@@ -337,6 +337,7 @@ void CheckClientDownloadRequestBase::OnRequestBuilt(
    client_download_request_ = std::move(request);
    request_creation_details_ = details;
    SanitizeRequest();

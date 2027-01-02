@@ -46,4 +46,4 @@ See [WebUI Strings](./webui_strings_explainer.md)
 ## Chromium
 
 See [WebUI Overriding](./webui_overriding.md) for dealing with modifying
-existing Chromium WebUI frontend (Lit / Polymer).
+existing Chromium WebUI frontend (Lit).

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/BUILD.gn b/chrome/browser/ui/webui/cr_components/searchbox/BUILD.gn
-index 9459cc36cfc50281eb54421e8dbcfc619a286761..453b0886f1916592f98ba3bae929c2a181a9d6d5 100644
+index c094790d8d1fc52b1717460252f8845a8356f282..7ca3122e8241394f5ec1e5309a095221e06baa6a 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/BUILD.gn
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/BUILD.gn
-@@ -138,6 +138,8 @@ source_set("searchbox_impl") {
+@@ -144,6 +144,8 @@ source_set("searchbox_impl") {
    if (enable_dice_support) {
      deps += [ "//chrome/browser/ui/views/search_ai_mode" ]
    }

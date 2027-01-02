@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/global_keyboard_shortcuts_mac.mm b/chrome/browser/global_keyboard_shortcuts_mac.mm
-index 4e41528d09564f6b11c0d691565568c36aa25dc3..e35b36d149a2a7a232070fd48e90dfcef2e28e97 100644
+index fc4a26de46cd2f90ac2330efba878ae1ab9a91d9..304df7195caaf9ba09edfb8c04b72ed42a77d45a 100644
 --- a/chrome/browser/global_keyboard_shortcuts_mac.mm
 +++ b/chrome/browser/global_keyboard_shortcuts_mac.mm
-@@ -151,6 +151,7 @@ const std::vector<KeyboardShortcutData>& GetShortcutsNotPresentInMainMenu() {
+@@ -153,6 +153,7 @@ const std::vector<KeyboardShortcutData>& GetShortcutsNotPresentInMainMenu() {
        {true,  false, false, true,  kVK_UpArrow,           IDC_FOCUS_PREVIOUS_PANE},
        {true,  true,  false, true,  kVK_ANSI_A,            IDC_FOCUS_INACTIVE_POPUP_FOR_ACCESSIBILITY},
        {true,  false, false, true,  kVK_ANSI_R,            IDC_SHOW_READING_MODE_KEYBOARD},
@@ -10,7 +10,7 @@ index 4e41528d09564f6b11c0d691565568c36aa25dc3..e35b36d149a2a7a232070fd48e90dfce
      });
      // clang-format on
  
-@@ -204,6 +205,7 @@ const std::vector<NSMenuItem*>& GetMenuItemsNotPresentInMainMenu() {
+@@ -206,6 +207,7 @@ const std::vector<NSMenuItem*>& GetMenuItemsNotPresentInMainMenu() {
  }
  
  CommandForKeyEventResult CommandForKeyEvent(NSEvent* event) {
@@ -18,7 +18,7 @@ index 4e41528d09564f6b11c0d691565568c36aa25dc3..e35b36d149a2a7a232070fd48e90dfce
    CHECK(event, base::NotFatalUntil::M162);
    if ([event type] != NSEventTypeKeyDown)
      return NoCommand();
-@@ -220,6 +222,11 @@ CommandForKeyEventResult CommandForKeyEvent(NSEvent* event) {
+@@ -222,6 +224,11 @@ CommandForKeyEventResult CommandForKeyEvent(NSEvent* event) {
    }
  
    return NoCommand();

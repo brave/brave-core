@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/download/background_download_service_factory.cc b/chrome/browser/download/background_download_service_factory.cc
+index 39a656ceea8c1885a07a29f0ea2926c92d76cc94..2a9eb8a8a4bb50f29de80d2500f2475948c641fc 100644
+--- a/chrome/browser/download/background_download_service_factory.cc
++++ b/chrome/browser/download/background_download_service_factory.cc
+@@ -131,6 +131,8 @@ BackgroundDownloadServiceFactory::BuildServiceInstanceFor(
+             key)));
+   }
+ 
++  BraveUpdateDownloadClients(*clients, key);
++
+   // Build in memory download service for incognito profile.
+   if (key->IsOffTheRecord()) {
+     return download::BuildInMemoryDownloadService(

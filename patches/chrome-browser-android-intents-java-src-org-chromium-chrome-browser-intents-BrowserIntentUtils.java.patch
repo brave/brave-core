@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/android/intents/java/src/org/chromium/chrome/browser/intents/BrowserIntentUtils.java b/chrome/browser/android/intents/java/src/org/chromium/chrome/browser/intents/BrowserIntentUtils.java
+index e1c815bce7813d370b272d40aba47d87ee79c372..6e30ff2f5959cddbaf8f9690c0c17f1a5e626a91 100644
+--- a/chrome/browser/android/intents/java/src/org/chromium/chrome/browser/intents/BrowserIntentUtils.java
++++ b/chrome/browser/android/intents/java/src/org/chromium/chrome/browser/intents/BrowserIntentUtils.java
+@@ -201,7 +201,9 @@ public class BrowserIntentUtils {
+         if (!TextUtils.equals(component.getPackageName(), appContext.getPackageName())) {
+             return;
+         }
+-        if (TextUtils.equals(component.getClassName(), MAIN_LAUNCHER_ACTIVITY_NAME)) {
++        if (TextUtils.equals(component.getClassName(), MAIN_LAUNCHER_ACTIVITY_NAME)
++                || (component.getClassName().startsWith("org.chromium.chrome.browser.")
++                        && component.getClassName().endsWith("LauncherAlias"))) {
+             // Keep in sync with the activities that the .Main alias points to in
+             // AndroidManifest.xml.
+             intent.setClassName(appContext, CHROME_TABBED_ACTIVITY_CLASS_NAME);

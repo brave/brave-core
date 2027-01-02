@@ -1,8 +1,8 @@
 diff --git a/components/content_settings/core/common/cookie_settings_base.cc b/components/content_settings/core/common/cookie_settings_base.cc
-index 563aa02a541c46a0de1584164f69b6ce3ad3ad73..d8b960a3df378761b12180e4ea03c5010cd72f8c 100644
+index e27a598960366cefa1ca07670782731334bfdda3..a96fbebfdce7f9cfab8848186c7f1dac17c1360c 100644
 --- a/components/content_settings/core/common/cookie_settings_base.cc
 +++ b/components/content_settings/core/common/cookie_settings_base.cc
-@@ -383,6 +383,7 @@ CookieSettingsBase::DecideAccess(const GURL& url,
+@@ -353,6 +353,7 @@ CookieSettingsBase::DecideAccess(const GURL& url,
      return BlockAllCookies{};
    }
  
@@ -10,7 +10,7 @@ index 563aa02a541c46a0de1584164f69b6ce3ad3ad73..d8b960a3df378761b12180e4ea03c501
    if (!is_third_party_request) {
      return AllowAllCookies{ThirdPartyCookieAllowMechanism::kNone};
    }
-@@ -501,6 +502,7 @@ CookieSettingsBase::GetCookieSettingInternal(
+@@ -471,6 +472,7 @@ CookieSettingsBase::GetCookieSettingInternal(
    if (std::holds_alternative<AllowPartitionedCookies>(choice)) {
      CHECK(is_third_party_request);
      CHECK(block_third_party_cookies);

@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/test/scoped_feature_list.h"
+#include "base/values.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
@@ -30,6 +31,7 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/test/base/testing_browser_process.h"
 #include "chrome/test/base/testing_profile.h"
+#include "components/prefs/pref_service.h"
 #include "components/prefs/testing_pref_service.h"
 #include "content/public/test/browser_task_environment.h"
 #include "testing/gmock/include/gmock/gmock.h"
@@ -72,6 +74,18 @@ DefaultAccelerators MakeDefaults(
   DefaultAccelerators defaults;
   defaults.accelerators = std::move(accelerators);
   return defaults;
+}
+
+// Persists what a version that still used the removed
+// `IDC_SHARING_HUB_SCREENSHOT` (35031) stored: its default `Control+KeyS` and
+// the user's current accelerators.
+void SetRemovedScreenshotCommandPrefs(PrefService* prefs,
+                                      base::ListValue accelerators) {
+  prefs->SetDict(
+      "brave.default_accelerators",
+      base::DictValue().Set("35031", base::ListValue().Append("Control+KeyS")));
+  prefs->SetDict("brave.accelerators",
+                 base::DictValue().Set("35031", std::move(accelerators)));
 }
 
 }  // namespace
@@ -229,6 +243,45 @@ TEST_F(AcceleratorServiceUnitTest, DefaultAcceleratorsCanBeUpdated) {
   ASSERT_EQ(1u, accelerators[IDC_WINDOW_PIN_TAB].size());
   EXPECT_EQ("Alt+KeyP",
             commands::ToCodesString(accelerators[IDC_WINDOW_PIN_TAB][0]));
+}
+
+TEST_F(AcceleratorServiceUnitTest,
+       CustomizedShortcutOfRemovedScreenshotCommandIsMigrated) {
+  SetRemovedScreenshotCommandPrefs(profile().GetPrefs(),
+                                   base::ListValue().Append("Control+KeyJ"));
+
+  commands::AcceleratorService service(
+      profile().GetPrefs(),
+      MakeDefaults(
+          {{IDC_SCREENSHOT, {commands::FromCodesString("Control+KeyS")}}}));
+
+  // The default isn't added back next to the customised shortcut.
+  auto accelerators = service.GetAcceleratorsForTesting();
+  ASSERT_EQ(1u, accelerators[IDC_SCREENSHOT].size());
+  EXPECT_EQ("Control+KeyJ",
+            commands::ToCodesString(accelerators[IDC_SCREENSHOT][0]));
+
+  // The old entries are gone, so they can't bind to a command that later gets
+  // the same ID.
+  EXPECT_FALSE(
+      profile().GetPrefs()->GetDict("brave.accelerators").contains("35031"));
+  EXPECT_FALSE(profile()
+                   .GetPrefs()
+                   ->GetDict("brave.default_accelerators")
+                   .contains("35031"));
+}
+
+TEST_F(AcceleratorServiceUnitTest,
+       RemovedShortcutOfRemovedScreenshotCommandStaysRemoved) {
+  SetRemovedScreenshotCommandPrefs(profile().GetPrefs(), base::ListValue());
+
+  commands::AcceleratorService service(
+      profile().GetPrefs(),
+      MakeDefaults(
+          {{IDC_SCREENSHOT, {commands::FromCodesString("Control+KeyS")}}}));
+
+  auto accelerators = service.GetAcceleratorsForTesting();
+  EXPECT_EQ(0u, accelerators[IDC_SCREENSHOT].size());
 }
 
 TEST_F(AcceleratorServiceUnitTest, DuplicateDefaultsAreIgnored) {

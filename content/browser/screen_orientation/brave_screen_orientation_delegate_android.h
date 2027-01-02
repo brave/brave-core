@@ -25,7 +25,7 @@ class CONTENT_EXPORT BraveScreenOrientationDelegateAndroid
   BraveScreenOrientationDelegateAndroid& operator=(
       const BraveScreenOrientationDelegateAndroid&) = delete;
 
-  void Lock(WebContents* web_contents,
+  bool Lock(WebContents* web_contents,
             device::mojom::ScreenOrientationLockType lock_orientation) override;
   void Unlock(WebContents* web_contents) override;
 

@@ -254,6 +254,9 @@
   <message name="IDS_SETTINGS_PEOPLE_SIGNIN_SECTION_SIGNED_OUT_TITLE" desc="The text displayed to prompt users to sign in to Brave. Shown on top of the account card in the people settings page when the user is signed out.">
     Make Brave your own
   </message>
+  <message name="IDS_SETTINGS_YOUR_ACCOUNT_IN_CHROME" desc="Label for the link row on the Settings Home page that opens the Account settings subpage for the signed-in user.">
+    Your account in Brave
+  </message>
 
   <!-- Sync Page / Account Settings Page -->
   <message name="IDS_SETTINGS_SYNC_DATA_ENCRYPTED_TEXT" desc="Text alerting the user that synced data is encrypted.">
@@ -267,6 +270,9 @@
   </message>
   <message name="IDS_SETTINGS_PERSONALIZE_GOOGLE_SERVICES_DESC" desc="This is the subtitle of a setting that directs users to other settings where they can control how Brave history can be used to personalize other Brave services. This subtitle appears in Brave's Advanced Sync settings, after the 'Control how browsing history is used with your other data across Brave services' string. The 'Web &amp; App Activity' text should match the branded term in Glossary Manager: https://localization.google.com/glossary/termset?gid=27517723&amp;tsid=77d3b75.">
     To get personalization, include Brave in Web &amp; App Activity
+  </message>
+  <message name="IDS_SETTINGS_PERSONALIZE_GOOGLE_SERVICES_WAA_DESC" desc="This is the subtitle of the 'Web &amp; App Activity' setting on the Account settings page, which directs users to Activity Controls where they can control how Brave history can be used to personalize other Brave services. The 'Web &amp; App Activity' text should match the branded term in Glossary Manager: https://localization.google.com/glossary/termset?gid=27517723&amp;tsid=77d3b75.">
+    Control how browsing history is used with your other data across Brave services. To get more personalized experiences, turn on Web &amp; App Activity and include Brave history and activity.
   </message>
   <message name="IDS_SETTINGS_PERSONALIZE_GOOGLE_SERVICES_DESC_WITH_LINKED_SERVICES" desc="This is the subtitle of a setting that directs users to other settings where they can control how Brave history can be used to personalize other Brave services. This subtitle appears in Brave's Advanced Sync settings, after the 'Control how browsing history is used with your other data across Brave services' string. The 'Web &amp; App Activity' text should match the branded term in Glossary Manager: https://localization.google.com/glossary/termset?gid=27517723&amp;tsid=77d3b75. The 'linked Brave services' text should match the branded term in Glossary Manager: https://localization.google.com/glossary/termset?gid=27517723&amp;tsid=517bace2.">
     To get personalization and other features, include Brave in Web &amp; App Activity and linked Brave services

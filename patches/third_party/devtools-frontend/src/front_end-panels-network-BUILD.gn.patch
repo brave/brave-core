@@ -1,5 +1,5 @@
 diff --git a/front_end/panels/network/BUILD.gn b/front_end/panels/network/BUILD.gn
-index a79aa9ed8e6971a1bdef1bad690124e75d62fd7f..4735cdc66fc9dd6afc32d0a89c09c876e3642d35 100644
+index 2e1684778ef2fff00609b4367bc4826070731cfd..eb02d87e1da8a66313dd87869e98a75cd8d1e99b 100644
 --- a/front_end/panels/network/BUILD.gn
 +++ b/front_end/panels/network/BUILD.gn
 @@ -2,6 +2,7 @@

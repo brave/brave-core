@@ -17,7 +17,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
 import config_types
-from PB.recipe_modules.browser.claude_cli.properties import EnvProperties
 from recipe_api import RecipeApi
 from step_data import StepData
 
@@ -62,21 +61,11 @@ def _auto_mode_settings(directories: Iterable[object]) -> str:
 class ClaudeCliApi(RecipeApi):
     """Runs Claude Code unattended, in auto permission mode.
 
-    The `opus` and `sonnet` aliases resolve to the models the environment's
-    `ANTHROPIC_DEFAULT_OPUS_MODEL` and `ANTHROPIC_DEFAULT_SONNET_MODEL` name,
-    for the main agent and for the subagents it starts with either alias.
+    Which models the `opus` and `sonnet` aliases resolve to, and how Claude
+    reaches them, is up to the machine's `~/.claude/settings.json`.
     """
 
     m: claude_cli.DEPS
-
-    def __init__(self, env_properties: EnvProperties) -> None:
-        super().__init__()
-        # What the model aliases resolve to, kept in the machine's environment
-        # rather than committed here.
-        self._models = {
-            'opus': env_properties.ANTHROPIC_DEFAULT_OPUS_MODEL,
-            'sonnet': env_properties.ANTHROPIC_DEFAULT_SONNET_MODEL,
-        }
 
     def run(
         self,
@@ -165,8 +154,5 @@ class ClaudeCliApi(RecipeApi):
             # over to commands that assume they run there.
             'CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR': '1',
         }
-        for alias, resolved in self._models.items():
-            if resolved:
-                env[f'ANTHROPIC_DEFAULT_{alias.upper()}_MODEL'] = resolved
         with self.m.context(env=env):
             return self.m.step(name, cmd)

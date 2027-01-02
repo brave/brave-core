@@ -14,8 +14,7 @@ class BravePrimaryAccountMutatorImpl : public PrimaryAccountMutatorImpl {
  public:
   BravePrimaryAccountMutatorImpl(AccountTrackerService* account_tracker,
                                  PrimaryAccountManager* primary_account_manager,
-                                 PrefService* pref_service,
-                                 SigninClient* signin_client);
+                                 PrefService* pref_service);
   ~BravePrimaryAccountMutatorImpl() override;
 
   bool ClearPrimaryAccount(

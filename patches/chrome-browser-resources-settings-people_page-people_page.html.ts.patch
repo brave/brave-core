@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
+index e7626eeec516478d0a7e1aa3834d62763110d7e2..b3c025e77c9405db468753ba3be0bfa00768746e 100644
+--- a/chrome/browser/resources/settings/people_page/people_page.html.ts
++++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
+@@ -4,7 +4,7 @@
+ 
+ import {html} from '//resources/lit/v3_0/lit.rollup.js';
+ // clang-format off
+-// <if expr="not is_chromeos">
++// <if expr="_google_chrome and not is_chromeos">
+ import {ChromeSigninAccessPoint} from '/shared/settings/people_page/sync_browser_proxy.js';
+ // </if>
+ // clang-format on

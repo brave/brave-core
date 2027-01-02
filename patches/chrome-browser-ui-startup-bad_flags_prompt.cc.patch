@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/startup/bad_flags_prompt.cc b/chrome/browser/ui/startup/bad_flags_prompt.cc
-index d5f98d5ece2a22cca1a493a85a6560ba24fab923..cf4b70ed09f926d433fdc3145c10094fa9f77fe0 100644
+index f242f305df524d30b5f94670224a279e3264a153..2afa1ad52e66bd8d75f417225da9a4698b6b62a2 100644
 --- a/chrome/browser/ui/startup/bad_flags_prompt.cc
 +++ b/chrome/browser/ui/startup/bad_flags_prompt.cc
 @@ -84,6 +84,10 @@

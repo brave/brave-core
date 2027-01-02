@@ -23,4 +23,7 @@ specific_include_rules = {
  "pdf_text_extractor_unittest\\.cc": [
     "+pdf/mojom/pdf.mojom.h",
  ],
+ "content_agent_tool_base_test\\.cc": [
+    "+components/actor/core/actor_surface_handle.h",
+ ],
 }

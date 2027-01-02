@@ -1,8 +1,8 @@
 diff --git a/content/common/frame.mojom b/content/common/frame.mojom
-index e3aa942b5a53d4ba02172d196b7b908a8a415843..dfc57a2b3347f34921fa1dac5255fa1f1b371209 100644
+index 47ab7881dc88c91e5eae806ea8b33907f985be9e..65593beed15ac89244f22cbc91edf50423d14011 100644
 --- a/content/common/frame.mojom
 +++ b/content/common/frame.mojom
-@@ -508,6 +508,7 @@ struct CreateNewWindowParams {
+@@ -518,6 +518,7 @@ struct CreateNewWindowParams {
    // Whether the opener will be suppressed in the new window, in which case
    // scripting the new window is not allowed.
    bool opener_suppressed;

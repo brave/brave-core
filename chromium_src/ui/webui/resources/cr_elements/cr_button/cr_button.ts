@@ -19,6 +19,13 @@ export class CrButtonElement extends CrLitElement {
     return 'cr-button';
   }
 
+  // Upstream's host is focusable; ours forwards focus() to the leo-button, so
+  // that focus can be restored to it (e.g. by a cr-action-menu on close).
+  static override shadowRootOptions = {
+    ...CrLitElement.shadowRootOptions,
+    delegatesFocus: true,
+  };
+
   declare $: {
     button: HTMLElement
     prefixIcon: HTMLSlotElement

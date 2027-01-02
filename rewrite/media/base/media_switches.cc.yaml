@@ -22,14 +22,6 @@ substitutions:
       value: base::FEATURE_DISABLED_BY_DEFAULT
 
   - description: |-
-      Ship kAutoplayBypassForMicCamera disabled, because if you grant permission
-      for mic/camera, the website can always autoplay in the future. Seems like
-      a bad idea, especially for audio-based fingerprinting attacks.
-    set_feature_flag_default_state:
-      feature_name: kAutoplayBypassForMicCamera
-      value: base::FEATURE_DISABLED_BY_DEFAULT
-
-  - description: |-
       Ship kMediaDrmGetStatusForPolicy disabled, because it reveals hardware
       info related to DRM about the user on Android. The worry here is that
       websites might default to lower media quality but we can revisit this

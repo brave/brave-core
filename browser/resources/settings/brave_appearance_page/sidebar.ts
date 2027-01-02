@@ -3,20 +3,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import '../settings_shared.css.js'
-import '../settings_vars.css.js'
-
-import {PrefServiceObserverMixin, PrefServiceObserverMixinInterface} from '../pref_service_observer_mixin.js';
-import {I18nMixin, I18nMixinInterface} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import {loadTimeData} from '../i18n_setup.js'
 
-import {getTemplate} from './sidebar.html.js'
+import {getCss} from './sidebar.css.js'
+import {getHtml} from './sidebar.html.js'
 
 const SettingsBraveAppearanceSidebarElementBase =
-    PrefServiceObserverMixin(I18nMixin(PolymerElement)) as {
-  new (): PolymerElement & I18nMixinInterface & PrefServiceObserverMixinInterface
-}
+    PrefServiceObserverMixinLit(I18nMixinLit(CrLitElement))
 
 const kSidebarShowOptionPrefName = 'brave.sidebar.sidebar_show_option'
 
@@ -31,54 +27,36 @@ export class SettingsBraveAppearanceSidebarElement extends SettingsBraveAppearan
     return 'settings-brave-appearance-sidebar'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
+  override render() {
+    return getHtml.bind(this)()
+  }
 
-  static get properties() {
+  static override get properties() {
     return {
-      sidebarShowEnabledLabel_: {
-        readOnly: false,
-        type: String,
-      },
-      sidebarShowOptions_: {
-        readyOnly: true,
-        type: Array,
-        value() {
-          return [
-            {
-              value: 0,
-              name: loadTimeData.getString(
-                'appearanceSettingsShowOptionAlways')
-            },
-            {
-              value: 1,
-              name: loadTimeData.getString(
-                'appearanceSettingsShowOptionMouseOver')
-            },
-            {
-              value: 3,
-              name: loadTimeData.getString(
-                'appearanceSettingsShowOptionNever')
-            },
-          ]
-        }
-      },
-      sidebarShowOptionPref_: Object,
+      sidebarShowOptionPref_: {type: Object},
     }
   }
 
-  static get observers() {
-    return [
-      'onShowOptionChanged_(sidebarShowOptionPref_.value)',
-    ]
-  }
-
-  private declare sidebarShowOptions_:
-    Array<{value: number, name: string}>
-  private declare sidebarShowEnabledLabel_: string
-  private declare sidebarShowOptionPref_:
+  protected readonly sidebarShowOptions_:
+      Array<{value: number, name: string}> = [
+    {
+      value: 0,
+      name: loadTimeData.getString('appearanceSettingsShowOptionAlways')
+    },
+    {
+      value: 1,
+      name: loadTimeData.getString('appearanceSettingsShowOptionMouseOver')
+    },
+    {
+      value: 3,
+      name: loadTimeData.getString('appearanceSettingsShowOptionNever')
+    },
+  ]
+  private accessor sidebarShowOptionPref_:
       chrome.settingsPrivate.PrefObject<number>|undefined
 
   override connectedCallback() {
@@ -86,10 +64,17 @@ export class SettingsBraveAppearanceSidebarElement extends SettingsBraveAppearan
     this.mirrorPref(kSidebarShowOptionPrefName, 'sidebarShowOptionPref_')
   }
 
-  private onShowOptionChanged_() {
-    this.sidebarShowEnabledLabel_ = (this.sidebarShowOptionPref_?.value === 3)
+  protected getSidebarShowEnabledLabel_() {
+    return (this.sidebarShowOptionPref_?.value === 3)
         ? this.i18n('appearanceSettingsSidebarDisabledDesc')
         : this.i18n('appearanceSettingsSidebarEnabledDesc')
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-appearance-sidebar':
+        SettingsBraveAppearanceSidebarElement
   }
 }
 

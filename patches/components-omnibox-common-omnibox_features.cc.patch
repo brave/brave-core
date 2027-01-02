@@ -1,8 +1,8 @@
 diff --git a/components/omnibox/common/omnibox_features.cc b/components/omnibox/common/omnibox_features.cc
-index e0f5c3ae6c07eaa810f60d5f8f783382cd0fec98..bc0c37e6f17e1791481c31c542411824057881e7 100644
+index f58be5f7cd896fc1ce6fc88142689113dc7f9fe1..2efbd4fa7a38fe5f249aece9ee1b198eae933d35 100644
 --- a/components/omnibox/common/omnibox_features.cc
 +++ b/components/omnibox/common/omnibox_features.cc
-@@ -170,7 +170,7 @@ BASE_FEATURE(kMostVisitedTilesHorizontalRenderGroup,
+@@ -183,7 +183,7 @@ BASE_FEATURE(kMostVisitedTilesHorizontalRenderGroup,
  // suggestion titles and non-prefixes as opposed to be restricted to URL
  // prefixes. Will also adjust the location bar UI and omnibox text selection to
  // accommodate the autocompletions.
@@ -11,7 +11,7 @@ index e0f5c3ae6c07eaa810f60d5f8f783382cd0fec98..bc0c37e6f17e1791481c31c542411824
  
  // Enables the AIM eligibility diagnostic component extension.
  BASE_FEATURE(kAimEligibilityComponentExtension, DISABLED);
-@@ -415,7 +415,7 @@ BASE_FEATURE(kMlUrlScoreCaching, enable_if(!IS_ANDROID));
+@@ -410,7 +410,7 @@ BASE_FEATURE(kMlUrlScoreCaching, enable_if(!IS_ANDROID));
  
  // If enabled, runs the ML scoring model to assign new relevance scores to the
  // URL suggestions and reranks them.
@@ -20,7 +20,7 @@ index e0f5c3ae6c07eaa810f60d5f8f783382cd0fec98..bc0c37e6f17e1791481c31c542411824
  
  // If enabled, specifies how URL model scores integrate with search traditional
  // scores.
-@@ -451,7 +451,7 @@ BASE_FEATURE(kAndroidTabSearchCloseTabButton, DISABLED);
+@@ -450,7 +450,7 @@ BASE_FEATURE(kAndroidTabSearchCloseTabButton, DISABLED);
  BASE_FEATURE(kOmniboxSiteSearch, DISABLED);
  
  // Enables additional site search providers for the Site search Starter Pack.
@@ -29,7 +29,7 @@ index e0f5c3ae6c07eaa810f60d5f8f783382cd0fec98..bc0c37e6f17e1791481c31c542411824
  
  // Enables an informational IPH message at the bottom of the Omnibox directing
  // users to certain starter pack engines.
-@@ -461,7 +461,7 @@ BASE_FEATURE(kStarterPackIPH, DISABLED);
+@@ -460,7 +460,7 @@ BASE_FEATURE(kStarterPackIPH, DISABLED);
  BASE_FEATURE(kAiModeStartPack, DISABLED);
  
  // If enabled, |SearchProvider| will not function in Zero Suggest.
@@ -38,7 +38,7 @@ index e0f5c3ae6c07eaa810f60d5f8f783382cd0fec98..bc0c37e6f17e1791481c31c542411824
  
  // If enabled, hl= is reported in search requests (applicable to iOS only).
  BASE_FEATURE(kReportApplicationLanguageInSearchRequest, ENABLED);
-@@ -492,7 +492,13 @@ BASE_FEATURE(kOmniboxMobileParityUpdate, ENABLED);
+@@ -491,7 +491,13 @@ BASE_FEATURE(kOmniboxMobileParityUpdate, ENABLED);
  
  // Updates various NTP/Omnibox assets and descriptions for visual alignment on
  // Android and iOS, V2.
@@ -51,9 +51,9 @@ index e0f5c3ae6c07eaa810f60d5f8f783382cd0fec98..bc0c37e6f17e1791481c31c542411824
 +#endif
 +);
  
- // Kill switch. If enabled, the Android X-Geo header is dropped when the device
- // hands back a precise fix for a site that only holds approximate location
-@@ -794,7 +800,7 @@ static int64_t JNI_OmniboxFeatureMap_GetNativeMap(JNIEnv* env) {
+ // Kill switch. If enabled, BaseSearchProvider::SetDeletionURL() validates that
+ // the deletion URL is valid, uses HTTP or HTTPS, and is same-origin with the
+@@ -762,7 +768,7 @@ static int64_t JNI_OmniboxFeatureMap_GetNativeMap(JNIEnv* env) {
  // If enabled, X-Geo headers are sent using the platform-agnostic C++
  // implementation. On Android, enabling this flag will disable the legacy Java
  // implementation.

@@ -189,10 +189,6 @@ package = "hex"
 path = "../../../../third_party/rust/chromium_crates_io/vendor/indexmap-v2"
 package = "indexmap"
 
-[patch.crates-io.itertools_v0_14]
-path = "../../../../third_party/rust/chromium_crates_io/vendor/itertools-v0_14"
-package = "itertools"
-
 [patch.crates-io.itoa_v1]
 path = "../../../../third_party/rust/chromium_crates_io/vendor/itoa-v1"
 package = "itoa"

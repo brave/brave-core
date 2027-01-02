@@ -23,6 +23,8 @@ class AIChatEnterprisePolicyChecker : public actor::EnterprisePolicyChecker {
   actor::EnterprisePolicyChecker::UrlBlockReason Evaluate(
       const GURL& url) const override;
 
+  bool HasUrlPolicy() const override;
+
   void ValidateContentSentToRenderer(
       content::RenderFrameHost* frame,
       const std::string& content,

@@ -13,6 +13,7 @@
 #include "base/containers/flat_map.h"
 #include "base/containers/flat_set.h"
 #include "base/functional/callback_helpers.h"
+#include "base/i18n/language_tag.h"
 #include "base/path_service.h"
 #include "components/optimization_guide/core/delivery/optimization_target_model_observer.h"
 #include "components/optimization_guide/core/delivery/prediction_model_download_manager.h"
@@ -30,7 +31,7 @@ PredictionManager::PredictionManager(
     PredictionModelStore* prediction_model_store,
     scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
     PrefService* local_state,
-    const std::string& application_locale,
+    const base::i18n::LanguageTag& application_locale,
     OptimizationGuideLogger* optimization_guide_logger,
     unzip::UnzipperFactory unzipper_factory)
     : registry_(optimization_guide_logger),
@@ -40,7 +41,8 @@ PredictionManager::PredictionManager(
       unzipper_factory_(std::move(unzipper_factory)),
       prediction_model_fetch_timer_(local_state, base::DoNothing()),
       application_locale_(application_locale),
-      model_cache_key_(ClientCacheKey::FromLocale(application_locale_)) {}
+      model_cache_key_(ClientCacheKey::FromLocale(
+          std::string(application_locale_.tag_string()))) {}
 
 PredictionManager::~PredictionManager() {}
 

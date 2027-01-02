@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils.java b/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils.java
+index 031c1cfc494f7c7beea1ab8fe1312bb86db54ef0..22e9a77bff6b1a287f3029d017645fcef0bc031f 100644
+--- a/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils.java
++++ b/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils.java
+@@ -384,6 +384,7 @@ public class NtpCustomizationUtils {
+      * set).
+      */
+     public static boolean isNtpThemeEditableByUser() {
++        if ((true)) return false;
+         return isNtpThemeCustomizationEnabledByPolicy()
+                 && !isWebUiNtpOverrideEnabled()
+                 && NtpCustomizationPolicyManager.getInstance().getPolicyThemeColor() == null;

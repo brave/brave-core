@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index dc3c34de6e00c923c6f111917407b3c5cfe493c5..21290d3d8d7c23542ce32ddbac8357233cb88aa7 100644
+index f780f7b17fd46dd81b9c68392cd2ea196ff26c86..b49aac49aebc119ae44c542aef36ba96f258afb9 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
-@@ -371,7 +371,7 @@ std::vector<AcceleratorMapping>* GetAcceleratorsPointer() {
+@@ -369,7 +369,7 @@ std::vector<AcceleratorMapping>* GetAcceleratorsPointer() {
  
  }  // namespace
  

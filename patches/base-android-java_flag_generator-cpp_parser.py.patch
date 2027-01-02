@@ -1,0 +1,13 @@
+diff --git a/base/android/java_flag_generator/cpp_parser.py b/base/android/java_flag_generator/cpp_parser.py
+index 153f3acd2f0e14895762b39d3682700a9fd3ac4d..5e079f23e4fa0db7f2d0723779ca0a0f4ba79a88 100644
+--- a/base/android/java_flag_generator/cpp_parser.py
++++ b/base/android/java_flag_generator/cpp_parser.py
+@@ -392,7 +392,7 @@ def _feature_definition_from_macro(
+         )
+ 
+     derived = identifier[1:]
+-    if macro == 'BASE_FEATURE' or macro == 'BASE_RUNTIME_MUTABLE_FEATURE':
++    if macro == 'BASE_FEATURE' or macro == 'BASE_OVERRIDDEN_FEATURE' or macro == 'BASE_RUNTIME_MUTABLE_FEATURE':
+         if len(args) == 2:
+             return valid(derived, args[1])
+         if len(args) == 3:

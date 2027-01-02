@@ -47,7 +47,7 @@ export class SettingsBraveContentContainersIconElement extends CrLitElement {
     }
   }
 
-  accessor icon: Icon
+  accessor icon: Icon = Icon.kDefault
   protected getLeo() {
     const icon = iconsMap.get(this.icon)
     if (!icon) {

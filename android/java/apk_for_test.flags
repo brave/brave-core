@@ -115,21 +115,11 @@
 }
 
 -keep class org.chromium.chrome.browser.ntp_customization.NtpCustomizationUtils {
-    *** isNtpThemeCustomizationEnabled(...);
     *** isNtpThemeCustomizationEnabledByPolicy(...);
 }
 
 -keep class org.chromium.chrome.browser.ntp_customization.BraveNtpCustomizationUtils {
-    *** isNtpThemeCustomizationEnabled(...);
     *** isNtpThemeCustomizationEnabledByPolicy(...);
-}
-
--keep class org.chromium.chrome.browser.ntp_customization.theme.NtpCustomizationPromoManager {
-    *** canShowCustomizationIph(...);
-}
-
--keep class org.chromium.chrome.browser.ntp_customization.theme.BraveNtpCustomizationPromoManager {
-    *** canShowCustomizationIph(...);
 }
 
 -keep class org.chromium.chrome.browser.ui.appmenu.AppMenu {

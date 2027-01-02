@@ -96,6 +96,7 @@
       <part file="payments_strings_override.grdp" />
       <part file="security_interstitials_strings_override.grdp" />
       <part file="supervised_user_strings_override.grdp" />
+      <part file="task_manager_strings_override.grdp" />
       <if expr="is_android">
         </if>
       <if expr="enable_vr">

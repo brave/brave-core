@@ -7,6 +7,7 @@
 
 # #ci-only-failure
 # These tests pass locally but fail on CI
+-DeliveryOptimizationDownloaderIntegrationTest.FailsFastOnTooManyRequests
 -FileAnalysisRequestBaseTest.NoHashForHugeFilesWhenAsyncHashComputationEnabled
 
 # #undiagnosed

@@ -3,33 +3,32 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import '../site_settings/md_select.css.js'
-import {getTemplate} from './social_blocking_page.html.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 import {loadTimeData} from '../i18n_setup.js';
+import {getCss} from './social_blocking_page.css.js'
+import {getHtml} from './social_blocking_page.html.js'
 
-export class BraveSettingsSocialBlockingPage extends PolymerElement {
+export class SettingsSocialBlockingPageElement extends CrLitElement {
   static get is() {
     return 'settings-social-blocking-page'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
-    return {
-      isGoogleSignInFeatureEnabled_: {
-        readOnly: true,
-        type: Boolean,
-        value: function () {
-          return loadTimeData.getBoolean('isGoogleSignInFeatureEnabled')
-        }
-      },
-    };
+  override render() {
+    return getHtml.bind(this)()
   }
 
-  private declare isGoogleSignInFeatureEnabled_: boolean
+  protected readonly isGoogleSignInFeatureEnabled_: boolean =
+      loadTimeData.getBoolean('isGoogleSignInFeatureEnabled')
 }
 
-customElements.define(BraveSettingsSocialBlockingPage.is, BraveSettingsSocialBlockingPage);
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-social-blocking-page': SettingsSocialBlockingPageElement
+  }
+}
+
+customElements.define(SettingsSocialBlockingPageElement.is, SettingsSocialBlockingPageElement);

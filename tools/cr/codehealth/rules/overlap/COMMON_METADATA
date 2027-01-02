@@ -36,6 +36,8 @@ agentic_review {
   capability_groups {
     overridden_by_brave: true
     body_patterns: "(?i)\\bstale\\b"
+    # Drops autorolls, whose logs of rolled commits say "stale".
+    subject_pattern_exclusion: "^Roll "
     rules: "tools/cr/codehealth/rules/overlap/cached-state-replaced-by-parameters.md"
   }
   # Removed or re-signed virtuals Brave overrides: a change has a `-` line.

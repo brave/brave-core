@@ -1,5 +1,5 @@
 diff --git a/chromium/config/Chrome/linux/arm64/config_components.h b/chromium/config/Chrome/linux/arm64/config_components.h
-index 88f6b26f2495f39a20855f251f1e9e3a221ac94c..071d490f0144417d394db30fb3171ab7e344f5d1 100644
+index 3aaa5c57ff6fb35ae6c7028775acd3fd1ad0126d..0545c1d947d9a0286c8cee6432c2e041f3dc5f92 100644
 --- a/chromium/config/Chrome/linux/arm64/config_components.h
 +++ b/chromium/config/Chrome/linux/arm64/config_components.h
 @@ -145,7 +145,7 @@

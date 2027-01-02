@@ -292,7 +292,7 @@ public class BraveWalletDAppsActivity extends BraveWalletBaseActivity
 
     @Override
     protected OneshotSupplier<ProfileProvider> createProfileProvider() {
-        return new ActivityProfileProvider(getLifecycleDispatcher());
+        return new ActivityProfileProvider(getLifecycleDispatcher(), /* profileToken= */ null);
     }
 
     /** Returns the kind of panel {@code intent} starts, or reports back in its result. */

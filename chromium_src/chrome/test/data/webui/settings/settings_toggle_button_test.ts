@@ -116,10 +116,14 @@ const pageInitialPrefs: Array<[string, chrome.settingsPrivate.PrefType,
   ['brave.gcm.channel_status', B, false],
   ['brave.history_embeddings_enabled', B, false],
   ['brave.history.retention_days', N, 0],
+  ['brave.playlist.cache', B, false],
+  ['brave.playlist.enabled', B, false],
   ['brave.psst.settings.enable_psst', B, true],
   ['brave.reduce_language', B, true],
   ['brave.request_otr.request_otr_action_option', N, 0],
   ['brave.shields.stats_badge_visible', B, true],
+  ['brave.speedreader.enabled_for_all_sites', B, false],
+  ['brave.speedreader.feature_enabled', B, false],
   ['brave.wallet.default_base_cryptocurrency', S, 'BTC'],
   ['brave.wallet.default_base_currency', S, 'USD'],
   ['brave.wallet.default_cardano_wallet', N, 0],
@@ -141,9 +145,11 @@ const pagePrefObjects =
 // those errors.
 suite('BraveSettingsToggleButtonPagesRender', () => {
   const pages = [
-    'settings-brave-data-collection-subpage',
+    'settings-brave-content-playlist',
+    'settings-brave-content-speedreader',
+    'settings-brave-data-collection-page',
     'settings-brave-default-extensions-page',
-    'brave-extensions-v2-subpage',
+    'brave-extensions-manifest-v2-subpage',
     'settings-brave-leo-assistant-page',
     'settings-brave-personalization-options',
     'settings-brave-vpn-page',
@@ -177,8 +183,8 @@ suite('BraveSettingsToggleButtonPagesRender', () => {
   }
 })
 
-// Brave's Polymer pages `include="md-select"`, whose rules Brave overrides in
-// chromium_src/chrome/browser/resources/settings/site_settings/md_select.css.
+// Brave's pages include `md-select-lit`, whose rules Brave overrides in
+// chromium_src/ui/webui/resources/cr_elements/md_select_lit.css.
 suite('BraveMdSelectStyle', () => {
   setup(async () => {
     PrefsBrowserProxy.setInstance(new TestPrefsBrowserProxy(pagePrefObjects))
@@ -187,13 +193,12 @@ suite('BraveMdSelectStyle', () => {
     document.body.replaceChildren()
   })
 
-  test('Polymer page selects use Brave\'s md-select style', async () => {
+  test('page selects use Brave\'s md-select style', async () => {
     const page = document.createElement('settings-default-brave-shields-page')
     document.body.appendChild(page)
     await microtasksFinished()
 
-    const select =
-        page.shadowRoot!.querySelector<HTMLSelectElement>('#adControlType')
+    const select = page.$.adControlType
     assertTrue(!!select)
     const style = getComputedStyle(select)
     // Brave's rules.
@@ -202,4 +207,90 @@ suite('BraveMdSelectStyle', () => {
     // Upstream's rules still apply underneath.
     assertEquals('pointer', style.cursor)
   })
+})
+
+// Playlist and Speedreader show their second toggle only while the feature is
+// on, and hide the first one when the feature pref is enforced by policy. Both
+// pages mirror the pref through `PrefServiceObserverMixinLit`.
+suite('BraveSettingsFeatureToggles', () => {
+  const features = [
+    {
+      tag: 'settings-brave-content-playlist',
+      featureKey: 'brave.playlist.enabled',
+      dependentKey: 'brave.playlist.cache',
+    },
+    {
+      tag: 'settings-brave-content-speedreader',
+      featureKey: 'brave.speedreader.feature_enabled',
+      dependentKey: 'brave.speedreader.enabled_for_all_sites',
+    },
+  ]
+
+  async function renderPage(
+      tag: string, featureKey: string, dependentKey: string,
+      featurePref: Partial<chrome.settingsPrivate.PrefObject>):
+      Promise<HTMLElement> {
+    const proxy = new TestPrefsBrowserProxy([
+      {key: featureKey, type: B, value: false},
+      {key: dependentKey, type: B, value: false},
+    ])
+    PrefsBrowserProxy.setInstance(proxy)
+    PrefService.resetInstanceForTesting()
+    await PrefService.getInstance().whenInitialized()
+    if (featurePref.enforcement) {
+      proxy.fakeApi.sendPrefChanges([{key: featureKey, ...featurePref}])
+    }
+
+    document.body.replaceChildren()
+    const page = document.createElement(tag)
+    document.body.appendChild(page)
+    await settle()
+    return page
+  }
+
+  async function settle() {
+    await microtasksFinished()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await microtasksFinished()
+  }
+
+  function getToggle(page: HTMLElement, prefKey: string):
+      SettingsToggleButtonElement|null {
+    return page.shadowRoot!.querySelector<SettingsToggleButtonElement>(
+        `settings-toggle-button[pref-key="${prefKey}"]`)
+  }
+
+  for (const {tag, featureKey, dependentKey} of features) {
+    suite(tag, () => {
+      test('dependent toggle follows the feature pref', async function() {
+        if (!customElements.get(tag)) {
+          this.skip()
+        }
+        const page = await renderPage(tag, featureKey, dependentKey, {})
+        assertTrue(!!getToggle(page, featureKey))
+        assertEquals(null, getToggle(page, dependentKey))
+
+        PrefService.getInstance().setPrefValue(featureKey, true)
+        await settle()
+        assertTrue(!!getToggle(page, dependentKey))
+
+        PrefService.getInstance().setPrefValue(featureKey, false)
+        await settle()
+        assertEquals(null, getToggle(page, dependentKey))
+      })
+
+      test('feature toggle is hidden when enforced', async function() {
+        if (!customElements.get(tag)) {
+          this.skip()
+        }
+        const managed = await renderPage(tag, featureKey, dependentKey, {
+          enforcement: chrome.settingsPrivate.Enforcement.ENFORCED,
+        })
+        assertTrue(getToggle(managed, featureKey)!.hidden)
+
+        const unmanaged = await renderPage(tag, featureKey, dependentKey, {})
+        assertFalse(getToggle(unmanaged, featureKey)!.hidden)
+      })
+    })
+  }
 })

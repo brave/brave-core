@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/profiles/BUILD.gn b/chrome/browser/profiles/BUILD.gn
-index 4b2bbf598df8bad3481b94d44081991ace5e9a7f..6723400ff2d8c80d9c6d5f24410c8fce194d0ab4 100644
+index 445ac51bfbf409386d9492a6fc0d2a0adbbcb848..01be0e7435ffd43085a6de7381b753fca953bb27 100644
 --- a/chrome/browser/profiles/BUILD.gn
 +++ b/chrome/browser/profiles/BUILD.gn
 @@ -550,7 +550,7 @@ source_set("profile_manager_impl") {

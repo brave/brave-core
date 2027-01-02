@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/signin/profile_picker_ui.cc b/chrome/browser/ui/webui/signin/profile_picker_ui.cc
-index c84db323f96d20c02fb5fc396198008dfefe6dde..542dac38620af4c842861a14154a728e49ea3d45 100644
+index 00df4335d95e8637b053b4841484721c04426388..b8163435737768c045f35c472fffefd1b1a453b1 100644
 --- a/chrome/browser/ui/webui/signin/profile_picker_ui.cc
 +++ b/chrome/browser/ui/webui/signin/profile_picker_ui.cc
-@@ -237,7 +237,7 @@ void AddFlags(content::WebUIDataSource* html_source,
+@@ -244,7 +244,7 @@ void AddFlags(content::WebUIDataSource* html_source,
        "profilesReorderingEnabled",
        base::FeatureList::IsEnabled(switches::kProfilesReordering));
    html_source->AddBoolean("signInProfileCreationFlowSupported",

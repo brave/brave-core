@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/startup_data.h b/chrome/browser/startup_data.h
-index 41a9228d01d0ee1fe2e17790190293511facfd27..6f9c42f75e42debaa2cb47d6eba4f98680d55ceb 100644
+index 527703cef5b054a73249cee912fb5d01e8a99d9e..cba842cbc7cc84aa669414f3a98d132059e4d623 100644
 --- a/chrome/browser/startup_data.h
 +++ b/chrome/browser/startup_data.h
-@@ -16,7 +16,7 @@
+@@ -18,7 +18,7 @@
  #include "components/leveldb_proto/public/proto_database_provider.h"  // nogncheck
  #endif
  
@@ -11,7 +11,7 @@ index 41a9228d01d0ee1fe2e17790190293511facfd27..6f9c42f75e42debaa2cb47d6eba4f986
  namespace extensions {
  class ExtensionsBrowserClient;
  }
-@@ -119,7 +119,7 @@ class StartupData {
+@@ -133,7 +133,7 @@ class StartupData {
    TakeProtoDatabaseProvider();
  #endif
  
@@ -20,7 +20,7 @@ index 41a9228d01d0ee1fe2e17790190293511facfd27..6f9c42f75e42debaa2cb47d6eba4f986
    // Passes ownership of the `extensions_browser_client_` to the caller.
    std::unique_ptr<extensions::ExtensionsBrowserClient>
    TakeExtensionsBrowserClient();
-@@ -149,7 +149,7 @@ class StartupData {
+@@ -163,7 +163,7 @@ class StartupData {
    std::unique_ptr<leveldb_proto::ProtoDatabaseProvider> proto_db_provider_;
  #endif
  

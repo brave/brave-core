@@ -19,8 +19,8 @@
 #include "brave/components/serp_metrics/test/fake_serp_metrics_time_period_store.h"
 #include "brave/components/serp_metrics/time_period_storage/serp_metrics_time_period_store.h"
 #include "brave/components/serp_metrics/time_period_storage/serp_metrics_time_period_store_factory.h"
-#include "brave/ios/browser/brave_stats/brave_stats_prefs.h"
-#include "components/prefs/testing_pref_service.h"
+#include "components/prefs/pref_service.h"
+#include "ios/chrome/test/ios_chrome_scoped_testing_local_state.h"
 #include "ios/chrome/test/testing_application_context.h"
 #include "ios/web/public/test/fakes/fake_navigation_context.h"
 #include "ios/web/public/test/fakes/fake_web_state.h"
@@ -92,13 +92,10 @@ class NavigationBuilder final {
 class SerpMetricsTabHelperTest : public PlatformTest {
  public:
   SerpMetricsTabHelperTest() {
-    brave_stats::RegisterLocalStatePrefs(local_state_.registry());
-    TestingApplicationContext::GetGlobal()->SetLocalState(&local_state_);
-
     scoped_feature_list_.InitAndEnableFeature(kSerpMetricsFeature);
 
     serp_metrics_ = std::make_unique<SerpMetrics>(
-        &local_state_, test::FakeSerpMetricsTimePeriodStoreFactory());
+        &local_state(), test::FakeSerpMetricsTimePeriodStoreFactory());
 
     SerpMetricsTabHelper::CreateForWebState(&web_state_, *serp_metrics_);
   }
@@ -106,21 +103,21 @@ class SerpMetricsTabHelperTest : public PlatformTest {
   SerpMetricsTabHelperTest(const SerpMetricsTabHelperTest&) = delete;
   SerpMetricsTabHelperTest& operator=(const SerpMetricsTabHelperTest&) = delete;
 
-  ~SerpMetricsTabHelperTest() override {
-    TestingApplicationContext::GetGlobal()->SetLocalState(nullptr);
-  }
+  ~SerpMetricsTabHelperTest() override = default;
 
   NavigationBuilder Navigation(const GURL& url) {
     return NavigationBuilder(web_state_, url);
   }
 
-  PrefService& local_state() { return local_state_; }
+  PrefService& local_state() {
+    return *TestingApplicationContext::GetGlobal()->GetLocalState();
+  }
 
   SerpMetrics* serp_metrics() { return serp_metrics_.get(); }
 
  private:
   base::test::ScopedFeatureList scoped_feature_list_;
-  TestingPrefServiceSimple local_state_;
+  IOSChromeScopedTestingLocalState scoped_testing_local_state_;
   web::FakeWebState web_state_;
   std::unique_ptr<SerpMetrics> serp_metrics_;
 };

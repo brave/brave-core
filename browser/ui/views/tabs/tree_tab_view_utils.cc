@@ -70,21 +70,25 @@ void AppendUnwrappedChildren(
   }
 }
 
-// Returns the tree tab node directly wrapping |node_data| (a tab, group or
-// split). Returns nullptr if it's not wrapped by a tree tab node.
-const tabs::TreeTabNode* GetTreeTabNode(const tabs::ConstChildPtr& node_data) {
+// Returns the tree tab node directly wrapping what |handle| refers to (a tab,
+// group or split). Returns nullptr if that is gone, or if it's not wrapped by a
+// tree tab node.
+const tabs::TreeTabNode* GetTreeTabNode(
+    const tabs::TabCollectionNodeHandle& handle) {
   const tabs::TreeTabNodeTabCollection* tree_node_collection = std::visit(
       absl::Overload{
-          [](const tabs::ConstDanglingUntriagedTabInterface& tab)
+          [](const tabs::TabHandle& tab_handle)
               -> const tabs::TreeTabNodeTabCollection* {
+            const tabs::TabInterface* tab = tab_handle.Get();
             if (!tab) {
               return nullptr;
             }
             return tabs::TreeTabNodeTabCollection::GetTreeTabNodeCollection(
-                tab.get());
+                tab);
           },
-          [](const tabs::ConstDanglingUntriagedTabCollection& collection)
+          [](const tabs::TabCollectionHandle& collection_handle)
               -> const tabs::TreeTabNodeTabCollection* {
+            const tabs::TabCollection* collection = collection_handle.Get();
             if (!collection) {
               return nullptr;
             }
@@ -96,7 +100,7 @@ const tabs::TreeTabNode* GetTreeTabNode(const tabs::ConstChildPtr& node_data) {
             }
             return nullptr;
           }},
-      node_data);
+      handle);
 
   return tree_node_collection ? &tree_node_collection->node() : nullptr;
 }
@@ -116,13 +120,10 @@ const TabCollectionNode* GetCollectionNodeForView(const views::View* view) {
 
 // Returns the first tab of |node| (a tab, group or split).
 const tabs::TabInterface* GetFirstTabOfNode(const TabCollectionNode& node) {
-  const tabs::ConstChildPtr data = node.GetNodeData();
-  if (const auto* tab =
-          std::get_if<tabs::ConstDanglingUntriagedTabInterface>(&data)) {
-    return tab->get();
+  if (node.type() == TabCollectionNode::Type::TAB) {
+    return node.GetTabInterface();
   }
-  return std::get<tabs::ConstDanglingUntriagedTabCollection>(data)
-      ->GetTabAtIndexRecursive(0);
+  return node.GetTabCollection()->GetTabAtIndexRecursive(0);
 }
 
 // Returns whether |collection| has a tab that is not at |dragged_indices|.
@@ -299,24 +300,14 @@ std::optional<TreeTabDragTarget> GetTreeTabDragTarget(
 
 const tabs::TreeTabNode* GetTreeTabNodeForView(const views::View* view) {
   const TabCollectionNode* node = GetCollectionNodeForView(view);
-  if (!node) {
-    return nullptr;
-  }
-  // The node's data can dangle when its collection was already destroyed (e.g.
-  // a split that is being removed) but the view hasn't been torn down yet.
-  // Resolve collections through their handle, which returns null then.
-  const tabs::TabCollectionNodeHandle node_handle = node->GetHandle();
-  if (const auto* handle =
-          std::get_if<tabs::TabCollectionHandle>(&node_handle)) {
-    if (!handle->Get()) {
-      return nullptr;
-    }
-  }
-  return GetTreeTabNode(node->GetNodeData());
+  // The node's collection can already be destroyed (e.g. a split that is being
+  // removed) while the view hasn't been torn down yet: its handle then resolves
+  // to null.
+  return node ? GetTreeTabNode(node->GetHandle()) : nullptr;
 }
 
 const tabs::TreeTabNode* GetTreeTabNodeForTab(const tabs::TabInterface* tab) {
-  return tab ? GetTreeTabNode(tabs::ConstChildPtr(tab)) : nullptr;
+  return tab ? GetTreeTabNode(tab->GetHandle()) : nullptr;
 }
 
 BraveTabStripModel* GetBraveTabStripModel(tabs::TabInterface* tab) {

@@ -151,16 +151,11 @@ TestFolderSelectFileDialog::GetWeakPtr() {
 }
 
 // Makes any dialog opened by the code under test a TestFolderSelectFileDialog
-// reachable via last_dialog(). Registration is process-wide, so pair
-// RegisterFactory() with ui::SelectFileDialog::SetFactory(nullptr).
+// reachable via last_dialog().
 class TestFolderSelectFileDialogFactory : public ui::SelectFileDialogFactory {
  public:
   TestFolderSelectFileDialogFactory();
   ~TestFolderSelectFileDialogFactory() override;
-
-  // Registers a new factory with ui::SelectFileDialog, which takes ownership,
-  // and returns it. The returned pointer is valid until the next SetFactory().
-  static TestFolderSelectFileDialogFactory* RegisterFactory();
 
   // ui::SelectFileDialogFactory:
   ui::SelectFileDialog* Create(
@@ -178,15 +173,6 @@ TestFolderSelectFileDialogFactory::TestFolderSelectFileDialogFactory() =
 
 TestFolderSelectFileDialogFactory::~TestFolderSelectFileDialogFactory() =
     default;
-
-// static
-TestFolderSelectFileDialogFactory*
-TestFolderSelectFileDialogFactory::RegisterFactory() {
-  auto factory = std::make_unique<TestFolderSelectFileDialogFactory>();
-  auto* factory_ptr = factory.get();
-  ui::SelectFileDialog::SetFactory(std::move(factory));
-  return factory_ptr;
-}
 
 ui::SelectFileDialog* TestFolderSelectFileDialogFactory::Create(
     ui::SelectFileDialog::Listener* listener,
@@ -206,9 +192,9 @@ class AIChatUIPageHandlerTest : public ChromeRenderViewHostTestHarness {
   void SetUp() override {
     ChromeRenderViewHostTestHarness::SetUp();
 
-    // Registration is process-wide, so it's paired with the SetFactory(nullptr)
-    // in TearDown() to keep it from leaking into other tests in the binary.
-    dialog_factory_ = TestFolderSelectFileDialogFactory::RegisterFactory();
+    auto factory = std::make_unique<TestFolderSelectFileDialogFactory>();
+    dialog_factory_ = factory.get();
+    scoped_dialog_factory_.emplace(std::move(factory));
 
     // Create the AIChatService
     service_ = AIChatServiceFactory::GetForBrowserContext(GetBrowserContext());
@@ -225,7 +211,7 @@ class AIChatUIPageHandlerTest : public ChromeRenderViewHostTestHarness {
     service_ = nullptr;
     page_handler_.reset();
     dialog_factory_ = nullptr;
-    ui::SelectFileDialog::SetFactory(nullptr);
+    scoped_dialog_factory_.reset();
     ChromeRenderViewHostTestHarness::TearDown();
   }
 
@@ -252,6 +238,7 @@ class AIChatUIPageHandlerTest : public ChromeRenderViewHostTestHarness {
  private:
   raw_ptr<AIChatService> service_ = nullptr;
   std::unique_ptr<AIChatUIPageHandler> page_handler_;
+  std::optional<ui::ScopedSetSelectFileDialogFactory> scoped_dialog_factory_;
   raw_ptr<TestFolderSelectFileDialogFactory> dialog_factory_ = nullptr;
 };
 
@@ -737,8 +724,9 @@ TEST_F(AIChatUIPageHandlerGlobalSidePanelTest,
 
   // Simulate the active tab changing to |new_tab|.
   TabStripSelectionChange selection;
-  selection.old_contents = web_contents();
-  selection.new_contents = new_tab.get();
+  selection.old_state.SetActiveTab(
+      tabs::TabInterface::MaybeGetFromContents(web_contents()));
+  selection.new_state.SetActiveTab(&new_tab_interface);
   ASSERT_TRUE(selection.active_tab_changed());
 
   TabStripModelChange selection_only_change(
@@ -774,14 +762,15 @@ TEST_F(AIChatUIPageHandlerGlobalSidePanelTest,
 TEST_F(AIChatUIPageHandlerGlobalSidePanelTest,
        FollowsTabHelperContentAfterDiscard) {
   auto& fake_chat_ui = BindFakeChatUI();
-  content::WebContents* const old_contents = web_contents();
-
   content::WebContents* const new_contents = DiscardTabContents();
   FlushChatUI();
 
+  tabs::TabInterface* const tab =
+      tabs::TabInterface::MaybeGetFromContents(new_contents);
   TabStripSelectionChange selection;
-  selection.old_contents = old_contents;
-  selection.new_contents = new_contents;
+  selection.old_state.SetActiveTab(tab);
+  selection.new_state.SetActiveTab(tab);
+  selection.reason = TabStripModelObserver::CHANGE_REASON_REPLACED;
   ASSERT_TRUE(selection.active_tab_changed());
   TabStripModelChange selection_only_change(
       (TabStripModelChange::SelectionOnly()));

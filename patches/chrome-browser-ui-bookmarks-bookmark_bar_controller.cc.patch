@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc b/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc
-index 8ac4f45ab906336aa4605e99be93b0c080a8fa0e..7ce028e941fb68b51f0c0cbaae5a9c00ff176240 100644
+index 65d66968485442ca90550b011d5315790948ae52..2f0fcb638bd7bf7febbc9a0f0fc984f07b8cb090 100644
 --- a/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc
 +++ b/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc
 @@ -296,7 +296,7 @@ bool BookmarkBarController::ShouldShowBookmarkBar() const {

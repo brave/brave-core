@@ -78,6 +78,20 @@ class AutoplayBrowserTest : public InProcessBrowserTest {
         ContentSettingsType::AUTOPLAY, CONTENT_SETTING_BLOCK);
   }
 
+  // Grants `type` to the test page, then returns "played" or the name of the
+  // error from playing an unmuted video without a user gesture.
+  content::EvalJsResult PlayUnmutedWithPermission(ContentSettingsType type) {
+    content_settings()->SetContentSettingDefaultScope(index_url(), GURL(), type,
+                                                      CONTENT_SETTING_ALLOW);
+    EXPECT_TRUE(NavigateToURLUntilLoadStop(index_url()));
+    return EvalJs(contents(), R"(
+        const video = document.createElement('video');
+        video.src = 'autoplay.mp4';
+        video.play().then(() => 'played', e => e.name);
+    )",
+                  content::EXECUTE_SCRIPT_NO_USER_GESTURE);
+  }
+
   content::WebContents* contents() {
     return browser()->tab_strip_model()->GetActiveWebContents();
   }
@@ -172,6 +186,18 @@ IN_PROC_BROWSER_TEST_F(AutoplayBrowserTest,
   GotoAutoplayByAttr(false);
   // should not play
   EXPECT_NE(kVideoPlaying, EvalJs(contents(), kVideoPlayingDetect));
+}
+
+IN_PROC_BROWSER_TEST_F(AutoplayBrowserTest,
+                       CameraPermissionDoesNotBypassAutoplayPolicy) {
+  EXPECT_EQ("NotAllowedError",
+            PlayUnmutedWithPermission(ContentSettingsType::MEDIASTREAM_CAMERA));
+}
+
+IN_PROC_BROWSER_TEST_F(AutoplayBrowserTest,
+                       MicrophonePermissionDoesNotBypassAutoplayPolicy) {
+  EXPECT_EQ("NotAllowedError",
+            PlayUnmutedWithPermission(ContentSettingsType::MEDIASTREAM_MIC));
 }
 
 class AutoplayNoUserGestureRequiredBrowserTest : public AutoplayBrowserTest {

@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "base/auto_reset.h"
 #include "base/check.h"
 #include "base/check_is_test.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
@@ -116,12 +117,20 @@ void PermissionRequestManager::AcceptDenyCancel(
     const std::vector<PermissionRequest*>& accepted_requests,
     const std::vector<PermissionRequest*>& denied_requests,
     const std::vector<PermissionRequest*>& cancelled_requests) {
+  // Like upstream's decisions: a request callback can start a nested decision
+  // that would finalize and free `requests_` mid-iteration.
+  if (is_deciding_current_requests_) {
+    return;
+  }
+
   if (ignore_callbacks_from_prompt_)
     return;
 
   DCHECK(view_);
   DCHECK((accepted_requests.size() + denied_requests.size() +
           cancelled_requests.size()) == requests_.size());
+  base::AutoReset<bool> block_preempt(&can_preempt_current_request_, false);
+  base::AutoReset<bool> deciding(&is_deciding_current_requests_, true);
 
   for (const auto& request : requests_) {
     if (std::ranges::contains(accepted_requests, request.get())) {

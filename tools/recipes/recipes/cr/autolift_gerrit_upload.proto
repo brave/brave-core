@@ -7,7 +7,6 @@ syntax = "proto3";
 
 package recipes.browser.cr.autolift_gerrit_upload;
 
-import "recipes/browser/cr/autolift.proto";
 import "recipes/browser/cr/commit.proto";
 
 message InputProperties {
@@ -18,9 +17,10 @@ message InputProperties {
   // autolift dry run.
   bool dry_run = 2;
 
-  // The `outcome` the `cr/autolift` run exported: its commits to review on
-  // the uploaded branch get links to their CLs.
-  recipes.browser.cr.autolift.Outcome outcome = 3;
+  // Was the `cr/autolift` run's `outcome`, which the upload no longer needs:
+  // it finds the CLs with something to review from Gerrit's own patch set
+  // kinds.
+  reserved 3;
 }
 
 // A commit to review, as the CL patch set it became.
@@ -35,7 +35,8 @@ message ReviewChange {
 
 // The recipe's `review` output property.
 message Review {
-  // The CLs of the commits the autolift run changed.
+  // The CLs with something to review: new ones, and those whose new patch set
+  // Gerrit says is more than a rebase.
   repeated ReviewChange changes = 1;
   // The CLs the push created, of Change-Ids new to Gerrit.
   repeated ReviewChange created = 2;

@@ -30,11 +30,8 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 import org.robolectric.Robolectric;
 
-import org.chromium.base.BraveFeatureList;
 import org.chromium.base.Callback;
 import org.chromium.base.test.BaseRobolectricTestRunner;
-import org.chromium.base.test.util.Features.DisableFeatures;
-import org.chromium.base.test.util.Features.EnableFeatures;
 import org.chromium.ui.listmenu.ListMenuItemProperties;
 import org.chromium.ui.listmenu.ListMenuUtils;
 import org.chromium.ui.modelutil.MVCListAdapter.ListItem;
@@ -69,7 +66,6 @@ public class BraveContextMenuMediatorTest {
     }
 
     @Test
-    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
     public void testItemWithOwnListenerKeepsIt() {
         ListItem item = buildMenuItems(createItem(mItemClickListener));
 
@@ -80,23 +76,11 @@ public class BraveContextMenuMediatorTest {
     }
 
     @Test
-    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
     public void testItemWithoutListenerUsesClickCallback() {
         ListItem item = buildMenuItems(createItem(null));
 
         item.model.get(CLICK_LISTENER).onClick(mListView);
 
-        verify(mClickCallback).onResult(ITEM_ID);
-    }
-
-    @Test
-    @DisableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
-    public void testItemWithOwnListenerIsOverriddenWhenFlagDisabled() {
-        ListItem item = buildMenuItems(createItem(mItemClickListener));
-
-        item.model.get(CLICK_LISTENER).onClick(mListView);
-
-        verify(mItemClickListener, never()).onClick(any());
         verify(mClickCallback).onResult(ITEM_ID);
     }
 

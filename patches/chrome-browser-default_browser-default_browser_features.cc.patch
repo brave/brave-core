@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/default_browser/default_browser_features.cc b/chrome/browser/default_browser/default_browser_features.cc
-index b2385c7a34d03fbedd78719c4dc58ddcf8ea8aee..b7e8fdd24109c9a0c230463909401fa2865734fd 100644
+index f7fa7d44ca41a39f365eafc399385e92734b0e5e..edf90702fae77243452b9d26ee8d32fa1c72ea1b 100644
 --- a/chrome/browser/default_browser/default_browser_features.cc
 +++ b/chrome/browser/default_browser/default_browser_features.cc
-@@ -178,7 +178,7 @@ GURL GetDefaultBrowserVisualGuideURL() {
+@@ -181,7 +181,7 @@ GURL GetDefaultBrowserVisualGuideURL() {
  #endif
  }
  

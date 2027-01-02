@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/selected_keyword_view.cc b/chrome/browser/ui/views/location_bar/selected_keyword_view.cc
-index 6249a0e19d7967864424f42e85fe62caf53d2e7e..0537bd3db8c4bc14367848683874ff57faa7c941 100644
+index 09bd022354cc40ab80231fc25f213ba9b497ea2d..a0a129cbeb0d20891ec8f2e1af4eae1d5f64742a 100644
 --- a/chrome/browser/ui/views/location_bar/selected_keyword_view.cc
 +++ b/chrome/browser/ui/views/location_bar/selected_keyword_view.cc
-@@ -52,6 +52,13 @@ ui::ImageModel SelectedKeywordView::GetKeywordIcon(
+@@ -50,6 +50,13 @@ ui::ImageModel SelectedKeywordView::GetKeywordIcon(
      const std::u16string& keyword,
      const OmniboxController* omnibox_controller,
      Profile* profile) {
@@ -16,7 +16,7 @@ index 6249a0e19d7967864424f42e85fe62caf53d2e7e..0537bd3db8c4bc14367848683874ff57
    const int icon_size = GetLayoutConstant(LayoutConstant::kLocationBarIconSize);
  
    const TemplateURLService* service =
-@@ -88,6 +95,10 @@ ui::ImageModel SelectedKeywordView::GetKeywordIcon(
+@@ -86,6 +93,10 @@ ui::ImageModel SelectedKeywordView::GetKeywordIcon(
                                            : vector_icons::kSearchOldIcon);
  
    if (template_url &&

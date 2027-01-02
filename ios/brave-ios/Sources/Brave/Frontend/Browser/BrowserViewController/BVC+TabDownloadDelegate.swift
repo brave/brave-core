@@ -75,6 +75,11 @@ extension BrowserViewController: TabDownloadDelegate {
       return
     }
 
+    // Passes are opened automatically and read into memory, so cap how much is downloaded.
+    if [MIMEType.passbook, MIMEType.passbookBundle].contains(download.mimeType) {
+      download.maxBytes = Int64(OpenPassBookHelper.maxPassBytes)
+    }
+
     Task {
       let suggestedFilename = download.filename
       if ![MIMEType.passbook, MIMEType.passbookBundle].contains(download.mimeType)

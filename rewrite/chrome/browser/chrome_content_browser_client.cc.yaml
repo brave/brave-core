@@ -5,6 +5,18 @@
 
 substitutions:
   - description: |-
+      Remove the mic/camera autoplay bypass.
+
+      A site granted the microphone or camera must not autoplay without a user
+      gesture, e.g. for audio fingerprinting. The whole block is matched, so a
+      new nested block in it fails the match and gets reviewed.
+    regex:
+      re_pattern:
+        '// Allow Autoplay if the user provided mic/cam
+        access\.[^{]*\{[^{}]*\{[^{}]*kAllowedByMicCameraPermission[^{}]*\}\s*\}'
+      replace: '// Brave never lets a mic/camera grant bypass autoplay.'
+
+  - description: |-
       Propagate container storage partition in ChromeContentBrowserClient::OpenURL.
 
       Service worker clients.openWindow() calls ContentBrowserClient::OpenURL()

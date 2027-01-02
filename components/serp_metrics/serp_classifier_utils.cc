@@ -16,7 +16,6 @@ namespace serp_metrics {
 namespace {
 
 constexpr auto kAllowedSearchEngines = base::MakeFixedFlatSet<SearchEngineType>(
-    base::sorted_unique,
     {SEARCH_ENGINE_BING, SEARCH_ENGINE_GOOGLE, SEARCH_ENGINE_YAHOO,
      SEARCH_ENGINE_DUCKDUCKGO, SEARCH_ENGINE_QWANT, SEARCH_ENGINE_ECOSIA,
      SEARCH_ENGINE_BRAVE, SEARCH_ENGINE_STARTPAGE});

@@ -78,21 +78,17 @@ substitutions:
       replace: 'enable_web_component_missing_deps = false'
 
   - description: |
-      Append `//brave/ui/webui/resources` to `no_explicit_any_exceptions`
-      so Brave's shared WebUI resources are not subject to the upstream
-      `noExplicitAny` lint.
+      Exempt `//brave/ui/webui/resources` from the `noExplicitAny` lint.
 
-      Done as a `+=` immediately after the list's declaration, rather
-      than as an in-list entry, so the addition doesn't depend on the
-      surrounding entries or trailing-comma formatting staying as they
-      are. The `[^\]]*` body keeps the match from running past the
-      list's own `]` (greedy `.*` would otherwise reach the `grit_flags`
-      list further down).
+      Brave's shared WebUI resources still use explicit `any`, so they
+      keep the exemption upstream's own WebUIs no longer have.
     regex:
-      re_pattern: '(no_explicit_any_exceptions = \[[^\]]*\])'
+      pattern: 'enable_no_explicit_any = !is_ash_webui'
       replace: |-
-        \1
-              no_explicit_any_exceptions += [ "//brave/ui/webui/resources" ]
+        enable_no_explicit_any =
+                  !is_ash_webui &&
+                  filter_include([ get_label_info(":lint_ts", "dir") ],
+                                 [ "//brave/ui/webui/resources" ]) == []
 
   - description: |
       Route the `grit("resources")` template call through Brave's

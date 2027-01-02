@@ -106,28 +106,62 @@ export default async function RunCommand(
         path.join(config.braveCoreDir, 'rewrite'),
       )
 
+  // The given paths are relative to `src/`, as plaster takes them, so each one
+  // goes to the repository holding it, as a path within that repository.
+  const filesByRepository = new Map<string, string[]>()
+  for (const filePath of filePaths) {
+    const { repository, relativePath } = splitSourcePath(repositories, filePath)
+    filesByRepository.set(repository.label, [
+      ...(filesByRepository.get(repository.label) ?? []),
+      relativePath,
+    ])
+  }
+
   // Every repository is updated the same way, from the directories the
   // repositories module resolves for it. Only chromium carries the exclusions
   // filter, the other repositories having no paths to exclude.
   Promise.all(
-    repositories.map((repo) =>
-      updatePatches(
+    repositories.map(async (repo) => {
+      // No given paths means every repository is updated; otherwise only the
+      // ones that hold some.
+      const onlyFiles =
+        filePaths.length === 0 ? [] : filesByRepository.get(repo.label)
+      if (onlyFiles === undefined) {
+        return { outdatedPlasterPaths: [], unmatchedFiles: [] }
+      }
+      const { outdatedPlasterPaths, unmatchedFiles } = await updatePatches(
         repo.path,
         repo.patchDir,
-        filePaths,
+        onlyFiles,
         repo.isChromium ? chromiumPathFilter : undefined,
         [],
         plasterPathFilterFor(repo),
-      ).then((outdated) =>
-        // Reported paths are repository-relative, so they are named the way
-        // the checkout sees them, which is how the plaster file that owns
-        // each one is found under `rewrite/`.
-        (outdated ?? []).map((source) => joinSourcePath(repo, source)),
-      ),
-    ),
+      )
+      // Reported paths are repository-relative, so they are named the way
+      // the checkout sees them, which is how the plaster file that owns
+      // each one is found under `rewrite/`.
+      return {
+        outdatedPlasterPaths: outdatedPlasterPaths.map((source) =>
+          joinSourcePath(repo, source),
+        ),
+        unmatchedFiles: unmatchedFiles.map((source) =>
+          joinSourcePath(repo, source),
+        ),
+      }
+    }),
   )
     .then((results) => {
-      const outdatedPlasterPaths = results.flat().filter(Boolean)
+      const unmatchedFiles = results.flatMap((r) => r.unmatchedFiles)
+      if (unmatchedFiles.length) {
+        console.error('\nNo modified file to write a patch for:')
+        for (const source of unmatchedFiles) {
+          console.error(`  - ${source}`)
+        }
+        process.exitCode = 1
+      }
+      const outdatedPlasterPaths = results
+        .flatMap((r) => r.outdatedPlasterPaths)
+        .filter(Boolean)
       if (outdatedPlasterPaths.length) {
         console.error('\nPlaster patches that could not be updated:')
         for (const source of outdatedPlasterPaths) {

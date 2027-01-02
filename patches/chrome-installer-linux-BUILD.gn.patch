@@ -1,5 +1,5 @@
 diff --git a/chrome/installer/linux/BUILD.gn b/chrome/installer/linux/BUILD.gn
-index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb817c3b9d 100644
+index bacbeadf331c209a0a45dccd70e44dc8f2852b92..e7d6359b4910127a7f7251d78ed2d7321edfb569 100644
 --- a/chrome/installer/linux/BUILD.gn
 +++ b/chrome/installer/linux/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,8 +10,8 @@ index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb
  import("//build/config/c++/c++.gni")
  import("//build/config/chrome_build.gni")
  import("//build/config/gclient_args.gni")
-@@ -117,6 +118,9 @@ if (build_with_internal_optimization_guide) {
-   }
+@@ -113,6 +114,9 @@ if (build_with_internal_optimization_guide) {
+       [ "$root_out_dir/liboptimization_guide_internal.so" ]
  }
  
 +packaging_files_executables -= excluded_packaging_files_executables
@@ -20,7 +20,7 @@ index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb
  packaging_files_binaries = packaging_files_executables + packaging_files_shlibs
  
  # TODO(mmoss) Any convenient way to get all the relevant build files?
-@@ -222,6 +226,10 @@ action("merge_rpm_dependencies") {
+@@ -218,6 +222,10 @@ action("merge_rpm_dependencies") {
  strip_binary("strip_chrome_binary") {
    binary_input = "$root_out_dir/chrome"
    deps = [ "//chrome" ]
@@ -31,7 +31,7 @@ index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb
  }
  
  strip_binary("strip_chrome_crashpad_handler") {
-@@ -237,6 +245,10 @@ strip_binary("strip_chrome_management_service") {
+@@ -233,6 +241,10 @@ strip_binary("strip_chrome_management_service") {
  strip_binary("strip_chrome_sandbox") {
    binary_input = "$root_out_dir/chrome_sandbox"
    deps = [ "//sandbox/linux:chrome_sandbox" ]
@@ -42,7 +42,7 @@ index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb
  }
  
  # On ChromeOS, system services depend on real ANGLE libraries rather than dummy
-@@ -400,6 +412,8 @@ copy("common_packaging_files") {
+@@ -391,6 +403,8 @@ copy("common_packaging_files") {
    }
  
    outputs = [ "$root_out_dir/installer/common/{{source_file_part}}" ]
@@ -51,7 +51,7 @@ index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb
  }
  
  copy("deb_packaging_files") {
-@@ -506,6 +520,7 @@ group("installer_deps") {
+@@ -497,6 +511,7 @@ group("installer_deps") {
      ":theme_files",
      "//chrome",
    ]
@@ -59,7 +59,7 @@ index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb
    public_deps += [
      "//chrome:packed_resources",
      "//chrome/browser/enterprise/connectors/device_trust/key_management/installer/management_service:chrome_management_service",
-@@ -592,11 +607,18 @@ group("installer_deps") {
+@@ -577,11 +592,18 @@ group("installer_deps") {
  template("linux_package") {
    assert(defined(invoker.channel))
    channel = invoker.channel
@@ -78,7 +78,7 @@ index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb
    }
  
    deb_target_name = "${target_name}_deb"
-@@ -608,8 +630,18 @@ template("linux_package") {
+@@ -593,8 +615,18 @@ template("linux_package") {
      inputs = packaging_files
      if (is_official_build) {
        outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${deb_arch}.deb" ]
@@ -97,7 +97,7 @@ index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb
      }
  
      args = [
-@@ -650,8 +682,16 @@ template("linux_package") {
+@@ -635,8 +667,16 @@ template("linux_package") {
        inputs = packaging_files
        if (is_official_build) {
          outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
@@ -114,7 +114,7 @@ index 2af5f1ea4090028e0ef91526d993653fb2f6eb64..deef07c696550ebc029a4afa0a9dc9cb
        }
  
        args = [
-@@ -834,3 +874,6 @@ if (!is_chromeos) {
+@@ -819,3 +859,6 @@ if (!is_chromeos) {
      }
    }
  }

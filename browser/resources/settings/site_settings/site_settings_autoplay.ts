@@ -3,44 +3,37 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js';
+import {SettingsViewMixinLit} from '../settings_page/settings_view_mixin_lit.js';
 import {ContentSettingsTypes} from '../site_settings/constants.js';
 
-import {getTemplate} from './site_settings_autoplay.html.js';
+import {getHtml} from './site_settings_autoplay.html.js';
 
-const SiteSettingsAutoplayPageBase = SettingsViewMixin(PolymerElement);
+const SiteSettingsAutoplayElementBase = SettingsViewMixinLit(CrLitElement);
 
-export class SiteSettingsAutoplayPage extends SiteSettingsAutoplayPageBase {
+export class SiteSettingsAutoplayElement extends SiteSettingsAutoplayElementBase {
   static get is() {
-    return 'site-settings-autoplay-page';
+    return 'site-settings-autoplay';
   }
 
-  static get template() {
-    return getTemplate();
+  override render() {
+    return getHtml.bind(this)();
   }
 
-  static get properties() {
-    return {
-      // Expose ContentSettingsTypes enum to the HTML template.
-      contentSettingsTypesEnum_: {
-        type: Object,
-        value: ContentSettingsTypes,
-      },
-    };
-  }
+  // Expose ContentSettingsTypes enum to the HTML template.
+  protected readonly contentSettingsTypesEnum_ = ContentSettingsTypes;
 
   // SettingsViewMixin implementation.
   override focusBackButton() {
-    this.shadowRoot!.querySelector('settings-subpage')!.focusBackButton();
+    this.shadowRoot.querySelector('settings-subpage')!.focusBackButton();
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'site-settings-autoplay-page': SiteSettingsAutoplayPage;
+    'site-settings-autoplay': SiteSettingsAutoplayElement;
   }
 }
 
-customElements.define(SiteSettingsAutoplayPage.is, SiteSettingsAutoplayPage);
+customElements.define(SiteSettingsAutoplayElement.is, SiteSettingsAutoplayElement);

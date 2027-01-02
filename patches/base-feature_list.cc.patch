@@ -1,8 +1,8 @@
 diff --git a/base/feature_list.cc b/base/feature_list.cc
-index ecf11817c67fef4fda64890d9c6db934d69d2c29..2df37254d4a5c0131d1a6613601f13011c16e807 100644
+index e9504023177c2a262f46dfde5f433329957d2d4e..4accfb6eb0352e01b6e713caad144aa7e0203068 100644
 --- a/base/feature_list.cc
 +++ b/base/feature_list.cc
-@@ -774,6 +774,9 @@ base::flat_set<std::string> FeatureList::GetFeaturesAssociatedWithTrial(
+@@ -827,6 +827,9 @@ base::flat_set<std::string> FeatureList::GetFeaturesAssociatedWithTrial(
  }
  
  bool FeatureList::IsFeatureOverridden(std::string_view feature_name) const {
@@ -12,7 +12,7 @@ index ecf11817c67fef4fda64890d9c6db934d69d2c29..2df37254d4a5c0131d1a6613601f1301
    return GetOverrideEntryByFeatureName(feature_name);
  }
  
-@@ -1260,6 +1263,7 @@ bool FeatureList::IsFeatureEnabledForOverrideState(
+@@ -1336,6 +1339,7 @@ bool FeatureList::IsFeatureEnabledForOverrideState(
  
  std::optional<bool> FeatureList::IsFeatureEnabledIfOverridden(
      const Feature& feature) const {
@@ -20,7 +20,7 @@ index ecf11817c67fef4fda64890d9c6db934d69d2c29..2df37254d4a5c0131d1a6613601f1301
    OverrideState overridden_state = GetOverrideState(feature);
  
    // If marked as OVERRIDE_USE_DEFAULT, fall through to returning empty.
-@@ -1268,6 +1272,11 @@ std::optional<bool> FeatureList::IsFeatureEnabledIfOverridden(
+@@ -1344,6 +1348,11 @@ std::optional<bool> FeatureList::IsFeatureEnabledIfOverridden(
    }
  
    return std::nullopt;

@@ -1,8 +1,8 @@
 diff --git a/ios/web/web_state/ui/crw_web_controller.mm b/ios/web/web_state/ui/crw_web_controller.mm
-index b39adc6e6cfe5d79665227dae6e07714e2dd1234..35b5124c05c664a6db61525b97ca09d630b007cc 100644
+index 37a03d460e3544b67261c0390409439e916590d9..3ac82e2082a37bc8d90c243539cf2bd8758155ea 100644
 --- a/ios/web/web_state/ui/crw_web_controller.mm
 +++ b/ios/web/web_state/ui/crw_web_controller.mm
-@@ -348,11 +348,11 @@ JavaScriptCompletionBlock WrapCompletionBlock(
+@@ -350,11 +350,11 @@ JavaScriptCompletionBlock WrapCompletionBlock(
        web::AnnotationsTextManager::CreateForWebState(_webStateImpl);
      }
  

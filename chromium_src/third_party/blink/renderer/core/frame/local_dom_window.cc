@@ -66,7 +66,7 @@ namespace {
 // frame size replicated via viewport intersection. That size is in layout
 // pixels, so convert to CSS pixels the same way innerWidth/innerHeight do.
 int CssPixelsFromOutermostLayoutSize(const LocalFrame* frame, int layout_px) {
-  return AdjustForAbsoluteZoom::AdjustInt(layout_px, frame->LayoutZoomFactor());
+  return absolute_zoom::AdjustInt(layout_px, frame->LayoutZoomFactor());
 }
 
 int TopViewportWidth(const LocalDOMWindow* window) {

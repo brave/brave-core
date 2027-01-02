@@ -1,8 +1,8 @@
 diff --git a/components/soda/constants.cc b/components/soda/constants.cc
-index 0b3e90ce10be16f5c5c1302c506574464571ad95..eda28f5887af1c2eb520d9d36a8d699ef7ac9d4f 100644
+index bfd8e1a23b87254c6a43f8c822bf486227fb8375..03ee2e762d89aac60386b776e1d9b4c465037523 100644
 --- a/components/soda/constants.cc
 +++ b/components/soda/constants.cc
-@@ -228,6 +228,9 @@ std::optional<SodaLanguagePackComponentConfig> GetLanguageComponentConfig(
+@@ -283,6 +283,9 @@ std::optional<SodaLanguagePackComponentConfig> GetLanguageComponentConfig(
  std::optional<SodaLanguagePackComponentConfig>
  GetLanguageComponentConfigMatchingLanguageSubtag(
      std::string_view language_name) {
@@ -10,25 +10,25 @@ index 0b3e90ce10be16f5c5c1302c506574464571ad95..eda28f5887af1c2eb520d9d36a8d699e
 +    return config;
 +  }
    // Use full locale to get Chinese variant config.
-   auto locale = MaybeMapToChineseLocale(language_name);
+   const std::string locale = CanonicalizeLocale(language_name);
    if (locale.substr(0, 3) == kChineseLocaleNoCountry) {
-@@ -260,6 +263,9 @@ LanguageCode GetLanguageCodeByComponentId(std::string_view component_id) {
+@@ -305,6 +308,9 @@ LanguageCode GetLanguageCodeByComponentId(std::string_view component_id) {
  }
  
  std::string GetLanguageName(LanguageCode language_code) {
 +  if (const auto* locale = FindBraveOnlyLocaleByCode(language_code)) {
 +    return std::string(locale->language_name);
 +  }
-   std::string language_name;
-   if (language_code != LanguageCode::kNone) {
-     std::optional<SodaLanguagePackComponentConfig> language_config =
-@@ -273,6 +279,9 @@ std::string GetLanguageName(LanguageCode language_code) {
+   if (language_code == LanguageCode::kNone) {
+     return std::string();
+   }
+@@ -322,6 +328,9 @@ std::string GetLanguageName(LanguageCode language_code) {
  }
  
  LanguageCode GetLanguageCode(std::string_view language_name) {
 +  if (const auto* locale = FindBraveOnlyLocaleByName(language_name)) {
 +    return locale->language_code;
 +  }
-   std::optional<SodaLanguagePackComponentConfig> language_config =
-       GetLanguageComponentConfig(language_name);
-   if (language_config.has_value()) {
+   if (const std::optional<SodaLanguagePackComponentConfig> language_config =
+           GetLanguageComponentConfig(language_name)) {
+     return language_config->language_code;

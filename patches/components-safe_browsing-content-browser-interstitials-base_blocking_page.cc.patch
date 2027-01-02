@@ -1,5 +1,5 @@
 diff --git a/components/safe_browsing/content/browser/interstitials/base_blocking_page.cc b/components/safe_browsing/content/browser/interstitials/base_blocking_page.cc
-index 444f9b1f268332ebb9581ae58606c566c74712ec..5d9181fb92e996c6a3bbc308b72be2d63c21c3aa 100644
+index 3ca5ffa3a931a8a26ebbd1f52f56f72118ca721d..1bafd18ba9caf3214f4380010fa3f07f877255fd 100644
 --- a/components/safe_browsing/content/browser/interstitials/base_blocking_page.cc
 +++ b/components/safe_browsing/content/browser/interstitials/base_blocking_page.cc
 @@ -60,7 +60,7 @@ BaseBlockingPage::BaseBlockingPage(

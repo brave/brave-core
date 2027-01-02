@@ -20,6 +20,6 @@ substitutions:
       'Redirect upstream kImageCopied tests to a non-suppressed toast.'
     regex:
       pattern: 'ToastId::kImageCopied'
-      replace: 'ToastId::kClearBrowsingData'
+      replace: 'ToastId::kNonMilestoneUpdate'
 
     count: 0

@@ -42,6 +42,10 @@ extension String {
 }
 
 class OpenPassBookHelper: NSObject {
+  /// The largest `.pkpass` or `.pkpasses` file that is downloaded or read into memory. Matches the
+  /// cap `Unzip.unzip(data:)` applies to bundles and Chromium's `kMaxPassKitDownloadBytes`.
+  static let maxPassBytes = 10 * 1024 * 1024
+
   private let mimeType: String
   fileprivate var passURL: URL
 
@@ -90,7 +94,7 @@ class OpenPassBookHelper: NSObject {
   }
 
   @concurrent private func parsePasses() async throws -> [PKPass] {
-    let passData = try Data(contentsOf: passURL)
+    let passData = try Self.readPassData(at: passURL)
     if mimeType == MIMEType.passbookBundle {
       let files = try await Unzip.unzip(data: passData)
       do {
@@ -101,6 +105,18 @@ class OpenPassBookHelper: NSObject {
       }
     }
     return try [PKPass(data: passData)]
+  }
+
+  /// Reads the pass file at `url`, throwing if it is larger than `maxPassBytes`.
+  static func readPassData(at url: URL) throws -> Data {
+    let handle = try FileHandle(forReadingFrom: url)
+    defer { try? handle.close() }
+    // Read one byte past the cap, so an oversized file is rejected without loading all of it.
+    let data = try handle.read(upToCount: maxPassBytes + 1) ?? Data()
+    guard data.count <= maxPassBytes else {
+      throw CocoaError(.fileReadTooLarge)
+    }
+    return data
   }
 
   @concurrent func enumerateFiles(

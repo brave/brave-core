@@ -1,17 +1,17 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_collection_node.cc b/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
-index 9f29b17ece788d45f86594f20dd76ca17c344cf1..16941ef6bf766c4d12f3772169ed375c0404bd21 100644
+index 753368bca8f7c8a40c025fbd8ac5ce7d55373cfa..a55270d65641523ccca9b22e55194f672d3bf527 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
-@@ -30,6 +30,8 @@ TabCollectionNode::Type GetTypeFromNode(tabs::ConstChildPtr node_data_) {
-           node_data_)) {
-     switch (std::get<tabs::ConstDanglingUntriagedTabCollection>(node_data_)
-                 ->type()) {
+@@ -38,6 +38,8 @@ TabCollectionNode::Type GetTypeFromHandle(
+     tabs::TabCollectionNodeHandle handle) {
+   if (std::holds_alternative<tabs::TabCollectionHandle>(handle)) {
+     switch (GetFromHandle<tabs::TabCollectionHandle>(handle)->type()) {
 +      case tabs::TabCollection::Type::TREE_NODE:
 +        return TabCollectionNode::Type::TREE_NODE;
        case tabs::TabCollection::Type::TABSTRIP:
          return TabCollectionNode::Type::TABSTRIP;
        case tabs::TabCollection::Type::PINNED:
-@@ -78,6 +80,8 @@ tabs::TabCollectionNodeHandle GetHandleFromNode(tabs::ConstChildPtr node_data) {
+@@ -71,6 +73,8 @@ class CollectionTestViewImpl : public views::View {
  std::unique_ptr<views::View> TabCollectionNode::CreateViewForNode(
      TabCollectionNode* node_for_view) {
    switch (node_for_view->type()) {
@@ -20,12 +20,12 @@ index 9f29b17ece788d45f86594f20dd76ca17c344cf1..16941ef6bf766c4d12f3772169ed375c
      case Type::TABSTRIP:
        return std::make_unique<TabStripView>(
            static_cast<RootTabCollectionNode*>(node_for_view));
-@@ -118,7 +122,7 @@ std::unique_ptr<views::View> TabCollectionNode::Initialize() {
-           node_data_)) {
-     const tabs::TabCollection* collection =
-         std::get<tabs::ConstDanglingUntriagedTabCollection>(node_data_);
--    for (const auto& child_data : collection->GetChildren()) {
-+    for (const tabs::Child& child_data : tree_tab_view_utils::GetUnwrappedChildren(*collection)) {
-       tabs::ConstChildPtr child_ptr;
-       if (std::holds_alternative<std::unique_ptr<tabs::TabCollection>>(
-               child_data)) {
+@@ -130,7 +134,7 @@ std::unique_ptr<views::View> TabCollectionNode::Initialize() {
+   }
+ 
+   const tabs::TabCollection* collection = GetTabCollection();
+-  for (const auto& child_data : collection->GetChildren()) {
++  for (const tabs::Child& child_data : tree_tab_view_utils::GetUnwrappedChildren(*collection)) {
+     const tabs::TabCollectionNodeHandle child_handle = std::visit(
+         [](const auto& child) -> tabs::TabCollectionNodeHandle {
+           return child->GetHandle();

@@ -56,7 +56,8 @@ export class BraveAccountPasswordStrengthMeterElement extends CrLitElement {
     this.style.setProperty('--minimum-strength', `${MINIMUM_PASSWORD_STRENGTH}`)
   }
 
-  override firstUpdated() {
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
     // Reserve a width for the label that fits the widest of the four category
     // strings so the bar's pixel width stays constant as the category changes
     // — otherwise the percentage-positioned threshold tick would slide

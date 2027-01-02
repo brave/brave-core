@@ -81,11 +81,27 @@ class ForkIndex:
             'extensions/browser/api/web_request/'
             'web_request_proxying_url_loader_factory.cc'
         ),
+        'browser/renderer_context_menu/force_paste_browsertest.cc': (
+            'chrome/browser/renderer_context_menu/'
+            'render_view_context_menu_browsertest.cc'
+        ),
+        'browser/renderer_context_menu/rewrite_in_place_browsertest.cc': (
+            'chrome/browser/renderer_context_menu/'
+            'render_view_context_menu_browsertest.cc'
+        ),
+        'browser/ui/android/extensions/java/src/org/chromium/brave/browser/'
+        'extensions/BraveExtensionsMenuCoordinator.java': (
+            'chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/'
+            'browser/toolbar/extensions/ExtensionActionIconUtil.java'
+        ),
         'browser/ui/webui/settings/brave_search_engines_handler.cc': (
             'chrome/browser/ui/webui/settings/search_engines_handler.cc'
         ),
         'chromium_src/chrome/common/channel_info_posix.cc': (
             'base/version_info/nix/version_extra_utils.cc'
+        ),
+        'chromium_src/components/permissions/permission_request_manager.cc': (
+            'components/permissions/permission_request_manager.cc'
         ),
         'ios/browser/api/history/history_driver_ios.mm': (
             'ios/chrome/browser/history/ui_bundled/'

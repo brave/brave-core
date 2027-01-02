@@ -52,7 +52,14 @@
       this.ollamaService = OllamaService.getRemote()
    }
 
-   static getInstance(): BraveLeoAssistantBrowserProxyImpl {
+   static setInstance(obj: BraveLeoAssistantBrowserProxy) {
+
+     instance = obj
+
+   }
+
+
+   static getInstance(): BraveLeoAssistantBrowserProxy {
      return instance || (instance = new BraveLeoAssistantBrowserProxyImpl())
    }
 
@@ -92,4 +99,4 @@
    }
  }
 
- let instance: BraveLeoAssistantBrowserProxyImpl|null = null
+ let instance: BraveLeoAssistantBrowserProxy|null = null

@@ -20,10 +20,10 @@ brave_resources_extra_grdps = [
 
 brave_resources_extra_grdps_deps = [ "//brave/ui/webui/resources:grdp" ]
 
-# At the moment, all non-static resources are only required for polymer WebUI.
-# This could change and, when it does, the `include_polymer` conditional can be
-# removed here and the one in //brave/ui/webui/resources/BUILD.gn be relied on
-# to only add polymer-related files when appropriate.
+# At the moment, all non-static resources are only required for desktop WebUI.
+# This could change and, when it does, the condition here can be removed and the
+# `include_desktop_webui` one in //brave/ui/webui/resources/BUILD.gn be relied
+# on to only add desktop-WebUI-related files when appropriate.
 if ((!is_android && !is_ios) || enable_extensions_core) {
   brave_resources_extra_grdps +=
       [ "$brave_resources_extra_grdps_path/resources.grdp" ]

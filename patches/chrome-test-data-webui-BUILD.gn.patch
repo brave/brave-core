@@ -1,5 +1,5 @@
 diff --git a/chrome/test/data/webui/BUILD.gn b/chrome/test/data/webui/BUILD.gn
-index 5ef7e5825719ed54a9e3fa97d9b24c99e720780d..cfdcb63d846b5093ef82de2d3a858e0957a6fa94 100644
+index 2056e8e1046808289ea0a59db4fc74094042081a..4651515ffa9d19d649fd2b457ceccdc6ffdae0b4 100644
 --- a/chrome/test/data/webui/BUILD.gn
 +++ b/chrome/test/data/webui/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 5ef7e5825719ed54a9e3fa97d9b24c99e720780d..cfdcb63d846b5093ef82de2d3a858e09
  import("//build/config/ui.gni")
  import("//chrome/common/features.gni")
  import("//chrome/test/include_js_tests.gni")
-@@ -1156,6 +1157,8 @@ generate_grd("build_grd") {
+@@ -1170,6 +1171,8 @@ generate_grd("build_grd") {
  
    manifest_files =
        filter_include(get_target_outputs(":build_ts"), [ "*_manifest.json" ])

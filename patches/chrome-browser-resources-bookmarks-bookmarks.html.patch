@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/resources/bookmarks/bookmarks.html b/chrome/browser/resources/bookmarks/bookmarks.html
-index 751a85a5cb3ec85e5c4981c21216adcfeec39856..98fce08d66bb5d2e6c339657ab8809ba441a74ee 100644
+index daca06e3af28fb16213a10d44a0a18959089ce60..28df86dff374785e5666fccad89b48e12215fb37 100644
 --- a/chrome/browser/resources/bookmarks/bookmarks.html
 +++ b/chrome/browser/resources/bookmarks/bookmarks.html
-@@ -30,6 +30,7 @@
-       background: var(--color-webui-page-background);
-     }
+@@ -156,6 +156,7 @@
+        //chrome/browser/ui/views/bookmarks/bookmark_drag_drop_views.cc:DragImageSpec,
+        //chrome/browser/resources/bookmarks/dnd_manager.ts:DragImageSpec) */
    </style>
 +  <link rel="stylesheet" href="chrome://resources/brave/page_specific/bookmarks/bookmarks_loading_shim.css">
  </head>

@@ -1,8 +1,8 @@
 diff --git a/ui/webui/resources/tools/minify_js.py b/ui/webui/resources/tools/minify_js.py
-index 52df2228c0b1644d157c7bbcd7a01317daabf435..9b2f397be3978eee3a8b10ab3ee103fff9b6ca14 100755
+index d16a5a73f7f03717b84e5bb9977beda96b9d1561..f03e35f563af90154c36442133eca39dcf255c23 100755
 --- a/ui/webui/resources/tools/minify_js.py
 +++ b/ui/webui/resources/tools/minify_js.py
-@@ -57,5 +57,7 @@ def main(argv):
+@@ -58,5 +58,7 @@ def main(argv):
      json.dump(manifest_data, manifest_file)
  
  

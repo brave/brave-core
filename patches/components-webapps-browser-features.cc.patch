@@ -1,5 +1,5 @@
 diff --git a/components/webapps/browser/features.cc b/components/webapps/browser/features.cc
-index 6b9f58da35aa7fb40a04ecc6bfe0cda7bb2c46b1..ae7682aac582f4b82f78362303acda149cc8f480 100644
+index 993c71f36f5f43838ea7650f9a91ff141e1b261d..9e23c073d755d2f2671f8d9e7ff92df88e76512c 100644
 --- a/components/webapps/browser/features.cc
 +++ b/components/webapps/browser/features.cc
 @@ -41,12 +41,8 @@ BASE_FEATURE(kInstallableRootFaviconFallback, base::FEATURE_ENABLED_BY_DEFAULT);

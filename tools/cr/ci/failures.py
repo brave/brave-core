@@ -11,6 +11,11 @@ import enum
 import re
 
 
+class CredentialsError(RuntimeError):
+    """A CI system rejected the credentials, as it will every other request,
+    so nothing it holds can be read until someone replaces them."""
+
+
 class Kind(enum.StrEnum):
     """What a failed build most likely needs. A hint for whoever reads the
     report, not a verdict: the log tail is there to check it against."""
@@ -54,6 +59,8 @@ _TEST_TAIL_LINES = 40
 # rejections of a message or an interface.
 _TEST_ERROR = re.compile(
     r'\berror:|:FATAL:|Check failed|bad\s+Mojo\s+message|No binder found'
+    # A gtest assertion, `file.cc:12: Failure`.
+    r'|:\d+: Failure\b'
 )
 # How many of those lines a report keeps.
 _TEST_ERROR_LINES = 20

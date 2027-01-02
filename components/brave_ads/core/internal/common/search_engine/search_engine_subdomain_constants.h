@@ -16,7 +16,6 @@ namespace brave_ads {
 // See https://www.wikipedia.org/.
 inline constexpr auto kWikipediaSearchEngineSubdomains =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {"af", "ar", "arz", "ast", "az",  "azb", "be", "bg",    "bn",
          "ca", "ce", "ceb", "cs",  "cy",  "da",  "de", "el",    "en",
          "eo", "es", "et",  "eu",  "fa",  "fi",  "fr", "gl",    "he",
@@ -29,7 +28,6 @@ inline constexpr auto kWikipediaSearchEngineSubdomains =
 // See https://uk.yahoo.com/everything/world.
 inline constexpr auto kYahooSearchEngineSubdomains =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {"au",      "be", "br",       "ca", "de", "en-maktoob", "es",
          "espanol", "fr", "fr-be",    "gr", "hk", "id",         "ie",
          "in",      "it", "malaysia", "nz", "ph", "qc",         "ro",

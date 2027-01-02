@@ -8,3 +8,8 @@ substitutions:
     set_feature_flag_default_state:
       feature_name: kAimEnabled
       value: base::FEATURE_DISABLED_BY_DEFAULT
+
+  - description: 'Ship kAimServerEligibilitySaveCookiesEnabled disabled.'
+    set_feature_flag_default_state:
+      feature_name: kAimServerEligibilitySaveCookiesEnabled
+      value: base::FEATURE_DISABLED_BY_DEFAULT

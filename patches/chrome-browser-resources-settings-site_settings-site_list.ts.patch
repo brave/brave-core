@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/site_settings/site_list.ts b/chrome/browser/resources/settings/site_settings/site_list.ts
-index 1d6ed183bcde548ef1e02477f1ba72b8ca5c5ba4..f6fcb30e88917edeaf2836d243f57332e7db1893 100644
+index b82d975658aae3ab0e2bf3dc91a5a9688cd4858d..fc04fb3841d50adc5858af574efdda00e019669b 100644
 --- a/chrome/browser/resources/settings/site_settings/site_list.ts
 +++ b/chrome/browser/resources/settings/site_settings/site_list.ts
 @@ -310,6 +310,13 @@ export class SiteListElement extends SiteListElementBase {

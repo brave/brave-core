@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/permissions/chip/permission_dashboard_controller.cc b/chrome/browser/ui/views/permissions/chip/permission_dashboard_controller.cc
-index b88ae902e308be7b640f886cec1f8ef85ce56c20..2229aabeebf8d799af72c7b6a2de165e0cccfe62 100644
+index dc590f89eac25b2814db3a57bb266f56c3156470..aac007406d50755e80793f6422c6bcd895b21203 100644
 --- a/chrome/browser/ui/views/permissions/chip/permission_dashboard_controller.cc
 +++ b/chrome/browser/ui/views/permissions/chip/permission_dashboard_controller.cc
-@@ -305,7 +305,12 @@ bool PermissionDashboardController::Update(
+@@ -307,7 +307,12 @@ bool PermissionDashboardController::Update(
    // Always update the icon and the message as they may change based on used
    // permissions.
    indicator_chip->SetChipIcon(indicator_model->icon());

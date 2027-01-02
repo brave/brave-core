@@ -1,8 +1,8 @@
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneFactory.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneFactory.java
-index afdfca4bf17a7752d93bc4e01e627ef58cf50b4b..817e79d096490fb873cb4dea4465d03ccfeeccbc 100644
+index 49fd08028118c149f2ac30e7f12d86ab3bdb66a7..8aa130b307e098ae02b920dce20b6c7f5f7297fd 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneFactory.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneFactory.java
-@@ -210,7 +210,7 @@ public class TabSwitcherPaneFactory {
+@@ -209,7 +209,7 @@ public class TabSwitcherPaneFactory {
          Supplier<TabModel> tabModelSupplier = () -> tabModelSelector.getModel(isIncognito);
          TabSwitcherPaneBase pane =
                  isIncognito

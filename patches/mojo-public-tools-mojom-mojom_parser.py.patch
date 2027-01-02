@@ -1,13 +1,13 @@
 diff --git a/mojo/public/tools/mojom/mojom_parser.py b/mojo/public/tools/mojom/mojom_parser.py
-index eb6c84ef475f06a03715b521be7b5a73abfa3050..45ca94d904971afa1722161ed4c05545149988a6 100755
+index c80b3c2bc5e63973f667b0a941ede0fa9c683e61..377955b9936ee3662b56dc921251004159da1703 100755
 --- a/mojo/public/tools/mojom/mojom_parser.py
 +++ b/mojo/public/tools/mojom/mojom_parser.py
-@@ -563,6 +563,8 @@ already present in the provided output root.""",
+@@ -564,6 +564,8 @@ already present in the provided output root.""",
    logging.info('Finished')
  
  
 +import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == '__main__':
-   Run(sys.argv[1:])
-   # Exit without running GC, which can save multiple seconds due to the large
+   # Disabling GC prevents collecting cycles, but this is a short-lived process
+   # so the cost is acceptable and avoids cyclic GC traversal overhead.

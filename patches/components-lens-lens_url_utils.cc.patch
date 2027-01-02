@@ -1,0 +1,14 @@
+diff --git a/components/lens/lens_url_utils.cc b/components/lens/lens_url_utils.cc
+index a8fca49a2ebc47cca072c2b16325dab21f87240a..fc4251886f0a86dd8eddbd1898ffe2b4483a4092 100644
+--- a/components/lens/lens_url_utils.cc
++++ b/components/lens/lens_url_utils.cc
+@@ -127,6 +127,9 @@ namespace lens {
+ void AppendLogsQueryParam(
+     std::string* query_string,
+     const std::vector<lens::mojom::LatencyLogPtr>& log_data) {
++  if ((true)) {
++    return;
++  }
+   if (!log_data.empty()) {
+     AppendQueryParam(query_string, kLensMetadataParameter,
+                      LensMetadata::CreateProto(std::move(log_data)).c_str());

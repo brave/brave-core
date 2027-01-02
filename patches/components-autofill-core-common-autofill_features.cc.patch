@@ -1,8 +1,8 @@
 diff --git a/components/autofill/core/common/autofill_features.cc b/components/autofill/core/common/autofill_features.cc
-index 17a97fa95f33dae99ec035bcddcb0e4e90ce49fe..d50b3cba603e5cd1ca50bf60d52e6ea48bcf85c8 100644
+index 41de6d7348b7e88b17819cb9da26dae69f771adf..af50679b255320c7149173fe3ba2275b35f5bad0 100644
 --- a/components/autofill/core/common/autofill_features.cc
 +++ b/components/autofill/core/common/autofill_features.cc
-@@ -266,7 +266,7 @@ BASE_FEATURE_PARAM(
+@@ -267,7 +267,7 @@ BASE_FEATURE_PARAM(
  
  // If enabled, the client may trigger the server model for AutofillAI type
  // predictions.
@@ -11,7 +11,7 @@ index 17a97fa95f33dae99ec035bcddcb0e4e90ce49fe..d50b3cba603e5cd1ca50bf60d52e6ea4
  
  // The maximum duration for which an AutofillAI server model response is kept in
  // the local cache. NOTE: It is advisable to choose a value that is at least as
-@@ -415,7 +415,7 @@ DEFINE_FEATURE_WITH_MOBILE_COUNTRY_RESTRICTION(
+@@ -410,7 +410,7 @@ DEFINE_FEATURE_WITH_MOBILE_COUNTRY_RESTRICTION(
      kAutofillAiWalletVehicleRegistration);
  
  // Enables the second iteration AutofillAI.
@@ -20,7 +20,7 @@ index 17a97fa95f33dae99ec035bcddcb0e4e90ce49fe..d50b3cba603e5cd1ca50bf60d52e6ea4
  
  // When enabled, autofill will fill not skip filling fields that had an initial
  // value which was modified.
-@@ -423,9 +423,7 @@ BASE_FEATURE(kAutofillAllowFillingModifiedInitialValues,
+@@ -418,9 +418,7 @@ BASE_FEATURE(kAutofillAllowFillingModifiedInitialValues,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
  // When enabled, the ambient autofill experience is enabled in Chrome.
@@ -31,7 +31,7 @@ index 17a97fa95f33dae99ec035bcddcb0e4e90ce49fe..d50b3cba603e5cd1ca50bf60d52e6ea4
  // A comma-separated list of EntityType string names (e.g. "Passport,Driver's
  // license,Vehicle") supported for Ambient Autofill, in addition to any types
  // enabled via `kAutofillAmbientAutofillPassport` or
-@@ -461,9 +459,7 @@ BASE_FEATURE(kAutofillAmbientAutofillSpiiCache,
+@@ -456,9 +454,7 @@ BASE_FEATURE(kAutofillAmbientAutofillSpiiCache,
  
  // Controls whether pContext suggestion suppression in Ambient Autofill is
  // enabled, including the UI to suppress suggestions.
