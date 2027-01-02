@@ -78,7 +78,8 @@ void BodySnifferURLLoader::ReportDelivery(
           << " sent=" << us(d.sent) << " network=" << us(status.completion_time)
           << " received=" << us(d.received) << " bytes=" << d.bytes
           << " writes=" << d.writes << " callbacks=" << d.callbacks
-          << " stalls=" << d.stalls << " error=" << status.error_code;
+          << " stalls=" << d.stalls << " error=" << status.error_code
+          << " pipe_kib=" << pipe_kib_;
 }
 
 // static
@@ -90,7 +91,8 @@ BodySnifferURLLoader::CreateLoader(
     base::WeakPtr<BodySnifferThrottle> throttle,
     network::mojom::URLResponseHeadPtr response_head,
     Handler handler,
-    scoped_refptr<base::SequencedTaskRunner> task_runner) {
+    scoped_refptr<base::SequencedTaskRunner> task_runner,
+    int pipe_kib) {
   mojo::PendingRemote<network::mojom::URLLoader> url_loader;
   mojo::PendingRemote<network::mojom::URLLoaderClient> url_loader_client;
   mojo::PendingReceiver<network::mojom::URLLoaderClient>
@@ -102,7 +104,16 @@ BodySnifferURLLoader::CreateLoader(
       std::move(url_loader_client), std::move(task_runner)));
 
   mojo::ScopedDataPipeConsumerHandle body_to_send;
-  mojo::CreateDataPipe(nullptr, loader->body_producer_handle_, body_to_send);
+  // Fixed experimental capacities only. A failed larger allocation leaves
+  // the ordinary pipe and all of the same content checks in place.
+  if ((pipe_kib == 256 || pipe_kib == 1024) &&
+      mojo::CreateDataPipe(static_cast<uint32_t>(pipe_kib) * 1024u,
+                           loader->body_producer_handle_,
+                           body_to_send) == MOJO_RESULT_OK) {
+    loader->pipe_kib_ = pipe_kib;
+  } else {
+    mojo::CreateDataPipe(nullptr, loader->body_producer_handle_, body_to_send);
+  }
 
   BodySnifferURLLoader* loader_rawptr = loader.get();
   mojo::MakeSelfOwnedReceiver(std::move(loader),

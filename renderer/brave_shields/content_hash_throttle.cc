@@ -128,7 +128,9 @@ std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateContentHashThrottle(
     throttle->SetDeliveryOptions(
         {.prefill =
              base::GetFieldTrialParamByFeatureAsBool(feature, "prefill", false),
-         .network_queue = network_queue});
+         .network_queue = network_queue,
+         .pipe_kib =
+             base::GetFieldTrialParamByFeatureAsInt(feature, "pipe_kib", 0)});
   }
   throttle->AddHandler(std::make_unique<ContentHashBodyHandler>(
       throttle->GetWeakPtr(),

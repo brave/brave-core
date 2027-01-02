@@ -155,8 +155,8 @@ constexpr char kStartWorker[] = R"(
     worker.onerror = () => resolve('error');
   }))";
 
-std::string LargeScript(char fill) {
-  return base::StrCat({"/*", std::string(200000, fill), "*/", kUnlistedScript});
+std::string LargeScript(char fill, size_t length = 200000) {
+  return base::StrCat({"/*", std::string(length, fill), "*/", kUnlistedScript});
 }
 
 std::unique_ptr<net::test_server::HttpResponse> HandleScriptRequest(
@@ -169,6 +169,9 @@ std::unique_ptr<net::test_server::HttpResponse> HandleScriptRequest(
     body = kListedScript;
   } else if (path == "/prefix.js" || path == "/prefix-hit.js") {
     large_body = LargeScript(path == "/prefix.js" ? 'x' : 'a');
+    body = large_body;
+  } else if (path == "/large-relay.js") {
+    large_body = LargeScript('x', 1200000);
     body = large_body;
   } else if (path == kUnlistedScriptPath) {
     body = kUnlistedScript;
@@ -325,24 +328,26 @@ class ContentHashPrefixTestBase : public ContentHashBlockingTestBase {
         base::test::RunUntil([&]() { return list->Find(digest) != nullptr; }));
   }
 
-  void CheckLargeMiss(ContentHashResult outcome) {
+  void CheckLargeMiss(ContentHashResult outcome,
+                      std::string_view path = "/prefix.js",
+                      size_t length = 200000) {
     NavigateToURL(PageURL());
     // SRI checks the buffered prefix and every byte streamed through
     // afterwards.
     const auto integrity = base::StrCat(
         {"sha256-",
-         base::Base64Encode(crypto::hash::Sha256(LargeScript('x')))});
-    EXPECT_EQ("unlisted",
-              content::EvalJs(web_contents(), content::JsReplace(R"(
+         base::Base64Encode(crypto::hash::Sha256(LargeScript('x', length)))});
+    EXPECT_EQ("unlisted", content::EvalJs(web_contents(),
+                                          content::JsReplace(R"(
     new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = '/prefix.js';
+      script.src = $2;
       script.integrity = $1;
       script.onload = () => resolve(window.carbResult);
       script.onerror = () => resolve('error');
       document.head.appendChild(script);
     }))",
-                                                                 integrity)));
+                                                             integrity, path)));
     ExpectContentHashResult(outcome);
   }
 };
@@ -427,6 +432,36 @@ IN_PROC_BROWSER_TEST_F(ContentHashDeliveryTest, ReplacementSendsOnlyStub) {
   NavigateToURL(PageURL());
   EXPECT_EQ("stub", LoadScript("b.com", "/prefix-hit.js"));
   ExpectContentHashResult(ContentHashResult::kReplaced);
+}
+
+class ContentHashWidePipeTest : public ContentHashPrefixTestBase {
+ public:
+  ContentHashWidePipeTest() {
+    feature_list_.InitAndEnableFeatureWithParameters(
+        brave_shields::features::kBraveAdblockContentHashBlocking,
+        {{"measure_delivery", "true"},
+         {"prefill", "true"},
+         {"pipe_kib", "1024"}});
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(ContentHashWidePipeTest, PreservesLargerThanPipe) {
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  CheckLargeMiss(ContentHashResult::kPrefixMismatch, "/large-relay.js",
+                 1200000);
+}
+
+IN_PROC_BROWSER_TEST_F(ContentHashWidePipeTest, BlockStillSuppressesOriginal) {
+  UpdateAdBlockInstanceWithRules(base::StrCat({kCanonicalPath, "$script"}));
+  ASSERT_NO_FATAL_FAILURE(LoadVerifiedFixture());
+  NavigateToURL(PageURL());
+  EXPECT_EQ("error", LoadScript("b.com", "/prefix-hit.js"));
+  EXPECT_EQ("undefined",
+            content::EvalJs(web_contents(), "typeof window.carbResult"));
+  ExpectContentHashResult(ContentHashResult::kBlocked);
 }
 
 // Exercise the original POC behavior with worker handling explicitly enabled.

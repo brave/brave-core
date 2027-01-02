@@ -158,7 +158,8 @@ class BodySnifferURLLoader : public network::mojom::URLLoaderClient,
   CreateLoader(base::WeakPtr<BodySnifferThrottle> throttle,
                network::mojom::URLResponseHeadPtr response_head,
                Handler handler,
-               scoped_refptr<base::SequencedTaskRunner> task_runner);
+               scoped_refptr<base::SequencedTaskRunner> task_runner,
+               int pipe_kib = 0);
 
  private:
   BodySnifferURLLoader(base::WeakPtr<BodySnifferThrottle> throttle,
@@ -227,6 +228,7 @@ class BodySnifferURLLoader : public network::mojom::URLLoaderClient,
   size_t bytes_remaining_in_buffer_;
   bool source_eof_ = false;
   bool prefill_ = false;
+  int pipe_kib_ = 0;
   struct DeliveryStats;
   std::unique_ptr<DeliveryStats> delivery_;
 

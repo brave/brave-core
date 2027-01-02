@@ -10,6 +10,7 @@
 #include "brave/components/body_sniffer/body_sniffer_url_loader.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
+#include "net/base/net_errors.h"
 #include "net/http/http_content_disposition.h"
 #include "net/http/http_response_headers.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
@@ -111,7 +112,12 @@ void BodySnifferThrottle::WillProcessResponse(
   std::tie(new_remote, new_receiver, url_loader, body) =
       BodySnifferURLLoader::CreateLoader(weak_factory_.GetWeakPtr(),
                                          response_head->Clone(),
-                                         std::move(handler), task_runner_);
+                                         std::move(handler), task_runner_,
+                                         delivery_ ? delivery_->pipe_kib : 0);
+  if (!body) {
+    CancelWithError(net::ERR_INSUFFICIENT_RESOURCES);
+    return;
+  }
   if (delivery_) {
     url_loader->ConfigureDelivery(delivery_->prefill, delivery_->network_queue);
   }

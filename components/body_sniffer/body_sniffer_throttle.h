@@ -40,6 +40,7 @@ class BodySnifferThrottle final : public blink::URLLoaderThrottle {
   struct DeliveryOptions {
     bool prefill;
     bool network_queue;
+    int pipe_kib = 0;
   };
   void SetDeliveryOptions(DeliveryOptions options) { delivery_ = options; }
 
