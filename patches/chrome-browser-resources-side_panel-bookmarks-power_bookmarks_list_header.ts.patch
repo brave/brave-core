@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_list_header.ts b/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_list_header.ts
-index d0c58553d8b7b835b331ece8c6c6666b298899a8..ae09b6b1a2db8d5ac78b06b829c36b7cab4b1504 100644
+index 8858de610b5019d31adef497290441a0f06d2df4..8b75cb301475d3f8e3155b059c822e66ccc64b02 100644
 --- a/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_list_header.ts
 +++ b/chrome/browser/resources/side_panel/bookmarks/power_bookmarks_list_header.ts
-@@ -113,6 +113,7 @@ export class PowerBookmarksListHeaderElement extends CrLitElement {
+@@ -112,6 +112,7 @@ export class PowerBookmarksListHeaderElement extends CrLitElement {
        label: loadTimeData.getString('sortReverseAlphabetically'),
        lowerLabel: loadTimeData.getString('sortReverseAlphabetically'),
      },

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view.h b/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
-index 0212e2c576472af94972d6f349f40877ad50a0f6..08e496a5702c32b94055e6ced563065343489dc2 100644
+index 850d7bab5c419b09c744ecd9bef5edb4265df39e..dce08ddb854789366918ec98562bc65b66e31ce2 100644
 --- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
 +++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.h
 @@ -133,12 +133,13 @@ class OpaqueBrowserFrameView : public BrowserFrameView,

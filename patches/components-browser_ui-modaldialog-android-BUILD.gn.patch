@@ -1,5 +1,5 @@
 diff --git a/components/browser_ui/modaldialog/android/BUILD.gn b/components/browser_ui/modaldialog/android/BUILD.gn
-index adedbf068b2311216a615d765370240c1f8a6d7a..3b0a70057ac73e606a65b598822063d1ee64eb87 100644
+index fbaae4701d15424a4da079c9afcd3208475346a6..86ebd959a84e31481f57357559aedf041b04b6cd 100644
 --- a/components/browser_ui/modaldialog/android/BUILD.gn
 +++ b/components/browser_ui/modaldialog/android/BUILD.gn
 @@ -2,6 +2,7 @@

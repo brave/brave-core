@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/translate/translate_bubble_view.h b/chrome/browser/ui/views/translate/translate_bubble_view.h
-index 14ca2a0988201c9af1383da399a65fb98ee43bd2..ffdd10b4cd75aa5ee4ea67967faefbd73acd3330 100644
+index 28c9db46fb7e3fbaebb018e4428be523db15f7ea..cec77a4e98467f2ab431a6193d63f616317061aa 100644
 --- a/chrome/browser/ui/views/translate/translate_bubble_view.h
 +++ b/chrome/browser/ui/views/translate/translate_bubble_view.h
 @@ -47,10 +47,10 @@ class View;
@@ -44,7 +44,7 @@ index 14ca2a0988201c9af1383da399a65fb98ee43bd2..ffdd10b4cd75aa5ee4ea67967faefbd7
    // IDs used by TranslateBubbleViewTest to simulate button presses.
    enum ButtonID {
      BUTTON_ID_DONE = 1,
-@@ -232,7 +233,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+@@ -235,7 +236,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
  
    // Creates a translate icon for when the bottom branding isn't showing. This
    // should only be used on non-Chrome-branded builds.
@@ -53,7 +53,7 @@ index 14ca2a0988201c9af1383da399a65fb98ee43bd2..ffdd10b4cd75aa5ee4ea67967faefbd7
  
    // Creates a three dot options menu button.
    std::unique_ptr<views::Button> CreateOptionsMenuButton();
-@@ -324,7 +325,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
+@@ -327,7 +328,7 @@ class TranslateBubbleView : public LocationBarBubbleDelegateView,
    translate::TranslateErrors error_type_;
  
    // Whether the window is an incognito window.

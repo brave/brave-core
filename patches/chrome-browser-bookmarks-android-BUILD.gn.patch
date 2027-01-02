@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/bookmarks/android/BUILD.gn b/chrome/browser/bookmarks/android/BUILD.gn
-index a15dce3f67def82c946b60a3446b772dde89fcc6..b50432e3599bf5723cd6394a4674209f15ab31e6 100644
+index c0921cc09d1ad69c5b7208eeb753444149f78698..ff2184f1f17aa87edcfc997cd49a3b53f6324565 100644
 --- a/chrome/browser/bookmarks/android/BUILD.gn
 +++ b/chrome/browser/bookmarks/android/BUILD.gn
-@@ -21,6 +21,10 @@ source_set("android") {
+@@ -22,6 +22,10 @@ source_set("android") {
      "//components/signin/public/identity_manager",
      "//url",
    ]

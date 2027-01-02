@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
-index 2b83c141c6a98231c35098ae75a0948b14618bed..62a1659405580e96bbcffcc0973664d1fdd957c5 100644
+index a8952878d1d3e68c5f751acf3c69eb50de8f764f..7714ef8c84cee361b62853fd95280713a013d92c 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
-@@ -63,6 +63,7 @@ import org.chromium.chrome.browser.profiles.ProfileManager;
+@@ -64,6 +64,7 @@ import org.chromium.chrome.browser.profiles.ProfileManager;
  import org.chromium.chrome.browser.profiles.ProfileManagerUtils;
  import org.chromium.chrome.browser.profiles.ProfileTokenProvider;
  import org.chromium.chrome.browser.profiles.proto.ProfileTokenProtos.ProfileToken;
@@ -10,7 +10,7 @@ index 2b83c141c6a98231c35098ae75a0948b14618bed..62a1659405580e96bbcffcc0973664d1
  import org.chromium.chrome.browser.settings.search.SettingsSearchCoordinator;
  import org.chromium.chrome.browser.ui.desktop_windowing.AppHeaderCoordinator;
  import org.chromium.chrome.browser.ui.device_lock.MissingDeviceLockLauncher;
-@@ -318,7 +319,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+@@ -319,7 +320,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
  
          mIntentRequestTracker = IntentRequestTracker.createFromActivity(this);
          mWindowAndroidSupplier.set(
@@ -19,7 +19,7 @@ index 2b83c141c6a98231c35098ae75a0948b14618bed..62a1659405580e96bbcffcc0973664d1
                          this,
                          /* listenToActivityState= */ true,
                          mIntentRequestTracker,
-@@ -462,7 +463,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+@@ -463,7 +464,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
      private void createSearchCoordinator(@Nullable Bundle savedState) {
          Toolbar actionBar = findViewById(R.id.action_bar);
          mSearchCoordinator =

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/hats/hats_service_desktop.cc b/chrome/browser/ui/hats/hats_service_desktop.cc
-index a0ad7901eda42b6c3e155b0a2972c963e70e21a8..1017700f15fd4045e4c30085b4b83fa7a49056a0 100644
+index 885489dd6bab00de9bf4a221519ffd10a066d2ba..4c539a988d1070c1570e5009a2a4fb5b732b3a6b 100644
 --- a/chrome/browser/ui/hats/hats_service_desktop.cc
 +++ b/chrome/browser/ui/hats/hats_service_desktop.cc
-@@ -472,6 +472,7 @@ bool HatsServiceDesktop::CanShowSurvey(const std::string& trigger) const {
+@@ -471,6 +471,7 @@ bool HatsServiceDesktop::CanShowSurvey(const std::string& trigger) const {
  
  HatsService::LaunchError HatsServiceDesktop::RunCommonLaunchChecks(
      const std::string& trigger) const {

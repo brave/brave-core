@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/web_applications/web_app_launch_process.cc b/chrome/browser/ui/web_applications/web_app_launch_process.cc
-index 1bdd69a641d3ca5feed7a10ec18ac9da3bf1a531..cafddf3f2d33d788c259abce7e866c0ea9cc121f 100644
+index bdae64cb9bc7be25da04b029fd8c1665de85120e..569def83caa2ddfe7e4ca23a59e247d6807306c3 100644
 --- a/chrome/browser/ui/web_applications/web_app_launch_process.cc
 +++ b/chrome/browser/ui/web_applications/web_app_launch_process.cc
 @@ -374,8 +374,7 @@ content::WebContents* WebAppLaunchProcess::Run() {

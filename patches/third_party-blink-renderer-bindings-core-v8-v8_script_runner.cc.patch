@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/bindings/core/v8/v8_script_runner.cc b/third_party/blink/renderer/bindings/core/v8/v8_script_runner.cc
-index eb7aa0a479bf0855efb25ceed1dde1907e7f97d1..8702ff2f177876e96ff7de2e065782bb08a623de 100644
+index ca466b9c3bd2cfff4c93e5b08fc2850e4791ce63..4a2c35137b85dcaf7b1329b180d52e3e01cb7e61 100644
 --- a/third_party/blink/renderer/bindings/core/v8/v8_script_runner.cc
 +++ b/third_party/blink/renderer/bindings/core/v8/v8_script_runner.cc
-@@ -350,7 +350,7 @@ int GetMicrotasksScopeDepth(v8::Isolate* isolate,
+@@ -595,7 +595,7 @@ const char IdleCodeCacheState::kSupplementName[] = "IdleCodeCacheState";
  
  }  // namespace
  
@@ -11,7 +11,7 @@ index eb7aa0a479bf0855efb25ceed1dde1907e7f97d1..8702ff2f177876e96ff7de2e065782bb
      ScriptState* script_state,
      const ClassicScript& classic_script,
      v8::ScriptOrigin origin,
-@@ -398,7 +398,7 @@ v8::MaybeLocal<v8::Script> V8ScriptRunner::CompileScript(
+@@ -643,7 +643,7 @@ v8::MaybeLocal<v8::Script> V8ScriptRunner::CompileScript(
    return script;
  }
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/downloads/downloads_ui.cc b/chrome/browser/ui/webui/downloads/downloads_ui.cc
-index e648816a91f5744962a938ec5df656d38b462006..3b00d6549f871d64c9ff5f10df6be509dc7cc1df 100644
+index 722042b93f5285e6a572188c1994ed720d5eacbe..9877994cb3869cce55dfa8baad803c80151ae21d 100644
 --- a/chrome/browser/ui/webui/downloads/downloads_ui.cc
 +++ b/chrome/browser/ui/webui/downloads/downloads_ui.cc
-@@ -12,6 +12,7 @@
+@@ -13,6 +13,7 @@
  #include "base/metrics/histogram_functions.h"
  #include "base/threading/thread.h"
  #include "base/values.h"
@@ -10,7 +10,7 @@ index e648816a91f5744962a938ec5df656d38b462006..3b00d6549f871d64c9ff5f10df6be509
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
-@@ -75,7 +76,7 @@ content::WebUIDataSource* CreateAndAddDownloadsUIHTMLSource(Profile* profile) {
+@@ -80,7 +81,7 @@ content::WebUIDataSource* CreateAndAddDownloadsUIHTMLSource(Profile* profile) {
    source->AddBoolean("requestsApVerdicts", requests_ap_verdicts);
  
    static constexpr webui::LocalizedString kStrings[] = {

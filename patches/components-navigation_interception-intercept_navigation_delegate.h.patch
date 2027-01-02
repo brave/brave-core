@@ -1,8 +1,8 @@
 diff --git a/components/navigation_interception/intercept_navigation_delegate.h b/components/navigation_interception/intercept_navigation_delegate.h
-index 1f153c4f5a5c27595e735038eeb8efc1098ae1d3..3f312d389fcb6713274de9665c2e2fd6eb093a6d 100644
+index 15cacef7b6ea8aef9b555ac1a811ca7b73a1ab92..b9e5dcd1bf1b4cba7204d673297a7319a612cdb5 100644
 --- a/components/navigation_interception/intercept_navigation_delegate.h
 +++ b/components/navigation_interception/intercept_navigation_delegate.h
-@@ -82,7 +82,7 @@ class InterceptNavigationDelegate : public base::SupportsUserData::Data {
+@@ -84,7 +84,7 @@ class InterceptNavigationDelegate : public base::SupportsUserData::Data {
    static void MaybeCreateAndAdd(content::NavigationThrottleRegistry& registry,
                                  navigation_interception::SynchronyMode mode);
  

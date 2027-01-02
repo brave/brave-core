@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/settings_shared_lit.css b/chrome/browser/resources/settings/settings_shared_lit.css
-index 3aed7edcaee3181304a2b4966b734b8d685fe299..b8df06373a3fd9f6a4594fb1830afaf46df4f00c 100644
+index c620157c8fa82bf35f9b77801bf4ec6b10492429..f6f29f3bdcb8fdb7c39a9aa08ab8f79855725ec2 100644
 --- a/chrome/browser/resources/settings/settings_shared_lit.css
 +++ b/chrome/browser/resources/settings/settings_shared_lit.css
 @@ -8,7 +8,8 @@

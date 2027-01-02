@@ -1,5 +1,5 @@
 diff --git a/components/crash/core/app/crashpad.cc b/components/crash/core/app/crashpad.cc
-index 900b474c08649b09f492a0c22a27e7046cdcf6ee..3750f3f2067b6d089fc4a09ca68410642b5584e4 100644
+index 5262d34a23e603237b557506373df0593ddbfccc..b481bc13afba73a1be0fadaa0f7eb54c3dcf2181 100644
 --- a/components/crash/core/app/crashpad.cc
 +++ b/components/crash/core/app/crashpad.cc
 @@ -87,6 +87,7 @@ bool InitializeCrashpadImpl(bool initial_client,

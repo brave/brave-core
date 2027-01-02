@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_browser_main_win.cc b/chrome/browser/chrome_browser_main_win.cc
-index e15d919b9e7b5545d7621aba7c6bcd602ef606b4..eb2a28faa37203eece14997c8afcd5aaa53e864e 100644
+index 404c654ee4b90a5c380bbe3d7e8b1cf93efb1ffe..f2bb3569ac189d555d0dbc4f375543b2d4789699 100644
 --- a/chrome/browser/chrome_browser_main_win.cc
 +++ b/chrome/browser/chrome_browser_main_win.cc
-@@ -53,6 +53,7 @@
+@@ -52,6 +52,7 @@
  #include "base/win/delayload_helpers.h"
  #include "base/win/pe_image.h"
  #include "base/win/wrapped_window_proc.h"
@@ -10,7 +10,7 @@ index e15d919b9e7b5545d7621aba7c6bcd602ef606b4..eb2a28faa37203eece14997c8afcd5aa
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "chrome/browser/about_flags.h"
-@@ -1037,6 +1038,9 @@ base::CommandLine ChromeBrowserMainPartsWin::FilterRendezvousCommandLine(
+@@ -1023,6 +1024,9 @@ base::CommandLine ChromeBrowserMainPartsWin::FilterRendezvousCommandLine(
    base::CommandLine filtered_command_line(command_line.GetProgram());
    filtered_command_line.CopySwitchesFrom(command_line,
                                           chrome::kAllowedRendezvousSwitches);

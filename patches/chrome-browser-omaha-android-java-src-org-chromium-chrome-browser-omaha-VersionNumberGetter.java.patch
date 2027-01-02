@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java
-index 2fbb243aa107a9d475c02c8988fc3821f3547467..a6a3cd8441cfd8c7c9ebee4b58127ae4d7c42682 100644
+index ddfa72af9f5bfbb63598ea96df8ba3bc42e60e10..93e1095eb100d8bf8cbdc7a3f51b5f203f51c65e 100644
 --- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java
 +++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java
 @@ -64,7 +64,7 @@ public class VersionNumberGetter {

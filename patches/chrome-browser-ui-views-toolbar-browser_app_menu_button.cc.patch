@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc b/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
-index d60f463a0cfcca65e41601db7b3aebd41473fc7d..5852ad91731d0657dc575b1d5b6425126f3a92df 100644
+index 666b019f532209be4dee659d598338f462a6a98e..91bf373465a18dff61ddb5427631db06349c0f78 100644
 --- a/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
 +++ b/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
-@@ -104,9 +104,9 @@ void BrowserAppMenuButton::ShowMenuWithFlags(int run_types) {
+@@ -101,9 +101,9 @@ void BrowserAppMenuButton::ShowMenuWithFlags(int run_types) {
    // Allow highlighting menu items when the menu was opened while
    // certain tutorials are running.
    AlertMenuItem alert_item =

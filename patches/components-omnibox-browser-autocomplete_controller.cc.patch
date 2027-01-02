@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/omnibox/browser/autocomplete_controller.cc
-index f3e1492bb02294774ede8e24f689e194e993c61a..7519370a3e4a36d5a80ef13cc3dc11af5fa5f352 100644
+index e89fe872441a7796d981132c4368a2a1d6fd5bbd..f32f6ad9f7f34af63547029f13af34e26dd557ed 100644
 --- a/components/omnibox/browser/autocomplete_controller.cc
 +++ b/components/omnibox/browser/autocomplete_controller.cc
 @@ -920,7 +920,8 @@ void AutocompleteController::OnProviderUpdate(

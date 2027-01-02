@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_ui_controller/BUILD.gn b/chrome/browser/ui/browser_ui_controller/BUILD.gn
-index 6ea2a379145cb3973e67545f8667ab00be09d251..a5e640e45a7da23ee075ba0081edc8c44944d7bc 100644
+index 96421ac88a4718349e6259297270fb7b10eb43d5..1219b8942dade31dfd0d09697427e26cdf27614a 100644
 --- a/chrome/browser/ui/browser_ui_controller/BUILD.gn
 +++ b/chrome/browser/ui/browser_ui_controller/BUILD.gn
 @@ -24,6 +24,7 @@ source_set("impl") {

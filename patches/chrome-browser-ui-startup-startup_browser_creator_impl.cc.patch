@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index 4d611bbdd2697c452f2c9d26bda820e183c05699..514fd5e4f74708976f8baa310536b64411d0c58d 100644
+index 63da89960fe8f77e45173f0fa5ed1b24fe433f4b..67b3042775d76a2a4df20b880996324c9cc92180 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 @@ -443,7 +443,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(

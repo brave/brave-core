@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index d9b8ad075076ac844f2aea670466c5cca78329c3..83e224c8ff8bcecfc77f5d5fb3d58a4bcf173507 100644
+index 8e16396f8d3923b74795a775e9199f06484fabba..d26532afaff9fc54fb65cdca6ad7830185601fff 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
 @@ -408,7 +408,7 @@ content::WebContents* DuplicateTabAt(BrowserWindowInterface* browser,

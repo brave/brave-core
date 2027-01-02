@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/api/api_browser_context_keyed_service_factories.cc b/chrome/browser/extensions/api/api_browser_context_keyed_service_factories.cc
-index 7e49f79fd66c98847a4f9c7f941846a44036fd51..cb4eb8c686db985974d8715326a03b8b1eb344af 100644
+index 4f8e5efaabb963d2f4b6c795cecb087283860d8e..f558c5647dc16c35be65ac8c42da519e786e5684 100644
 --- a/chrome/browser/extensions/api/api_browser_context_keyed_service_factories.cc
 +++ b/chrome/browser/extensions/api/api_browser_context_keyed_service_factories.cc
 @@ -2,6 +2,7 @@

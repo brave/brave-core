@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_group_style_views.h b/chrome/browser/ui/views/tabs/tab_group_style_views.h
-index 7a367cba6f17b3f82ec4fc66268517bc8bb6513c..39c2b0f00d4abe5d4d45a132fed10f18dd958969 100644
+index bfc297729a491aad40056a75f0fc210827b3ef16..5f6ae69ea945be9d50ee22c1581769bcb8f4a68d 100644
 --- a/chrome/browser/ui/views/tabs/tab_group_style_views.h
 +++ b/chrome/browser/ui/views/tabs/tab_group_style_views.h
 @@ -23,12 +23,12 @@ class TabGroupHeader;

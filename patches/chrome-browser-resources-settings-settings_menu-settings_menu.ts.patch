@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
-index be7a951afeffd3376e6a6d20d68e36cbd8e680a9..3ed57ae57054cd4024e18bdfcd729e7ab18d09b8 100644
+index 0780810cc043f3a1e625029773ee4b4b55082bfa..eccdac6e7e44415971a7fd42c23613e8716cd469 100644
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.ts
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
-@@ -189,11 +189,6 @@ export class SettingsMenuElement extends SettingsMenuElementBase {
+@@ -176,11 +176,6 @@ export class SettingsMenuElement extends SettingsMenuElementBase {
          route, /* dynamicParams */ undefined, /* removeSearch */ true);
    }
  

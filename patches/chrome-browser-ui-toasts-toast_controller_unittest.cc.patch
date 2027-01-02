@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/toasts/toast_controller_unittest.cc b/chrome/browser/ui/toasts/toast_controller_unittest.cc
-index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2f59b0a46 100644
+index 2b80aa3e3e981479303db6e8d0b0147c6701aadd..e90ee0bcfbde4ddd72f439a11dc1d90a32e93f8d 100644
 --- a/chrome/browser/ui/toasts/toast_controller_unittest.cc
 +++ b/chrome/browser/ui/toasts/toast_controller_unittest.cc
-@@ -72,7 +72,7 @@ class ToastControllerUnitTest : public testing::Test {
+@@ -71,7 +71,7 @@ class ToastControllerUnitTest : public testing::Test {
  TEST_F(ToastControllerUnitTest, ShowToast) {
    ToastRegistry* const registry = toast_registry();
    registry->RegisterToast(
@@ -11,7 +11,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon,
-@@ -83,19 +83,19 @@ TEST_F(ToastControllerUnitTest, ShowToast) {
+@@ -82,19 +82,19 @@ TEST_F(ToastControllerUnitTest, ShowToast) {
  
    // We should be able to show the toast because there is no toast showing.
    EXPECT_FALSE(controller->IsShowingToast());
@@ -35,7 +35,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon)
-@@ -105,23 +105,23 @@ TEST_F(ToastControllerUnitTest, ShowToastWithBodyStringOverride) {
+@@ -104,23 +104,23 @@ TEST_F(ToastControllerUnitTest, ShowToastWithBodyStringOverride) {
  
    // We should be able to show the toast because there is no toast showing.
    EXPECT_FALSE(controller->IsShowingToast());
@@ -63,7 +63,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon,
-@@ -132,7 +132,7 @@ TEST_F(ToastControllerUnitTest, ShowToastWithReplacementsAndCardinality) {
+@@ -131,7 +131,7 @@ TEST_F(ToastControllerUnitTest, ShowToastWithReplacementsAndCardinality) {
  
    EXPECT_CALL(*controller, CreateToast);
  
@@ -72,7 +72,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
    params.body_string_replacement_params = {u"Ctrl+W"};
    params.body_string_cardinality_param = 2;
  
-@@ -144,7 +144,7 @@ TEST_F(ToastControllerUnitTest, ShowToastWithReplacementsAndCardinality) {
+@@ -143,7 +143,7 @@ TEST_F(ToastControllerUnitTest, ShowToastWithReplacementsAndCardinality) {
  TEST_F(ToastControllerUnitTest, ShowToastWithImage) {
    ToastRegistry* const registry = toast_registry();
    registry->RegisterToast(
@@ -81,7 +81,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon,
-@@ -155,24 +155,24 @@ TEST_F(ToastControllerUnitTest, ShowToastWithImage) {
+@@ -154,24 +154,24 @@ TEST_F(ToastControllerUnitTest, ShowToastWithImage) {
  
    // We should be able to show the toast because there is no toast showing.
    EXPECT_FALSE(controller->IsShowingToast());
@@ -110,7 +110,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon,
-@@ -181,7 +181,7 @@ TEST_F(ToastControllerUnitTest, ToastAutomaticallyCloses) {
+@@ -180,7 +180,7 @@ TEST_F(ToastControllerUnitTest, ToastAutomaticallyCloses) {
    auto controller = std::make_unique<TestToastController>(registry);
  
    EXPECT_CALL(*controller, CreateToast);
@@ -119,7 +119,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
    ::testing::Mock::VerifyAndClear(controller.get());
    EXPECT_TRUE(controller->IsShowingToast());
  
-@@ -193,7 +193,7 @@ TEST_F(ToastControllerUnitTest, ToastAutomaticallyCloses) {
+@@ -192,7 +192,7 @@ TEST_F(ToastControllerUnitTest, ToastAutomaticallyCloses) {
  TEST_F(ToastControllerUnitTest, ToastCloseCallbackTriggered) {
    ToastRegistry* const registry = toast_registry();
    registry->RegisterToast(
@@ -128,7 +128,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon,
-@@ -202,7 +202,7 @@ TEST_F(ToastControllerUnitTest, ToastCloseCallbackTriggered) {
+@@ -201,7 +201,7 @@ TEST_F(ToastControllerUnitTest, ToastCloseCallbackTriggered) {
    auto controller = std::make_unique<TestToastController>(registry);
  
    EXPECT_CALL(*controller, CreateToast);
@@ -137,7 +137,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
    bool callback_called = false;
    params.toast_close_callback = base::ScopedClosureRunner(
        base::BindOnce([](bool* callback_called) { *callback_called = true; },
-@@ -221,7 +221,7 @@ TEST_F(ToastControllerUnitTest, ToastCloseCallbackTriggered) {
+@@ -220,7 +220,7 @@ TEST_F(ToastControllerUnitTest, ToastCloseCallbackTriggered) {
  TEST_F(ToastControllerUnitTest, ToastWithActionButtonAutomaticallyCloses) {
    ToastRegistry* const registry = toast_registry();
    registry->RegisterToast(
@@ -146,7 +146,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon,
-@@ -230,7 +230,7 @@ TEST_F(ToastControllerUnitTest, ToastWithActionButtonAutomaticallyCloses) {
+@@ -229,7 +229,7 @@ TEST_F(ToastControllerUnitTest, ToastWithActionButtonAutomaticallyCloses) {
    auto controller = std::make_unique<TestToastController>(registry);
  
    EXPECT_CALL(*controller, CreateToast);
@@ -155,7 +155,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
    ::testing::Mock::VerifyAndClear(controller.get());
    EXPECT_TRUE(controller->IsShowingToast());
  
-@@ -242,14 +242,14 @@ TEST_F(ToastControllerUnitTest, ToastWithActionButtonAutomaticallyCloses) {
+@@ -241,14 +241,14 @@ TEST_F(ToastControllerUnitTest, ToastWithActionButtonAutomaticallyCloses) {
  TEST_F(ToastControllerUnitTest, CloseTimerResetsWhenToastShown) {
    ToastRegistry* const registry = toast_registry();
    registry->RegisterToast(
@@ -172,7 +172,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon,
-@@ -259,7 +259,7 @@ TEST_F(ToastControllerUnitTest, CloseTimerResetsWhenToastShown) {
+@@ -258,7 +258,7 @@ TEST_F(ToastControllerUnitTest, CloseTimerResetsWhenToastShown) {
    auto controller = std::make_unique<TestToastController>(registry);
  
    EXPECT_CALL(*controller, CreateToast);
@@ -181,7 +181,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
    ::testing::Mock::VerifyAndClear(controller.get());
    EXPECT_TRUE(controller->IsShowingToast());
  
-@@ -270,7 +270,7 @@ TEST_F(ToastControllerUnitTest, CloseTimerResetsWhenToastShown) {
+@@ -269,7 +269,7 @@ TEST_F(ToastControllerUnitTest, CloseTimerResetsWhenToastShown) {
  
    // Show a different toast before the link copied toast times out.
    EXPECT_CALL(*controller, CreateToast);
@@ -190,7 +190,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
    ::testing::Mock::VerifyAndClear(controller.get());
    EXPECT_TRUE(controller->IsShowingToast());
  
-@@ -282,13 +282,13 @@ TEST_F(ToastControllerUnitTest, CloseTimerResetsWhenToastShown) {
+@@ -281,13 +281,13 @@ TEST_F(ToastControllerUnitTest, CloseTimerResetsWhenToastShown) {
  
  TEST_F(ToastControllerUnitTest, RecordToastDismissReasonHistogram) {
    base::HistogramTester histogram_tester;
@@ -206,7 +206,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
                             toasts::ToastCloseReason::kAutoDismissed);
    histogram_tester.ExpectBucketCount("Toast.LinkCopied.Dismissed",
                                       toasts::ToastCloseReason::kAutoDismissed,
-@@ -299,14 +299,14 @@ TEST_F(ToastControllerUnitTest,
+@@ -298,14 +298,14 @@ TEST_F(ToastControllerUnitTest,
         NavigationDismissesRegularToastButNotPersistOnNavigationToast) {
    ToastRegistry* const registry = toast_registry();
    registry->RegisterToast(
@@ -223,7 +223,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon,
-@@ -318,7 +318,7 @@ TEST_F(ToastControllerUnitTest,
+@@ -317,7 +317,7 @@ TEST_F(ToastControllerUnitTest,
  
    // 1. Regular toast has persist_on_navigation = false.
    EXPECT_CALL(*controller, CreateToast);
@@ -232,7 +232,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
    EXPECT_TRUE(controller->IsShowingToast());
    EXPECT_TRUE(controller->GetToastCloseTimerForTesting()->IsRunning());
  
-@@ -329,7 +329,7 @@ TEST_F(ToastControllerUnitTest,
+@@ -328,7 +328,7 @@ TEST_F(ToastControllerUnitTest,
  
    // 2. Toast with persist_on_navigation = true.
    EXPECT_CALL(*controller, CreateToast);
@@ -241,7 +241,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
    EXPECT_TRUE(controller->IsShowingToast());
    EXPECT_TRUE(controller->GetToastCloseTimerForTesting()->IsRunning());
  
-@@ -344,7 +344,7 @@ TEST_F(ToastControllerUnitTest, ShowToastWithActionButtonCallbackData) {
+@@ -343,7 +343,7 @@ TEST_F(ToastControllerUnitTest, ShowToastWithActionButtonCallbackData) {
    ToastRegistry* const registry = toast_registry();
    int received_id = 0;
    registry->RegisterToast(
@@ -250,7 +250,7 @@ index d47562bc840632daa36c0ad13e5be790f1e295c2..975d30b7562bf5ab71fdfed0fa5b34d2
        ToastSpecification::Builder(features::IsRoundedIconsEnabled()
                                        ? vector_icons::kMailFilledIcon
                                        : vector_icons::kEmailOldIcon,
-@@ -368,7 +368,7 @@ TEST_F(ToastControllerUnitTest, ShowToastWithActionButtonCallbackData) {
+@@ -367,7 +367,7 @@ TEST_F(ToastControllerUnitTest, ShowToastWithActionButtonCallbackData) {
          action_callback.Run();
        });
  

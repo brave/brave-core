@@ -1,8 +1,8 @@
 diff --git a/build/android/pylib/gtest/gtest_test_instance.py b/build/android/pylib/gtest/gtest_test_instance.py
-index 3089d5ccb1b520196f92f51e8ccfab26434128c8..6d95b1f2e18289c7c0bd1e6c2b98013cded67427 100644
+index cbb9724b61653f1954aa67d6b8b7d908bd072d25..2a81296f80af6196bea4d344252d3019dd807da5 100644
 --- a/build/android/pylib/gtest/gtest_test_instance.py
 +++ b/build/android/pylib/gtest/gtest_test_instance.py
-@@ -820,3 +820,5 @@ class GtestTestInstance(test_instance.TestInstance):
+@@ -835,3 +835,5 @@ class GtestTestInstance(test_instance.TestInstance):
          if self._deobfuscator:
              self._deobfuscator.Close()
              self._deobfuscator = None

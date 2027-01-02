@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/net/profile_network_context_service.cc b/chrome/browser/net/profile_network_context_service.cc
-index 21777fe87da0607f4c1817387cefc0ff1871c736..38e28c2106dd9b085a156699a973db1861246fc9 100644
+index 87a898923e11c6f59d5dc4994838e8eb1137097b..cbab4e24d0fd9ce3abcc64858a03662a8444cc6d 100644
 --- a/chrome/browser/net/profile_network_context_service.cc
 +++ b/chrome/browser/net/profile_network_context_service.cc
-@@ -732,6 +732,7 @@ network::mojom::CTPolicyPtr ProfileNetworkContextService::GetCTPolicy() {
+@@ -735,6 +735,7 @@ network::mojom::CTPolicyPtr ProfileNetworkContextService::GetCTPolicy() {
    std::vector<std::string> excluded_spkis(
        TranslateStringArray(ct_excluded_spkis));
  
@@ -10,7 +10,7 @@ index 21777fe87da0607f4c1817387cefc0ff1871c736..38e28c2106dd9b085a156699a973db18
    return network::mojom::CTPolicy::New(std::move(excluded),
                                         std::move(excluded_spkis));
  }
-@@ -1345,6 +1346,12 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
+@@ -1455,6 +1456,12 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
    g_browser_process->system_network_context_manager()
        ->ConfigureDefaultNetworkContextParams(network_context_params);
  

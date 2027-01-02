@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/global_features.cc b/chrome/browser/global_features.cc
-index 0ed120573a13a4e8f685125be7213c0371200aba..4e5b4245213fc860c405b14021477366178e195a 100644
+index 64811eae202282f0e7420b51afd64c3aefe9280b..91c26f7c9c8497a9258ed8a1f395e999fdec7bf7 100644
 --- a/chrome/browser/global_features.cc
 +++ b/chrome/browser/global_features.cc
 @@ -11,6 +11,7 @@
@@ -10,7 +10,7 @@ index 0ed120573a13a4e8f685125be7213c0371200aba..4e5b4245213fc860c405b14021477366
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
-@@ -290,6 +291,7 @@ void GlobalFeatures::PostBrowserProcessInitCore() {
+@@ -287,6 +288,7 @@ void GlobalFeatures::PostBrowserProcessInitCore() {
  }
  
  void GlobalFeatures::Init() {

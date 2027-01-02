@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/aim_eligibility_service_features.cc b/components/omnibox/browser/aim_eligibility_service_features.cc
-index 1eef46d3b3c5c8c3501a9fc4fd85318c8228466f..84604c3494c4dba59e6d44c14c3f039e865e261d 100644
+index a55d22419702e098f404b1013f8f0bde7241a7e0..00c0c23dbd356bbc0515d9cb72f7164e793b8108 100644
 --- a/components/omnibox/browser/aim_eligibility_service_features.cc
 +++ b/components/omnibox/browser/aim_eligibility_service_features.cc
 @@ -8,7 +8,7 @@

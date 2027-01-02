@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/page_info/page_info_bubble_view_browsertest.cc b/chrome/browser/ui/views/page_info/page_info_bubble_view_browsertest.cc
-index 612a03471567ac37a6db03a55cf1bf6688e1e392..ea4b1f50c5ad3f17a9198cde47d6fa3895c02050 100644
+index 79c9e30a003ed128d04d37cb95ef5976d17f7fdf..21d5f378862e0eaf15b69d3f108c96d3744daffa 100644
 --- a/chrome/browser/ui/views/page_info/page_info_bubble_view_browsertest.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_bubble_view_browsertest.cc
-@@ -92,6 +92,7 @@
+@@ -93,6 +93,7 @@
  #include "content/public/test/prerender_test_util.h"
  #include "content/public/test/test_navigation_observer.h"
  #include "content/public/test/test_utils.h"
@@ -10,7 +10,7 @@ index 612a03471567ac37a6db03a55cf1bf6688e1e392..ea4b1f50c5ad3f17a9198cde47d6fa38
  #include "net/dns/mock_host_resolver.h"
  #include "net/test/cert_test_util.h"
  #include "net/test/embedded_test_server/http_request.h"
-@@ -210,7 +211,7 @@ class PageInfoBubbleViewBrowserTest : public InProcessBrowserTest {
+@@ -211,7 +212,7 @@ class PageInfoBubbleViewBrowserTest : public InProcessBrowserTest {
    PageInfoBubbleViewBrowserTest() {
      feature_list_.InitWithFeatures(
          {/*enabled_features=*/features::kFileSystemAccessPersistentPermissions},
@@ -19,7 +19,7 @@ index 612a03471567ac37a6db03a55cf1bf6688e1e392..ea4b1f50c5ad3f17a9198cde47d6fa38
               kPrivacySandboxAdPrivacyUxDeprecation});
    }
  
-@@ -1269,7 +1270,7 @@ class PageInfoBubbleViewAboutThisSiteBrowserTest : public InProcessBrowserTest {
+@@ -1270,7 +1271,7 @@ class PageInfoBubbleViewAboutThisSiteBrowserTest : public InProcessBrowserTest {
          {
              page_info::kPageInfoAboutThisSiteMoreLangs,
          },

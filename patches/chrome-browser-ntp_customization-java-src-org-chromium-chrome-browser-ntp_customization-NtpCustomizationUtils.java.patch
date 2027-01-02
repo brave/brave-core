@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils.java b/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils.java
-index aade59f5b68e3e94b5f6c118de465d8c1503429b..c750528df558a70434ebbe477e2a2acea456e682 100644
+index a4fdead2f39105934aee8561f9a6429b79981c9a..889b4506c35a349312426558a47e7cbc60e98dfe 100644
 --- a/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils.java
 +++ b/chrome/browser/ntp_customization/java/src/org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils.java
 @@ -386,6 +386,7 @@ public class NtpCustomizationUtils {

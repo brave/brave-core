@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.h b/chrome/browser/ui/views/omnibox/omnibox_view_views.h
-index 24b25708d1567bd75c63577677ada0bdcc726c48..83181d836ede448c5b03434af2fda87bf53501b8 100644
+index f44528a099bb43ce7aec4fd5436cb1144ae67f75..23f093bfb04eb7cea83d1c921836fe76276d06c3 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_view_views.h
 +++ b/chrome/browser/ui/views/omnibox/omnibox_view_views.h
-@@ -608,6 +608,7 @@ class OmniboxViewViews
+@@ -595,6 +595,7 @@ class OmniboxViewViews
    // non-journey callbacks to this factory.
    base::WeakPtrFactory<OmniboxViewViews> latency_journey_weak_factory_{this};
    base::WeakPtrFactory<OmniboxViewViews> weak_factory_{this};

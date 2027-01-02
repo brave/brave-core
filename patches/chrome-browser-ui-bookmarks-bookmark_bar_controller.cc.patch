@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc b/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc
-index 65d66968485442ca90550b011d5315790948ae52..2f0fcb638bd7bf7febbc9a0f0fc984f07b8cb090 100644
+index a4eea87b4bf35818031b4606286ea65cc42df1dd..f08b980a8aa955f887437f31a85ff784616b10ad 100644
 --- a/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc
 +++ b/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc
-@@ -296,7 +296,7 @@ bool BookmarkBarController::ShouldShowBookmarkBar() const {
+@@ -298,7 +298,7 @@ bool BookmarkBarController::ShouldShowBookmarkBar() const {
  
    bookmarks::BookmarkModel* bookmark_model =
        BookmarkModelFactory::GetForBrowserContext(profile);

@@ -1,5 +1,5 @@
 diff --git a/components/search/ntp_features.cc b/components/search/ntp_features.cc
-index 4861ef31b625883de629457fce46920791a4f828..a7eaa9d0b1cc492d1b33742c3e37b47c5a5831df 100644
+index c62b6baa953e22f0cf89997d39b279f3ab7e6a26..3b9d819e9f8f8496b0e8f2ea18b4e15ef2000a63 100644
 --- a/components/search/ntp_features.cc
 +++ b/components/search/ntp_features.cc
 @@ -23,17 +23,13 @@ BASE_FEATURE(kCustomizeChromeRefresh, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -23,7 +23,7 @@ index 4861ef31b625883de629457fce46920791a4f828..a7eaa9d0b1cc492d1b33742c3e37b47c
  
  // If enabled, shows entry point on Customize Chrome Side Panel's Appearance
  // page for Wallpaper Search.";
-@@ -78,28 +74,20 @@ BASE_FEATURE(kRealboxVirtualFocusNavigation, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -73,28 +69,20 @@ BASE_FEATURE(kRealboxCr23Theming,
  
  // If enabled, alpha NTP backgrounds will show in Customize Chrome.
  // This is a development switch. Keep indefinitely.
@@ -58,7 +58,7 @@ index 4861ef31b625883de629457fce46920791a4f828..a7eaa9d0b1cc492d1b33742c3e37b47c
  
  // If enabled, loads the experimental NTP component extension, which overrides
  // chrome://newtab.
-@@ -121,19 +109,15 @@ BASE_FEATURE(kNtpDummyModules, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -116,19 +104,15 @@ BASE_FEATURE(kNtpDummyModules, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // If enabled, Google Drive module will be shown.
  // This is a kill switch. Keep indefinitely.
@@ -81,7 +81,7 @@ index 4861ef31b625883de629457fce46920791a4f828..a7eaa9d0b1cc492d1b33742c3e37b47c
  
  // If enabled, segmentation data will be collected to decide whether or not to
  // show the Drive module.
-@@ -161,7 +145,7 @@ BASE_FEATURE(kNtpModulesOrder, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -156,7 +140,7 @@ BASE_FEATURE(kNtpModulesOrder, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Dummy feature to set param "NtpModulesMaxColumnCountParam".
  // This is used for an emergency Finch param. Keep indefinitely.
@@ -90,7 +90,7 @@ index 4861ef31b625883de629457fce46920791a4f828..a7eaa9d0b1cc492d1b33742c3e37b47c
  
  // Dummy feature to set param "NtpModulesLoadedWithOtherModulesMaxInstanceCount"
  // This is used for an emergency Finch param. Keep indefinitely.
-@@ -339,7 +323,7 @@ BASE_FEATURE(kNtpShortcutsRedesign, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -344,7 +328,7 @@ BASE_FEATURE(kNtpShortcutsRedesign, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // If enabled, the bookmark bar may be auto-removed on the NTP and new
  // visibility settings are added.

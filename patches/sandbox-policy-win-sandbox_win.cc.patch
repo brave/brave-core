@@ -1,8 +1,8 @@
 diff --git a/sandbox/policy/win/sandbox_win.cc b/sandbox/policy/win/sandbox_win.cc
-index c80dc23b27a0bd5521794c8d69aac8857a0dd025..27164f3ba65897861fc84c55a8104dca551aea89 100644
+index b8cf9df62ee42ef87d65e44c1a2d90e4c7bb5ac8..3b402cf59d6e48d3cf01fe7ee90fd007ee3f57da 100644
 --- a/sandbox/policy/win/sandbox_win.cc
 +++ b/sandbox/policy/win/sandbox_win.cc
-@@ -643,6 +643,7 @@ ResultCode LaunchWithoutSandbox(
+@@ -635,6 +635,7 @@ ResultCode LaunchWithoutSandbox(
    base::LaunchOptions options;
    options.handles_to_inherit = handles_to_inherit;
    options.feedback_cursor_off = true;

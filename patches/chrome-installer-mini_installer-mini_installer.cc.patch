@@ -1,8 +1,8 @@
 diff --git a/chrome/installer/mini_installer/mini_installer.cc b/chrome/installer/mini_installer/mini_installer.cc
-index c37d8d1409b309740c917a9e957d8b199f7ddec5..0906f4c64889917b7eae7924806a5bb7c46aec34 100644
+index c466c5d8f1672c7989e230523cb2aedca8cde0a9..fd25733c7ce93cd34d2d215bcb3360e3b8d629aa 100644
 --- a/chrome/installer/mini_installer/mini_installer.cc
 +++ b/chrome/installer/mini_installer/mini_installer.cc
-@@ -449,6 +449,7 @@ ProcessExitResult UnpackBinaryResources(HMODULE module,
+@@ -456,6 +456,7 @@ ProcessExitResult UnpackBinaryResources(HMODULE module,
    }
  #endif  // defined(COMPONENT_BUILD)
  
@@ -10,7 +10,7 @@ index c37d8d1409b309740c917a9e957d8b199f7ddec5..0906f4c64889917b7eae7924806a5bb7
    return exit_code;
  }
  
-@@ -472,6 +473,7 @@ ProcessExitResult RunSetup(const Configuration& configuration,
+@@ -479,6 +480,7 @@ ProcessExitResult RunSetup(const Configuration& configuration,
    if (!setup_exe.assign(setup_path)) {
      return ProcessExitResult(COMMAND_STRING_OVERFLOW);
    }
@@ -18,7 +18,7 @@ index c37d8d1409b309740c917a9e957d8b199f7ddec5..0906f4c64889917b7eae7924806a5bb7
  
    // There could be three full paths in the command line for setup.exe (path
    // to exe itself, path to mini_installer and path to log file), so we declare
-@@ -499,6 +501,7 @@ ProcessExitResult RunSetup(const Configuration& configuration,
+@@ -506,6 +508,7 @@ ProcessExitResult RunSetup(const Configuration& configuration,
    // on to setup.exe
    AppendCommandLineFlags(configuration.command_line(), &cmd_line);
  
@@ -26,7 +26,7 @@ index c37d8d1409b309740c917a9e957d8b199f7ddec5..0906f4c64889917b7eae7924806a5bb7
    return RunProcessAndWait(setup_exe.get(), cmd_line.get(),
                             RUN_SETUP_FAILED_FILE_NOT_FOUND,
                             RUN_SETUP_FAILED_PATH_NOT_FOUND,
-@@ -725,6 +728,7 @@ ProcessExitResult WMain(HMODULE module) {
+@@ -732,6 +735,7 @@ ProcessExitResult WMain(HMODULE module) {
    if (!GetWorkDir(module, &base_path, &exit_code)) {
      return exit_code;
    }
@@ -34,7 +34,7 @@ index c37d8d1409b309740c917a9e957d8b199f7ddec5..0906f4c64889917b7eae7924806a5bb7
  
    int max_delete_attempts = 0;
    PathString setup_path;
-@@ -734,6 +738,7 @@ ProcessExitResult WMain(HMODULE module) {
+@@ -741,6 +745,7 @@ ProcessExitResult WMain(HMODULE module) {
    exit_code =
        UnpackBinaryResources(module, base_path.get(), setup_path, archive_name,
                              archive_type, max_delete_attempts);

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 4e4a309deb85b9bfbbf5d771e6e686dd7922c34c..4832ad70f68d7db062d86eacf345f460d7a6e116 100644
+index fc0201de275a22a578490049c9b4741f2a071a97..a31e26adfd3569179a14cacbae457938c6d8fb16 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -270,7 +270,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -229,7 +229,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    AddSettingsPageUIHandler(std::make_unique<AccessibilityMainHandler>());
    AddSettingsPageUIHandler(std::make_unique<BrowserLifetimeHandler>());
    AddSettingsPageUIHandler(
@@ -11,7 +11,7 @@ index 4e4a309deb85b9bfbbf5d771e6e686dd7922c34c..4832ad70f68d7db062d86eacf345f460
    if (!settings_utils::IsGuest(profile)) {
      AddSettingsPageUIHandler(std::make_unique<SafetyHubHandler>(profile));
    }
-@@ -282,7 +282,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -241,7 +241,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    AddSettingsPageUIHandler(std::make_unique<DownloadsHandler>(profile));
    AddSettingsPageUIHandler(std::make_unique<ExtensionControlHandler>());
    AddSettingsPageUIHandler(std::make_unique<FontHandler>(profile));
@@ -20,7 +20,7 @@ index 4e4a309deb85b9bfbbf5d771e6e686dd7922c34c..4832ad70f68d7db062d86eacf345f460
    AddSettingsPageUIHandler(std::make_unique<HatsHandler>());
  
  #if BUILDFLAG(IS_WIN)
-@@ -302,11 +302,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -261,11 +261,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    AddSettingsPageUIHandler(std::make_unique<PeopleHandler>(profile));
    AddSettingsPageUIHandler(std::make_unique<ProfileInfoHandler>(profile));
    AddSettingsPageUIHandler(std::make_unique<ProtocolHandlersHandler>(profile));

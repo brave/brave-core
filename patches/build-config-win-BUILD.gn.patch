@@ -1,8 +1,8 @@
 diff --git a/build/config/win/BUILD.gn b/build/config/win/BUILD.gn
-index 0c15a752f6e374a91d011705fae4b2cbbacfb014..fa50295d19c03c89e95174d8cc53fff8536c4514 100644
+index a92bbe0abaa2a3ec11d17fbd42a6d1c0fa377218..1b021ae349f464c26a9730cb971125bb833eb754 100644
 --- a/build/config/win/BUILD.gn
 +++ b/build/config/win/BUILD.gn
-@@ -230,6 +230,12 @@ config("compiler") {
+@@ -233,6 +233,12 @@ config("compiler") {
      # the source file is a no-op.
      "/ignore:4221",
    ]

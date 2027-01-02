@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 7cd867fd38b54e94e03adabe4fbb4a7e37b69ddd..e46181e11410e0130b08074f737890bda4d6d697 100644
+index de33533bcd83142fe44d35c00f9853ac3e173e17..a85ea507a877a42e0188cac46920a654db140bd4 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -1122,24 +1122,7 @@ blink::mojom::AutoplayPolicy DetermineWebContentsAutoplayPolicy(
+@@ -1119,24 +1119,7 @@ blink::mojom::AutoplayPolicy DetermineWebContentsAutoplayPolicy(
      return blink::mojom::AutoplayPolicy::kNoUserGestureRequired;
    }
  
@@ -28,7 +28,7 @@ index 7cd867fd38b54e94e03adabe4fbb4a7e37b69ddd..e46181e11410e0130b08074f737890bd
  
  #if BUILDFLAG(IS_ANDROID)
    // TWAs don't require a user gesture for unmuted autoplay.
-@@ -6007,6 +5990,9 @@ void ChromeContentBrowserClient::OpenURL(
+@@ -5966,6 +5949,9 @@ void ChromeContentBrowserClient::OpenURL(
    NavigateParams nav_params(Profile::FromBrowserContext(browser_context),
                              params.url, params.transition);
    nav_params.FillNavigateParamsFromOpenURLParams(params);
@@ -38,7 +38,7 @@ index 7cd867fd38b54e94e03adabe4fbb4a7e37b69ddd..e46181e11410e0130b08074f737890bd
  
    Navigate(&nav_params);
    std::move(callback).Run(nav_params.navigated_or_inserted_contents);
-@@ -7052,6 +7038,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
+@@ -7011,6 +6997,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
      ChromeContentBrowserClient::NonNetworkURLLoaderFactoryMap* factories) {
    Profile* profile =
        Profile::FromBrowserContext(web_contents->GetBrowserContext());
@@ -48,7 +48,7 @@ index 7cd867fd38b54e94e03adabe4fbb4a7e37b69ddd..e46181e11410e0130b08074f737890bd
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
    InstantService* instant_service =
        InstantServiceFactory::GetForProfile(profile);
-@@ -9612,6 +9601,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
+@@ -9571,6 +9560,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
  
  bool ChromeContentBrowserClient::ShouldUseFirstPartyStorageKey(
      const url::Origin& origin) {

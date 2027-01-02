@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/actions/omnibox_action.h b/components/omnibox/browser/actions/omnibox_action.h
-index e487d0949c841c72e199b29f4fb12b1414b8f690..6211f910abcf77cb25151f12a749107af0e7dfc3 100644
+index 3fe0ea1ee38e97512e6472a7c5126b33c86451e5..2720d9af994ae333876473d1b8c31be87ff5041b 100644
 --- a/components/omnibox/browser/actions/omnibox_action.h
 +++ b/components/omnibox/browser/actions/omnibox_action.h
 @@ -11,6 +11,8 @@
@@ -22,7 +22,7 @@ index e487d0949c841c72e199b29f4fb12b1414b8f690..6211f910abcf77cb25151f12a749107a
  #if !BUILDFLAG(IS_IOS)
  #define SUPPORT_PEDALS_VECTOR_ICONS
  namespace gfx {
-@@ -85,6 +91,15 @@ class OmniboxAction : public base::RefCountedThreadSafe<OmniboxAction> {
+@@ -86,6 +92,15 @@ class OmniboxAction : public base::RefCountedThreadSafe<OmniboxAction> {
    struct Client {
      virtual ~Client() = default;
  

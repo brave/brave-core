@@ -1,5 +1,5 @@
 diff --git a/components/permissions/BUILD.gn b/components/permissions/BUILD.gn
-index d203b60caec109373e172ed7f9819b21bcc48d75..7fbe60f103599294e81149f0c01b570fec3e3c14 100644
+index 3b9568ba8625040edead24eefa558ff142db1379..5e8a59e3ce03c6926e816e63112cec666c694b46 100644
 --- a/components/permissions/BUILD.gn
 +++ b/components/permissions/BUILD.gn
 @@ -2,11 +2,12 @@

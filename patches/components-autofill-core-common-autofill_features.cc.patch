@@ -1,5 +1,5 @@
 diff --git a/components/autofill/core/common/autofill_features.cc b/components/autofill/core/common/autofill_features.cc
-index 26b01228a9d896355b31651f6bd10eaab964d13d..d6abc95af088369a33cc707b1bd254d6e321924b 100644
+index a9f2a41e310a931494b864f10ff8716911a44cf6..3bf4c02b9bfd6d86311f895438f31cb3368aa1d7 100644
 --- a/components/autofill/core/common/autofill_features.cc
 +++ b/components/autofill/core/common/autofill_features.cc
 @@ -280,7 +280,7 @@ BASE_FEATURE_PARAM(
@@ -11,7 +11,7 @@ index 26b01228a9d896355b31651f6bd10eaab964d13d..d6abc95af088369a33cc707b1bd254d6
  
  // The maximum duration for which an AutofillAI server model response is kept in
  // the local cache. NOTE: It is advisable to choose a value that is at least as
-@@ -423,12 +423,10 @@ DEFINE_FEATURE_WITH_MOBILE_COUNTRY_RESTRICTION(
+@@ -418,12 +418,10 @@ DEFINE_FEATURE_WITH_MOBILE_COUNTRY_RESTRICTION(
      kAutofillAiWalletVehicleRegistration);
  
  // Enables the second iteration AutofillAI.
@@ -26,7 +26,7 @@ index 26b01228a9d896355b31651f6bd10eaab964d13d..d6abc95af088369a33cc707b1bd254d6
  // A comma-separated list of EntityType string names (e.g. "Passport,Driver's
  // license,Vehicle") supported for Ambient Autofill, in addition to any types
  // enabled via `kAutofillAmbientAutofillPassport` or
-@@ -465,9 +463,7 @@ BASE_FEATURE_WITH_COUNTRY_RESTRICTIONS(kAutofillAmbientAutofillSpiiCache,
+@@ -460,9 +458,7 @@ BASE_FEATURE_WITH_COUNTRY_RESTRICTIONS(kAutofillAmbientAutofillSpiiCache,
  
  // Controls whether pContext suggestion suppression in Ambient Autofill is
  // enabled, including the UI to suppress suggestions.

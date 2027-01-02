@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
-index 288a747807d9f41a963743a34a14d4fa42349247..cbed3f2aa4d86b99bb65a6b5d9402493d34a9926 100644
+index e8ee4e33bc93abac8aa538d58c487d81c38d89c4..82dd2448121e4e058f89f446b7492fa0885bed71 100644
 --- a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
 +++ b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
-@@ -451,6 +451,7 @@ DownloadBubbleRowView::DownloadBubbleRowView(
+@@ -452,6 +452,7 @@ DownloadBubbleRowView::DownloadBubbleRowView(
    AddQuickAction(DownloadCommands::SHOW_IN_FOLDER);
    AddQuickAction(DownloadCommands::CANCEL);
    AddQuickAction(DownloadCommands::OPEN_WHEN_COMPLETE);
@@ -10,7 +10,7 @@ index 288a747807d9f41a963743a34a14d4fa42349247..cbed3f2aa4d86b99bb65a6b5d9402493
    quick_action_holder_->SetVisible(false);
    quick_action_holder_->SetProperty(views::kViewIgnoredByLayoutKey, true);
    quick_action_holder_->SetBackground(
-@@ -846,6 +847,10 @@ void DownloadBubbleRowView::AddQuickAction(DownloadCommands::Command command) {
+@@ -848,6 +849,10 @@ void DownloadBubbleRowView::AddQuickAction(DownloadCommands::Command command) {
  std::u16string DownloadBubbleRowView::GetAccessibleNameForQuickAction(
      DownloadCommands::Command command) {
    switch (command) {

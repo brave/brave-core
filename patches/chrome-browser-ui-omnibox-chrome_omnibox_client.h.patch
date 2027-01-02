@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/omnibox/chrome_omnibox_client.h b/chrome/browser/ui/omnibox/chrome_omnibox_client.h
-index 9fd9a96b09de64b95afb5b411e1cc3b4e35273b9..9ee28ad8a2539243a445998c7ab4cfdec5e0ea77 100644
+index 9e81f73fe617b3fbac48970442e2bffb4c4c03cb..0f9b60bfcb2aea7a6a333b528ca8527e3f97bc18 100644
 --- a/chrome/browser/ui/omnibox/chrome_omnibox_client.h
 +++ b/chrome/browser/ui/omnibox/chrome_omnibox_client.h
 @@ -36,7 +36,7 @@ namespace omnibox {

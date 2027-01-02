@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/infobars/confirm_infobar_creation_allowlist.h b/chrome/browser/infobars/confirm_infobar_creation_allowlist.h
-index 045ea12b40baef38e3c61ebf3af6dc5cfa9ed270..dd825dce6ee49ae847b4fefd5f29ba8171c86424 100644
+index e012d42aecf589912e3d722e041c7c538258664a..74c7bb62058b4abf86c51ca4d409aba008c9c00a 100644
 --- a/chrome/browser/infobars/confirm_infobar_creation_allowlist.h
 +++ b/chrome/browser/infobars/confirm_infobar_creation_allowlist.h
 @@ -60,6 +60,12 @@ class ConfirmInfoBarCreationAllowlist {

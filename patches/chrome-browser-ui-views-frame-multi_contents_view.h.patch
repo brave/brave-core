@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/multi_contents_view.h b/chrome/browser/ui/views/frame/multi_contents_view.h
-index b3237921cb5fe3a4109a55f4aec9049aeebc0991..f7b404fd12a2d0b1bca1e3164216368bcc1e3344 100644
+index d8412ff123a082105a641ac7da713be3f59202c6..f0d303ecc7cf0c7056ac08b0bad6ff12555a73bc 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_view.h
 +++ b/chrome/browser/ui/views/frame/multi_contents_view.h
 @@ -65,7 +65,7 @@ class MultiContentsView

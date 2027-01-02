@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/history/history_ui_platform_handlers_desktop.cc b/chrome/browser/ui/webui/history/history_ui_platform_handlers_desktop.cc
-index 2c7bcfad788ec12df39c59765c1ae92dfba26d95..8799cc234210a4c7cfa5c0d94563680e400a94dd 100644
+index 9f184de6d53c489973a751d6ddeb95caa354da7e..5d340bd90ddb784a7bef66528eb75fe2ea36ed19 100644
 --- a/chrome/browser/ui/webui/history/history_ui_platform_handlers_desktop.cc
 +++ b/chrome/browser/ui/webui/history/history_ui_platform_handlers_desktop.cc
-@@ -144,7 +144,7 @@ void PopulatePlatformDataSource(content::WebUIDataSource* source,
+@@ -125,7 +125,7 @@ void PopulatePlatformDataSource(content::WebUIDataSource* source,
  void InitializePlatformHandlers(content::WebUI* web_ui,
                                  content::WebUIDataSource* source) {
    Profile* profile = Profile::FromWebUI(web_ui);

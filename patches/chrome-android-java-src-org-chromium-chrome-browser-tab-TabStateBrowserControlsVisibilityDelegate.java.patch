@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
-index 084342762fbc08eef9220ce0c8f86960d20f7706..00d5764bac6b0c524a77bf1164271aab65a554c5 100644
+index edac8a851fb3fc094ed40da9ef896f15426b83cb..66955b20e6798948190d71af61d890c7ef18b4f3 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabStateBrowserControlsVisibilityDelegate.java
-@@ -24,6 +24,7 @@ import org.chromium.base.metrics.RecordHistogram;
+@@ -25,6 +25,7 @@ import org.chromium.base.metrics.RecordHistogram;
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
  import org.chromium.cc.input.BrowserControlsState;
@@ -10,7 +10,7 @@ index 084342762fbc08eef9220ce0c8f86960d20f7706..00d5764bac6b0c524a77bf1164271aab
  import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
  import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProviderSupplier;
  import org.chromium.chrome.browser.browser_controls.BrowserControlsUtils;
-@@ -381,7 +382,7 @@ public final class TabStateBrowserControlsVisibilityDelegate
+@@ -457,7 +458,7 @@ public final class TabStateBrowserControlsVisibilityDelegate
                          && (ignoreLoadLock || !mIsFullscreenWaitingForLoad)
                          // TODO(tedchoc): AccessibilityUtil and DeviceClassManager checks do not
                          // belong in Tab logic. They should be moved to application level checks.

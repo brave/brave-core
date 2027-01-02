@@ -1,5 +1,5 @@
 diff --git a/components/contextual_tasks/public/features.cc b/components/contextual_tasks/public/features.cc
-index 3ff1f64fca401101e48c02588e145b46e33e6dce..17e198d9f30b8f9965aecc01e4b9f6e8b94eaacc 100644
+index 52a1314b2972666bf12d6f459fccdbbe0567aa98..9f385c978c11e7e4285cb0ea385443ba4deb1866 100644
 --- a/components/contextual_tasks/public/features.cc
 +++ b/components/contextual_tasks/public/features.cc
 @@ -107,17 +107,12 @@ constexpr base::FeatureState kDisabledByPinningLaunch =

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/page_action/page_action_model.h b/chrome/browser/ui/page_action/page_action_model.h
-index d1509b84123989f6aebfd82cb7abdbbcfc7bf992..5c78892271de9782a676956c161a247c098f9e13 100644
+index 8f4e3644215d12aedfad3eb00c26e6ecad06b2c7..372c426eef50fa1719e8b694b2eb381b53f3e6a3 100644
 --- a/chrome/browser/ui/page_action/page_action_model.h
 +++ b/chrome/browser/ui/page_action/page_action_model.h
 @@ -153,16 +153,34 @@ class PageActionModelInterface {

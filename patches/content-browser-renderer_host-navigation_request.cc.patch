@@ -1,8 +1,8 @@
 diff --git a/content/browser/renderer_host/navigation_request.cc b/content/browser/renderer_host/navigation_request.cc
-index 6537ea6d6786aaf36c0c05f05fe1c6442eea2d81..92929b0915c60d5d6ea1ac1ad4573b34cf44429c 100644
+index 10cb6f1c0cd6c4f0d91f64c619daed194fabd80c..4e74ce06a257f55118aae22e7aa9d1161774a6a7 100644
 --- a/content/browser/renderer_host/navigation_request.cc
 +++ b/content/browser/renderer_host/navigation_request.cc
-@@ -1806,6 +1806,7 @@ NavigationRequest::NavigationRequest(
+@@ -1785,6 +1785,7 @@ NavigationRequest::NavigationRequest(
        initiator_navigation_state_(initiator_navigation_state),
        should_ignore_initiator_policies_for_inheritance_(
            should_ignore_initiator_policies_for_inheritance) {
@@ -10,7 +10,7 @@ index 6537ea6d6786aaf36c0c05f05fe1c6442eea2d81..92929b0915c60d5d6ea1ac1ad4573b34
    TRACE_EVENT("navigation", "NavigationRequest::NavigationRequest",
                perfetto::Flow::FromPointer(this),
                perfetto::protos::pbzero::ChromeTrackEvent::kNavigation, this);
-@@ -2382,6 +2383,9 @@ NavigationRequest::NavigationRequest(
+@@ -2361,6 +2362,9 @@ NavigationRequest::NavigationRequest(
    }
  
    UpdateNavigationHandleTimingsOnCreated();
@@ -20,7 +20,7 @@ index 6537ea6d6786aaf36c0c05f05fe1c6442eea2d81..92929b0915c60d5d6ea1ac1ad4573b34
  }
  
  NavigationRequest::~NavigationRequest() {
-@@ -4232,6 +4236,9 @@ void NavigationRequest::OnRequestRedirected(
+@@ -4081,6 +4085,9 @@ void NavigationRequest::OnRequestRedirected(
    }
  
    common_params_->referrer->url = GURL(redirect_info.new_referrer);
@@ -30,7 +30,7 @@ index 6537ea6d6786aaf36c0c05f05fe1c6442eea2d81..92929b0915c60d5d6ea1ac1ad4573b34
    common_params_->referrer = Referrer::SanitizeForRequest(
        common_params_->url, *common_params_->referrer);
  
-@@ -6692,7 +6699,10 @@ void NavigationRequest::OnStartChecksComplete(
+@@ -6534,7 +6541,10 @@ void NavigationRequest::OnStartChecksComplete(
    bool is_visible = GetWebContents() &&
                      GetWebContents()->GetVisibility() == Visibility::VISIBLE;
  

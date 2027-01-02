@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.cc b/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.cc
-index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2c3843c08 100644
+index 4042935c2313c5a86c25e3ac88a305fbad02c797..b3c152231aab4ef311ebd00b940db7647dc7009c 100644
 --- a/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.cc
 +++ b/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.cc
-@@ -100,13 +100,13 @@ gfx::Size GetPreviewImageSize(gfx::Size preview_size,
+@@ -99,13 +99,13 @@ gfx::Size GetPreviewImageSize(gfx::Size preview_size,
  
  // Represents the preview image on the hover card. Allows for a new image to be
  // faded in over the old image.
@@ -18,7 +18,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
        : AnimationDelegateViews(this),
          bubble_view_(bubble_view),
          image_transition_animation_(this) {
-@@ -340,7 +340,7 @@ class TabHoverCardBubbleView::ThumbnailView
+@@ -339,7 +339,7 @@ class TabHoverCardBubbleView::ThumbnailView
      }
    }
  
@@ -27,7 +27,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
  
    bool animation_enabled_ = true;
  
-@@ -366,16 +366,16 @@ class TabHoverCardBubbleView::ThumbnailView
+@@ -365,16 +365,16 @@ class TabHoverCardBubbleView::ThumbnailView
    ImageType image_type_ = ImageType::kNone;
  };
  
@@ -47,7 +47,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
        : bubble_view_(bubble_view) {
      CHECK(bubble_view_);
      SetProperty(views::kElementIdentifierKey, kTabCardElementId);
-@@ -442,7 +442,7 @@ class TabHoverCardBubbleView::TabCardView : public views::View {
+@@ -441,7 +441,7 @@ class TabHoverCardBubbleView::TabCardView : public views::View {
      }
    }
  
@@ -56,7 +56,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
      CHECK(std::holds_alternative<TabCardData>(anchor_target->data()));
      const TabCardData& card_data = std::get<TabCardData>(anchor_target->data());
  
-@@ -533,23 +533,24 @@ class TabHoverCardBubbleView::TabCardView : public views::View {
+@@ -514,23 +514,24 @@ class TabHoverCardBubbleView::TabCardView : public views::View {
    }
  
   private:
@@ -85,7 +85,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
        : tab_titles_(tabs::TabGroupData::kMaxTabs, nullptr) {
      SetProperty(views::kElementIdentifierKey, kGroupCardElementId);
  
-@@ -625,22 +626,22 @@ class TabHoverCardBubbleView::GroupCardView : public views::View {
+@@ -606,22 +607,22 @@ class TabHoverCardBubbleView::GroupCardView : public views::View {
    std::vector<raw_ptr<FadeLabelView>> tab_titles_;
    raw_ptr<FadeLabelView> footer_ = nullptr;
  };
@@ -115,7 +115,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
      HoverCardAnchorTarget* anchor_target,
      const InitParams& params)
      : BubbleDialogDelegateView(anchor_target->GetAnchor(),
-@@ -681,7 +682,7 @@ TabHoverCardBubbleView::TabHoverCardBubbleView(
+@@ -662,7 +663,7 @@ TabHoverCardBubbleView::TabHoverCardBubbleView(
  
    SetProperty(views::kElementIdentifierKey, kHoverCardBubbleElementId);
  
@@ -124,7 +124,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
  
    if (std::holds_alternative<TabCardData>(anchor_target->data())) {
      const TabCardData& card_data = std::get<TabCardData>(anchor_target->data());
-@@ -709,9 +710,9 @@ TabHoverCardBubbleView::TabHoverCardBubbleView(
+@@ -690,9 +691,9 @@ TabHoverCardBubbleView::TabHoverCardBubbleView(
    views::BubbleDialogDelegateView::CreateBubble(this);
  }
  
@@ -136,7 +136,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
      const HoverCardAnchorTarget* anchor_target) {
    tab_card_view_->SetVisible(
        std::holds_alternative<TabCardData>(anchor_target->data()));
-@@ -726,70 +727,70 @@ void TabHoverCardBubbleView::UpdateCardContent(
+@@ -707,70 +708,70 @@ void TabHoverCardBubbleView::UpdateCardContent(
    }
  }
  
@@ -221,7 +221,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
    static const double start_percent = base::GetFieldTrialParamByFeatureAsDouble(
        features::kTabHoverCardImages,
        features::kTabHoverCardImagesCrossfadePreviewAtParameterName, 0.25);
-@@ -798,7 +799,7 @@ std::optional<double> TabHoverCardBubbleView::GetPreviewImageCrossfadeStart() {
+@@ -779,7 +780,7 @@ std::optional<double> TabHoverCardBubbleView::GetPreviewImageCrossfadeStart() {
               : std::nullopt;
  }
  
@@ -230,7 +230,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
    set_adjust_if_offscreen(true);
    GetBubbleFrameView()->SetPreferredArrowAdjustment(
        views::BubbleFrameView::PreferredArrowAdjustment::kOffset);
-@@ -810,7 +811,7 @@ void TabHoverCardBubbleView::AddedToWidget() {
+@@ -791,7 +792,7 @@ void TabHoverCardBubbleView::AddedToWidget() {
    SetTextFade(1.0);
  }
  
@@ -239,7 +239,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
      const views::SizeBounds& available_size) const {
    const int width = tab_style_->GetPreviewImageSize().width();
    const int height =
-@@ -828,13 +829,13 @@ gfx::Size TabHoverCardBubbleView::CalculatePreferredSize(
+@@ -809,13 +810,13 @@ gfx::Size TabHoverCardBubbleView::CalculatePreferredSize(
  // animations, reacting to changes to the anchor view can cause visual
  // flickering with the hover card bounds.
  // See crbug.com/486948335 for an example.
@@ -255,7 +255,7 @@ index 1aabd684a27dffd7a47182f24381a7219e8dfdba..c5f35fecdf03b7158ef5c53c349cf2c2
      views::Widget::InitParams* params,
      views::Widget* widget) const {
    BubbleDialogDelegateView::OnBeforeBubbleWidgetInit(params, widget);
-@@ -846,5 +847,5 @@ void TabHoverCardBubbleView::OnBeforeBubbleWidgetInit(
+@@ -827,5 +828,5 @@ void TabHoverCardBubbleView::OnBeforeBubbleWidgetInit(
  #endif
  }
  

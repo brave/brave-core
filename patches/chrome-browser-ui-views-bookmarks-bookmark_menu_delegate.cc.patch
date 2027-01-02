@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc b/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc
-index 044a9a70dc8618421ff62064c964b736ee2c7d5c..76a56cfa708472916fc5b63205414be646a16148 100644
+index 88da054e8f6d7593563ba0f2d8b2d43a18a3c807..65780ce94d171adf39b99de8aaacb77c30be2add 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc
-@@ -78,7 +78,7 @@ namespace {
+@@ -77,7 +77,7 @@ namespace {
  
  // Max width of a menu. There does not appear to be an OS value for this, yet
  // both IE and FF restrict the max width of a menu.

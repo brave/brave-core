@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings_shared/people_page/sync_browser_proxy.ts b/chrome/browser/resources/settings_shared/people_page/sync_browser_proxy.ts
-index 373e32130242146a8fbfce5b6c3c5a173d5df5e3..b3915e2ddf0ac17b1adb65111395434471b091c7 100644
+index c8b6df3811cb2a0d83dda106f79da5f2a424ef07..71e76f0fa3bf33486eaf6b631f42ca888ba44c5e 100644
 --- a/chrome/browser/resources/settings_shared/people_page/sync_browser_proxy.ts
 +++ b/chrome/browser/resources/settings_shared/people_page/sync_browser_proxy.ts
-@@ -157,6 +157,9 @@ export interface SyncPrefs {
+@@ -161,6 +161,9 @@ export interface SyncPrefs {
    wifiConfigurationsManaged: boolean;
    wifiConfigurationsRegistered: boolean;
    wifiConfigurationsSynced: boolean;
@@ -12,7 +12,7 @@ index 373e32130242146a8fbfce5b6c3c5a173d5df5e3..b3915e2ddf0ac17b1adb651113954344
    explicitPassphraseTime?: string;
  }
  
-@@ -180,6 +183,7 @@ export const syncPrefsIndividualDataTypes: string[] = [
+@@ -184,6 +187,7 @@ export const syncPrefsIndividualDataTypes: string[] = [
    'themesSynced',
    'typedUrlsSynced',
    'wifiConfigurationsSynced',
@@ -20,7 +20,7 @@ index 373e32130242146a8fbfce5b6c3c5a173d5df5e3..b3915e2ddf0ac17b1adb651113954344
  ];
  
  // Always keep in sync with `UserSelectableType` (C++).
-@@ -198,7 +202,8 @@ export enum UserSelectableType {
+@@ -202,7 +206,8 @@ export enum UserSelectableType {
    SAVED_TAB_GROUPS = 10,
    PAYMENTS = 11,
    PRODUCT_COMPARISON = 12,

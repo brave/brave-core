@@ -1,8 +1,8 @@
 diff --git a/components/permissions/android/permission_prompt/permission_dialog_delegate.cc b/components/permissions/android/permission_prompt/permission_dialog_delegate.cc
-index d7bf914ad80ff821e2b474ff09d31dba571331b2..4f384b228c40daae0c359055706f56abc02c77bc 100644
+index c18166f583793a7d78a9018acdffc76418278f15..5f9d2506a57b2fce757c3e634bd242bcfcf534d1 100644
 --- a/components/permissions/android/permission_prompt/permission_dialog_delegate.cc
 +++ b/components/permissions/android/permission_prompt/permission_dialog_delegate.cc
-@@ -61,6 +61,7 @@ void PermissionDialogJavaDelegate::CreateJavaDelegate(
+@@ -59,6 +59,7 @@ void PermissionDialogJavaDelegate::CreateJavaDelegate(
  void PermissionDialogJavaDelegate::CreateDialog(
      content::WebContents* web_contents) {
    JNIEnv* env = jni_zero::AttachCurrentThread();
@@ -10,7 +10,7 @@ index d7bf914ad80ff821e2b474ff09d31dba571331b2..4f384b228c40daae0c359055706f56ab
    // Send the Java delegate to the Java PermissionDialogController for display.
    // When the Java delegate is no longer needed it will in turn reset the native
    // java delegate (PermissionDialogJavaDelegate).
-@@ -172,6 +173,7 @@ PermissionDialogDelegate::CreateForTesting(
+@@ -170,6 +171,7 @@ PermissionDialogDelegate::CreateForTesting(
  
  void PermissionDialogDelegate::Accept() {
    CHECK(permission_prompt_);
@@ -18,7 +18,7 @@ index d7bf914ad80ff821e2b474ff09d31dba571331b2..4f384b228c40daae0c359055706f56ab
    permission_prompt_->Accept(prompt_options_);
  }
  
-@@ -187,6 +189,7 @@ void PermissionDialogDelegate::Acknowledge() {
+@@ -185,6 +187,7 @@ void PermissionDialogDelegate::Acknowledge() {
  
  void PermissionDialogDelegate::Deny() {
    CHECK(permission_prompt_);

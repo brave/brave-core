@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/external_protocol/external_protocol_handler.cc b/chrome/browser/external_protocol/external_protocol_handler.cc
-index d4b75dd33f9449a029fe1e97012c052e42b48726..78863e9d6b743ea237660b75d1144337d2c32949 100644
+index 1211d15cf865a9854c12f6c384a2273ad3d9a311..dbf8a096e7ef0844ba7d6f8a7206a95845f13810 100644
 --- a/chrome/browser/external_protocol/external_protocol_handler.cc
 +++ b/chrome/browser/external_protocol/external_protocol_handler.cc
-@@ -473,7 +473,7 @@ ExternalProtocolHandler::BlockState ExternalProtocolHandler::GetBlockState(
+@@ -493,7 +493,7 @@ ExternalProtocolHandler::BlockState ExternalProtocolHandler::GetBlockState(
  
    // The mailto scheme is allowed explicitly because of its ubiquity on the web
    // and because every platform provides a default handler for it.

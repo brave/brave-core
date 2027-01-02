@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index 60a089d60280aeca0fa7d7039173589cd8366592..82cd51d56b1ba8e3bae01632e1e9a440fc4224fb 100644
+index 21ec432156580589b8dc65e31dcf909a11e7c5eb..2a3e6372a5a4e78f5909f037f9f08f8d0f2c2515 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -326,6 +326,8 @@ source_set("configs") {
+@@ -327,6 +327,8 @@ source_set("configs") {
    if (enable_webui_history) {
      deps += [ "//chrome/browser/ui/webui/history" ]
    }
@@ -11,7 +11,7 @@ index 60a089d60280aeca0fa7d7039173589cd8366592..82cd51d56b1ba8e3bae01632e1e9a440
  }
  
  source_set("webui") {
-@@ -385,7 +387,7 @@ source_set("webui_url_utils") {
+@@ -386,7 +388,7 @@ source_set("webui_url_utils") {
  # //ui/resources only defines under "not is_android or is_desktop_android or
  # enable_webui_ntp"; gate the target to where it was compiled inside :ui.
  if (enable_extensions_core || enable_webui_ntp ||
@@ -20,7 +20,7 @@ index 60a089d60280aeca0fa7d7039173589cd8366592..82cd51d56b1ba8e3bae01632e1e9a440
    source_set("favicon_source") {
      sources = [ "favicon_source.cc" ]
      public = [ "favicon_source.h" ]
-@@ -890,6 +892,7 @@ if (!is_android) {
+@@ -896,6 +898,7 @@ if (!is_android) {
      public = [ "policy_indicator_localized_strings_provider.h" ]
      public_deps = [ "//content/public/browser" ]
      deps = [

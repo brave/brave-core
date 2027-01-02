@@ -1,5 +1,5 @@
 diff --git a/components/sync/base/BUILD.gn b/components/sync/base/BUILD.gn
-index 3dcc8f723e2b5225f4ec5ebf7743772e30c517cf..240d5b9004525f528c877b81f47fb72c10fda2ca 100644
+index 54ef35ce2d81d4c3f43c1d95ff6ea3b4848bb22b..2d3ac2582982284d6634e2097ddbf3fb1ac11022 100644
 --- a/components/sync/base/BUILD.gn
 +++ b/components/sync/base/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 3dcc8f723e2b5225f4ec5ebf7743772e30c517cf..240d5b9004525f528c877b81f47fb72c
  import("//testing/libfuzzer/fuzzer_test.gni")
  
  declare_args() {
-@@ -74,6 +75,7 @@ static_library("base") {
+@@ -75,6 +76,7 @@ static_library("base") {
      "//components/sync/protocol",
      "//url",
    ]

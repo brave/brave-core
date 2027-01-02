@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h b/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h
-index 05c3d3e4be48f6003fe7652adb89c07cc8a0271b..f5b9d3a10a26a288536d5e04e54eaf918775122c 100644
+index b0f779f0eb6d75dc2443d513d56e59d550444503..dfe9951c629aa882b1b7a17a0c88aa39bb2bd0ed 100644
 --- a/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h
 +++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h
 @@ -191,6 +191,7 @@ class OpaqueBrowserFrameViewLayout : public views::LayoutManager {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/page_content_annotations/BUILD.gn b/chrome/browser/page_content_annotations/BUILD.gn
-index 340ea40befc03813a020b11b380b649e4247ed5c..ce4a1137f1739dbfa655c4ca8421684498da6195 100644
+index 61bed1b8d2c75518b3e23cd06970fb0fee9a30ea..71e5359618d1f2513443be1b7b420cede91220a1 100644
 --- a/chrome/browser/page_content_annotations/BUILD.gn
 +++ b/chrome/browser/page_content_annotations/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 340ea40befc03813a020b11b380b649e4247ed5c..ce4a1137f1739dbfa655c4ca84216844
  import("//pdf/features.gni")
  
  if (is_android) {
-@@ -49,6 +50,7 @@ source_set("page_content_annotations") {
+@@ -52,6 +53,7 @@ source_set("page_content_annotations") {
      "//components/search_engines",
      "//components/variations/service",
    ]
@@ -18,7 +18,7 @@ index 340ea40befc03813a020b11b380b649e4247ed5c..ce4a1137f1739dbfa655c4ca84216844
    if (enable_pdf) {
      public_deps += [ "//components/pdf/browser" ]
    }
-@@ -83,6 +85,7 @@ source_set("extraction_service_impl") {
+@@ -86,6 +88,7 @@ source_set("extraction_service_impl") {
      "//chrome/common:chrome_features",
      "//components/page_content_annotations/content",
    ]

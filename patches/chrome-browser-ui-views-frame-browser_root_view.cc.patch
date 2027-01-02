@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_root_view.cc b/chrome/browser/ui/views/frame/browser_root_view.cc
-index 6beb4d2a45142a02dc60a097a9b52f3669c42a79..8400e677bf31b40515522cc015aacccce1b4c36f 100644
+index e404d5699b22d20b689503568d56fbee1d0c42ca..1a31685d925526a252949173ba19112d0b2c95f1 100644
 --- a/chrome/browser/ui/views/frame/browser_root_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_root_view.cc
-@@ -358,6 +358,9 @@ bool BrowserRootView::OnMouseWheel(const ui::MouseWheelEvent& event) {
+@@ -360,6 +360,9 @@ bool BrowserRootView::OnMouseWheel(const ui::MouseWheelEvent& event) {
    // Scroll-event-changes-tab is incompatible with vertical tabstrip, so
    // disable it if the latter feature is enabled.
    if (browser_defaults::kScrollEventChangesTab &&

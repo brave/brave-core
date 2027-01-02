@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/shell_integration.h b/chrome/browser/shell_integration.h
-index a1b6d03acdc5c7db15e7ad120f5dec7bc5cb25f7..230eca3fc354df7270fa5f4f25ab5f14c1432277 100644
+index ea8ca2ad7c5ebb55110a211723085e38d41ffa0c..6af618bf86312ccd604a8f5073cf749649bc9374 100644
 --- a/chrome/browser/shell_integration.h
 +++ b/chrome/browser/shell_integration.h
-@@ -321,6 +321,7 @@ class DefaultBrowserWorker : public DefaultWebClientWorker {
+@@ -314,6 +314,7 @@ class DefaultBrowserWorker : public DefaultWebClientWorker {
  
    static void DisableSetAsDefaultForTesting();
  

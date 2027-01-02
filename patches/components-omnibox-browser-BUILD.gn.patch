@@ -1,8 +1,8 @@
 diff --git a/components/omnibox/browser/BUILD.gn b/components/omnibox/browser/BUILD.gn
-index 2ba3dcafdf2a7a48e70ffce376df9d4ff32553f6..9cdb7485359350e348647845080860adfe058a7f 100644
+index 4ef67cc8cad315928c3ffa75a20b3bdc0d9fe2eb..46510df369a59097159c31de8c7344e0d970f13a 100644
 --- a/components/omnibox/browser/BUILD.gn
 +++ b/components/omnibox/browser/BUILD.gn
-@@ -360,6 +360,7 @@ static_library("browser") {
+@@ -362,6 +362,7 @@ static_library("browser") {
      "zero_suggest_verbatim_match_provider.cc",
      "zero_suggest_verbatim_match_provider.h",
    ]
@@ -10,7 +10,7 @@ index 2ba3dcafdf2a7a48e70ffce376df9d4ff32553f6..9cdb7485359350e348647845080860ad
  
    public_deps = [
      ":aim_eligibility_service_features",
-@@ -386,6 +387,7 @@ static_library("browser") {
+@@ -388,6 +389,7 @@ static_library("browser") {
      "//third_party/omnibox_proto",
      "//url",
    ]
@@ -18,7 +18,7 @@ index 2ba3dcafdf2a7a48e70ffce376df9d4ff32553f6..9cdb7485359350e348647845080860ad
  
    deps = [
      "//build:android_buildflags",
-@@ -433,6 +435,7 @@ static_library("browser") {
+@@ -435,6 +437,7 @@ static_library("browser") {
      "//ui/gfx",
      "//ui/webui:buildflags",
    ]

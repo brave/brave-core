@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/devtools/devtools_ui_bindings.cc b/chrome/browser/devtools/devtools_ui_bindings.cc
-index f964eb5f24a7552115dac9df6b586dcdc8fd6042..f2bd58cb597b0d1534b5142024b56a2f65a4147b 100644
+index 5f54ee3bfa31ed7459d50e38245c36fae7a23dfc..04916407ab2c65cb9cfaf31596817ab46b5a3803 100644
 --- a/chrome/browser/devtools/devtools_ui_bindings.cc
 +++ b/chrome/browser/devtools/devtools_ui_bindings.cc
-@@ -2438,6 +2438,12 @@ base::DictValue DevToolsUIBindings::GetHostConfigDictionary(Profile* profile) {
+@@ -2494,6 +2494,12 @@ base::DictValue DevToolsUIBindings::GetHostConfigDictionary(Profile* profile) {
                              base::FeatureList::IsEnabled(
                                  ::features::kDevToolsAiAssistanceWebMcp)));
  

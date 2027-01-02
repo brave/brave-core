@@ -1,8 +1,8 @@
 diff --git a/ui/webui/resources/tools/eslint_ts.py b/ui/webui/resources/tools/eslint_ts.py
-index 9712aafb042921a53f554e70b6e4c46ae3aeca41..5259133d94b647ea9847130f431bce1c2684ec58 100755
+index ce4385f30aa9ff3dc4602f00f5cb13c89661719d..dcb2cbc03df6ca6a6ec6d5266773c21a6ff9bc65 100755
 --- a/ui/webui/resources/tools/eslint_ts.py
 +++ b/ui/webui/resources/tools/eslint_ts.py
-@@ -122,5 +122,7 @@ def main(argv):
+@@ -125,5 +125,7 @@ def main(argv):
      )
  
  

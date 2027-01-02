@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/color/win/native_chrome_color_mixer_win.cc b/chrome/browser/ui/color/win/native_chrome_color_mixer_win.cc
-index 697d33f5abdc6109eada82b91a79cb135d801646..550ae279a5702f450bca59dcae53016e715b6dd4 100644
+index 96b96345dee931a9c56e484d28078dcac0b97c9a..1558f9b844a581e219df3f5950a866e351024d1d 100644
 --- a/chrome/browser/ui/color/win/native_chrome_color_mixer_win.cc
 +++ b/chrome/browser/ui/color/win/native_chrome_color_mixer_win.cc
 @@ -63,7 +63,7 @@ struct FrameTransforms {

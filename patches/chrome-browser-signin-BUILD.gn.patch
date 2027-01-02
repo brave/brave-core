@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/signin/BUILD.gn b/chrome/browser/signin/BUILD.gn
-index 7db783902cdcd167dd85c06dcaf5c7a02519d4bb..4136ee20576643483d0970643be0d04542873e37 100644
+index 09824f7dcf595b4a59c7935eff5461dde6cbcdd7..9a2d7da545ffb23a5f648f3b4c674db5ad6a39bf 100644
 --- a/chrome/browser/signin/BUILD.gn
 +++ b/chrome/browser/signin/BUILD.gn
 @@ -387,6 +387,7 @@ source_set("impl") {

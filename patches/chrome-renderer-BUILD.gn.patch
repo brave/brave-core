@@ -1,5 +1,5 @@
 diff --git a/chrome/renderer/BUILD.gn b/chrome/renderer/BUILD.gn
-index ae2d910b92de293551534898324c5743642e497b..f0523b9d553f17ccc0dad9917934a08800d348a8 100644
+index 5e33be89146f1b74351ac2dc19dd140f95c60a4b..af6847f46135fb6d78268a3baed9f90f6ef06b3d 100644
 --- a/chrome/renderer/BUILD.gn
 +++ b/chrome/renderer/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -26,7 +26,7 @@ index ae2d910b92de293551534898324c5743642e497b..f0523b9d553f17ccc0dad9917934a088
  
    deps = [
      ":process_state",
-@@ -238,6 +241,7 @@ static_library("renderer") {
+@@ -237,6 +240,7 @@ static_library("renderer") {
      "//ui/webui:buildflags",
      "//v8",
    ]

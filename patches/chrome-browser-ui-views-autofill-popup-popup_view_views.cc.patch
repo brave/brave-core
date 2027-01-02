@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/autofill/popup/popup_view_views.cc b/chrome/browser/ui/views/autofill/popup/popup_view_views.cc
-index 91cb56269496c77a596e23440b1dd42222374ec4..a580765a68c32edb3e4242787060e60030ee78ee 100644
+index 4e9d5ee92eb782a3f0fd56b358a9503f04daf82f..8b1a04963fd0e40d7bcd9bb23bc9c0f37c23f995 100644
 --- a/chrome/browser/ui/views/autofill/popup/popup_view_views.cc
 +++ b/chrome/browser/ui/views/autofill/popup/popup_view_views.cc
-@@ -1278,7 +1278,7 @@ void PopupViewViews::InitViews() {
+@@ -1248,7 +1248,7 @@ void PopupViewViews::InitViews() {
          ImageFetcherServiceFactory::GetForKey(profile->GetProfileKey())
              ->GetImageFetcher(
                  image_fetcher::ImageFetcherConfig::kInMemoryWithDiskCache);

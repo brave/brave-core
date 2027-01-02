@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/api/developer_private/extension_info_generator.cc b/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
-index d06774ea15812e01463ff65665149f5bdc909e03..4321a500263c9e2fd7cb8858f0dcaaf65a60dd5e 100644
+index e8adce179d99083bd042e1b40b3024bb20ec4788..c7a8a7f6ea6019fd9b4d5058a20b48de3ec21d37 100644
 --- a/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
 +++ b/chrome/browser/extensions/api/developer_private/extension_info_generator.cc
 @@ -565,7 +565,7 @@ void ExtensionInfoGenerator::FillExtensionInfo(const Extension& extension,

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/android/browsing_data/browsing_data_bridge.cc b/chrome/browser/android/browsing_data/browsing_data_bridge.cc
-index b4e8d8e425345c91e267cc73c8b410e96c60b899..ae3a0f2e156a7e5865c5e8c1823782c4a659dd2e 100644
+index fe34bda9af5b4a0197da4a18cac41fd2b3a70c0e..0908473eb836e30f7ed857e82b3ac88fd960eebe 100644
 --- a/chrome/browser/android/browsing_data/browsing_data_bridge.cc
 +++ b/chrome/browser/android/browsing_data/browsing_data_bridge.cc
 @@ -151,6 +151,7 @@ static void JNI_BrowsingDataBridge_ClearBrowsingData(

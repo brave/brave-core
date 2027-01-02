@@ -1,8 +1,8 @@
 diff --git a/components/search_engines/android/template_url_service_android.cc b/components/search_engines/android/template_url_service_android.cc
-index da6b78f0e115edb44a6d10ffef3c5147ff6d81e4..43223a83d337deaf0ec62fe150d47afc1325ec4b 100644
+index b1181772abf20fd7560964941eccad2ae308e2f1..b4dd6d63f2899e47682c870b295f52ea09142015 100644
 --- a/components/search_engines/android/template_url_service_android.cc
 +++ b/components/search_engines/android/template_url_service_android.cc
-@@ -159,6 +159,9 @@ bool TemplateUrlServiceAndroid::IsSearchByImageAvailable() {
+@@ -112,6 +112,9 @@ bool TemplateUrlServiceAndroid::IsSearchByImageAvailable() {
  }
  
  bool TemplateUrlServiceAndroid::DoesDefaultSearchEngineHaveLogo() {

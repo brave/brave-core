@@ -1,8 +1,8 @@
 diff --git a/components/commerce/core/commerce_feature_list.cc b/components/commerce/core/commerce_feature_list.cc
-index 5f06cdefe5e2c2d3e0bc394da9582c5ac40fb139..11451c6585cb78798641b63ee119712578b61a38 100644
+index 3adc98869611fc3fbc67f11e9ec90f31488d3407..0523dea2e8cae423d679658f9fdb4287716f3f41 100644
 --- a/components/commerce/core/commerce_feature_list.cc
 +++ b/components/commerce/core/commerce_feature_list.cc
-@@ -96,12 +96,12 @@ const re2::RE2& GetRulePartnerMerchantPattern() {
+@@ -100,12 +100,12 @@ const re2::RE2& GetRulePartnerMerchantPattern() {
  
  BASE_FEATURE(kCommerceAllowLocalImages, base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -19,7 +19,7 @@ index 5f06cdefe5e2c2d3e0bc394da9582c5ac40fb139..11451c6585cb78798641b63ee1197125
  
  BASE_FEATURE(kPriceInsights, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -180,12 +180,12 @@ BASE_FEATURE(kDiscountsUiRefactor, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -184,12 +184,12 @@ BASE_FEATURE(kDiscountsUiRefactor, base::FEATURE_DISABLED_BY_DEFAULT);
  const base::FeatureParam<bool> kDeleteAllMerchantsOnClearBrowsingHistory{
      &kCommerceMerchantViewer, "delete_all_merchants_on_clear_history", false};
  

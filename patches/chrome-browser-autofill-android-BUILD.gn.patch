@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/autofill/android/BUILD.gn b/chrome/browser/autofill/android/BUILD.gn
-index 51f4bf24dcc3a98a8b285021e9b282b83c3ce264..ae8482e0c58bc84f41e58cec6a8b5497b0eb22c8 100644
+index d04908950a760c4699c01fecc611ea82f3311b80..0719e551ed70d051d8acb8976941e60c3d91a6e3 100644
 --- a/chrome/browser/autofill/android/BUILD.gn
 +++ b/chrome/browser/autofill/android/BUILD.gn
 @@ -139,6 +139,7 @@ android_library("java") {

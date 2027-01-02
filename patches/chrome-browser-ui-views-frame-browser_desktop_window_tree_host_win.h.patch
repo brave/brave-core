@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h b/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h
-index b1561a6ebafa5166454df5bc8ef87b9d0f7ba705..47c89b4a1e4939e28379e4deacaee217fa14ec66 100644
+index efe899f3a3d3bc7d5665d520f20d04d1c6a3c0a6..a806347d663462d519156b5cad07dbac649643b2 100644
 --- a/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h
 +++ b/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h
-@@ -34,24 +34,25 @@ class DesktopNativeWidgetAura;
+@@ -39,24 +39,25 @@ class DesktopNativeWidgetAura;
  class NativeMenuWin;
  }  // namespace views
  
@@ -34,7 +34,7 @@ index b1561a6ebafa5166454df5bc8ef87b9d0f7ba705..47c89b4a1e4939e28379e4deacaee217
    views::NativeMenuWin* GetSystemMenu();
  
    // Overridden from BrowserDesktopWindowTreeHost:
-@@ -130,7 +131,7 @@ class BrowserDesktopWindowTreeHostWin
+@@ -140,7 +141,7 @@ class BrowserDesktopWindowTreeHostWin
  
    scoped_refptr<VirtualDesktopHelper> virtual_desktop_helper_;
  

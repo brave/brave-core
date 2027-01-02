@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/signin/android/signin_manager_android.cc b/chrome/browser/signin/android/signin_manager_android.cc
-index 2f53e4251f09db67f1135afa200a52b200f63eb7..59ab8b50d7df421d6664e43e0bbab085e0e5b95e 100644
+index e7dd5afe86478ae8830859d6691202d4007422a4..12f5c75291cf24f77efbadba6325e83ee8b5aaaf 100644
 --- a/chrome/browser/signin/android/signin_manager_android.cc
 +++ b/chrome/browser/signin/android/signin_manager_android.cc
 @@ -45,6 +45,7 @@
@@ -10,7 +10,7 @@ index 2f53e4251f09db67f1135afa200a52b200f63eb7..59ab8b50d7df421d6664e43e0bbab085
  
  namespace {
  
-@@ -128,10 +129,10 @@ SigninManagerAndroid::SigninManagerAndroid(
+@@ -113,10 +114,10 @@ SigninManagerAndroid::SigninManagerAndroid(
        user_policy_signin_service_(CHECK_DEREF(user_policy_signin_service)),
        local_state_(CHECK_DEREF(local_state)),
        weak_factory_(this) {
@@ -23,7 +23,7 @@ index 2f53e4251f09db67f1135afa200a52b200f63eb7..59ab8b50d7df421d6664e43e0bbab085
  
    if (base::FeatureList::IsEnabled(
            switches::kSupportRestrictSigninToPatternPolicy)) {
-@@ -152,7 +153,7 @@ SigninManagerAndroid::~SigninManagerAndroid() = default;
+@@ -137,7 +138,7 @@ SigninManagerAndroid::~SigninManagerAndroid() = default;
  
  void SigninManagerAndroid::Shutdown() {
    local_state_pref_change_registrar_.Reset();

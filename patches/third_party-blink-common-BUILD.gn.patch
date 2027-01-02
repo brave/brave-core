@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/common/BUILD.gn b/third_party/blink/common/BUILD.gn
-index dd6cb3e9db1d66796ce7761415af8e17d055bf19..38c5669d0fd3ece9025da0af5e012656feb43dc5 100644
+index 94a60ba1d0b35e6628e53e34b4992b439fe24edd..4d64b69a1cdeac5061890d47131b86fbeb92cdaf 100644
 --- a/third_party/blink/common/BUILD.gn
 +++ b/third_party/blink/common/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,7 +18,7 @@ index dd6cb3e9db1d66796ce7761415af8e17d055bf19..38c5669d0fd3ece9025da0af5e012656
  
    if (is_android) {
      sources += [
-@@ -469,6 +471,7 @@ source_set("common_unittests_sources") {
+@@ -472,6 +474,7 @@ source_set("common_unittests_sources") {
      "//v8",
      "//v8:v8_libplatform",
    ]

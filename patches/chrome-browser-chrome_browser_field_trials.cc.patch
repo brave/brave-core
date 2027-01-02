@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
-index 5b93ba4497932e7b6ac68af11cf477d4ba3e1f4b..d881e8f0c8a491f76d644db0997c27175621492d 100644
+index 195608e47ad1a90c06c4cbcef35bf4a08eb9701d..e0f19e298ebe4daa87853a0e270b82fcad3eac03 100644
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
 @@ -96,6 +96,7 @@ void ChromeBrowserFieldTrials::SetUpClientSideFieldTrials(
@@ -18,7 +18,7 @@ index 5b93ba4497932e7b6ac68af11cf477d4ba3e1f4b..d881e8f0c8a491f76d644db0997c2717
    variations::FeatureOverrides feature_overrides(*feature_list);
  
  #if BUILDFLAG(IS_ANDROID)
-@@ -420,4 +422,8 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+@@ -439,4 +441,8 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
      feature_overrides.DisableFeature(blink::features::kTranslationAPI);
    }
  #endif  // BUILDFLAG(IS_ANDROID)

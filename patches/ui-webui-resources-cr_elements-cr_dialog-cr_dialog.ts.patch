@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/cr_elements/cr_dialog/cr_dialog.ts b/ui/webui/resources/cr_elements/cr_dialog/cr_dialog.ts
-index 9637078070b85c1d7bc1eca3b0e1367751a3abb0..0cfc072dea871b463ca3fd076e9ad7489986fccc 100644
+index 6683704cb47670ee56b7019ec5832310573264d8..3c9109298e15160ac803838fbb697b233cdff440 100644
 --- a/ui/webui/resources/cr_elements/cr_dialog/cr_dialog.ts
 +++ b/ui/webui/resources/cr_elements/cr_dialog/cr_dialog.ts
 @@ -284,7 +284,7 @@ export class CrDialogElement extends CrLitElement {

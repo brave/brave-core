@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_icon_view.cc b/chrome/browser/ui/views/location_bar/location_icon_view.cc
-index ffe0e5f98bb6387cbe93b7d97eac59285b6eb422..4c7dacfeaf2d1338adf522160c99d2f257350594 100644
+index cbad54362240b1e4dc0dc68cfb911fcfe64d8676..74e0ecb8e19fb290b79de575351400399e41a9e0 100644
 --- a/chrome/browser/ui/views/location_bar/location_icon_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_icon_view.cc
-@@ -198,6 +198,7 @@ bool LocationIconView::GetShowText() const {
+@@ -193,6 +193,7 @@ bool LocationIconView::GetShowText() const {
  }
  
  void LocationIconView::MaybeAnimateIcon(bool open) {
@@ -10,7 +10,7 @@ index ffe0e5f98bb6387cbe93b7d97eac59285b6eb422..4c7dacfeaf2d1338adf522160c99d2f2
    ui::ImageModel icon =
        delegate_->GetLocationIcon(base::DoNothingAs<void(const gfx::Image&)>());
  
-@@ -345,6 +346,7 @@ void LocationIconView::UpdateBackground() {
+@@ -340,6 +341,7 @@ void LocationIconView::UpdateBackground() {
                              : kColorOmniboxIconBackground);
  
    SetBackgroundColor(GetColorProvider()->GetColor(id));

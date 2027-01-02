@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/recent_tabs_sub_menu_model_browsertest.cc b/chrome/browser/ui/tabs/recent_tabs_sub_menu_model_browsertest.cc
-index 5353b0d7149a2b6f57f1c37722950b48ad33d3fb..995e60d2a33574ccbb6fc4af73aa3affea1faa4d 100644
+index a6facca1a254b3ab291646ee8b15524c9c0eec0a..efdff7abbb05612ff263c33b7425c25bfbcd6139 100644
 --- a/chrome/browser/ui/tabs/recent_tabs_sub_menu_model_browsertest.cc
 +++ b/chrome/browser/ui/tabs/recent_tabs_sub_menu_model_browsertest.cc
-@@ -219,6 +219,9 @@ class RecentTabsSubMenuModelTest : public InProcessBrowserTest {
+@@ -227,6 +227,9 @@ class RecentTabsSubMenuModelTest : public InProcessBrowserTest {
      return new_browser;
    }
  

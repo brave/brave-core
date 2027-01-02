@@ -1,5 +1,5 @@
 diff --git a/content/public/browser/BUILD.gn b/content/public/browser/BUILD.gn
-index 8611cfb9e247c6be669a8cc731484915ccb647df..f7329fdcea167604f09a2ed5881bf50189690cdb 100644
+index b7e7d9464c76769f2a9c4403e90b0335e10301aa..26d24b44742dbc491e89e2b39df9a487af2e1894 100644
 --- a/content/public/browser/BUILD.gn
 +++ b/content/public/browser/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 8611cfb9e247c6be669a8cc731484915ccb647df..f7329fdcea167604f09a2ed5881bf501
  import("//build/config/ui.gni")
  import("//content/common/features.gni")
  import("//content/public/common/features.gni")
-@@ -555,6 +556,7 @@ source_set("browser_sources") {
+@@ -557,6 +558,7 @@ source_set("browser_sources") {
      "webui_config_map.h",
      "zoom_level_delegate.h",
    ]

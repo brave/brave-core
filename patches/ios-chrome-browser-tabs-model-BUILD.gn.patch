@@ -1,5 +1,5 @@
 diff --git a/ios/chrome/browser/tabs/model/BUILD.gn b/ios/chrome/browser/tabs/model/BUILD.gn
-index e6b606c888551108fb32456bd80c1e8416b45243..1c71e19ba14b98ef5675f836d9ae0186e95f47b1 100644
+index b1bb158a87cc2eeb3a8b045f6ee7bf1ae98e597a..487707c72d647106709f5aa0de49413743327196 100644
 --- a/ios/chrome/browser/tabs/model/BUILD.gn
 +++ b/ios/chrome/browser/tabs/model/BUILD.gn
 @@ -48,6 +48,7 @@ source_set("tabs_internal") {

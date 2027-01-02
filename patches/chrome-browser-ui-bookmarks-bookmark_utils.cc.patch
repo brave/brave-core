@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/bookmarks/bookmark_utils.cc b/chrome/browser/ui/bookmarks/bookmark_utils.cc
-index 2d3e062daf8a1fc28bcc7bed97ccd9f95c330aaa..e01704a6fa9c4bda1aed24205d4258a3aba3808d 100644
+index b7d8c1e6992675a2a56021b3c4afac9b16f22be1..d552190411afcdd499996f3b267e1b0ab6619d80 100644
 --- a/chrome/browser/ui/bookmarks/bookmark_utils.cc
 +++ b/chrome/browser/ui/bookmarks/bookmark_utils.cc
-@@ -186,6 +186,7 @@ bool GetURLAndTitleToBookmark(content::WebContents* web_contents,
+@@ -184,6 +184,7 @@ bool GetURLAndTitleToBookmark(content::WebContents* web_contents,
  }
  
  std::u16string FormatBookmarkURLForDisplay(const GURL& url) {
@@ -10,7 +10,7 @@ index 2d3e062daf8a1fc28bcc7bed97ccd9f95c330aaa..e01704a6fa9c4bda1aed24205d4258a3
    // Because this gets re-parsed by FixupURL(), it's safe to omit the scheme
    // and trailing slash, and unescape most characters. However, it's
    // important not to drop any username/password, or unescape anything that
-@@ -202,6 +203,9 @@ std::u16string FormatBookmarkURLForDisplay(const GURL& url) {
+@@ -200,6 +201,9 @@ std::u16string FormatBookmarkURLForDisplay(const GURL& url) {
  
    return url_formatter::FormatUrl(url, format_types, base::UnescapeRule::SPACES,
                                    nullptr, nullptr, nullptr);
@@ -20,7 +20,7 @@ index 2d3e062daf8a1fc28bcc7bed97ccd9f95c330aaa..e01704a6fa9c4bda1aed24205d4258a3
  }
  
  int GetBookmarkDragOperation(content::BrowserContext* browser_context,
-@@ -295,6 +299,9 @@ bool CanAllBeEditedByUser(
+@@ -293,6 +297,9 @@ bool CanAllBeEditedByUser(
  
  ui::ImageModel GetBookmarkFolderIcon(BookmarkFolderIconType icon_type,
                                       ui::ColorVariant color) {

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/dragged_tabs_container.cc b/chrome/browser/ui/views/tabs/common/dragged_tabs_container.cc
-index 647040470b210d5d8dbcc4458146dd99252eb383..50be3f207ef7462dcc141c2a3acecdaadde31c83 100644
+index 3ea0fc53a2b52078e16c626342bd060892d5362d..de5b499d5fbfa75064eac638f7430a7a52959135 100644
 --- a/chrome/browser/ui/views/tabs/common/dragged_tabs_container.cc
 +++ b/chrome/browser/ui/views/tabs/common/dragged_tabs_container.cc
-@@ -781,7 +781,7 @@ void DraggedTabsContainer::HandleTabDragInContainer(
+@@ -830,7 +830,7 @@ void DraggedTabsContainer::HandleTabDragInContainer(
    // A null target implies the drag is at the end of the container. We
    // intentionally invalidate layout here to support resizing the container as
    // the drag exceeds its bounds.

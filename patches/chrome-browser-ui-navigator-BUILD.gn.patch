@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/navigator/BUILD.gn b/chrome/browser/ui/navigator/BUILD.gn
-index a047207e2dac957df4f76648a3095c30c6f215a6..c44d5c7849c739c821bb01296f7409c4427b7f0c 100644
+index d6c3b5f590156431101c4e6b0696bc2b5747d4ae..51cc79556f1df53e1e71e8663f7375453b8c0d8b 100644
 --- a/chrome/browser/ui/navigator/BUILD.gn
 +++ b/chrome/browser/ui/navigator/BUILD.gn
 @@ -17,6 +17,7 @@ source_set("navigator") {

@@ -1,5 +1,5 @@
 diff --git a/chrome/common/extensions/BUILD.gn b/chrome/common/extensions/BUILD.gn
-index dbcced36a808a0ef714b0d3431786f8df849b5bf..38a44acee474986c3ef341992fc11062a8b3fca5 100644
+index 2ca684159e75afabd18ad556f9498bfb8d29cb97..ea582d82df1035cf24d99dc68282c4a0fce9cf29 100644
 --- a/chrome/common/extensions/BUILD.gn
 +++ b/chrome/common/extensions/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -34,7 +34,7 @@ index dbcced36a808a0ef714b0d3431786f8df849b5bf..38a44acee474986c3ef341992fc11062
  
    deps = [
      "//chrome/app:branded_strings",
-@@ -99,6 +103,7 @@ source_set("extensions") {
+@@ -100,6 +104,7 @@ source_set("extensions") {
      "//ui/message_center/public/cpp",
      "//url",
    ]

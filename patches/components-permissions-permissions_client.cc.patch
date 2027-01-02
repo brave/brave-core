@@ -1,5 +1,5 @@
 diff --git a/components/permissions/permissions_client.cc b/components/permissions/permissions_client.cc
-index 3519d16bc2b042043ccdde3a1466c6f6c638f739..306110a0df997c10aa7e52c38484c0679ae506c0 100644
+index 8a1081336fd49bfb8e13465fd0ad7325a7811892..b78a06acc31754c3082d7b03ea5ec5c11762b22f 100644
 --- a/components/permissions/permissions_client.cc
 +++ b/components/permissions/permissions_client.cc
 @@ -149,7 +149,7 @@ std::optional<bool> PermissionsClient::HasPreviouslyAutoRevokedPermission(

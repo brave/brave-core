@@ -1,5 +1,5 @@
 diff --git a/components/signin/internal/identity_manager/BUILD.gn b/components/signin/internal/identity_manager/BUILD.gn
-index dc1585380861876b320ff9f01f8def1d47e1d36e..0244bd2607d4a4204d8776cac0bfe2359a5a454b 100644
+index 16c501b7e43277ceeb5736cf62ead4c564dd7d3b..20ce197fe195a30550b4ccf04274920dca3f3d77 100644
 --- a/components/signin/internal/identity_manager/BUILD.gn
 +++ b/components/signin/internal/identity_manager/BUILD.gn
 @@ -2,6 +2,7 @@

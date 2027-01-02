@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
-index e65197ca79542009fc7437124903449484c8a2db..dafdcf21d86c00dab0da277071830a413de6d0b3 100644
+index a54620a1b6cf4322206be1671190ae1f1f49acb5..d464a7b2d47b67fb86b859492fc3ce37a28106e8 100644
 --- a/chrome/browser/ui/navigator/browser_navigator.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator.cc
-@@ -272,6 +272,7 @@ bool ShouldForceCaptivePortalSigninIntoCurrentTab(
+@@ -247,6 +247,7 @@ bool ShouldForceCaptivePortalSigninIntoCurrentTab(
  // Returns true on success. Otherwise, if changing params leads the browser
  // into an erroneous state, returns false.
  bool AdjustNavigateParamsForURL(NavigateParams* params) {
@@ -10,7 +10,7 @@ index e65197ca79542009fc7437124903449484c8a2db..dafdcf21d86c00dab0da277071830a41
    // Check for some chrome:// pages which we always want to open in a
    // non-incognito window. Note that even though a ChromeOS guest session is
    // technically an incognito window, these URLs are allowed.
-@@ -651,7 +652,11 @@ std::unique_ptr<content::WebContents> CreateTargetContents(
+@@ -621,7 +622,11 @@ std::unique_ptr<content::WebContents> CreateTargetContents(
    scoped_refptr<content::SiteInstance> initial_site_instance_for_new_contents =
        params.opener ? params.opener->GetSiteInstance()
                      : tab_util::GetSiteInstanceForNewTab(
@@ -23,7 +23,7 @@ index e65197ca79542009fc7437124903449484c8a2db..dafdcf21d86c00dab0da277071830a41
  
    WebContents::CreateParams create_params(
        params.browser->GetProfile(), initial_site_instance_for_new_contents);
-@@ -1119,6 +1124,9 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+@@ -1098,6 +1103,9 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
           params->user_gesture)) {
        tab_to_insert->set_opener(
            tabs::TabInterface::MaybeGetFromContents(params->source_contents));
@@ -33,7 +33,7 @@ index e65197ca79542009fc7437124903449484c8a2db..dafdcf21d86c00dab0da277071830a41
      }
    }
  
-@@ -1158,6 +1166,9 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+@@ -1137,6 +1145,9 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
               params->user_gesture)) {
            tab_to_insert->set_opener(tabs::TabInterface::MaybeGetFromContents(
                params->source_contents));

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/system_menu_model_delegate.cc b/chrome/browser/ui/views/frame/system_menu_model_delegate.cc
-index b7265415f356072b58d09cfb714049ba6c05d3f0..b798a7a69e38ec49012b530d34cba495e5ed4646 100644
+index bc2ea21199b294ed5245973cd0058d180583b524..44a78fdfbb972d03484e5ee730bcf2b0913e8197 100644
 --- a/chrome/browser/ui/views/frame/system_menu_model_delegate.cc
 +++ b/chrome/browser/ui/views/frame/system_menu_model_delegate.cc
-@@ -143,6 +143,9 @@ bool SystemMenuModelDelegate::TryExecuteCommand(int command_id) {
+@@ -144,6 +144,9 @@ bool SystemMenuModelDelegate::TryExecuteCommand(int command_id) {
  }
  
  bool SystemMenuModelDelegate::IsCommandIdChecked(int command_id) const {
@@ -12,7 +12,7 @@ index b7265415f356072b58d09cfb714049ba6c05d3f0..b798a7a69e38ec49012b530d34cba495
  #if BUILDFLAG(IS_LINUX)
    if (command_id == IDC_USE_SYSTEM_TITLE_BAR) {
      PrefService* prefs = browser_->GetProfile()->GetPrefs();
-@@ -272,6 +275,9 @@ bool SystemMenuModelDelegate::IsItemForCommandIdDynamic(int command_id) const {
+@@ -273,6 +276,9 @@ bool SystemMenuModelDelegate::IsItemForCommandIdDynamic(int command_id) const {
  
  std::u16string SystemMenuModelDelegate::GetLabelForCommandId(
      int command_id) const {

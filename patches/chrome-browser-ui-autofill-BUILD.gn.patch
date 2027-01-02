@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/autofill/BUILD.gn b/chrome/browser/ui/autofill/BUILD.gn
-index 10a024e241c8e2e67a5d13237b4ab9ccd6077004..252a9340d93cda9e43be1cea6eaa60dfbc5547e6 100644
+index a5c37772b76c6d73deac91d56d36bd5c8d5f4425..239b69205f072440d0ff287b3cd6329fe714f499 100644
 --- a/chrome/browser/ui/autofill/BUILD.gn
 +++ b/chrome/browser/ui/autofill/BUILD.gn
 @@ -2,6 +2,8 @@

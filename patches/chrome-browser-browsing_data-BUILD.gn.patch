@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/browsing_data/BUILD.gn b/chrome/browser/browsing_data/BUILD.gn
-index 01c0161bfc7491eaddfa0660cc98247161bff53d..25562b185e1033623c16f9bba6545f30d294b7a1 100644
+index c2421bce637857b40679b3ad1ee6b018de268ef4..4d864a9d42ad23c89f0c8001c30cfaf34c7774c6 100644
 --- a/chrome/browser/browsing_data/BUILD.gn
 +++ b/chrome/browser/browsing_data/BUILD.gn
 @@ -7,6 +7,7 @@ import("//ui/webui/webui_features.gni")

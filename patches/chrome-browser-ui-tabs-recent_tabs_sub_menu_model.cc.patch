@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/recent_tabs_sub_menu_model.cc b/chrome/browser/ui/tabs/recent_tabs_sub_menu_model.cc
-index fb3b8e3155c64717cb11fcf9fec0a81839192c77..3510f8d85bf4f46ad48bf9215747fb0f23ad0e8a 100644
+index 228f2af798d5e28b203e58998e67a54cd2639201..1deacf55d67ca935583241f3390f151127742c5e 100644
 --- a/chrome/browser/ui/tabs/recent_tabs_sub_menu_model.cc
 +++ b/chrome/browser/ui/tabs/recent_tabs_sub_menu_model.cc
-@@ -546,7 +546,7 @@ void RecentTabsSubMenuModel::BuildTabsFromOtherDevices() {
+@@ -547,7 +547,7 @@ void RecentTabsSubMenuModel::BuildTabsFromOtherDevices() {
                            kPresentable)
                  : std::vector<const sync_sessions::SyncedSession*>();
    if (sessions.empty()) {
@@ -11,7 +11,7 @@ index fb3b8e3155c64717cb11fcf9fec0a81839192c77..3510f8d85bf4f46ad48bf9215747fb0f
        AddItemWithStringId(IDC_RECENT_TABS_NO_DEVICE_TABS,
                            IDS_RECENT_TABS_NO_DEVICE_TABS);
      } else {
-@@ -583,6 +583,8 @@ void RecentTabsSubMenuModel::BuildTabsFromOtherDevices() {
+@@ -584,6 +584,8 @@ void RecentTabsSubMenuModel::BuildTabsFromOtherDevices() {
      DCHECK(!session->GetSessionName().empty());
      std::unique_ptr<ui::SimpleMenuModel> device_menu_model =
          CreateOtherDeviceSubMenu(session, tabs_in_session);

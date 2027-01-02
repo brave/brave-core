@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
-index 178356d560a27a8f682b907d6c18d3ac1ddef76c..5d85bfb42dea951085a424e1c0328f773a039534 100644
+index c72d1b71f64893dcf2ae2cc0b390ea9c3b852258..9ffa4c2b9f160a7a0311d731fef9c153a84a9b14 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.ts
 @@ -137,7 +137,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
@@ -11,7 +11,7 @@ index 178356d560a27a8f682b907d6c18d3ac1ddef76c..5d85bfb42dea951085a424e1c0328f77
        loadTimeData.getBoolean('signinAllowed');
    /**
     * This property stores whether the profile is a Dasherless profiles,
-@@ -513,4 +513,3 @@ declare global {
+@@ -514,4 +514,3 @@ declare global {
    }
  }
  

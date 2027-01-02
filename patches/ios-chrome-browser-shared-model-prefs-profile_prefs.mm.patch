@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/shared/model/prefs/profile_prefs.mm b/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
-index 61f846e5b34211dbf2bfc83a6f1d015e8d9d45e6..cfd25cffcae2af6bf091d83c882b64bc6893536a 100644
+index 086e7fe23bab64886c69b384d23bba85dad27901..91ed251b17e97f4d16a9c9ad0fde0a14874d6dc9 100644
 --- a/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
 +++ b/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
-@@ -638,6 +638,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+@@ -639,6 +639,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
  
    // Register deprecated prefs.
    RegisterDeprecatedPreferences(registry, kDeprecatedPreferences);
@@ -10,7 +10,7 @@ index 61f846e5b34211dbf2bfc83a6f1d015e8d9d45e6..cfd25cffcae2af6bf091d83c882b64bc
  }
  
  void MigrateObsoleteProfilePrefs(PrefService* prefs) {
-@@ -661,4 +662,5 @@ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
+@@ -662,4 +663,5 @@ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
      prefs->ClearPref(
          personal_context::prefs::kAmbientAutofillNoticeAcknowledgedTimestamp);
    }

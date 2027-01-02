@@ -1,5 +1,5 @@
 diff --git a/components/search_engines/search_engine_choice/search_engine_choice_switches.cc b/components/search_engines/search_engine_choice/search_engine_choice_switches.cc
-index caa871147605f22eabf4d085144ab9a64f301ac8..e1436c4ffafd676fbdc7cd4c7b65dc46ee4f2408 100644
+index b6ac97f73385c2e45520121e05a95535f1864851..ab49a0c605a6e8adf403306d3cd263644f5d9f66 100644
 --- a/components/search_engines/search_engine_choice/search_engine_choice_switches.cc
 +++ b/components/search_engines/search_engine_choice/search_engine_choice_switches.cc
 @@ -17,7 +17,7 @@ BASE_FEATURE(kChoiceScreenEligibilityCheckManagementStatus,

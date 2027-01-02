@@ -1,8 +1,8 @@
 diff --git a/extensions/browser/BUILD.gn b/extensions/browser/BUILD.gn
-index ddea29b0bef6dbbef1eadf5984bfcee6ba9928cf..4d7c9ab63c347aa1b0a928167f808670b7963f8f 100644
+index d8adec9647d7bf0d7ef90d69301a481594f3aad7..39e2d4eac67e636adfdb8a06f3a31e95df7ac563 100644
 --- a/extensions/browser/BUILD.gn
 +++ b/extensions/browser/BUILD.gn
-@@ -10,7 +10,7 @@ import("//rlz/buildflags/buildflags.gni")
+@@ -9,7 +9,7 @@ import("//rlz/buildflags/buildflags.gni")
  import("//testing/libfuzzer/fuzzer_test.gni")
  import("//third_party/protobuf/proto_library.gni")
  
@@ -11,7 +11,7 @@ index ddea29b0bef6dbbef1eadf5984bfcee6ba9928cf..4d7c9ab63c347aa1b0a928167f808670
    import("//build/config/android/rules.gni")
  }
  
-@@ -624,6 +624,7 @@ source_set("browser_sources") {
+@@ -625,6 +625,7 @@ source_set("browser_sources") {
      ":cws_item_service_proto",
      "//base",
      "//base:i18n",

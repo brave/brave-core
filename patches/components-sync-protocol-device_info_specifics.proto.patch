@@ -1,5 +1,5 @@
 diff --git a/components/sync/protocol/device_info_specifics.proto b/components/sync/protocol/device_info_specifics.proto
-index 3be62e909536375b02707076b0d6aa302a344aed..5cc11801d976e424f659240e5b4a368ff54d362a 100644
+index 70bb3a43c85d95832d2be7864b080c468531ac77..2aca9af9cdbcece8f61f20148cd2a338e915142a 100644
 --- a/components/sync/protocol/device_info_specifics.proto
 +++ b/components/sync/protocol/device_info_specifics.proto
 @@ -17,6 +17,7 @@ option optimize_for = LITE_RUNTIME;

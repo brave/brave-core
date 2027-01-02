@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/contents_container_view.cc b/chrome/browser/ui/views/frame/contents_container_view.cc
-index 4d339b04f7dba0e4e07470ee734921097cd7016c..21ff51b063f05e930cad0f6956a6be01c34c3cd4 100644
+index 6c2e68bdb6593121202f84150e4f9ac43007eac7..7e3307a152ae453181510f4ad4c982199d39f390 100644
 --- a/chrome/browser/ui/views/frame/contents_container_view.cc
 +++ b/chrome/browser/ui/views/frame/contents_container_view.cc
-@@ -157,11 +157,11 @@ ContentsContainerView::ContentsContainerView(BrowserView* browser_view)
+@@ -168,11 +168,11 @@ ContentsContainerView::ContentsContainerView(BrowserView* browser_view)
              .Build());
    }
  
