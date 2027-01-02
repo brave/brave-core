@@ -4,10 +4,12 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import BraveCore
+import BraveStrings
 import Combine
 import Data
 import LocalAuthentication
 import Preferences
+import Shared
 import SwiftUI
 import Web
 
@@ -15,7 +17,17 @@ import Web
 @Observable
 class TabGridViewModel {
   private var _isPrivateBrowsing: Bool = false
-  private(set) var tabs: [any TabState] = []
+  private var tabs: [any TabState] = []
+  private(set) var items: [TabGridItem] = []
+  /// The groups of the current browsing mode, in the order they appear in the grid
+  private(set) var tabGroups: [TabGroup] = []
+  /// How many tabs the grid shows, including the ones inside groups
+  var tabCount: Int { tabs.count }
+  private(set) var openGroupID: TabGroup.ID?
+  /// A new group that is open for naming. It is only created once named, so until then its tabs
+  /// stay where they were.
+  private var pendingGroup:
+    (group: TabGroup, tabIDs: Set<TabState.ID>, sourceGroupID: TabGroup.ID?)?
   private(set) var isPrivateTabsLocked: Bool = false
   var onModeSwitchComplete: (() -> Void)?
   private(set) var isSceneActive: Bool = true
@@ -35,6 +47,10 @@ class TabGridViewModel {
 
   var isSearching: Bool = false {
     didSet {
+      if isSearching {
+        // Search results are flat, so there is no group to show
+        closeOpenGroup()
+      }
       if !isSearching {
         searchQuery = ""
         updateTabs()
@@ -84,10 +100,11 @@ class TabGridViewModel {
     self.toolbarUrlActionsDelegate = toolbarUrlActionsDelegate
     self.profileController = profileController
     self.windowProtection = windowProtection
-    self.tabs = tabManager.tabsForCurrentMode
     self._isPrivateBrowsing = tabManager.privateBrowsingManager.isPrivateBrowsing
+    updateTabs()
 
     setUpObservations()
+    restoreOpenGroup()
   }
 
   deinit {
@@ -108,6 +125,17 @@ class TabGridViewModel {
 
   var selectedTab: (any TabState)? {
     tabManager.selectedTab
+  }
+
+  /// Names the current tab when it belongs to a group. The group tile is what the grid highlights,
+  /// and the shred menu has to say which tab it shreds.
+  var shredSelectedTabMenuTitle: String {
+    guard let tab = tabManager.selectedTab, tabManager.tabGroup(for: tab) != nil else {
+      return Strings.TabGrid.shredSelectedTabButtonTitle
+    }
+    let name = tab.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    guard !name.isEmpty else { return Strings.TabGrid.shredSelectedTabButtonTitle }
+    return String.localizedStringWithFormat(Strings.TabGrid.shredNamedTabMenuTitle, name)
   }
 
   var hasRecentlyClosedTabs: Bool {
@@ -197,9 +225,195 @@ class TabGridViewModel {
     }
   }
 
-  func moveTabs(_ tabs: [TabState.ID], to index: Int) {
-    tabManager.moveTabs(tabs, toIndex: index)
+  /// Moves tabs into the post-move item slot. The dragged tabs are taken out of the grid first, and
+  /// the slot is read against what remains. A slot on a group inserts before that group's first tab.
+  /// A slot past the last remaining item appends after it.
+  func moveTabs(_ tabsToMove: [TabState.ID], toItemIndex itemIndex: Int) {
+    let moved = Set(tabsToMove)
+    let remainingItems = items.filter { item in
+      guard case .tab(let tab) = item else { return true }
+      return !moved.contains(tab.id)
+    }
+    let modeTabs = tabManager.tabsForCurrentMode
+    // `moveTabs` inserts after the dragged tabs have been removed.
+    let movedBefore = { (index: Int) in
+      modeTabs[..<index].filter { moved.contains($0.id) }.count
+    }
+    let destination: Int
+    if let item = remainingItems[safe: itemIndex],
+      let firstTab = item.tabs.first,
+      let targetIndex = modeTabs.firstIndex(where: { $0 === firstTab })
+    {
+      destination = targetIndex - movedBefore(targetIndex)
+    } else if let lastTab = remainingItems.last?.tabs.last,
+      let targetIndex = modeTabs.firstIndex(where: { $0 === lastTab })
+    {
+      destination = targetIndex + 1 - movedBefore(targetIndex + 1)
+    } else {
+      destination = modeTabs.count
+    }
+    tabManager.moveTabs(tabsToMove, toIndex: destination)
     updateTabs()
+  }
+
+  // MARK: - Tab Groups
+
+  /// Whether tabs can be added to groups in the current browsing mode
+  var canGroupTabs: Bool {
+    tabManager.canGroupTabsForCurrentMode
+  }
+
+  func addTabs(_ tabIDs: Set<TabState.ID>, to group: TabGroup) {
+    withAnimation {
+      tabManager.addTabs(currentModeTabs(with: tabIDs), to: group)
+    }
+  }
+
+  /// Opens a new group of the tabs for the user to name. Nothing is created until it is named.
+  /// - Parameter sourceGroup: The open group the tabs are moved out of, which is reopened if the
+  ///   new group is discarded
+  /// - Returns: Whether the new group was opened
+  @discardableResult
+  func startNewGroup(adding tabIDs: Set<TabState.ID>, from sourceGroup: TabGroup? = nil) -> Bool {
+    guard canGroupTabs, !currentModeTabs(with: tabIDs).isEmpty else { return false }
+    let group = TabGroup(id: UUID(), title: "")
+    withAnimation {
+      openGroupID = group.id
+      pendingGroup = (group, tabIDs, sourceGroup?.id)
+    }
+    return true
+  }
+
+  /// The new group that has not been named yet
+  var pendingGroupID: TabGroup.ID? {
+    pendingGroup?.group.id
+  }
+
+  /// Whether the group is a new one that has not been named yet
+  func isPendingGroup(_ group: TabGroup) -> Bool {
+    pendingGroupID == group.id
+  }
+
+  /// Creates the new group with the name, keeping it open
+  func createPendingGroup(named title: String) {
+    let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let pendingGroup, !title.isEmpty else { return }
+    let group = withAnimation {
+      tabManager.createTabGroup(
+        id: pendingGroup.group.id,
+        title: title,
+        adding: currentModeTabs(with: pendingGroup.tabIDs)
+      )
+    }
+    self.pendingGroup = nil
+    if group == nil {
+      closeOpenGroup()
+    }
+  }
+
+  /// Closes the new group without creating it, going back to the group its tabs were in when it
+  /// still exists
+  func discardPendingGroup() {
+    guard let pendingGroup, openGroupID == pendingGroup.group.id else { return }
+    withAnimation {
+      self.pendingGroup = nil
+      if let sourceGroupID = pendingGroup.sourceGroupID,
+        tabGroups.contains(where: { $0.id == sourceGroupID })
+      {
+        openGroupID = sourceGroupID
+      } else {
+        openGroupID = nil
+      }
+    }
+  }
+
+  func ungroup(_ group: TabGroup) {
+    withAnimation {
+      tabManager.ungroupTabs(in: group)
+    }
+  }
+
+  /// Takes the tabs out of the group, keeping them open
+  func removeFromGroup(_ tabIDs: Set<TabState.ID>, group: TabGroup) {
+    withAnimation {
+      tabManager.ungroupTabs(currentModeTabs(with: tabIDs), from: group)
+    }
+  }
+
+  func renameGroup(_ group: TabGroup, to title: String) {
+    tabManager.renameTabGroup(group, to: title)
+  }
+
+  /// Adds a new tab to the end of the group and selects it
+  func addTab(in group: TabGroup) {
+    withAnimation {
+      _ = tabManager.addTabAndSelect(in: group)
+    }
+  }
+
+  /// Whether closing the group's tabs leaves no tab in the current browsing mode. This is
+  /// independent of any search, which only filters what is shown.
+  func closesAllTabs(in group: TabGroup) -> Bool {
+    tabManager.tabs(in: group).count == tabManager.tabsForCurrentMode.count
+  }
+
+  /// Closes every tab in the group, which removes the group
+  func closeTabs(in group: TabGroup) {
+    closeTabs(Set(tabManager.tabs(in: group).map(\.id)))
+  }
+
+  /// The tabs the items stand for, where a group stands for every tab in it
+  func tabIDs(in itemIDs: Set<TabGridItem.ID>) -> Set<TabState.ID> {
+    var ids: Set<TabState.ID> = []
+    for itemID in itemIDs {
+      switch itemID {
+      case .tab(let id):
+        ids.insert(id)
+      case .group(let groupID):
+        if let group = tabGroups.first(where: { $0.id == groupID }) {
+          ids.formUnion(tabManager.tabs(in: group).map(\.id))
+        }
+      }
+    }
+    return ids
+  }
+
+  /// The open group with its tabs, while it is in the grid
+  var openGroupItem: TabGridItem? {
+    guard let openGroupID else { return nil }
+    if let pendingGroup, pendingGroup.group.id == openGroupID {
+      let groupTabs = tabs.filter { pendingGroup.tabIDs.contains($0.id) }
+      return groupTabs.isEmpty ? nil : .group(pendingGroup.group, tabs: groupTabs)
+    }
+    return items.first(where: { $0.id == .group(openGroupID) })
+  }
+
+  func showGroup(_ group: TabGroup) {
+    withAnimation {
+      pendingGroup = nil
+      openGroupID = group.id
+    }
+  }
+
+  func closeOpenGroup() {
+    pendingGroup = nil
+    openGroupID = nil
+  }
+
+  /// Opens the group of the selected tab. A tab in a group is reached through its group, so the
+  /// tray shows it there, also when the tab was selected before the tray was first opened, such as
+  /// on launch.
+  private func restoreOpenGroup() {
+    guard !isPrivateBrowsing,
+      let selectedTab = tabManager.selectedTab,
+      let group = tabManager.tabGroup(for: selectedTab)
+    else { return }
+    openGroupID = group.id
+  }
+
+  /// The given tabs in tab order
+  private func currentModeTabs(with tabIDs: Set<TabState.ID>) -> [any TabState] {
+    tabManager.tabsForCurrentMode.filter { tabIDs.contains($0.id) }
   }
 
   func presentPrivateModeUnlock() {
@@ -235,6 +449,43 @@ class TabGridViewModel {
   private func updateTabs() {
     let query = isSearching && !searchQuery.isEmpty ? searchQuery : nil
     tabs = tabManager.tabsForCurrentMode(for: query)
+    let allItems = makeItems(for: query == nil ? tabs : tabManager.tabsForCurrentMode)
+    tabGroups = allItems.compactMap { item in
+      if case .group(let group, _) = item { group } else { nil }
+    }
+    // Search results are shown flat so that matches inside a group remain visible
+    items = query == nil ? allItems : tabs.map { TabGridItem.tab($0) }
+    // The group is gone, e.g. its last tab was closed or it was ungrouped
+    if let openGroupID {
+      let isGone =
+        if let pendingGroup, pendingGroup.group.id == openGroupID {
+          !tabs.contains(where: { pendingGroup.tabIDs.contains($0.id) })
+        } else {
+          !tabManager.tabGroups.contains(where: { $0.id == openGroupID })
+        }
+      if isGone {
+        closeOpenGroup()
+      }
+    }
+  }
+
+  /// Arranges the tabs for display. Each group is shown once, where its first tab is.
+  private func makeItems(for tabs: [any TabState]) -> [TabGridItem] {
+    let tabsWithGroups = tabs.map { (tab: $0, group: tabManager.tabGroup(for: $0)) }
+    var tabsByGroupID: [TabGroup.ID: [any TabState]] = [:]
+    for (tab, group) in tabsWithGroups {
+      if let group {
+        tabsByGroupID[group.id, default: []].append(tab)
+      }
+    }
+    return tabsWithGroups.compactMap { tab, group in
+      guard let group else { return .tab(tab) }
+      // Only the group's first tab stands for it
+      guard let groupTabs = tabsByGroupID[group.id], groupTabs.first?.id == tab.id else {
+        return nil
+      }
+      return .group(group, tabs: groupTabs)
+    }
   }
 
   private func handleAuthenticationResult(success: Bool, error: LAError.Code?) {
@@ -257,6 +508,8 @@ class TabGridViewModel {
   }
 
   private func browsingModeWillSwitch(to newValue: Bool) {
+    // Groups only exist in regular browsing
+    closeOpenGroup()
     // Record the selected index before mode navigation
     if !newValue {
       tabManager.privateTabSelectedIndex =
@@ -277,6 +530,7 @@ class TabGridViewModel {
     tabManager.privateBrowsingManager.isPrivateBrowsing = isPrivateBrowsing
     if isPrivateTabsLocked {
       tabs = []
+      items = []
       return
     }
 
@@ -406,6 +660,10 @@ class TabGridViewModel {
     }
 
     func tabManagerDidRestoreTabs(_ tabManager: TabManager) {
+      notify()
+    }
+
+    func tabManagerDidChangeTabGroups(_ tabManager: TabManager) {
       notify()
     }
   }

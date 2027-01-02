@@ -78,8 +78,14 @@ class TabBrowserData: NSObject, TabObserver {
   func setScreenshot(_ screenshot: UIImage?) {
     self.screenshot = screenshot
     onScreenshotUpdated?()
+    NotificationCenter.default.post(name: Self.screenshotDidChangeNotification, object: tab)
   }
   var onScreenshotUpdated: (() -> Void)?
+  /// Posted with the tab as its object. Unlike `onScreenshotUpdated`, any number of observers can
+  /// listen for it.
+  static let screenshotDidChangeNotification = Notification.Name(
+    "com.brave.tab-screenshot-did-change"
+  )
 
   var alertShownCount: Int = 0
   var blockAllAlerts: Bool = false

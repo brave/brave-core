@@ -20,8 +20,13 @@ protocol TabCollectionViewDelegate: AnyObject {
   func didSelectTab(_ tab: any TabState, source: TabCollectionViewSelectSource)
   func didRemoveTab(_ tab: any TabState)
   func didMoveTab(_ tabIDs: [TabState.ID], to index: Int)
-  func selectedTabListChanged(_ tabs: Set<TabState.ID>)
-  func contextMenuForTabs(_ tabs: [any TabState]) -> UIMenu?
+  func selectedItemsChanged(_ itemIDs: Set<TabGridItem.ID>)
+  /// A menu for several items, or a single tab
+  func contextMenuForItems(_ items: [TabGridItem]) -> UIMenu?
+  func contextMenuForGroup(_ group: TabGroup) -> UIMenu?
+  func didSelectGroup(_ group: TabGroup)
+  func didRequestUngroup(_ group: TabGroup)
+  func didRequestCloseTabs(in group: TabGroup)
 }
 
 /// A view that can display tabs in a grid formation
@@ -31,24 +36,40 @@ class TabGridContainerView: UIView {
   var isEditing: Bool = false {
     didSet {
       collectionView.isEditing = isEditing
-      collectionView.dragInteractionEnabled = !isEditing || supportsMultiSelectMoves
+      updateDragInteraction()
     }
   }
+  /// Whether tabs can be reordered by dragging them. The drop index is resolved against the
+  /// tab grid's items, so it is off for a grid that shows a subset of them, like a group's tabs.
+  var isReorderingEnabled: Bool = true {
+    didSet {
+      updateDragInteraction()
+    }
+  }
+
+  var dismissesOnBackgroundTap: Bool = true
   var maskInsets: UIEdgeInsets = .zero {
     didSet {
       updateContentInsets()
     }
   }
-  private var tabs: [any TabState] = []
+  private var items: [TabGridItem] = []
 
-  func updateTabs(_ tabs: [any TabState], transaction: Transaction) {
-    self.tabs = tabs
-    applyTabsSnapshot(animated: transaction.animation != nil)
+  func updateItems(_ items: [TabGridItem], transaction: Transaction) {
+    let oldItems = Dictionary(
+      self.items.map { ($0.id, $0) },
+      uniquingKeysWith: { first, _ in first }
+    )
+    let changedItemIDs = items.filter { item in
+      oldItems[item.id].map(item.needsReconfiguring(since:)) ?? false
+    }.map(\.id)
+    self.items = items
+    applyItemsSnapshot(reconfiguring: changedItemIDs, animated: transaction.animation != nil)
   }
 
   weak var delegate: TabCollectionViewDelegate?
 
-  private(set) var dataSource: UICollectionViewDiffableDataSource<Int, TabState.ID>!
+  private(set) var dataSource: UICollectionViewDiffableDataSource<Int, TabGridItem.ID>!
 
   // At the moment there seems to be a bug in iOS/UICollectionView which prohibits multi-item drag
   // within from working correctly. It will stop live updating and then not call the drop delegate
@@ -62,7 +83,7 @@ class TabGridContainerView: UIView {
 
     super.init(frame: .zero)
 
-    let registration: UICollectionView.CellRegistration<TabGridItemCell, any TabState> =
+    let tabRegistration: UICollectionView.CellRegistration<TabGridItemCell, any TabState> =
       .init { [unowned self] cell, _, item in
         cell.isPrivateBrowsing = self.isPrivateBrowsing
         cell.actionHandler = { [unowned self, weak item] action in
@@ -71,19 +92,37 @@ class TabGridContainerView: UIView {
         }
         cell.configure(with: item)
       }
-    self.dataSource = UICollectionViewDiffableDataSource<Int, TabState.ID>(
+    let groupRegistration:
+      UICollectionView.CellRegistration<TabGridGroupCell, (TabGroup, [any TabState])> =
+        .init { [unowned self] cell, _, item in
+          cell.isPrivateBrowsing = self.isPrivateBrowsing
+          cell.actionHandler = { [unowned self] action in
+            handleGroupAction(action, for: item.0)
+          }
+          cell.configure(with: item.0, tabs: item.1)
+        }
+    self.dataSource = UICollectionViewDiffableDataSource<Int, TabGridItem.ID>(
       collectionView: collectionView,
       cellProvider: { [weak self] collectionView, indexPath, _ in
         guard let self,
-          let tab = tabs[safe: indexPath.item]
+          let item = items[safe: indexPath.item]
         else {
           return .init()
         }
-        return collectionView.dequeueConfiguredReusableCell(
-          using: registration,
-          for: indexPath,
-          item: tab
-        )
+        switch item {
+        case .tab(let tab):
+          return collectionView.dequeueConfiguredReusableCell(
+            using: tabRegistration,
+            for: indexPath,
+            item: tab
+          )
+        case .group(let group, let tabs):
+          return collectionView.dequeueConfiguredReusableCell(
+            using: groupRegistration,
+            for: indexPath,
+            item: (group, tabs)
+          )
+        }
       }
     )
 
@@ -115,7 +154,7 @@ class TabGridContainerView: UIView {
   override func layoutSubviews() {
     super.layoutSubviews()
 
-    if !scrolledToInitialTab {
+    if !scrolledToInitialTab, bounds.height > 0 {
       scrolledToInitialTab = true
       scrollToSelectedItem(animated: false)
     }
@@ -145,9 +184,17 @@ class TabGridContainerView: UIView {
 
   // MARK: -
 
+  /// The index path of the cell standing for the tab: its own, or its group's
+  func indexPath(for tab: some TabState) -> IndexPath? {
+    guard let item = items.first(where: { $0.tabs.contains(where: { $0 === tab }) }) else {
+      return nil
+    }
+    return dataSource.indexPath(for: item.id)
+  }
+
   fileprivate func scrollToSelectedItem(animated: Bool) {
-    guard let tab = tabs.first(where: \.isVisible),
-      let indexPath = dataSource.indexPath(for: tab.id)
+    guard let item = items.first(where: \.containsVisibleTab),
+      let indexPath = dataSource.indexPath(for: item.id)
     else { return }
     collectionView.scrollToItem(
       at: indexPath,
@@ -160,12 +207,17 @@ class TabGridContainerView: UIView {
   private var topEdgeView: UIView?
   private var bottomEdgeView: UIView?
 
+  private func updateDragInteraction() {
+    collectionView.dragInteractionEnabled =
+      isReorderingEnabled && (!isEditing || supportsMultiSelectMoves)
+  }
+
   private func prepareCollectionView() {
     collectionView.alwaysBounceVertical = true
     collectionView.backgroundColor = .clear
     collectionView.dataSource = dataSource
     collectionView.delegate = self
-    collectionView.dragInteractionEnabled = true
+    updateDragInteraction()
     collectionView.dragDelegate = self
     collectionView.dropDelegate = self
     collectionView.allowsSelectionDuringEditing = true
@@ -241,7 +293,6 @@ class TabGridContainerView: UIView {
         collectionView.contentOffset.y = -maskInsets.top
       }
     }
-
     if #available(iOS 26.0, *) {
       updateScrollEdgeViews()
     }
@@ -253,10 +304,13 @@ class TabGridContainerView: UIView {
     animator.startAnimation()
   }
 
-  private func applyTabsSnapshot(animated: Bool) {
-    var snapshot: NSDiffableDataSourceSnapshot<Int, TabState.ID> = .init()
+  private func applyItemsSnapshot(reconfiguring itemIDs: [TabGridItem.ID], animated: Bool) {
+    var snapshot: NSDiffableDataSourceSnapshot<Int, TabGridItem.ID> = .init()
     snapshot.appendSections([0])
-    snapshot.appendItems(tabs.map(\.id))
+    snapshot.appendItems(items.map(\.id))
+    // Snapshots only hold IDs, so an item whose content changed under the same ID is not redrawn
+    // unless asked
+    snapshot.reconfigureItems(itemIDs)
     dataSource.apply(snapshot, animatingDifferences: animated)
   }
 
@@ -267,8 +321,17 @@ class TabGridContainerView: UIView {
     }
   }
 
+  private func handleGroupAction(_ action: TabGridGroupItemView.Action, for group: TabGroup) {
+    switch action {
+    case .ungroup:
+      delegate?.didRequestUngroup(group)
+    case .closeAllTabs:
+      delegate?.didRequestCloseTabs(in: group)
+    }
+  }
+
   @objc private func handleArrowKeyCommand(_ sender: UIKeyCommand) {
-    guard let currentSelectedTabIndex = tabs.firstIndex(where: \.isVisible) else {
+    guard let currentSelectedItemIndex = items.firstIndex(where: \.containsVisibleTab) else {
       return
     }
     var step: Int = 0
@@ -280,13 +343,14 @@ class TabGridContainerView: UIView {
     default:
       break
     }
-    if let newSelectedTab = tabs[safe: currentSelectedTabIndex + step] {
+    if let newSelectedTab = items[safe: currentSelectedItemIndex + step]?.representativeTab {
       delegate?.didSelectTab(newSelectedTab, source: .keyboardShortcut)
     }
   }
 
   @objc private func tappedCollectionViewBackground() {
-    guard let selectedTab = tabs.first(where: \.isVisible),
+    guard dismissesOnBackgroundTap,
+      let selectedTab = items.lazy.flatMap(\.tabs).first(where: \.isVisible),
       traitCollection.horizontalSizeClass == .compact
     else { return }
     delegate?.didSelectTab(selectedTab, source: .tappedBackground)
@@ -305,20 +369,36 @@ extension TabGridContainerView: UICollectionViewDelegate {
     _ collectionView: UICollectionView,
     performPrimaryActionForItemAt indexPath: IndexPath
   ) {
-    guard let tab = tabs[safe: indexPath.item] else { return }
-    delegate?.didSelectTab(tab, source: .tappedCell)
+    switch items[safe: indexPath.item] {
+    case .tab(let tab):
+      delegate?.didSelectTab(tab, source: .tappedCell)
+    case .group(let group, _):
+      delegate?.didSelectGroup(group)
+    case nil:
+      break
+    }
+  }
+
+  func collectionView(
+    _ collectionView: UICollectionView,
+    shouldSelectItemAt indexPath: IndexPath
+  ) -> Bool {
+    guard let item = items[safe: indexPath.item] else { return false }
+    // A group can be selected only while choosing several items
+    return !item.isGroup || collectionView.isEditing
   }
 
   func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-    let selectedIndexPaths = collectionView.indexPathsForSelectedItems ?? []
-    delegate?.selectedTabListChanged(
-      Set(selectedIndexPaths.compactMap(dataSource.itemIdentifier(for:)))
-    )
+    notifySelectedItemsChanged()
   }
 
   func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
+    notifySelectedItemsChanged()
+  }
+
+  private func notifySelectedItemsChanged() {
     let selectedIndexPaths = collectionView.indexPathsForSelectedItems ?? []
-    delegate?.selectedTabListChanged(
+    delegate?.selectedItemsChanged(
       Set(selectedIndexPaths.compactMap(dataSource.itemIdentifier(for:)))
     )
   }
@@ -328,12 +408,17 @@ extension TabGridContainerView: UICollectionViewDelegate {
     contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
     point: CGPoint
   ) -> UIContextMenuConfiguration? {
-    let tabs = indexPaths.compactMap({ self.tabs[safe: $0.item] })
-    if tabs.isEmpty {
+    let items = indexPaths.compactMap({ self.items[safe: $0.item] })
+    if case .group(let group, _) = items.first, items.count == 1 {
+      return .init(actionProvider: { _ in
+        return self.delegate?.contextMenuForGroup(group)
+      })
+    }
+    if items.isEmpty {
       return nil
     }
     return .init(actionProvider: { _ in
-      return self.delegate?.contextMenuForTabs(tabs)
+      return self.delegate?.contextMenuForItems(items)
     })
   }
 
@@ -390,7 +475,8 @@ extension TabGridContainerView: UICollectionViewDragDelegate, UICollectionViewDr
     itemsForBeginning session: UIDragSession,
     at indexPath: IndexPath
   ) -> [UIDragItem] {
-    guard let tabID = dataSource.itemIdentifier(for: indexPath) else { return [] }
+    // Groups can't be dragged
+    guard case .tab(let tabID) = dataSource.itemIdentifier(for: indexPath) else { return [] }
     let dragItem = UIDragItem(itemProvider: NSItemProvider())
     dragItem.localObject = tabID
     return [dragItem]
@@ -405,7 +491,7 @@ extension TabGridContainerView: UICollectionViewDragDelegate, UICollectionViewDr
     if !supportsMultiSelectMoves {
       return []
     }
-    guard let tabID = dataSource.itemIdentifier(for: indexPath) else { return [] }
+    guard case .tab(let tabID) = dataSource.itemIdentifier(for: indexPath) else { return [] }
     let dragItem = UIDragItem(itemProvider: NSItemProvider())
     dragItem.localObject = tabID
     return [dragItem]
@@ -453,7 +539,7 @@ extension TabGridContainerView: UICollectionViewDragDelegate, UICollectionViewDr
       return .init(operation: .forbidden)
     }
 
-    let indexPaths = tabIDs.compactMap(dataSource.indexPath(for:))
+    let indexPaths = tabIDs.compactMap { dataSource.indexPath(for: .tab($0)) }
     if tabIDs.count != indexPaths.count {
       return .init(operation: .cancel)
     }
@@ -465,16 +551,22 @@ extension TabGridContainerView: UICollectionViewDragDelegate, UICollectionViewDr
 struct TabGridContainerViewRepresentable: UIViewRepresentable {
   var viewModel: TabGridViewModel
   var containerView: TabGridContainerView?
-  var tabs: [any TabState]
+  var items: [TabGridItem]
   var isPrivateBrowsing: Bool
   var insets: EdgeInsets
-  var contextMenuForTabs: ([any TabState]) -> UIMenu?
-  @Binding var selectedTabList: Set<TabState.ID>
+  var contextMenuForItems: ([TabGridItem]) -> UIMenu?
+  var contextMenuForGroup: (TabGroup) -> UIMenu?
+  var scrollsOnModeSwitch: Bool = true
+  var isReorderingEnabled: Bool = true
+  var isGroupDetail: Bool = false
+  var didMakeView: (TabGridContainerView) -> Void = { _ in }
+  @Binding var selectedItems: Set<TabGridItem.ID>
 
   func makeUIView(context: Context) -> TabGridContainerView {
     let view =
       self.containerView ?? TabGridContainerView(isPrivateBrowsing: isPrivateBrowsing)
     view.delegate = context.coordinator
+    didMakeView(view)
     return view
   }
 
@@ -482,11 +574,17 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     let isEditing = context.environment.editMode?.wrappedValue == .active
     context.coordinator.dismissAction = context.environment.dismiss
     context.coordinator.containerView = uiView
+    // The menus read the view's stored properties, such as the open group's tabs, which are only
+    // current in the latest view value
+    context.coordinator.contextMenu = contextMenuForItems
+    context.coordinator.groupContextMenu = contextMenuForGroup
     uiView.isPrivateBrowsing = isPrivateBrowsing
     uiView.isEditing = isEditing
-    uiView.updateTabs(tabs, transaction: context.transaction)
+    uiView.isReorderingEnabled = isReorderingEnabled
+    uiView.dismissesOnBackgroundTap = !isGroupDetail
+    uiView.updateItems(items, transaction: context.transaction)
     if isEditing {
-      let indexPaths = selectedTabList.compactMap { uiView.dataSource.indexPath(for: $0) }
+      let indexPaths = selectedItems.compactMap(uiView.dataSource.indexPath(for:))
       let indexPathsToDeselect = Set(uiView.collectionView.indexPathsForSelectedItems ?? [])
         .subtracting(indexPaths)
       for indexPath in indexPaths {
@@ -507,8 +605,10 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
   func makeCoordinator() -> Coordinator {
     .init(
       viewModel: viewModel,
-      contextMenu: contextMenuForTabs,
-      selectedTabList: $selectedTabList
+      contextMenu: contextMenuForItems,
+      groupContextMenu: contextMenuForGroup,
+      scrollsOnModeSwitch: scrollsOnModeSwitch,
+      selectedItems: $selectedItems
     )
   }
 
@@ -517,23 +617,29 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     var viewModel: TabGridViewModel
     var dismissAction: DismissAction?
     var containerView: TabGridContainerView?
-    var contextMenu: ([any TabState]) -> UIMenu?
-    @Binding var selectedTabList: Set<TabState.ID>
+    var contextMenu: ([TabGridItem]) -> UIMenu?
+    var groupContextMenu: (TabGroup) -> UIMenu?
+    @Binding var selectedItems: Set<TabGridItem.ID>
 
     init(
       viewModel: TabGridViewModel,
-      contextMenu: @escaping ([any TabState]) -> UIMenu?,
-      selectedTabList: Binding<Set<TabState.ID>>
+      contextMenu: @escaping ([TabGridItem]) -> UIMenu?,
+      groupContextMenu: @escaping (TabGroup) -> UIMenu?,
+      scrollsOnModeSwitch: Bool,
+      selectedItems: Binding<Set<TabGridItem.ID>>
     ) {
       self.viewModel = viewModel
       self.contextMenu = contextMenu
-      self._selectedTabList = selectedTabList
+      self.groupContextMenu = groupContextMenu
+      self._selectedItems = selectedItems
 
       // Set up scroll handler to be called after mode switch completes
-      viewModel.onModeSwitchComplete = { [weak self] in
-        guard let self, let containerView = self.containerView else { return }
-        containerView.collectionView.layoutIfNeeded()
-        containerView.scrollToSelectedItem(animated: false)
+      if scrollsOnModeSwitch {
+        viewModel.onModeSwitchComplete = { [weak self] in
+          guard let self, let containerView = self.containerView else { return }
+          containerView.collectionView.layoutIfNeeded()
+          containerView.scrollToSelectedItem(animated: false)
+        }
       }
     }
 
@@ -548,7 +654,7 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     }
 
     func didRemoveTab(_ tab: any TabState) {
-      let shouldDismissAfterClose = viewModel.tabs.count == 1
+      let shouldDismissAfterClose = viewModel.tabCount == 1
       viewModel.closeTab(tab)
       if shouldDismissAfterClose {
         dismissAction?()
@@ -556,16 +662,36 @@ struct TabGridContainerViewRepresentable: UIViewRepresentable {
     }
 
     func didMoveTab(_ tabs: [TabState.ID], to index: Int) {
-      viewModel.moveTabs(tabs, to: index)
-      containerView?.updateTabs(viewModel.tabs, transaction: .init(animation: .default))
+      viewModel.moveTabs(tabs, toItemIndex: index)
+      containerView?.updateItems(viewModel.items, transaction: .init(animation: .default))
     }
 
-    func selectedTabListChanged(_ tabs: Set<TabState.ID>) {
-      selectedTabList = tabs
+    func selectedItemsChanged(_ itemIDs: Set<TabGridItem.ID>) {
+      selectedItems = itemIDs
     }
 
-    func contextMenuForTabs(_ tabs: [any TabState]) -> UIMenu? {
-      self.contextMenu(tabs)
+    func contextMenuForItems(_ items: [TabGridItem]) -> UIMenu? {
+      self.contextMenu(items)
+    }
+
+    func contextMenuForGroup(_ group: TabGroup) -> UIMenu? {
+      self.groupContextMenu(group)
+    }
+
+    func didSelectGroup(_ group: TabGroup) {
+      viewModel.showGroup(group)
+    }
+
+    func didRequestUngroup(_ group: TabGroup) {
+      viewModel.ungroup(group)
+    }
+
+    func didRequestCloseTabs(in group: TabGroup) {
+      let shouldDismissAfterClose = viewModel.closesAllTabs(in: group)
+      viewModel.closeTabs(in: group)
+      if shouldDismissAfterClose {
+        dismissAction?()
+      }
     }
   }
 }
